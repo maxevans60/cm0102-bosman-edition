@@ -25,6 +25,57 @@ static int add(uint32_t type, int x)
     return work_list_add(&l, &e);
 }
 
+static int steps[16], step_n;
+static void sync(void) { steps[step_n++] = -1; }
+static void handle(SDL_Event *e) { steps[step_n++] = (int)e->type; }
+
+static int take(uint32_t type, int repeat)
+{
+    SDL_Event e = ev(type, 0);
+    if (type == SDL_KEYDOWN) e.key.repeat = (Uint8)repeat;
+    return work_take(&l, &e);
+}
+
+static void poll_and_guards(void)
+{
+    /* A held key: its first press and text stay, the repeats and their texts go. The next key keeps its text. */
+    l.n = 0;
+    take(SDL_KEYDOWN, 0);
+    take(SDL_TEXTINPUT, 0);
+    for (int i = 0; i < 1000; i++) { take(SDL_KEYDOWN, 1); take(SDL_TEXTINPUT, 0); }
+    CHECK(l.n == 2);
+    take(SDL_KEYDOWN, 1);                      /* a repeat with no text, as of an arrow */
+    take(SDL_KEYUP, 0);
+    take(SDL_KEYDOWN, 0);
+    take(SDL_TEXTINPUT, 0);
+    CHECK(take(SDL_WINDOWEVENT, 0) == 1);
+    CHECK(l.n == 5);
+
+    /* The Screen Mode row: at once outside work; in work it waits and goes first at the poll, once. */
+    int later = 0;
+    CHECK(work_sync_now(0, &later) && !later);
+    CHECK(!work_sync_now(1, &later) && later);
+    CHECK(!step_n);                            /* nothing reaches the game before the poll */
+    work_give(&l, &later, sync, handle);
+    int want[] = {-1, SDL_KEYDOWN, SDL_TEXTINPUT, SDL_KEYUP, SDL_KEYDOWN, SDL_TEXTINPUT};
+    CHECK(step_n == 6 && !memcmp(steps, want, sizeof want) && !l.n && !later);
+    work_give(&l, &later, sync, handle);
+    CHECK(step_n == 6);
+
+    SDL_Event e = ev(SDL_WINDOWEVENT, 0);
+    e.window.event = SDL_WINDOWEVENT_SIZE_CHANGED;
+    CHECK(work_watch_paints(&e, 1, 0, 1, 0, 16));
+    CHECK(!work_watch_paints(&e, 0, 0, 1, 0, 16));     /* not in a poll */
+    CHECK(!work_watch_paints(&e, 1, 1, 1, 0, 16));     /* inside a paint */
+    CHECK(!work_watch_paints(&e, 1, 0, 0, 0, 16));     /* another thread */
+    CHECK(!work_watch_paints(&e, 1, 0, 1, 1, 16));     /* full screen */
+    CHECK(!work_watch_paints(&e, 1, 0, 1, 0, 15));
+    e.window.event = SDL_WINDOWEVENT_MOVED;
+    CHECK(!work_watch_paints(&e, 1, 0, 1, 0, 16));
+    e = ev(SDL_MOUSEMOTION, 0);
+    CHECK(!work_watch_paints(&e, 1, 0, 1, 0, 16));
+}
+
 int main(void)
 {
     /* Only the window itself is handled during work. */
@@ -58,6 +109,7 @@ int main(void)
     CHECK(add(SDL_MOUSEBUTTONUP, 0) && add(SDL_QUIT, 0));
     while (l.n < WORK_KEEP_ALL) CHECK(add(SDL_KEYUP, 0));
     CHECK(!add(SDL_KEYUP, 0) && l.n == WORK_KEEP_ALL);
+    poll_and_guards();
     if (!fails) printf("work pump: all checks pass\n");
     return fails != 0;
 }

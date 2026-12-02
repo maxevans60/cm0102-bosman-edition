@@ -489,10 +489,16 @@ static int draw_frame(void)
     return 1;
 }
 
+static int painting;                    /* a paint can make SDL or the system send a window event: no paint inside it */
+
 static void present_now(void)
 {
-    if (!draw_frame()) return;
-    SDL_RenderPresent(renderer);
+    if (painting) return;
+    painting = 1;
+    int drawn = draw_frame();
+    if (drawn) SDL_RenderPresent(renderer);
+    painting = 0;
+    if (!drawn) return;
     win_screen_dirty = 0;
     frame_waits = 0;
     last_present = SDL_GetTicks64();
@@ -953,9 +959,10 @@ static void handle_event(SDL_Event *e)
         if (e->window.event == SDL_WINDOWEVENT_EXPOSED) win_screen_dirty = 1;
         if (e->window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
             update_scaling();
+            win_screen_dirty = 1;
             note_windowed();
-            if (screen_mode_started && in_work) sync_later = 1;  /* it writes game memory: at the next poll */
-            else if (screen_mode_started) sync_screen_mode_row();     /* the green button of the window, or Mission Control, left full screen */
+            /* It writes game memory, so in the work pump it waits for the next poll. */
+            if (screen_mode_started && work_sync_now(in_work, &sync_later)) sync_screen_mode_row();     /* the green button of the window, or Mission Control, left full screen */
             display_report_event("size changed");
         }
         if (e->window.event == SDL_WINDOWEVENT_MAXIMIZED) display_report_event("maximised");
@@ -1169,13 +1176,13 @@ static uint64_t last_taken, work_pumps, work_longest;
 static int SDLCALL work_watch(void *ctx, SDL_Event *e)
 {
     (void)ctx;
-    if (!in_poll || e->type != SDL_WINDOWEVENT || SDL_ThreadID() != work_thread) return 0;
-    if (e->window.event != SDL_WINDOWEVENT_EXPOSED && e->window.event != SDL_WINDOWEVENT_SIZE_CHANGED) return 0;
-    if (SDL_GetTicks64() - last_present >= 16) present_now();
+    if (e->type != SDL_WINDOWEVENT || !in_poll || SDL_ThreadID() != work_thread) return 0;
+    if (work_watch_paints(e, in_poll, painting, 1, window_is_full(), SDL_GetTicks64() - last_present)) present_now();
     return 0;
 }
 
-/* SDL_PollEvent; in_poll only while the system can hold the thread, so the watch never paints inside a paint. */
+/* SDL_PollEvent. in_poll: the system can hold the thread here, and the watch paints only here. Inside the watch's
+ * paint it is still set: painting keeps a window event of that paint from a second one. */
 static int take_event(SDL_Event *e)
 {
     in_poll = 1;
@@ -1215,7 +1222,7 @@ static void note_taken(uint64_t now)
 void win_work_pump(void)
 {
     win_work_ticks = 0;
-    if (win_work_limit == 0xffffffffu || in_work || in_poll || !window || !renderer) return;
+    if (win_work_limit == 0xffffffffu || in_work || in_poll || painting || !window || !renderer) return;
     uint64_t now = SDL_GetTicks64();
     if (now - last_taken < WORK_PUMP_MS || SDL_ThreadID() != work_thread) return;
     note_taken(now);
@@ -1223,31 +1230,17 @@ void win_work_pump(void)
     in_work = 1;
     SDL_Event e;
     while (take_event(&e)) {
-        int class = work_event_class(&e);
-        if (class == 1) {
+        if (work_take(&work_list, &e)) {
             if (e.type != SDL_WINDOWEVENT || e.window.event == SDL_WINDOWEVENT_EXPOSED ||
                 e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED)
                 work_paint = 1;
             handle_event(&e);
-        } else if (class == 2 && !work_list_add(&work_list, &e) && e.type == SDL_DROPFILE) {
-            SDL_free(e.drop.file);
         }
     }
     if (frame_waits || work_paint) present_now();
     work_paint = 0;
     in_work = 0;
     last_taken = SDL_GetTicks64();     /* a hold of the title bar is not a gap */
-}
-
-/* The events that the work pump kept, in their order, before any later one. */
-static void take_kept_events(void)
-{
-    if (sync_later) {
-        sync_later = 0;
-        sync_screen_mode_row();
-    }
-    for (int i = 0; i < work_list.n; i++) handle_event(&work_list.e[i]);
-    work_list.n = 0;
 }
 
 void win_poll_events(void)
@@ -1262,7 +1255,8 @@ void win_poll_events(void)
     release_due_presses();
     if (win_work_limit != 0xffffffffu) {
         note_taken(now);
-        take_kept_events();
+        /* The events that the work pump kept, before any later one. */
+        work_give(&work_list, &sync_later, sync_screen_mode_row, handle_event);
     }
     SDL_Event e;
     while (take_event(&e))

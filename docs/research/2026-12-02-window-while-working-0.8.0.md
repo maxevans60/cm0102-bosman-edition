@@ -21,7 +21,7 @@ The long functions come from the profiles in 2026-10-29-new-game-speed.md and 20
 
 - A tick adds to a counter of the host. After 64 ticks, or at each file call, `win_work_pump` reads the host clock. It does nothing until 50 ms after the last take of events.
 - The pump handles window events only. Their code in `handle_event` changes the host's window, scaling, notes for window.txt, display report and mute flag. The one write to game memory there was the Screen Mode row (`sync_screen_mode_row`: 0xae319c and the preference word of [0xae3138]). During work it waits for the next poll.
-- Input, quit and links go to a list. `win_poll_events`, called from the game's own pump, handles them first and in order, where they were handled before. The list merges pointer moves in a row and leaves out key repeats.
+- Input, quit and links go to a list. `win_poll_events`, called from the game's own pump, handles them first and in order, where they were handled before. The list merges pointer moves in a row and leaves out key repeats and their text.
 - The paint (`present_now`) reads the primary surface, the display's widget rows (`names_draw`) and writes none.
 - The pump uses no `cpu`, `fpu`, rt_callback or random function. The game's 100 ms and 2000 ms timers read the wall clock, as before.
 - With the dummy and offscreen drivers it is off.
