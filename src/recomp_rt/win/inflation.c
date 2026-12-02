@@ -443,9 +443,10 @@ void o_006aca50(void);
 RT_WRAP(006a8810, infl_board_request) { board_answer(o_006a8810, rt_arg(0)); }
 RT_WRAP(006aca50, infl_ultimatum) { board_answer(o_006aca50, rt_arg(1)); }
 
-/* ---- Lists of amounts on the screens: the transfer factor, two figures ---- */
-static uint32_t list_amount(uint32_t v)
+/* ---- Lists of amounts on the screens: the transfer factor, two figures. Also for the amounts that bid_list.c adds ---- */
+uint32_t infl_list_amount(uint32_t v)
 {
+    if (!infl_on()) return v;
     uint32_t r = rt_infl_fee(v), step = 1;
     if (r == v) return v;
     while (r / step >= 100u) step *= 10u;
@@ -463,7 +464,7 @@ RT_WRAP(0043f620, infl_preset)
     uint32_t cash = cpu.ecx;
     o_0043f620();
     if (!infl_on()) return;
-    cpu.eax = list_amount(cpu.eax);
+    cpu.eax = infl_list_amount(cpu.eax);
     wr32(g_mem, cash, cpu.eax);
 }
 
@@ -472,6 +473,6 @@ RT_WRAP(0043f720, infl_list)
     uint32_t cash = cpu.ecx, from = rd32(g_mem, cpu.esp);
     o_0043f720();
     if (!infl_on() || (from != 0x4dfd9fu && from != 0x8ec2ccu && from != 0x8f758cu)) return;
-    cpu.eax = list_amount(cpu.eax);
+    cpu.eax = infl_list_amount(cpu.eax);
     wr32(g_mem, cash, cpu.eax);
 }

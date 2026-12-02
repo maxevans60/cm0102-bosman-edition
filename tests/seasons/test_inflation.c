@@ -2,6 +2,7 @@
  * wraps with stubs of the original. */
 #include "win.h"
 #include "inflation.h"
+#include "bid_list.h"
 #include "rules.h"
 #include "season.h"
 
@@ -298,9 +299,26 @@ static void frames(void)
     cpu.ecx = 0x6000u;
     f_0043f620();
     CHECK(cpu.eax % 100000u == 0 && fabs(cpu.eax - 1e6 * f) <= 50000 && rd32(g_mem, 0x6000u) == cpu.eax, "a list amount in two figures");
+    /* The bid list: the original's amounts and the added ones rise together at the level of 2026. */
+    uint32_t last = 0;
+    for (int i = 0; i < BID_ORIGINAL; i++) {
+        uint32_t v = infl_list_amount((uint32_t)bid_original[i]);
+        CHECK(i ? v > last : v == 0, "an original amount of the bid list");
+        last = v;
+        for (int k = 0; k < BID_EXTRA; k++) {
+            if (bid_extra[k].after != i) continue;
+            v = infl_list_amount((uint32_t)bid_extra[k].pounds);
+            if (!bid_shown(v, last)) {          /* 100 million: the cap, as 75 million before it */
+                CHECK(v == INFL_SUM_CAP && last == INFL_SUM_CAP && i == BID_ORIGINAL - 1, "an amount left out");
+                continue;
+            }
+            CHECK(v > (uint32_t)bid_extra[k].pounds, "an added amount of the bid list");
+            last = v;
+        }
+    }
 
     option_on = 0;
-    CHECK(!infl_on() && value() == 10000000 && rt_infl_fee(1000u) == 1000u, "the option off");
+    CHECK(!infl_on() && value() == 10000000 && rt_infl_fee(1000u) == 1000u && infl_list_amount(12345678u) == 12345678u, "the option off");
     option_on = 1;
 }
 

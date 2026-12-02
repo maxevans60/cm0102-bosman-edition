@@ -62,4 +62,9 @@ int screen_gd_widget_column(const TableGdLife *g, int widget_area, int column, i
  * second. */
 void screen_squad_weights(const uint8_t *in, uint8_t *out);   /* in: 8 weights, out: 12 */
 
+/* The side bar's font for a text (side_bar.c): the largest of the fonts 3, 2 and 1 in which the text takes at most
+ * two lines of width pixels, else 1. The game draws nothing of a word that is wider than its box, and cuts a third
+ * line. measure gives the width of a text in a font. */
+int screen_bar_font(const char *text, int width, int (*measure)(int font, const char *text));
+
 #endif

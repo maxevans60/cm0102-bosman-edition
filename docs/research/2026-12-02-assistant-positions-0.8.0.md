@@ -17,3 +17,5 @@ Display and planning views only. The runtime changes the text colour of a label,
 - The squad-list label at 0x45c00e is a shared tail; the runtime acts only when text_flags (argument 5) is 1, the positions text.
 - Plan with injured (79): applies to the Best XI screen only (the pick and the cards' next two players). Pick best team, the stars and every match are unchanged.
 - Hide unavailable (79, "grey players"): the issue does not say what grey means. The squad list shows only the filler players grey (0x45b970, 0x45b9a5), and the picker never lists them. So the option leaves out the players whom the Best XI cards tag Int or Out (national duty, a ban, a loan, the competition's rules). Injured players stay unless plan_injured is on. To confirm with Max.
+
+Next match with an ineligibility code (checked 2 December 2026): with `plan_injured` on, an injured player whom the competition does not accept stays "Out". The injury test is ignored, but 0x8cf5e0 (get_ineligibility_code) gives 8 for him, as it does for fit players of the squad at that match. He counts as fit for a match with no such code.

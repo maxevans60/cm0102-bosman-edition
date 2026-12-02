@@ -97,3 +97,32 @@ void screen_squad_weights(const uint8_t *in, uint8_t *out)
     memcpy(out, in, 8);
     memcpy(out + 8, in + 4, 4);
 }
+
+/* The lines of a text wrapped at the spaces (and at "\n") to the width, 99 when a word is wider than it. */
+static int wrapped_lines(const char *text, int font, int width, int (*measure)(int font, const char *text))
+{
+    char line[128] = "";
+    int lines = 0;
+    while (*text) {
+        size_t n = strcspn(text, " \n");
+        char word[128], joined[260];
+        snprintf(word, sizeof word, "%.*s", (int)(n < sizeof word ? n : sizeof word - 1), text);
+        snprintf(joined, sizeof joined, "%s%s%s", line, line[0] ? " " : "", word);
+        if (n && measure(font, word) > width) return 99;
+        if (!line[0] || measure(font, joined) > width) {
+            lines++;
+            snprintf(line, sizeof line, "%s", word);
+        } else snprintf(line, sizeof line, "%s", joined);
+        text += n;
+        if (*text == '\n') line[0] = 0;
+        if (*text) text++;
+    }
+    return lines;
+}
+
+int screen_bar_font(const char *text, int width, int (*measure)(int font, const char *text))
+{
+    for (int font = 3; font > 1; font--)
+        if (wrapped_lines(text, font, width, measure) <= 2) return font;
+    return 1;
+}

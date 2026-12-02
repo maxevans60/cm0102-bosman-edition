@@ -21,7 +21,7 @@ Attribute groups since 0.4.0 (groups.c, groups_layout.c): Technical, Mental, Phy
 | Function | Address | What it does | What we change |
 |---|---|---|---|
 | PlayerStats::record_match | 0x7c0d70 | Adds a match to the 32-byte records of each player. It keeps goals conceded and the opponents' goals as sums, so clean sheets cannot be derived. | At 0x7c118a a goalkeeper (rating 20) who starts and plays to the end (+0x30, +0x34 below 0) with no goal against gets one. |
-| Lists of columns | 0xa84a90, 0xa84a9c | Field codes of a goalkeeper's two pages, read by 0x870700 and 0x885820. | The five reads of 0xa84a9c get our list: CS (0x12) after Con, without the shots on target percentage (0x10). |
+| Lists of columns | 0xa84a90, 0xa84a9c | Field codes of a goalkeeper's two pages, read by 0x870700 and 0x885820. | The five reads of 0xa84a90 (page 1: 0x8757c8, 0x8758e6, 0x88688d, 0x886d8a, 0x886f88) get our list; page 2 (0xa84a9c) stays: CS (0x12) after Con, without the shots on target percentage (0x10). |
 | player_stats_get_field_label, format_player_stat, format_record_field, format_totals_field | 0x7c1b20, 0x7c25b0, 0x7c2750, 0x7c3060 | Label, cell, history row, history total. | Code 0x12 is formatted as Con, then its number is replaced. |
 | archive_player_stats, reset_player | 0x7c5fe0, 0x7c6650 | Records to the history; records of a retired player or of the new player in his place. | Our rows follow. |
 

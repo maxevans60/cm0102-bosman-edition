@@ -60,6 +60,7 @@ uint32_t rt_host_fn(const char *name, RtFn fn);
 const char *rt_name_of(uint32_t target);
 /* Calls the original's function at target with nargs 32-bit arguments; returns eax. */
 uint32_t rt_callback(uint32_t target, int nargs, const uint32_t *args);
+uint64_t rt_callback64(uint32_t target, int nargs, const uint32_t *args);     /* edx:eax */
 void rt_missing_method(const char *iface, uint32_t offset) __attribute__((noreturn));
 /* Runs before a fatal stop exits, for example to save the screen. */
 extern void (*rt_on_fatal)(void);

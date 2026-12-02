@@ -230,10 +230,15 @@ void rt_jump(uint32_t target)
     if (e->flags & RT_RESUME) rt_unwinding = 1;
 }
 
-/* Calls a function of the original from the host with 32-bit arguments and returns eax. The callee may
- * be cdecl or stdcall: esp and the other registers come back as they were. If the call unwinds past the
- * host (rt_unwinding), cpu stays as the unwinding left it. */
+/* Calls a function of the original from the host with 32-bit arguments and returns eax (rt_callback64: edx:eax,
+ * for a function with a 64-bit result). The callee may be cdecl or stdcall: esp and the other registers come
+ * back as they were. If the call unwinds past the host (rt_unwinding), cpu stays as the unwinding left it. */
 uint32_t rt_callback(uint32_t target, int nargs, const uint32_t *args)
+{
+    return (uint32_t)rt_callback64(target, nargs, args);
+}
+
+uint64_t rt_callback64(uint32_t target, int nargs, const uint32_t *args)
 {
     Cpu saved = cpu;
     for (int i = nargs - 1; i >= 0; i--) {
@@ -244,10 +249,10 @@ uint32_t rt_callback(uint32_t target, int nargs, const uint32_t *args)
     wr32(g_mem, cpu.esp, RT_RETURN_ADDR);
     rt_call(target);
     if (rt_unwinding) return cpu.eax;
-    uint32_t eax = cpu.eax;
+    uint32_t eax = cpu.eax, edx = cpu.edx;
     cpu = saved;
     cpu.eax = eax;
-    return eax;
+    return (uint64_t)edx << 32 | eax;
 }
 
 void rt_fatal(const char *fmt, ...)
