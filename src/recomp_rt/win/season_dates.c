@@ -30,6 +30,7 @@
  * - a date moved into a year that is not a leap year from a 29 February keeps a valid day (28 February); no
  *   year goes below 1901, so no date becomes empty. */
 #include "win.h"
+#include "rules.h"
 #include "season.h"
 #include "season_dates.h"
 #include "season_comps.h"
@@ -698,6 +699,7 @@ RT_WRAP(00524d50, database_load_files)
     uint32_t eax = cpu.eax;
     loaded = 1;
     loaded_year = season_start_year();
+    rules_data_loaded();
     snprintf(loaded_dir, sizeof loaded_dir, "%s", win_data_set_dir());
     const char *known = loaded_db_name();      /* open item 230: the known database, or Custom */
     fprintf(stderr, "recomp: season dates: data loaded from %s (%s) in %d\n", loaded_dir[0] ? "a database folder"
@@ -733,7 +735,7 @@ RT_WRAP(0081ce00, start_new_game)
 {
     if (loaded && !season_game_on() && season_code_on() && rd32(g_mem, 0xae23a8u) &&
         (loaded_year != season_start_year() || strcmp(loaded_dir, win_data_set_dir()) ||
-         season_comps_records_stale())) {                  /* slice 26: the records of new competitions */
+         season_comps_records_stale() || rules_data_stale())) {                  /* slice 26: the records of new competitions */
         fprintf(stderr, "recomp: season dates: the data of %d (%s) is freed for a start in %d with %s\n", loaded_year,
                 loaded_dir[0] ? "a database folder" : "the game's Data", season_start_year(),
                 win_data_set_dir()[0] ? "a database folder" : "the game's Data");

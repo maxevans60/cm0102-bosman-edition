@@ -14,6 +14,8 @@
 #ifndef RECOMP_OPTIONS_H
 #define RECOMP_OPTIONS_H
 
+#include "rules_list.h"
+
 typedef enum {
     OPT_DISPLAY,               /* enum: widescreen (default), classic; an old hd gives the default */
     OPT_SPACE_TO_CONTINUE,     /* switch, on */
@@ -22,7 +24,7 @@ typedef enum {
     OPT_SAVE_FOLDER,           /* text, empty: the normal save folder */
     OPT_SOUND,                 /* switch, on (the game's own Sound setting applies as well) */
     OPT_CLICKABLE_NAMES,       /* switch, on */
-    OPT_ATTRIBUTE_COLOURS,     /* switch, on */
+    OPT_ATTRIBUTE_COLOURS,     /* enum: off, bosman (default), classic; an old on gives bosman (columns.c) */
     OPT_FASTER_DAYS,           /* switch, on */
     OPT_MATCH_COLUMNS,         /* switch, on */
     OPT_REMEMBER_WINDOW,       /* switch, on */
@@ -38,11 +40,24 @@ typedef enum {
     OPT_ONLINE_PLAY,           /* switch, on: online games in the game list and a host in the lobby (net_lobby.c) */
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
+    OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
+    OPT_POSITION_COLOURS,      /* switch, off: positions of the first eleven and Best XI names coloured by fit (position_views.c, best_xi.c) */
+    OPT_KEY_ATTRIBUTES,        /* switch, off: the key attributes of a player's position stand out on his profile (position_views.c) */
+    OPT_PLAN_INJURED,          /* switch, off: Best XI counts injured players as fit (picker.c planning) */
+    OPT_HIDE_GREY,             /* switch, off: Best XI leaves out players who cannot play for a reason other than injury (picker.c planning) */
+    /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
+#define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
+    RULE_LIST(X)
+#undef X
     OPT_COUNT
 } OptionId;
 
 /* Values of OPT_DISPLAY for options_enum. */
 enum { DISPLAY_WIDESCREEN = 0, DISPLAY_CLASSIC = 1 };
+
+/* Values of OPT_ATTRIBUTE_COLOURS for options_enum (attr_scheme.h has the same numbers). Before 0.8.0 the option
+ * was a switch: on in an old settings.txt reads as Bosman, off as Off. */
+enum { ATTRIBUTE_COLOURS_OFF = 0, ATTRIBUTE_COLOURS_BOSMAN = 1, ATTRIBUTE_COLOURS_CLASSIC = 2 };
 
 /* Values of OPT_DATABASE for options_enum. */
 enum { DATABASE_3968 = 0, DATABASE_3960 = 1, DATABASE_3965 = 2, DATABASE_CUSTOM = 3 };   /* custom: the value "folder:<name>", a folder in Databases */

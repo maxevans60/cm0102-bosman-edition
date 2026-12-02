@@ -48,6 +48,7 @@
  * record that no screen has updated today shows the value of its last update. */
 #include "win.h"
 #include "pick_score.h"
+#include "position_keys.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -85,8 +86,7 @@ static const uint16_t sub_masks[MAX_SUBS] = {0x1, 0x4, 0x10, 0x10, 0x40, 0x10, 0
 /* Position bits of a mask and the rating byte of the player data for each (0x5b7d20, 0x6e2f20):
  * GK, sweeper, D, DM, M, AM, F. Sides: 0x80 left (+0x18), 0x800 right (+0x17), 0x100, 0x200, 0x400
  * centre (+0x19). */
-static const struct { uint16_t bit; uint8_t at; } positions[] = {
-    {0x1, 0x0f}, {0x2, 0x10}, {0x4, 0x11}, {0x8, 0x12}, {0x10, 0x13}, {0x20, 0x14}, {0x40, 0x15}};
+/* (the position bits and rating bytes are in position_keys.h) */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
@@ -129,6 +129,30 @@ static uint32_t next_fixture(uint32_t club)
  * daily update or the random numbers (research, section "store"). */
 static int picking;
 
+/* Planning views (0.8.0 slice 20, issue 79), set by best_xi.c around its own calls only (picker_plan), so the
+ * Assistant's pick and the stars never see them. injured_fit: the squad test counts an injured player as fit
+ * (the wrap of 0x62c400 below answers "not injured" during the test 0x45cbe0). leave_grey: a player who cannot
+ * play for another reason (away with a national team, a ban, a loan, the competition's rules) is not listed. */
+static int plan_injured_fit, plan_leave_grey, ignore_injury;
+void picker_plan(int injured_fit, int leave_grey)
+{
+    plan_injured_fit = injured_fit;
+    plan_leave_grey = leave_grey;
+}
+
+void o_0062c400(void);
+
+/* Injury::get_player_injury_status, thiscall (staff), ret 4: 2 is injured (0x62c400 pseudocode). Only while the
+ * picker runs the squad test for a planning view, the answer is 0, fit. Else the original. */
+RT_WRAP(0062c400, injury_status)
+{
+    if (ignore_injury) {
+        rt_ret_stdcall(0, 1);
+        return;
+    }
+    o_0062c400();
+}
+
 void o_0062c680(void);
 int playersearch_holds_update(uint32_t staff);     /* playersearch.c: an extra player of the full search */
 
@@ -143,26 +167,7 @@ RT_WRAP(0062c680, daily_update)
     o_0062c680();
 }
 
-#define ATTRIBUTES 31             /* the shown attributes, 1 to 31 in the getter 0x5431e0 (names: 0x5428a0) */
-enum { ACCELERATION = 1, AGGRESSION, AGILITY, ANTICIPATION, BALANCE, BRAVERY, CREATIVITY, CROSSING,
-       DECISIONS, DETERMINATION, DRIBBLING, FINISHING, FLAIR, HANDLING, HEADING, INFLUENCE, JUMPING,
-       LONG_SHOTS, MARKING, OFF_THE_BALL, PACE, PASSING, POSITIONING, REFLEXES, SET_PIECES, STAMINA,
-       STRENGTH, TACKLING, TEAMWORK, TECHNIQUE, WORK_RATE };
-
-/* The key attributes of each position (spec 2026-10-15-features-0.4.0, Q138 to Q140), ended by 0. A
- * sweeper uses the DC list, a slot without a side (a sub) the centre list, and AML, AMR and DM on a side
- * the AMC and DMC lists. */
-enum { ROLE_GK, ROLE_DC, ROLE_DLR, ROLE_DMC, ROLE_MC, ROLE_MLR, ROLE_AM, ROLE_FC };
-static const uint8_t keys[][7] = {
-    [ROLE_GK] = {HANDLING, REFLEXES, AGILITY, POSITIONING, JUMPING},
-    [ROLE_DC] = {TACKLING, MARKING, HEADING, POSITIONING, STRENGTH, JUMPING},
-    [ROLE_DLR] = {TACKLING, MARKING, PACE, POSITIONING, CROSSING},
-    [ROLE_DMC] = {TACKLING, POSITIONING, PASSING, TEAMWORK, WORK_RATE},
-    [ROLE_MC] = {PASSING, DECISIONS, TEAMWORK, WORK_RATE, TECHNIQUE},
-    [ROLE_MLR] = {CROSSING, DRIBBLING, PACE, PASSING, TECHNIQUE},
-    [ROLE_AM] = {PASSING, CREATIVITY, DECISIONS, TECHNIQUE, FLAIR},
-    [ROLE_FC] = {FINISHING, OFF_THE_BALL, ANTICIPATION, TECHNIQUE, PACE},   /* Q140 */
-};
+/* ATTRIBUTES, the attribute numbers and the key attributes of each position (pk_keys) are in position_keys.h. */
 
 /* attr[k] is 0 for an attribute that the screen of the viewer hides (0x543280). */
 typedef struct { uint32_t staff, data; int condition, age, ability; uint8_t attr[ATTRIBUTES + 1]; } Candidate;
@@ -182,23 +187,9 @@ static int by_condition(const void *a, const void *b)
  * first on a tie; D or DM for the wing-back rating). */
 static int fit_bit(const Candidate *c, uint16_t mask, uint16_t *bit)
 {
-    int pos = 0, side = 20;
-    if (bit) *bit = 0;
-    for (unsigned i = 0; i < sizeof positions / sizeof *positions; i++)
-        if (mask & positions[i].bit) {
-            int r = rd8(g_mem, c->data + positions[i].at);
-            if (r > pos) { pos = r; if (bit) *bit = positions[i].bit; }
-        }
-    if (!(mask & 1) && (mask & 0x880) && (mask & 0xc)) {
-        int r = rd8(g_mem, c->data + 0x16);
-        if (r > pos) { pos = r; if (bit) *bit = (mask & 0x4) ? 0x4 : 0x8; }
-    }
-    if (!(mask & 1)) {
-        if (mask & 0x80) side = rd8(g_mem, c->data + 0x18);
-        else if (mask & 0x800) side = rd8(g_mem, c->data + 0x17);
-        else if (mask & 0x700) side = rd8(g_mem, c->data + 0x19);
-    }
-    return pos < side ? pos : side;
+    uint8_t r[PK_RATINGS];     /* +0x0f to +0x19: position, wing-back and side ratings (position_keys.h pk_fit) */
+    for (int i = 0; i < PK_RATINGS; i++) r[i] = rd8(g_mem, c->data + 0x0f + (uint32_t)i);
+    return pk_fit(r, mask, bit);
 }
 
 static int fit(const Candidate *c, uint16_t mask) { return fit_bit(c, mask, NULL); }
@@ -223,7 +214,7 @@ static int value(const Candidate *c, uint16_t mask)
 {
     if ((mask & 1) && rd8(g_mem, c->data + 0x0f) < ABLE) return -1;
     int f, role = role_of(c, mask, &f);
-    return pick_value(c->attr, keys[role], f);
+    return pick_value(c->attr, pk_keys[role], f);
 }
 
 static int rank_of(int v) { return pick_rank(v); }
@@ -411,6 +402,16 @@ static void log_hidden(uint32_t viewer, uint32_t staff, const uint8_t *attr)
     fprintf(stderr, "\n");
 }
 
+/* 1 when the player is on loan from this club (0x45cbe0: the loan contract 0x4cf6d0, then the contract 0x4cf5a0 whose
+ * club, +4, is this club). */
+static int loaned_out(uint32_t club, uint32_t staff)
+{
+    uint32_t a[1] = {staff}, contracts = rd32(g_mem, 0xae1050u);
+    if (!call_this(0x4cf6d0u, contracts, 1, a)) return 0;
+    uint32_t c = call_this(0x4cf5a0u, contracts, 1, a);
+    return c && rd32(g_mem, c + 4) == rd32(g_mem, club);
+}
+
 /* The candidates of a club's squad (club +0xd7) into c, returns their count. Without out, only the
  * players who can play the next match (fixture, 0 for none). With out, every player, and out[i] is 1 for
  * a player who cannot play. */
@@ -427,10 +428,24 @@ static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, 
         uint32_t av[4] = {staff, fixture, club, TODAY};
         /* The reason, for Best XI's tags: 1 injured, 2 away with a national team, 3 the squad screen's test
          * (a ban, a loan or the competition's rules). */
-        int cannot = (call_this(0x62c400u, rd32(g_mem, FITNESS), 1, s1) & 0xff) == 2   /* al */ ? 1
+        int cannot;
+        if (!plan_injured_fit)
+            cannot = (call_this(0x62c400u, rd32(g_mem, FITNESS), 1, s1) & 0xff) == 2   /* al */ ? 1
                    : call_this(0x7757d0u, rd32(g_mem, NATIONS), 5, intl)                ? 2
                    : fixture && !(call_cdecl(AVAILABLE, 4, av) & 0xff)                 ? 3 : 0;
+        else {
+            /* Planning: the injury does not count, in 0x45cbe0 either. */
+            ignore_injury = 1;
+            cannot = call_this(0x7757d0u, rd32(g_mem, NATIONS), 5, intl)               ? 2
+                   : fixture && !(call_cdecl(AVAILABLE, 4, av) & 0xff)                 ? 3 : 0;
+            ignore_injury = 0;
+        }
         if (cannot && !out) continue;
+        /* With no fixture (the reserves, none within 30 days) 0x45cbe0 does not run: a loan is tested here. A ban
+         * needs a competition, and with no next match none applies. The original's path is unchanged with the
+         * option off. */
+        if (plan_leave_grey && !cannot && !fixture && loaned_out(club, staff)) cannot = 3;
+        if (!pk_plan_listed(cannot, plan_leave_grey)) continue;
         if (out) out[n] = cannot;
         c[n].staff = staff;
         c[n].data = rd32(g_mem, staff + PLAYER_DATA);
@@ -557,6 +572,36 @@ int picker_compute_view(uint32_t club, uint32_t team_index, int kind, const uint
     picking = 1;
     int n = compute(club, team_index, kind, formation, viewer, out);
     picking = 0;
+    return n;
+}
+
+/* The rating of each player of the club's squad for the star players of the squad list (star_players.c): his
+ * best value over the 11 slots of the formation, from the attributes that the viewer's screens show. Only
+ * reads the player records and the attribute getters 0x543280 and 0x5431e0. It makes no fixture search
+ * (next_fixture allocates on the game's heap) and asks no availability (0x7757d0): an injured or banned player
+ * has a rating too. A player who takes no slot, or whose key attributes are all hidden, has none and is not
+ * listed. Returns the count of players listed, at most max. */
+int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max)
+{
+    int n = 0;
+    for (uint32_t i = 0; i < 50 && n < max; i++) {
+        uint32_t staff = rd32(g_mem, club + SQUAD + 4 * i);
+        if (!staff || !rd32(g_mem, staff + PLAYER_DATA)) continue;
+        if (rd32(g_mem, staff) >= rd32(g_mem, STAFF_COUNT)) continue;     /* a virtual player */
+        Candidate c;
+        memset(&c, 0, sizeof c);
+        c.staff = staff;
+        c.data = rd32(g_mem, staff + PLAYER_DATA);
+        for (uint32_t k = 1; k <= ATTRIBUTES; k++) c.attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
+        int best = -1;
+        for (int s = 0; s < SLOTS; s++) {
+            int v = value(&c, formation[s]);
+            if (v > best) best = v;
+        }
+        if (best < 0) continue;
+        ids[n] = staff;
+        rating[n++] = best;
+    }
     return n;
 }
 
