@@ -218,6 +218,9 @@ CALLBACKS = {
     0x48C6D0: ("8b44241453565785", "Comp::build_fate_news_text, thiscall, ret 0x28"),
     # Issue 161 (news_text.c, season_nl.c): the text of a match item, and the group news of the Nations League.
     0x4B0010: ("53558b6c2414568b", "comp_util_read_fixture_from_news_slots (item, fixture, &slot), cdecl"),
+    # 0.8.0 slice 20 (picker.c): a player on loan, without a fixture.
+    0x4CF5A0: ("8b44240485c07503", "CONTRACT_MANAGER, the contract of a staff record (this, staff), ret 4"),
+    0x4CF6D0: ("8b44240485c07503", "CONTRACT_MANAGER, the loan contract of a staff record (this, staff), ret 4"),
     0x4B4590: ("8a44241083ec643c", "comp_util_write_group_qualify_news (team, code, record, fate, full, text), cdecl"),
 }
 

@@ -24,7 +24,7 @@ static void put(const char *text)
 
 static char *get(void)
 {
-    static char buf[16384];
+    static char buf[65536];
     FILE *f = host_fopen(path, "r");
     size_t n = f ? fread(buf, 1, sizeof buf - 1, f) : 0;
     if (f) fclose(f);
@@ -64,7 +64,10 @@ static void check_defaults(void)
     CHECK(!strcmp(options_string(OPT_SAVE_FOLDER), ""));
     CHECK(options_bool(OPT_SOUND) == 1);
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
-    CHECK(options_bool(OPT_ATTRIBUTE_COLOURS) == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_bool(OPT_STAR_PLAYERS) == 1);
+    CHECK(options_bool(OPT_POSITION_COLOURS) == 0 && options_bool(OPT_KEY_ATTRIBUTES) == 0);   /* 0.8.0 slice 20: off */
+    CHECK(options_bool(OPT_PLAN_INJURED) == 0 && options_bool(OPT_HIDE_GREY) == 0);
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);
@@ -82,6 +85,8 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_RATING_COLOURS) == 0 && options_bool(OPT_ASSIST_ICONS) == 0);
     CHECK(options_enum(OPT_CARD_ICONS) == CARDS_NORMAL && options_bool(OPT_GOAL_DIFFERENCE) == 0);
     CHECK(options_enum(OPT_SQUAD_COLUMNS) == SQUAD_TWO_COLUMNS);
+    for (int id = OPT_RULE_NO_UNPROTECTED; id <= OPT_RULE_INFLATION; id++)      /* 0.8.0 slice 5 */
+        CHECK(options_enum((OptionId)id) == 0 && !strcmp(options_string((OptionId)id), "off"));
     CHECK(options_enum(OPT_DATABASE) == DATABASE_3960);
     CHECK(!strcmp(options_string(OPT_DATABASE), "3.9.60"));   /* item 11 of 0.6.1: the original data */
     CHECK(options_enum(OPT_SEASON) == 0 && !strcmp(options_string(OPT_SEASON), "2001/02"));
@@ -112,6 +117,9 @@ int main(void)
     CHECK(strstr(get(), "full_player_search = on makes the player search list every player") != NULL);
     CHECK(strstr(get(), "\nchanging_rules = on\n") != NULL);
     CHECK(strstr(get(), "changing_rules = on lets the rules of each league and cup change each July") != NULL);
+    CHECK(strstr(get(), "\nno_unprotected_contracts = off\n") != NULL);
+    CHECK(strstr(get(), "# more_loans = off|2|3|4|5|6|7|8|9 (More loans per club).") != NULL);
+    CHECK(strstr(get(), "\ninflation = off\n") != NULL);
     CHECK(strstr(get(), "\nonline_play = on\n") != NULL);
     CHECK(strstr(get(), "\nsquad_numbers_99 = off\n") != NULL);
     CHECK(strstr(get(), "\ntext_size = normal\n") != NULL && strstr(get(), "\nside_bar_text = normal\n") != NULL);
@@ -122,7 +130,7 @@ int main(void)
     CHECK(strstr(get(), "online_play = on shows online games in the game list") != NULL);
     CHECK(strstr(get(), "\nseason = 2001/02\n") != NULL);
     CHECK(strstr(get(), "season = the season of a new game, 2001/02 to 2026/27.") != NULL);
-    static char first[16384];
+    static char first[65536];
     snprintf(first, sizeof first, "%s", get());
     options_load(path);                         /* a second start changes nothing */
     CHECK(!strcmp(first, get()));
@@ -159,7 +167,7 @@ int main(void)
         CHECK(has_one_line(t, (OptionId)id));
         CHECK(has_one_comment(t, (OptionId)id));
     }
-    static char again[16384];
+    static char again[65536];
     snprintf(again, sizeof again, "%s", t);
     options_load(path);                         /* the added lines are not added twice */
     CHECK(!strcmp(again, get()));
@@ -180,13 +188,43 @@ int main(void)
     CHECK(options_bool(OPT_SOUND) == 1);
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
     CHECK(options_enum(OPT_DISPLAY) == DISPLAY_WIDESCREEN);
-    CHECK(options_bool(OPT_ATTRIBUTE_COLOURS) == 0);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
     CHECK(options_bool(OPT_FASTER_DAYS) == 0);
     CHECK(options_bool(OPT_CONDITION_COLOURS) == 0);
     CHECK(options_bool(OPT_SQUAD_VIEWS) == 0);
     CHECK(options_bool(OPT_ATTRIBUTE_GROUPS) == 0);
     CHECK(options_bool(OPT_FOREIGN_COLOURS) == 0);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
+
+    /* 5a. attribute_colours (0.8.0 slice 15): an old on is bosman, an old off is off, the new words read, a bad word
+     * gives bosman, and options_set takes on and the new words (an old on is written as bosman). */
+    put("attribute_colours = on\nstar_players = off\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_bool(OPT_STAR_PLAYERS) == 0);
+    CHECK(!strstr(get(), "attribute_colours = bosman"));         /* the old line stays as it is */
+    put("attribute_colours = Classic\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_CLASSIC);
+    put("attribute_colours = no\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
+    put("attribute_colours = purple\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "classic") == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_CLASSIC && strstr(get(), "attribute_colours = classic\n"));
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "on") == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN && strstr(get(), "attribute_colours = bosman\n"));
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "off") == 1 && options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "rainbow") == 0);
+
+    /* 5a2. The slice 20 switches read their lines and write them with options_set. */
+    put("position_colours = on\nkey_attributes = on\nplan_injured = on\nhide_grey = on\n");
+    options_load(path);
+    CHECK(options_bool(OPT_POSITION_COLOURS) == 1 && options_bool(OPT_KEY_ATTRIBUTES) == 1);
+    CHECK(options_bool(OPT_PLAN_INJURED) == 1 && options_bool(OPT_HIDE_GREY) == 1);
+    CHECK(options_set(OPT_HIDE_GREY, "off") == 1 && options_bool(OPT_HIDE_GREY) == 0 && strstr(get(), "hide_grey = off\n"));
 
     /* 5b. full_player_search (0.5.0 slice 5): off by default, on when the file says so. */
     put("full_player_search = on\n");
@@ -322,7 +360,7 @@ int main(void)
     free(big);
 
     /* 8. options_set: switches, choices and text, through the temporary file and a rename. */
-    char tmp2[1100], bak2[1100], snap[16384];
+    char tmp2[1100], bak2[1100], snap[65536];
     snprintf(tmp2, sizeof tmp2, "%s.tmp", path);
     snprintf(bak2, sizeof bak2, "%s.bak", path);
     /* 8a. A switch: the line changes, the comments, the other lines and the CRLF stay. */

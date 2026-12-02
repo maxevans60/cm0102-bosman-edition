@@ -80,6 +80,8 @@ void o_008040a0(void);
 void o_004671f0(void);
 void foreign_cell_button(void);
 void side_bar_cell_before(void);
+uint32_t star_players_before(void);
+void star_players_made(int widget, uint32_t person);
 
 /* One item of a popup: an id and its data, as the Filter items (0x458b45, 0x458bb6). */
 static void popup_item(uint32_t popup, uint32_t t, uint32_t id, uint32_t data)
@@ -122,7 +124,9 @@ RT_WRAP(008040a0, cell_button)
     }
     if (site != rt_site_squad_clear || rt_arg(9) != CLEAR_ID || (node_slot(7) & PENALTY_VIEW)) {
         if (site == rt_site_squad_clear) clear_made = 1;
+        uint32_t star = star_players_before();     /* the staff record of a name that gets a star (star_players.c) */
         o_008040a0();
+        if (star && !rt_unwinding) star_players_made((int16_t)cpu.eax, star);
         return;
     }
     clear_made = 1;

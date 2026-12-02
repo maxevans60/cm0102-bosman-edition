@@ -21,7 +21,8 @@ Code: 0x722ed0 gives each team 8 columns with the weights 14, 1, 5, 1, 70, 21, 7
 
 ## 103 Assist icons
 
-- Code: `player_search_record_scouted_club_match` 0x7bd310 copies fields of the same 0x49 record into the ten-match ring of the player search: goals (+0x21), rating (+0x35), yellow cards (+0x2c), red cards (+0x2d) and the byte at +0x27 into ring byte +0x17, which `player_search_slot_sum_assists` 0x7bd8c0 adds up. Inference: +0x27 is the assists count. The name of 0x7bd8c0 is a function map hint (medium), and no run has checked the byte against a goal. The Ghidra name of the ring byte is the only evidence.
+- Code: `player_search_record_scouted_club_match` 0x7bd310 copies fields of the same 0x49 record into the ten-match ring of the player search: goals (+0x21 to ring +0x16), conceded (+0x22 to +0x18), assists (+0x27 to +0x17), yellow cards (+0x2c), red cards (+0x2d) and rating (+0x35).
+- Confirmed (2 December 2026, dossiers): record +0x27 is the assists count. `CONTRACT_MANAGER::update_after_match` 0x4ca6d0 pays `record[+0x21] * contract[+0x10]` (goal bonus), `record[+0x27] * contract[+0x14]` (the second bonus field, the assist bonus of `STAFF_CONTRACT::set_bonus` 0x85f7d0) and, for a clean sheet with `record[+0x22]` zero, `contract[+0x18]`. `PlayerStats::record_match` 0x7c0d70 adds +0x21 to stat 2 (goals), +0x22 to stat 3 (conceded) and +0x27 to stat 6, which `compare_players_by_assists_then_name` 0x487360 sorts as assists.
 - Display: a new column after the name (weight 8). Its labels are made after the build and updated after each 0x723350, as the condition column of `match_columns`. The text is "A" for each assist up to 3, then "Ax4" and so on, in light cyan. Option `assist_icons`, off.
 
 ## 105 Goal difference column

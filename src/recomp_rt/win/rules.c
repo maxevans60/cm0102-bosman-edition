@@ -1,0 +1,206 @@
+/* The rule options of a game (rules.h).
+ *
+ * The part bosman_rules.dat of a save, version 1, 136 bytes, little endian:
+ *   +0  u32 format version (1)
+ *   +4  u32 length of the part in bytes (136)
+ *   +8  128 bytes, one for each id of rules_list.h: 0 off, else the value
+ * The part is written only when a byte is not 0, so a save with every rule option off has no such part. A byte of an
+ * id that this version does not know, and a value that its row does not have, count as off, stay in the game and go
+ * back into its saves. A later version only adds fields after the bytes and makes the length larger: this version
+ * keeps the version and the bytes after +136 and writes them back. A part that ends early is damaged, and its game is
+ * not loaded (season.c). The container, the order of the writes and the proof that the original skips our parts:
+ * season.c and docs/research/2026-12-02-rule-options-0.8.0.md. */
+#include "rules.h"
+#include "save_part.h"
+#include "season.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define PART_NAME "bosman_rules.dat"
+#define PART_VERSION 1u
+#define HEAD 8u
+#define PART_SIZE (HEAD + RULE_IDS)
+#define PART_MAX (1u << 20)        /* only stops a damaged row from asking for a block of gigabytes */
+
+const char *const rule_headings[RULE_HEADINGS] = {
+    "Contracts and transfers", "Loans", "Players and regens", "Manager", "Match engine", "Money",
+};
+
+const RuleRow rule_rows[] = {
+#define X(NAME, id, heading, key, values, first, label) {id, OPT_RULE_##NAME, heading, key, values, label, first},
+    RULE_LIST(X)
+#undef X
+};
+const int rule_row_count = (int)(sizeof rule_rows / sizeof rule_rows[0]);
+
+static RuleSet now;                /* the game that runs: all 0 with none */
+static int active;                 /* a game runs, or is being made or loaded */
+
+/* The row of an id, NULL for an id that this version does not know. */
+static const RuleRow *row_of(int id)
+{
+    static const RuleRow *by_id[RULE_IDS];
+    static int made;
+    if (!made) {
+        for (int i = 0; i < rule_row_count; i++) by_id[rule_rows[i].id] = &rule_rows[i];
+        made = 1;
+    }
+    return id >= 0 && id < RULE_IDS ? by_id[id] : NULL;
+}
+
+int rule_words(const RuleRow *r)
+{
+    int n = 1;
+    for (const char *p = r->values; *p; p++) n += *p == '|';
+    return n;
+}
+
+void rule_word(const RuleRow *r, int n, char *out, int room)
+{
+    const char *p = r->values;
+    while (n-- > 0 && (p = strchr(p, '|'))) p++;
+    size_t len = p ? strcspn(p, "|") : 0;
+    snprintf(out, (size_t)room, "%.*s", (int)len, p ? p : "");
+}
+
+static int word_of(const RuleRow *r, int value)
+{
+    int n = value - r->first + 1;
+    return value > 0 && n >= 1 && n < rule_words(r) ? n : 0;
+}
+
+static int value_of(const RuleRow *r, int word) { return word > 0 ? r->first + word - 1 : 0; }
+
+int rule_next_word(const RuleRow *r) { return season_code_on() ? options_enum(r->option) : 0; }
+int rule_game_word(const RuleRow *r) { return word_of(r, now.value[r->id]); }
+
+int rule_value(int id)
+{
+    const RuleRow *r = row_of(id);
+    return r ? value_of(r, rule_game_word(r)) : 0;
+}
+
+int rule_on(int id) { return rule_value(id) != 0; }
+
+int rule_data_value(int id)
+{
+    const RuleRow *r = row_of(id);
+    return active ? rule_value(id) : r ? value_of(r, rule_next_word(r)) : 0;
+}
+
+void rules_free(RuleSet *set)
+{
+    free(set->tail);
+    memset(set, 0, sizeof *set);
+}
+
+void rules_reset(void)
+{
+    rules_free(&now);
+    active = 0;
+}
+
+static void log_rules(const char *what)
+{
+    for (int i = 0; i < rule_row_count; i++) {
+        int n = rule_game_word(&rule_rows[i]);
+        if (!n) continue;
+        char word[16];
+        rule_word(&rule_rows[i], n, word, sizeof word);
+        fprintf(stderr, "recomp: %s: rule option %s = %s\n", what, rule_rows[i].key, word);
+    }
+}
+
+/* The rule options that act at the load of the database, before the game is made: Start New Game loads the data
+ * again when one of them is not as at the last load (season_dates.c). */
+static const int data_rules[] = {RULE_LOAD_ALL_PLAYERS, RULE_REAL_PLAYERS};
+#define DATA_RULES ((int)(sizeof data_rules / sizeof data_rules[0]))
+static int loaded_with[DATA_RULES];
+
+void rules_new_game(int data_loaded)
+{
+    rules_reset();
+    for (int i = 0; i < rule_row_count; i++)
+        now.value[rule_rows[i].id] = (uint8_t)value_of(&rule_rows[i], rule_next_word(&rule_rows[i]));
+    if (data_loaded)        /* changed on a screen after Start New Game: the data in memory fits the old value */
+        for (int i = 0; i < DATA_RULES; i++) now.value[data_rules[i]] = (uint8_t)loaded_with[i];
+    active = 1;
+    log_rules("new game");
+}
+
+void rules_take(RuleSet *set)
+{
+    rules_reset();
+    now = *set;
+    memset(set, 0, sizeof *set);
+    active = 1;
+    log_rules("loaded game");
+}
+
+static uint32_t get32(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+static void put32(uint8_t *p, uint32_t v)
+{
+    for (int i = 0; i < 4; i++) p[i] = (uint8_t)(v >> (8 * i));
+}
+
+int rules_read(const char *host, RuleSet *out)
+{
+    memset(out, 0, sizeof *out);
+    uint8_t *data = NULL;
+    uint32_t size = 0;
+    int result = save_part_read(host, PART_NAME, PART_SIZE, PART_MAX, &data, &size);
+    if (result != 1) return result;
+    uint32_t version = get32(data), length = get32(data + 4);
+    result = -1;
+    if (version < 1 || length < PART_SIZE || length > size) goto done;
+    uint32_t tail = length - PART_SIZE;
+    if (tail) {
+        out->tail = malloc(tail);
+        if (!out->tail) goto done;
+        memcpy(out->tail, data + PART_SIZE, tail);
+        out->tail_size = tail;
+    }
+    memcpy(out->value, data + HEAD, RULE_IDS);
+    out->version = version;
+    result = 1;
+done:
+    free(data);
+    return result;
+}
+
+int rules_part_needed(void)
+{
+    for (int i = 0; i < RULE_IDS; i++)
+        if (now.value[i]) return 1;
+    return now.tail_size != 0;
+}
+
+int rules_write(const char *host)
+{
+    uint32_t size = PART_SIZE + now.tail_size;
+    uint8_t *data = malloc(size);
+    if (!data) return 1;
+    put32(data, now.version > PART_VERSION ? now.version : PART_VERSION);
+    put32(data + 4, size);
+    memcpy(data + HEAD, now.value, RULE_IDS);
+    if (now.tail_size) memcpy(data + PART_SIZE, now.tail, now.tail_size);
+    int bad = save_part_add(host, PART_NAME, data, size);
+    free(data);
+    return bad;
+}
+
+void rules_data_loaded(void)
+{
+    for (int i = 0; i < DATA_RULES; i++) loaded_with[i] = rule_data_value(data_rules[i]);
+}
+
+int rules_data_stale(void)
+{
+    for (int i = 0; i < DATA_RULES; i++)
+        if (loaded_with[i] != rule_data_value(data_rules[i])) return 1;
+    return 0;
+}
+
+void rules_data_forget(void) { memset(loaded_with, 0, sizeof loaded_with); }
