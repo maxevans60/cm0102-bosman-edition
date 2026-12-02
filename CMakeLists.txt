@@ -248,6 +248,8 @@ if(NOT WIN32)
     add_test(NAME same_save_base_game COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/smoke/base_game_runs_check.py")
     add_test(NAME same_save_rules_pair_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/smoke/rules_pair_table_check.py")
     add_test(NAME seasons_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_db_table.py" --check)
+    # The real players list (0.8.0 slice 31): the committed list alone, no private data.
+    add_test(NAME real_players_list COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/real_players/check_list.py")
     add_test(NAME season_credits COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/check_credits.py")
     # Issue 138 (0.7.3): the site roadmap shows Done only for issues closed as completed.
     add_test(NAME site_roadmap COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/roadmap_check.py")
