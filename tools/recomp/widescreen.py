@@ -280,3 +280,9 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
+
+# The under-offer mark of a private bid (0.8.0 slice 6).
+from private_bids import INSNS as PRIVATE_BIDS_INSNS  # noqa: E402
+
+assert not set(PRIVATE_BIDS_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(PRIVATE_BIDS_INSNS)

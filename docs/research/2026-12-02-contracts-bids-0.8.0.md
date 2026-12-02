@@ -17,8 +17,9 @@ Other readers of 0xae233c (contract length, wages, compensation, disputes) keep 
 
 | Address | What it does | What we change |
 |---|---|---|
-| 0x8d1130 | Recipients of the news of an offer. Flags: 1 bidder, 2 selling club, 4 the loan club and the other bidders, 8 the player's club and the human clubs with the player on the shortlist, 0x10 press, with 0x20 only for a public offer (+0x2d not 0) | None |
-| 0x842180 | Collects the clubs interested in a player. Argument 3 (humans) = 3 takes no human manager (0x8421a0). Argument 4 = 1 takes no club shortlist | In the call at 0x8d1479, with the option on and +0x2d = 0, argument 3 becomes 3 |
+| 0x8d1130 | Recipients of the news of an offer. Flags: 1 bidder, 2 selling club, 4 the loan club and the other bidders whose offers are open (0x8d12f5), 8 the player's club and the human clubs with the player on the shortlist, 0x10 press, with 0x20 only for a public offer (+0x2d not 0) | None |
+| 0x842180 | Collects the clubs interested in a player. Argument 3 (humans) = 3 takes no human manager (0x8421a0). Argument 4 = 1 takes no club shortlist | In the call at 0x8d1479, with the option on, +0x2d = 0 and a computer bidder (+8), argument 3 becomes 3 |
+| 0x8cde70 | The under-offer mark. The human's view also marks a shortlisted player with a private bid (0x8ce050) | At 0x8ce052 a hidden bid does not count (`tools/recomp/private_bids.py`) |
 | 0x8c0080 | Accepts a bid. It makes the offer public only with its last argument; the calls of the computer clubs (0x8c8090, 0x8c63a0) pass 0 | None |
 | 0x8c1290 | Makes the bid of a club of high reputation public at random | None |
 

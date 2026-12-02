@@ -415,6 +415,9 @@ void rt_match_day_set_place(uint32_t list);
 /* Test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c, tools/recomp/market_weekly.py at
  * 0x5cdc4e): the Enable Computer Bids flag that the day loop reads, 0 on days that are not Mondays when it is on. */
 uint32_t rt_market_bids_flag(uint32_t flag);
+/* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
+ * the private bid of a computer club with the option on. */
+uint32_t rt_private_bid_hidden(uint32_t offer);
 /* The dates of a season database's player_setup.cfg (open item 229, win/player_setup.c, tools/recomp/player_setup.py
  * in player_setup_apply_line 0x7a3a10): a year of the file (low 16 bits) moved by the rule of the database's contract
  * ends in a season game; the high bits stay. */
