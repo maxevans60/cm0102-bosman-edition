@@ -8,7 +8,7 @@
  * (0x59087e). The screen below then gets its input called with -1 and 0xb77c84 = 1, the flag that only the main
  * loop sets for that call. At 0x81c4c0..0x81c4e0 the input reads both globals, writes the file's stem to the last
  * save name (game options + 0x113, _splitpath 0x944cff at 0x81c527), calls load_game_data 0x82a9c0 (0x81c53a)
- * and frees the string (0x944c94). A failed load shows the box of the original and stays on Setup Game.
+ * and frees the string (0x944c94). A load that fails does not return to Setup Game (see below).
  *
  * The button does the same without the list: it sets the two globals for the newest saved game of the folder of the
  * list, then calls the original input with -1 and the flag. The button changes no game state itself.
@@ -17,7 +17,8 @@
  * one that a newer version made (box "Load Game", return 0), and a refused or failed load with neither error flag
  * 0xdd7134 and 0xdd7138 set ends at 0x81c60f..0x81c67d in the box and exit(-1). So the button takes only a save that
  * the list would show (the archive header test of check_saved_game_file 0x838e10, 0x9331c0 zget_archive_id) and that
- * season.c would not refuse (season_save_refused). A save that fails later, in the original's own load (a damaged
+ * season.c would not refuse (season_save_refused: the build of the screen asks with a pure read, the click asks again
+ * with the news fields, as the load that follows sets that state anyway). A save that fails later, in the original's own load (a damaged
  * file body, another database), meets the same exit as a choice from the list: the button adds no check for it.
  * With no such save the button is grey.
  *
@@ -58,18 +59,19 @@ static const char *folder(void)
  * original's caller has no way back from a refusal: 0x81c53a returns 0, no error screen is set, and 0x81c60f ends in
  * the box and exit(-1) at 0x81c67d. A save with a damaged season part, or one of a newer version that cannot be
  * read, is therefore skipped, as a file without the archive header is; the next newest save is taken. */
-static int accept(const char *winpath) { return !season_save_refused(winpath); }
+static int accept_build(const char *winpath) { return !season_save_refused(winpath, 0); }   /* pure read */
+static int accept_click(const char *winpath) { return !season_save_refused(winpath, 1); }  /* the load follows */
 
-static int newest(char *name, size_t room)
+static int newest(char *name, size_t room, int click)
 {
     const char *dir = folder();
-    return dir && win_newest_save(dir, name, room, accept);
+    return dir && win_newest_save(dir, name, room, click ? accept_click : accept_build);
 }
 
 void save_last_item(uint32_t item)
 {
     char name[300];
-    int has = newest(name, sizeof name);
+    int has = newest(name, sizeof name, 0);
     wr16(g_mem, item, 0xffff);
     wr16(g_mem, item + 2, has ? 0 : rd16(g_mem, TEXT_GREY));
     win_put_str(item + 4, LABEL, ITEM_TEXT_SIZE);
@@ -81,7 +83,7 @@ int save_last_click(void)
 {
     char name[300], path[FOLDER_BYTES];
     const char *dir = folder();
-    if (!dir || !newest(name, sizeof name) || !save_join(path, sizeof path, FOLDER_BYTES, dir, name)) {
+    if (!dir || !newest(name, sizeof name, 1) || !save_join(path, sizeof path, FOLDER_BYTES, dir, name)) {
         fprintf(stderr, "recomp: restore last saved game: no saved game to load\n");
         return 0;
     }
