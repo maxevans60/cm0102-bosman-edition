@@ -147,13 +147,14 @@ static int fixed_width(int font, const char *s) { return (int)strlen(s) * (font 
 /* The side bar's font: the largest in which a text fits in two lines. */
 static void check_bar_font(void)
 {
-    CHECK(screen_bar_font("Find", 102, fixed_width) == 3);
-    CHECK(screen_bar_font("Continue Game", 102, fixed_width) == 3);          /* two lines */
-    CHECK(screen_bar_font("Competitions", 102, fixed_width) == 2);           /* 120 pixels in font 3: drew nothing */
-    CHECK(screen_bar_font("Competitionsxxxxxxxx", 102, fixed_width) == 1);   /* fits in no font */
-    CHECK(screen_bar_font("Saturday\n14.7.01 AM", 102, fixed_width) == 3);
-    CHECK(screen_bar_font("Saturday\n14.12.01 EVE", 102, fixed_width) == 2); /* three lines in font 3 */
-    CHECK(screen_bar_font("", 102, fixed_width) == 3);
+    CHECK(screen_bar_font("Find", 127, fixed_width) == 3);
+    CHECK(screen_bar_font("Continue Game", 127, fixed_width) == 3);          /* two lines */
+    CHECK(screen_bar_font("Competitions & x", 127, fixed_width) == 3);        /* two lines */
+    CHECK(screen_bar_font("International", 127, fixed_width) == 2);          /* 130 pixels in font 3: drew nothing */
+    CHECK(screen_bar_font("Competitionsxxxxxxxxxx", 127, fixed_width) == 1);   /* fits in no font */
+    CHECK(screen_bar_font("Saturday\n14.7.01 AM", 127, fixed_width) == 3);
+    CHECK(screen_bar_font("Saturday\nWed 14.12.01 EVE", 127, fixed_width) == 2); /* three lines in font 3 */
+    CHECK(screen_bar_font("", 127, fixed_width) == 3);
 }
 
 int main(void)
