@@ -137,6 +137,11 @@ if(NOT WIN32)
     add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
     target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)
     add_test(NAME load_all COMMAND load_all_test)
+    # No unprotected contracts and hidden private bids (0.8.0 slice 6).
+    add_executable(contracts_bids_test tests/rules/test_contracts_bids.c src/recomp_rt/win/no_unprotected.c
+        src/recomp_rt/win/private_bids.c)
+    target_include_directories(contracts_bids_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME contracts_bids COMMAND contracts_bids_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
