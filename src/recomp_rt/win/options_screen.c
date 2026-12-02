@@ -190,10 +190,11 @@ static const char *const size_text[] = {"Normal", "Large"}, *const size_word[] =
 static const char *const cards_text[] = {"Normal", "Small"}, *const cards_word[] = {"normal", "small"};
 static const char *const squad_text[] = {"Two", "Three"}, *const squad_word[] = {"two", "three"};
 
+/* A label is at most as wide as "Space to continue" in font 3: the label column of classic mode cuts a wider one. */
 static const Row rows[] = {
     {1, OPT_DISPLAY, ROW_DISPLAY, "Display mode", "Applies at the next start"},
     {1, OPT_SHARP_PICTURE, ROW_SWITCH, "Sharp picture", ""},
-    {1, OPT_REMEMBER_WINDOW, ROW_SWITCH, "Remember window", ""},
+    {1, OPT_REMEMBER_WINDOW, ROW_SWITCH, "Keep window", "Its size and place"},
     {1, OPT_SOUND, ROW_SWITCH, "All sound", "Applies at the next start"},
     {1, OPT_ATTRIBUTE_COLOURS, ROW_COLOURS, "Attribute colours", ""},
     {1, OPT_CONDITION_COLOURS, ROW_SWITCH, "Condition colours", ""},
@@ -213,13 +214,13 @@ static const Row rows[] = {
     {2, OPT_FULL_PLAYER_SEARCH, ROW_SWITCH, "Full player search", "From the next game day"},
     {2, OPT_FASTER_DAYS, ROW_SWITCH, "Faster holidays", ""},
     {2, OPT_SAVE_BACKUPS, ROW_SWITCH, "Save backups", ""},
-    {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, "Finances of any club", ""},
-    {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Pause on minor injury", "Opens your tactics"},
+    {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, "Any club finances", ""},
+    {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Pause on injury", "Minor injuries\nOpens your tactics"},
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Changing rules", "Default for a new game\nSetup Game sets each game"},
     {2, OPT_SAVE_FOLDER, ROW_PATH, "Save folder", "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
-    {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Squad numbers 1 to 99", "New numbers from now on\nNew games keep database numbers"},
+    {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Numbers 1 to 99", "Squad numbers from now on\nNew games keep database numbers"},
     {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
     {4, OPT_KEY_ATTRIBUTES, ROW_SWITCH, "Key attributes", "Player profile"},
     {4, OPT_HIDDEN_ATTRIBUTES, ROW_SWITCH, "Hidden attributes", "Second page of the\nprofile's attributes"},
