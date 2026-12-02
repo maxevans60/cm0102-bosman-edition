@@ -37,8 +37,8 @@ static void item(int32_t pounds, uint32_t id, uint32_t popup)
     rt_callback(TO_CURRENCY, 3, a);
     uint32_t amount = rd32(g_mem, SCRATCH);
     cpu.ecx = SCRATCH;
-    uint32_t low = rt_callback(ROUNDED, 1, five);
-    uint32_t t[5] = {TEXT, 2000, low, cpu.edx, 5};
+    uint64_t rounded = rt_callback64(ROUNDED, 1, five);     /* rt_callback gives edx back as it was before the call */
+    uint32_t t[5] = {TEXT, 2000, (uint32_t)rounded, (uint32_t)(rounded >> 32), 5};
     cpu = saved;
     rt_callback(CASH_TEXT, 5, t);
     cpu = saved;
