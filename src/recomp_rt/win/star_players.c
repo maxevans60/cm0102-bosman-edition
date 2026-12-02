@@ -18,7 +18,7 @@
  * The ranking runs once for each build of the list, at its first name. A mark is the display, the widget
  * number and the staff record of a name (star_rank.h). The display reset 0x55f7c0 (names.c) forgets the
  * marks of that display and the ranking, and a mark counts only while the top screen is the squad screen
- * 0x456900. The squad list puts two names in one row (0x45c013), so the marks do not depend on rows.
+ * node 0x454900 with tab 1 (0x456900 is a callee of it, called at 0x455266). The squad list puts two names in one row (0x45c013), so the marks do not depend on rows.
  * Nothing is measured with the game's text engine (names.c: that moves the game's memory). The star is
  * drawn before names.c takes the hash of the widget, so covered() (clickable names) counts it as drawn text.
  */
@@ -50,7 +50,8 @@ extern const uint32_t rt_site_squad_name;
 #define CLUB_SIZE 0x245u
 #define PROFILE_ID 0x7d7u           /* a name button: a staff profile (foreign.c) */
 #define PROFILE_ID_2 0x7dcu
-#define SQUAD_BUILD 0x456900u       /* the build function of the squad screen: [top node] */
+#define SQUAD_BUILD 0x454900u       /* the build of the club screen node (pushed at 0x453e2c, 0x454444): [top node] */
+#define SQUAD_TAB 1                 /* node slot 4: tab 1 is the squad list (assistant.c) */
 #define TOP_NODE (SCREENS + 0x7d4u + 0x0eu)
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
@@ -146,7 +147,7 @@ void star_players_widget_drawn(uint32_t w)
 {
     if (!marks.n || rd32(g_mem, NO_DRAW) || !options_bool(OPT_STAR_PLAYERS)) return;
     uint32_t node = rd32(g_mem, TOP_NODE);
-    if (!node || rd32(g_mem, node) != SQUAD_BUILD) return;
+    if (!node || rd32(g_mem, node) != SQUAD_BUILD || node_slot(4) != SQUAD_TAB) return;
     int mark = 0;
     for (int i = 0; i < marks.n && !mark; i++) {
         uint32_t first = marks.m[i].display + WIDGETS;
