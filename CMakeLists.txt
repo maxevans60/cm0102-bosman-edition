@@ -145,7 +145,7 @@ if(NOT WIN32)
     # The rule options of the match engine (0.8.0 slices 11 and 29).
     add_executable(match_rules_test tests/match_rules/test_match_rules.c src/recomp_rt/win/creativity_marking.c
         src/recomp_rt/win/fitness_keepers.c)
-    target_include_directories(match_rules_test PRIVATE src/recomp_rt/win)
+    target_include_directories(match_rules_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME match_rules COMMAND match_rules_test)
     # No foreign player limits (0.8.0 slice 7): the calls it acts on.
     add_executable(foreign_limits_test tests/rules/test_foreign_limits.c)
