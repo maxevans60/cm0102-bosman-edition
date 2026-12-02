@@ -19,7 +19,7 @@
     X(HALF_SIGNING_FEES,    8, 0, "half_signing_fees",        "off|on", 1, "Half signing-on fees") \
     X(NO_NATION_BIAS,       9, 0, "no_budget_nation_bias",    "off|on", 1, "No nation bias in transfer budgets") \
     X(FAR_FUTURE_TRANSFERS, 10, 0, "far_future_transfers",    "off|on", 1, "Future transfers further ahead") \
-    X(JANUARY_CL,           11, 0, "january_transfers_cl",    "off|on", 1, "January signings play in Champions League") \
+    X(JANUARY_CL,           11, 0, "january_transfers_cl",    "off|on", 1, "January signings in Champions League") \
     X(SHORT_FA_APPEAL,      12, 0, "short_fa_appeals",        "off|on", 1, "Shorter time limit for FA appeals") \
     X(NON_EU_LOANS,         20, 1, "non_eu_loans",            "off|on", 1, "Loans of non-EU players") \
     X(NO_EU_LOAN_RULE,      21, 1, "no_eu_loan_rule",         "off|on", 1, "No EU-only rule for loans") \
