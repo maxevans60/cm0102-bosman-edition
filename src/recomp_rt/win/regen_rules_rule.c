@@ -1,4 +1,4 @@
-/* The regen fixes (0.8.0 slice 10) without game memory: regen_rules.h. */
+/* The regen rule options (0.8.0 slices 10 and 28) without game memory: regen_rules.h. */
 #include "regen_rules.h"
 
 /* Positioning of the players with a current ability of 30 or more in the 2001 data after the original's conversion
@@ -19,3 +19,23 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
 }
 
 int regen_strong(int reputation) { return reputation >= 7500; }
+
+int regen_keeps_playing(int retirements, int player, int kind, int age, int goalkeeper)
+{
+    if (!retirements || !player || (kind != 1 && kind != 2 && kind != 0x10)) return 0;
+    return retirements == 2 || age < (goalkeeper ? 37 : 34);
+}
+
+int regen_new_game_count(int level, int original, int rows, int rows_kept, int players, int players_kept,
+                         int preferences, int preferences_kept)
+{
+    static const int tenths[] = {10, 13, 15, 19};
+    if (level < 1 || level > 3 || original < 0) return original;
+    long long n = (long long)original * tenths[level] / 10;
+    int room = rows - rows_kept;
+    if (players - players_kept < room) room = players - players_kept;
+    if (preferences - preferences_kept < room) room = preferences - preferences_kept;
+    room -= 0x52e;                  /* the spare rows that the original adds after the trim (0x525f9b) */
+    if (n > room) n = room;
+    return n < original ? original : (int)n;
+}

@@ -1,7 +1,8 @@
-/* The rule option RULE_REGEN_FIXES (0.8.0 slice 10, issue 129), for PLAYER_REGEN. The addresses and what the original
+/* The rule options for new players and retirements (0.8.0 slices 10 and 28, issues 129 and 215). The addresses and what the original
  * does are in docs/research/2026-12-02-regen-rules-0.8.0.md. The constants of the original that the sites of
  * tools/recomp/regen_rules.py replace come from here, and each is the original's with the option off.
  *
+ * RULE_REGEN_FIXES
  * 1. Clubs. pick_best_club_for_player 0x7ad0e0 and pick_club_from_nation_list 0x7ad590 give a new player to a club
  *    with fewer than 50 players (0x7ad1bd, 0x7ad6aa). The fix takes 45. With no such club he stays without one.
  * 2. Ages. 0x7abac0 gives 23 to 27 years to a new player of a nation that is not loaded and had fewer than 350
@@ -10,15 +11,40 @@
  *    with no limit (0x5d54b9), and to a defender or keeper of 30 to 32 below 15 (0x5d5740). 0x7abac0 takes away
  *    Anticipation and Decisions from the player data that it gives to the new player, but never Positioning, so the
  *    growth of each career stays in the data for the next one. The fix rolls Positioning again, in the spread of
- *    the 2001 data, before 0x7abac0 brings the attributes into line. */
+ *    the 2001 data, before 0x7abac0 brings the attributes into line.
+ *
+ * RULE_REGEN_STRONG_NATIONS: a new player who would get the older ages of 2, with a potential of 120 or more, goes to
+ * a random nation of reputation 7,500 or more. He keeps the ages of his old nation: the sites 0x7abe92 and 0x7abea0
+ * read that nation. With RULE_REGEN_FIXES he gets the young ages. The nations in need of youth_pool.c come first.
+ * RULE_BRAZIL_COMMON_NAMES: the wrap of database_get_empty_common_name 0x53a5b0 gives a common name of Brazil to a
+ * new player of Brazil, at the call 0x7abd91 only.
+ * RULE_RETIREMENTS: the wrap of PLAYER_REGEN::add_retirement 0x7a8510 (hot_loops.c) leaves a player out of the list.
+ * RULE_MANAGERS_RETIRE_LATER: the age limits of staff who do not play, at 0x7a73ff, 0x7a743e, 0x7a7ab5, 0x7a7af3.
+ * RULE_ANY_AGE: the ages that the new game's checks let pass, at 0x53684b, 0x536850, 0x537c71, 0x537c75.
+ * RULE_B_TEAM_50: the squad size of 0x541e60. RULE_MORE_REGENS: the count of 0x524d70 at 0x525f91.
+ * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750. */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "rules.h"
+#include "youth_pool.h"
 #include "win.h"
 #include "../rt_host.h"
 
 #define PLAYER_TABLE 0xae23c4u      /* the player data, 0x46 bytes a player */
 #define PLAYER_SIZE 0x46u
+#define PLAYER_COUNT 0xae236cu
+#define STAFF_TABLE 0xae23bcu       /* 0x6e bytes a staff */
+#define STAFF_COUNT 0xae2364u
+#define STAFF_SIZE 0x6eu
+#define PREFERENCES_COUNT 0xae2370u
+#define NATION_TABLE 0xae23a8u      /* 0x122 bytes a nation */
+#define NATION_COUNT 0xae2350u
+#define NATION_SIZE 0x122u
+#define KEY_BRAZIL 0x9cf260u        /* the nation row of Brazil */
+#define NAME_INDEX 0xae2338u        /* 0x24 bytes a nation */
+#define COMMON_NAMES 0xae23f8u      /* 0x3c bytes a name, the nation at +0x37 */
+#define COMMON_COUNT 0xae23a0u
+#define NAME_SIZE 0x3cu
 #define F_RANDOM 0x0090cfc0u        /* utils_random, cdecl (n): 0 to n - 1 */
 
 int regen_game_random(int n)
@@ -31,10 +57,88 @@ int regen_game_random(int n)
     return (int)k;
 }
 
+static uint32_t pool_player(uint32_t pool) { return rd32(g_mem, PLAYER_TABLE) + rd32(g_mem, pool) * PLAYER_SIZE; }
+
 uint32_t rt_regen_club_limit(void) { return rule_on(RULE_REGEN_FIXES) ? 45u : 50u; }
 uint32_t rt_regen_older_limit(void) { return rule_on(RULE_REGEN_FIXES) ? 0u : 0x15eu; }
 
-static uint32_t pool_player(uint32_t pool) { return rd32(g_mem, PLAYER_TABLE) + rd32(g_mem, pool) * PLAYER_SIZE; }
+uint32_t rt_any_age(uint32_t original, uint32_t wide) { return rule_on(RULE_ANY_AGE) ? wide : original; }
+uint32_t rt_manager_retires(uint32_t original, uint32_t later)
+{
+    return rule_on(RULE_MANAGERS_RETIRE_LATER) ? later : original;
+}
+uint32_t rt_b_team_squad(void) { return rule_on(RULE_B_TEAM_50) ? 50u : 48u; }
+int rt_no_position_complaints(void) { return rule_on(RULE_NO_POSITION_COMPLAINTS); }
+
+uint32_t rt_new_game_regens(uint32_t original, uint32_t kept, uint32_t players_kept, uint32_t preferences_kept)
+{
+    return (uint32_t)regen_new_game_count(rule_value(RULE_MORE_REGENS), (int)original, (int)rd32(g_mem, STAFF_COUNT),
+                                          (int)kept, (int)rd32(g_mem, PLAYER_COUNT), (int)players_kept,
+                                          (int)rd32(g_mem, PREFERENCES_COUNT), (int)preferences_kept);
+}
+
+static uint32_t age_nation;         /* the old nation of a new player that a strong nation gets, in the call */
+
+uint32_t rt_regen_age_nation(uint32_t nation) { return age_nation ? age_nation : nation; }
+void regen_set_age_nation(uint32_t nation) { age_nation = nation; }
+
+int regen_strong_nation(uint32_t pool, uint32_t nation)
+{
+    if (!rule_on(RULE_REGEN_STRONG_NATIONS) || (int16_t)rd16(g_mem, pool_player(pool) + 7) < REGEN_TALENT ||
+        regen_strong((int16_t)rd16(g_mem, nation + 0x8e)) ||
+        !youth_pool_older_rule(g_mem[nation + 0x11c], (int)rd32(g_mem, nation + 0x88)))
+        return -1;
+    uint32_t table = rd32(g_mem, NATION_TABLE);
+    int count = (int)rd32(g_mem, NATION_COUNT), strong = 0, pick;
+    for (int n = 0; n < count; n++) {
+        uint32_t r = table + (uint32_t)n * NATION_SIZE;
+        strong += rd32(g_mem, r + 0x71) && regen_strong((int16_t)rd16(g_mem, r + 0x8e));
+    }
+    if (!strong) return -1;
+    pick = regen_game_random(strong);
+    if (rt_unwinding) return -1;
+    for (int n = 0; n < count; n++) {
+        uint32_t r = table + (uint32_t)n * NATION_SIZE;
+        if (rd32(g_mem, r + 0x71) && regen_strong((int16_t)rd16(g_mem, r + 0x8e)) && !pick--) return n;
+    }
+    return -1;
+}
+
+int regen_rules_keeps_playing(uint32_t entry)
+{
+    int value = rule_value(RULE_RETIREMENTS);
+    if (!value) return 0;
+    uint32_t s = rd32(g_mem, STAFF_TABLE) + rd32(g_mem, entry) * STAFF_SIZE, p = rd32(g_mem, s + 0x61);
+    return regen_keeps_playing(value, p != 0, g_mem[entry + 0x18], (int8_t)g_mem[s + 0x18],
+                               p && (int8_t)g_mem[p + 0xf] >= 15);
+}
+
+/* database_get_empty_common_name 0x53a5b0, cdecl, reads no argument. The call 0x7abd91 pushes the nation of the new
+ * player. The common names of a nation are a run of rows (name index entry +8 and +0x20, 0x539750). */
+extern const uint32_t rt_site_regen_common_name;
+void o_0053a5b0(void);
+RT_WRAP(0053a5b0, regen_common_name)
+{
+    uint32_t site = rd32(g_mem, cpu.esp), nation = rt_arg(0);
+    if (site != rt_site_regen_common_name || !rule_on(RULE_BRAZIL_COMMON_NAMES) || !nation ||
+        rd32(g_mem, nation) != rd32(g_mem, KEY_BRAZIL)) {
+        o_0053a5b0();
+        return;
+    }
+    uint32_t e = rd32(g_mem, NAME_INDEX) + rd32(g_mem, nation) * 0x24u, names = rd32(g_mem, COMMON_NAMES);
+    int first = (int)rd32(g_mem, e + 8), count = (int)rd32(g_mem, e + 0x20);
+    if (first >= 0 && count > 0 && first + count <= (int)rd32(g_mem, COMMON_COUNT)) {
+        int k = regen_game_random(count);
+        if (rt_unwinding) return;
+        for (int i = 0; i < count; i++) {           /* the next row with a name: a nation can have blank ones */
+            uint32_t name = names + (uint32_t)(first + (k + i) % count) * NAME_SIZE;
+            if (!g_mem[name] || rd32(g_mem, name + 0x37) != rd32(g_mem, nation)) continue;
+            rt_ret_cdecl(name);
+            return;
+        }
+    }
+    o_0053a5b0();
+}
 
 void regen_new_player(uint32_t pool)
 {

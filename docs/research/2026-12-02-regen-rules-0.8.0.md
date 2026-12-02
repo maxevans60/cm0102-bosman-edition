@@ -15,3 +15,18 @@ Read in the disassembly of 3.9.68. Code: `src/recomp_rt/win/regen_rules.c`, `too
 The spread comes from the Positioning bytes of a new 2001 game, in the form that 0x535a80 makes: 21 values (the lowest, each twentieth, the highest) for keepers, for sweepers, defenders and anchors, and for the others. It also brings the Positioning of an old long game back, one new player at a time.
 
 Not changed: the losses of Anticipation and Decisions with no limit, and the second run of 0x538ec0 and 0x538bc0 on converted attributes, which moves One On Ones, Throw Ins and the keepers' Handling and Reflexes. Issue 129 names Positioning only.
+
+## Player, retirement and regen rules (issue 215)
+
+| Option | Function and address | What the original does | With the option |
+|---|---|---|---|
+| `players_of_any_age` | `database_player_initialisation` 0x535a80, called at a new game from 0x828110. 0x53684b, 0x536850, 0x537c71, 0x537c75 | A player under 14 or over 50 and other staff under 29 or over 75 get a new birth date. | Players of 10 to 60 and other staff of 16 to 90 keep theirs. |
+| `retirements` | `PLAYER_REGEN::add_retirement` 0x7a8510, fed by 0x7a7310, 0x7a79c0 and 0x7a8050 | Players retire from 31, keepers from 35, and a free agent of a year at any age. | fewer: none before 34, keepers 37. none: no player. An injury (kind 8) and a retirement of the database (kind 0x20) stay in both. |
+| `managers_retire_later` | 0x7a7310 (0x7a73ff, 0x7a743e) and 0x7a79c0 (0x7a7ab5, 0x7a7af3) | Staff who do not play retire over 55 + rand(10) without a club and 61 + rand(5) with one. Jobs 1, 2 and 4 (70) and 8 and 9 (60) have their own limits. | 65 + rand(10) and 70 + rand(5). |
+| `regens_strong_nations` | 0x7abac0 (0x7abe92, 0x7abea0), in the wrap of `youth_pool.c` | An older new player keeps the nation of the retired player. | An older one with a potential of 120 or more (player +7, which the new player keeps) goes to a random nation of reputation (+0x8e) 7,500 or more: 12 in the 2001 data. He keeps the older ages. With the regen fixes he gets the young ones. |
+| `more_regens` | `database_trim_staff_tables` 0x524d70, 0x525f84 to 0x525f91 | Makes up players: 1 % of the kept staff, 2 % with the two smaller database sizes. | That count times 1.3, 1.5 or 1.9, as far as the loaded tables have room. |
+| `brazil_common_names` | `database_get_empty_common_name` 0x53a5b0, call 0x7abd91 | No common name. | A name of the 3,330 Brazilian rows of the common names (index entry +8 and +0x20, 0x539750). |
+| `b_team_clubs_50` | `database_trim_senior_and_b_team_squads` 0x541e60, 0x541f06 and 0x541f14, called at a new game | Cuts a club and its B team to 48 players. | 50. |
+| `no_position_complaints` | `TRAINING_MANAGER::update_player_training` 0x8b1750, 0x8b20b7 | A player in a new training position can complain: contract flag 0x8000, morale less 5, news (0x5885c0). | He never does. |
+
+The order of the wrap of 0x7abac0 (`youth_pool.c`): the youth pool of a nation first, then the strong nation, then the Positioning roll. Each works on the pool entry before the call, so later code can take over the new player.

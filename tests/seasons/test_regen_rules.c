@@ -42,6 +42,24 @@ int main(void)
     expect(m >= -29 && m <= -23, 1, "other mean");
     expect(regen_strong(7499), 0, "not strong");
     expect(regen_strong(7500), 1, "strong");
+    /* Retirements: off, fewer (34, keepers 37), none. An injury (8) and an entry of the database (0x20) stay. */
+    expect(regen_keeps_playing(0, 1, 1, 31, 0), 0, "off");
+    expect(regen_keeps_playing(1, 1, 1, 33, 0), 1, "fewer, 33");
+    expect(regen_keeps_playing(1, 1, 2, 34, 0), 0, "fewer, 34");
+    expect(regen_keeps_playing(1, 1, 1, 36, 1), 1, "fewer, keeper of 36");
+    expect(regen_keeps_playing(1, 1, 1, 37, 1), 0, "fewer, keeper of 37");
+    expect(regen_keeps_playing(1, 1, 0x10, 20, 0), 1, "fewer, no club");
+    expect(regen_keeps_playing(2, 1, 1, 45, 0), 1, "none");
+    expect(regen_keeps_playing(2, 1, 8, 25, 0), 0, "none, injury");
+    expect(regen_keeps_playing(2, 1, 0x20, 36, 0), 0, "none, database");
+    expect(regen_keeps_playing(2, 0, 1, 70, 0), 0, "none, no player data");
+    /* Made-up players of a new game. */
+    expect(regen_new_game_count(0, 200, 100000, 20000, 70000, 15000, 70000, 15000), 200, "count, off");
+    expect(regen_new_game_count(1, 200, 100000, 20000, 70000, 15000, 70000, 15000), 260, "count, 1.3");
+    expect(regen_new_game_count(2, 200, 100000, 20000, 70000, 15000, 70000, 15000), 300, "count, 1.5");
+    expect(regen_new_game_count(3, 200, 100000, 20000, 70000, 15000, 70000, 15000), 380, "count, 1.9");
+    expect(regen_new_game_count(3, 200, 22000, 20400, 70000, 15000, 70000, 15000), 274, "count, room");
+    expect(regen_new_game_count(3, 200, 100000, 20000, 16000, 15900, 70000, 15000), 200, "count, no room");
     if (!fails) printf("ok\n");
     return fails != 0;
 }
