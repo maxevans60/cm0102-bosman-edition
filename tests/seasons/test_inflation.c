@@ -97,6 +97,7 @@ void o_0043f620(void) { wr32(g_mem, cpu.ecx, cpu.eax = 1000000); }
 STUB(840d80) STUB(84b230) STUB(4d1600) STUB(862720) STUB(85fc50) STUB(597db0) STUB(5987c0) STUB(48ea40) STUB(59af40)
 STUB(59b7e0) STUB(59dd40) STUB(59e050) STUB(59e5a0) STUB(59e940) STUB(59f300) STUB(59fe10) STUB(6a8810) STUB(6aca50)
 STUB(43f720)
+void o_004c0720(void) { seen = (int64_t)rd64(g_mem, FIN); }
 
 void f_0085e960(void);
 void f_00864550(void);
@@ -106,6 +107,7 @@ void f_0048e3e0(void);
 void f_005986b0(void);
 void f_0059cfa0(void);
 void f_0043f620(void);
+void f_004c0720(void);
 
 static int failed;
 #define CHECK(c, what) do { if (!(c)) { failed++; printf("FAIL line %d: %s\n", __LINE__, what); } } while (0)
@@ -146,8 +148,9 @@ static void limits(void)
     CHECK(infl_sum(INFL_FEE, 150000000, 8.0) == INFL_SUM_CAP, "150m x 8 stays in a 32-bit sum");
     CHECK(infl_sum(INFL_FEE, INT32_MAX, f) == INT32_MAX && infl_sum(INFL_FEE, -INT32_MAX, f) == -INT32_MAX, "never less");
     CHECK(infl_sum(INFL_FEE, INT32_MIN, 1.0) == INT32_MIN, "the lowest sum");
-    CHECK(infl_sum(INFL_WAGE, 250000, w) == INFL_WAGE_CAP, "the wage cap");
-    CHECK((int64_t)infl_sum(INFL_WAGE, 250000, w) * 1826 < INT32_MAX, "five years of days x wage (0x8d0780)");
+    CHECK(infl_sum(INFL_WAGE, 250000, w) < INFL_WAGE_CAP, "the highest demand is below the cap");
+    CHECK(infl_sum(INFL_WAGE, 300000, w) == INFL_WAGE_CAP, "the wage cap");
+    CHECK((int64_t)INFL_WAGE_CAP * 100 < INT32_MAX && 50 * 52 * 800000LL < INT32_MAX, "percentages and a year of wages");
     CHECK(infl_sum(INFL_WAGE, 100000, w) < INFL_WAGE_CAP, "a wage of 100,000 is below the cap");
     CHECK(4 * (int64_t)INFL_SUM_CAP < INT32_MAX, "four sums add up in 32 bits");
     CHECK(infl_mul(20000000000LL, f) > 160000000000LL && infl_mul(-5, 1.0) == -5, "balances are 64-bit");
@@ -282,6 +285,14 @@ static void frames(void)
     wr64(g_mem, FIN, 20000000);
     f_005986b0();
     CHECK(cpu.eax == 0 && rd64(g_mem, FIN) == 20000000, "20m is not rich in 2026");
+
+    wr64(g_mem, FIN, 30000000);
+    arg(0, CLUB);
+    f_004c0720();
+    CHECK(seen == infl_div(30000000, inc) && rd64(g_mem, FIN) == 30000000, "the strength score sees 2001 pounds");
+    CHECK(rt_infl_fee_2001((uint32_t)llround(5000000 * f)) == 5000000, "a fee in 2001 pounds");
+    CHECK(rt_infl_days_pay(1826, 2000000) == INT32_MAX && rt_infl_days_pay(30, 700) == 21000, "days x wage");
+    CHECK((int32_t)rt_infl_pay(1000000) == llround(1000000 * w), "a sum of wages is not one wage");
 
     cpu.ecx = 0x6000u;
     f_0043f620();

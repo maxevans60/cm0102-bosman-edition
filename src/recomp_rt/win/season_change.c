@@ -24,6 +24,7 @@
  * meets it. The news screen build calls only write_text, get_action_button and NewsItem::get_date 0x789280
  * with an item. */
 #include "win.h"
+#include "season_subgroups.h"
 #include "season_comps.h"
 #include "season.h"
 #include "season_change.h"
@@ -442,6 +443,7 @@ void season_change_reset(void)
     season_cup_groups_reset();          /* slice 21c: the big stage arrays of the cups with groups */
     season_intl_qual_reset();           /* load sweep: the World Cup play-off ties of the last game */
     season_uefa_league_reset();         /* load sweep: the league phase list of a stage being made */
+    season_subgroups_reset();           /* 0.7.4 S14: the subgroups and sections of the groups */
     season_friendly_dates_reset();      /* row A18: the Friendly object of the last game */
     season_point = 0;
     season_intl_marks_reset();                  /* 0.6.2 slice 4b: no qualifying campaign in the original's shape */

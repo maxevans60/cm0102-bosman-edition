@@ -9,7 +9,7 @@ enum { INFL_WAGE, INFL_FEE, INFL_INCOME, INFL_KINDS };
 
 #define INFL_FIRST 2001
 #define INFL_LAST 2026                  /* the last season of the table: a later season keeps its level */
-#define INFL_WAGE_CAP 1000000           /* a wage a week: 1,826 days x wage / 7 (0x8d0780) multiplies in 32 bits */
+#define INFL_WAGE_CAP 2000000           /* a wage a week: above the highest demand, 250,000 of 2001 */
 #define INFL_SUM_CAP 500000000          /* a fee, value or income sum: four of them stay below 2^31 */
 
 double infl_factor(int kind, int season);                        /* 1.0 in 2001/02 and before */
@@ -27,6 +27,7 @@ void infl_close(int mark);              /* the money that the frame held goes ba
 void infl_hold32(uint32_t addr, int kind);          /* an int32 sum above 0 */
 void infl_hold_balance(uint32_t fin, int kind);     /* the int64 balance of a finance record */
 void infl_hold_limits(uint32_t fin, int kind);      /* with the wage bill, the top wage and the wage limit */
+void infl_hold_budget(uint32_t fin, int kind);      /* what get_transfer_budget reads: the limits and the transfers of the year */
 void infl_hold_finance(uint32_t fin, int kind);     /* the whole finance record */
 void infl_hold_staff(uint32_t staff);               /* the contracts of a person: wages and release clauses */
 void infl_hold_new_contract(uint32_t contract);     /* every sum of it is written */

@@ -70,6 +70,14 @@ void season_ladder_round_flags(int level, int legs, unsigned first_in, unsigned 
     }
 }
 
+int season_ladder_leg_gap(const SeasonLadder *l, int type, int eng_gap)
+{
+    if (type == LADDER_ROUND_PRE) return 0;
+    if (type == LADDER_ROUND_SEMI) return l->semi_legs == 2 ? eng_gap : 0;
+    if (l->final_at != LADDER_TWO_LEGS) return 0;
+    return l->final_gap > 0 ? l->final_gap : eng_gap;
+}
+
 void season_ladder_pair(int k, int tie, int *high, int *low)
 {
     *high = tie;

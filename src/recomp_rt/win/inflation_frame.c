@@ -73,9 +73,12 @@ static void held_write(const Held *h, int64_t v)
     wr32(g_mem, h->addr, (uint32_t)v);
 }
 
+/* 0 and above while the parts of one record are held, which are different: the sums held before it. */
+static int block_start = -1;
+
 static void hold(uint32_t addr, int wide, int kind, int adds)
 {
-    for (int i = held_n - 1; i >= 0; i--)
+    for (int i = (block_start >= 0 ? block_start : held_n) - 1; i >= 0; i--)
         if (held[i].addr == addr) return;           /* a frame around this one holds it */
     if (held_n == (int)(sizeof held / sizeof held[0])) rt_fatal("inflation: too many sums held");
     Held h = { addr, wide, kind, adds, 0, 0, 0 };
@@ -100,15 +103,24 @@ void infl_hold_limits(uint32_t fin, int kind)
     hold(fin + 0x14u, 0, kind, 1);
 }
 
+void infl_hold_budget(uint32_t fin, int kind)
+{
+    infl_hold_limits(fin, kind);
+    hold(fin + 0x110u, 1, kind, 1);
+    hold(fin + 0x118u, 1, kind, 1);
+}
+
 void infl_hold_finance(uint32_t fin, int kind)
 {
     static const uint32_t blocks[] = { 0x20u, 0x70u, 0xc0u, 0x110u };   /* last month, month, last year, year */
+    block_start = held_n;
     infl_hold_limits(fin, kind);
     for (int b = 0; b < 4; b++) {
         hold(fin + blocks[b], 1, kind, 1);             /* players bought and sold */
         hold(fin + blocks[b] + 8u, 1, kind, 1);
         for (uint32_t s = 0x10u; s < 0x50u; s += 4u) hold(fin + blocks[b] + s, 0, kind, 1);
     }
+    block_start = -1;
 }
 
 void infl_hold_contract(uint32_t contract)
@@ -199,6 +211,19 @@ static uint32_t constant(int kind, uint32_t v)
 uint32_t rt_infl_fee(uint32_t v) { return constant(INFL_FEE, v); }
 uint32_t rt_infl_wage(uint32_t v) { return constant(INFL_WAGE, v); }
 uint32_t rt_infl_income(uint32_t v) { return constant(INFL_INCOME, v); }
+
+uint32_t rt_infl_pay(uint32_t v)
+{
+    return depth ? v : (uint32_t)infl_sum(INFL_INCOME, (int32_t)v, factor(INFL_WAGE));
+}
+
+uint32_t rt_infl_fee_2001(uint32_t v) { return (uint32_t)infl_div((int32_t)v, factor(INFL_FEE)); }
+
+uint32_t rt_infl_days_pay(uint32_t days, uint32_t wage)
+{
+    int64_t v = (int64_t)(int32_t)days * (int32_t)wage;
+    return infl_on() && v > INT32_MAX ? (uint32_t)INT32_MAX : (uint32_t)v;
+}
 
 double rt_infl_fee_d(double v) { return depth ? v : v * factor(INFL_FEE); }
 double rt_infl_wage_d(double v) { return depth ? v : v * factor(INFL_WAGE); }

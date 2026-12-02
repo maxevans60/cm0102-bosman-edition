@@ -133,6 +133,32 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # The manager rule options (0.8.0 slice 8).
+    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
+    target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME manager_options COMMAND manager_options_test)
+    # Load every player (0.8.0 slice 9): the copy order of the trim and the spare rows.
+    add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
+    target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)
+    add_test(NAME load_all COMMAND load_all_test)
+    # No unprotected contracts and hidden private bids (0.8.0 slice 6).
+    add_executable(contracts_bids_test tests/rules/test_contracts_bids.c src/recomp_rt/win/no_unprotected.c
+        src/recomp_rt/win/private_bids.c)
+    target_include_directories(contracts_bids_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME contracts_bids COMMAND contracts_bids_test)
+    # The rule options of the match engine (0.8.0 slices 11 and 29).
+    add_executable(match_rules_test tests/match_rules/test_match_rules.c src/recomp_rt/win/creativity_marking.c
+        src/recomp_rt/win/fitness_keepers.c)
+    target_include_directories(match_rules_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME match_rules COMMAND match_rules_test)
+    # No foreign player limits (0.8.0 slice 7): the calls it acts on.
+    add_executable(foreign_limits_test tests/rules/test_foreign_limits.c)
+    target_include_directories(foreign_limits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME foreign_limits COMMAND foreign_limits_test)
+    # No work permits (0.8.0 slice 25): the calls that keep the list of permits.
+    add_executable(work_permits_test tests/rules/test_work_permits.c)
+    target_include_directories(work_permits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME work_permits COMMAND work_permits_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
@@ -309,10 +335,18 @@ if(NOT WIN32)
     set_tests_properties(season_playoff_winners PROPERTIES FIXTURES_REQUIRED rules_table)
     # The play-off ladder's plan and rows (0.7.4 slice 2).
     add_executable(season_ladder_test tests/seasons/test_season_ladder.c src/recomp_rt/win/season_ladder_plan.c
-        src/recomp_rt/win/season_ladder_table.c src/recomp_rt/win/season_rules.c src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/season_ladder_table.c src/recomp_rt/win/season_rules.c src/recomp_rt/host/posix.c
+        src/recomp_rt/win/season_tie_rules.c src/recomp_rt/win/season_tie_table.c)
     target_include_directories(season_ladder_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_ladder COMMAND season_ladder_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
     set_tests_properties(season_ladder PROPERTIES FIXTURES_REQUIRED rules_table)
+    # The subgroups shape's rows and match plans (0.7.4 slice 11, S14).
+    add_executable(season_subgroups_test tests/seasons/test_season_subgroups.c src/recomp_rt/win/season_subgroups_plan.c
+                   src/recomp_rt/win/season_spa_groups_table.c
+        src/recomp_rt/win/season_rules.c src/recomp_rt/host/posix.c)
+    target_include_directories(season_subgroups_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_subgroups COMMAND season_subgroups_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
+    set_tests_properties(season_subgroups PROPERTIES FIXTURES_REQUIRED rules_table)
     # The league structure of the rules table: meetings, halves, zones, periods, splits (0.7.2 league sizes, slice 1).
     add_executable(season_league_test tests/seasons/test_season_league.c src/recomp_rt/win/season_league.c
         src/recomp_rt/win/season_rules.c src/recomp_rt/win/season_league_table.c src/recomp_rt/host/posix.c)
@@ -534,10 +568,19 @@ if(NOT WIN32)
     add_executable(youth_pool_test tests/seasons/test_youth_pool.c src/recomp_rt/win/youth_pool_rule.c)
     target_include_directories(youth_pool_test PRIVATE src/recomp_rt/win)
     add_test(NAME youth_pool COMMAND youth_pool_test)
+    # 0.8.0 slices 10 and 28: the rule options for new players.
+    add_executable(regen_rules_test tests/seasons/test_regen_rules.c src/recomp_rt/win/regen_rules_rule.c)
+    target_include_directories(regen_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME regen_rules COMMAND regen_rules_test)
     # 0.7.4 slice 32 (issue 202): each nation takes the longest run of its rows in the name index.
     add_executable(name_index_test tests/seasons/test_name_index.c src/recomp_rt/win/name_index_rule.c)
     target_include_directories(name_index_test PRIVATE src/recomp_rt/win)
     add_test(NAME name_index COMMAND name_index_test)
+    # 0.8.0 slice 32: the reserved name rows of real new players.
+    add_executable(name_rows_test tests/seasons/test_name_rows.c src/recomp_rt/win/name_rows_rule.c
+        src/recomp_rt/win/name_index_rule.c)
+    target_include_directories(name_rows_test PRIVATE src/recomp_rt/win)
+    add_test(NAME name_rows COMMAND name_rows_test)
     # Item 198: the OFC World Cup qualifying preliminary round (who plays and the days), 2005 to 2302.
     add_executable(season_ofc_first_test tests/seasons/test_season_ofc_first.c
         src/recomp_rt/win/season_ofc_first_plan.c src/recomp_rt/win/season_uefa_days.c
@@ -689,6 +732,9 @@ if(NOT WIN32)
     add_executable(colours_test tests/colours/test_colours.c)
     target_include_directories(colours_test PRIVATE src/recomp_rt/win)
     add_test(NAME colours COMMAND colours_test)
+    add_executable(positions_test tests/positions/test_positions.c)
+    target_include_directories(positions_test PRIVATE src/recomp_rt/win)
+    add_test(NAME positions COMMAND positions_test)
     add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c)
     target_include_directories(pdf_test PRIVATE src/recomp_rt/win)
     add_test(NAME pdf COMMAND pdf_test)

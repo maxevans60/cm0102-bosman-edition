@@ -348,7 +348,7 @@ RT_WRAP(00598800, get_transfer_budget)
         uint32_t club = rd32(g_mem, 0xae23b4u) + rd32(g_mem, finance + 8u) * 0x245u;
         uint32_t staff_count = rd32(g_mem, 0xae2364u);
         mark = infl_open();
-        infl_hold_finance(finance, INFL_INCOME);
+        infl_hold_budget(finance, INFL_INCOME);
         if (rt_arg(1))      /* the values of the listed players count (0x598877) */
             for (uint32_t i = 0; i < 50u; i++) {
                 uint32_t staff = rd32(g_mem, club + 0xd7u + 4u * i);

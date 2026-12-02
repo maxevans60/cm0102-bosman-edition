@@ -196,6 +196,8 @@ const SeasonTieRow season_tie_rows[] = {
     {"spa_cup", 2021, SEASON_TIE_KEEP, SEASON_TIE_KEEP, 5, SEASON_TIE_UNKNOWN},
     {"spa_cup", 2022, SEASON_TIE_KEEP, SEASON_TIE_KEEP, 5, 11},
     {"spa_cup", 2025, SEASON_TIE_KEEP, SEASON_TIE_KEEP, 5, 11},
+    {"spa_second", 2010, SEASON_TIE_KEEP, SEASON_TIE_AWAY_YES, SEASON_TIE_KEEP, SEASON_TIE_KEEP},
+    {"spa_second", 2021, SEASON_TIE_KEEP, SEASON_TIE_AWAY_NO, SEASON_TIE_KEEP, SEASON_TIE_KEEP},
     {"spa_super", 2001, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_UNKNOWN},
     {"spa_super", 2003, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_KEEP, 5},
     {"spa_super", 2004, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_UNKNOWN},
@@ -241,4 +243,4 @@ const SeasonTieRow season_tie_rows[] = {
     {"wel_prm_cup", 2001, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_UNKNOWN, SEASON_TIE_UNKNOWN},
     {"world_club_champ", 2004, SEASON_TIE_NONE, SEASON_TIE_KEEP, SEASON_TIE_KEEP, SEASON_TIE_KEEP},
 };
-const int season_tie_row_count = 236;
+const int season_tie_row_count = 238;

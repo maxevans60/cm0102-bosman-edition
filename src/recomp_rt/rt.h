@@ -419,10 +419,16 @@ uint32_t rt_market_bids_flag(uint32_t flag);
 uint32_t rt_infl_fee(uint32_t v);
 uint32_t rt_infl_wage(uint32_t v);
 uint32_t rt_infl_income(uint32_t v);
+uint32_t rt_infl_pay(uint32_t v);           /* a sum of wages: the wage factor, not the cap of one wage */
+uint32_t rt_infl_fee_2001(uint32_t v);      /* a fee or value of today in 2001 pounds */
+uint32_t rt_infl_days_pay(uint32_t days, uint32_t wage);    /* days x wage, at most 2^31 - 1 */
 double rt_infl_fee_d(double v);
 double rt_infl_wage_d(double v);
 double rt_infl_income_d(double v);
 uint32_t rt_infl_pending(uint32_t v);       /* a pending fee inside get_transfer_budget, in 2001 pounds */
+/* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
+ * the private bid of a computer club with the option on. */
+uint32_t rt_private_bid_hidden(uint32_t offer);
 /* The dates of a season database's player_setup.cfg (open item 229, win/player_setup.c, tools/recomp/player_setup.py
  * in player_setup_apply_line 0x7a3a10): a year of the file (low 16 bits) moved by the rule of the database's contract
  * ends in a season game; the high bits stay. */
@@ -729,11 +735,38 @@ uint32_t rt_nl_group_stages(uint32_t self, uint32_t original);
 uint32_t rt_copa_first_year(uint32_t self, uint32_t year);
 uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 
+/* The regen fixes (0.8.0 slice 10, win/regen_rules.c, tools/recomp/regen_rules.py): the squad size from which a club
+ * gets no new player, and the count of players below which a nation that is not loaded gets the older ages. */
+uint32_t rt_regen_club_limit(void);
+uint32_t rt_regen_older_limit(void);
+/* The rule options of slice 28 in the same file: the nation whose ages a new player gets, the ages of the new game's
+ * checks, the retirement ages of staff who do not play, the squad of a club with a B team, the made-up players of a
+ * new game, and the complaints about a new training position. */
+uint32_t rt_regen_age_nation(uint32_t nation);
+uint32_t rt_any_age(uint32_t original, uint32_t wide);
+uint32_t rt_manager_retires(uint32_t original, uint32_t later);
+uint32_t rt_b_team_squad(void);
+uint32_t rt_new_game_regens(uint32_t original, uint32_t kept, uint32_t players_kept, uint32_t preferences_kept);
+int rt_no_position_complaints(void);
+
 /* The reserve of blank staff rows that a database load makes (0.6.0, src/recomp_rt/win/staff_reserve.c):
  * 23,000 in the original. The sites of tools/recomp/staff_reserve.py read it. rt_staff_reserve_size() sets
  * it for the load that runs (the first sizing site) and returns it. */
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
+
+/* The blank name rows that a load adds to a name table (0.8.0 slice 32, src/recomp_rt/win/name_rows.c): 0 first, 1
+ * second, 2 common names. 0 rows in the original. The sites of tools/recomp/name_rows.py read it. */
+uint32_t rt_name_rows_extra(uint32_t table);
+uint32_t rt_name_rows_first_limit(uint32_t first);      /* the site 0x539db1: first names in a pick of a second name row */
+
+/* Load every player (0.8.0 slice 9, src/recomp_rt/win/load_all.c): 1 when a new game keeps every staff row, and the
+ * rows that the player and preferences tables get more at a load of the database files. The sites of
+ * tools/recomp/load_all.py call them. */
+uint32_t rt_load_all_players(void);
+uint32_t rt_load_all_rows(uint32_t from_save);
+uint32_t rt_load_all_source(uint32_t table, uint32_t row);    /* 0 player, 1 non-player, 2 preferences */
+void rt_load_all_copied(void);
 
 /* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
  * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */
@@ -764,6 +797,15 @@ uint32_t rt_net_classic_y(uint32_t v, int far_edge);
 uint32_t rt_net_screen_x(uint32_t v, int far_edge);
 uint32_t rt_net_screen_y(uint32_t v, int far_edge);
 void rt_net_rect_in16(uint32_t x1_at, uint32_t y1_at, uint32_t x2_at, uint32_t y2_at);
+
+/* The rule option "Creativity and marking fixes" (win/creativity_marking.c, tools/recomp/creativity_marking.py): 1
+ * reads Creativity at 0x6eda39; the byte of a Positioning or Marking sum at 0x6ef644 and 0x6ef6d8. */
+uint32_t rt_creativity_fix(void);
+uint32_t rt_marking_byte(uint32_t sum);
+/* The rule options "More real fitness" and "Handling and reflexes less linked" (win/fitness_keepers.c,
+ * tools/recomp/fitness_keepers.py): 1 when the option is on. */
+uint32_t rt_fitness_fix(void);
+uint32_t rt_keepers_fix(void);
 
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }

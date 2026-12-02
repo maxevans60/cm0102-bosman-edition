@@ -403,9 +403,27 @@ RT_WRAP(0059fe10, infl_dividend_news)
     o_0059fe10();
 }
 
+void o_004c0720(void);
+
+/* comp_util_get_club_strength_score 0x4c0720, cdecl (club): balance / 300 counts beside the reputation and the squad. */
+RT_WRAP(004c0720, infl_strength)
+{
+    uint32_t club = rt_arg(0), table = rd32(g_mem, FINANCES);
+    if (!infl_on() || !club || !table) {
+        o_004c0720();
+        return;
+    }
+    uint32_t fin = club_finance(table, club);
+    int mark = infl_open();
+    infl_hold_balance(fin, INFL_INCOME);
+    o_004c0720();
+    infl_close(mark);
+}
+
 /* MANAGER_MANAGER::handle_board_request 0x6a8810, (this, club, request), and decide_ultimatum_response 0x6aca50,
  * (this, ultimatum, club, ...): the balance and the budget against fixed sums. The board amount that they store
- * (manager table +0x28) stays in 2001 pounds, and 0x598800, its only reader, adds it inside its frame. */
+ * (manager table +0x28) stays in 2001 pounds, and 0x598800, its only reader, adds it inside its frame. So it follows the level of 1 July
+ * until set_season_expectations 0x6a3770 clears it for the season. */
 static void board_answer(void (*original)(void), uint32_t club)
 {
     uint32_t table = rd32(g_mem, FINANCES);

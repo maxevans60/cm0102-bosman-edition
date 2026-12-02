@@ -218,6 +218,9 @@ int picker_depth(uint32_t club, uint32_t team_index, const uint16_t *formation, 
 int picker_pick(uint32_t club, uint32_t team_index, int kind);
 /* The rating of each player of a club's squad for the star players (picker.c): reads only, no allocation. */
 int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max);
+/* Planning views (best_xi.c, issue 79): count an injured player as fit, leave out a player who cannot play for
+ * another reason. Set before the picker calls of a view and cleared (0, 0) after them. */
+void picker_plan(int injured_fit, int leave_grey);
 /* The one masking rule of best XI, squad depth and the comparison: the value that a player's screens
  * show, 1 to 20, or 0 when the game hides it from the viewer (0 hides nothing). */
 int picker_shown_attribute(uint32_t viewer, uint32_t staff, uint32_t k);
@@ -229,6 +232,7 @@ uint32_t columns_attribute_colour(int value);   /* 1 to 20: the attribute colour
 void views_widget_drawn(uint32_t widget);      /* after the game draws a widget: the pitch */
 /* Faster commentary (commentary.c): at each widget create, before the rect is scaled. */
 void commentary_widget_before(void);
+void quick_result_widget_before(void);   /* quick_result.c */
 
 /* The wait step of the script (waits.c). */
 int waits_parse(const char *name, int *kind, uint32_t *value);   /* 0: no such state */

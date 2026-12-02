@@ -114,6 +114,27 @@ _SITES = {
         0x866BE1: "mov edx, 0x4c4b40",
         0x866C29: "cmp ecx, 0x7270e0",
         0x866C31: "cmp eax, 0x7270e0",
+        # move_player_to_club 0x8c9720: the fee that counts for the chairman.
+        0x8C99EE: "cmp ecx, 0x2625a0",
+        # weekly_board_confidence_update 0x697c40: the sums spent on players that the board talks about.
+        0x6985D7: "push 0x4c4b40",
+        0x6985E5: "add eax, 0x2625a0",
+        0x6985F5: "push 0x4c4b40",
+        0x698601: "add eax, 0x7270e0",
+        0x698662: "push 0x989680",
+        0x69866C: "add eax, 0xe4e1c0",
+        # Media::adjust_board_confidence 0x7386f0 and collect_offer_news_recipients 0x8d1130.
+        0x738CD0: "cmp eax, 0x44aa20",
+        0x8D1648: "cmp dword ptr [edx + 0x1b], 0xf4240",
+        # The highest fee of the bid screen (100,000,000) and the highest price of the transfer status screen.
+        0x8EA5F6: "cmp dword ptr [edi + 0x1b], 0x5f5e100",
+        0x8EB051: "cmp eax, 0x5f5e100",
+        0x8EB471: "cmp eax, 0x5f5e100",
+        0x8ED0AD: "cmp eax, 0x5f5e100",
+        0x8EE14D: "cmp eax, 0x5f5e100",
+        0x8EE74A: "cmp eax, 0x5f5e100",
+        0x8F7B92: "cmp edi, 0x1c9c380",
+        0x8F7D40: "cmp edi, 0x1c9c380",
         # Signing-on fees on the Offer Contract screens: 5,000,000 and 3,000,000.
         0x4DE3B3: "cmp eax, 0x4c4b40",
         0x4DE3BA: "mov eax, 0x4c4b40",
@@ -122,14 +143,28 @@ _SITES = {
         0x4E1E48: "cmp eax, 0x2dc6c0",
         0x4E1E4F: "mov eax, 0x2dc6c0",
     },
-    "wage": {
+    "pay": {
         # transfer_manager_calc_compensation_fee 0x8d0780: 1,000 to 1,000,000, of a wage.
         0x8D082D: "cmp eax, 0x3e8",
         0x8D0834: "mov eax, 0x3e8",
         0x8D083E: "cmp eax, 0xf4240",
         0x8D0849: "mov eax, 0xf4240",
     },
+    "wage": {
+        # create_initial_shortlists 0x83a1b0 and make_club_bids 0x84a020: bounds of a wage.
+        0x83A4AB: "fcom qword ptr [0x9688d0]",
+        0x83A4BC: "fsub qword ptr [0x9688d0]",
+        0x83A4C8: "fadd qword ptr [0x9688d0]",
+        0x83A632: "fcom qword ptr [0x968888]",
+        0x83A63F: "fsub qword ptr [0x968888]",
+        0x83A64B: "fadd qword ptr [0x968888]",
+        0x84A378: "cmp eax, 0x4e20",
+        0x84A37F: "mov eax, 0x4e20",
+    },
     "income": {
+        # can_club_scout_nation 0x7f9190 and the board's reply news 0x6a9350: a balance of 1,000,000.
+        0x7F9241: "cmp dword ptr [eax], 0xf4240",
+        0x6A941F: "cmp dword ptr [edi], 0xf4240",
         # FinanceTable::daily_update 0x59b9c0: the balance bounds of a club with no division or in an unloaded nation.
         0x59C00A: "cmp eax, 0xffddaaf0",
         0x59C01F: "mov dword ptr [esi], 0x2ab98",
@@ -182,7 +217,7 @@ INSNS.update({
                "wrf64(M, (uint32_t)(esp + 0x10u), rt_infl_income_d(rdf64(M, (uint32_t)(esp + 0x10u)))); "
                "fpush(rdf64(M, (uint32_t)(esp + 0x10u)));"),
     # Finance::update_wage_bill 0x598370: the wages of a squad under 15 players, and the running cost.
-    0x5985B1: ("add dword ptr [esi + 0xc], ecx", "W32(esi + 0xcu, R32(esi + 0xcu) + rt_infl_wage(ecx));"),
+    0x5985B1: ("add dword ptr [esi + 0xc], ecx", "W32(esi + 0xcu, R32(esi + 0xcu) + rt_infl_pay(ecx));"),
     0x598687: ("fiadd dword ptr [esi + 0xc]",
                "ST(0) = rt_infl_wage_d(ST(0)) + (double)(int32_t)R32(esi + 0xcu);"),
     # Finance::get_transfer_budget 0x598800: the pending fees and signing-on fees come from lists of their own.
@@ -194,6 +229,20 @@ INSNS.update({
     0x4A07E0: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
     0x4A0809: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
     0x4A0874: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
+    # move_player_to_club 0x8c9720: the reputation that a club gains is a share of the value (0x8ca338 to 0x8ca372).
+    0x8CA293: ("mov ebx, eax", "ebx = rt_infl_fee_2001(eax);"),
+    # fill_shortlist_slot 0x83f3a0: the pay left of a person against (reputation + 500) x 10.
+    0x83FC4C: ("shl eax, 1", "eax = rt_infl_pay(eax << 1);"),
+    # set_season_expectations 0x6a3770: the budget against reputation x 250.
+    0x6A3BA2: _before("cdq", "eax", "edx = (uint32_t)((int32_t)eax >> 31);"),
+    # add_config_future_transfer 0x8bf060.
+    0x8BF24A: ("lea eax, [esi + 0x3d090]", "eax = esi + rt_infl_fee(0x3d090u);"),
+    # Days x weekly wage in 32 bits: compensation 0x8d0780, pay-off 0x8c1af0, shortlist 0x83f3a0, release dialog 0x8f8670.
+    0x8D0819: ("imul ecx, dword ptr [esi + 0xc]", "ecx = rt_infl_days_pay(ecx, R32(esi + 0xcu));"),
+    0x8D08AE: ("imul ecx, dword ptr [esi + 0xc]", "ecx = rt_infl_days_pay(ecx, R32(esi + 0xcu));"),
+    0x8C1CE3: ("imul ecx, dword ptr [edi + 0xc]", "ecx = rt_infl_days_pay(ecx, R32(edi + 0xcu));"),
+    0x83FC13: ("imul ecx, dword ptr [edi + 0xc]", "ecx = rt_infl_days_pay(ecx, R32(edi + 0xcu));"),
+    0x8F87EC: ("imul ecx, edx", "ecx = rt_infl_days_pay(ecx, edx);"),
     # Club_Records::offer_breaks_fee_record 0x4486c0: rep x 25 + 250,000, doubled.
     0x448708: ("lea edx, [eax + ecx*8 + 0x2710]", "edx = rt_infl_fee(eax + ecx * 8u + 0x2710u);"),
 })
