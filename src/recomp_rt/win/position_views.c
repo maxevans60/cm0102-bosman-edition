@@ -5,7 +5,7 @@
  * with the label create 0x804100 at 0x87aa09 (site profile_name, text "  <name>"). When the name is one of the
  * key attributes of the player's main position (position_keys.h: the same lists as the Assistant's pick and the
  * Best XI cards, Q138 to Q140), the name gets the game's light cyan [0xaebde8] in place of the pale grey. The
- * profile screen is the screen node whose slot 0 is the staff record (0x87a510 reads it with 0x7ff010(0)). The
+ * profile screen is the screen node whose slot 0 is the staff record (0x87a510 reads it with 0x7ff010(0), the call at 0x87a636). The
  * main position is the position rating that is highest (pk_main_role). The names come from the game's own
  * 0x5428a0, so the language of the game does not matter. A hidden attribute is not shown any more than before:
  * the name was always shown, only its colour changes.
@@ -41,7 +41,7 @@ extern const uint32_t rt_site_profile_name, rt_site_squad_pos_a, rt_site_squad_p
 #define RATINGS 0x0fu               /* player data: the position and side ratings, 11 bytes */
 #define SQUAD 0xd7u                 /* club: 50 staff pointers */
 #define SCRATCH (0xde1f64u + 1900u) /* the end of the game's text buffer, as columns.c and groups.c use it */
-#define NAME_SIZE 64u
+#define NAME_SIZE 100u        /* 0x5428a0 refuses a size below 0x64 (groups.c attribute_cell) */
 #define TEXT_COLOUR_ARG 7           /* the label create: (area, column, row, style, colour, flags, font, text colour, text) */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
@@ -80,6 +80,7 @@ static int ratings_of(uint32_t staff, uint8_t r[PK_RATINGS])
 
 /* The game's names of the 31 attributes, read once. */
 static char names[ATTRIBUTES + 1][NAME_SIZE];
+_Static_assert(NAME_SIZE == 100, "pk_attribute_of takes names of 100 bytes");
 static int names_ready;
 
 static void load_names(void)
@@ -95,15 +96,11 @@ static void load_names(void)
     names_ready = 1;
 }
 
-/* The attribute (1 to 31) whose name is text, with its leading spaces dropped, or 0. */
+/* The attribute (1 to 31) whose name is text, or 0. */
 static int attribute_of(const char *text)
 {
-    while (*text == ' ') text++;
-    if (!*text) return 0;
     if (!names_ready) load_names();
-    for (int k = 1; k <= ATTRIBUTES; k++)
-        if (!strcmp(names[k], text)) return k;
-    return 0;
+    return pk_attribute_of((const char (*)[100])names, text);
 }
 
 static void key_attribute_name(void)
@@ -118,19 +115,7 @@ static void key_attribute_name(void)
     if (k && pk_is_key(role, k)) set_text_colour(rd16(g_mem, LIST_TEXT));
 }
 
-/* The active tactic of the manager who has the turn, read once for each list build (row 0 starts a build). */
-static struct { uint32_t club, team, manager; Tactic tactic; int valid; } cache;
-
-static int tactic_of(uint32_t club, uint32_t team, uint32_t manager, int row)
-{
-    if (row <= 0 || !cache.valid || cache.club != club || cache.team != team || cache.manager != manager) {
-        cache.valid = tactics_list(manager, &cache.tactic, 1) >= 1;
-        cache.club = club, cache.team = team, cache.manager = manager;
-    }
-    return cache.valid;
-}
-
-static void squad_position(int row)
+static void squad_position(void)
 {
     if (!options_bool(OPT_POSITION_COLOURS)) return;
     uint32_t staff = cpu.edi, club = node_slot(0), team = node_slot(1);
@@ -142,11 +127,12 @@ static void squad_position(int row)
     uint32_t own[3] = {club, 0, 1};
     if (!call_cdecl(HUMAN_CLUB, 3, own)) return;
     uint32_t manager = rd32(g_mem, PLAYER_MANAGER + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
-    if (!manager || !tactic_of(club, team, manager, row)) return;
+    Tactic tactic;
+    if (!manager || tactics_list(manager, &tactic, 1) < 1) return;     /* read at each call: no stale tactic */
     uint32_t a[3] = {club, staff, team};
     uint32_t slot = call_this(SELECTION, rd32(g_mem, SELECTION_THIS), 3, a);
     if (slot == 0xffffff00u || (slot & 0xff) > 10) return;      /* not in the eleven, or no tactic found */
-    set_text_colour(pk_fit_colour(pk_fit(r, cache.tactic.masks[slot & 0xff], NULL)));
+    set_text_colour(pk_fit_colour(pk_fit(r, tactic.masks[slot & 0xff], NULL)));
 }
 
 /* Called by the label create wrap (columns.c) before the colours, after groups_label_before. */
@@ -154,5 +140,7 @@ void position_views_label_before(void)
 {
     uint32_t ret = rd32(g_mem, cpu.esp);
     if (ret == rt_site_profile_name) key_attribute_name();
-    else if (ret == rt_site_squad_pos_a || ret == rt_site_squad_pos_b) squad_position((int32_t)rt_arg(2));
+    /* 0x45c00e is the tail that makes the cells of other views too (a form, statistics): the positions text is the
+     * one with text_flags 1 (the others push 0xc, 0x45bfd4). */
+    else if ((ret == rt_site_squad_pos_a || ret == rt_site_squad_pos_b) && rt_arg(5) == 1) squad_position();
 }

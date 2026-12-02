@@ -86,8 +86,7 @@ static const uint16_t sub_masks[MAX_SUBS] = {0x1, 0x4, 0x10, 0x10, 0x40, 0x10, 0
 /* Position bits of a mask and the rating byte of the player data for each (0x5b7d20, 0x6e2f20):
  * GK, sweeper, D, DM, M, AM, F. Sides: 0x80 left (+0x18), 0x800 right (+0x17), 0x100, 0x200, 0x400
  * centre (+0x19). */
-static const struct { uint16_t bit; uint8_t at; } positions[] = {
-    {0x1, 0x0f}, {0x2, 0x10}, {0x4, 0x11}, {0x8, 0x12}, {0x10, 0x13}, {0x20, 0x14}, {0x40, 0x15}};
+/* (the position bits and rating bytes are in position_keys.h) */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
@@ -188,23 +187,9 @@ static int by_condition(const void *a, const void *b)
  * first on a tie; D or DM for the wing-back rating). */
 static int fit_bit(const Candidate *c, uint16_t mask, uint16_t *bit)
 {
-    int pos = 0, side = 20;
-    if (bit) *bit = 0;
-    for (unsigned i = 0; i < sizeof positions / sizeof *positions; i++)
-        if (mask & positions[i].bit) {
-            int r = rd8(g_mem, c->data + positions[i].at);
-            if (r > pos) { pos = r; if (bit) *bit = positions[i].bit; }
-        }
-    if (!(mask & 1) && (mask & 0x880) && (mask & 0xc)) {
-        int r = rd8(g_mem, c->data + 0x16);
-        if (r > pos) { pos = r; if (bit) *bit = (mask & 0x4) ? 0x4 : 0x8; }
-    }
-    if (!(mask & 1)) {
-        if (mask & 0x80) side = rd8(g_mem, c->data + 0x18);
-        else if (mask & 0x800) side = rd8(g_mem, c->data + 0x17);
-        else if (mask & 0x700) side = rd8(g_mem, c->data + 0x19);
-    }
-    return pos < side ? pos : side;
+    uint8_t r[PK_RATINGS];     /* +0x0f to +0x19: position, wing-back and side ratings (position_keys.h pk_fit) */
+    for (int i = 0; i < PK_RATINGS; i++) r[i] = rd8(g_mem, c->data + 0x0f + (uint32_t)i);
+    return pk_fit(r, mask, bit);
 }
 
 static int fit(const Candidate *c, uint16_t mask) { return fit_bit(c, mask, NULL); }
@@ -417,6 +402,16 @@ static void log_hidden(uint32_t viewer, uint32_t staff, const uint8_t *attr)
     fprintf(stderr, "\n");
 }
 
+/* 1 when the player is on loan from this club (0x45cbe0: the loan contract 0x4cf6d0, then the contract 0x4cf5a0 whose
+ * club, +4, is this club). */
+static int loaned_out(uint32_t club, uint32_t staff)
+{
+    uint32_t a[1] = {staff}, contracts = rd32(g_mem, 0xae1050u);
+    if (!call_this(0x4cf6d0u, contracts, 1, a)) return 0;
+    uint32_t c = call_this(0x4cf5a0u, contracts, 1, a);
+    return c && rd32(g_mem, c + 4) == rd32(g_mem, club);
+}
+
 /* The candidates of a club's squad (club +0xd7) into c, returns their count. Without out, only the
  * players who can play the next match (fixture, 0 for none). With out, every player, and out[i] is 1 for
  * a player who cannot play. */
@@ -446,7 +441,11 @@ static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, 
             ignore_injury = 0;
         }
         if (cannot && !out) continue;
-        if (cannot > 1 && plan_leave_grey) continue;
+        /* With no fixture (the reserves, none within 30 days) 0x45cbe0 does not run: a loan is tested here. A ban
+         * needs a competition, and with no next match none applies. The original's path is unchanged with the
+         * option off. */
+        if (plan_leave_grey && !cannot && !fixture && loaned_out(club, staff)) cannot = 3;
+        if (!pk_plan_listed(cannot, plan_leave_grey)) continue;
         if (out) out[n] = cannot;
         c[n].staff = staff;
         c[n].data = rd32(g_mem, staff + PLAYER_DATA);

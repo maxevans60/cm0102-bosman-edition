@@ -2,6 +2,7 @@
 #include "position_keys.h"
 
 #include <stdio.h>
+#include <stdio.h>
 #include <string.h>
 
 static int failures;
@@ -43,6 +44,28 @@ int main(void)
     CHECK(pk_fit(r, 0x4 | 0x800, &bit) == 17 && bit == 0x4);
     CHECK(pk_fit(r, 0x4 | 0x200, NULL) == 5);
     CHECK(pk_fit(r, 0x1, NULL) == 1);                      /* a goalkeeper slot: the goalkeeper rating, no side */
+
+    /* A striker whose AM rating ties his F rating gets the forward keys; a wing-back is a wide defender. */
+    ratings(r, 1, 1, 2, 2, 8, 15, 15, 2, 9, 9, 9);
+    CHECK(pk_main_role(r) == ROLE_FC);
+    ratings(r, 1, 1, 5, 2, 9, 3, 3, 17, 18, 4, 6);
+    CHECK(pk_main_role(r) == ROLE_DLR);                    /* wide, the wing-back rating 17 beats M 9 */
+    ratings(r, 1, 1, 5, 2, 9, 3, 3, 17, 6, 6, 18);
+    CHECK(pk_main_role(r) == ROLE_MC);                     /* not wide: the wing-back rating does not count */
+
+    /* The attribute names of the profile: leading spaces dropped, whole name only. */
+    static char names[ATTRIBUTES + 1][100];
+    snprintf(names[TACKLING], 100, "Tackling");
+    snprintf(names[PACE], 100, "Pace");
+    CHECK(pk_attribute_of((const char (*)[100])names, "  Tackling") == TACKLING);
+    CHECK(pk_attribute_of((const char (*)[100])names, "Pace") == PACE);
+    CHECK(pk_attribute_of((const char (*)[100])names, "  Tack") == 0);
+    CHECK(pk_attribute_of((const char (*)[100])names, "  Tackling x") == 0);
+    CHECK(pk_attribute_of((const char (*)[100])names, "   ") == 0);
+
+    /* Planning: hide_grey drops national duty and bans, loans and rules, never an injured or fit player. */
+    CHECK(pk_plan_listed(0, 1) && pk_plan_listed(1, 1) && !pk_plan_listed(2, 1) && !pk_plan_listed(3, 1));
+    CHECK(pk_plan_listed(2, 0) && pk_plan_listed(3, 0) && pk_plan_listed(1, 0));
 
     /* A goalkeeper, and a player with no rating. */
     ratings(r, 19, 3, 2, 2, 2, 2, 2, 1, 5, 5, 5);

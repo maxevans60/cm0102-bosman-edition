@@ -70,15 +70,20 @@ static inline int pk_role_of_bit(uint16_t bit, int wide)
 }
 
 /* The role of a player's main position, from his ratings alone (the profile's key attributes, issue 108): the
- * position with the highest rating (the first on a tie), on a side when his left or right rating is above
- * his centre rating. -1 for a player with no position rating. */
+ * position with the highest rating (the first on a tie, but the forward before the attacking midfielder), on a side
+ * when his left or right rating is above his centre rating; for a defender or defensive midfielder on a side the
+ * wing-back rating counts too. -1 for a player with no position rating. */
 static inline int pk_main_role(const uint8_t r[PK_RATINGS])
 {
-    int best = 0, rating = 0;
-    for (int i = 0; i < 7; i++)
-        if (r[i] > rating) { rating = r[i]; best = i; }
-    if (!rating) return -1;
     int wide = (r[PK_LEFT] > r[PK_RIGHT] ? r[PK_LEFT] : r[PK_RIGHT]) > r[PK_CENTRE];
+    int best = 0, rating = 0;
+    for (int i = 0; i < 7; i++) {
+        int v = r[i];
+        if (wide && (i == 2 || i == 3) && r[PK_WING_BACK] > v) v = r[PK_WING_BACK];   /* as pk_fit */
+        /* The forward wins a tie with the attacking midfielder: a striker must not get the AM keys. */
+        if (v > rating || (v == rating && v && i == 6)) { rating = v; best = i; }
+    }
+    if (!rating) return -1;
     return pk_role_of_bit(pk_bits[best], wide);
 }
 
@@ -97,5 +102,23 @@ static inline uint16_t pk_fit_colour(int fit)
 {
     return fit >= 15 ? 0x37E6u : fit >= 10 ? 0xFD84u : 0xFA8Au;
 }
+
+/* The attribute (1 to 31) whose name in names[k] is text, with the leading spaces of the profile's "  %s" dropped,
+ * or 0 (position_views.c). */
+static inline int pk_attribute_of(const char (*names)[100], const char *text)
+{
+    while (*text == ' ') text++;
+    if (!*text) return 0;
+    for (int k = 1; k <= ATTRIBUTES; k++) {
+        const char *a = names[k], *b = text;
+        while (*a && *a == *b) a++, b++;
+        if (!*a && !*b) return k;
+    }
+    return 0;
+}
+
+/* Planning views (issue 79): 1 when a player who cannot play for this reason (0 can play, 1 injured, 2 away with a
+ * national team, 3 a ban, a loan or the rules) stays in the list. */
+static inline int pk_plan_listed(int reason, int leave_grey) { return !(reason > 1 && leave_grey); }
 
 #endif
