@@ -70,6 +70,11 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.7.3 slice 13 (issue 140): read at each new number (squad_numbers.c). */
     [OPT_SQUAD_NUMBERS_99] = {"squad_numbers_99", KIND_SWITCH, "off", NULL,
         "squad_numbers_99 = on lets a new game keep database squad numbers from 51 to 99, and gives a signing a number up to 99 when 1 to 50 are taken. off gives no new number above 50. In a network game the host's setting applies."},
+    /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
+#define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
+        key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},
+    RULE_LIST(X)
+#undef X
 };
 
 #define TEXT_MAX 1100
@@ -108,6 +113,14 @@ static int parse_enum(const char *list, const char *v)
     }
 }
 
+/* A rule option of off and on takes the words of a switch too. */
+static void rule_switch_word(const OptionDef *d, char *word)
+{
+    if (d->kind != KIND_ENUM || strcmp(d->values, "off|on")) return;
+    int on = parse_switch(word);
+    if (on >= 0) strcpy(word, on ? "on" : "off");
+}
+
 static void reset(void)
 {
     for (int id = 0; id < OPT_COUNT; id++) {
@@ -138,6 +151,7 @@ static void set_value(const char *path, int id, const char *value)
         return;
     }
     lower(word);
+    rule_switch_word(d, word);
     int ok = d->kind == KIND_SWITCH ? parse_switch(word) >= 0 : parse_enum(d->values, word) >= 0;
     if (ok) {
         snprintf(text_value[id], TEXT_MAX, "%s", word);
@@ -295,6 +309,7 @@ static int normalise(int id, const char *value, char *out)
     if (d->kind == KIND_TEXT) return 1;
     if (is_custom_database(id, out)) return 1;
     lower(out);
+    rule_switch_word(d, out);
     if (d->kind == KIND_SWITCH) {
         int on = parse_switch(out);
         if (on < 0) return 0;

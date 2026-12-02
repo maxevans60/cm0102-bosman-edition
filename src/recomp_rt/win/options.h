@@ -14,6 +14,8 @@
 #ifndef RECOMP_OPTIONS_H
 #define RECOMP_OPTIONS_H
 
+#include "rules_list.h"
+
 typedef enum {
     OPT_DISPLAY,               /* enum: widescreen (default), classic; an old hd gives the default */
     OPT_SPACE_TO_CONTINUE,     /* switch, on */
@@ -38,6 +40,10 @@ typedef enum {
     OPT_ONLINE_PLAY,           /* switch, on: online games in the game list and a host in the lobby (net_lobby.c) */
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
+    /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
+#define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
+    RULE_LIST(X)
+#undef X
     OPT_COUNT
 } OptionId;
 
