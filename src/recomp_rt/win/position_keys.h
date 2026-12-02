@@ -81,7 +81,7 @@ static inline int pk_main_role(const uint8_t r[PK_RATINGS])
         int v = r[i];
         if (wide && (i == 2 || i == 3) && r[PK_WING_BACK] > v) v = r[PK_WING_BACK];   /* as pk_fit */
         /* The forward wins a tie with the attacking midfielder: a striker must not get the AM keys. */
-        if (v > rating || (v == rating && v && i == 6)) { rating = v; best = i; }
+        if (v > rating || (v == rating && v && i == 6 && best == 5)) { rating = v; best = i; }
     }
     if (!rating) return -1;
     return pk_role_of_bit(pk_bits[best], wide);
