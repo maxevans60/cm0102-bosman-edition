@@ -8,10 +8,11 @@
  * 2. Ages. 0x7abac0 gives 23 to 27 years to a new player of a nation that is not loaded and had fewer than 350
  *    players (0x7abe9a, 0x7abea6). The fix gives him the ages of the other nations (0x7ac3dd).
  * 3. Positioning. The daily staff update 0x5ce2d0 adds 0 or 1 a year to the Positioning (+0x39) of a player over 32
- *    with no limit (0x5d54b9), and to a defender or keeper of 30 to 32 below 15 (0x5d5740). 0x7abac0 takes away
+ *    up to 125 (0x5d54b9, the clamp 0x5d61d0), and to a defender or keeper of 30 to 32 below 15 (0x5d5740). 0x7abac0 takes away
  *    Anticipation and Decisions from the player data that it gives to the new player, but never Positioning, so the
- *    growth of each career stays in the data for the next one. The fix rolls Positioning again, in the spread of
- *    the 2001 data, before 0x7abac0 brings the attributes into line.
+ *    growth of each career stays in the data for the next one. The fix rolls Positioning again after 0x7abac0,
+ *    in the spread of the 2001 data. After, because 0x538ec0 at its end subtracts a third of the sum of Anticipation,
+ *    Decisions and Positioning of a keeper (+0xf 20) from all three (0x539406..0x53945d).
  *
  * RULE_REGEN_STRONG_NATIONS: a new player who would get the older ages of 2, with a potential of 120 or more, goes to
  * a random nation of reputation 7,500 or more. He keeps the ages of his old nation: the sites 0x7abe92 and 0x7abea0
@@ -21,13 +22,17 @@
  * RULE_RETIREMENTS: the wrap of PLAYER_REGEN::add_retirement 0x7a8510 (hot_loops.c) leaves a player out of the list.
  * RULE_MANAGERS_RETIRE_LATER: the age limits of staff who do not play, at 0x7a73ff, 0x7a743e, 0x7a7ab5, 0x7a7af3.
  * RULE_ANY_AGE: the ages that the new game's checks let pass, at 0x53684b, 0x536850, 0x537c71, 0x537c75.
+ * The original lists every player over 45 (0x7a7b63, 0x7a7513) and other staff over their limits at the next checks, so
+ * the wrap of 0x7a8510 also leaves out a player of 46 to 60 and other staff of 76 to 90.
  * RULE_B_TEAM_50: the squad size of 0x541e60. RULE_MORE_REGENS: the count of 0x524d70 at 0x525f91.
  * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750. */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
+#include "load_all.h"
 #include "rules.h"
 #include "youth_pool.h"
 #include "win.h"
+#include "../rt.h"
 #include "../rt_host.h"
 
 #define PLAYER_TABLE 0xae23c4u      /* the player data, 0x46 bytes a player */
@@ -72,10 +77,13 @@ int rt_no_position_complaints(void) { return rule_on(RULE_NO_POSITION_COMPLAINTS
 
 uint32_t rt_new_game_regens(uint32_t original, uint32_t kept, uint32_t players_kept, uint32_t preferences_kept)
 {
+    int more = (int)rt_load_all_rows(0);       /* the rows that the load of every player adds to both tables */
     return (uint32_t)regen_new_game_count(rule_value(RULE_MORE_REGENS), (int)original, (int)rd32(g_mem, STAFF_COUNT),
-                                          (int)kept, (int)rd32(g_mem, PLAYER_COUNT), (int)players_kept,
-                                          (int)rd32(g_mem, PREFERENCES_COUNT), (int)preferences_kept);
+                                          (int)kept, (int)rd32(g_mem, PLAYER_COUNT) + more, (int)players_kept,
+                                          (int)rd32(g_mem, PREFERENCES_COUNT) + more, (int)preferences_kept);
 }
+
+extern const uint32_t rt_site_regen_common_name, rt_site_retire_new, rt_site_retire_first;
 
 static uint32_t age_nation;         /* the old nation of a new player that a strong nation gets, in the call */
 
@@ -104,18 +112,20 @@ int regen_strong_nation(uint32_t pool, uint32_t nation)
     return -1;
 }
 
-int regen_rules_keeps_playing(uint32_t entry)
+int regen_rules_keeps_playing(uint32_t entry, uint32_t site)
 {
-    int value = rule_value(RULE_RETIREMENTS);
-    if (!value) return 0;
+    int value = rule_value(RULE_RETIREMENTS), any_age = rule_on(RULE_ANY_AGE);
+    if (!value && !any_age) return 0;
     uint32_t s = rd32(g_mem, STAFF_TABLE) + rd32(g_mem, entry) * STAFF_SIZE, p = rd32(g_mem, s + 0x61);
+    if (any_age && (site == rt_site_retire_new || site == rt_site_retire_first) &&
+        regen_any_age_stays(p != 0, g_mem[entry + 0x18], (int8_t)g_mem[s + 0x18]))
+        return 1;
     return regen_keeps_playing(value, p != 0, g_mem[entry + 0x18], (int8_t)g_mem[s + 0x18],
                                p && (int8_t)g_mem[p + 0xf] >= 15);
 }
 
 /* database_get_empty_common_name 0x53a5b0, cdecl, reads no argument. The call 0x7abd91 pushes the nation of the new
  * player. The common names of a nation are a run of rows (name index entry +8 and +0x20, 0x539750). */
-extern const uint32_t rt_site_regen_common_name;
 void o_0053a5b0(void);
 RT_WRAP(0053a5b0, regen_common_name)
 {
@@ -140,10 +150,10 @@ RT_WRAP(0053a5b0, regen_common_name)
     o_0053a5b0();
 }
 
-void regen_new_player(uint32_t pool)
+void regen_new_player(uint32_t slot, uint32_t player)
 {
-    if (!rule_on(RULE_REGEN_FIXES)) return;
-    uint32_t p = pool_player(pool);
+    uint32_t p = rd32(g_mem, PLAYER_TABLE) + player * PLAYER_SIZE;
+    if (!rule_on(RULE_REGEN_FIXES) || rd32(g_mem, slot + 0x61) != p) return;     /* 0x7abac0 made no new player */
     int v = regen_positioning((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
                               (int8_t)g_mem[p + 0x12], regen_game_random);
     if (!rt_unwinding) g_mem[p + 0x39] = (uint8_t)v;

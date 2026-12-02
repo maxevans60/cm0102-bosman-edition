@@ -94,7 +94,7 @@ static void ids(void)
 static void new_games(void)
 {
     /* Off by default, and off with no game. */
-    rules_new_game();
+    rules_new_game(0);
     CHECK(!rules_part_needed());
     for (int id = -1; id <= RULE_IDS; id++) CHECK(rule_value(id) == 0 && rule_on(id) == 0 && rule_data_value(id) == 0);
     rules_reset();
@@ -106,7 +106,7 @@ static void new_games(void)
     season_code = 0;
     CHECK(rule_data_value(RULE_MORE_LOANS) == 0);
     season_code = 1;
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rule_value(RULE_MORE_LOANS) == 9 && rule_value(RULE_RETIREMENTS) == 2 && rule_value(RULE_MORE_REGENS) == 3 &&
           rule_value(RULE_INFLATION) == 1 && rule_on(RULE_INFLATION) && !rule_on(RULE_FITNESS));
     /* The option of the next game does not change the game that runs. */
@@ -121,7 +121,25 @@ static void new_games(void)
     CHECK(!rules_data_stale());
     options_set(OPT_RULE_LOAD_ALL_PLAYERS, "on");
     CHECK(rules_data_stale());
+    /* Changed after the load of the data: the game takes the value of the load, the next load the new one. */
+    rules_new_game(1);
+    CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS) && !rules_data_stale());
+    rules_reset();
+    CHECK(rules_data_stale());
+    rules_new_game(0);                  /* no data in memory: the game loads it with its own value */
+    CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_data_loaded();
+    rules_reset();
     options_set(OPT_RULE_LOAD_ALL_PLAYERS, "off");
+    CHECK(rules_data_stale());
+    rules_new_game(1);
+    CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
+    rules_data_forget();                /* a save was loaded: its data has no room for the option */
+    rules_new_game(1);
+    CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
+    rules_data_loaded();
     CHECK(!rules_data_stale());
 }
 
@@ -134,7 +152,7 @@ static void saves(uint32_t version)
     CHECK(rules_read(other, &set) == 0);
     options_set(OPT_RULE_MORE_LOANS, "5");
     options_set(OPT_RULE_INFLATION, "on");
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rules_part_needed() && rules_write(save) == 0);
     /* The layout: version, length, one byte for each id. */
     uint8_t *data = NULL;
@@ -218,7 +236,7 @@ static void saves(uint32_t version)
     uint32_t full = 999;
     patch(save, 8, &full, 4);
     long before = size_of(save);
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rules_write(save) == 1 && size_of(save) == before);
     rules_reset();
 }

@@ -26,16 +26,21 @@ int regen_keeps_playing(int retirements, int player, int kind, int age, int goal
     return retirements == 2 || age < (goalkeeper ? 37 : 34);
 }
 
+int regen_any_age_stays(int player, int kind, int age)
+{
+    if (player) return (kind == 1 || kind == 2) && age > 45 && age <= 60;
+    return kind == 0x20 && age > 75 && age <= 90;
+}
+
 int regen_new_game_count(int level, int original, int rows, int rows_kept, int players, int players_kept,
                          int preferences, int preferences_kept)
 {
     static const int tenths[] = {10, 13, 15, 19};
     if (level < 1 || level > 3 || original < 0) return original;
     long long n = (long long)original * tenths[level] / 10;
-    int room = rows - rows_kept;
+    int room = rows - rows_kept - 0x52d;        /* the spare staff rows that the original keeps (0x525f9b) */
     if (players - players_kept < room) room = players - players_kept;
     if (preferences - preferences_kept < room) room = preferences - preferences_kept;
-    room -= 0x52e;                  /* the spare rows that the original adds after the trim (0x525f9b) */
     if (n > room) n = room;
     return n < original ? original : (int)n;
 }

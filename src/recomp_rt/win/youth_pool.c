@@ -189,8 +189,6 @@ RT_WRAP(007abac0, youth_pool_new_player)
     int strong = needs || target != nation ? -1 : regen_strong_nation(pool, rec);   /* 0.8.0, before any other change */
     if (rt_unwinding) return;
     if (strong >= 0) target = strong;
-    regen_new_player(pool);                         /* 0.8.0: the regen fixes */
-    if (rt_unwinding) return;
     uint32_t id = rd32(g_mem, pool), old_nation = rd32(g_mem, pool + 4), old_second = rd32(g_mem, pool + 8);
     uint32_t trec = t.nations + (uint32_t)target * NATION_SIZE, start_players = rd32(g_mem, trec + 0x88);
     if (target != nation) {
@@ -202,6 +200,7 @@ RT_WRAP(007abac0, youth_pool_new_player)
     o_007abac0();
     regen_set_age_nation(0);
     log_club(&t, slot);
+    if (!rt_unwinding) regen_new_player(slot, id);  /* 0.8.0: the regen fixes */
     /* No return on rt_unwinding here: +0x88 and the pool entry must go back in every case. */
     add(&t, slot, 1);
     wr32(g_mem, trec + 0x88, start_players);

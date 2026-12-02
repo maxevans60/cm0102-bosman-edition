@@ -13,6 +13,8 @@ docs/research/2026-10-13-screen-stack-inventory.md section 6a.
 # name: (address of the call, called function)
 CALL_SITES = {
     # The common name of a new player (0.8.0 slice 28, regen_rules.c): 0x53a5b0 in 0x7abac0.
+    "retire_new": (0x7A58B5, 0x7A8510),           # find_new_retirements 0x7a5790
+    "retire_first": (0x7A5998, 0x7A8510),         # the new game's list 0x7a58f0
     "regen_common_name": (0x7ABD91, 0x53A5B0),
     # Attribute colours (#19): the label create 0x804100 of an attribute number.
     "profile_value": (0x87AC15, 0x804100),       # player profile, every value cell (0x87a510)
@@ -59,6 +61,10 @@ CALL_SITES = {
     # widget create of the tactics screen 0x899ea0 (docs/research/2026-10-16-foreign-and-tactics-positions.md).
     "squad_name": (0x45BA84, 0x8040A0),
     "tactics_name": (0x89E3EB, 0x55F990),
+    # Position colours (0.8.0 slice 20, issue 75): the label create of the positions text in the squad list
+    # 0x456900, in the Position view (0x45c00e) and in the Positions column (0x45c3ed); position_views.c.
+    "squad_pos_a": (0x45C00E, 0x804100),
+    "squad_pos_b": (0x45C3ED, 0x804100),
     # Options box (#56): the Game Settings item create of the side bar drop-down "Game Options" in 0x75db00
     # (docs/research/2026-10-16-options-screen.md, 1a). The new item follows it.
     "options_item": (0x760602, 0x55F990),

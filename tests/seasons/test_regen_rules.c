@@ -58,8 +58,15 @@ int main(void)
     expect(regen_new_game_count(1, 200, 100000, 20000, 70000, 15000, 70000, 15000), 260, "count, 1.3");
     expect(regen_new_game_count(2, 200, 100000, 20000, 70000, 15000, 70000, 15000), 300, "count, 1.5");
     expect(regen_new_game_count(3, 200, 100000, 20000, 70000, 15000, 70000, 15000), 380, "count, 1.9");
-    expect(regen_new_game_count(3, 200, 22000, 20400, 70000, 15000, 70000, 15000), 274, "count, room");
+    expect(regen_new_game_count(3, 200, 22000, 20400, 70000, 15000, 70000, 15000), 275, "count, room");
     expect(regen_new_game_count(3, 200, 100000, 20000, 16000, 15900, 70000, 15000), 200, "count, no room");
+    expect(regen_new_game_count(3, 1000, 100000, 60000, 60000 + 16384, 60000, 60000 + 16384, 60000), 1900,
+           "count, every player loaded");
+    expect(regen_any_age_stays(1, 1, 45), 0, "any age, player of 45");
+    expect(regen_any_age_stays(1, 1, 46), 1, "any age, player of 46");
+    expect(regen_any_age_stays(1, 1, 61), 0, "any age, player of 61");
+    expect(regen_any_age_stays(0, 0x20, 75), 0, "any age, staff of 75");
+    expect(regen_any_age_stays(0, 0x20, 90), 1, "any age, staff of 90");
     if (!fails) printf("ok\n");
     return fails != 0;
 }

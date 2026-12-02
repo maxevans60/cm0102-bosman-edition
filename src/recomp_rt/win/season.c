@@ -453,6 +453,7 @@ RT_WRAP(0082a9c0, load_game)
     }
     rt_season_year = (uint32_t)year;
     rules_now = rules;
+    rules_data_forget();
     if (found) rules_take(&set);
     else rules_reset();
     if (year != SEASON_FIRST_YEAR || rules)
@@ -482,7 +483,7 @@ RT_WRAP(00828110, create_game)
 {
     rt_season_year = (uint32_t)new_year;
     rules_now = !season_code_on() ? 0 : new_rules < 0 ? options_bool(OPT_CHANGING_RULES) : new_rules;
-    if (season_code_on()) rules_new_game();
+    if (season_code_on()) rules_new_game(rd32(g_mem, 0xae23a8u) != 0);    /* the nation table */
     else rules_reset();
     season_change_reset();
     caps_wide_reset();

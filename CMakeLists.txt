@@ -133,6 +133,28 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # Load every player (0.8.0 slice 9): the copy order of the trim and the spare rows.
+    add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
+    target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)
+    add_test(NAME load_all COMMAND load_all_test)
+    # No unprotected contracts and hidden private bids (0.8.0 slice 6).
+    add_executable(contracts_bids_test tests/rules/test_contracts_bids.c src/recomp_rt/win/no_unprotected.c
+        src/recomp_rt/win/private_bids.c)
+    target_include_directories(contracts_bids_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME contracts_bids COMMAND contracts_bids_test)
+    # The rule options of the match engine (0.8.0 slices 11 and 29).
+    add_executable(match_rules_test tests/match_rules/test_match_rules.c src/recomp_rt/win/creativity_marking.c
+        src/recomp_rt/win/fitness_keepers.c)
+    target_include_directories(match_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME match_rules COMMAND match_rules_test)
+    # No foreign player limits (0.8.0 slice 7): the calls it acts on.
+    add_executable(foreign_limits_test tests/rules/test_foreign_limits.c)
+    target_include_directories(foreign_limits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME foreign_limits COMMAND foreign_limits_test)
+    # No work permits (0.8.0 slice 25): the calls that keep the list of permits.
+    add_executable(work_permits_test tests/rules/test_work_permits.c)
+    target_include_directories(work_permits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME work_permits COMMAND work_permits_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
@@ -685,6 +707,9 @@ if(NOT WIN32)
     add_executable(colours_test tests/colours/test_colours.c)
     target_include_directories(colours_test PRIVATE src/recomp_rt/win)
     add_test(NAME colours COMMAND colours_test)
+    add_executable(positions_test tests/positions/test_positions.c)
+    target_include_directories(positions_test PRIVATE src/recomp_rt/win)
+    add_test(NAME positions COMMAND positions_test)
     add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c)
     target_include_directories(pdf_test PRIVATE src/recomp_rt/win)
     add_test(NAME pdf COMMAND pdf_test)

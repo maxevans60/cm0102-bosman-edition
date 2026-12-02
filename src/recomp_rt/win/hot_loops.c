@@ -506,7 +506,7 @@ RT_WRAP(007a8470, regen_writer_007a8470) { ridx.valid = 0; o_007a8470(); ridx.va
 void o_007a8510(void); /* add_retirement */
 RT_WRAP(007a8510, regen_writer_007a8510)
 {
-    if (regen_rules_keeps_playing(rt_arg(0))) {     /* 0.8.0: fewer or no retirements. No caller reads the result. */
+    if (regen_rules_keeps_playing(rt_arg(0), rd32(g_mem, cpu.esp))) {     /* 0.8.0: fewer or no retirements. No caller reads the result. */
         rt_ret_stdcall(0, 1);
         return;
     }

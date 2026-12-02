@@ -18,6 +18,9 @@ int regen_strong(int reputation);
  * or of staff who do not play. player is 1 for staff with player data. */
 int regen_keeps_playing(int retirements, int player, int kind, int age, int goalkeeper);
 
+/* RULE_ANY_AGE: 1 when a retirement of age stays out, a player of 46 to 60 or other staff of 76 to 90. */
+int regen_any_age_stays(int player, int kind, int age);
+
 /* More regens at a new game: the count of made-up players. original is the original's count, level 1 to 3 (1.3, 1.5,
  * 1.9 times) or 0. rows, players and preferences are the rows of the loaded tables, kept the rows of each that stay. */
 int regen_new_game_count(int level, int original, int rows, int rows_kept, int players, int players_kept,
