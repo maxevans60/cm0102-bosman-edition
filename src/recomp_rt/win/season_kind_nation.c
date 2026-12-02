@@ -41,6 +41,7 @@
 #include "season_rules.h"
 #include "season_calendar.h"
 #include "rules.h"
+#include "work_permits.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -391,7 +392,7 @@ static void news_for(const SeasonNation *n, int season)
         }
     }
     if (!rule_on(RULE_NO_FOREIGN_LIMITS)) limit_news(n, &was, &now);
-    if (!was.brexit && now.brexit)
+    if (!was.brexit && now.brexit && !rule_on(RULE_NO_WORK_PERMITS))
         season_change_news("%s: from 1 January 2021 players from the EU need a work permit to sign for a club.", n->name);
 }
 
@@ -950,6 +951,10 @@ RT_WRAP(008c7560, player_needs_work_permit)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), player = rd32(g_mem, cpu.esp + 4), club = rd32(g_mem, cpu.esp + 8);
     const char *nation;
+    if (player && !work_permit_list_call(ret) && rule_on(RULE_NO_WORK_PERMITS)) {     /* work_permits.c */
+        rt_ret_stdcall(0, 3);
+        return;
+    }
     if (active() && signing_return(ret) && readable(player) && (nation = uk_permit_nation(club)) != NULL) {
         uint32_t args[2] = {player, 0};
         Cpu saved = cpu;
