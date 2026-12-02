@@ -42,6 +42,8 @@ def main(argv):
     with open(path, encoding="latin-1", newline="\n") as f:
         rows = [x.rstrip("\n").split("\t") for x in f][1:]
     cols, rows = rows[0], [dict(zip(rows[0], r)) for r in rows[1:]]
+    with open(os.path.join(os.path.dirname(path), "real_player_nations.tsv"), encoding="latin-1", newline="\n") as f:
+        other = dict(x.rstrip("\n").split("\t")[:2] for x in f.readlines()[2:])
     joined, held, kinds = {}, set(), {}
     for line in open(log, encoding="latin-1"):
         m = re.search(r"real players: joined: \S+ (\d+) staff (\d+) ([^:]+):", line)
@@ -74,8 +76,9 @@ def main(argv):
             y += season - int(want["entry"])
         if struct.unpack_from("<hH", s, 0x10) != (DAYS[mo - 1] + d - 1, y):
             faults.append(f"{i}: born {struct.unpack_from('<hH', s, 0x10)}")
-        if nations.get(struct.unpack_from("<i", s, 0x1a)[0]) != want["nation"]:
-            faults.append(f"{i}: nation {nations.get(struct.unpack_from('<i', s, 0x1a)[0])}, not {want['nation']}")
+        want_nation = want["nation"] if want["nation"] in nations.values() else other.get(want["nation"], want["nation"])
+        if nations.get(struct.unpack_from("<i", s, 0x1a)[0]) != want_nation:
+            faults.append(f"{i}: nation {nations.get(struct.unpack_from('<i', s, 0x1a)[0])}, not {want_nation}")
         p = players[struct.unpack_from("<i", s, 0x61)[0]]
         if struct.unpack_from("<h", p, 7)[0] != int(want["pa"]):
             faults.append(f"{i}: PA {struct.unpack_from('<h', p, 7)[0]}, not {want['pa']}")
