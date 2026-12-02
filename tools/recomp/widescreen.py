@@ -281,8 +281,12 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
 
-# The transfer and contract rule options (0.8.0 slice 26).
+# The transfer, contract and loan rule options (0.8.0 slices 26 and 27).
 from rule_transfers import INSNS as RULE_TRANSFER_INSNS  # noqa: E402
 
 assert not set(RULE_TRANSFER_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(RULE_TRANSFER_INSNS)
+from rule_loans import INSNS as RULE_LOAN_INSNS  # noqa: E402
+
+assert not set(RULE_LOAN_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(RULE_LOAN_INSNS)
