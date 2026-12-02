@@ -28,14 +28,28 @@ from the "format" column of the cup rows of the rules table (docs/research/rules
                   LN  two legs, no away goals rule (extra time and penalties after the second leg)
                   LP  two legs, no away goals rule, penalties after the second leg, no extra time
                   LH  two legs, away goals count only after extra time (the League Cup rule)
+                  G   (an engine row, 0.7.4 slice 23) a group stage: see groups
     entry     (0.7.4 slice 5; a file may leave the column out, then every row is a type row)
               "-": a type row, the class's round table with the types above.
               Numbers, one for each round: an engine row. The cup engine (src/recomp_rt/win/season_cup_engine.c)
               builds the round table of the season: round r takes entry[r] new clubs, the weakest first, besides
               the winners of round r - 1. Every round must hold an even number of clubs and the last round 2.
-              The sum is the entrant count. A Cup class keeps its own entrant count, so the sum must be the
+              A club of the list with a bye in a round is a new club of the next round. -N: no new club, and N winners
+              of the round before have a bye to the round after it (0.7.4 slice 23, season_cups.h).
+              The sum of the new clubs is the entrant count. A Cup class keeps its own entrant count, so the sum must be the
               class's (BelFaCup 112); the Coppa Italia and the KNVB Cup take any count, from their own list and
-              the nation's other clubs.
+              the nation's other clubs. 0.7.4 slice 23: every class takes the row's count (the entrant list follows
+              the row), and a G takes the new clubs of the entrant list that enter at its groups; the first round
+              after a G holds entry clubs alone: the G's qualifiers, the winners that skipped it (pass=1) and the
+              byes of the entrant list (the strongest), the best of them in the latest round.
+    groups    (0.7.4 slice 23; a file may leave the column out) "-", or one spec for each G of types, separated by
+              ";". A spec is named words: g=N the groups, m=1 or 2 the meetings (single round robin, home and away),
+              p=N the clubs of each group that go through, x=N the best clubs of the next place that go through
+              (default 0), pass=1 the winners of the knockout before the groups skip them and join the knockout
+              after them (default 0). The engine's phases: docs/research/2026-12-01-format-shapes.md.
+    who       (0.7.4 slice 23; a file may leave the column out) "-", or the entrant rule of the season: words "N@L" and,
+              last, "N@L+" (season_cups.h, season_cup_engine_who), the strongest first, for example "2@1 1@2 1@3 48@3+"
+              (the Emperor's Cup of 2020). Their sum is the row's clubs. Cup classes only.
     sentence  the news sentence of the change, plain words (no "<" and no "%")
 A row holds the whole format of its cup from that season on: the game takes the latest row of a cup that is not
 later than the season. The round fields that the types set are in src/recomp_rt/win/season_cups.c and in
@@ -45,23 +59,133 @@ docs/research/2026-10-17-cup-round-record.md. The engine and its rows: docs/rese
 import csv
 import glob
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 SRC = os.path.join(HERE, "cup_formats")     # one file per nation (0.7.4 slice 1, L18)
 OUT = os.path.join(ROOT, "src", "recomp_rt", "win", "season_cups_table.c")
-WORDS = {".": ".", "E": "E", "P": "P", "R": "R", "RP": "S", "L": "L", "LN": "N", "LP": "Q", "LH": "H"}
+WORDS = {".": ".", "E": "E", "P": "P", "R": "R", "RP": "S", "L": "L", "LN": "N", "LP": "Q", "LH": "H", "G": "G"}
 # The cup classes whose create_round_table the game wraps (src/recomp_rt/win/season_kind_cups.c).
 CLASSES = {"eng_fa_cup", "eng_cc_cup", "eng_fa_trophy", "sco_fa_cup", "bel_fa_cup", "fra_cup", "fra_lge_cup", "nor_cup",
-           "spa_cup", "tur_cup", "rus_cup", "ita_cup", "hol_cup"}   # word to the letter in C
+           "spa_cup", "tur_cup", "rus_cup", "ita_cup", "hol_cup",
+           "den_cup", "jap_emp_cup", "jap_j_cup",   # 0.7.4 slice 23
+           "ita_c_cup", "gre_cup"}  # 0.7.4 slice 23: League classes, engine rows only (season_cup_engine.c)
 FIRST, LAST = 2002, 2099
 HEADER = ["file", "season", "rounds", "types", "sentence"]
 HEADER_ENTRY = ["file", "season", "rounds", "types", "entry", "sentence"]
+HEADER_GROUPS = ["file", "season", "rounds", "types", "entry", "groups", "sentence"]
+HEADER_WHO = ["file", "season", "rounds", "types", "entry", "groups", "who", "sentence"]
+GROUP_MAX = 3               # SEASON_CUP_GROUP_MAX in season_cups.h
+GROUP_DAYS = 10             # SEASON_CUP_GROUP_DAYS
+GROUPS_MAX = 32             # SEASON_CUP_GROUPS_MAX
+STAGE_MAX = 40              # SEASON_CUP_STAGE_MAX
+GROUP_WORDS = ("g", "m", "p", "x", "pass")
 ENGINE_MAX = 16             # SEASON_CUP_ENGINE_MAX in season_cups.h
-# The classes whose season the engine can build (season_cup_engine.c), with the entrant count of a Cup class (it keeps
-# its own count: BelFaCup::collect_entrants 0x41d8d0 fills 112 places) or None (the League classes take any count).
-ENGINE_COUNT = {"bel_fa_cup": 112, "ita_cup": None, "hol_cup": None}
+# The classes whose season the engine can build (season_cup_engine.c), with the entrant count that the class picks (the
+# sum of +0x1c, new clubs, of its create_round_table) for reference, or None for a League class. Since 0.7.4 slice 23
+# the entrant list follows the row (season_cup_engine_order): a row may hold more or fewer clubs.
+ENGINE_COUNT = {"bel_fa_cup": 112, "ita_cup": None, "hol_cup": None,
+                # 0.7.4 slice 23: the sum of +0x1c (new clubs) of each class's create_round_table
+                "den_cup": 92,          # DenCup 0x550c70: 64, 8, 8, 6, 6 (0x550d7f..0x550f54)
+                "rus_cup": 48,          # RusCup 0x7e9530: 32, 16 (select_entrants 0x7e99a0 fills 48)
+                "tur_cup": 64,          # TurCup 0x8fc670: 36, 10, 18 (collect_entrants 0x8fcb90 fills 64)
+                "jap_emp_cup": 80,      # JapEmpCup 0x661ff0: 64, 0, 16 (collect_entrants 0x6624f0 fills 80)
+                "jap_j_cup": 28,        # JapJCup 0x665640: a knockout of 28 clubs in 5 rounds
+                "ita_c_cup": None,      # ItaCCup (League class): 16 groups (+0x2c 0x10 at 0x63ccc2)
+                "gre_cup": None,        # GreCup (League class): 11 groups (+0x2c 0xb at 0x5e8922)
+                }
+
+
+def group_specs(text, count):
+    """[{g, m, p, x, pass}] of the groups column, one for each G; raises ValueError with the reason."""
+    specs = []
+    if text not in ("-", "", None):
+        for part in text.split(";"):
+            spec = {"x": 0, "pass": 0}
+            for word in part.split():
+                key, _, value = word.partition("=")
+                if key not in GROUP_WORDS or not value.isdigit():
+                    raise ValueError(f"bad group word {word!r} (the words are {', '.join(GROUP_WORDS)}, each =N)")
+                spec[key] = int(value)
+            if any(k not in spec for k in ("g", "m", "p")):
+                raise ValueError(f"a group spec needs g, m and p: {part.strip()!r}")
+            specs.append(spec)
+    if len(specs) != count:
+        raise ValueError(f"types hold {count} G but groups gives {len(specs)} specs")
+    if count > GROUP_MAX:
+        raise ValueError(f"at most {GROUP_MAX} group stages")
+    return specs
+
+
+def group_sizes(clubs, groups):
+    """season_cup_group_sizes: the larger groups first, or None."""
+    if groups < 1 or clubs < 2 * groups or clubs > 10 * groups:
+        return None
+    return [clubs // groups + (1 if g < clubs % groups else 0) for g in range(groups)]
+
+
+def phases(types, entry, specs):
+    """The phases of an engine row, as season_cup_phases in C: [(kind, rounds, clubs, out, list_new)], or the reason
+    (a string) when the engine cannot play it. types: one letter a word (WORDS values)."""
+    words = len(types)
+    if len(entry) != words:
+        return f"entry must be {words} numbers"
+    if not 2 <= words <= ENGINE_MAX:
+        return f"an engine row has 2 to {ENGINE_MAX} words"
+    out, w, carry, passed, spec, after = [], 0, 0, 0, 0, False
+    while w < words:
+        if types[w] == "G":
+            if w == words - 1 or types[w + 1] == "G":
+                return "a group stage needs a knockout after it"
+            g = specs[spec]
+            clubs = (0 if g["pass"] else carry) + entry[w]
+            sizes = group_sizes(clubs, g["g"])
+            if not 1 <= g["g"] <= GROUPS_MAX or g["m"] not in (1, 2) or g["p"] < 1 or g["x"] > g["g"] or sizes is None:
+                return f"group stage {spec + 1}: {clubs} clubs cannot make {g['g']} groups of 2 to 10"
+            days = (sizes[0] if sizes[0] % 2 else sizes[0] - 1) * g["m"]
+            if g["p"] + (1 if g["x"] else 0) > sizes[-1] or days > GROUP_DAYS:
+                return f"group stage {spec + 1}: more clubs go through than a group holds, or over {GROUP_DAYS} days"
+            q = g["g"] * g["p"] + g["x"]
+            out.append(("G", 1, clubs, q, entry[w]))
+            passed = carry if g["pass"] else 0
+            carry, after, spec = q, True, spec + 1
+            w += 1
+            continue
+        first, pool, listed, clubs = w, 0, 0, 0
+        while w < words and types[w] != "G":
+            if entry[w] < 0:
+                return "byes of winners (a number below 0) in a row with groups"
+            teams = entry[w] if (w == first and after) else carry + entry[w]
+            if after:
+                pool += entry[w]
+            else:
+                listed += entry[w]
+            if w == first:
+                clubs = teams
+            if teams < 2 or teams % 2:
+                return f"word {w + 1} holds {teams} clubs: a round needs an even number, 2 or more"
+            carry = teams // 2
+            w += 1
+        if after:
+            listed = pool - out[-1][3] - passed
+            if listed < 0:
+                return f"the knockout after group stage {spec}: {pool} clubs, fewer than its qualifiers and passed"
+        out.append(("K", w - first, clubs, carry, listed))
+        passed = 0
+    if out[-1][0] != "K" or carry != 1:
+        return f"the last round holds {2 * carry} clubs, not 2"
+    stages = sum(1 for x in out if x[0] == "K") + sum(s["g"] for s in specs)
+    if stages > STAGE_MAX:
+        return f"{stages} stage objects, more than {STAGE_MAX}"
+    return out
+
+
+def entrants(types, entry, specs):
+    """The entrant count of an engine row (season_cup_engine_entrants), 0 for a row that phases() refuses."""
+    p = phases(types, entry, specs)
+    return sum(x[4] for x in p) if isinstance(p, list) else 0
 
 
 def engine_error(entry, rounds):
@@ -72,25 +196,53 @@ def engine_error(entry, rounds):
         return f"an engine row has 2 to {ENGINE_MAX} rounds"
     if entry[0] < 2:
         return "the first round must take 2 clubs or more"
-    carry = 0
+    t = round_teams(entry)
     for r, e in enumerate(entry):
-        teams = carry + e
-        if teams < 2 or teams % 2:
-            return f"round {r + 1} holds {teams} clubs: a round needs an even number, 2 or more"
-        carry = teams // 2
-    if carry != 1:
-        return f"the last round holds {2 * carry} clubs, not 2"
+        if t[r] < 2 or t[r] % 2:
+            return f"round {r + 1} holds {t[r]} clubs: a round needs an even number, 2 or more"
+        if e < 0 and (r == 0 or r > rounds - 2 or entry[r - 1] < 0):
+            return f"round {r + 1} cannot give byes"
+    if t[-1] != 2:
+        return f"the last round holds {t[-1]} clubs, not 2"
     return None
 
 
+def round_teams(entry):
+    """The clubs of each round of a knockout (season_cup_engine_teams in C)."""
+    out, carry, byes = [], 0, 0
+    for e in entry:
+        out.append(carry + byes + e)
+        byes, carry = max(0, -e), out[-1] // 2
+    return out
+
+
+def who_error(who, entry):
+    """None for a good entrant rule, else the reason (season_cup_engine_who in C)."""
+    total, words = 0, who.split(" ")
+    for i, w in enumerate(words):
+        m = re.fullmatch(r"(\d+)@(\d+)(\+?)", w)
+        if not m or not 1 <= int(m[1]) <= 512 or not 1 <= int(m[2]) <= 20 or (m[3] and i < len(words) - 1):
+            return f"bad entrant rule word {w!r}"
+        total += int(m[1])
+    if len(words) > 6:
+        return "an entrant rule has at most 6 words"
+    clubs = sum(e for e in entry if e > 0)
+    return None if total == clubs else f"the entrant rule gives {total} clubs, the entry {clubs}"
+
+
 def engine_rows():
-    """{file: [(season, rounds, [entry])]} of every row of the cup table, sorted by season; entry [] for a type row.
-    make_format_table.py reads it for the rounds:N piece of a cup row. A bad row stops it as it stops text()."""
+    """{file: [(season, rounds, [entry], groups)]} of every row of the cup table, sorted by season; entry [] for a type
+    row. rounds: the knockout rounds (the words less the group stages, 0.7.4 slice 23); groups: the groups of all its
+    group stages. make_format_table.py reads it for the rounds:N and cupgroups:N pieces of a cup row. A bad row stops
+    it as it stops text()."""
     text()
     out = {}
     for _, r in read_files():
         entry = [int(w) for w in r["entry"].split()] if r.get("entry", "-") not in ("-", None) else []
-        out.setdefault(r["file"], []).append((int(r["season"]), int(r["rounds"]), entry))
+        words = r["types"].split()
+        specs = group_specs(r.get("groups", "-"), words.count("G"))
+        out.setdefault(r["file"], []).append((int(r["season"]), len(words) - words.count("G"), entry,
+                                              sum(g["g"] for g in specs)))
     for v in out.values():
         v.sort()
     return out
@@ -108,8 +260,9 @@ def read_files():
         name = os.path.basename(path)
         with open(path, newline="", encoding="utf-8") as f:
             rows = list(csv.DictReader(f, delimiter="\t"))
-        if not rows or list(rows[0].keys()) not in (HEADER, HEADER_ENTRY):
-            fail(f"cup_formats/{name}: the first line must name {', '.join(HEADER_ENTRY)} (or the same without entry)")
+        if not rows or list(rows[0].keys()) not in (HEADER, HEADER_ENTRY, HEADER_GROUPS, HEADER_WHO):
+            fail(f"cup_formats/{name}: the first line must name {', '.join(HEADER_GROUPS)} (or the same without groups, "
+                 f"or without entry and groups)")
         for n, r in enumerate(rows, 2):
             if r["file"] and r["file"].split("_")[0] != name[:-4]:
                 fail(f"cup_formats/{name} line {n}: {r['file']} is a cup of another nation's file")
@@ -134,20 +287,32 @@ def text():
             fail(f"{where}: bad rounds {r['rounds']!r}")
         entry = []
         if r.get("entry", "-") != "-":
-            if not r["entry"].strip() or not all(w.isdigit() for w in r["entry"].split()):
+            if not r["entry"].strip() or not all(re.fullmatch(r"-?\d+", w) for w in r["entry"].split()):
                 fail(f"{where}: entry must be - or numbers")
             entry = [int(w) for w in r["entry"].split()]
             if r["file"] not in ENGINE_COUNT:
                 fail(f"{where}: the engine cannot build {r['file']}; the classes are {', '.join(sorted(ENGINE_COUNT))}")
-            why = engine_error(entry, int(r["rounds"]))
-            if why:
-                fail(f"{where}: {why}")
-            want = ENGINE_COUNT[r["file"]]
-            if want is not None and sum(entry) != want:
-                fail(f"{where}: the class holds {want} clubs, the entry sums to {sum(entry)}")
         words = r["types"].split()
         if len(words) != int(r["rounds"]) or any(w not in WORDS for w in words):
             fail(f"{where}: types must be {r['rounds']} words of {' '.join(WORDS)}")
+        try:
+            specs = group_specs(r.get("groups", "-"), words.count("G"))
+        except ValueError as e:
+            fail(f"{where}: {e}")
+        if entry:
+            mapped = [WORDS[w] for w in words]
+            why = phases(mapped, entry, specs) if "G" in mapped else engine_error(entry, int(r["rounds"]))
+            if isinstance(why, str):
+                fail(f"{where}: {why}")
+            if entry[0] < 1:
+                fail(f"{where}: the first word of an engine row must take clubs")
+        elif "G" in words:
+            fail(f"{where}: a group stage (G) needs an engine row (entry numbers)")
+        who = r.get("who") or "-"
+        if who != "-":
+            why = who_error(who, entry) if entry and "G" not in words else "an entrant rule needs a knockout engine row"
+            if why:
+                fail(f"{where}: {why}")
         s = r["sentence"]
         if not s or not s.isascii() or any(c in s for c in '"\\<%') or len(s) > 200:
             fail(f"{where}: the sentence must be plain ASCII text of at most 200 characters without a quote, "
@@ -156,7 +321,7 @@ def text():
         if key in seen:
             fail(f"{where}: a second row for {r['file']} in {r['season']}")
         seen.add(key)
-        out.append((r["file"], int(r["season"]), int(r["rounds"]), "".join(WORDS[w] for w in words), entry, s))
+        out.append((r["file"], int(r["season"]), int(r["rounds"]), "".join(WORDS[w] for w in words), entry, specs, s, who))
     out.sort()
     lines = [
         "/* The round formats of the domestic cups by season (season_cups.h). Made by tools/seasons/make_cups_table.py",
@@ -165,9 +330,11 @@ def text():
         "",
         "const SeasonCupRow season_cup_rows[] = {",
     ]
-    for file, season, rounds, types, entry, s in out:
+    for file, season, rounds, types, entry, specs, s, who in out:
         numbers = ", ".join(map(str, entry or [0]))
-        lines.append(f'    {{"{file}", {season}, {rounds}, "{types}", {{{numbers}}}, "{s}"}},')
+        groups = ", ".join(f"{{{g['g']}, {g['m']}, {g['p']}, {g['x']}, {g['pass']}}}" for g in specs) or "{0}"
+        lines.append(f'    {{"{file}", {season}, {rounds}, "{types}", {{{numbers}}}, {{{groups}}}, "{s}"'
+                     + (f', "{who}"' if who != "-" else ", 0") + "},")
     lines += ["};", f"const int season_cup_row_count = {len(out)};", ""]
     return "\n".join(lines)
 

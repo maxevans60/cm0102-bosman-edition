@@ -25,12 +25,13 @@
  * rounds of the class's meetings (rounds / (count - 1), or / count for an odd count), each a copy of a template
  * round, spread evenly from the template's first to its last day (Q604). The later stages stay the class's.
  *
- * This slice writes no club +0x60 (Q605), so the readers of the original's 12 state objects and records keep
+ * This file writes no club +0x60 (Q605; season_bra_champ.c does for seven single states, 0.7.4 slice 21c), so the readers of the original's 12 state objects and records keep
  * working: BraChampCup::select_entrants 0x426d80, BraCup::select_entrants 0x427f00, the exchange 0x42b130 and the
  * fills 0x42b760 (each table to its +0x3e, 0x42b8fe) and 0x42bba0 (Q606). */
 #include "win.h"
 #include "season.h"
 #include "season_bra_states.h"
+#include "season_bra_champ.h"
 #include "season_change.h"
 #include "season_comps.h"
 #include "season_rules.h"
@@ -212,6 +213,8 @@ static int club_state(uint32_t club, char out[3])
     return season_bra_state_from(name, city, out);
 }
 
+int season_bra_states_club(uint32_t club, char code[3]) { return club_state(club, code); }
+
 /* Brazil's nation: that of a club of a region record, or 0. */
 static uint32_t brazil_nation(void)
 {
@@ -242,7 +245,25 @@ static int keeps_region(int i)
             !single_state_record(rd32(g_mem, c + CLUB_STATE_RECORD)))
             n++;
     }
-    return n < REGION_CLASS[i]->min;
+    if (n < REGION_CLASS[i]->min) return 1;
+    /* A running game whose region object kept its region keeps it for good: a build that finds more clubs of the state
+     * (0.7.4 slice 21) must not take the championship from the clubs of the region's other states, whose new objects the
+     * game does not have. Such an object holds a club of another state in its table. While the season change has freed
+     * the table (0x687970), or in a constructor (the object is not in the object table yet), the new objects tell. */
+    uint32_t obj = object_of_state(i), table = obj ? rd32(g_mem, obj + COMP_TABLE) : 0;
+    if (!obj || season_change_is_creating()) return 0;
+    if (readable(table)) {
+        int rows = (int16_t)rd16(g_mem, obj + COMP_CLUBS);
+        for (int r = 0; r < rows && r < 64; r++) {
+            uint32_t c = rd32(g_mem, table + (uint32_t)r * ROW_SIZE);
+            char code[3];
+            if (readable(c) && (!club_state(c, code) || strcmp(code, STATES[i].code))) return 1;
+        }
+        return 0;
+    }
+    for (int k = 3; k < 15; k++)
+        if (STATES[k].region == i && object_of_state(k)) return 0;
+    return 1;
 }
 
 /* ---- The clubs of a state (Q602) ---- */
@@ -300,6 +321,13 @@ static int state_clubs(const State *st, uint32_t self, uint32_t *out, int max)
     qsort(picks, (size_t)n, sizeof picks[0], by_rank);
     for (int i = 0; i < n && i < max; i++) out[i] = picks[i].club;
     return n < max ? n : max;
+}
+
+int season_bra_states_clubs(uint32_t obj, uint32_t *out, int max)
+{
+    const State *st = state_of(obj);
+    if (!st || (st - STATES < 3 && keeps_region((int)(st - STATES)))) return 0;
+    return state_clubs(st, obj, out, max);
 }
 
 /* ---- The count (Q601) ---- */
@@ -465,7 +493,7 @@ RT_WRAP(00435d80, bra_north_create_table)
 RT_WRAP(00436d90, bra_northeast_create_table)
 {
     uint32_t obj = cpu.ecx;
-    if (!pick(obj, &NORTHEAST)) o_00436d90(), log_region(obj);
+    if (!season_bra_champ_create(obj) && !pick(obj, &NORTHEAST)) o_00436d90(), log_region(obj);
 }
 RT_WRAP(00430ef0, bra_central_create_table)
 {
@@ -559,7 +587,8 @@ RT_WRAP(004307b0, bra_central_schedule) { schedule(&CENTRAL, o_004307b0); }
 
 /* An object of the North class (0xee bytes, BraRegNorth 0x435340: the semi-finals and final format). The year is
  * that of the original's North object (create_brazilian_comps gives its objects one year, 0x832a1f), so the new
- * championships play in the same calendar year. A state with fewer than 4 clubs gets no object (Q603). */
+ * championships play in the same calendar year. A state with fewer clubs than the
+ * class needs (4) gets no object (Q603). */
 static uint32_t state_make(const SeasonCompDef *d, uint32_t rec, int year, int loading)
 {
     const State *st = NULL;

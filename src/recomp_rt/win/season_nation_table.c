@@ -103,6 +103,9 @@ const SeasonNationRule season_nation_rules[] = {
     {"Northern Ireland", 2001, -1, {{0}}, 255, 255, -1, -1, 0},
     {"Northern Ireland", 2020, -1, {{0}}, 255, 255, -1, -1, 1},
     {"Poland", 2007, -1, {{0}}, 255, 255, 255, 255, 0},
+    {"Poland", 2015, -1, {{0}}, 3, 255, 255, 255, 0},
+    {"Poland", 2016, -1, {{0}}, 2, 255, 255, 255, 0},
+    {"Poland", 2019, -1, {{0}}, 255, 255, 255, 255, 0},
     {"Poland", 2024, 2, {{1, 7, 6, 9}, {28, 1, 24, 2}}, 255, 255, 255, 255, 0},
     {"Poland", 2025, 2, {{1, 7, 8, 9}, {26, 1, 25, 2}}, 255, 255, 255, 255, 0},
     {"Portugal", 2006, -1, {{0}}, 255, 255, 255, -1, 0},
@@ -157,4 +160,4 @@ const SeasonNationRule season_nation_rules[] = {
     {"Wales", 2001, -1, {{0}}, 255, 255, -1, -1, 0},
     {"Wales", 2020, -1, {{0}}, 255, 255, -1, -1, 1},
 };
-const int season_nation_rule_count = 122;
+const int season_nation_rule_count = 125;

@@ -3,6 +3,7 @@
  */
 #include "season_nl.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -70,12 +71,34 @@ int season_nl_late_window(const char *confed, int y, int m, int d)
         long draw = nl_days(e->year + e->draw.year, e->draw.month, e->draw.day);
         if (prev) {
             long after = nl_days(prev->year + prev->final.year, prev->final.month, prev->final.day) + 1;
+            if (prev->late1.month)          /* C31: the late ties end the edition (season_nl.c) */
+                after = nl_days(prev->year + prev->late1.year, prev->late1.month, prev->late1.day) + prev->late_gap + 1;
             if (after > draw) draw = after;
         }
         prev = e;
         if (draw < day - NL_FRIENDLY_AHEAD) continue;
         for (int k = 0; k < 6; k++) {
             long md = nl_days(e->year + e->md[k].year, e->md[k].month, e->md[k].day);
+            if (e->md[k].month && labs(md - day) <= NL_FRIENDLY_NEAR) return 1;
+        }
+    }
+    return 0;
+}
+
+/* C31: the same with changing rules off, where the edition of the start season (season `start`) is played again every
+ * two years (season_nl.c edition) and its late ties can end after the draw day of the next one. */
+int season_nl_late_window_repeat(const char *confed, int start, int y, int m, int d)
+{
+    const SeasonNlEdition *e = confed ? season_nl_first(confed, start) : NULL;
+    if (!e || !e->late1.month) return 0;
+    long day = nl_days(y, m, d);
+    for (int year = e->year + 2; year <= y + 1; year += 2) {
+        long draw = nl_days(year + e->draw.year, e->draw.month, e->draw.day);
+        long after = nl_days(year - 2 + e->late1.year, e->late1.month, e->late1.day) + e->late_gap + 1;
+        if (after > draw) draw = after;
+        if (draw < day - NL_FRIENDLY_AHEAD) continue;
+        for (int k = 0; k < 6; k++) {
+            long md = nl_days(year + e->md[k].year, e->md[k].month, e->md[k].day);
             if (e->md[k].month && labs(md - day) <= NL_FRIENDLY_NEAR) return 1;
         }
     }
@@ -128,14 +151,23 @@ int season_nl_next_leagues(const SeasonNlEdition *from, const SeasonNlEdition *t
     int moved[NL_MAX_NATIONS];
     int lowest_left[NL_MAX_LEAGUES];
     for (int l = 0; l < NL_MAX_LEAGUES; l++) lowest_left[l] = from->down_lowest[l];
+    /* The play-outs of 2020-21 and 2022-23 decide the places that the lowest of League C take without them (the
+     * play-outs were cancelled, or a build of 0.7.3 or older played the edition). */
+    if (from->ties == NL_TIES_2020 || from->ties == NL_TIES_2022)
+        for (int i = 0; i < n; i++)
+            if (rows[i].league == 2 && rows[i].tie) lowest_left[2] = 0;
     for (int i = n - 1; i >= 0; i--) {             /* from the bottom of the ranking: the lowest first */
         const SeasonNlRow *r = &rows[i];
         int l = r->league;
         moved[i] = l;
         if (l < 0 || l >= from->leagues || r->pos <= 0) continue;     /* a new nation has no place to move by */
-        if (from->up_winners && l > 0 && r->pos == 1) moved[i] = l - 1;
+        if (r->tie) {                               /* 0.7.4 C31: a tie between leagues decides */
+            if (r->tie == 1 && l > 0) moved[i] = l - 1;
+            else if (r->tie == -1 && l + 1 < from->leagues) moved[i] = l + 1;
+        } else if (from->up_winners && l > 0 && r->pos == 1) moved[i] = l - 1;
         else if (l + 1 < from->leagues && from->down_last[l] && r->pos > 1 &&
-                 r->pos == group_size(rows, n, l, r->group)) moved[i] = l + 1;
+                 (from->down_last[l] > 1 ? r->pos >= from->down_last[l] : r->pos == group_size(rows, n, l, r->group)))
+            moved[i] = l + 1;
         else if (l + 1 < from->leagues && lowest_left[l] > 0 && r->pos > 1) {
             moved[i] = l + 1;
             lowest_left[l]--;
@@ -190,6 +222,160 @@ int season_nl_next_leagues(const SeasonNlEdition *from, const SeasonNlEdition *t
         size[l]++;
     }
     return n;
+}
+
+int season_nl_swiss(int n, int *each, int8_t home[NL_SWISS_DAYS][3], int8_t away[NL_SWISS_DAYS][3])
+{
+    static const char *const six[] = {"65 14 23", "45 21 36", "51 43 62", "12 34 56"};
+    static const char *const five[] = {"52 34", "13 45", "24 51", "35 12", "41 23"};
+    static const char *const four[] = {"12 34", "23 41", "21 43", "32 14"};
+    const char *const *list = n == 6 ? six : n == 5 ? five : n == 4 ? four : NULL;
+    int days = n == 5 ? 5 : 4;
+    if (!list) return 0;
+    *each = n / 2;
+    for (int d = 0; d < days; d++)
+        for (int i = 0; i < n / 2; i++)
+            home[d][i] = (int8_t)(list[d][3 * i] - '1'), away[d][i] = (int8_t)(list[d][3 * i + 1] - '1');
+    return days;
+}
+
+/* ---- The ties between leagues and the quarter-finals (0.7.4 slice 29, C31) ---- */
+
+#define LAST_PLACE 0
+
+/* The rows (indexes) of a league that hold a group place (LAST_PLACE: the last of their group), in the ranking. */
+static int places(const SeasonNlRow *rows, int n, int league, int pos, int *out)
+{
+    int k = 0;
+    for (int i = 0; i < n && k < 8; i++) {
+        if (rows[i].league != league || rows[i].pos < 1) continue;
+        int want = pos == LAST_PLACE ? group_size(rows, n, league, rows[i].group) : pos;
+        if (rows[i].pos == want && (pos != LAST_PLACE || want > 1)) out[k++] = i;
+    }
+    return k;
+}
+
+static int draw_below(int (*rnd)(int), int n)
+{
+    int r = n > 1 && rnd ? rnd(n) : 0;
+    return r < 0 || r >= n ? 0 : r;
+}
+
+/* The higher sides against the lower sides, drawn; the higher side is at home in the second leg. */
+static int draw_ties(const SeasonNlRow *rows, const int *high, int nh, const int *low, int nl, int (*rnd)(int),
+                     SeasonNlTie *out, int at)
+{
+    int pot[8], left = nl;
+    for (int i = 0; i < nl; i++) pot[i] = low[i];
+    for (int i = 0; i < nh && left > 0 && at < NL_MAX_TIES; i++) {
+        int k = draw_below(rnd, left);
+        out[at++] = (SeasonNlTie){rows[pot[k]].nation, rows[high[i]].nation};
+        pot[k] = pot[--left];
+    }
+    return at;
+}
+
+/* Every order of four runners-up against four winners of other groups, then one of them by rnd: each order has the
+ * same chance, as in the real draw with its one condition. */
+static int draw_quarter_finals(const SeasonNlRow *rows, const int *w, const int *r, int n, int (*rnd)(int),
+                               SeasonNlTie *out)
+{
+    int orders[24][4], count = 0;
+    if (n != 4) return 0;
+    for (int code = 0; code < 256; code++) {
+        int o[4] = {code & 3, code >> 2 & 3, code >> 4 & 3, code >> 6 & 3}, ok = 1;
+        for (int i = 0; i < 4; i++) {
+            ok &= rows[w[i]].group != rows[r[o[i]]].group;
+            for (int j = 0; j < i; j++) ok &= o[i] != o[j];
+        }
+        if (ok && count < 24) memcpy(orders[count++], o, sizeof o);
+    }
+    if (!count) return 0;
+    const int *o = orders[draw_below(rnd, count)];
+    for (int i = 0; i < 4; i++) out[i] = (SeasonNlTie){rows[r[o[i]]].nation, rows[w[i]].nation};
+    return 4;
+}
+
+int season_nl_ties(const SeasonNlEdition *e, const SeasonNlRow *rows, int n, int stage, int (*rnd)(int),
+                   SeasonNlTie *out)
+{
+    int a[8], b[8], na, nb, at = 0;
+    if (!e || !rows || !out || n <= 0 || n > NL_MAX_NATIONS) return 0;
+    if (stage == NL_STAGE_QF) {
+        if (!e->qf) return 0;
+        na = places(rows, n, 0, 1, a);
+        nb = places(rows, n, 0, 2, b);
+        return na == nb ? draw_quarter_finals(rows, a, b, na, rnd, out) : 0;
+    }
+    if (stage == NL_STAGE_MARCH && e->ties == NL_TIES_2024) {
+        na = places(rows, n, 0, 3, a), nb = places(rows, n, 1, 2, b);
+        at = draw_ties(rows, a, na, b, nb, rnd, out, at);
+        na = places(rows, n, 1, 3, a), nb = places(rows, n, 2, 2, b);
+        return draw_ties(rows, a, na, b, nb, rnd, out, at);
+    }
+    if (stage == NL_STAGE_MARCH && e->ties == NL_TIES_2026) {
+        int t[8], l[8], nt = places(rows, n, 0, 3, t), nl = places(rows, n, 0, LAST_PLACE, l);
+        na = 0;
+        for (int i = nt > 2 ? nt - 2 : 0; i < nt; i++) a[na++] = t[i];
+        for (int i = 0; i < nl && i < 2; i++) a[na++] = l[i];
+        nb = places(rows, n, 1, 2, b);
+        at = draw_ties(rows, a, na, b, nb, rnd, out, at);
+        na = places(rows, n, 1, LAST_PLACE, a), nb = places(rows, n, 2, 2, b);
+        return draw_ties(rows, a, na, b, nb, rnd, out, at);
+    }
+    if (stage == NL_STAGE_LATE && (e->ties == NL_TIES_2020 || e->ties == NL_TIES_2022)) {
+        na = places(rows, n, 2, LAST_PLACE, a);
+        if (e->ties == NL_TIES_2022) {
+            if (na < 2) return 0;
+            out[0] = (SeasonNlTie){rows[a[na - 1]].nation, rows[a[na - 2]].nation};
+            return 1;
+        }
+        for (int i = 0; i < na / 2; i++) out[at++] = (SeasonNlTie){rows[a[na - 1 - i]].nation, rows[a[i]].nation};
+        return at;
+    }
+    if (stage == NL_STAGE_LATE && e->ties == NL_TIES_2024) {
+        na = places(rows, n, 2, LAST_PLACE, a), nb = places(rows, n, 3, 2, b);
+        return draw_ties(rows, a, na < 2 ? na : 2, b, nb, rnd, out, at);
+    }
+    return 0;
+}
+
+/* The rank of row i among the rows of its league and group place, from 1 (the rows are ranked). */
+static int place_rank(const SeasonNlRow *rows, int i)
+{
+    int k = 1;
+    for (int j = 0; j < i; j++) k += rows[j].league == rows[i].league && rows[j].pos == rows[i].pos;
+    return k;
+}
+
+void season_nl_ties_text(const SeasonNlRow *rows, int n, const SeasonNlTie *ties, int count, char *out, int room)
+{
+    int at = 0;
+    if (room > 0) *out = 0;
+    for (int k = 0; k < count && at < room; k++) {
+        int h = -1, l = -1;
+        for (int i = 0; i < n; i++) {
+            if (rows[i].nation == ties[k].second) h = i;
+            if (rows[i].nation == ties[k].first) l = i;
+        }
+        if (h < 0 || l < 0) continue;
+        at += snprintf(out + at, (size_t)(room - at), "%s%c%d#%d-%c%d", at ? "," : "", 'A' + rows[h].league, rows[h].pos,
+                       place_rank(rows, h), 'A' + rows[l].league, rows[l].pos);
+        if (rows[h].league == rows[l].league && rows[h].pos == rows[l].pos && at < room)
+            at += snprintf(out + at, (size_t)(room - at), "#%d", place_rank(rows, l));
+    }
+}
+
+void season_nl_tie_result(SeasonNlRow *rows, int n, int winner, int loser)
+{
+    SeasonNlRow *w = NULL, *l = NULL;
+    for (int i = 0; i < n; i++) {
+        if (rows[i].nation == winner) w = &rows[i];
+        if (rows[i].nation == loser) l = &rows[i];
+    }
+    if (!w || !l || w == l) return;
+    w->tie = w->league > l->league ? 1 : 2;
+    l->tie = w->league >= l->league ? -1 : 2;
 }
 
 int season_nl_paths(const SeasonNlRow *rows, int n, int paths, int per, int *out)

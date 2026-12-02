@@ -21,13 +21,17 @@
  * count, 8 or 6. */
 #include "win.h"
 #include "season_sizes_arg.h"
+#include "season_nl.h"
 #include "season_records.h"
 #include "season.h"
 #include "season_uefa.h"
 #include "season_uefa_league.h"
 #include "season_cups.h"
 #include "season_divisions_ita.h"
+#include "season_bra_champ.h"
 #include "season_subgroups.h"
+#include "season_jap_vision.h"
+#include "season_den_groups.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -114,6 +118,17 @@ static uint32_t pending_stage, pending_list;
 /* A load or a new game (season_change_reset): no list is pending (load sweep). */
 void season_uefa_league_reset(void) { pending_stage = pending_list = 0; }
 
+/* 0.7.4 slice 27 (season_club_chain_game.c): the match list of the stage that the caller makes next, and whether its
+ * create_fixtures took it (1) or not (0; the list is then the caller's again). */
+void season_uefa_league_fixed(uint32_t stage, uint32_t list) { pending_stage = stage, pending_list = list; }
+
+int season_uefa_league_fixed_taken(void)
+{
+    int taken = !pending_stage;
+    pending_stage = pending_list = 0;
+    return taken;
+}
+
 void o_006835c0(void);
 void season_fifa_stage_begin(uint32_t league);  /* season_friendly_dates.c */
 void season_fifa_stage_end(void);
@@ -141,7 +156,13 @@ RT_WRAP(006835c0, league_create_fixtures)
         if (rt_unwinding) return;
         if (!arg) arg = season_arg_second_zone_fixtures(league);    /* 0.7.3 item 291: two zones in one table */
         if (rt_unwinding) return;
+        if (!arg) arg = season_nl_fixtures(league);                 /* 0.7.4 C32: League A of the CONCACAF NL */
+        if (rt_unwinding) return;
         if (!arg) arg = season_subgroups_fixtures(league);          /* 0.7.4 S14: phase 1 of a subgroups season */
+        if (rt_unwinding) return;
+        if (!arg) arg = season_jap_vision_fixtures(league);         /* 0.7.4 slice 22: the regions of Japan 2026 */
+        if (!arg) arg = season_den2_fixtures(league);               /* 0.7.4 slice 15b: the Danish 2nd Divisions */
+        if (!arg) arg = season_bra_champ_fixtures(league);          /* 0.7.4 S17: a state championship's form */
         if (rt_unwinding) return;
         if (arg) wr32(g_mem, league + 0xea, arg);
     }
@@ -149,6 +170,9 @@ RT_WRAP(006835c0, league_create_fixtures)
     o_006835c0();
     season_arg_second_zone_fixtures_end();
     season_subgroups_fixtures_end();
+    season_jap_vision_fixtures_end();
+    season_den2_fixtures_end();
+    season_bra_champ_fixtures_end();
     season_fifa_stage_end();
     /* The original frees the list it plays (0x683aa1) and clears +0xea; one it did not play is a fault (test log). */
     if (!rt_unwinding && arg && rd32(g_mem, league + 0xea) == arg)

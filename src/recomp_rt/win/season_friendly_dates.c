@@ -221,9 +221,13 @@ static void snap_rows(uint32_t self)
          * draw it paired the nations, and the matchday met the friendlies: in 2023 the North American row of
          * 7 September (offset 1, on the FIFA day 5 September) and the first matchday of CONCACAF 2023-24
          * (7 September; the game draws on 19 June, after the 2022-23 final). The confederation keeps those
-         * windows, so the row pairs no one. Changing rules on only: the table's editions are those years'. */
-        const char *confed = season_changing_rules() ? nl_confed(rd32(g_mem, row + 0xc)) : NULL;
-        if (confed && season_nl_late_window(confed, year, month, day) && held_count < HELD_MAX) {
+         * windows, so the row pairs no one. With changing rules off the edition of the start season comes again
+         * (0.7.4 C31: its draw can wait for the late ties of the one before). */
+        const char *confed = nl_confed(rd32(g_mem, row + 0xc));
+        int late = !confed ? 0 : season_changing_rules()
+                       ? season_nl_late_window(confed, year, month, day)
+                       : season_nl_late_window_repeat(confed, season_start_year(), year, month, day);
+        if (late && held_count < HELD_MAX) {
             held[held_count].b0 = g_mem[row], held[held_count].month = g_mem[row + 2];
             held[held_count].offset = g_mem[row + 0xb], held[held_count].key = rd32(g_mem, row + 0x10);
             held[held_count++].cont = rd32(g_mem, row + 0xc);

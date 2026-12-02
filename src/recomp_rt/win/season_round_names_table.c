@@ -49,5 +49,6 @@ const SeasonRoundName season_round_name_rows[] = {
     {"new_conference_league", 30, 2024, 4, "KO Play-offs"},
     {"arg_prm", 20, 2024, 3, "Round of 16"},
     {"arg_prm", 20, 2024, 4, "Rnd of 16"},
+    {"oceania_club_champ", 40, 2004, 7, "Third Place Play-Off"},
 };
 const int season_round_name_count = (int)(sizeof season_round_name_rows / sizeof season_round_name_rows[0]);

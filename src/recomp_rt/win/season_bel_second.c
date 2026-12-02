@@ -74,8 +74,7 @@
  * The Third Division club whose promotion the shield drops keeps the news of its promotion; a group winner (5)
  * drops only when no play-off winner (0) is left, and stays champion in the table.
  * Not built (no rule text or no way in the game): the quota of four U23 sides (2025/26) and the 2026/27
- * replacement rule, the one-division third tier of 2016/17 on (the game keeps two groups), the 2015/16 reform year
- * (nine clubs down) and the real sizes of the Second Division (16, 17 in 2025/26, 15 in 2026/27: the game holds 18).
+ * replacement rule and the real sizes of the Second Division (16, 17 in 2025/26, 15 in 2026/27: the game holds 18).
  *
  * Test switches: RECOMP_BEL_SECOND=off plays as the original (the log still works). RECOMP_BEL_SECOND_LOG=1 logs
  * the marks, the moves, the play-off and a census of the U23 sides at each season change. Tests only:
@@ -87,6 +86,7 @@
 #include "season.h"
 #include "season_bel_playoffs.h"
 #include "season_bel_second.h"
+#include "season_bel_third.h"
 #include "season_change.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -204,7 +204,7 @@ static uint32_t row_at(uint32_t table, int i) { return table + (uint32_t)i * ROW
 /* The group B stage of BelThird (0 when none). */
 static uint32_t group_b(uint32_t third)
 {
-    if (!readable(third)) return 0;
+    if (!readable(third) || !season_bel_third_has_b(third)) return 0;     /* 0.7.4 slice 13b: one division */
     uint32_t stages = rd32(g_mem, third + LEAGUE_STAGES);
     uint32_t b = readable(stages) ? rd32(g_mem, stages) : 0;
     return readable(b) ? b : 0;
@@ -533,7 +533,8 @@ RT_WRAP(00422f70, bel_third_status)
             if (b) mark(b, 3);
         }
     }
-    o_00422f70();
+    if (!season_bel_third_status(self)) o_00422f70();
+    else if (!rt_unwinding) rt_ret_cdecl(0);
     if (!rt_unwinding && self && self == league_of(KEY_THIRD) && season_game_changes()) {
         uint32_t b = group_b(self);
         playoff_place(self);
@@ -579,6 +580,11 @@ RT_WRAP(00423880, bel_third_playoff)
         period_winner_down(self, "Third Division group A");
         if (b) period_winner_down(b, "Third Division group B");
     }
+    if (self == league_of(KEY_THIRD) && season_bel_third_round(self)) {     /* 0.7.4 slice 13b: 2008/09 */
+        if (!rt_unwinding) rt_ret_cdecl(0);
+        return;
+    }
+    if (rt_unwinding) return;
     if (self != league_of(KEY_THIRD) || !season_game_changes() || !b || !second) {
         o_00423880();
         return;
@@ -619,7 +625,8 @@ RT_WRAP(00423880, bel_third_playoff)
      * one or two went down directly; the Division 1 play-offs list third-tier clubs only: en.wikipedia.org pages
      * 2015-16_Belgian_Second_Division, Challenger_Pro_League and Belgian_Division_1). */
     int s15 = g_mem[slot + ROW_STATUS];
-    int sized = season_sizes_on() && (s15 == ST_NONE || s15 == ST_DOWN || s15 == ST_STAYS);
+    int sized = season_sizes_on() && (s15 == ST_NONE || s15 == ST_DOWN || s15 == ST_STAYS ||
+                                      season_bel_second_holds(second));     /* 0.7.4 slice 13: its own play-offs */
     if (s15 != ST_DOWN_PLAYOFF && s15 != ST_BARRED && !sized) {
         fprintf(stderr, "recomp: bel second: fault: %.51s (row %d) has status %d, not the place of the relegation "
                         "play-off; it plays as in the original\n", name_of(sixteenth), playoff_row + 1, s15);
@@ -853,6 +860,8 @@ RT_WRAP(0041ee80, bel_second_chain)
     census("before");
     season_bel_po_settle();                     /* issue 150: the result of the final round */
     if (rt_unwinding) return;
+    season_bel_third_settle();                  /* 0.7.4 slice 13b: the third tier's play-offs */
+    if (rt_unwinding) return;
     test_down();
     if (rule_on() && season >= BAR_FROM) {
         uint32_t first = league_of(KEY_FIRST), second = league_of(KEY_SECOND), third[2];
@@ -865,7 +874,9 @@ RT_WRAP(0041ee80, bel_second_chain)
         send_down(second, 2, "the Second Division");
         for (int l = 0; l < nt; l++) send_down(third[l], 3, l ? "Third Division group B" : "Third Division group A");
     }
-    o_0041ee80();
+    season_bel_third_share();
+    if (!season_bel_third_chain(cpu.ecx)) o_0041ee80();
+    else if (!rt_unwinding) rt_ret_stdcall(0, 1);
     if (!rt_unwinding) {
         season_bel_po_moved();
         census("after");

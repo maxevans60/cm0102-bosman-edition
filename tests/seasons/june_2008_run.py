@@ -20,7 +20,7 @@ The legs (soak_run.py's leg functions, Tier A, seed 1, changing rules on):
     3. with --match-engine: the checkpoint loaded with the match engine on (no season jump), 35 days, to early July
 --club cesena makes the human the manager of Cesena (Italy, Serie B in 2006/07) in place of Arsenal. The clicks hold
 only for the Summer 2006 database with --nations England,Italy (Italy is then the second row of the Nation box of
-Select Team, and Cesena the row at 155 320 of its list: pictures of slice 34, runs ref-ces2006 and script-ces), so
+Select Team, and Cesena the row at 155 320 of its list: pictures of slice 34, runs script-ces and script-ces2), so
 the script refuses other settings, and the checkpoint leg must log the news of Cesena's new manager in 2006.
 
 The checks of each leg: the program ends with code 0, shows no message box and leaves its save; legs 2 and 3 reach a

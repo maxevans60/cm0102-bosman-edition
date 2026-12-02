@@ -24,83 +24,83 @@ P22	12	done	por_second;por_second_b	2016/17	Segunda Liga and Campeonato de Portu
 P23	12	done	por_second;por_second_b	2021/22 to 2027/28	Liga Portugal 2 and Liga 3
 P24	12	done	por_second_b	2001/02 to 2003/04	Segunda Divisão B relegation
 P25	12	accepted: outside the game: Terceira Divisão, Açores series (the Açores champion of the tier below)	por_second_b	2004/05	Segunda Divisão B Açores tie
-P26	3,13	done	hol_prm	2005/06 to 2018/19, 2020/21 to 2026/27	Eredivisie European play-offs
-P27	14	open	gre_prm	2007/08 to 2016/17	Super League European play-offs
-P28	15	open	den_prm	2016/17 to 2027/28	Superliga European play-off
-P29	18	open	wel_first	2010/11 to 2018/19, 2020/21 to 2027/28	Cymru Premier European play-off
-P30	18	open	nir_prm	2015/16 to 2026/27	Premiership European play-off
-P31	16	open	fin_prm	2018/19 to 2019/20	Veikkausliiga European play-off
-P32	13	open	bel_first	2020/21 to 2025/26	Pro League European test match
-P33	20	open	arg_prm	2014/15	Primera continental play-offs
-P34	15	open	den_prm;den_first	2016/17 to 2018/19	Superliga and 1st Division relegation play-offs
-P35	15	open	den_prm	2019/20	Superliga relegation round play-off
-P36	15	open	den_second	2005/06 to 2012/13, 2014/15	2nd Divisions promotion and relegation games
-P37	15	open	nor_first;nor_prm	2008/09 to 2009/10	1. divisjon play-off
-P38	15	open	nor_first	2016/17 to 2027/28	1. divisjon relegation play-off
-P39	16	open	swe_first;swe_second	2005/06, 2007/08 to 2027/28	Superettan and Division 1 relegation play-off
-P40	16	open	swe_first;swe_prm	2025/26 to 2027/28	Superettan promotion play-off
-P41	17	open	rus_prm;rus_first	2011/12 to 2019/20, 2021/22 to 2026/27	Premier League and First League play-off
-P42	17	open	tur_second	2022/23 to 2026/27	TFF 1. Lig play-off
-P43	17	open	tur_second	2009/10	TFF 1. Lig play-off
-P44	17	open	pol_first	2001/02	Ekstraklasa relegation play-offs
-P45	17	open	pol_second	2003/04 to 2006/07, 2008/09	II liga / I liga relegation play-offs
-P46	17	open	pol_second	2014/15 to 2017/18	I liga relegation play-off
-P47	14	open	cro_a2a;cro_a2b;cro_a1	2001/02 to 2005/06	Druga HNL North v South and Prva HNL
-P48	14	open	cro_a2a;cro_a2b	2001/02 to 2004/05, 2017/18, 2019/20, 2022/23 to 2023/24, 2026/27 to 2027/28	Druga HNL / Prva NL relegation play-offs
+P26	3,13	done	hol_prm	2005/06 to 2007/08, 2009/10 to 2018/19, 2020/21 to 2026/27	Eredivisie European play-offs
+P27	14	done	gre_prm	2007/08 to 2016/17	Super League European play-offs
+P28	15	done	den_prm	2016/17 to 2027/28	Superliga European play-off
+P29	18	done	wel_first	2010/11 to 2018/19, 2020/21 to 2027/28	Cymru Premier European play-off
+P30	18	done	nir_prm	2015/16 to 2026/27	Premiership European play-off
+P31	16	done	fin_prm	2018/19, 2021/22 to 2023/24	Veikkausliiga European play-off (real 2019 and 2022 to 2024; 2020 was cancelled)
+P32	13	done	bel_first	2020/21 to 2025/26	Pro League European test match
+P33	20	done	arg_prm	2014/15	Primera continental play-offs
+P34	15	done	den_prm;den_first	2016/17 to 2018/19	Superliga and 1st Division relegation play-offs
+P35	15	done	den_prm	2019/20	Superliga relegation round play-off
+P36	15	done	den_second	2005/06 to 2012/13, 2014/15	2nd Divisions promotion and relegation games
+P37	15	done	nor_first;nor_prm	2008/09 to 2009/10	1. divisjon play-off
+P38	15	accepted: outside the game: Norwegian 2. divisjon (the 14th plays the winner of its play-off)	nor_first	2016/17 to 2027/28	1. divisjon relegation play-off
+P39	16	done	swe_first;swe_second	2005/06, 2007/08 to 2027/28	Superettan and Division 1 relegation play-off
+P40	16	done	swe_first;swe_prm	2025/26 to 2027/28	Superettan promotion play-off
+P41	17	done	rus_prm;rus_first	2011/12 to 2018/19, 2021/22 to 2026/27	Premier League and First League play-off (2019/20 not held, slice 17: the season stopped in 2020)
+P42	17	done	tur_second	2022/23 to 2026/27	TFF 1. Lig play-off
+P43	17	done	tur_second	2009/10	TFF 1. Lig play-off group (3rd to 6th, one meeting at neutral grounds; built by slice 17b, no game run yet)
+P44	17	done	pol_first	2001/02	Ekstraklasa relegation play-offs
+P45	17	accepted: outside the game: III liga (II liga in 2008/09)	pol_second	2003/04 to 2006/07, 2008/09	II liga / I liga relegation play-offs
+P46	17	accepted: outside the game: II liga	pol_second	2014/15 to 2017/18	I liga relegation play-off
+P47	14	done	cro_a2a;cro_a2b;cro_a1	2001/02 to 2005/06	Druga HNL North v South and Prva HNL
+P48	14	accepted: outside the game: 3. HNL and 2. NL	cro_a2a;cro_a2b	2001/02 to 2004/05, 2017/18, 2019/20, 2022/23 to 2023/24, 2026/27 to 2027/28	Druga HNL / Prva NL relegation play-offs
 P49	4,14	done	gre_second	2009/10 to 2012/13	Football League play-off groups
-P50	14	open	gre_second;gre_prm	2013/14 to 2014/15	Football League play-off rounds of two groups
-P51	14	open	gre_second;gre_prm	2021/22 to 2025/26	Football League / Super League 2 play-off rounds
-P52	14	open	gre_second	2002/03 to 2003/04, 2009/10	Beta Ethniki relegation play-off
+P50	14	done	gre_second;gre_prm	2013/14 to 2014/15	Football League play-off rounds of two groups
+P51	14	done	gre_second;gre_prm	2021/22 to 2025/26	Football League / Super League 2 play-off rounds
+P52	14	accepted: outside the game: Gamma Ethniki	gre_second	2002/03 to 2003/04	Beta Ethniki relegation play-off
 P53	19	done	jap_j2	2011/12 to 2016/17, 2023/24 to 2024/25, 2026/27	J2 promotion play-off
 P54	19	accepted: outside the game: K League 2	kor_league	2012/13 to 2018/19, 2020/21 to 2025/26	K League 1 relegation play-off
-P55	18	open	nir_first	2016/17 to 2018/19	Championship promotion play-off
-P56	18	open	nir_first	2015/16 to 2020/21, 2024/25, 2026/27 to 2027/28	Championship relegation play-off
-P57	18	open	ire_first	2002/03, 2006/07, 2008/09 to 2009/10, 2011/12 to 2015/16, 2017/18 to 2018/19	First Division promotion play-off
-P58	18	open	ire_first	2007/08 to 2009/10	First Division ties with the A Championship
-P59	18	open	ire_prm	2009/10	Premier Division relegation play-off
-P60	18	open	ire_first	2026/27 to 2027/28	First Division v National League
-P61	18	open	wel_first	2026/27 to 2027/28	Cymru Premier relegation play-off
-P62	13	open	bel_second	2007/08 to 2008/09	Second Division final round from table places
-P63	13	open	bel_second;bel_first	2020/21 to 2021/22	Challenger Pro League v top flight
-P64	13	open	bel_second;bel_first	2023/24 to 2026/27	Challenger Pro League promotion play-off
-P65	13	open	bel_third	2015/16 to 2019/20, 2021/22	First Amateur Division promotion play-off
-P66	20	open	arg_second	2002/03 to 2006/07	Primera B Nacional halves final
-P67	20	open	arg_prm	2012/13 to 2013/14	Primera Superfinal
-P68	20	open	arg_prm	2022/23	Primera relegation tie-breaker
-P69	20	open	arg_second	2007/08 to 2011/12	Primera B Nacional relegation play-offs
-P70	21	open	bra_nat_second	2025/26 to 2027/28	Série B promotion ties
-P71	21	open	bra_nat_first	2001/02	Série A knockout
+P55	18	done	nir_first	2016/17 to 2018/19	Championship promotion play-off
+P56	18	accepted: outside the game: Premier Intermediate League (Championship 2 in 2015/16, NCL Premier from 2026/27)	nir_first	2015/16 to 2018/19, 2024/25, 2026/27 to 2027/28	Championship relegation play-off
+P57	18	done	ire_first	2002/03, 2006/07, 2008/09 to 2009/10, 2011/12 to 2015/16, 2017/18 to 2018/19	First Division promotion play-off
+P58	18	accepted: outside the game: A Championship	ire_first	2007/08 to 2009/10	First Division ties with the A Championship
+P59	18	done	ire_prm	2008/09 to 2009/10	Premier Division relegation play-off
+P60	18	accepted: outside the game: National League	ire_first	2026/27 to 2027/28	First Division v National League
+P61	18	accepted: outside the game: Cymru North and Cymru South	wel_first	2026/27 to 2027/28	Cymru Premier relegation play-off
+P62	13	done	bel_second	2007/08 to 2008/09	Second Division final round from table places
+P63	13	done	bel_second;bel_first	2020/21 to 2021/22	Challenger Pro League v top flight
+P64	13	done	bel_second;bel_first	2023/24 to 2026/27	Challenger Pro League promotion play-off
+P65	13	done	bel_third	2015/16 to 2018/19, 2021/22	First Amateur Division promotion play-off
+P66	20	done	arg_second	2002/03 to 2006/07	Primera B Nacional halves final
+P67	20	done	arg_prm	2012/13 to 2013/14	Primera Superfinal
+P68	20	done	arg_prm	2022/23	Primera relegation tie-breaker
+P69	20	accepted: outside the game: Primera B Metropolitana and Torneo Argentino A	arg_second	2002/03 to 2011/12	Primera B Nacional relegation play-offs
+P70	21	done	bra_nat_second	2025/26 to 2027/28	Série B promotion ties
+P71	21	done	bra_nat_first	2001/02	Série A knockout
 P72	19	done	usa_mls	2001/02, 2022/23 to 2025/26	MLS Cup play-off series
 P73	19	done	aus_nsl	2005/06 to 2026/27	A-League finals series
-S01	16	open	fin_first	2002/03 to 2027/28	Ykkönen
+S01	16	done	fin_first	2002/03 to 2027/28	Ykkönen
 S02	4,19	done	kor_league	2003/04 to 2005/06	K League stages and championship (13 clubs in 2005 and 14 in 2006 as in real life; a 2001 start holds 11, X20)
 S03	19	done	kor_league	2006/07 to 2010/11	K League championship play-off (a 2005 start holds 14 clubs: Gangwon FC, 2009, is not in its data; X20)
 S04	19	done	jap_j1	2014/15 to 2015/16	J1 championship stage
-S05	19	open	jap_j1;jap_j2	2025/26	J1 and J2 special season
+S05	22	done	jap_j1	2025/26	J1 special season of 2026 (two regions and ties of the same places)
 S06	6	done	rus_prm;rus_first	2010/11 to 2011/12	Premier League and FNL long season, and the Russian calendar move of O31
-S07	14	open	gre_prm	2024/25 to 2026/27	Super League Europe play-offs
-S08	14	open	gre_second	2013/14 to 2014/15, 2021/22 to 2025/26	Football League regional groups
-S09	15	open	den_second	2005/06 to 2027/28	2nd Divisions groups
-S10	17	open	tur_first	2011/12	Süper Lig play-off groups
-S11	17	open	tur_second_b	2002/03 to 2026/27	TFF 2. Lig groups and play-offs
+S07	14	done	gre_prm	2024/25 to 2026/27	Super League Europe play-offs
+S08	14	done	gre_second	2013/14 to 2014/15, 2021/22 to 2025/26	Football League regional groups
+S09	15	done	den_second	2005/06 to 2027/28	2nd Divisions groups
+S10	17	done	tur_first	2011/12	Süper Lig play-off groups
+S11	17	done	tur_second_b	2002/03 to 2005/06, 2008/09 to 2026/27	TFF 2. Lig groups and play-offs (season_tur_b_plan.c; 2006/07 and 2007/08 are X09; built by slice 17b, no game run yet)
 S12	12	done	por_second_b	2007/08 to 2008/09, 2013/14 to 2016/17, 2021/22 to 2027/28	Third tier second stages
 S13	12	done	por_second_b	2005/06 to 2006/07, 2009/10 to 2011/12, 2017/18 to 2020/21	Third tier play-offs
 S14	11	done	spa_second_b	2020/21	Segunda División B subgroups
-S15	21	open	bra_nat_second	2002/03 to 2004/05	Série B group stages
-S16	21	open	bra_nat_third	2001/02 to 2027/28	Série C stages
+S15	21	done	bra_nat_second	2002/03 to 2004/05	Série B group stages
+S16	21	done	bra_nat_third	2001/02 to 2027/28	Série C stages
 S17	21	open	bra_reg_*;new state championships	2001/02 to 2027/28	State championships
-S18	20	open	arg_prm	2015/16	Primera 2016 tournament
-S19	20	open	arg_second	2023/24, 2025/26	Primera B Nacional inter-zone derbies
+S18	20	done	arg_prm	2015/16	Primera 2016 tournament
+S19	20	done	arg_second	2023/24, 2025/26	Primera B Nacional inter-zone derbies
 C01	5	done	ita_cup	2005/06 to 2027/28	Coppa Italia
-C02	5	accepted: outside the game: Dutch amateur divisions below the Eerste Divisie (the real cup of 103 to 114 clubs)	hol_cup	2003/04 to 2027/28	KNVB Cup
+C02	5	open	hol_cup	2003/04 to 2027/28	KNVB Cup
 C03	23	open	ita_c_cup	2007/08 to 2019/20, 2021/22 to 2027/28	Coppa Italia Serie C
-C04	5	accepted: outside the game: Belgian provincial divisions (140 to 224 of the real 286 to 356 clubs)	bel_fa_cup	2012/13 to 2027/28	Belgian Cup
+C04	5	open	bel_fa_cup	2012/13 to 2027/28	Belgian Cup
 C05	23	open	den_cup	2006/07 to 2027/28	Danish Cup
 C06	23	open	gre_cup	2001/02 to 2027/28	Greek Cup
 C07	23	open	rus_cup	2020/21 to 2027/28	Russian Cup groups and paths
 C08	23	open	rus_cup	2001/02 to 2019/20	Russian Cup entrants
 C09	23	open	tur_cup	2005/06 to 2010/11, 2024/25 to 2025/26	Turkish Cup groups
-C10	23	open	tur_cup	2001/02 to 2027/28	Turkish Cup entrants
+C10	23	open	tur_cup	2001/02, 2003/04 to 2010/11, 2012/13 to 2027/28	Turkish Cup entrants
 C11	23	open	jap_emp_cup	2001/02 to 2027/28	Emperor's Cup
 C12	23	open	jap_j_cup	2001/02 to 2027/28	J.League Cup
 C13	24	open	kor_league_cup	2003/04 to 2010/11	Korean League Cup
@@ -114,52 +114,74 @@ C20	24	open	fin_cup	2016/17 to 2020/21	Finnish Cup groups
 C21	24	open	sco_chal_cup	2025/26	Scottish Challenge Cup league phase
 C22	24	open	spa_super	2018/19	Supercopa de España
 C23	24	open	spa_cup;sco_fa_cup	2001/02 to 2027/28	Copa del Rey and Scottish Cup entrants
-C24	27	open	asia_club_champ	2002/03 to 2027/28	AFC Champions League
-C25	27	open	new (acl_two)	2024/25 to 2027/28	AFC Champions League Two
-C26	27	open	conmebol_liber	2001/02 to 2027/28	Copa Libertadores qualifying
-C27	27	open	new (sudamericana)	2002/03 to 2027/28	Copa Sudamericana
-C28	27	open	new (recopa)	2005/06 to 2013/14	Recopa Sudamericana
-C29	28	open	con_champ	2001/02 to 2027/28	CONCACAF Champions Cup
-C30	28	open	oceania_club_champ	2001/02 to 2027/28	Oceania Champions Cup
-C31	29	open	new (UEFA Nations League)	2020/21 to 2026/27	Nations League play-outs, play-offs and quarter-finals
-C32	28	open	new (CONCACAF Nations League)	2023/24 to 2026/27	Nations League League A
-C33	28	open	new (CONCACAF Gold Cup)	2001/02 to 2026/27	Gold Cup
-C34	29	open	asia_nations	2003/04 to 2014/15	Asian Cup of 16
-C35	28,29	open	goldcup;oceania_nations	2001/02 to 2027/28	Copa América 2020 and OFC Nations Cup
+C24	27	done	asia_club_champ	2002/03 to 2027/28	AFC Champions League
+C25	27	done	new (acl_two)	2024/25 to 2027/28	AFC Champions League Two
+C26	27	done	conmebol_liber	2001/02 to 2027/28	Copa Libertadores qualifying
+C27	27	done	new (sudamericana)	2002/03 to 2027/28	Copa Sudamericana
+C28	27	done	new (recopa)	2005/06 to 2013/14	Recopa Sudamericana
+C29	28	done	con_champ	2001/02 to 2027/28	CONCACAF Champions Cup
+C30	28	done	oceania_club_champ	2001/02 to 2027/28	Oceania Champions Cup
+C31	29	done	new (UEFA Nations League)	2020/21 to 2026/27	Nations League play-outs, play-offs and quarter-finals
+C32	28	done	new (CONCACAF Nations League)	2023/24 to 2026/27	Nations League League A
+C33	28	done	new (CONCACAF Gold Cup)	2001/02 to 2026/27	Gold Cup
+C34	29	done	asia_nations	2003/04 to 2014/15	Asian Cup of 16
+C35	28,29	done	goldcup;oceania_nations	2001/02 to 2027/28	Copa América 2020 and OFC Nations Cup
 C36	29	open	african_nations;asia_nations	2001/02 to 2027/28	Africa Cup of Nations and Asian Cup qualifying
-O01	26	open	new	2011/12 to 2027/28	Copa Argentina
-O02	26	open	new	2019/20 to 2024/25	Copa de la Liga Profesional
+O01	26	open	new (Argentina cup)	2011/12 to 2027/28	Copa Argentina
+O02	26	done	new (Argentina league cup)	2019/20 to 2024/25	Copa de la Liga Profesional
 O03	25	done	new (Argentina Supercopa Argentina);new (Argentina Trofeo de Campeones);new (Argentina Supercopa Internacional)	2011/12 to 2027/28	Supercopa Argentina, Trofeo de Campeones, Supercopa Internacional
-O04	26	open	new	2014/15 to 2027/28	Australia Cup (FFA Cup)
-O05	26	open	new	2001/02 to 2027/28	Copa do Nordeste, Copa Verde, Copa Norte, Copa Centro-Oeste, Copa Sul-Sudeste
-O06	26	open	new	2015/16 to 2016/17	Primeira Liga (Copa Sul-Minas-Rio)
+O04	26	open	new (Australia Cup)	2014/15 to 2027/28	Australia Cup (FFA Cup)
+O05	26	done	new (Copa do Nordeste);new (Copa Verde);new (Copa Norte);new (Copa Centro-Oeste);new (Copa Sul-Sudeste)	2001/02 to 2027/28	Copa do Nordeste, Copa Verde, Copa Norte, Copa Centro-Oeste, Copa Sul-Sudeste
+O06	26	done	new (Primeira Liga)	2015/16 to 2016/17	Primeira Liga (Copa Sul-Minas-Rio)
 O07	25	done	new (Brazil Supercopa do Brasil)	2019/20 to 2027/28	Supercopa do Brasil
 O08	25	done	new (Sweden super cup)	2006/07 to 2014/15	Svenska Supercupen
 O09	25	done	new (Germany Supercup)	2008/09 to 2027/28	DFL-Supercup
-O10	26	open	new	2007/08 to 2027/28	Taça da Liga
-O11	26	open	new	2003/04 to 2027/28	Liigacup
+O10	26	done	new (Taça da Liga)	2007/08 to 2027/28	Taça da Liga
+O11	26	done	new (Finnish League Cup)	2003/04 to 2027/28	Liigacup
 O12	25	done	new (Croatia super cup)	2001/02 to 2027/28	Croatian Super Cup
 O13	25	done	new (Denmark super cup)	2001/02 to 2004/05	Danish Super Cup
 O14	25	done	new (Italy Supercoppa di Lega di Seconda Divisione)	2005/06 to 2013/14	Supercoppa di Lega di Seconda Divisione
-O31	22	open	ire_prm;ire_first;rus_prm;rus_first;arg_prm;jap_j1;jap_j2;usa_mls	2002/03, 2014/15, 2016/17, 2020/21, 2025/26 to 2026/27	Calendar moves (the Russian move of 2010/11 and 2011/12 is S06)
-P74	16	open	swe_second	2015/16, 2017/18 to 2027/28	Division 1 relegation play-off
+O31	22	done	arg_prm	2014/15, 2016/17, 2020/21	Calendar moves of Argentina (slice 22b; Russia is S06, Japan S05, the MLS X21; Ireland 2002/03 is in the game since 0.7.2)
+P74	16	done	swe_second	2015/16, 2017/18 to 2019/20, 2021/22 to 2027/28	Division 1 relegation play-off
 O32	21	open	new state championships	2016/17 to 2017/18, 2025/26 to 2026/27	Acriano, Piauiense and Tocantinense championships
-X01	13	open	bel_third	2024/25 to 2026/27	Belgian Division 1 ACFF/FFA promotion and relegation play-offs (found by the format-row check; the up and down texts give them, the playoffs column does not)
-X02	4,20	open	arg_prm	2024/25, 2027/28	Primera stages with a final of the stage winners (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
-X03	20	open	arg_second	2001/02	Primera B Nacional Apertura and Clausura in zones (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
+X01	13	done	bel_third	2024/25 to 2026/27	Belgian Division 1 ACFF/FFA promotion and relegation play-offs (found by the format-row check; the up and down texts give them, the playoffs column does not)
+X02	4,20	done	arg_prm	2024/25, 2027/28	Primera stages with a final of the stage winners (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
+X03	20	done	arg_second	2001/02	Primera B Nacional Apertura and Clausura in zones (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
 X04	4,19	done	aus_nsl	2001/02 to 2003/04	NSL finals series (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
-X05	3,13	open	bel_second	2016/17 to 2018/19	First Division B European play-off (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
+X05	3,13	done	bel_second	2016/17 to 2018/19	First Division B European play-off (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
 X06	16	open	fin_first;fin_prm	2001/02	Ykkönen zones and Veikkausliiga groups of 2002 (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
 X07	4,19	done	jap_j1	2001/02, 2003/04	J1 two stages and championship (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
-X08	16	open	swe_second	2001/02 to 2004/05, 2006/07	Division 2 regional groups (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
-X09	17	open	tur_second_b	2001/02	TFF 2. Lig groups of 2001/02 (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
-X10	13	open	hol_first;hol_prm;bel_second	2019/20	Seasons of 2019/20 cut short by the pandemic (found by the format-row check: the game plays the season to its end)
+X08	16	done	swe_second	2001/02 to 2003/04, 2006/07	Division 2 regional groups (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
+X09	17	done	tur_second_b	2001/02, 2006/07, 2007/08	TFF 2. Lig five groups of 10, promotion and classification groups and the knockout of 8 of 2001/02, 2006/07 and 2007/08, the class form (found by the format-row check: the game's key does not show it; the slice brings the shape or adds the note where the game plays it)
+X10	13	done	hol_first;hol_prm;bel_second	2019/20	Seasons of 2019/20 cut short by the pandemic (found by the format-row check: the game plays the season to its end)
 X11	8	done	sco_prm	2019/20	Scottish Premiership of 2019/20 cut short before the split (found by the format-row check: the game plays the split)
-X12	2,13	open	bel_third	2020/21	First Amateur Division promotion play-off of the top four (found by the format-row check: the game plays no promotion play-off)
-X13	18	open	nir_first	2021/22 to 2023/24	Championship relegation play-off against the Premier Intermediate League (found by the format-row check; likely L5, outside the game)
-X14	13	open	bel_second	2022/23	Challenger Pro League with no relegation play-off (found by the format-row check: the game gives the 11th a play-off place)
+X12	2,13	done	bel_third	2020/21	National Division 1 of 2020/21: 15 clubs, one round robin, no play-off planned, cancelled with nobody up or down (found by the format-row check)
+X13	18	accepted: outside the game: Premier Intermediate League	nir_first	2021/22 to 2023/24	Championship relegation play-off against the Premier Intermediate League (found by the format-row check; likely L5, outside the game)
+X14	13	done	bel_second	2022/23	Challenger Pro League with no relegation play-off (found by the format-row check: the game gives the 11th a play-off place)
 X15	8	done	fra_first;fra_second;fra_third	2019/20	Ligue 1, Ligue 2 and National of 2019/20 stopped in March 2020 with the play-offs cancelled (rows fra-164 to fra-166; found by the slice 8 review: the game plays the season to its end and its play-offs)
-X16	13	open	bel_first;bel_second	2005/06 to 2008/09, 2015/16	Belgian relegation play-offs: the First Division play-off places of 2005/06 to 2008/09 that the game does not play, and the play-off place that the game gives in 2015/16 (found by the format-row check)
+X16	13	done	bel_first;bel_second	2005/06 to 2008/09, 2015/16	Belgian relegation play-offs: the First Division play-off places of 2005/06 to 2008/09 that the game does not play, and the play-off place that the game gives in 2015/16 (found by the format-row check)
 X18	19	accepted: outside the game: Japan Football League	jap_j2	2012/13	J2 22nd v the JFL runner-up, the play-off of 2012 (row aus-jap-kor-228; found by slice 19: the JFL is not in the game)
 X19	2,19	done	jap_j2	2022/23	J2 promotion play-off of 2023 as the ladder of P53 (one-match semi-finals at the higher place, a neutral final): J1 sends 1 down and takes 3 up that year, and season_ladder_rules needs a balanced division above (found by slice 19; the game plays the play-off of four)
 X20	19	accepted: outside the game: K League clubs that the database does not hold (2001 start: 11 clubs, 2005 start: 14 clubs)	kor_league	2011/12 to 2025/26	K League splits (16 as 8+8 in 2011/12, 14 as 7+7 in 2012/13, 12 as 6+6 from 2013/14) in a start whose database holds fewer K League clubs (2001 start: the 10 clubs and Sangmoo; Daegu, Incheon, Gyeongnam, Gangwon and Gwangju FC are not in its data. 2005 start: 14 from 2006 with Gyeongnam FC; Gangwon and Gwangju FC are not in its data): the split plays in the row's proportions (7+6 of 13, season_split_share); every other start is compared as any row (found by slice 19, built by slice 19b)
+X22-s23	13	open	bel_second	2009/10	Belgian Second Division 2009/10: 2nd to 4th of the table in the final round with the top-flight 15th (row hol-bel-113). The game plays the class final round of the period winners (found by the slice 23 check, open item 310; no Belgian league code of slice 23; P62 covers 2007/08 and 2008/09 only)
+X24	13	done	bel_second;bel_third	2008/09	Belgian third-tier final round with the Second Division's 15th, 16th and 17th (the class takes one second-division club, 0x423a80)
+X55	15	done	nor_first	2018/19 to 2027/28	1. divisjon promotion play-off: 5th v 6th, then the 4th and the 3rd at home to the winner (the game played semi-finals of 3rd v 6th and 4th v 5th; found by slice 15, X18-s15)
+X21	16	open	swe_second	2004/05	Division 2 of 2005: the six 5th-placed clubs play for Division 1 in two groups of 3 (sv.wikipedia "Division 2 i fotboll för herrar 2005"); the game deals the 28 clubs of 2006 by reputation (split from X08 by slice 16)
+X93	13	open	bel_third	2007/08, 2009/10 to 2014/15	Belgian Third Division groups of 15, 18 and 19 clubs with their period tables (the game plays two groups of 16)
+X94	13	open	bel_third	2008/09	third place match of the promotion round (it ranks the losers for vacant places and moves no club)
+X95	13	open	bel_third	2023/24	play-off of the lowest VV club with a Division 2 club when it ends 15th or higher (not played in real life, no source for its legs)
+X22	22	done	jap_j2	2025/26	J2 and J3 special season of 2026 (four groups of ten with the 20 J3 clubs, then the single matches of the clubs of one place; slice j2: the J3 clubs are rows of the J2 table for this edition)
+X25	22	done	usa_mls	2026/27	MLS sprint season of 2027 and the move to July to May (O31)
+X96	29	open	wc_europe_league;euro_champ_qual	2024/25, 2026/27	European qualifying of the 2026 World Cup and of Euro 2028: the draw after the Nations League phase (13 December 2024; December 2026), with the 24 nations of the March ties in the groups of four or resting in March in a group of five (found by slice 29: the game draws in March of the campaign year, so the March matchdays of a group of five can meet a tie of C31)
+X97	29	open	new (UEFA Nations League)	2025/26	UEFA Nations League C/D play-offs of March 2026 in a game that starts in 2025/26: the game holds no 2024-25 edition then (decision 6 of 2026-10-18-nations-league.md), so it plays no late ties; the 2026-27 leagues are the real ones (found by slice 29)
+X98	29	open	asia_nations	2018/19, 2022/23, 2026/27	Asian Cup qualifying of 2019, 2023 and 2027: the first and second rounds were joint with the World Cup (8 groups of 5 for 2019 and 2023, 9 groups of 4 for 2027; first round of 2027 with 20 teams). The game's World Cup Asian section plays the original's rounds, so the teams that the second round sent straight to the finals and to the third round are the real ones (found by slice 29c)
+X26	15	done	den_first	2020/21 to 2027/28	Danish 1st Division split after 22 matches into two groups of 6, points kept (the game played one table; found by slice 15b, audit J M7, built by slice j2)
+X17	23	open	tur_cup	2002/03, 2011/12	Turkish Cup of 48 and 57 clubs, all of divisions the game holds (found by the slice 23 review: the TurCup class keeps 64 clubs, so the real count needs the class list to follow the row)
+X27	24	open	tur_cup	2024/25 to 2025/26	Turkish Cup group stage as a league phase: each club plays 3 (2024/25) or 4 (2025/26) of its group, not all (found by slice 23: the engine plays full round robins)
+X28	24	open	gre_cup	2025/26 to 2027/28	Greek Cup league phase of 20 and 16 clubs, 4 matches each, one table (found by slice 23: the engine plays four groups)
+X29	24	open	rus_cup	2020/21 to 2027/28	Russian Cup: a bonus point for a group match won on penalties (2020/21, 2021/22) and the double-elimination bracket of the two paths with a superfinal (2022/23 on) (found by slice 23: the engine plays a straight knockout)
+X30	23	open	jap_j_cup;rus_cup	2001/02	J.League Cup of 16 J1 clubs in four groups and Russian Cup of nine rounds (found by the slice 23 review: the cup table has no row before 2002, Q152, so the class form plays and the check passes it as a plain cup)
+X31	13	open	hol_prm	2008/09	Eredivisie European play-offs of 2008/09: best of three (audit I of 0.7.4; was P26)
+X32	13	open	bel_third	2019/20	First Amateur Division 2019/20: four clubs up (audit I of 0.7.4; was P65)
+X33	13	open	hol_first	2005/06 to 2008/09	Eredivisie promotion and relegation play-offs: a third match when the two clubs won one each (audit I of 0.7.4)
+X34	22	open	jap_j2	2025/26	J2 and J3 of 2026 in a start whose database lacks some of the 60 clubs (L28): four level groups hold only a multiple of 4, so one to three of the clubs in the database stay out when the count is another. Real 40; at most (clubs in the data less the 40 of J1 and J2, plus 20): October 2017 to 2019 data 58 in, 38 (Iwaki, Kochi United absent), game 36; September 2014 to October 2016 55, 35 (Imabari, Iwaki, Kochi United, Tegevajaro, Vanraure), game 32; starts before have 32 to 54 of the 60 and 20 to 34 places

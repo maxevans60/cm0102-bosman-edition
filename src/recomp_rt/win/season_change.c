@@ -25,9 +25,11 @@
  * with an item. */
 #include "win.h"
 #include "season_subgroups.h"
+#include "season_den_groups.h"
 #include "season_comps.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_club_chain_game.h"
 #include "news_text.h"
 #include "season_divisions.h"
 #include "season_comps.h"
@@ -440,10 +442,12 @@ void season_change_reset(void)
     news_count = 0;
     rename_count = 0;
     season_comps_reset();               /* slice 26 */
+    season_chain_reset();               /* 0.7.4 slice 27: the stage arrays of the club cup chains */
     season_cup_groups_reset();          /* slice 21c: the big stage arrays of the cups with groups */
     season_intl_qual_reset();           /* load sweep: the World Cup play-off ties of the last game */
     season_uefa_league_reset();         /* load sweep: the league phase list of a stage being made */
     season_subgroups_reset();           /* 0.7.4 S14: the subgroups and sections of the groups */
+    season_den2_reset();                /* 0.7.4 slice 15b: the groups of the Danish 2nd Divisions */
     season_friendly_dates_reset();      /* row A18: the Friendly object of the last game */
     season_point = 0;
     season_intl_marks_reset();                  /* 0.6.2 slice 4b: no qualifying campaign in the original's shape */
@@ -909,6 +913,7 @@ static void update_pass(void);
  * (season_playoffs.c). */
 void season_friendly_dates_day(void);   /* season_friendly_dates.c: row A18, the friendly table of a running season */
 void season_new_cups_day(void);         /* season_new_cups.c: the late start of the All-Ireland cup */
+void season_arg_cal_january_day(void);  /* season_arg_cal_game.c */
 void season_move_daily(void);           /* season_calendar_move_game.c: the calendar moves of the rules table */
 
 RT_WRAP(005d5ae0, season_update_pass)
@@ -921,6 +926,8 @@ RT_WRAP(005d5ae0, season_update_pass)
     season_playoffs_release(held);
     if (rt_unwinding) return;
     season_new_cups_day();
+    if (rt_unwinding) return;
+    season_arg_cal_january_day();   /* 0.7.4 slice 22b: the Argentine change of January */
 }
 
 int season_change_late_start(uint32_t comp)

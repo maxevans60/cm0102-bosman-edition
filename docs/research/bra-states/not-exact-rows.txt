@@ -1,0 +1,58 @@
+state	row	year	status	what
+sp	bra-705	2004	level	F the same, home set by the federation: lot is the nearest value in the format, the real home sides of F are not proved by a rule; not proved: the home side of F (the federation set it)
+rj	bra-462	2004	level	level rule not proved: GS, GF, RF, F. Home sides of GS and RS from the results, of GF, RF and F not proved. What happens when one club wins both turns is not on a page of the season (here the champion with no final). Down by the points of A and B, the knockouts do not count
+rj	bra-463	2005	level	level rule not proved: GS, RF, F. Home sides of GS, RS and F from the results, of GF and RF not proved. What happens when one club wins both turns is not on a page of the season (here the champion with no final). Down by the points of A and B, the knockouts do not count
+rj	bra-464	2006	level	level rule not proved: GF, RF, F. Home sides of GS, RS and F from the results, of GF and RF not proved. One club that wins both turns is the champion (Wikipedia). Down by the points of A and B, the knockouts do not count
+rj	bra-465	2007	level	level rule not proved: GF, RF. Home sides from the results. One club that wins both turns is the champion (Wikipedia). Down by the points of A and B, the knockouts do not count
+rj	bra-466	2008	level	level rule not proved: GS, GF, RF, F. Home sides of GS, RS and F from the results, of GF and RF not proved. One club that wins both turns is the champion (Wikipedia). Down by the points of A and B, the knockouts do not count
+rj	bra-469	2011	level	level rule not proved: GF, F. matches: 126 (no final, Flamengo won both turns) and 6 of the side cups. The two side cups of the 3rd and 4th of the groups (6 matches) decide nothing of the championship and would make 11 stages (limit 10): left out. Home sides of GS and RS from the results, of GF, RF and F not proved. Down by the points of A and B, the knockouts do not count. Whether the side cups belong to the championship is not proved: no regulation was read
+rj	bra-471	2013	level	level rule not proved: F (not played: its two legs and home sides are not proved either). rank A^ and B^: group place first (the 1st of a group ranks above a 2nd of the other group). Home sides of the turns from the results
+rj	bra-472	2014	level	level rule not proved: S, F (it is read, but the format has no value for it: after two draws the better of A goes through, after one win each and level goals penalties). a club with the right to choose the leg plays at home in the second (as the results show). The regulation is of 2014 and 2015. Level points at the foot of A: extra matches, left out (the format has no condition on points). The relegation play-off of the regulation (Art. 15) is left out: the row is never done
+rj	bra-473	2015	level	level rule not proved: S, F (it is read, but the format has no value for it: after two draws the better of A goes through, after one win each and level goals penalties). a club with the right to choose the leg plays at home in the second (as the results show). The regulation is of 2014 and 2015. Level points at the foot of A: extra matches, left out (the format has no condition on points). matches: 126 and the two of the relegation play-off Boavista v Nova Iguaçu. The last is Barra Mansa after a loss of points. The relegation play-off Boavista v Nova Iguacu belongs to the championship (Art. 15 of the regulation) and is left out: the row is never done
+rj	bra-474	2016	level	level rule not proved: TS, TF, F. Home side of TF not proved: by lot. The home sides of TS, S and F come from the results. TS and TF (Taça Rio) give Série D places. Level points at the foot of D: extra matches (Group X), not needed, left out
+rj	bra-484	2026	level	level rule not proved: T, TF. The federation news of June 2025 has a draw for the semi-finals, but netvasco and goal.com have a fixed bracket inside the group, as the matches show. The pairs of T come from the results, the same as the regulation of 2027. Second leg of S at the better placed club (Wikipedia). The last but one of Group X had a play-off with the runner-up of Série A2, a club outside: left out
+mg	bra-600	2007	level	level rule not proved: S, F
+mg	bra-601	2008	level	level rule not proved: S, F
+mg	bra-605	2012	level	level rule not proved: S, F
+mg	bra-607	2014	level	level rule not proved: S, F
+rs	bra-546	2007	level	level rule not proved: S, F
+rs	bra-547	2008	level	level rule not proved: Q, S, F
+rs	bra-553	2014	level	level rule not proved: S, F; not proved: S, a fixed bracket or best v last (the results fit both)
+rs	bra-554	2015	level	level rule not proved: F
+rs	bra-556	2017	level	level rule not proved: Q, S
+rs	bra-557	2018	level	level rule not proved: S, F
+rs	bra-558	2019	level	level rule not proved: Q, S, F; not proved: S, a fixed bracket or best v last (the results fit both)
+rs	bra-560	2021	level	level rule not proved: S, F
+rs	bra-561	2022	level	level rule not proved: F
+rs	bra-562	2023	level	level rule not proved: F
+rs	bra-564	2025	level	not proved: the federation regulation was not read, the row rests on pt.wikipedia
+rs	bra-565	2026	level	not proved: the pairs of S (written from a summary of a goal.com page, the page was not read)
+pr	bra-677	2003	level	level rule not proved: F
+pr	bra-678	2004	level	level rule not proved: S, F
+pr	bra-679	2005	level	level rule not proved: S, F
+pr	bra-680	2006	level	level rule not proved: Q, F
+pr	bra-681	2007	level	level rule not proved: S, F
+pr	bra-688	2014	level	level rule not proved: Q, S
+pr	bra-689	2015	level	level rule not proved: Q, S, F
+pr	bra-690	2016	level	level rule not proved: F
+pr	bra-691	2017	level	level rule not proved: Q, S, F
+pr	bra-700	2026	level	level rule not proved: Q, S, R, F
+ba	bra-433	2002	level	level rule not proved: F. clubs: 9, and 3 (@.1-3: Vitória, Bahia, Fluminense) that enter in the second stage (superchampionship), exempt by this rule (wikipedia 2002): the first stage was played only by the nine clubs that were not in the Campeonato do Nordeste 2002, and the three Bahian clubs of that cup entered the second stage. The engine takes the three highest by reputation for @.1-3 (the page does not name them by that rule, as in 2013 and 2014). The final of the first stage (Cruzeiro 1-1, 0-2 Palmeiras) decides places in other competitions and is left out
+ba	bra-440	2009	level	level rule not proved: S. away goals were equal at that score, so the better record wins a level final. Wikipedia names a third place tie, the page has none
+ba	bra-444	2013	level	not proved: what the record of F counts (B+S and all matches agree that season)
+ba	bra-445	2014	level	not proved: what the record of F counts (B+S and all matches agree that season)
+ba	bra-446	2015	level	level rule not proved: S. The home side of S is an inference: in S Colo Colo (6th) was at home second against Vitória da Conquista (1st): the quarter-final points give both home sides. Wikipedia: penalties when both matches end 0-0 (Q and R); RSSSF gives the advantage to the better club in R, and the level tie of Q went to the better. The third place tie is left out (a place in another competition). The home sides of S (the club with the better record in Q at home second) rest on two ties of this season only. The pairs Q.w1 v Q.w3 and Q.w2 v Q.w4 are not proved either: best v worst and second v third of the first phase give the same ties (1 v 6, 2 v 5)
+pe	bra-730	2002	level	level rule not proved: F. The last two of the sum (Ferroviário, Porto) are not in the field of 2003
+pe	bra-732	2004	level	level rule not proved: F
+pe	bra-738	2010	level	level rule not proved: S, I, F, J (away goals count first: Salgueiro, 8th, beat Cabense, 5th, 1-0 1-2
+pe	bra-739	2011	level	level rule not proved: S, I, F, J. 5th to 8th play for the title of the interior (stages I and J, it decides nothing else)
+pe	bra-740	2012	level	level rule not proved: S, F
+pe	bra-744	2016	level	level rule not proved: T, F (S: Salgueiro v Sport 0-1 1-0 went to penalties). @.1 to @.4 (Santa Cruz, Sport, Salgueiro, Náutico) were exempt, the rule is not on the page. RSSSF has the third-place tie and the finals without result
+pe	bra-745	2017	level	level rule not proved: S, T, F. @.1 to @.3 (Santa Cruz, Sport, Náutico) were exempt: the clubs of the national calendar. The three best of all groups went on (Salgueiro, Belo Jardim, Central). Home of T: Santa Cruz (19 points, +8) before Náutico (19, +5). The third place gives a Copa do Brasil place
+pe	bra-746	2018	level	level rule not proved: G, S, T, F
+ce	bra-653	2006	level	level rule not proved: S, F (Icasa v Ceará 2-1 0-1 went to extra time, what follows is not shown)
+ce	bra-654	2007	level	level rule not proved: S, F (Fortaleza v Itapipoca 0-0 0-0 went to extra time, what follows is not shown)
+ce	bra-656	2009	level	level rule not proved: S1, F1, S2, F2, F. down: 1, unknown in the rules table
+ce	bra-659	2012	level	level rule not proved: S, F. The page says "dois empates ou dois resultados antagônicos", so a win and a loss may count as level whatever the goals
+ce	bra-662	2015	level	level rule not proved: S, F. The semi-finals (Ceará v Guarani, Fortaleza v Icasa) are also first v second of each group
+ce	bra-663	2016	level	level rule not proved: F (a guide for the season, vavel.com, could not be opened); level rule not proved: F, S (S: Uniclinic v Guarani 2-0 0-2 has equal away goals, so the tie does not separate better from away goals or points

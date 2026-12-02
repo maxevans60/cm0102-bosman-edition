@@ -44,6 +44,12 @@ int main(void)
     same("no tie with a group of four (2009/10)", season_tie_played(4, 1, 0, 1), 0);
     same("no tie with no upper place", season_tie_played(1, 0, 0, 1), 0);
     same("no tie with two upper places (2001/02)", season_tie_played(1, 2, 0, 1), 0);
+    /* Two ties at once (Russia from 2011/12: the 13th and 14th v the 4th and 3rd). */
+    same("two ties 2012/13", season_ties_played(2, 2, 2, 0, 1), 1);
+    same("two ties: no lower places (2020/21)", season_ties_played(2, 0, 2, 0, 1), 0);
+    same("two ties: one upper place", season_ties_played(2, 2, 1, 0, 1), 0);
+    same("two ties: changing rules off", season_ties_played(2, 2, 2, 0, 0), 0);
+    same("no ties of 0", season_ties_played(0, 0, 0, 0, 1), 0);
 
     /* The clubs that the lower club of the tie skips: the places before the row's first play-off place. */
     same("2nd after 1 up", season_tie_skip(2, 1), 1);

@@ -221,14 +221,14 @@ int main(void)
     CHECK(season_arg_reducido_of(2020, &rd) && rd.zone_last == 4 && rd.places == 6 && rd.rounds == 3 && rd.loser_round == 1 &&
           rd.final_one && rd.level_pens && rd.down_each == 0 && !rd.rel_tie && rd.stages == 7,
           "row 2020: 2nd to 4th of each zone, the final's loser in the semi-finals, no relegation");
-    CHECK(season_arg_reducido_of(2019, &rd) && rd.zone_last == 4 && rd.down_each == 1, "row 2019: the last of each zone");
+    CHECK(season_arg_reducido_of(2019, &rd) && rd.zone_last == 4 && rd.down_each == 0, "row 2019: no relegation (L22)");
     CHECK(season_arg_reducido_of(2022, &rd) && rd.zone_last == 8 && rd.places == 14 && rd.rounds == 4 && rd.loser_round == 1 &&
           rd.final_one && !rd.level_pens && rd.down_each == 1 && !rd.rel_tie && rd.stages == 15, "row 2022");
     CHECK(rd.round[0].fresh == 14 && rd.round[0].ties == 7 && rd.round[0].legs == 1 && rd.round[1].ties == 4 &&
           rd.round[1].legs == 2 && rd.round[3].legs == 1, "row 2022: one match, two legs, and a final of one match");
     CHECK(season_arg_reducido_of(2023, &rd) && rd.rel_tie && rd.down_each == 1 && rd.stages == 16, "row 2023: a relegation tie");
     CHECK(season_arg_reducido_of(2024, &rd) && rd.down_each == 2 && !rd.rel_tie, "row 2024: the last two of each zone");
-    CHECK(!rd.final_one && rd.round[3].legs == 2 && rd.final_pens, "row 2024: a final of two legs");
+    CHECK(!rd.final_one && rd.round[3].legs == 2 && rd.final_pens == 2, "row 2024: a final of two legs");
     CHECK(season_arg_reducido_of(2025, &rd) && rd.down_each == 2, "row 2025: the last two of each zone");
     for (int row = 2019; row <= 2025; row++) {
         if (!season_arg_reducido_of(row, &rd) || !rd.zone_last) continue;
@@ -246,7 +246,7 @@ int main(void)
     static int zr[SEASON_ARG_ZONE_ROUNDS][SEASON_ARG_ZONE_TIES][2];
     static const int sizes[][3] = {{16, 16, 30}, {17, 18, 34}, {19, 18, 38}, {19, 19, 38}, {18, 18, 34}};
     for (unsigned i = 0; i < sizeof sizes / sizeof sizes[0]; i++) {
-        int a = sizes[i][0], b = sizes[i][1], n = a + b, rounds = season_arg_second_zone_plan(a, b, zr);
+        int a = sizes[i][0], b = sizes[i][1], n = a + b, rounds = season_arg_second_zone_plan(a, b, 0, zr);
         CHECK(rounds == sizes[i][2], "the rounds of two zones");
         static int met[40][40];
         memset(met, 0, sizeof met);

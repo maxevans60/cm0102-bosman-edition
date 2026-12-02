@@ -15,6 +15,8 @@ RECOMP_SEASON_CHANGE_LOG=1. The runs and the editions each must show:
               Recopa of 2011, the Copa Sudamericana of 2010 (39 clubs)
     2016-on   October 2016, 2016/17 only (a later World Cup draw stops the run until slice 27): the Recopa and the
               Copa Sudamericana of 2016 (47 clubs), the Sudamericana of 2017 made with 44 clubs
+    (0.7.4 slice 27: the club counts are those of the chain's list, without the holder and the clubs of another
+    competition; docs/research/2026-12-02-afc-conmebol-cups.md)
     2024-on   October 2024 to 2025/26: the FIFA Intercontinental Cup of 2024 (6 clubs, final 18 December 2024),
               the AFC Champions League Two of 2024/25 (32 clubs, final May 2025), the Recopa and the Copa
               Sudamericana of 2025
@@ -53,8 +55,8 @@ RUNS = {
                                          ("new_recopa", 2003, 2, True)]),
     "2010-on": (2010, "September 2010 ODB", 2011, "on", [("new_suruga_bank", 2011, 2, False),
                                                         ("new_recopa", 2011, 2, True),
-                                                        ("new_sudamericana", 2010, 39, True)]),
-    "2016-on": (2016, "October 2016", 2016, "on", [("new_recopa", 2016, 2, True), ("new_sudamericana", 2016, 47, True),
+                                                        ("new_sudamericana", 2010, 38, True)]),
+    "2016-on": (2016, "October 2016", 2016, "on", [("new_recopa", 2016, 2, True), ("new_sudamericana", 2016, 46, True),
                                                    ("new_sudamericana", 2017, 44, False)]),
     "2024-on": (2024, "October 2024", 2025, "on", [("new_fifa_intercontinental_cup", 2024, 6, True),
                                                    ("new_acl_two", 2024, 32, True), ("new_recopa", 2025, 2, True),
@@ -127,7 +129,23 @@ def check(name, log):
                 failed.append(f"{name}: {file} {year}: no winner")
     # Step L1: each CONMEBOL seeding gives exactly 32 Libertadores places (collect_entrants 0x4c3f40 needs 32).
     places = [int(n) for n in re.findall(r"libertadores places: (\d+) clubs", text)]
-    ok = bool(places) and all(n == 32 for n in places)
+    # 0.7.4 slice 27: less the places of the qualifying that the line before gives (its winners take them later).
+    want, places, bad_places = 32, [], []
+    for m in re.finditer(r"libertadores qualifying \d+: \d+ clubs marked for (\d+) places|libertadores places: (\d+) clubs", text):
+        if m.group(1):
+            want = 32 - int(m.group(1))
+            continue
+        places.append(int(m.group(2)))
+        if places[-1] != want:
+            bad_places.append((places[-1], want))
+        want = 32
+    ok = bool(places) and not bad_places
+    late = re.findall(r"libertadores: \d+ clubs hold a place on the day of the draw", text)
+    if late:
+        failed.append(f"{name}: the Libertadores qualifying was not over on the day of the draw: {late[:2]}")
+    bad = re.findall(r"club chain: .*(?:FAILED| clubs of \d+$).*", text)
+    if bad:
+        failed.append(f"{name}: club chain: {bad[:3]}")
     print(f"  {'ok  ' if ok else 'FAIL'}  {name}: Libertadores places at each seeding: {places}")
     if not ok:
         failed.append(f"{name}: Libertadores places {places}, want 32 at each seeding")

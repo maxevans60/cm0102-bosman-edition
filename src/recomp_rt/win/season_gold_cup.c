@@ -11,14 +11,14 @@
  *     rt_copa_next_year below, which give the Gold Cup its own cycle and pass the Copa America to slice 27;
  *   - the dates: the stage builder wraps of season_intl.c move every date of the builder by the days between the
  *     class's first group day (6 July, 0x5e09a5) and the edition's first day (season_gold_cup_date_shift);
- *   - the entrants: slice 27's wrap of 0x5e1cd0 calls season_gold_cup_entrants for the Gold Cup;
+ *   - the entrants and the groups: slice 27's wrap of 0x5e1cd0 calls season_gold_cup_entrants for the Gold Cup;
  *   - 16 teams from 2019: slice 27's code of the Copa America of 16 (season_intl_copa.c, copa16) takes the Gold
  *     Cup of 16 with the bracket of the 2024 Copa America (A1-B2, B1-A2, C1-D2, D1-C2; decision);
  *   - a finals competition (squads of 23, no fixture clash): the wrap of 0x76d940 below;
  *   - an international competition (fixture type 1, the FIFA ranking): the wrap of 0x669ae0 in season_nl.c.
  * A vtable copy with no slot changed names the object in the rules report (season_comps_class) and keeps it
- * out of slice 27's vtable tests of the Copa America. The Gold Cups of 2002 and 2003 (4 groups of 3) cannot be
- * played by the class (class doc 5): the first Gold Cup of a game is 2005 or later.
+ * out of slice 27's vtable tests of the Copa America. The Gold Cups of 2002 and 2003 play 4 groups of 3 (0.7.4 slice
+ * 28b: the group sizes of rt_intl_copa_group_size with the four groups of season_intl_copa.c).
  *
  * The Finalissima. One object of the class Eur_Super_Cup (ctor 0x57a100, size 0xb2, vtable 0x969f80) on a new
  * record "Finalissima", for its one edition of 1 June 2022 (int-continental-224; 2026 cancelled). The picker
@@ -33,8 +33,11 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_comps.h"
+#include "season_nat_qual.h"
 #include "season_nl.h"
+#include "season_shape.h"
 #include "season_intl.h"
+#include "season_uefa_days.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -303,44 +306,296 @@ int season_gold_cup_date_shift(uint32_t self, int *shift)
     return 1;
 }
 
-/* The entrants of the Gold Cup (in slice 27's wrap of 0x5e1cd0): the 12 or 16 CONCACAF national teams with the
- * highest reputation, sorted by strength as the original (qsort 0x4b07d0 at 0x5e20fe); group g then takes the
- * teams g, g + G, ... (class doc 4). Decision: no host places (the class's hosts come from the Copa America's
- * key at 0x5e1f55) and no qualifying through the Nations League. Returns 1, or 0 when too few nations. */
+int season_gold_cup_groups(uint32_t self)
+{
+    int y = season_gold_cup_of(self) ? year_of(self) : 0;
+    return season_gold_cup_teams(self) == 16 || y == 2002 || y == 2003 ? 4 : 3;
+}
+
+/* The editions with a third place match: the rows of the table that say so (2002, 2003 and 2015). */
+int season_gold_cup_third(uint32_t self)
+{
+    int y = season_gold_cup_of(self) ? year_of(self) : 0;
+    return y == 2002 || y == 2003 || y == 2015;
+}
+
+/* 0.7.4 slices 28b and 28c (C33): the groups of each edition, with the guests, by their names in nation.dat ("/" another
+ * name): the group tables of the page of each edition (W <year> CONCACAF Gold Cup, its group pages from 2011). "*": a place
+ * of the qualifying (season_nat_qual.c), in the order of its ties or places: the number after the star, from 0. 2021 with
+ * Guatemala, which took the place of Curacao. */
+static const struct { int year; const char *groups; } editions[] = {
+    {2002, "Mexico;El Salvador;Guatemala|United States;South Korea;Cuba|Costa Rica;Martinique;Trinidad & Tobago|"
+           "Canada;Haiti;Ecuador"},
+    {2003, "Mexico;Brazil;*0Honduras|Colombia;Jamaica;Guatemala|United States;El Salvador;*1Martinique|"
+           "Costa Rica;Canada;Cuba"},
+    {2005, "Honduras;Panama;Colombia;Trinidad & Tobago|United States;Costa Rica;Canada;Cuba|"
+           "Mexico;South Africa;Jamaica;Guatemala"},
+    {2007, "Canada;Costa Rica;Guadeloupe;Haiti|United States;Guatemala;El Salvador;Trinidad & Tobago|"
+           "Honduras;Mexico;Panama;Cuba"},
+    {2009, "Canada;Costa Rica;Jamaica;El Salvador|United States;Honduras;Haiti;Grenada|Mexico;Guadeloupe;Panama;Nicaragua"},
+    {2011, "Mexico;Costa Rica;El Salvador;Cuba|Jamaica;Honduras;Guatemala;Grenada|Panama;United States;Canada;Guadeloupe"},
+    {2013, "Mexico;Panama;Martinique;Canada|Honduras;Trinidad & Tobago;El Salvador;Haiti|"
+           "United States;Costa Rica;Cuba;Belize"},
+    {2015, "United States;Haiti;Panama;*0Honduras|Costa Rica;Jamaica;El Salvador;Canada|"
+           "Mexico;Trinidad & Tobago;Guatemala;Cuba"},
+    {2017, "Honduras;Costa Rica;Canada;French Guiana|United States;Panama;Martinique;*0Nicaragua|"
+           "Mexico;Jamaica;El Salvador;Curaçao/Netherlands Antilles"},
+    {2019, "Mexico;Canada;Martinique;Cuba|Costa Rica;Haiti;Bermuda;Nicaragua|"
+           "Honduras;Jamaica;El Salvador;Curaçao/Netherlands Antilles|United States;Panama;Trinidad & Tobago;Guyana"},
+    {2021, "Mexico;El Salvador;Guatemala;*2Trinidad & Tobago|United States;Canada;Martinique;*0Haiti|"
+           "Costa Rica;Jamaica;Surinam/Suriname;*1Guadeloupe|Honduras;Panama;Grenada;Qatar"},
+    {2023, "United States;Jamaica;Trinidad & Tobago;*2St Kitts & Nevis|Mexico;Haiti;Honduras;Qatar|"
+           "Costa Rica;Panama;El Salvador;*1Martinique|Canada;Guatemala;Cuba;*0Guadeloupe"},
+    {2025, "Mexico;*0Costa Rica;*5Surinam/Suriname;Dominican Republic|Canada;*2Honduras;El Salvador;"
+           "Curaçao/Netherlands Antilles|Panama;*1Jamaica;*3Guatemala;*6Guadeloupe|"
+           "United States;Haiti;*4Trinidad & Tobago;Saudi Arabia"},
+};
+
+static int add_nation(uint32_t *teams, int n, int want, int id)
+{
+    uint32_t club = id >= 0 && n < want && season_nl_nation_can_play(id) ? team_of(id) : 0;
+    if (rt_unwinding || !club || has_team(teams, n, club)) return n;
+    teams[n] = club;
+    return n + 1;
+}
+
+/* The teams of the qualifying. real 1 (the real groups): the place of one that they hold as a direct team (Guatemala in
+ * 2021) goes to a loser of the last round, in the order of the ties. The count. */
+static int qualifiers(int year, int real, uint32_t *out, int max)
+{
+    uint32_t losers[16];
+    int n = season_nat_qual_winners(1, year, out, max);
+    int m = n && real && !rt_unwinding ? season_nat_qual_losers(1, year, losers, 16) : 0;
+    const char *groups = NULL;
+    for (size_t i = 0; i < sizeof editions / sizeof editions[0]; i++)
+        if (real && editions[i].year == year) groups = editions[i].groups;
+    for (int k = 0, l = 0; groups && k < n && !rt_unwinding; k++) {
+        if (!out[k]) continue;
+        const char *name = win_str(rd32(g_mem, out[k] + 0x53u) + NATION_NAME), *at = strstr(groups, name);
+        while (l < m && at && out[k] && (at == groups || at[-1] == ';' || at[-1] == '|')) {     /* a direct place, no star */
+            out[k] = losers[l++];
+            name = win_str(rd32(g_mem, out[k] + 0x53u) + NATION_NAME), at = strstr(groups, name);
+        }
+    }
+    return rt_unwinding ? 0 : n;
+}
+
+static int by_reputation(const void *a, const void *b)
+{
+    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return (int)(int16_t)rd16(g_mem, y + 0x80u) - (int)(int16_t)rd16(g_mem, x + 0x80u);
+}
+
+static int gold_random(int n, void *ctx)
+{
+    (void)ctx;
+    if (rt_unwinding) return -1;
+    uint32_t a[1] = {(uint32_t)n};
+    int k = n > 1 ? (int)call_cdecl(0x90cfc0u, 1, a) : 0;
+    return rt_unwinding ? -1 : k < 0 || k >= n ? 0 : k;
+}
+
+/* The results of the Nations League edition that gives the places of a Gold Cup. */
+static int results_of(int year, SeasonNlRow *rows, int winners[4], int *nw)
+{
+    int edition = year == 2021 ? 2019 : year - 1;
+    *nw = 0;
+    int m = year >= 2021 && season_changing_rules() ? season_nl_concacaf_results(edition, rows, winners, nw) : 0;
+    /* After the table an autumn can hold no edition (item 209): the one before gives the places. */
+    if (!m && year > 2027 && season_changing_rules() && !rt_unwinding) m = season_nl_concacaf_results(edition - 1, rows, winners, nw);
+    return m;
+}
+
+/* The direct places: the quarter-final winners, or the first two of each group of League A, and the winners of League B. */
+static int direct_of(const SeasonNlRow *rows, int m, const int winners[4], int nw, uint32_t *teams, int max)
+{
+    int n = 0;
+    for (int i = 0; i < nw && !rt_unwinding; i++) n = add_nation(teams, n, max, winners[i]);
+    for (int i = 0; i < m && !rt_unwinding; i++)
+        if ((rows[i].league == 0 && !nw && rows[i].group > 0 && rows[i].pos <= 2) || (rows[i].league == 1 && rows[i].pos == 1))
+            n = add_nation(teams, n, max, rows[i].nation);
+    return rt_unwinding ? 0 : n;
+}
+
+int season_gold_cup_direct(int year, uint32_t *out, int max)
+{
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    uint32_t teams[16] = {0};
+    int winners[4], nw, m = results_of(year, rows, winners, &nw);
+    if (rt_unwinding || m < 16 || (year >= 2025 && nw < 4)) return 0;
+    int n = direct_of(rows, m, winners, nw, teams, max < 15 ? max : 15);
+    for (int i = 0; i < n; i++) out[i] = teams[i];
+    return n;
+}
+
+/* From 2021 the Nations League gives the places (the pages of the editions and of their qualifying): 2019-20 and
+ * 2022-23 the first two of each group of League A and the winners of League B, 2024-25 and 2026-27 the winners of the
+ * League A quarter-finals and of League B. The guest: Qatar (2021, 2023), Saudi Arabia (2025, 2027). The other places go to
+ * the qualifying; when the game did not play it (a save of 0.7.3) to the best of its teams by the ranking of the Nations
+ * League. Then the draw: pots by strength, the first of each group in order (the seeds were named before the draws of 2021
+ * to 2025); in 2021 and 2023 the guest and the qualified teams in the last pot, from 2025 the guest only (W 2021, 2023 and
+ * 2025 CONCACAF Gold Cup, "Draw"). Fills list[place * groups + group]. Returns the teams, or 0 when the object does not
+ * hold the results of that edition. */
+static int from_nations_league(int year, int want, int groups, uint32_t *list)
+{
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    uint32_t teams[16] = {0}, won[16] = {0};
+    uint32_t kept[16];
+    int winners[4], nw = 0, n = 0, m = results_of(year, rows, winners, &nw), held = 0;
+    if (rt_unwinding || year < 2021 || !season_changing_rules()) return 0;
+    int q = qualifiers(year, 0, won, 16);
+    /* The teams that the qualifying's object kept (the Nations League can have drawn its next edition by now). */
+    if (!rt_unwinding) held = season_nat_qual_direct(year, kept, 16);
+    if (rt_unwinding) return 0;
+    for (int i = 0; i < held && n < want - 1; i++)
+        if (kept[i] && !has_team(teams, n, kept[i])) teams[n++] = kept[i];
+    if (!n) {
+        if (m < want) return 0;
+        n = direct_of(rows, m, winners, nw, teams, want - 1);
+    }
+    if (rt_unwinding) return 0;
+    int direct = n;
+    for (int i = 0; i < q && n < want - 1; i++)
+        if (won[i] && !has_team(teams, n, won[i])) teams[n++] = won[i];
+    for (int pass = 0; !q && pass < 3 && !rt_unwinding; pass++)     /* not played: A, B seconds, C winners */
+        for (int i = 0; i < m && !rt_unwinding; i++)
+            if (pass == 0 ? rows[i].league == 0 && rows[i].pos <= 4 : rows[i].league == pass && rows[i].pos == 3 - pass)
+                n = add_nation(teams, n, want - 1, rows[i].nation);
+    if (rt_unwinding) return 0;
+    qsort(teams, (size_t)(year < 2025 ? direct : n), sizeof teams[0], by_reputation);
+    n = add_nation(teams, n, want, season_nl_nation_by_name(year <= 2023 ? "Qatar" : "Saudi Arabia"));
+    int at[16], filled[4] = {0};
+    if (rt_unwinding || !season_gold_pots(n, groups, gold_random, NULL, at) || rt_unwinding) return 0;
+    for (int i = 0; i < n; i++) list[filled[at[i]]++ * groups + at[i]] = teams[i];
+    if (logging())
+        fprintf(stderr, "recomp: season gold cup %d: %d teams from the Nations League, %d of them qualified\n", year, n, q);
+    return n;
+}
+
+/* The real groups of an edition into list[place * groups + group]: the teams, 0 with no row. */
+static int real_groups(int year, int groups, uint32_t *list)
+{
+    const char *p = NULL;
+    for (size_t i = 0; i < sizeof editions / sizeof editions[0]; i++)
+        if (editions[i].year == year) p = editions[i].groups;
+    int rows = 1;
+    for (const char *c = p; c && *c; c++) rows += *c == '|';
+    if (!p || rows != groups) return 0;                 /* changing rules off can repeat another shape (L2) */
+    uint32_t won[16] = {0}, have[16];
+    int q = season_changing_rules() ? qualifiers(year, 1, won, 16) : 0, n = 0;
+    for (int g = 0, place = 0; p && *p && g < groups && !rt_unwinding;) {
+        size_t len = strcspn(p, ";|");
+        char name[64];
+        snprintf(name, sizeof name, "%.*s", (int)len, p);
+        uint32_t t = 0;
+        int star = name[0] == '*' ? name[1] - '0' : -1, id = season_nl_nation_by_name(name + (star >= 0 ? 2 : 0));
+        if (star >= 0 && q) t = star < q ? won[star] : 0;
+        else if (id >= 0 && season_nl_nation_can_play(id)) t = team_of(id);
+        if (rt_unwinding) return 0;
+        if (t && has_team(have, n, t)) t = 0;
+        if (t) list[place++ * groups + g] = t, have[n++] = t;
+        else fprintf(stderr, "recomp: season gold cup %d: the data cannot field %s, its place stays empty (L28)\n", year, name);
+        p += len;
+        if (*p == '|') g++, place = 0;
+        if (*p) p++;
+    }
+    return rt_unwinding ? 0 : n;
+}
+
+/* The entrants of the Gold Cup (in slice 27's wrap of 0x5e1cd0): from the Nations League, else the real groups of the
+ * edition. Group g of G takes the places g, g + G, ... of +0xee (class doc 4). A team that the data cannot field leaves
+ * the last place of its group empty (L28, logged): rt_intl_copa_group_size counts the teams. An edition with no list
+ * (after 2025, with no results) takes the CONCACAF teams with the highest reputation, as up to 0.7.3. A group has two
+ * teams or more: League's table sort 0x6827d0 divides by a sum over the rows (0x682ebf..0x682edf), which is 0 for a table
+ * with no row. Returns 1, or 0 when too few nations. */
 static void gold_log_hosts(uint32_t self);
+
+static int in_group(const uint32_t *list, int want, int groups, int g)
+{
+    int n = 0;
+    for (int k = g; k < want; k += groups) n += list[k] != 0;
+    return n;
+}
 
 uint32_t season_gold_cup_entrants(uint32_t self)
 {
-    int want = season_gold_cup_teams(self);
+    int want = season_gold_cup_teams(self), year = year_of(self), groups = season_gold_cup_groups(self);
     if (want <= 0) want = 12;
-    uint32_t teams[16] = {0};
-    int n = 0;
-    while (n < want) {
-        uint32_t club = strongest(CONTINENT_NORTH_AMERICA, teams, n);
-        if (rt_unwinding) return 0;
-        if (!club) break;
-        teams[n++] = club;
+    uint32_t place[16] = {0};
+    int n = from_nations_league(year, want, groups, place);
+    if (!n && !rt_unwinding) n = real_groups(year, groups, place);
+    if (rt_unwinding) return 0;
+    for (; !n && n < want;) {
+        uint32_t teams[16] = {0};
+        while (n < want) {
+            uint32_t club = strongest(CONTINENT_NORTH_AMERICA, teams, n);
+            if (rt_unwinding) return 0;
+            if (!club) break;
+            teams[n++] = club;
+        }
+        memcpy(place, teams, sizeof place);
+        break;
     }
+    for (int g = 0; g < groups; g++)                                /* never a group of fewer than two */
+        while (in_group(place, want, groups, g) < 2) {
+            int from = 0, k;
+            for (int h = 1; h < groups; h++)
+                if (in_group(place, want, groups, h) > in_group(place, want, groups, from)) from = h;
+            k = in_group(place, want, groups, from);
+            if (k < 3) break;
+            place[in_group(place, want, groups, g) * groups + g] = place[(k - 1) * groups + from];
+            place[(k - 1) * groups + from] = 0;
+        }
     uint32_t list = game_malloc(4u * (uint32_t)want);
     if (rt_unwinding || !list) return 0;
-    for (int k = 0; k < n; k++) wr32(g_mem, list + 4u * (uint32_t)k, teams[k]);
-    uint32_t qa[4] = {list, (uint32_t)n, 4, CLUB_COMPARE};
-    if (n > 1) call_cdecl(GAME_QSORT, 4, qa);
-    if (rt_unwinding) return 0;
+    for (int k = 0; k < want; k++) wr32(g_mem, list + 4u * (uint32_t)k, place[k]);
     wr32(g_mem, self + F_TEAMS_OF, list);
     wr32(g_mem, self + F_TEAM_COUNT, (uint32_t)want);
-    if (logging()) {
-        fprintf(stderr, "recomp: season gold cup %d: %d teams:", year_of(self), n);
-        for (int k = 0; k < n; k++) fprintf(stderr, " %.50s;", win_str(rd32(g_mem, list + 4u * (uint32_t)k) + 4u));
-        fputc('\n', stderr);
-    }
+    fprintf(stderr, "recomp: season gold cup %d: %d teams:", year, n);
+    for (int g = 0; g < groups; g++)
+        for (int k = g; k < want; k += groups)
+            if (place[k]) fprintf(stderr, " %c %.50s;", 'A' + g, win_str(place[k] + 4u));
+    fputc('\n', stderr);
     gold_log_hosts(self);
     if (rt_unwinding) return 0;
-    if (n != want) {
-        fprintf(stderr, "recomp: season gold cup %d: only %d teams of %d\n", year_of(self), n, want);
+    /* The form for the format-row check (C33): the rows are in the season of the year or of the year before. b: the
+     * bracket of the edition, not a draw. */
+    char form[160], qual[96];
+    season_nat_qual_form(1, year, qual, sizeof qual);
+    if (rt_unwinding) return 0;
+    snprintf(form, sizeof form, "%sG%dx%d|K4x1b|K2x1|K1x1%s", qual, groups, want / groups, season_gold_cup_third(self) ? "&K1x1" : "");
+    season_shape_form(self, year - 1, form);
+    season_shape_form(self, year, form);
+    /* Two teams a group; with three groups three, for the two best thirds (0x5e18a0). */
+    if (n < (groups == 4 ? 8 : 9)) {
+        fprintf(stderr, "recomp: season gold cup %d: only %d teams of %d\n", year, n, want);
         return 0;
     }
     return 1;
+}
+
+/* 0.7.4 slice 28c: the draw (+0xb6 day of the year, +0xb8 year offset; the class's 20 March moved with the dates,
+ * 0x5e136b and 0x5e137f) comes the day after the last match of the qualifying, when that is later. add_fixture 0x5aa680
+ * calls up the squads of a fixture that is less than two weeks away (0x5aab15). */
+void season_gold_cup_draw_day(uint32_t self)
+{
+    if (!season_gold_cup_of(self)) return;
+    int year = year_of(self), y, m, d;
+    long last = season_nat_qual_last_day(1, year), now = season_abs_day(year + (int16_t)rd16(g_mem, self + 0xb8u), 1, 1) +
+                                                        (int16_t)rd16(g_mem, self + 0xb6u);
+    if (!last || last + 1 <= now) return;
+    season_from_abs_day(last + 1, &y, &m, &d);
+    wr16(g_mem, self + 0xb6u, (uint16_t)day_of_year(d, m, y));
+    wr16(g_mem, self + 0xb8u, (uint16_t)(y - year));
+    if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw is on %d.%d.%d, after the qualifying\n", year, d, m, y);
+}
+
+/* The quarter-finals and semi-finals of 2017 and from 2025 on have no extra time (W 2017 CONCACAF Gold Cup knockout stage, W 2025
+ * CONCACAF Gold Cup), the other editions have (the rule flags 0x103 of the class: 1 penalties, 2 extra time). */
+int season_gold_cup_pens(uint32_t self)
+{
+    int y = season_gold_cup_of(self) ? year_of(self) : 0;
+    return y == 2017 || y >= 2025;
 }
 
 static int nation_by_name(const char *name)
@@ -522,7 +777,7 @@ int season_gold_cup_record(uint32_t rec)
 {
     if (!rec) return 0;
     uint32_t g = season_comps_record_of(&season_gold_cup_comp), f = season_comps_record_of(&season_finalissima_comp);
-    return g == rec || f == rec || making_rec == rec;
+    return g == rec || f == rec || making_rec == rec || season_nat_qual_record(rec);
 }
 
 /* The winner (place 0) of the latest edition of the competition of a key id (0x57a58e..0x57a5a8), else the
@@ -547,7 +802,17 @@ void o_0057a500(void);
  * (club, seed, fate), +0x3e = 2. The Finalissima: the Euro winner, then the Copa America winner. */
 RT_WRAP(0057a500, finalissima_teams)
 {
-    uint32_t self = cpu.ecx;
+    uint32_t self = cpu.ecx, two[2] = {0, 0};
+    if (season_nat_qual_base(self, two)) {          /* slice 28c: a qualifying of national teams */
+        if (rt_unwinding) return;
+        uint32_t pair = game_malloc(0xc);
+        if (rt_unwinding) return;
+        wr16(g_mem, self + F_CUP_TEAM_COUNT, 2);
+        wr32(g_mem, self + F_CUP_TEAMS, pair);
+        if (pair) wr32(g_mem, pair, two[0]), wr32(g_mem, pair + 6u, two[1]);
+        rt_ret_stdcall(pair && two[0] && two[1] ? 0u : 0xffffffffu, 0);
+        return;
+    }
     if (!is_finalissima(self)) {
         o_0057a500();
         return;

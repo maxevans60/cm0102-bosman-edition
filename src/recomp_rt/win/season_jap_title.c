@@ -29,6 +29,7 @@
 #include "season_change.h"
 #include "season_finals.h"
 #include "season_jap_title.h"
+#include "season_jap_vision.h"
 #include "season_po_shapes.h"
 #include "season_rules.h"
 #include "season_shape.h"
@@ -141,6 +142,10 @@ void o_006639c0(void);
 RT_WRAP(006639c0, j1_advance)
 {
     uint32_t obj = cpu.ecx;
+    if (season_jap_vision_advance(obj)) {           /* 0.7.4 slice 22: the ties of 2026 */
+        if (!rt_unwinding) rt_ret_stdcall(0, 0);
+        return;
+    }
     int last = (int32_t)rd32(g_mem, obj + COMP_STAGE_LAST);
     if (last < HALVES - 1 || !on(obj)) {
         int before = season_sizes_on() && is_j1(obj);
@@ -263,6 +268,8 @@ void o_006640a0(void);
 RT_WRAP(006640a0, j1_news)
 {
     int stage = (int8_t)g_mem[cpu.esp + 0xc];
-    if (stage >= HALVES) g_mem[cpu.esp + 0xc] = (uint8_t)season_jap_title_stage(cpu.ecx, stage);
+    int vision = season_jap_vision_news(cpu.ecx, stage);
+    if (vision >= 0) g_mem[cpu.esp + 0xc] = (uint8_t)vision;
+    else if (stage >= HALVES) g_mem[cpu.esp + 0xc] = (uint8_t)season_jap_title_stage(cpu.ecx, stage);
     o_006640a0();
 }

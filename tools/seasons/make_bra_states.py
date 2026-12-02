@@ -38,6 +38,102 @@ STATES = {"AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS"
           "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO"}
 SUFFIX = re.compile(r"^(.*?)\s*\(([A-Z]{2})\)\s*$")
 
+# Names that MEASURE does not give (0.7.4 slice 21, item O32): the cities and clubs of the databases of 2010, 2016 and
+# December 2025 that had no state, with the state of the city or of the club's city (public geography). A city in
+# brackets is written as the database writes it. Left out: the under-20 and reserve sides, and the clubs whose city was
+# not certain.
+HAND_CITIES = {
+    "Sertãozinho": "SP",
+    "Santo Antônio de Pádua": "RJ",
+    "Ceará-Mirim": "RN",
+    "Itaporã": "MS",
+    "Plácido de Castro": "AC",
+    "Sete Lagoas": "MG",
+    "Jaguaré": "ES",
+    "Estância": "SE",
+    "Frederico Westphalen": "RS",
+    "Jaboatão dos Guararapes": "PE",
+    "Santa Cruz do Rio Pardo": "SP",
+    "Apucarana": "PR",
+    "Coruripe": "AL",
+    "Cametá": "PA",
+    "Aracruz": "ES",
+    "São Bernardo do Campo": "SP",
+    "Resende": "RJ",
+    "Resende (BRA)": "RJ",
+    "Lajeado": "RS",
+    "São Leopoldo": "RS",
+    "Timbaúba": "PE",
+    "Penápolis": "SP",
+    "Lucas do Rio Verde": "MT",
+    "Manacapuru": "AM",
+    "Aquidauana": "MS",
+    "Tombos": "MG",
+    "São Lourenço da Mata": "PE",
+    "Santa Cruz (BRA - RS)": "RS",
+    "Vitória (BRA - ES)": "ES",
+    "Leme": "SP",
+    "Indaiatuba": "SP",
+    "Ceilândia": "DF",
+    "Pacajus": "CE",
+    "Cachoeirinha": "RS",
+    "Concórdia": "SC",
+    "Itabirito": "MG",
+    "Iguatu": "CE",
+    "Varginha": "MG",
+    "Águia Branca": "ES",
+    "Barra do Corda": "MA",
+    "Votuporanga": "SP",
+    "Jacobina": "BA",
+    "Altos": "PI",
+    "Pouso Alegre": "MG",
+    "Santo Antônio de Leverger": "MT",
+    "Marmeleiro": "PR",
+    "Costa Rica": "MS",
+    "Betim": "MG",
+    "Nova Venécia": "ES",
+    "Barra dos Coqueiros": "SE",
+    "Angra dos Reis": "RJ",
+    "Engenheiro Beltrão": "PR",
+}
+HAND_CLUBS = {
+    "Atlético Monte Azul": "SP",
+    "Associação Sportiva Sociedade Unida": "RN",
+    "Desportivo Brasil Participações": "SP",
+    "América Futebol Clube (Teófilo Otoni)": "MG",
+    "SER Chapadão": "MS",
+    "Corumbaense": "MS",
+    "Capelense": "AL",
+    "Grêmio Catanduvense de Futebol": "SP",
+    "Grêmio Atlético Farroupilha": "RS",
+    "Farroupilha": "RS",
+    "Associação Atlética Santa Rita": "AL",
+    "Horizonte Futebol Clube": "CE",
+    "Horizonte FC": "CE",
+    "Sociedade Esportiva Ceilandense": "DF",
+    "Batatais Futebol Clube": "SP",
+    "Votoraty Futebol Clube": "SP",
+    "Associação Esportiva Velo Clube Rioclarense": "SP",
+    "Clube Esportivo Aimoré": "RS",
+    "CE Aimoré": "RS",
+    "Crateús Esporte Clube": "CE",
+    "Aquidauanense Futebol Clube": "MS",
+    "Associação Desportiva Freipaulistano": "SE",
+    "Capivariano FC": "SP",
+    "Porto Velho EC": "RO",
+    "Caiçara Esporte Clube": "PI",
+    "Maracanã Esporte Clube": "CE",
+    "Barbalha Futebol Clube": "CE",
+    "Cambé Atlético Club": "PR",
+    "Formiga Esporte Clube": "MG",
+    "Clube Desportivo Canindé do São Francisco": "SE",
+    "Elosport Capão Bonito": "SP",
+    "Olinda Futebol Clube": "PE",
+    "Guarany Futebol Clube (Camaquã)": "RS",
+    "Grêmio Esportivo Mauaense": "SP",
+    "Iporá Esporte Clube": "GO",
+}
+
 
 def fail(text):
     raise SystemExit("make_bra_states.py: " + text)
@@ -58,6 +154,14 @@ def brazil_clubs(path):
             yield cstr(r, 4, 51), city.get(stadium.get(g(r, 0x69), -1), "")
 
 
+def with_hand(rows):
+    """The rows and the hand rows that they do not hold, sorted."""
+    have = {(k, n) for k, n, _ in rows}
+    for kind, names in (("city", HAND_CITIES), ("club", HAND_CLUBS)):
+        rows += [(kind, n, s) for n, s in names.items() if (kind, n) not in have]
+    return sorted(rows)
+
+
 def measure(folder):
     cities, clubs = collections.defaultdict(set), collections.defaultdict(set)
     for name in MEASURE:
@@ -71,7 +175,7 @@ def measure(folder):
                 clubs[club].add(m.group(2))
     rows = [("city", n, next(iter(s))) for n, s in cities.items() if len(s) == 1 and n]
     rows += [("club", n, next(iter(s))) for n, s in clubs.items() if len(s) == 1 and n]
-    rows.sort()
+    rows = with_hand(rows)
     with open(TSV, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["kind", "name", "state"])

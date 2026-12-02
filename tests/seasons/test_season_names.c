@@ -24,6 +24,7 @@ void o_008386f0(void) {}
 const SeasonCompClass season_comp_classes[1];
 const int season_comp_class_count = 0;
 int season_code_on(void) { return 1; }
+int season_move_names_season(const char *file, int season) { (void)file; return season; }
 int season_changing_rules(void) { return 1; }
 int season_start_year(void) { return 2025; }
 int season_change_point(void) { return 0; }

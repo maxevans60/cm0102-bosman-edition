@@ -834,8 +834,12 @@ int season_ladder_draw_round(uint32_t cup, int round)
                         season_change_file(league), (int16_t)rd16(g_mem, league + COMP_YEAR),
                         playout ? "play-out" : "final");
         }
-        /* The higher place through after one match: list byte +4 below the other side's (0x51cdb6..0x51cdc1). */
-        if (one_high) {
+        /* The higher place through after one match: list byte +4 below the other side's (0x51cdb6..0x51cdc1). Over two
+         * legs too (+0x0f 0x800): apply_round_rules 0x521d60 compares the same bytes when it ORs +0x0f into the second
+         * leg. It keeps 0x800 (the second leg's home side through) only when that side's byte is the lower one
+         * (0x521ddf), and with equal bytes (Cup_Stage::Cup_Stage 0x522e00 leaves them 0 here, 0x522fe3) it takes 0x800
+         * out and puts penalties 0x1 in (0x521deb..0x521df1). */
+        if (one_high || (legs == 2 && (rd16(g_mem, rt + 0x0f) & FLAG_HOME_THROUGH))) {
             g_mem[list + 6u * (uint32_t)better.slot + 4] = (uint8_t)better.place;
             g_mem[list + 6u * (uint32_t)worse.slot + 4] = (uint8_t)worse.place;
         }

@@ -46,6 +46,7 @@
 #include "season.h"
 #include "season_sizes.h"
 #include "season_cro_gre_places.h"
+#include "season_cro_po.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -406,9 +407,13 @@ void season_sizes_cro_rules(uint32_t obj, const char *file)
     int new_up = season_cro_gre_up(file, one_group(season_sizes_row_season(obj, file)),
                                    season_sizes_row_up(obj, file), up);
     int new_down = season_cro_gre_down(file, season_sizes_row_down(obj, file), down);
-    if (new_up == up && new_down == down) return;
+    if (new_up == up && new_down == down) {
+        season_cro_po_rules(obj);
+        return;
+    }
     g_mem[obj + PLACES_UP] = (uint8_t)new_up;
     g_mem[obj + PLACES_DOWN] = (uint8_t)new_down;
+    season_cro_po_rules(obj);                    /* 0.7.4 slice 14: the play-offs of the two groups (season_cro_po.c) */
     if (getenv("RECOMP_SIZE_LOG"))
         fprintf(stderr, "recomp: league sizes: %s %d: %d up and %d down from the row, the class gave %d and %d\n", file,
                 (int16_t)rd16(g_mem, obj + COMP_YEAR), new_up, new_down, up, down);

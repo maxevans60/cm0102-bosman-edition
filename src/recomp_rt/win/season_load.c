@@ -12,10 +12,12 @@
  * (Q152). RECOMP_LOAD_CLEAR=off turns it off (test switch). */
 #include "win.h"
 #include "season_subgroups.h"
+#include "season_den_groups.h"
 #include "season.h"
 #include "season_load.h"
 #include "season_divisions.h"
 #include "season_split.h"
+#include "season_jap_vision.h"
 #include "../rt_host.h"
 
 #include <stdlib.h>
@@ -58,4 +60,6 @@ RT_WRAP(00687b10, league_load)
     if (!rt_unwinding && cpu.eax) season_club_world_loaded(obj);   /* the table of a Form K parent */
     if (!rt_unwinding && cpu.eax) season_split_loaded(obj);        /* the table order after a split (slice 7) */
     if (!rt_unwinding && cpu.eax) season_subgroups_loaded(obj);    /* the table order of a subgroups season (S14) */
+    if (!rt_unwinding && cpu.eax) season_jap_vision_loaded(obj);   /* the table order of Japan 2026 (slice 22) */
+    if (!rt_unwinding && cpu.eax) season_den2_loaded(obj);         /* the Danish 2nd Divisions (slice 15b) */
 }

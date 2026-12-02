@@ -6,6 +6,7 @@
 #include "season_comps.h"
 #include "season_rules.h"
 #include "season_uefa.h"
+#include "season_divisions.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +30,11 @@
  * Finalissima. */
 extern const SeasonCompDef season_nl_comp, season_nl_concacaf_comp, season_gold_cup_comp, season_finalissima_comp;
 
+/* 0.7.4 slice 28c (season_nat_qual.c): the qualifying of the Gold Cup and of the OFC Nations Cup. */
+extern const SeasonCompDef season_goldcup_qual_comp, season_ofc_qual_comp;
+/* 0.7.4 slice 29c: the qualifying of the Africa Cup of Nations and of the Asian Cup. */
+extern const SeasonCompDef season_acn_qual_comp, season_asian_qual_comp;
+
 /* Test only (RECOMP_SEASON_COMPS_TEST=1, tests/seasons/season_comps_check.py): a new record "Test New Cup" with an
  * object of the Inter-American Cup class (Inter_Amer_Cup 0x632080, thiscall (year, record), ret 8, new 0xb2,
  * sweep-europe 2.1) in entry 2. It takes the rows of the Intercontinental Cup, so it is made in 2001/02 to
@@ -45,9 +51,14 @@ extern const SeasonCompDef season_def_tur_super, season_def_rus_super, season_de
 extern const SeasonCompDef season_def_ger_super, season_def_bra_super, season_def_swe_super, season_def_cro_super,
     season_def_den_super, season_def_ita_c2_super, season_def_arg_super, season_def_arg_trofeo, season_def_arg_intl;
 
+/* 0.7.4 slice 26: the league and regional cups (season_new_cups.c). */
+extern const SeasonCompDef season_def_arg_cup, season_def_arg_lge_cup, season_def_aus_cup, season_def_bra_nordeste,
+    season_def_bra_norte, season_def_bra_centro, season_def_bra_verde, season_def_bra_sul, season_def_bra_liga,
+    season_def_por_lge_cup, season_def_fin_lge_cup;
+
 /* Slice 26c: the new club cups (season_club_cups.c). */
 extern const SeasonCompDef season_cup_sudamericana, season_cup_recopa, season_cup_suruga_bank,
-    season_cup_intercontinental, season_cup_acl_two;
+    season_cup_intercontinental, season_cup_acl_two, season_cup_liber_qual;
 
 /* Slice 20d (season_divisions.c): the second group of the Greek second tier, a GreSecond object. */
 extern const SeasonCompDef season_div_gre_group;
@@ -76,12 +87,14 @@ const SeasonCompDef *const season_comp_defs[] = {
     &test_new_cup,                      /* test only, see above */
     /* slice 26c */
     &season_cup_sudamericana, &season_cup_recopa, &season_cup_suruga_bank, &season_cup_intercontinental,
-    &season_cup_acl_two,
+    &season_cup_acl_two, &season_cup_liber_qual,
     &conference_league,                 /* slice 24 */
     &season_nl_comp,                    /* slice 28 */
     &season_nl_concacaf_comp,           /* slice 28 part b */
     &season_gold_cup_comp,              /* slice 28 part b */
     &season_finalissima_comp,           /* slice 28 part b */
+    &season_goldcup_qual_comp, &season_ofc_qual_comp,   /* 0.7.4 slice 28c */
+    &season_acn_qual_comp, &season_asian_qual_comp,     /* 0.7.4 slice 29c */
     &season_div_gre_group,              /* slice 20d: the second group of the Greek second tier */
     /* slice 20e */
     &season_bra_state_ma, &season_bra_state_am, &season_bra_state_pi, &season_bra_state_ac, &season_bra_state_rn,
@@ -97,6 +110,10 @@ const SeasonCompDef *const season_comp_defs[] = {
     /* 0.7.4 slice 25. The Trofeo de Campeones before the two cups that take its winner. */
     &season_def_ger_super, &season_def_bra_super, &season_def_swe_super, &season_def_cro_super, &season_def_den_super,
     &season_def_ita_c2_super, &season_def_arg_trofeo, &season_def_arg_super, &season_def_arg_intl,
+    /* 0.7.4 slice 26 */
+    &season_def_arg_cup, &season_def_arg_lge_cup, &season_def_aus_cup, &season_def_bra_nordeste, &season_def_bra_norte,
+    &season_def_bra_centro, &season_def_bra_verde, &season_def_bra_sul, &season_def_bra_liga, &season_def_por_lge_cup,
+    &season_def_fin_lge_cup,
 };
 const int season_comp_def_count = (int)(sizeof season_comp_defs / sizeof season_comp_defs[0]);
 
@@ -228,13 +245,14 @@ int season_comps_next_edition(const char *comp, int s)
 int season_comps_def_held(const SeasonCompDef *d, int s)
 {
     if (!d) return -1;
-    return d->held ? d->held(d, s) : season_comps_held(d->comp, s);
+    if (!d->held) return season_comps_held(d->comp, s);
+    return season_rules_count() ? d->held(d, s) : -1;   /* no rules table: nothing is known, as season_comps_held */
 }
 
 static int def_next_edition(const SeasonCompDef *d, int s)
 {
     if (!d->held) return season_comps_next_edition(d->comp, s);
-    int h = d->held(d, s);
+    int h = season_comps_def_held(d, s);
     if (h < 0) return 0;
     if (h) return s;
     /* A rule ends with the last row of its table (SEASON_RULE_LAST at most), and a row of one season may hold the
@@ -463,6 +481,9 @@ static uint32_t make(const SeasonCompDef *d, int i, int s, int loading)
  * - Italian third tier, group C: three groups from the reform of 1959 to 1977/78 (Serie C).
  * 0.7.4 slice 25 (English Wikipedia, read 2 December 2026): the DFB-Supercup of 1987 to 1996 (DFL-Supercup), the
  * Supercopa do Brasil of 1990 and 1991, the Croatian Super Cup from 1992 and the Danish Super Cup from 1994.
+ * 0.7.4 slice 26 (English and Portuguese Wikipedia, rsssf.org, read 2 December 2026): the Copa Argentina of 2011/12 was
+ * its third edition, the Copa Norte of 2002 its sixth, the Liigacup of 2004 its eighth; the Copa do Nordeste and the Copa
+ * Centro-Oeste had editions before 2002 too.
  * New ones, so not in the list: the Copa Sudamericana (2002), the Suruga Bank Championship (2008), the FIFA
  * Intercontinental Cup (2024, a new competition, not the Intercontinental Cup of 1960 to 2004), AFC Champions
  * League Two (2024/25), the UEFA Conference League (2021/22), the two Nations Leagues (2018/19), the Russian Super
@@ -472,7 +493,8 @@ static uint32_t make(const SeasonCompDef *d, int i, int s, int loading)
  * there (item 145; before, the game first made the cup in 2010/11 and the list held it). */
 static const char *const played_before_table[] = {
     "new_recopa", "new_concacaf_gold_cup", "new_finalissima", "new_tur_super", "new_conf_cup", "gre_second",
-    "ita_ser_c2a", "new_ger_super", "new_bra_super", "new_cro_super", "new_den_super",
+    "new_goldcup_qual", "new_acn_qual", "new_asian_qual", "ita_ser_c2a", "new_ger_super", "new_bra_super", "new_cro_super",
+    "new_den_super", "new_arg_cup", "new_bra_nordeste", "new_bra_norte", "new_bra_centro", "new_fin_lge_cup",
 };
 
 /* 1 when the competition of def `d` had a real edition before season s. */
@@ -495,17 +517,34 @@ static void comps_entry(const SeasonChange *c)
             !(d->early && season_changing_rules() && season_comps_def_held(d, c->season + 1) == 1))
             continue;   /* slice 28: `early`, only with changing rules on (Q398: with them off a cup that the start
                          * season does not hold stays off); slice 21c: the def's own `held` */
-        uint32_t obj = make(d, i, c->season, 0);
-        if (!obj) continue;
-        made_season[i] = c->season;
         char name[64];
         table_name(d, c->season, name, sizeof name);
-        if (*name) season_change_rename(rd32(g_mem, obj + NAME_AT), name);
+        uint32_t obj = make(d, i, c->season, 0);
+        if (rt_unwinding) return;
+        /* 0.7.4 slice 14: the Greek group that gre_swap makes later in this pass has its sentence here, where a hook runs. */
+        if (!obj && !season_divisions_gre_waits(d)) continue;
+        if (obj) made_season[i] = c->season;
+        if (obj && *name) season_change_rename(rd32(g_mem, obj + NAME_AT), name);
         /* One sentence per competition (0.6.2 item 135): new_after says nothing for an object made at this change. */
         if (*name)
             season_change_news(played_before(d, c->season) ? "The %s is played again."
                                                             : "The %s is played for the first time.", name);
     }
+}
+
+uint32_t season_comps_make_late(const SeasonCompDef *d, int season)
+{
+    for (int i = 0; i < season_comp_def_count && i < MAX_DEFS; i++) {
+        if (def_at(i) != d || objects[i]) continue;
+        uint32_t obj = make(d, i, season, 0);
+        if (!obj || rt_unwinding) return 0;
+        made_season[i] = season;
+        char name[64];
+        table_name(d, season, name, sizeof name);
+        if (*name) season_change_rename(rd32(g_mem, obj + NAME_AT), name);
+        return obj;
+    }
+    return 0;
 }
 
 int season_comps_made_in(uint32_t comp)
@@ -535,8 +574,9 @@ static void comps_after(const SeasonChange *c)
 
 const SeasonRuleKind season_kind_comps = {"comps", NULL, NULL, NULL, comps_entry, NULL, comps_after};
 
+void season_bra_champ_reset(void);     /* 0.7.4 slice 21c */
 void season_bra_states_reset(void);    /* slice 20e: season_bra_states.h */
-void season_comps_reset(void) { reset(); season_bra_states_reset(); }
+void season_comps_reset(void) { reset(); season_bra_states_reset(); season_bra_champ_reset(); }
 
 /* ---- The load: build_comp_object_table 0x8386f0 ---- */
 
@@ -630,7 +670,16 @@ void season_comps_before_comp_table(void)
 /* The most new records of one game. 13 defs have `like` on main at slice 21c's merge (2026-10-20, with slices 24, 26c
  * and 28); the ctest season_comps_new_records (tests/seasons/comps_new_records_check.py) fails when the defs with
  * `like` outgrow it, and a game logs every def that finds no room (wanted). */
-#define MAX_NEW 32
+#define MAX_NEW 56
+
+/* 56 is a size of this module's own name arrays (names in grow and season_comps_records_stale, 52 bytes a name on the
+ * host's stack). The original has no table of a fixed size behind it (0.7.4 slice 26b, read again): the records are the
+ * block that grow makes, build_comp_object_table 0x8386f0 allocates [0xadadfc] with [0xae2378] * 4 bytes (0x8386f0..
+ * 0x838706) and grow adds the new records to that count, Club_History::get_league_comp_ids 0x443770 and get_cup_comp_ids
+ * 0x443a20 allocate count * 4 (0x4437a3..0x4437b0, 0x443a53..0x443a60), and the other readers of the count are bounds
+ * tests (0x447625, 0x59cd29, 0x7645e9, 0x7836dd, 0x79d423, 0x7aebac, 0x84a396, 0x88c76e). The 32 before was a guess of
+ * this module. Two limits of ours stay: MAX_DEFS defs, and 4096 competitions (season_change.c, season_report.c). */
+_Static_assert(sizeof season_comp_defs / sizeof season_comp_defs[0] <= MAX_DEFS, "more defs than MAX_DEFS: no state");
 
 static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
 {

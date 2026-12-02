@@ -2,6 +2,7 @@
  * RSSSF belg2010 to belg2019 and the en, nl and fr Wikipedia season pages. */
 #include "season_bel_plan.h"
 
+#include <stddef.h>
 #include <stdio.h>
 
 static int fails;
@@ -17,9 +18,19 @@ static void forms(void)
 {
     for (int y = 2001; y <= 2027; y++) {
         SeasonBelForm f;
-        int on = season_bel_form(y, &f), played = y >= 2009 && y <= 2018;
+        int on = season_bel_form(y, &f), one_group = y >= 2020 && y <= 2025, played = (y >= 2009 && y <= 2018) || one_group;
         want("a season with the rounds", y, on, played);
         if (!played) continue;
+        if (one_group) {
+            /* RSSSF belg2021 to belg2026: 2020/21 to 2022/23 two legs (planned), then one match. */
+            want("no final", y, f.final_legs, 0);
+            want("legs of the Europa match", y, f.europa_legs, y <= 2022 ? 2 : 1);
+            want("Play-off I", y, f.po1, y <= 2022 ? 4 : 6);
+            want("no match with the cup winner in Play-off I", y, f.po1_free, y <= 2022);
+            want("stages", y, f.stages, 1);
+            continue;
+        }
+        want("Play-off I", y, f.po1, 6);
         int one = y >= 2016;
         want("legs of the final", y, f.final_legs, one ? 1 : 2);
         want("legs of the Europa match", y, f.europa_legs, one ? 1 : 2);
@@ -101,6 +112,44 @@ static void second_up(void)
     want("who goes up", 2015, season_bel_second_up(2015), SEASON_BEL_UP_CHAMPION);
     for (int y = 2016; y <= 2019; y++) want("who goes up", y, season_bel_second_up(y), SEASON_BEL_UP_FINAL);
     want("who goes up", 2020, season_bel_second_up(2020), SEASON_BEL_UP_BOTH);
+    want("who goes up", 2022, season_bel_second_up(2022), SEASON_BEL_UP_CHAMPION);
+}
+
+static void second_forms(void)
+{
+    /* season, kind, stages, first place, clubs, play-out clubs, the tie's top-flight place from the end, up, relegation
+     * play-off places, down, and the top flight's two counts. */
+    static const int row[][12] = {
+        {2007, SEASON_BEL_CLASS, 0, 2, 4, 0, 0, -1, -1, -1, 0, 2},
+        {2008, SEASON_BEL_QUALIFY, 3, 2, 4, 0, 0, -1, -1, -1, 2, 2},
+        {2009, SEASON_BEL_CLASS, 0, 2, 3, 0, 0, -1, -1, -1, -1, -1},
+        {2015, SEASON_BEL_CLASS, 0, 0, 0, 0, 0, -1, 0, 8, -1, -1},
+        {2016, SEASON_BEL_FINAL, 2, 0, 2, 4, 0, -1, 4, 0, -1, -1},
+        {2018, SEASON_BEL_FINAL, 2, 0, 2, 4, 0, -1, 4, 0, -1, -1},
+        {2019, SEASON_BEL_FINAL, 1, 0, 2, 0, 0, -1, 0, 0, 0, 0},
+        {2020, SEASON_BEL_TIE, 1, 2, 1, 0, 2, 1, 0, 0, 1, 1},
+        {2021, SEASON_BEL_TIE, 1, 2, 1, 0, 2, 1, 0, 1, 1, 1},
+        {2022, SEASON_BEL_CLASS, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3},
+        {2023, SEASON_BEL_LADDER, 2, 3, 4, 0, 3, 2, 0, 2, 1, 2},
+        {2025, SEASON_BEL_LADDER, 2, 3, 4, 0, 1, 2, 0, 2, 1, 0},
+        {2026, SEASON_BEL_LADDER, 1, 2, 4, 0, 0, 1, 0, 2, 0, 2},
+        {2030, SEASON_BEL_LADDER, 1, 2, 4, 0, 0, 1, 0, 2, 0, 2},
+    };
+    for (size_t i = 0; i < sizeof row / sizeof row[0]; i++) {
+        SeasonBelSecond f;
+        const int *r = row[i];
+        want("own stages", r[0], season_bel_second_form(r[0], &f), r[1] != SEASON_BEL_CLASS);
+        int got[] = {f.kind, f.stages, f.first, f.clubs, f.playout, f.top_from_end, f.up, f.down_po, f.down, f.top_down_po,
+                     f.top_down};
+        for (int k = 0; k < 11; k++) want("second division form", r[0] * 100 + k, got[k], r[k + 1]);
+    }
+    /* Rounded points: 17 (from 33) stands below 17 (from 34). */
+    int pts[4] = {24, 19, 17, 17}, half[4] = {0, 0, 1, 0}, level[4] = {20, 17, 17, 17}, none[4] = {0, 0, 0, 0};
+    want("goes down", 1, season_bel_playout_last(pts, half, 4), 2);
+    want("goes down", 2, season_bel_playout_last(level, none, 4), 3);
+    want("winter break", 2018, season_bel_winter_break(2018, 220, 28), 21);
+    want("winter break", 2023, season_bel_winter_break(2023, 220, 30), 42);
+    want("winter break", 2025, season_bel_winter_break(2025, 220, 34), 21);
 }
 
 int main(void)
@@ -111,6 +160,7 @@ int main(void)
     entrants();
     final_round();
     second_up();
+    second_forms();
     printf(fails ? "FAILED\n" : "PASS\n");
     return fails != 0;
 }

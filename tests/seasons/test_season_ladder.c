@@ -76,11 +76,20 @@ static void play(int n)
  * fixture of one match keeps only 0x800 of the round's 0x800 word when the home side is the higher place (0x51cdc1),
  * and season_ladder_fixture adds 0x2 back for a round with 0x800 | 0x2. Away goals: none of these rounds counts them
  * (0x4, or no second leg). et < 0: no extra time played. Gives 'H', 'A', 'P' (penalties) or 'R'. */
+/* The list bytes +4 of the home and the away side of a second leg: season_ladder_draw_round writes the places, the home
+ * side the better one. apply_round_rules 0x521d60 compares them when +0x0f holds 0x800: 0x800 stays (0x521ddf), turns into
+ * 0x1000 (0x521dcb) or, with equal bytes, into penalties (0x521deb). */
+static int home_byte = 1, away_byte = 2;
+
 static char decide(int legs, unsigned first, unsigned dec, unsigned extra, int h, int a, int eth, int eta)
 {
     if (legs == 2) {
         unsigned f = first | dec;
         if (h != a) return h > a ? 'H' : 'A';
+        if (dec & 0x800u) {
+            f &= ~0x800u;
+            f |= home_byte < away_byte ? 0x800u : home_byte > away_byte ? 0x1000u : 0x1u;
+        }
         if (f & 0x800u) return 'H';
         if (f & 0x1000u) return 'A';
         if ((f & 0x2u) && eth >= 0 && eth != eta) return eth > eta ? 'H' : 'A';
@@ -104,6 +113,13 @@ static char decide(int legs, unsigned first, unsigned dec, unsigned extra, int h
 static void flags_test(void)
 {
     unsigned f, d, x;
+    /* Equal list bytes turn the higher place's rule into penalties: the draw must write them (audit B follow-up). */
+    season_ladder_round_flags(LADDER_HIGHER_PLACE, 2, 0, 3, &f, &d, &x);
+    home_byte = away_byte = 0;
+    CHECK(decide(2, f, d, x, 1, 1, -1, -1) == 'P', "equal list bytes: penalties");
+    home_byte = 2, away_byte = 1;
+    CHECK(decide(2, f, d, x, 1, 1, -1, -1) == 'A', "the away side better");
+    home_byte = 1, away_byte = 2;
     for (int legs = 1; legs <= 2; legs++) {
         unsigned tf = legs == 2 ? 0u : 3u, td = legs == 2 ? 3u : 0u;
         season_ladder_round_flags(LADDER_PENALTIES, legs, tf, td, &f, &d, &x);

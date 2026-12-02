@@ -17,7 +17,7 @@
  * - advance_stage (the wrap of 0x5a8f60, season_uefa_cup.c): once this season's domestic cup final is played (or at
  *   the latest CUP_WAIT days before the season change), the entrants of the table brackets (season_europe_po_pick)
  *   and one Cup_Stage each, as the English play-off stage of season_playoffs.c build_stage: the round table of
- *   EngFirst +0x3c 0x571980 (stage 0: a two-leg semi-final, id 0x82, fixed pairs +0x0d 0x200, and a one-match final, id 0x96), Cup_Stage::Cup_Stage 0x522e00 with
+ *   EngFirst +0x3c 0x571980 (stage 0: a two-leg semi-final, id 0x82, and a one-match final, id 0x96, both with fixed pairs, +0x0d 0x200), Cup_Stage::Cup_Stage 0x522e00 with
  *   the bracket's stage number, and Cup::set_up_round 0x51c800. update_for_date calls advance_stage again only once all
  *   stages 0..+0x30 are complete (0x6849b3..0x6849cf): then the next later bracket, from the fates of the brackets
  *   before it (+5 of each entry of a stage's list +0xa7: 1 the winner, 2 the final's loser). +0x30 is set only once a
@@ -45,6 +45,7 @@
 #include "season_change.h"
 #include "season_europe_po.h"
 #include "season_names.h"
+#include "season_ned_playoff_plan.h"
 #include "season_playoffs.h"
 #include "season_shape.h"
 #include "season_sizes.h"
@@ -256,17 +257,14 @@ static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rou
         wr16(g_mem, t + 0x1a, (uint16_t)(last ? 1 : 2));
         wr16(g_mem, t + 0x1c, (uint16_t)(r == 0 ? k->clubs : 0));
         wr16(g_mem, t + 0x1e, 0);
-        if (r == 0) {
-            /* The first round plays the list in fixed pairs (Cup::draw_round skips the draw 0x51e220, 0x51c5e4..0x51c5f1)
-             * with list 0 at home first and no home swap of Cup::set_home_teams_for_round 0x51e870 (+0x0b bits 1 and 8,
-             * 0x51e8b7..0x51ea3d), as the play-off of six (season_playoffs.c build_six). */
-            wr16(g_mem, t + 0x0d, rd16(g_mem, t + 0x0d) | 0x200u);
-            g_mem[t + 0x0b] &= (uint8_t)~0x09u;
-        } else {
-            /* The final of two semi-final winners is drawn (no fixed pairs), as the English play-off's. A two-leg final
-             * is a copy of the semi-final, so it keeps its deciding flags +0x0f 3 (0x572b0f; read at 0x51a6b3). */
-            wr16(g_mem, t + 0x0d, rd16(g_mem, t + 0x0d) & ~0x200u);
-        }
+        /* Fixed pairs in both rounds (Cup::draw_round skips the draw 0x51e220, 0x51c5e4..0x51c5f1) with list 0 at home
+         * first and no home swap of Cup::set_home_teams_for_round 0x51e870 (+0x0b bits 1 and 8, 0x51e8b7..0x51ea3d), as
+         * the play-off of six (season_playoffs.c build_six). The final's home side: season_europe_po_draw_round. A
+         * two-leg round is a copy of the semi-final, so it keeps its deciding flags +0x0f 3 (0x572b0f; read at 0x51a6b3);
+         * the away goals rule of its season comes from tie_rules.tsv (season_ties.c; the copy has no away goals, +0x0d
+         * 0x204 at 0x572af3). */
+        wr16(g_mem, t + 0x0d, rd16(g_mem, t + 0x0d) | 0x200u);
+        g_mem[t + 0x0b] &= (uint8_t)~0x09u;
         if (legs == 2) {
             g_mem[t + 0x21] = 2;
             g_mem[t + 0x22] = LEG_GAP;
@@ -490,6 +488,83 @@ int season_europe_po_result(uint32_t obj, int stage, uint32_t club, int code)
     return 1;
 }
 
+/* ---- The final's home side ---- */
+
+#define CUP_TIES 0xadu                  /* the ties of round r at [+0xad] + 4r, 0x35 bytes a tie (0x51c443..0x51c449) */
+#define TIE_BUILT 0x34u                 /* 1 once the round is drawn (0x51c44c) */
+
+/* Before Cup::draw_round 0x51c410 (season_playoffs_draw_round): the final of a bracket of four has its sides in the order
+ * of season_europe_po_final_first, as the draw has no part in it (real life: the better placed club has the second leg, or
+ * the one match, at home). A tie keeps at +0 and +2 the list slots of its sides, at +0xa and +0xc the ties and at +0xe and
+ * +0x10 the rounds that they come from (swapped together as 0x51e93a..0x51e9a6 does). */
+static int final_of(uint32_t cup, int round, uint32_t *league, SeasonEuropeForm *f, int *season)
+{
+    uint32_t rec = readable(cup) ? rd32(g_mem, cup + COMP_RECORD) : 0, objects = rd32(g_mem, 0x00adadfcu);
+    if (round != 1 || !on() || !readable(rec) || !readable(objects) || rd32(g_mem, cup) != CUP_STAGE_VTABLE) return -1;
+    int32_t id = (int32_t)rd32(g_mem, rec), slots = (int32_t)rd32(g_mem, 0x00adadf8u);
+    uint32_t obj = id >= 0 && id < slots ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
+    *league = obj;
+    return readable(obj) && live(obj, f, season) ? bracket_of(obj, cup, f->brackets) : -1;
+}
+
+static uint32_t final_tie(uint32_t cup)
+{
+    uint32_t ties = rd32(g_mem, cup + CUP_TIES);
+    uint32_t tie = readable(ties) && (int16_t)rd16(g_mem, cup + CUP_ROUNDS) == 2 ? rd32(g_mem, ties + 4u) : 0;
+    return readable(tie) && !g_mem[tie + TIE_BUILT] ? tie : 0;
+}
+
+/* The wrap of 0x51c410 (season_new_cups.c), as season_ned_playoff_round_waits (item 307): the draw of a final with an open
+ * semi-final (a side of slot -1, which Cup::draw_round builds without its club, 0x51c47f and 0x51c49b) and its match go a
+ * day on. 1 when it waits. */
+int season_europe_po_round_waits(uint32_t cup, int round)
+{
+    SeasonEuropeForm f;
+    uint32_t obj;
+    int season, b = final_of(cup, round, &obj, &f, &season);
+    uint32_t tie = b >= 0 ? final_tie(cup) : 0, table = b >= 0 ? rd32(g_mem, cup + 0xa3u) : 0;
+    if (!tie || !readable(table) || ((int16_t)rd16(g_mem, tie) >= 0 && (int16_t)rd16(g_mem, tie + 2) >= 0)) return 0;
+    int year = (int16_t)rd16(g_mem, cup + COMP_YEAR);
+    for (uint32_t at = table + ROUND_SIZE; at <= table + ROUND_SIZE + 3u; at += 3u) {       /* the draw, the match */
+        int day = (int16_t)rd16(g_mem, at), off = (int8_t)g_mem[at + 2];
+        ned_po_day_on(year, &day, &off);
+        wr16(g_mem, at, (uint16_t)day);
+        g_mem[at + 2] = (uint8_t)off;
+    }
+    fprintf(stderr, "recomp: europe po: %s %d: bracket %d: a semi-final is open on day %d: the draw of the final is a day "
+                    "on\n", season_change_file(obj), season, b, (int16_t)rd16(g_mem, GAME_DATE));
+    return 1;
+}
+
+int season_europe_po_draw_round(uint32_t cup, int round)
+{
+    SeasonEuropeForm f;
+    uint32_t obj;
+    int season, b = final_of(cup, round, &obj, &f, &season);
+    if (b < 0) return 0;
+    uint32_t list = rd32(g_mem, cup + CUP_LIST), tie = final_tie(cup);
+    if (!tie || !readable(list)) return 1;
+    int row[2];
+    for (uint32_t k = 0; k < 2; k++) {
+        int slot = (int16_t)rd16(g_mem, tie + 2u * k);
+        row[k] = slot >= 0 && slot < f.b[b].clubs ? row_of(obj, rd32(g_mem, list + 6u * (uint32_t)slot)) : -1;
+        if (row[k] < 0) return 1;                       /* a winner to come */
+    }
+    if (!season_europe_po_final_first(f.b[b].final_legs, row[0], row[1])) {
+        static const uint32_t at[3] = {0x00u, 0x0au, 0x0eu};
+        for (int k = 0; k < 3; k++) {
+            uint16_t x = rd16(g_mem, tie + at[k]);
+            wr16(g_mem, tie + at[k], rd16(g_mem, tie + at[k] + 2u));
+            wr16(g_mem, tie + at[k] + 2u, x);
+        }
+        int x = row[0];
+        row[0] = row[1], row[1] = x;
+    }
+    fprintf(stderr, "recomp: europe po: %s %d: bracket %d: final of %d legs, place %d at home first to place %d\n",
+            season_change_file(obj), season, b, f.b[b].final_legs, row[0] + 1, row[1] + 1);
+    return 1;
+}
+
 /* ---- The places ---- */
 
 /* The winners of the editions that ended, for the test line after the seeding only (no decision reads them, so a game
@@ -542,12 +617,19 @@ static int in_seeding;
  * the table gives them. this+0x439 of Uefa_Seeding is the year of its last run, written at 0x9036cb before the collect
  * 0x904040 at 0x9036e5: so a call from the seeding's own collect (season_playoffs_final_places for a waiting entry)
  * is not "already". */
-static int seeded_already(uint32_t obj)
+int season_europe_po_seeded_already(uint32_t obj)
 {
     uint32_t self = rd32(g_mem, SEEDING);
     int year = (int16_t)rd16(g_mem, GAME_DATE + 2);
     return !in_seeding && readable(self) && (int16_t)rd16(g_mem, self + 0x439) >= year &&
            (int16_t)rd16(g_mem, obj + COMP_YEAR) < year;
+}
+
+int season_europe_po_seeded(uint32_t obj) { return season_europe_po_seeded_already(obj); }
+
+void season_europe_po_remember(uint32_t club, uint32_t league, int year, const char *file)
+{
+    remember(club, league, year, file);
 }
 
 /* The club of a prize, or 0 (its bracket is not complete). */
@@ -618,7 +700,7 @@ void season_europe_po_final_places(uint32_t obj)
 {
     SeasonEuropeForm f;
     int season;
-    if (!live(obj, &f, &season) || seeded_already(obj)) return;
+    if (!live(obj, &f, &season) || season_europe_po_seeded_already(obj)) return;
     if (f.prizes) {
         prize_places(obj, &f, season);
         return;
@@ -783,6 +865,45 @@ RT_WRAP(00903cc0, europe_po_place_counts)
         for (int i = 0; readable(nation) && i < count; i++)
             if (rd32(g_mem, self + SEED_ENTRY * (uint32_t)i + 4u) == nation)
                 g_mem[self + SEED_ENTRY * (uint32_t)i + SEED_INTERTOTO] = (uint8_t)f.intertoto;
+    }
+}
+
+/* Item 306: a nation of a form with a real Intertoto place that the original draws for a fair play place. The original
+ * draws three nations (0x904670..0x9046db), each with one UEFA Cup place more (code 2: +1 in the count at 0x9047ac, the
+ * code at 0x904a7a), and gives it to the next club with no place (0x9050d0): the club of the form's Intertoto prize, so the
+ * loser behind it took the Intertoto place (run-logs/0.7.4-s03b/g2006: ADO Den Haag 328, code 2, SC Heerenveen 330; ranks 7
+ * and 8 have no code 2 place of their own, 0x904713..0x90471f). The fair play place goes to the club after it, and the
+ * Intertoto winner is again the first with no place for assign_intertoto_places 0x904e30. Which club took a fair play place
+ * was the national fair play list's, which the game does not have: the next club is an inference. After
+ * assign_uefa_cup_places 0x904580 (the wrap in season_uefa_seeding.c): records are the 12 byte entries (the club +0, the
+ * nation's id +4) in the order of the places (0x905ce0). */
+#define UEFA_CUP_ID 0x009cf6f0u
+void season_europe_po_fair_play(uint32_t self, uint32_t records, int count)
+{
+    if (!on() || !readable(self) || !readable(records)) return;
+    int year = (int16_t)rd16(g_mem, GAME_DATE + 2);
+    const SeasonUefa *r = season_uefa_row(year);
+    if (r && season_uefa_access_places(r->season, 'c', 1)) return;
+    int32_t uefa = (int32_t)rd32(g_mem, UEFA_CUP_ID);
+    for (int k = 0; k < form_count; k++) {
+        SeasonEuropeForm f;
+        if (seeding_form(k, year, &f) < 0 || !f.intertoto) continue;
+        uint32_t nation = nation_of_file(forms[k].file), club[SEASON_EUROPE_PO_MAX_ROWS];
+        int comp[SEASON_EUROPE_PO_MAX_ROWS], code[SEASON_EUROPE_PO_MAX_ROWS], n = 0, to = -1;
+        for (int i = 0; readable(nation) && i < count && n < SEASON_EUROPE_PO_MAX_ROWS; i++) {
+            uint32_t at = records + 12u * (uint32_t)i, c = rd32(g_mem, at);
+            if (!readable(c) || rd32(g_mem, at + 4) != rd32(g_mem, nation)) continue;
+            comp[n] = (int32_t)rd32(g_mem, c + CLUB_UEFA_COMP);
+            code[n] = (int8_t)g_mem[c + CLUB_UEFA_CODE];
+            club[n++] = c;
+        }
+        int from = season_europe_po_fair_play_move(comp, code, n, uefa, &to);
+        if (from < 0) continue;
+        wr32(g_mem, club[to] + CLUB_UEFA_COMP, (uint32_t)uefa);
+        g_mem[club[to] + CLUB_UEFA_CODE] = (uint8_t)code[from];
+        wr32(g_mem, club[from] + CLUB_UEFA_COMP, 0xffffffffu);
+        fprintf(stderr, "recomp: europe po: %s: the seeding of %d draws a fair play place: %.40s takes it, %.40s keeps the "
+                        "Intertoto place\n", forms[k].file, year, club_name(club[to]), club_name(club[from]));
     }
 }
 

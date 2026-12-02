@@ -20,9 +20,11 @@
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_club_chain_game.h"
 #include "season_intl.h"
 #include "season_rules.h"
 #include "season_wc48.h"
+#include "season_nat_qual.h"               /* 0.7.4 slice 29c */
 #include "season_nl.h"                     /* slice 28: the Gold Cup */
 
 #include <stdio.h>
@@ -207,9 +209,25 @@ uint32_t rt_discipline_oceania_body(void)
  * from 2005/06 or before with Australia selected makes the object, and Australia moves to Asia on 1 January 2006: a
  * later load made no object, so the OFC Champions League stopped after the season of the first load (2011 or 2012 in
  * the run set), and every save after packed the old part file again. 1 in that game, so the load makes the object
- * whose part its save holds. The same test as the Oceania ruling body above; the base game never moves Australia. */
+ * whose part its save holds. The same test as the Oceania ruling body above; the base game never moves Australia.
+ *
+ * 0.7.4 slice 28b (C30): a game that starts in 2006/07 or later holds Australia in Asia from its first day, and Oceania
+ * has no other nation of the key table, so no such game made the OFC Champions League. The object is made there when
+ * Australia is selected (as in a game from 2001 to 2005), at a new game and at a load. A save with no part of the
+ * object gives a new edition (the constructor: the load 0x687b10 returns 0 at 0x79706f, then 0x797077 on). The
+ * Oceania ruling body is not made in these games: the rule-set load reads its data from the save (above), and the
+ * discipline code takes a competition with no body (0x55ca2c, 0x556231, 0x55d2e9, 0x55d39b), so a card in this
+ * competition gives no ban there. */
+static int oceania_entry_asia(void)
+{
+    if (!season_intl_on() || !season_chain_on() || season_start_year() < AUSTRALIA_TO_ASIA) return 0;
+    int aus = key_nation(KEY_AUSTRALIA);
+    return aus >= 0 && g_mem[nation_at(aus) + 0x11cu] != 0;
+}
+
 uint32_t rt_oceania_entry_kept(void)
 {
+    if (oceania_entry_asia()) return 1;
     uint32_t kept = rt_discipline_oceania_body();
     if (kept) fprintf(stderr, "recomp: season intl: the Oceania entry keeps its OFC Champions League (Australia moved)\n");
     return kept;
@@ -1516,9 +1534,24 @@ RT_WRAP(0092d200, wc_stages)
 }
 RT_WRAP(0057b630, euro_stages) { stage_builder(INTL_EURO, o_0057b630, 1); }
 RT_WRAP(0058bdb0, confed_stages) { stage_builder(INTL_CONFED, o_0058bdb0, 1); }
-RT_WRAP(005e12d0, copa_stages) { stage_builder(INTL_COPA, o_005e12d0, 1); }
-RT_WRAP(00401ab0, acn_stages) { stage_builder(INTL_ACN, o_00401ab0, 1); }
-RT_WRAP(0040f4c0, asian_stages) { stage_builder(INTL_ASIAN, o_0040f4c0, 1); }
+RT_WRAP(005e12d0, copa_stages)
+{
+    uint32_t self = cpu.ecx;
+    stage_builder(INTL_COPA, o_005e12d0, 1);
+    if (!rt_unwinding) season_gold_cup_draw_day(self);     /* 0.7.4 slice 28c: after the Gold Cup's qualifying */
+}
+RT_WRAP(00401ab0, acn_stages)
+{
+    uint32_t self = cpu.ecx;
+    stage_builder(INTL_ACN, o_00401ab0, 1);
+    if (!rt_unwinding) season_nat_qual_draw_day(self, NATQ_C_ACN);      /* 0.7.4 slice 29c (C36) */
+}
+RT_WRAP(0040f4c0, asian_stages)
+{
+    uint32_t self = cpu.ecx;
+    stage_builder(INTL_ASIAN, o_0040f4c0, 1);
+    if (!rt_unwinding) season_nat_qual_draw_day(self, NATQ_C_ASIAN);
+}
 /* The OFC Nations Cup's edition of one group (2008) takes its stage count and draw date before the late draw. */
 static void ofc_stages_body(void)
 {

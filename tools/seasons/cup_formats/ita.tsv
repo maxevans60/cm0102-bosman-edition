@@ -1,6 +1,19 @@
-file	season	rounds	types	entry	sentence
-ita_cup	2005	7	E E E L L L L	64 0 0 8 0 0 0	The Coppa Italia has no group stage now. 64 clubs play three single-match rounds, and the top eight of Serie A join them in the round of 16. The later rounds have two legs.
-ita_cup	2007	7	E E E L L L E	20 6 8 8 0 0 0	The Coppa Italia is now for the 42 Serie A and Serie B clubs. The final is a single match.
-ita_cup	2008	8	E E E E E E L E	36 22 12 0 8 0 0 0	The Coppa Italia now has 78 clubs, Serie C and Serie D clubs included. Ties are single matches up to the quarter-finals. Only the semi-finals have two legs.
-ita_cup	2021	7	E E E E E L E	8 28 0 8 0 0 0	The Coppa Italia now has 44 clubs: Serie A, Serie B and four Serie C clubs, from a preliminary round.
-ita_cup	2024	7	P P P P P L E	8 28 0 8 0 0 0	Coppa Italia ties before the semi-finals now go straight to penalties after 90 minutes.
+file	season	rounds	types	entry	groups	sentence
+ita_c_cup	2007	6	G L L L L L	90 32 0 0 0 0	g=22 m=1 p=1 x=10	The Coppa Italia Serie C now opens with 22 groups. The winners and the ten best runners-up play two-leg ties to the final.
+ita_c_cup	2008	6	G E E G L L	63 48 0 0 4 0	g=15 m=1 p=1 x=6;g=4 m=1 p=1	The Coppa Italia Serie C now has two group stages: 15 groups, two single-match rounds with the clubs of the Coppa Italia, then four groups of three.
+ita_c_cup	2009	6	G E E G L L	63 48 0 0 4 0	g=13 m=1 p=1 x=8;g=4 m=1 p=1	The Coppa Italia Serie C first group stage now has 13 groups.
+ita_c_cup	2010	6	G E E G L L	58 48 0 0 4 0	g=12 m=1 p=1 x=9;g=4 m=1 p=1	The Coppa Italia Serie C first group stage now has 12 groups.
+ita_c_cup	2011	6	G E E G L L	50 48 0 0 4 0	g=10 m=1 p=2 x=1;g=4 m=1 p=1	The Coppa Italia Serie C first group stage now has ten groups of five. The top two and the best third go through.
+ita_c_cup	2012	6	G E E G L L	42 48 0 0 4 0	g=14 m=1 p=1 x=7;g=4 m=1 p=1	The Coppa Italia Serie C first group stage now has 14 groups of three.
+ita_c_cup	2014	7	G E E E E L L	32 12 26 0 0 0 0	g=11 m=1 p=1	The Coppa Italia Serie C now has one group stage of eleven groups. The winners join the clubs of the Coppa Italia in a knockout.
+ita_c_cup	2015	7	G E E E E L L	26 8 28 0 0 0 0	g=9 m=1 p=1	The Coppa Italia Serie C group stage now has nine groups.
+ita_c_cup	2016	7	G E E E E L L	33 12 26 0 0 0 0	g=11 m=1 p=1	The Coppa Italia Serie C group stage has eleven groups of three again.
+ita_c_cup	2017	7	G E E E E L L	30 10 27 0 0 0 0	g=10 m=1 p=1	The Coppa Italia Serie C group stage now has ten groups of three.
+ita_c_cup	2018	7	G E E E E L L	29 18 23 0 0 0 0	g=11 m=1 p=1	Thirty Coppa Italia Serie C clubs now go straight to the knockout. Eleven groups decide the rest.
+ita_c_cup	2019	7	G E E E E L E	31 16 24 0 0 0 0	g=11 m=1 p=1	The Coppa Italia Serie C final is a single match this season.
+ita_c_cup	2021	6	E E E E L L	56 4 0 0 0 0	-	The Coppa Italia Serie C is now a knockout of the 60 Serie C clubs. The semi-finals and the final are over two legs.
+ita_cup	2005	7	E E E L L L L	64 0 0 8 0 0 0	-	The Coppa Italia has no group stage now. 64 clubs play three single-match rounds, and the top eight of Serie A join them in the round of 16. The later rounds have two legs.
+ita_cup	2007	7	E E E L L L E	24 0 10 8 0 0 0	-	The Coppa Italia is now for the 42 Serie A and Serie B clubs. The final is a single match.
+ita_cup	2008	8	E E E E E E L E	36 22 12 0 8 0 0 0	-	The Coppa Italia now has 78 clubs, Serie C and Serie D clubs included. Ties are single matches up to the quarter-finals. Only the semi-finals have two legs.
+ita_cup	2021	7	E E E E E L E	8 28 0 8 0 0 0	-	The Coppa Italia now has 44 clubs: Serie A, Serie B and four Serie C clubs, from a preliminary round.
+ita_cup	2024	7	P P P P P L E	8 28 0 8 0 0 0	-	Coppa Italia ties before the semi-finals now go straight to penalties after 90 minutes.

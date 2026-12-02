@@ -541,6 +541,11 @@ void season_ned_playoff_rules(uint32_t obj)
      * f4/2016/stderr.txt, "format 2020/21 hol_prm ... playout:2"). */
     int season = knockout_on() ? season_sizes_row_season(obj, "hol_prm") : -1;
     NedPoForm form = season < 0 ? NED_PO_GROUPS : ned_po_form(season);
+    if (form == NED_PO_NONE) {      /* 2019/20 (item X10): no club plays off and none goes down */
+        g_mem[obj + PLACES_DOWN] = 0;
+        g_mem[obj + PLACES_DOWN_PLAYOFF] = 0;
+        return;
+    }
     if (form != NED_PO_SEVEN && form != NED_PO_LADDER) return;
     g_mem[obj + PLACES_DOWN] = 2;
     g_mem[obj + PLACES_DOWN_PLAYOFF] = 1;

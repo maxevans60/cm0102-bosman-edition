@@ -1,0 +1,1190 @@
+/* The Brazilian state championships by their real form, game part (0.7.4 slice 21c, S17; season_bra_champ.h). The forms
+ * and the pure part: season_bra_form.h. Only a season game with changing rules on; a row with no form, or with too few
+ * clubs in the data, plays the form of 0.7.3 (the class's own code, season_bra_states.c).
+ *
+ * The edition. The season change of Brazil's entry comes in January (0.7.4 slice 21 runs: day 11 of 2002), and the
+ * classes' dates are in the year +0x40 itself (year offset 0 at 0x68a160, 0x43c625..0x43c636), so edition +0x40 is the
+ * real season of that year: the row of the year before.
+ *
+ * The classes: BraRegBahia 0x42f2d0, Gaucho 0x4317c0, MinasGerais 0x433d50, Northeast 0x4363f0 (the Cearense), Parana
+ * 0x437400, Pern 0x4388f0, Rio 0x439a40, Sp 0x43c280. Each start_new_season frees the table, calls set_up_rules (vtable
+ * +0x8c), create_table, League::create_fixtures 0x6835c0 and the sort (0x43cd40..), as the constructor does. Here:
+ *
+ * - set_up_rules (0x4322d0, 0x43a600, 0x437fc0, 0x439430, 0x43bc70; shared by classes): after it, the meetings, the
+ *   dates of the first table (+0xba, +0xa9), the matches +0xa7 (one more than the most that a club plays, see the mark),
+ *   no play-off places (+0xbe to +0xc1 0) and no status flags (+0xd9 0), the stage array and count.
+ * - create_table: the clubs of the state, the championship's record (club +0x60) first, then its lower record, then the
+ *   highest reputation; the record then holds the field (record_holds). The number of a club (season_bra_form.h) is its first row. It is kept in the last byte of the
+ *   row's position array (row +9, +0xa7 bytes, 0x687570..0x687582; the sort writes index played - 1 only, 0x682b0f):
+ *   MARK + the number. The save keeps the rows and their arrays. An edition without marks (an older save) is the class's.
+ * - create_fixtures: the fixed list (+0xea) of the plan, as season_subgroups.c: an entry with one club twice is no match.
+ * - advance_stage (vtable +0x28, called when the table and each stage made are complete and +0x30 < +0x2c - 1,
+ *   0x6849a2..0x6849e0): the next stage of the form, slot k for the k-th stage played after the first table; at the end
+ *   the settle: the champion (status 5 and the title record 0x868c50, as the class's code 1, 0x4302b6..0x4302c1), the
+ *   clubs down (status 3), and the count becomes the stages made, so that the season ends.
+ * - the handlers of result codes (0x430210, 0x434d90) and of news (0x432770, 0x43ab20) know stage 0 as the semi-finals
+ *   and final: a form drops the result codes and gives
+ *   the news to Comp::build_fate_news_text 0x48c6d0, as the classes do with their other cases (0x432878). The honours (0x432970, 0x434ed0, 0x4384e0, 0x43ad20) take the champion and the
+ *   runner-up in rows 0 and 1 and then call 0x42bba0, as the classes do (0x43297a, 0x434ee4).
+ * - add_result of the classes with halves (0x435130, 0x4386e0, 0x43af20) puts the first 11 rounds in a half stage: a form
+ *   takes League::add_result 0x685d30, which they call first (0x43513f).
+ * - the exchange 0x42b130 sends the last +0xc1 rows of each table to the lower record and takes as many up (0x42b305,
+ *   0x42b454..0x42b4ef): before it the clubs down go to the last rows and +0xc1 is their count.
+ *
+ * Level rules (Cup::decide_tie_winner 0x51f2f0, the word of the deciding match): 0x800 the home side through
+ * (0x51f652), 2 extra time (0x51f696), 4 no away goals (0x51f751), 1 penalties (0x51f79e). One match, better ranked
+ * through: 0x800 in +0xd, which the fixture takes by the seeds (0x51cd8d..0x51cdce).
+ *
+ * Not proved: no game was run on this code (L30). */
+#include "win.h"
+#include "../rt_host.h"
+#include "season.h"
+#include "season_bra_champ.h"
+#include "season_bra_form.h"
+#include "season_bra_pick.h"
+#include "season_bra_stage.h"
+#include "season_bra_states.h"
+#include "season_change.h"
+#include "season_comps.h"
+#include "season_po_plan.h"
+#include "season_po_shapes.h"
+#include "season_playoffs.h"
+#include "season_shape.h"
+#include "season_sizes.h"
+#include "season_template.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CLUBS 0xae23b4u
+#define CLUB_COUNT 0xae235cu
+#define NATIONAL_TEAMS 0xae2350u
+#define CLUB_SIZE 0x245u
+#define CLUB_STATE_RECORD 0x60u
+#define CLUB_REPUTATION 0x80u
+#define GAME_DATE 0x00ae2c90u
+#define STAFF_RECORDS 0x00dd7f00u
+#define COMP_OBJECTS 0xadadfcu
+#define COMP_SLOTS 0xadadf8u
+
+#define OBJ_RECORD 4u
+#define OBJ_STAGES 0x0cu
+#define OBJ_COUNT 0x2cu
+#define OBJ_NOW 0x30u
+#define OBJ_MEETINGS 0x3cu
+#define OBJ_CLUBS 0x3eu
+#define OBJ_YEAR 0x40u
+#define OBJ_MATCHES 0xa7u
+#define OBJ_DATES 0xa9u
+#define OBJ_TABLE 0xb1u
+#define OBJ_TEMPLATE 0xbau
+#define OBJ_FLAGS 0xd9u
+#define OBJ_FIXED 0xeau
+#define ROW_SIZE 0x3bu
+#define ROW_POSITIONS 9u
+#define ROW_PLAYED 0x11u
+#define ROW_WON 0x12u
+#define ROW_FOR 0x15u
+#define ROW_POINTS 0x19u
+#define ROW_STATUS 0x37u
+#define DATE_SIZE 0x41u
+#define FIXED_SIZE 0x10u
+#define FIX_HOME_ID 0xcu
+#define FIX_AWAY_ID 0x10u
+#define ROUND_SIZE 0x68u
+#define STAGE_TYPE 0x43u                    /* 1 Cup_Stage, 2 League_Stage */
+#define CUP_ENTRIES 0xa7u
+#define CUP_TIES 0xadu
+#define TIE_SIZE 0x35u
+#define AWAY_HOST_MARK 0x800              /* season_po_tie_result: away goals, then the second leg's home side */
+#define MARK 0x40
+#define STATUS_CHAMPION 5
+#define STATUS_DOWN 3
+#define SUNDAY 6
+#define WEDNESDAY 2
+#define TIME_MIDWEEK 2
+#define LEG_DAYS 4
+#define FIRST_DAY 13                        /* 14 January: the change is on day 11 */
+#define LAST_DAY 130                        /* about 10 May */
+
+#define F_RANDOM 0x0090cfc0u            /* utils_random, cdecl (range) */
+#define F_MALLOC 0x00944e46u
+#define F_NEW 0x00944cf1u
+#define F_ADD_ROW 0x00687430u
+#define F_LEAGUE_STAGE 0x0068b100u
+#define F_CUP_STAGE 0x00522e00u
+#define F_SET_UP_ROUND 0x0051c800u
+#define F_SORT_TABLE 0x006827d0u
+#define F_LEAGUE_HONOURS 0x00684640u
+#define F_CHAMPIONS_FILL 0x0042bba0u
+#define F_CHAMPIONS_RECORD 0x00868c50u
+#define F_BASE_PREDICTED 0x0068a850u
+#define F_BASE_PROGRESS 0x0048e380u
+#define F_BASE_ADD_RESULT 0x00685d30u
+
+static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
+static int logging(void) { return getenv("RECOMP_BRA_STATES_LOG") != NULL; }
+
+static uint32_t call_this(uint32_t fn, uint32_t self, int nargs, const uint32_t *args)
+{
+    Cpu saved = cpu;
+    cpu.ecx = self;
+    uint32_t r = rt_callback(fn, nargs, args);
+    if (!rt_unwinding) cpu = saved;
+    return r;
+}
+
+static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
+{
+    Cpu saved = cpu;
+    uint32_t r = rt_callback(fn, nargs, args);
+    if (!rt_unwinding) cpu = saved;
+    return r;
+}
+
+/* ---- The eight championships ---- */
+
+static const struct {
+    const char *file, *uf;
+} STATE[8] = {
+    {"bra_reg_sp", "sp"}, {"bra_reg_rio", "rj"}, {"bra_reg_minas_gerais", "mg"}, {"bra_reg_gaucho", "rs"},
+    {"bra_reg_parana", "pr"}, {"bra_reg_bahia", "ba"}, {"bra_reg_pern", "pe"}, {"bra_reg_northeast", "ce"},
+};
+
+static int state_index(uint32_t obj)
+{
+    const char *f = readable(obj) && season_comps_on() ? season_change_file(obj) : NULL;
+    for (int i = 0; f && i < 8; i++)
+        if (!strcmp(f, STATE[i].file)) return i;
+    return -1;
+}
+
+static int edition(uint32_t obj) { return (int16_t)rd16(g_mem, obj + OBJ_YEAR); }
+
+/* The form of the edition's row, whether or not it can be played. */
+static const BraForm *row_form(uint32_t obj)
+{
+    int i = season_changing_rules() ? state_index(obj) : -1;
+    return i < 0 ? NULL : season_bra_form_find(STATE[i].uf, edition(obj) - 1);
+}
+
+static uint32_t row_at(uint32_t obj, int i) { return rd32(g_mem, obj + OBJ_TABLE) + (uint32_t)i * ROW_SIZE; }
+
+/* The number of the club of a row of the first table, or -1 (no mark). */
+static int number_of_row(uint32_t obj, uint32_t row)
+{
+    int len = (int16_t)rd16(g_mem, obj + OBJ_MATCHES);
+    uint32_t at = rd32(g_mem, row + ROW_POSITIONS);
+    int m = len >= 1 && readable(at) ? g_mem[at + (uint32_t)(len - 1)] - MARK : -1;
+    return m >= 0 && m < BRA_CLUBS_MAX ? m : -1;
+}
+
+/* The form that an edition plays: its row's, when each row of the table holds its mark. club gets the club of each
+ * number. */
+static const BraForm *form_now(uint32_t obj, uint32_t *club)
+{
+    const BraForm *f = row_form(obj);
+    uint32_t seen = 0, own[BRA_CLUBS_MAX];
+    if (!f || (int16_t)rd16(g_mem, obj + OBJ_CLUBS) != f->clubs || !readable(rd32(g_mem, obj + OBJ_TABLE))) return NULL;
+    for (int i = 0; i < f->clubs; i++) {
+        uint32_t row = row_at(obj, i);
+        int k = number_of_row(obj, row);
+        if (k < 0 || k >= f->clubs || (seen & (1u << k))) return NULL;
+        seen |= 1u << k;
+        own[k] = rd32(g_mem, row);
+        if (!readable(own[k])) return NULL;
+    }
+    if (club) memcpy(club, own, sizeof own[0] * (size_t)f->clubs);
+    return f;
+}
+
+static int number_of(const BraForm *f, const uint32_t *club, uint32_t c)
+{
+    for (int i = 0; i < f->clubs; i++)
+        if (club[i] == c) return i;
+    return -1;
+}
+
+/* ---- The clubs ---- */
+
+/* The clubs of a state's last edition: those that stay, and those that went down. Club pointers outside the save are safe
+ * here: one call of the season change fills the list in the exchange and reads it in create_table (0x42a640 calls 0x42b130
+ * at 0x42a669, then the state objects of the entry start, made after Série A at 0x832b1f..0x832fa5), so no save or load
+ * comes between. The year tells the edition, and season_bra_champ_reset clears the list at a new game and a load. */
+static struct { int year, form, stay_n, down_n; uint32_t stay[BRA_CLUBS_MAX], down[BRA_CLUBS_MAX]; } last_field[8];
+
+static int in_list(const uint32_t *list, int n, uint32_t c)
+{
+    for (int i = 0; i < n; i++)
+        if (list[i] == c) return 1;
+    return 0;
+}
+
+static int by_reputation(const void *a, const void *b)
+{
+    const BraPickClub *x = a, *y = b;
+    return x->reputation != y->reputation ? y->reputation - x->reputation : x->index - y->index;
+}
+
+static uint32_t lower_record(uint32_t rec)
+{
+    const char *n = readable(rec) ? season_change_data_name(rec) : NULL;
+    char low[64];
+    size_t k = n ? strlen(n) : 0, t = strlen(" State Championship");
+    if (k <= t || k - t > 40 || strcmp(n + k - t, " State Championship")) return 0;
+    snprintf(low, sizeof low, "%.*s Lower Division", (int)(k - t), n);
+    return season_comps_record(low);
+}
+
+/* The clubs of a state with the championship record or its lower record (season_bra_pick.h). */
+static BraPickClub picks[512];
+
+static int state_picks(uint32_t obj, int state)
+{
+    uint32_t base = rd32(g_mem, CLUBS), rec = rd32(g_mem, obj + OBJ_RECORD), low = lower_record(rec);
+    int32_t count = (int32_t)rd32(g_mem, CLUB_COUNT) - 2 * (int32_t)rd32(g_mem, NATIONAL_TEAMS);
+    int k = 0;
+    for (int32_t i = 0; readable(base) && i < count && k < 512; i++) {
+        uint32_t c = base + (uint32_t)i * CLUB_SIZE, r = rd32(g_mem, c + CLUB_STATE_RECORD);
+        if (!readable(r) || (r != rec && r != low)) continue;
+        picks[k++] = (BraPickClub){c, (int16_t)rd16(g_mem, c + CLUB_REPUTATION), (int)i, r == rec,
+                                   in_list(last_field[state].stay, last_field[state].stay_n, c),
+                                   in_list(last_field[state].down, last_field[state].down_n, c)};
+    }
+    return k;
+}
+
+static int field_known(uint32_t obj, int state)
+{
+    return last_field[state].year == edition(obj) - 1 && last_field[state].stay_n > 0;
+}
+
+/* The n clubs of the state's field, the highest reputation first, or fewer. */
+static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
+{
+    if (!strcmp(STATE[state].uf, "ce")) {       /* a region object: the clubs of Ceará (season_bra_states.c) */
+        uint32_t all[64], back[BRA_CLUBS_MAX];
+        int k = season_bra_states_clubs(obj, all, 64), m = 0, j = 0, known = field_known(obj, state);
+        for (int i = 0; i < k; i++) {
+            if (known && j < BRA_CLUBS_MAX && in_list(last_field[state].down, last_field[state].down_n, all[i]))
+                back[j++] = all[i];
+            else if (m < n) out[m++] = all[i];
+        }
+        for (int i = 0; i < j && m < n; i++) out[m++] = back[i];
+        return m;
+    }
+    int k = state_picks(obj, state);
+    season_bra_pick_order(picks, k, field_known(obj, state));
+    if (k > n) k = n;
+    qsort(picks, (size_t)k, sizeof picks[0], by_reputation);
+    for (int i = 0; i < k; i++) out[i] = picks[i].club;
+    return k;
+}
+
+/* The championship record (club +0x60) holds the n clubs that play the edition, the lower record the others: the exchange
+ * 0x42b130 (its clubs up come from the lower record, 0x42b3f0..0x42b41c) and the class's create_table (the clubs with the
+ * record in club order up to its count, 0x43cce4..0x43cd0f) count on it. Not for the Cearense, whose record is that of a
+ * region. */
+static void record_holds(uint32_t obj, int state, int n)
+{
+    uint32_t rec = rd32(g_mem, obj + OBJ_RECORD), low = lower_record(rec);
+    if (!strcmp(STATE[state].uf, "ce") || !readable(low)) return;
+    int k = state_picks(obj, state);
+    season_bra_pick_record(picks, k, field_known(obj, state), n);
+    for (int i = 0; i < k; i++) wr32(g_mem, picks[i].club + CLUB_STATE_RECORD, picks[i].record ? rec : low);
+}
+
+/* An edition of the class's form. create_table is true only with exactly the class's count, so a record with fewer clubs
+ * is filled (a box at 0x43cdf3 otherwise). After an edition of a form a larger record is cut to the count too: the class
+ * takes its clubs in club order. A record that no form wrote keeps its clubs (the form of 0.7.3). */
+static void class_record(uint32_t obj, int state)
+{
+    static const struct { const char *uf; int count; } CLASS[] = {{"sp", 16}, {"rj", 12}, {"mg", 12}, {"rs", 17},
+                                                                  {"pr", 12}, {"ba", 10}, {"pe", 10}};
+    for (int c = 0; c < 7; c++) {
+        if (strcmp(CLASS[c].uf, STATE[state].uf)) continue;
+        int k = state_picks(obj, state), have = 0;
+        for (int i = 0; i < k; i++) have += picks[i].record;
+        if (season_bra_pick_class_acts(have, CLASS[c].count, field_known(obj, state), last_field[state].form))
+            record_holds(obj, state, CLASS[c].count);
+    }
+}
+
+/* The club numbers: in pick order when the form enters the clubs one by one; in an equal deal over the groups when all
+ * enter a first stage of groups (1st pick to group a, 2nd to b, ... and back). */
+static void deal(const BraForm *f, uint32_t *club)
+{
+    const BraStage *s = &f->stage[0];
+    if (!s->all || s->groups < 2) return;
+    uint32_t in[BRA_CLUBS_MAX];
+    int used[BRA_GROUPS_MAX] = {0}, first[BRA_GROUPS_MAX], g = 0, step = 1;
+    for (int i = 0, at = 0; i < s->groups; i++) first[i] = at, at += s->size[i];
+    memcpy(in, club, sizeof in[0] * (size_t)f->clubs);
+    for (int i = 0; i < f->clubs; i++) {
+        for (int tries = 0; used[g] >= s->size[g] && tries < 4 * s->groups; tries++) {
+            if (g + step < 0 || g + step >= s->groups) step = -step;
+            else g += step;
+        }
+        club[first[g] + used[g]++] = in[i];
+        if (g + step < 0 || g + step >= s->groups) step = -step;
+        else g += step;
+    }
+}
+
+/* The objects whose set_up_rules took the form (create_table follows at once). */
+static struct { uint32_t obj; int year; } taken[8];
+
+static int took(uint32_t obj)
+{
+    for (int i = 0; i < 8; i++)
+        if (taken[i].obj == obj && taken[i].year == edition(obj)) return 1;
+    return 0;
+}
+
+static void take(uint32_t obj, int on)
+{
+    int at = -1;
+    for (int i = 0; i < 8; i++)
+        if (taken[i].obj == obj) at = i;
+    for (int i = 0; i < 8 && at < 0; i++)
+        if (!taken[i].obj) at = i;
+    if (at < 0) return;
+    taken[at].obj = on ? obj : 0;
+    taken[at].year = on ? edition(obj) : 0;
+}
+
+void season_bra_champ_reset(void)
+{
+    memset(taken, 0, sizeof taken);
+    memset(last_field, 0, sizeof last_field);
+}
+
+/* ---- The plan and the dates of the first table ---- */
+
+static int plan_of(const BraForm *f, int i, BraPlan *p, int *n)
+{
+    const BraStage *s = &f->stage[i];
+    *n = 0;
+    if (s->all) *n = f->clubs;
+    else
+        for (int k = 0; k < s->from_count; k++) (*n)++;
+    return season_bra_form_plan(s, *n, p);
+}
+
+static int most_matches(const BraPlan *p, int n)
+{
+    int most = 0;
+    for (int k = 0; k < n; k++) {
+        int m = season_bra_form_plan_matches(p, k);
+        if (m > most) most = m;
+    }
+    return most;
+}
+
+/* The match days of the whole season after the first table. */
+static int later_days(const BraForm *f)
+{
+    static BraPlan p;
+    int days = 0, n;
+    for (int i = 1; i < f->stages; i++) days += f->stage[i].kind == BRA_TABLE ? plan_of(f, i, &p, &n) : f->stage[i].legs;
+    return days;
+}
+
+/* The days of the year of the first table's rounds. Sundays alone when the season fits by 10 May that way (the classes
+ * play Sundays and few midweeks), else Sundays and Wednesdays, earlier by weeks when those do not fit. 0: no room. */
+static int table_days(int year, int rounds, int later, int from, int *day)
+{
+    int need = rounds + later, sundays = 0, both = 0, start = -1;
+    for (int d = from; d <= LAST_DAY; d++) {
+        int w = season_template_weekday(year, d);
+        sundays += w == SUNDAY;
+        both += w == SUNDAY || w == WEDNESDAY;
+    }
+    int midweek = sundays < need;
+    for (start = from; midweek && both < need && start > FIRST_DAY; start--) {
+        int w = season_template_weekday(year, start - 1);
+        both += w == SUNDAY || w == WEDNESDAY;
+    }
+    if (midweek && both < need) return 0;
+    int k = 0;
+    for (int d = start; k < rounds && d < 364; d++) {
+        int w = season_template_weekday(year, d);
+        if (w == SUNDAY || (midweek && w == WEDNESDAY)) day[k++] = d;
+    }
+    return k == rounds;
+}
+
+/* The template of `rounds` days of the year: copies of the class's records on the same kind of day. */
+static int set_template(uint32_t obj, const int *day, int rounds)
+{
+    uint32_t old = rd32(g_mem, obj + OBJ_TEMPLATE);
+    int have = (int16_t)rd16(g_mem, obj + OBJ_DATES), year = edition(obj);
+    if (!readable(old) || have < 1 || have > SEASON_TEMPLATE_MAX) return 0;
+    uint32_t t = season_sizes_game_malloc((uint32_t)rounds * DATE_SIZE);
+    if (!t) return 0;
+    for (int r = 0; r < rounds; r++) {
+        uint32_t dst = t + (uint32_t)r * DATE_SIZE, src = old + (uint32_t)((long)r * have / rounds) * DATE_SIZE;
+        memcpy(g_mem + dst, g_mem + src, DATE_SIZE);
+        wr16(g_mem, dst, (uint16_t)day[r]);
+        wr16(g_mem, dst + 2, 0);
+        if (season_template_weekday(year, day[r]) != SUNDAY) {      /* as season_sizes.c writes a midweek date */
+            g_mem[dst + 4] = TIME_MIDWEEK;
+            wr32(g_mem, dst + 5, 0);
+            g_mem[dst + 9] = g_mem[dst + 0xa] = g_mem[dst + 0xb] = 0xff;
+        }
+    }
+    season_sizes_game_free(old);
+    wr32(g_mem, obj + OBJ_TEMPLATE, t);
+    wr16(g_mem, obj + OBJ_DATES, (uint16_t)rounds);
+    return 1;
+}
+
+/* An edition of the class's own form after one of a form: the class's start writes the stage count only when it has
+ * halves (3, 0x434979), so the others get their constructor's 1 (0x43c2f1) with room for the stage; the matches +0xa7
+ * are counted again (League::add_row 0x687453). The other fields are those of set_up_rules. */
+static void class_form(uint32_t obj)
+{
+    const char *uf = STATE[state_index(obj)].uf;
+    int halves = !strcmp(uf, "mg") || !strcmp(uf, "rj") || !strcmp(uf, "pr");
+    wr16(g_mem, obj + OBJ_MATCHES, 0xffffu);
+    class_record(obj, state_index(obj));
+    if (!halves && rd32(g_mem, obj + OBJ_COUNT) != 1 && season_bra_room(obj, 1)) wr32(g_mem, obj + OBJ_COUNT, 1);
+}
+
+static int form_rules(uint32_t obj, const BraForm *f);
+
+/* After set_up_rules of a class. */
+static void rules(uint32_t obj)
+{
+    if (rt_unwinding || state_index(obj) < 0) return;
+    take(obj, 0);
+    /* a stage or a table is live: not the start of an edition (0x687970 frees the table and clears +0xb1 before) */
+    if ((int32_t)rd32(g_mem, obj + OBJ_NOW) >= 0 || readable(rd32(g_mem, obj + OBJ_TABLE))) return;
+    const BraForm *f = row_form(obj);
+    if ((!f || !form_rules(obj, f)) && !rt_unwinding && season_changing_rules()) class_form(obj);
+}
+
+static int form_rules(uint32_t obj, const BraForm *f)
+{
+    uint32_t club[BRA_CLUBS_MAX];
+    int have = state_clubs(obj, state_index(obj), club, f->clubs);
+    if (rt_unwinding) return 0;
+    if (have < f->clubs) {
+        fprintf(stderr, "recomp: brazil states: %s %d: %d clubs in the data for a form of %d: the form of 0.7.3\n", f->uf,
+                edition(obj), have, f->clubs);
+        return 0;
+    }
+    static BraPlan p;
+    int n, rounds = plan_of(f, 0, &p, &n), day[BRA_ROUNDS_MAX];
+    uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
+    int from = readable(tmpl) ? (int16_t)rd16(g_mem, tmpl) : -1;
+    if (rounds < 1 || from < FIRST_DAY || from > 120 || !table_days(edition(obj), rounds, later_days(f), from, day) ||
+        !season_bra_room(obj, BRA_STAGES_MAX) || !set_template(obj, day, rounds)) {
+        if (!rt_unwinding)
+            fprintf(stderr, "recomp: brazil states: %s %d: no room for the form: the form of 0.7.3\n", f->uf, edition(obj));
+        return 0;
+    }
+    wr16(g_mem, obj + OBJ_MEETINGS, 1);
+    wr16(g_mem, obj + OBJ_MATCHES, (uint16_t)(most_matches(&p, n) + 1));
+    g_mem[obj + 0xbeu] = g_mem[obj + 0xbfu] = g_mem[obj + 0xc0u] = g_mem[obj + 0xc1u] = 0;
+    wr16(g_mem, obj + OBJ_FLAGS, 0);
+    wr32(g_mem, obj + OBJ_COUNT, (uint32_t)f->stages);       /* one slot more than the later stages: the settle */
+    take(obj, 1);
+    return 1;
+}
+
+void o_004322d0(void);
+void o_0043a600(void);
+void o_00437fc0(void);
+void o_00439430(void);
+void o_0043bc70(void);
+static void with_rules(void (*original)(void))
+{
+    uint32_t obj = cpu.ecx;
+    original();
+    if (rt_unwinding) return;
+    Cpu saved = cpu;
+    rules(obj);
+    if (!rt_unwinding) cpu = saved;
+}
+RT_WRAP(004322d0, bra_rules_sp_rs_ce) { with_rules(o_004322d0); }
+RT_WRAP(0043a600, bra_rules_mg_rj) { with_rules(o_0043a600); }
+RT_WRAP(00437fc0, bra_rules_pr) { with_rules(o_00437fc0); }
+RT_WRAP(00439430, bra_rules_pe) { with_rules(o_00439430); }
+RT_WRAP(0043bc70, bra_rules_ba) { with_rules(o_0043bc70); }
+
+/* ---- The table ---- */
+
+/* create_table: 1 when the edition plays a form (the wrap has returned true). */
+int season_bra_champ_create(uint32_t obj)
+{
+    const BraForm *f = took(obj) ? row_form(obj) : NULL;
+    if (!f) return 0;
+    uint32_t club[BRA_CLUBS_MAX];
+    if (state_clubs(obj, state_index(obj), club, f->clubs) < f->clubs) return 0;
+    record_holds(obj, state_index(obj), f->clubs);
+    deal(f, club);
+    uint32_t a[1] = {(uint32_t)f->clubs * ROW_SIZE};
+    uint32_t table = call_cdecl(F_MALLOC, 1, a);
+    if (rt_unwinding) return 1;
+    wr16(g_mem, obj + OBJ_CLUBS, (uint16_t)f->clubs);
+    wr32(g_mem, obj + OBJ_TABLE, table);
+    if (!readable(table)) {                 /* as the class's failed malloc */
+        rt_ret_cdecl(0);
+        return 1;
+    }
+    for (int i = 0; i < f->clubs && !rt_unwinding; i++) {
+        uint32_t r[4] = {(uint32_t)i, club[i], 0, 0};
+        call_this(F_ADD_ROW, obj, 4, r);
+        uint32_t at = rt_unwinding ? 0 : rd32(g_mem, row_at(obj, i) + ROW_POSITIONS);
+        if (readable(at)) g_mem[at + (uint32_t)((int16_t)rd16(g_mem, obj + OBJ_MATCHES) - 1)] = (uint8_t)(MARK + i);
+    }
+    if (rt_unwinding) return 1;
+    fprintf(stderr, "recomp: brazil states: %s %d: the real form, %d clubs, %d stages%s\n", f->uf, edition(obj), f->clubs,
+            f->stages, f->usual ? " (a level rule is not proved)" : "");
+    rt_ret_cdecl(1);
+    return 1;
+}
+
+void o_0042fd10(void);
+void o_004321d0(void);
+void o_00434810(void);
+void o_00437ec0(void);
+void o_00439330(void);
+void o_0043a500(void);
+void o_0043cc40(void);
+RT_WRAP(0042fd10, bra_create_ba) { if (!season_bra_champ_create(cpu.ecx)) o_0042fd10(); }
+RT_WRAP(004321d0, bra_create_rs) { if (!season_bra_champ_create(cpu.ecx)) o_004321d0(); }
+RT_WRAP(00434810, bra_create_mg) { if (!season_bra_champ_create(cpu.ecx)) o_00434810(); }
+RT_WRAP(00437ec0, bra_create_pr) { if (!season_bra_champ_create(cpu.ecx)) o_00437ec0(); }
+RT_WRAP(00439330, bra_create_pe) { if (!season_bra_champ_create(cpu.ecx)) o_00439330(); }
+RT_WRAP(0043a500, bra_create_rj) { if (!season_bra_champ_create(cpu.ecx)) o_0043a500(); }
+RT_WRAP(0043cc40, bra_create_sp) { if (!season_bra_champ_create(cpu.ecx)) o_0043cc40(); }
+
+/* ---- The fixtures ---- */
+
+static uint32_t list_of(const uint32_t *club, int n, const BraPlan *p, int per, int year)
+{
+    uint32_t a[1] = {4u + FIXED_SIZE * (uint32_t)(p->rounds * per)};
+    uint32_t block = call_cdecl(F_NEW, 1, a);
+    if (rt_unwinding || !readable(block)) return 0;
+    memset(g_mem + block, 0, a[0]);
+    wr32(g_mem, block, (uint32_t)(p->rounds * per));
+    for (int r = 0; r < p->rounds; r++)
+        for (int m = 0; m < per; m++) {
+            uint32_t e = block + 4 + FIXED_SIZE * (uint32_t)(r * per + m);
+            int h = m < p->matches[r] ? p->at[r][m][0] : 0, w = m < p->matches[r] ? p->at[r][m][1] : 0;
+            wr16(g_mem, e + 2, (uint16_t)year);
+            wr32(g_mem, e + 8, rd32(g_mem, club[h < n ? h : 0]));
+            wr32(g_mem, e + 0xc, rd32(g_mem, club[w < n ? w : 0]));
+        }
+    return block + 4;
+}
+
+/* The later table that is being made. */
+static struct { uint32_t stage; const BraPlan *plan; const uint32_t *club; int n, year; } making;
+static int list_on;
+
+/* From the wrap of League::create_fixtures 0x6835c0 (season_uefa_league.c): the list of a table of a form, else 0. */
+uint32_t season_bra_champ_fixtures(uint32_t league)
+{
+    static BraPlan p;
+    list_on = 0;
+    if (!readable(league)) return 0;
+    if (making.stage == league && making.plan) {
+        uint32_t list = list_of(making.club, making.n, making.plan, making.n / 2, making.year);
+        list_on = list != 0;
+        return list;
+    }
+    uint32_t club[BRA_CLUBS_MAX], own[BRA_CLUBS_MAX];
+    const BraForm *f = state_index(league) >= 0 ? form_now(league, club) : NULL;
+    if (!f || (int32_t)rd32(g_mem, league + OBJ_NOW) >= 0) return 0;
+    BraSeason s;
+    int number[BRA_CLUBS_MAX], n;
+    memset(&s, 0, sizeof s);
+    n = season_bra_form_clubs(f, &s, 0, number);
+    if (n < 2 || season_bra_form_plan(&f->stage[0], n, &p) != (int16_t)rd16(g_mem, league + OBJ_DATES)) return 0;
+    for (int i = 0; i < n; i++) own[i] = club[number[i]];
+    uint32_t list = list_of(own, n, &p, f->clubs / 2, edition(league));
+    list_on = list != 0;
+    return list;
+}
+
+void season_bra_champ_fixtures_end(void) { list_on = 0; }
+
+/* FIXTURE_MANAGER::add_fixture 0x5aa680: an entry with one club twice is no match. */
+int season_bra_champ_drop_fixture(uint32_t fixture)
+{
+    return list_on && readable(fixture) && rd32(g_mem, fixture + FIX_HOME_ID) == rd32(g_mem, fixture + FIX_AWAY_ID);
+}
+
+/* ---- What has been played ---- */
+
+static uint32_t stage_at(uint32_t obj, int k)
+{
+    uint32_t arr = rd32(g_mem, obj + OBJ_STAGES);
+    return readable(arr) && k >= 0 && k <= (int32_t)rd32(g_mem, obj + OBJ_NOW) ? rd32(g_mem, arr + 4u * (uint32_t)k) : 0;
+}
+
+/* A table's rows into p: the order of the game's table, and the figures (+0x15 goals for, +0x17 against, +0x19 points,
+ * 0x683264..0x683275; the wins +0x12). */
+static int read_table(const BraForm *f, const uint32_t *club, uint32_t league, BraPlayed *p)
+{
+    int n = (int16_t)rd16(g_mem, league + OBJ_CLUBS), k = 0;
+    if (!readable(rd32(g_mem, league + OBJ_TABLE)) || n > BRA_CLUBS_MAX) return 0;
+    for (int i = 0; i < n; i++) {
+        uint32_t row = row_at(league, i);
+        int c = number_of(f, club, rd32(g_mem, row));
+        if (c < 0) return 0;
+        int in = 0;
+        for (int j = 0; j < p->n; j++) in |= p->club[j] == c;
+        if (!in) continue;                  /* a club of the field that enters later */
+        p->order[k++] = c;
+        p->points[c] = (int16_t)rd16(g_mem, row + ROW_POINTS);
+        p->wins[c] = (int8_t)g_mem[row + ROW_WON];
+        p->gf[c] = (int16_t)rd16(g_mem, row + ROW_FOR);
+        p->gd[c] = p->gf[c] - (int16_t)rd16(g_mem, row + ROW_FOR + 2);
+    }
+    return k == p->n;
+}
+
+static int table_played(const BraForm *f, int i, const uint32_t *own, int n, uint32_t league)
+{
+    static BraPlan p;
+    int rows = (int16_t)rd16(g_mem, league + OBJ_CLUBS);
+    if (season_bra_form_plan(&f->stage[i], n, &p) < 1 || !readable(rd32(g_mem, league + OBJ_TABLE))) return 0;
+    for (int r = 0; r < rows; r++) {
+        uint32_t row = row_at(league, r), c = rd32(g_mem, row);
+        for (int k = 0; k < n; k++)
+            if (own[k] == c && (int8_t)g_mem[row + ROW_PLAYED] < season_bra_form_plan_matches(&p, k)) return 0;
+    }
+    return 1;
+}
+
+/* The figures of a complete round of ties into p, 3 1 0 (Cup::process_fixture 0x51a150): the ties of round 0 are at
+ * [[stage +0xad]], 0x35 bytes each (0x51a3c4..0x51a3ce); +0 and +2 the entries of the first leg's home and away side; a
+ * played match copies 10 bytes of the fixture from +0x43 to +0x14, +0x1e (the second leg, its own home side first) or +0x28
+ * (0x51a431..0x51a461): the goals, +4 the score after extra time or 0xff (as League::add_result reads +0x47, 0x68601d). */
+static int read_ties(const BraForm *f, const uint32_t *club, uint32_t stage, int ties, int legs, BraPlayed *p)
+{
+    uint32_t rounds = rd32(g_mem, stage + CUP_TIES), e = rd32(g_mem, stage + CUP_ENTRIES);
+    uint32_t t = readable(rounds) ? rd32(g_mem, rounds) : 0;
+    if (!readable(t) || !readable(e)) return 0;
+    for (int k = 0; k < ties; k++) {
+        uint32_t rec = t + TIE_SIZE * (uint32_t)k;
+        int a = (int16_t)rd16(g_mem, rec), b = (int16_t)rd16(g_mem, rec + 2);
+        if (a < 0 || b < 0 || a >= 2 * ties || b >= 2 * ties) return 0;
+        int side[2] = {number_of(f, club, rd32(g_mem, e + 6u * (uint32_t)a)),
+                       number_of(f, club, rd32(g_mem, e + 6u * (uint32_t)b))};
+        if (side[0] < 0 || side[1] < 0) return 0;
+        for (int l = 0; l < legs; l++) {
+            uint32_t m = rec + (l ? 0x1eu : 0x14u);
+            if (g_mem[m + 4] != 0xff) m += 4;
+            int home = side[l], away = side[!l], gh = (int8_t)g_mem[m], ga = (int8_t)g_mem[m + 1];
+            p->points[home] += gh > ga ? 3 : gh == ga;
+            p->points[away] += ga > gh ? 3 : gh == ga;
+            p->wins[home] += gh > ga;
+            p->wins[away] += ga > gh;
+            p->gd[home] += gh - ga;
+            p->gd[away] += ga - gh;
+            p->gf[home] += gh;
+            p->gf[away] += ga;
+        }
+    }
+    return 1;
+}
+
+/* The state of the edition: s gets the stages that are complete. Returns the index of the stage to play or that is being
+ * played (form->stages at the end), or -1 for a fault; *slot the stage slots used by the stages before it. */
+static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeason *s, int *slot)
+{
+    memset(s, 0, sizeof *s);
+    *slot = 0;
+    for (int i = season_bra_form_next(f, s, -1); i < f->stages; i = season_bra_form_next(f, s, i)) {
+        BraPlayed *p = &s->stage[i];
+        uint32_t own[BRA_CLUBS_MAX];
+        if (i < 0 || (p->n = season_bra_form_clubs(f, s, i, p->club)) < 2) return -1;
+        for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
+        uint32_t st = i == 0 ? obj : stage_at(obj, *slot);
+        if (!readable(st)) return i;
+        if (f->stage[i].kind == BRA_TABLE) {
+            if (!table_played(f, i, own, p->n, st)) return i;
+            if (!read_table(f, club, st, p)) return -1;
+        } else {
+            int lots[BRA_TIES_MAX] = {0}, home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
+            uint32_t win[BRA_TIES_MAX];
+            int t = season_bra_form_ties(f, s, i, lots, home, away, better);
+            if (t < 1) return -1;
+            if (season_bra_tie_winners(st, win, BRA_TIES_MAX) != t) return i;
+            for (int k = 0; k < t; k++) {
+                p->win[k] = -1;
+                for (int w = 0; w < t; w++) {
+                    int c = number_of(f, club, win[w]);
+                    if (c >= 0 && (c == home[k] || c == away[k])) p->win[k] = c;
+                }
+                if (p->win[k] < 0) return -1;
+                p->lose[k] = p->win[k] == home[k] ? away[k] : home[k];
+            }
+            if (!read_ties(f, club, st, t, f->stage[i].legs, p)) return -1;
+        }
+        p->done = 1;
+        if (i) (*slot)++;
+    }
+    return f->stages;
+}
+
+/* League::check_complete 0x689ad0 (rt_league_played_target, season_split.c): a table of a form is complete when each club
+ * of the stage has played its own matches. */
+static uint32_t owner_of(uint32_t obj)
+{
+    uint32_t rec = rd32(g_mem, obj + OBJ_RECORD), table = rd32(g_mem, COMP_OBJECTS);
+    if (!readable(rec)) return 0;
+    int32_t id = (int32_t)rd32(g_mem, rec), slots = (int32_t)rd32(g_mem, COMP_SLOTS);
+    uint32_t o = readable(table) && id >= 0 && id < slots ? rd32(g_mem, table + 4u * (uint32_t)id) : 0;
+    return readable(o) && rd32(g_mem, o + OBJ_RECORD) == rec ? o : 0;
+}
+
+uint32_t season_bra_champ_played_target(uint32_t obj, uint32_t original)
+{
+    if (!readable(obj) || !season_changing_rules() || !season_comps_on()) return original;
+    uint32_t owner = owner_of(obj), club[BRA_CLUBS_MAX];
+    if (!owner || state_index(owner) < 0 || edition(obj) != edition(owner)) return original;
+    const BraForm *f = form_now(owner, club);
+    if (!f) return original;
+    BraSeason s;
+    int slot, number[BRA_CLUBS_MAX], i = 0;
+    memset(&s, 0, sizeof s);
+    if (owner != obj) {
+        /* The stage that obj holds, also when it is complete (then the replay stands after it). The stages before it are
+         * done, so their conditions are known. */
+        replay(owner, f, club, &s, &slot);
+        int now = (int32_t)rd32(g_mem, owner + OBJ_NOW), k = 0;
+        while (k <= now && stage_at(owner, k) != obj) k++;
+        i = k <= now ? season_bra_form_slot_stage(f, &s, k) : -1;
+        if (i < 1 || f->stage[i].kind != BRA_TABLE) return original;
+    }
+    int n = season_bra_form_clubs(f, &s, i, number);
+    uint32_t own[BRA_CLUBS_MAX];
+    for (int k = 0; k < n; k++) own[k] = club[number[k]];
+    return n > 1 && table_played(f, i, own, n, obj) ? 0 : 127;      /* 127: a count that no row has */
+}
+
+/* ---- The later stages ---- */
+
+static int today(void) { return (int16_t)rd16(g_mem, GAME_DATE); }
+
+/* The days from today of the next rounds, on Sundays and Wednesdays, the first at least 2 days away. */
+static void round_days(int rounds, int *in)
+{
+    int y = (int16_t)rd16(g_mem, GAME_DATE + 2), k = 0;
+    for (int d = 2; k < rounds; d++) {
+        int w = (season_template_weekday(y, today()) + d) % 7;
+        if (w == SUNDAY || w == WEDNESDAY) in[k++] = d;
+    }
+}
+
+static uint32_t new_object(uint32_t size)
+{
+    uint32_t a[1] = {size}, r = call_cdecl(F_NEW, 1, a);
+    return !rt_unwinding && readable(r) ? r : 0;
+}
+
+static void put_stage(uint32_t obj, int slot, uint32_t stage)
+{
+    wr32(g_mem, rd32(g_mem, obj + OBJ_STAGES) + 4u * (uint32_t)slot, stage);
+    wr32(g_mem, obj + OBJ_NOW, (uint32_t)slot);             /* only now: the save reads stages[0..+0x30] */
+}
+
+/* A later table: one League_Stage with the fixed list (the arguments of season_bra_group). */
+static int make_table(uint32_t obj, int slot, const BraForm *f, int i, const uint32_t *own, int n)
+{
+    static BraPlan p;
+    int rounds = season_bra_form_plan(&f->stage[i], n, &p), in[BRA_ROUNDS_MAX], base = edition(obj);
+    uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
+    if (rounds < 1 || !readable(tmpl)) return 0;
+    round_days(rounds, in);
+    int ty = (int16_t)rd16(g_mem, GAME_DATE + 2), now = season_template_day(base, ty - base, today());
+    uint32_t t = season_sizes_game_malloc((uint32_t)rounds * DATE_SIZE);
+    if (!t) return 0;
+    for (int r = 0; r < rounds; r++) {
+        uint32_t d = t + (uint32_t)r * DATE_SIZE;
+        int y, doy;
+        memcpy(g_mem + d, g_mem + tmpl, DATE_SIZE);
+        season_template_split(base, now + in[r], &y, &doy);
+        wr16(g_mem, d, (uint16_t)doy);
+        wr16(g_mem, d + 2, (uint16_t)y);
+        if (season_template_weekday(base + y, doy) != SUNDAY) {
+            g_mem[d + 4] = TIME_MIDWEEK;
+            wr32(g_mem, d + 5, 0);
+            g_mem[d + 9] = g_mem[d + 0xa] = g_mem[d + 0xb] = 0xff;
+        }
+    }
+    uint32_t list = season_sizes_game_malloc(4u * (uint32_t)n), places = list ? season_sizes_game_malloc(4) : 0;
+    uint32_t stage = places ? new_object(0xee) : 0;
+    if (stage && !rt_unwinding) {
+        for (int k = 0; k < n; k++) wr32(g_mem, list + 4u * (uint32_t)k, own[k]);
+        g_mem[places] = 1;
+        int most = most_matches(&p, n), meet = most > n - 1 ? (most + n - 2) / (n - 1) : 1;
+        uint32_t a[22] = {obj, (uint32_t)n, list, (uint32_t)meet, rd32(g_mem, obj + OBJ_RECORD), t, (uint32_t)rounds,
+                          g_mem[obj + 0xc2u], g_mem[obj + 0xc3u], g_mem[obj + 0xc4u], obj + 0xc5u, places, (uint32_t)base,
+                          (uint32_t)slot, SEASON_PO_NAME_PLAYOFF, 0x14, 1, 0, 0x22, 0xffffffffu, 0, 2};
+        making.stage = stage, making.plan = &p, making.club = own, making.n = n, making.year = base;
+        stage = call_this(F_LEAGUE_STAGE, stage, 22, a);
+        memset(&making, 0, sizeof making);
+    }
+    season_sizes_game_free(t);
+    season_sizes_game_free(places);
+    season_sizes_game_free(list);
+    if (rt_unwinding || !readable(stage)) return 0;
+    uint32_t z[1] = {0};
+    call_this(F_SORT_TABLE, stage, 1, z);
+    if (rt_unwinding) return 0;
+    put_stage(obj, slot, stage);
+    return 1;
+}
+
+static int round_id(int ties) { return ties >= 4 ? BRA_ROUND_QF : ties == 2 ? BRA_ROUND_SF : BRA_ROUND_FINAL; }
+
+/* A round of ties: one Cup_Stage of one round. The seeds: the better ranked of a tie has the lower number. */
+static int make_ties(uint32_t obj, int slot, const BraStage *s, const uint32_t *club, int t, const int *home,
+                     const int *away, const int *better)
+{
+    static const uint16_t two[] = {0x804, 5, 7, 0, 1, 0, 3}, one[] = {0xa00, 0x201, 0x203, 0, 0, 0, 0x203};
+    uint32_t year = (uint32_t)edition(obj);
+    int n = 2 * t, word = s->legs == 2 ? two[s->level] : one[s->level];
+    uint32_t table = season_sizes_game_malloc(ROUND_SIZE);
+    if (!table) return 0;
+    memset(g_mem + table, 0, ROUND_SIZE);
+    wr16(g_mem, table + 0x07, (uint16_t)round_id(t));
+    wr16(g_mem, table + 0x0d, (uint16_t)(s->legs == 2 ? 0x200 : word));
+    wr16(g_mem, table + 0x0f, (uint16_t)(s->legs == 2 ? word : 0));
+    if (s->legs == 2 && s->level == BRA_LV_AWAY_BETTER) wr16(g_mem, table + 0x11, AWAY_HOST_MARK);
+    g_mem[table + 0x17] = 6;
+    wr16(g_mem, table + 0x18, (uint16_t)n);
+    wr16(g_mem, table + 0x1a, (uint16_t)t);
+    wr16(g_mem, table + 0x1c, (uint16_t)n);
+    g_mem[table + 0x21] = s->legs;
+    g_mem[table + 0x22] = s->legs == 2 ? LEG_DAYS : 0;
+    int in[1];
+    round_days(1, in);
+    season_playoffs_round_dates(table, 0, 1, in[0] < 3 ? in[0] + 3 : in[0], 1,
+                                s->home == BRA_HOME_NEUTRAL ? SEASON_PO_VENUE_NEUTRAL : 0, year);
+    uint32_t list = rt_unwinding ? 0 : season_sizes_game_malloc(4u * (uint32_t)n);
+    uint32_t seeds = list ? season_sizes_game_malloc((uint32_t)n) : 0, stage = seeds ? new_object(0xb2) : 0;
+    if (stage && !rt_unwinding) {
+        for (int k = 0; k < t; k++) {
+            wr32(g_mem, list + 8u * (uint32_t)k, club[home[k]]);
+            wr32(g_mem, list + 8u * (uint32_t)k + 4u, club[away[k]]);
+            g_mem[seeds + 2u * (uint32_t)k] = (uint8_t)(2 * k + (better[k] == home[k] ? 1 : 2));
+            g_mem[seeds + 2u * (uint32_t)k + 1u] = (uint8_t)(2 * k + (better[k] == home[k] ? 2 : 1));
+        }
+        uint32_t a[15] = {obj, (uint32_t)n, list, 1, rd32(g_mem, obj + OBJ_RECORD), table, year, (uint32_t)slot, 1,
+                          SEASON_PO_NAME_PLAYOFF, 0x14, 1, 0, 0, seeds};
+        stage = call_this(F_CUP_STAGE, stage, 15, a);
+    }
+    season_sizes_game_free(list);
+    season_sizes_game_free(seeds);
+    season_sizes_game_free(table);
+    if (rt_unwinding || !readable(stage)) return 0;
+    wr32(g_mem, rd32(g_mem, obj + OBJ_STAGES) + 4u * (uint32_t)slot, stage);
+    uint32_t r0[1] = {0};
+    call_this(F_SET_UP_ROUND, stage, 1, r0);
+    if (rt_unwinding) return 0;
+    put_stage(obj, slot, stage);
+    return 1;
+}
+
+/* ---- The advance and the settle ---- */
+
+static void status(uint32_t obj, uint32_t c, int code)
+{
+    for (int i = 0; i < (int16_t)rd16(g_mem, obj + OBJ_CLUBS); i++)
+        if (rd32(g_mem, row_at(obj, i)) == c) g_mem[row_at(obj, i) + ROW_STATUS] = (uint8_t)code;
+}
+
+/* The piece form: of the edition, read from the stages that the game made and the matches that their tables hold: a
+ * table's clubs and matches, a round's ties, legs and level word (the round record at Cup +0xa3: +0x21 legs, +0xd the word
+ * of one match, +0xf of the second leg). make_bra_formats.py gives the same text for the row. */
+static void note_shape(uint32_t obj, const BraForm *f, const BraSeason *s)
+{
+    char text[200], piece[48];
+    text[0] = 0;
+    for (int i = 0, slot = 0; i < f->stages; i++) {
+        if (s->stage[i].done == 2) continue;
+        uint32_t st = i ? stage_at(obj, slot++) : obj;
+        if (!readable(st)) continue;
+        int n = (int16_t)rd16(g_mem, st + OBJ_CLUBS);
+        uint32_t round = i && g_mem[st + STAGE_TYPE] == 1 ? rd32(g_mem, st + 0xa3u) : 0;
+        if (readable(round)) {
+            int legs = (int8_t)g_mem[round + 0x21];
+            snprintf(piece, sizeof piece, "%st%dx%dw%x", text[0] ? "-" : "", n / 2, legs,
+                     rd16(g_mem, round + (legs == 2 ? 0xfu : 0xdu)));
+        } else {
+            int played = 0, clubs = 0;
+            for (int r = 0; readable(rd32(g_mem, st + OBJ_TABLE)) && r < n; r++) {
+                int p = (int8_t)g_mem[row_at(st, r) + ROW_PLAYED];
+                played += p;
+                clubs += p > 0;
+            }
+            snprintf(piece, sizeof piece, "%sg%dm%d", text[0] ? "-" : "", clubs, played / 2);
+        }
+        strncat(text, piece, sizeof text - strlen(text) - 1);
+    }
+    season_shape_form(obj, f->season, text);
+}
+
+/* The season ends after `used` later stages: the champion and the clubs down. */
+static void settle(uint32_t obj, const BraForm *f, const uint32_t *club, const BraSeason *s, int used)
+{
+    wr32(g_mem, obj + OBJ_COUNT, (uint32_t)used);
+    int c = season_bra_form_champion(f, s);
+    if (c >= 0) {
+        uint32_t a[2] = {club[c], rd32(g_mem, obj + OBJ_RECORD)};
+        call_this(F_CHAMPIONS_RECORD, rd32(g_mem, STAFF_RECORDS), 2, a);
+        if (rt_unwinding) return;
+        status(obj, club[c], STATUS_CHAMPION);
+    }
+    for (int k = 0; k < f->downs; k++) {
+        int d = season_bra_form_down(f, s, k);
+        if (d >= 0 && d != c) status(obj, club[d], STATUS_DOWN);
+    }
+    note_shape(obj, f, s);
+    fprintf(stderr, "recomp: brazil states: %s %d: champion %.40s\n", f->uf, edition(obj),
+            c >= 0 ? (const char *)g_mem + club[c] + 4 : "none");
+}
+
+/* 1 when the edition plays a form (the advance is done). */
+static int advance(uint32_t obj)
+{
+    uint32_t club[BRA_CLUBS_MAX], own[BRA_CLUBS_MAX];
+    const BraForm *f = state_index(obj) >= 0 ? form_now(obj, club) : NULL;
+    if (!f) return 0;
+    BraSeason s;
+    int slot, i = replay(obj, f, club, &s, &slot), made = 0;
+    if (i == f->stages) {
+        settle(obj, f, club, &s, slot);
+        return 1;
+    }
+    if (i > 0) {
+        const BraStage *st = &f->stage[i];
+        const BraPlayed *p = &s.stage[i];
+        if (st->kind == BRA_TABLE) {
+            for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
+            made = make_table(obj, slot, f, i, own, p->n);
+        } else {
+            int lots[BRA_TIES_MAX], home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
+            uint32_t two[1] = {2};
+            for (int k = 0; k < BRA_TIES_MAX; k++) {
+                lots[k] = st->home == BRA_HOME_LOT ? (int)(call_cdecl(F_RANDOM, 1, two) & 1) : 0;
+                if (rt_unwinding) return 1;
+            }
+            int t = season_bra_form_ties(f, &s, i, lots, home, away, better);
+            made = t > 0 && make_ties(obj, slot, st, club, t, home, away, better);
+        }
+        if (rt_unwinding) return 1;
+        if (made && logging())
+            fprintf(stderr, "recomp: brazil states: %s %d: stage %s, %d clubs, on day %d\n", f->uf, edition(obj), st->name,
+                    p->n, today());
+    }
+    if (!made) {                            /* the edition ends with what was played, and the check sees it */
+        fprintf(stderr, "recomp: brazil states: %s %d: stage %d was not made\n", f->uf, edition(obj), i);
+        wr32(g_mem, obj + OBJ_COUNT, (uint32_t)slot);
+        season_shape_form(obj, f->season, "broken");
+    }
+    return 1;
+}
+
+void o_0042ffc0(void);
+void o_00432520(void);
+void o_00434ae0(void);
+void o_00437040(void);
+void o_00438230(void);
+void o_00439680(void);
+void o_0043a870(void);
+void o_0043cef0(void);
+static void with_advance(void (*original)(void))
+{
+    if (!advance(cpu.ecx)) original();
+    else if (!rt_unwinding) rt_ret_stdcall(0, 0);
+}
+RT_WRAP(0042ffc0, bra_advance_ba) { with_advance(o_0042ffc0); }
+RT_WRAP(00432520, bra_advance_rs) { with_advance(o_00432520); }
+RT_WRAP(00434ae0, bra_advance_mg) { with_advance(o_00434ae0); }
+RT_WRAP(00437040, bra_advance_ce) { with_advance(o_00437040); }
+RT_WRAP(00438230, bra_advance_pr) { with_advance(o_00438230); }
+RT_WRAP(00439680, bra_advance_pe) { with_advance(o_00439680); }
+RT_WRAP(0043a870, bra_advance_rj) { with_advance(o_0043a870); }
+RT_WRAP(0043cef0, bra_advance_sp) { with_advance(o_0043cef0); }
+
+/* ---- The handlers that know the class's stages ---- */
+
+static int plays_form(uint32_t obj) { return state_index(obj) >= 0 && form_now(obj, NULL) != NULL; }
+
+void o_00430210(void);
+void o_00434d90(void);
+RT_WRAP(00430210, bra_result_final)
+{
+    if (plays_form(cpu.ecx)) rt_ret_stdcall(0, 6);
+    else o_00430210();
+}
+RT_WRAP(00434d90, bra_result_halves)
+{
+    if (plays_form(cpu.ecx)) rt_ret_stdcall(0, 6);
+    else o_00434d90();
+}
+
+void o_00432770(void);
+void o_0043ab20(void);
+#define F_BASE_NEWS 0x0048c6d0u             /* Comp::build_fate_news_text, where the classes send their other cases */
+RT_WRAP(00432770, bra_news_final)
+{
+    if (plays_form(cpu.ecx)) rt_jump(F_BASE_NEWS);
+    else o_00432770();
+}
+RT_WRAP(0043ab20, bra_news_halves)
+{
+    if (plays_form(cpu.ecx)) rt_jump(F_BASE_NEWS);
+    else o_0043ab20();
+}
+
+/* The honours: the champion in row 0 and the runner-up in row 1 for League::record_season_honours. */
+static int honours(uint32_t obj)
+{
+    uint32_t club[BRA_CLUBS_MAX], rows[BRA_CLUBS_MAX];
+    const BraForm *f = state_index(obj) >= 0 ? form_now(obj, club) : NULL;
+    if (!f) return 0;
+    BraSeason s;
+    int slot, i = replay(obj, f, club, &s, &slot), c = i == f->stages ? season_bra_form_champion(f, &s) : -1,
+              r = c >= 0 ? season_bra_form_runner_up(f, &s) : -1;
+    int saved = 0;
+    if (c >= 0) {
+        if (r < 0 || r == c)
+            for (int k = 0; k < f->clubs && (r < 0 || r == c); k++) r = number_of(f, club, rd32(g_mem, row_at(obj, k)));
+        saved = season_po_rows_swap(obj, club[c], club[r], rows, BRA_CLUBS_MAX);
+    }
+    if (!rt_unwinding) call_this(F_LEAGUE_HONOURS, obj, 0, NULL);
+    if (!rt_unwinding && saved) season_po_rows_restore(obj, rows, saved);
+    if (!rt_unwinding) call_cdecl(F_CHAMPIONS_FILL, 0, NULL);
+    return 1;
+}
+
+void o_00432970(void);
+void o_00434ed0(void);
+void o_004384e0(void);
+void o_0043ad20(void);
+static void with_honours(void (*original)(void))
+{
+    if (!honours(cpu.ecx)) original();
+    else if (!rt_unwinding) rt_ret_stdcall(0, 0);
+}
+RT_WRAP(00432970, bra_honours_final) { with_honours(o_00432970); }
+RT_WRAP(00434ed0, bra_honours_mg) { with_honours(o_00434ed0); }
+RT_WRAP(004384e0, bra_honours_pr) { with_honours(o_004384e0); }
+RT_WRAP(0043ad20, bra_honours_rj) { with_honours(o_0043ad20); }
+
+void o_00435130(void);
+void o_004386e0(void);
+void o_0043af20(void);
+static void with_result(void (*original)(void))
+{
+    if (plays_form(cpu.ecx)) rt_jump(F_BASE_ADD_RESULT);
+    else original();
+}
+RT_WRAP(00435130, bra_add_result_mg) { with_result(o_00435130); }
+RT_WRAP(004386e0, bra_add_result_pr) { with_result(o_004386e0); }
+RT_WRAP(0043af20, bra_add_result_rj) { with_result(o_0043af20); }
+
+/* The predicted places and the progress codes: the base's. */
+void o_00430340(void);
+void o_00432980(void);
+void o_00434f80(void);
+void o_00437290(void);
+void o_00438590(void);
+void o_004398d0(void);
+void o_0043add0(void);
+void o_0043d140(void);
+void o_00432af0(void);
+void o_004350d0(void);
+static void or_base(void (*original)(void), uint32_t base)
+{
+    if (plays_form(cpu.ecx)) rt_jump(base);
+    else original();
+}
+RT_WRAP(00430340, bra_predicted_ba) { or_base(o_00430340, F_BASE_PREDICTED); }
+RT_WRAP(00432980, bra_predicted_rs) { or_base(o_00432980, F_BASE_PREDICTED); }
+RT_WRAP(00434f80, bra_predicted_mg) { or_base(o_00434f80, F_BASE_PREDICTED); }
+RT_WRAP(00437290, bra_predicted_ce) { or_base(o_00437290, F_BASE_PREDICTED); }
+RT_WRAP(00438590, bra_predicted_pr) { or_base(o_00438590, F_BASE_PREDICTED); }
+RT_WRAP(004398d0, bra_predicted_pe) { or_base(o_004398d0, F_BASE_PREDICTED); }
+RT_WRAP(0043add0, bra_predicted_rj) { or_base(o_0043add0, F_BASE_PREDICTED); }
+RT_WRAP(0043d140, bra_predicted_sp) { or_base(o_0043d140, F_BASE_PREDICTED); }
+RT_WRAP(00432af0, bra_progress_final) { or_base(o_00432af0, F_BASE_PROGRESS); }
+RT_WRAP(004350d0, bra_progress_halves) { or_base(o_004350d0, F_BASE_PROGRESS); }
+
+/* ---- The exchange of the season change ---- */
+
+/* The rows of the edition that ends, the clubs down from row `last` on. */
+static void keep_field(uint32_t obj, int n, int last, int form)
+{
+    int st = state_index(obj);
+    memset(&last_field[st], 0, sizeof last_field[st]);
+    last_field[st].year = edition(obj);
+    last_field[st].form = form;
+    for (int i = 0; i < n && i < BRA_CLUBS_MAX; i++) {
+        uint32_t c = rd32(g_mem, row_at(obj, i));
+        if (i < last) last_field[st].stay[last_field[st].stay_n++] = c;
+        else last_field[st].down[last_field[st].down_n++] = c;
+    }
+}
+
+/* own gets the clubs of the rows before (the marks stay with the rows, so the pointers go back after the exchange). */
+static int downs_last(uint32_t obj, uint32_t *own)
+{
+    uint32_t club[BRA_CLUBS_MAX];
+    const BraForm *f = state_index(obj) >= 0 ? form_now(obj, club) : NULL;
+    if (!f) {       /* an edition of the class's form: its last +0xc1 rows go down (0x42b454..0x42b463) */
+        int n = (int16_t)rd16(g_mem, obj + OBJ_CLUBS), down = (int8_t)g_mem[obj + 0xc1u];
+        int last = season_bra_pick_class_last(n, down);
+        if (last >= 0 && n <= BRA_CLUBS_MAX && readable(rd32(g_mem, obj + OBJ_TABLE))) keep_field(obj, n, last, 0);
+        return 0;
+    }
+    BraSeason s;
+    int slot, n = f->clubs, last = n, count = 0;
+    if (replay(obj, f, club, &s, &slot) != f->stages) {     /* a form that was not played to its end: no club goes down */
+        keep_field(obj, n, n, 1);
+        return 0;
+    }
+    for (int i = 0; i < n; i++) own[i] = rd32(g_mem, row_at(obj, i));
+    for (int k = f->downs - 1; k >= 0; k--) {
+        int d = season_bra_form_down(f, &s, k);
+        for (int i = 0; d >= 0 && d != season_bra_form_champion(f, &s) && i < last; i++)
+            if (rd32(g_mem, row_at(obj, i)) == club[d]) {
+                last--;
+                wr32(g_mem, row_at(obj, i), rd32(g_mem, row_at(obj, last)));
+                wr32(g_mem, row_at(obj, last), club[d]);
+                count++;
+                break;
+            }
+    }
+    g_mem[obj + 0xc1u] = (uint8_t)count;
+    keep_field(obj, n, last, 1);
+    return n;
+}
+
+void o_0042b130(void);
+RT_WRAP(0042b130, bra_state_exchange)
+{
+    uint32_t table = rd32(g_mem, COMP_OBJECTS);
+    int32_t slots = (int32_t)rd32(g_mem, COMP_SLOTS);
+    uint32_t obj[8], own[8][BRA_CLUBS_MAX];
+    int n[8], k = 0;
+    for (int32_t i = 0; season_changing_rules() && readable(table) && i < slots && k < 8; i++) {
+        uint32_t o = rd32(g_mem, table + 4u * (uint32_t)i);
+        if (!readable(o) || state_index(o) < 0 || !(n[k] = downs_last(o, own[k]))) continue;
+        obj[k++] = o;
+    }
+    o_0042b130();
+    for (int i = 0; i < k && !rt_unwinding; i++)
+        for (int r = 0; r < n[i]; r++) wr32(g_mem, row_at(obj[i], r), own[i][r]);
+}

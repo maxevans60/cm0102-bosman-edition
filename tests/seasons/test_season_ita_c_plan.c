@@ -106,6 +106,23 @@ int main(void)
         check(pair[3][0] * 10 + pair[3][1], 34, "2014 seed 4 v seed 5");
     }
 
+    /* The cup's semi-finals and final (real dates): the draw after the semi-finals, the final after the draw, all over by 8
+     * May, when the groups end. */
+    for (int y = 2015; y < 2028; y++) {
+        ItaCCupDates d = {0};
+        int ok = ita_c_cup_dates(y, &d);
+        check(ok, y >= 2016, "cup dates");
+        if (!ok) continue;
+        static const int before[6] = {0, 0, 31, 59, 90, 120};
+        int semi = before[d.semi_month] + d.semi_day, draw = before[d.draw_month] + d.draw_day, fin = before[d.month] + d.day;
+        check(draw - semi - d.semi_gap, 3, "the draw 3 days after the semi-finals");
+        check(fin - draw >= 2, 1, "the final after its draw");
+        check(fin + d.gap <= before[5] + 8, 1, "cup final over by 8 May");
+        if (y == 2018) check(d.day * 10000 + d.month * 100 + d.gap, 240414, "2018/19: 24 April and 8 May");
+        if (y == 2025) check(d.day * 10000 + d.month * 100 + d.gap, 180314, "2025/26: 18 March and 1 April");
+        if (y == 2025) check(d.semi_day * 10000 + d.semi_month * 100 + d.semi_gap, 140114, "2025/26: 14 and 28 January");
+    }
+
     /* P15: 2017/18, 28 clubs, cup winner 7th of group B. */
     {
         ItaCGroup g[3] = {table(20, 80, 16), table(20, 79, 16), table(19, 78, 16)};
@@ -156,7 +173,7 @@ int main(void)
         check(seeds_home2, 5, "2017 the five seeds at home in the second leg");
     }
 
-    /* 2017 cup winner 2nd and runner-up 1st: the 4th of the winner's group goes to the national phase. */
+    /* Cup winner 2nd and runner-up 1st: 2017/18 the best 4th (A), 2018/19 on the 4th of the winner's group (C). */
     {
         ItaCGroup g[3] = {table(20, 80, 16), table(20, 79, 16), table(20, 78, 16)};
         ItaCCupClub cw = {2, 2}, ru = {0, 1};
@@ -165,7 +182,24 @@ int main(void)
         int cup = -1;
         for (int i = 0; i < p.n; i++)
             if (p.e[i].kind == ITA_C_KIND_CUP) cup = i;
-        check(cup >= 0 ? p.e[cup].group * 10 + p.e[cup].place : -1, 24, "2017 cup slot: C 4th");
+        check(cup >= 0 ? p.e[cup].group * 10 + p.e[cup].place : -1, 4, "2017 cup slot: the best 4th, A");
+        for (int y = 2018; y < 2028; y++) {
+            ita_c_plan(y, T2017, g, 3, cw, ru, &p);
+            cup = -1;
+            for (int i = 0; i < p.n; i++)
+                if (p.e[i].kind == ITA_C_KIND_CUP) cup = i;
+            check(cup >= 0 ? p.e[cup].group * 10 + p.e[cup].place : -1, 24, "cup slot: C 4th");
+        }
+        /* No cup (2020/21): the best 4th, and the 11th of its group in the group phase. */
+        ita_c_plan(2020, T2017, g, 3, none, none, &p);
+        int has11 = -1;
+        cup = -1;
+        for (int i = 0; i < p.n; i++) {
+            if (p.e[i].kind == ITA_C_KIND_CUP) cup = i;
+            if (p.e[i].place == 11) has11 = p.e[i].group;
+        }
+        check(cup >= 0 ? p.e[cup].group * 10 + p.e[cup].place : -1, 4, "2020 no cup: the best 4th, A");
+        check(has11, 0, "2020 no cup: A's 11th");
     }
 
     /* 2018/19: no final, two up; 2019/20 one-match national rounds; 2020/21 two-leg final. */
@@ -179,6 +213,29 @@ int main(void)
         check(p.round[2].legs * 10 + p.round[5].legs, 11, "2019 one match");
         ita_c_plan(2020, T2017, g, 3, none, none, &p);
         check(p.round[5].legs * 10 + p.intergroup, 20, "2020 final two legs");
+    }
+
+    /* The national phase, the cup's club (B 9th, a seed, at home second) v a better place: in 2018/19 the better place
+     * goes through on a level aggregate, in the other seasons the seed. */
+    for (int y = 2017; y < 2024; y++) {
+        if (y == 2019) continue;
+        ItaCGroup g[3] = {table(20, 80, 18), table(20, 79, 18), table(20, 78, 18)};
+        ItaCCupClub cw = {1, 9};
+        ItaCPlan p;
+        check(ita_c_plan(y, T2017, g, 3, cw, none, &p), 1, "cup club plan");
+        ItaCSide s[18], s1[12], s2[10];
+        int pair[9][2], pair1[6][2], pair2[5][2], thr[9], cup_thr = -1, others = 0;
+        for (int i = 0; i < 18; i++) s[i].entrant = i, s[i].tie = -1;
+        ita_c_pairs(&p, 0, s, 18, first, NULL, pair, thr);
+        ita_c_pairs(&p, 1, s1, sides(&p, 1, pair, s, 9, s1), first, NULL, pair1, thr);
+        ita_c_pairs(&p, 2, s2, sides(&p, 2, pair1, s1, 6, s2), first, NULL, pair2, thr);
+        for (int t = 0; t < 5; t++) {
+            if (p.e[s2[pair2[t][1]].entrant].kind == ITA_C_KIND_CUP) cup_thr = thr[t];
+            else others += thr[t];
+        }
+        check(cup_thr, y == 2018 ? 0 : 1, "cup club level");
+        check(others, 4, "the other seeds through");
+        check(p.round[3].level, y == 2018 ? ITA_C_LEVEL_RANK : ITA_C_LEVEL_HIGH, "second national round level");
     }
 
     /* 2016/17: 3rd to 10th, the fixed ties of round 2. */

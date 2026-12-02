@@ -67,6 +67,10 @@ int season_league_meetings(const char *file, int season);
  * NULL when the file has no row then. Reads only the tables. */
 const SeasonRule *season_league_edition_row(const char *file, int year);
 
+/* 0.7.4 slice 22: the row of the transition season of a short calendar move (season_calendar_move_game.c), asked first by
+ * the two lookups; NULL for none. */
+void season_league_set_move_row(const SeasonRule *(*fn)(const char *file, int year));
+
 /* 1 when the real season of a rules table row begins with the year ("2011", "2010/11", "2002–03 (short season)"). */
 int season_league_real_starts(const SeasonRule *r, int year);
 

@@ -23,6 +23,27 @@ const SeasonMove season_moves[] = {
     {"Russia", 27, {"rus_prm", "rus_first", NULL, NULL}, 20, 6, 1, 7, 31, 5, 1, 7, 1, 3,
      "The Russian leagues move to a season from July to May: the %d/%02d season is a long one, from March 2011 to May "
      "2012, with a split after the first stage."},
+    /* Japan (entry 22 at 0xb64390: start 6 March + 1, 0x66856b..0x6685a5, end 28 November, update day 25 January of
+     * 0x668600..0x668613; its creator 0x835900 writes the parts, 14 March at 0x8359a4..0x8359bd, end 28 November). The
+     * transition season of 2026: J1 100 Year Vision League, 6 February to 23 May and ties to 7 June 2026 (its Wikipedia
+     * page, read 2 December 2026). 2026/27: J1 7 August 2026 to 6 June 2027, J2 8 August to 22 and 23 May, winter break
+     * from about the second week of December to the third week of February (J.League "season timing to transition from
+     * 2026/27 season", jleague.co; goal.com 28 October 2025 for the last days). The entry changes on 20 June. */
+    {"Japan", 22, {"jap_j1", "jap_j2", NULL, NULL}, 20, 6, 1, 8, 6, 6, 1, 8, 1, 2,
+     "The Japanese leagues move to a season from August to June: the %d season is a short one, from February to June, "
+     "in two regions, with no relegation.",
+     1, {7, 8}, {6, 6}, {23, 5}, {14, 12}, {18, 2}, {6, 2}, {24, 5},
+     "The Japanese leagues play from August to June from the %d/%02d season, with a winter break."},
+    /* The MLS (entry 33 at 0xb646a8: start 22 March + 1, 0x668f89..0x668fa8, end 6 November, update day 20 of 0x669010).
+     * The sprint season of 2027: 19 February to 8 May, the MLS Cup on 29 to 31 May ("2027 Major League Soccer season",
+     * and mlssoccer.com "2027 MLS Sprint Season: what to know", read 2 December 2026). 2027-28: a regular season from July
+     * 2027 to April 2028 with no match from mid-December to early February, the MLS Cup in May 2028 (both pages; the days
+     * inside these months are an inference). The entry changes on 31 May: the US Open Cup draws on 1 June (0x90b238). */
+    {"United States", 33, {"usa_mls", NULL, NULL, NULL}, 31, 5, 10, 7, 30, 5, 1, 7, 1, 2,
+     "The MLS moves to a season from July to May: the %d season is a sprint season of 14 matches, from February to May, "
+     "inside the conferences.",
+     1, {17, 7}, {23, 4}, {23, 4}, {13, 12}, {4, 2}, {19, 2}, {9, 5},
+     "The MLS plays from July to May from the %d/%02d season, with a winter break."},
 };
 const int season_move_count = (int)(sizeof season_moves / sizeof season_moves[0]);
 
@@ -43,6 +64,65 @@ int season_move_state(int long_edition, int start_year, int changing_rules, int 
     if (!changing_rules) return SEASON_MOVE_BEFORE;
     if (edition < long_edition) return SEASON_MOVE_BEFORE;
     return edition == long_edition ? SEASON_MOVE_LONG : SEASON_MOVE_AFTER;
+}
+
+int season_move_state_on(const SeasonMove *m, int long_edition, int start_year, int changing_rules, int edition,
+                         int game_year, int doy)
+{
+    if (!m || !m->short_kind) return season_move_state(long_edition, start_year, changing_rules, edition);
+    if (long_edition <= 0) return SEASON_MOVE_BEFORE;
+    if (start_year >= long_edition) return SEASON_MOVE_AFTER;
+    if (!changing_rules || edition < long_edition) return SEASON_MOVE_BEFORE;
+    if (edition > long_edition) return SEASON_MOVE_AFTER;
+    if (game_year != long_edition) return game_year < long_edition ? SEASON_MOVE_LONG : SEASON_MOVE_AFTER;
+    /* The update day as the entry holds it: the day of the year of a date in 2001, compared with the game's day. */
+    return doy < season_calendar_doy(2001, m->update_month, m->update_day) ? SEASON_MOVE_LONG : SEASON_MOVE_AFTER;
+}
+
+int season_move_repeats(const SeasonMove *m, int long_edition, int start_year, int changing_rules, int edition,
+                        int game_year, int doy)
+{
+    return m && m->short_kind && long_edition > 0 && changing_rules && start_year < long_edition &&
+           edition == long_edition && game_year == long_edition &&
+           doy >= season_calendar_doy(2001, m->update_month, m->update_day);
+}
+
+int season_move_weekly_days(const SeasonMove *m, const char *file, int state, int base, const int *days, int n,
+                            int *out_days, int *out_from)
+{
+    int count[7] = {0}, record[7] = {0}, week = 5, k = 0;
+    for (int i = n - 1; i >= 0; i--) {
+        int w = season_template_weekday(base, days[i]);
+        count[w]++;
+        record[w] = i;
+    }
+    for (int w = 0; w < 7; w++)
+        if (count[w] > count[week]) week = w;
+    int from, to, off_from = 0, off_to = 0;
+    if (state == SEASON_MOVE_LONG) {
+        from = season_move_day(base, base, m->short_first[1], m->short_first[0]);
+        to = season_move_day(base, base, m->short_last[1], m->short_last[0]);
+    } else {
+        const int *last = file && m->files[0] && strcmp(file, m->files[0]) ? m->lower_last : m->last;
+        from = season_move_day(base, base, m->first[1], m->first[0]);
+        to = season_move_day(base, base + 1, last[1], last[0]);
+        off_from = season_move_day(base, base, m->break_from[1], m->break_from[0]);
+        off_to = season_move_day(base, base + 1, m->break_to[1], m->break_to[0]);
+    }
+    for (int d = from; d <= to && k < SEASON_TEMPLATE_MAX; d++) {
+        if (season_template_weekday(base, d) != week || (d >= off_from && d < off_to)) continue;
+        out_days[k] = d;
+        out_from[k++] = record[week];
+    }
+    return k;
+}
+
+int season_move_cup_weeks(const int *days, int n, int from)
+{
+    int first = n > 0 ? days[0] : from;
+    for (int i = 1; i < n; i++)
+        if (days[i] < first) first = days[i];
+    return first < from ? (from - first + 6) / 7 : 0;
 }
 
 int season_move_day(int base, int y, int month, int day)
@@ -105,6 +185,60 @@ int season_move_long_days(const SeasonMove *m, int base, const int *days, int n,
     return rounds + more;
 }
 
+/* The real dates of a long season (0.7.4 slice 7b, audit A, S3), month, day and year after the edition: for each round
+ * the day on which most of its matches were played (the earlier of two), both groups of the second stage together.
+ * Source: RSSSF "Russia 2011/12" (tablesr/rus2012.html), which gives each match of both leagues. Rounds 31 and 32 of the
+ * Premier League were played in November 2011, its other rounds from 3 March to 13 May 2012. The FNL's second stage ran
+ * from 12 March to 12 May 2012 (its relegation group to 27 May on dates of its own: the game has one date a round for
+ * both groups, so it takes the first 11 of the promotion group's). */
+typedef struct {
+    const char *file;
+    int edition, rounds, more;
+    int8_t day[52][3];
+} RealDates;
+
+static const RealDates real_dates[] = {
+    {"rus_prm", 2011, 30, 14, {
+    {3, 12, 0}, {3, 20, 0}, {4, 2, 0}, {4, 10, 0}, {4, 17, 0}, {4, 24, 0}, {5, 1, 0}, {5, 7, 0}, {5, 14, 0},
+    {5, 21, 0}, {5, 29, 0}, {6, 10, 0}, {6, 14, 0}, {6, 18, 0}, {6, 22, 0}, {6, 26, 0}, {7, 24, 0}, {7, 31, 0},
+    {8, 6, 0}, {8, 13, 0}, {8, 20, 0}, {8, 28, 0}, {9, 11, 0}, {9, 18, 0}, {9, 25, 0}, {10, 1, 0}, {10, 15, 0},
+    {10, 22, 0}, {10, 29, 0}, {11, 5, 0}, {11, 19, 0}, {11, 26, 0}, {3, 3, 1}, {3, 11, 1}, {3, 18, 1},
+    {3, 25, 1}, {3, 31, 1}, {4, 7, 1}, {4, 14, 1}, {4, 21, 1}, {4, 27, 1}, {5, 2, 1}, {5, 6, 1}, {5, 13, 1},
+    }},
+    {"rus_first", 2011, 38, 14, {
+    {4, 4, 0}, {4, 7, 0}, {4, 15, 0}, {4, 18, 0}, {4, 25, 0}, {4, 28, 0}, {5, 4, 0}, {5, 7, 0}, {5, 15, 0},
+    {5, 18, 0}, {5, 24, 0}, {5, 27, 0}, {6, 4, 0}, {6, 7, 0}, {6, 14, 0}, {6, 17, 0}, {6, 24, 0}, {6, 27, 0},
+    {7, 11, 0}, {8, 9, 0}, {8, 12, 0}, {8, 19, 0}, {8, 22, 0}, {8, 29, 0}, {9, 1, 0}, {9, 6, 0}, {9, 12, 0},
+    {9, 15, 0}, {9, 22, 0}, {9, 25, 0}, {10, 3, 0}, {10, 6, 0}, {10, 14, 0}, {10, 17, 0}, {10, 24, 0},
+    {10, 27, 0}, {11, 4, 0}, {11, 7, 0}, {3, 12, 1}, {3, 16, 1}, {3, 20, 1}, {3, 27, 1}, {3, 31, 1}, {4, 4, 1},
+    {4, 11, 1}, {4, 15, 1}, {4, 19, 1}, {4, 25, 1}, {4, 29, 1}, {5, 3, 1}, {5, 8, 1}, {5, 12, 1},
+    }},
+};
+
+int season_move_real_days(const char *file, int base, const int *days, int n, int rounds, int more,
+                          SeasonTemplateDate *out)
+{
+    for (size_t i = 0; file && n > 0 && i < sizeof real_dates / sizeof real_dates[0]; i++) {
+        const RealDates *d = &real_dates[i];
+        if (strcmp(d->file, file) || d->edition != base || d->rounds != rounds || d->more != more) continue;
+        for (int k = 0; k < rounds + more; k++) {
+            int day = season_move_day(base, base + d->day[k][2], d->day[k][0], d->day[k][1]);
+            int weekday = season_template_weekday(base, day), best = 0, best_far = -1, same = 0;
+            /* The class record that the round copies (its kick-off slots): the nearest of the same weekday, else the
+             * nearest. A date of the spring after is 52 weeks from the class's. */
+            for (int c = 0; c < n; c++) {
+                int far = day - days[c], w = season_template_weekday(base, days[c]) == weekday;
+                if (d->day[k][2]) far -= WEEKS_52;
+                if (far < 0) far = -far;
+                if (best_far < 0 || (w && !same) || (w == same && far < best_far)) best = c, best_far = far, same = w;
+            }
+            out[k] = (SeasonTemplateDate){day, best, !same};
+        }
+        return rounds + more;
+    }
+    return 0;
+}
+
 int season_move_entry(const SeasonMove *m, int state, int y, int game_year, int creating, int *update_doy,
                       SeasonMoveDate *start, SeasonMoveDate *end)
 {
@@ -117,6 +251,13 @@ int season_move_entry(const SeasonMove *m, int state, int y, int game_year, int 
      * complete then. A new game in the long season keeps the original's update day (27 December): the run to the
      * start date does not reach it, and season_change_new_game gives the entry its start season's hooks at the end
      * of the new game, after which the entry gets SEASON_MOVE_NO_UPDATE. */
+    if (m->short_kind && state == SEASON_MOVE_LONG) {
+        /* The short season ends on the update day of its own year, where the new calendar starts. */
+        *update_doy = season_calendar_doy(2001, m->update_month, m->update_day);
+        *start = (SeasonMoveDate){m->long_start_day, m->long_start_month, y};
+        *end = (SeasonMoveDate){m->end_day, m->end_month, y};
+        return 1;
+    }
     if (creating && state == SEASON_MOVE_LONG)
         *update_doy = SEASON_MOVE_KEEP_UPDATE;
     else

@@ -22,6 +22,8 @@
  * With the sizes off, or outside a season game, the original's places stand (rule Q152). */
 #include "win.h"
 #include "season_sizes.h"
+#include "season_den_groups.h"
+#include "season_uk_po_plan.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -39,6 +41,7 @@
 /* The record of a key id: [0xae23d0] + id x 0x6b (as season_arg_third_record, 0x40689d..0x4068b6). */
 #define RECORDS 0xae23d0u
 #define RECORD_SIZE 0x6bu
+#define KEY_DEN_LOWER 0x9cf764u /* A Lower Division, of the Danish clubs below (DenPrm 0x553d8f) */
 #define KEY_NIR_LOWER 0x9cf8b8u /* "northern ireland lower division" (NirCup::collect_entrants 0x78ad61) */
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }   /* as season_sizes.c */
@@ -49,6 +52,7 @@ static const struct {
     uint32_t key;
 } lowers[] = {
     {"nir_first", KEY_NIR_LOWER},
+    {"den_second", KEY_DEN_LOWER},      /* 0.7.4 slice 15b: season_den_groups.c */
 };
 
 static uint32_t record_of(uint32_t key)
@@ -62,7 +66,8 @@ uint32_t season_sizes_nation_lower(const char *file)
 {
     if (!file || !season_sizes_on()) return 0;
     for (size_t i = 0; i < sizeof lowers / sizeof lowers[0]; i++)
-        if (!strcmp(file, lowers[i].file)) return record_of(lowers[i].key);
+        if (!strcmp(file, lowers[i].file))
+            return lowers[i].key == KEY_DEN_LOWER && !season_den2_sized() ? 0 : record_of(lowers[i].key);
     return 0;
 }
 
@@ -71,16 +76,18 @@ int season_sizes_in_nation_lower(uint32_t record)
     if (!season_sizes_on() || !readable(record)) return 0;
     for (size_t i = 0; i < sizeof lowers / sizeof lowers[0]; i++) {
         int32_t id = (int32_t)rd32(g_mem, lowers[i].key);
+        if (lowers[i].key == KEY_DEN_LOWER && !season_den2_sized()) continue;
         if (id >= 0 && rd32(g_mem, record) == (uint32_t)id) return 1;
     }
     return 0;
 }
 
-/* 1 when the Premier Division's row of the edition of obj has no play-off. */
+/* 1 when the Premier Division's row of the edition of obj has no play-off with the First Division (2020/21: only the
+ * European play-off). */
 static int no_playoff(uint32_t obj)
 {
     const char *p = season_sizes_row_playoffs(obj, "nir_prm");
-    return p && !strcmp(p, "none");
+    return p && uk_prm_no_tie(p);
 }
 
 static void put(uint32_t obj, uint32_t at, int n)

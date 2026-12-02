@@ -76,19 +76,13 @@ int season_por_third_snake(int n, int *a, int *b);
  * g, or 0 when the sizes are out of range (g 1 to 8, size 2 to 8). */
 int season_por_third_snake_groups(int g, int size, int *out);
 
-/* The relegation groups of each zone: every club of the zone that is not in a promotion group plays one (as each
- * real series' clubs below its promotion places did), in a fixed number of groups a zone, so that the groups are near
- * the real size: 2007/08 4 groups (14 clubs: 3, 3, 4 and 4; real groups of 4, one of 3), 2008/09 2 (7 and 7; real 6
- * and 5), 2013/14 to 2016/17 2 (7 and 7, or 8 and 7; real 8). 0 for a form with none. */
+/* The relegation groups of each series: 2007/08 2 (places 7, 9, 11, 13 and 8, 10, 12, 14: the season page), 2008/09 and
+ * 2013/14 to 2016/17 1. 0 for a form with none. */
 int season_por_third_rel_groups(PorForm form);
 
-/* The group of each of the m clubs of a zone below its promotion places (index 0 the best placed): group_of[i] in a
- * snake over rows of the group count. Returns the group count, or 0 when m does not give groups of 2 to 8. */
-int season_por_third_rel_split(PorForm form, int m, int *group_of);
-
 /* The relegated places of a relegation group of a form (0 the top): flags[j] 1 for a place that goes down, 2 for the
- * place that plays a play-out tie, 3 for the runner-up of a group of 4 of 2007/08 (the worse of the two of a zone goes
- * down too, row por-57). 2007/08 groups of 4: the last two, groups of 3: the last; 2008/09: the last three (4th to 6th
+ * place that plays a play-out tie, 3 for the runner-up of a group of 2007/08 (the worse of the two of a zone goes
+ * down too, row por-57). 2007/08 groups of 4: the last two, groups of 3: the last, each with its runner-up (flag 3); 2008/09: the last three (4th to 6th
  * of 6); 2013/14 to 2016/17: the last two (7th and 8th of 8), the third last to the play-outs (the 6th of 8). Liga 3:
  * the row's down count over the series (down_each). Returns the count down. */
 int season_por_third_rel_places(PorForm form, int size, int down_each, int *flags);
@@ -96,12 +90,96 @@ int season_por_third_rel_places(PorForm form, int size, int down_each, int *flag
 /* The points a club takes into a group of the second stage from its points in the series: 2007/08 and 2008/09 half,
  * rounded up, in every group (the season pages' tables: Ribeirão 44 to 22 in 2007/08, Penafiel 50 to 25 in
  * 2008/09); 2013/14 to 2015/16 relegation groups half, rounded up (2013/14: Fafe 33 to 17); 2016/17 relegation groups
- * a quarter, rounded up ("25% of the first-stage points"); every other group 0. rel: 1 for a relegation group. */
+ * a quarter, rounded up ("25% of the first-stage points"; 62 of the 64 start points of the page fit); every other group 0. rel: 1 for a relegation group. */
 int season_por_third_carry(PorForm form, int rel, int points);
 
-/* The bonus points of Liga 3's relegation series by the club's place in its series (1 the top): 2021/22 and 2022/23
- * 13 - place (5th 8 to 12th 1); from 2023/24 11 - place (5th 6 to 10th 1). 0 for other forms or places. */
-int season_por_third_liga3_bonus(PorForm form, int place);
+/* The start points in Liga 3's relegation series of a club at a place of its series (1 the top) with its points of
+ * the first stage. 2021/22 and 2022/23: 13 - place (5th 8 to 12th 1). 2023/24: 11 - place (5th 6 to 10th 1; the FPF's
+ * format of Liga 3 2023/24, point 15). From 2024/25: the same by place and 1, 2 or 3 more from 15, 20 and 25 points,
+ * and 0 in all with fewer than 10 points (the steps fit all 24 start points of the pages of 2024/25 and 2025/26; 30
+ * points and more: not seen, 3). 2026/27 and 2027/28: as 2025/26 (no source yet). 0 for other forms or places. */
+int season_por_third_liga3_bonus(PorForm form, int season, int place, int points);
+
+/* Liga 3 2021/22 and 2022/23 (en.wikipedia.org, "Format" of the season pages): the series (0 A, 1 B) that gives the
+ * club of a place (0 the top, 3 the 4th) to promotion series g (0: 1A 2B 3B 4A; 1: 1B 2A 3A 4B). */
+int season_por_third_liga3_cross(int g, int place);
+
+/* The place (5 to 12) of club j of relegation series g of 2021/22 and 2022/23, and its series in *series: 5A 7A 9A 11A,
+ * 6A 8A 10A 12A, 5B 7B 9B 11B, 6B 8B 10B 12B (the same pages). */
+int season_por_third_liga3_rel(int g, int j, int *series);
+
+/* 1 when the upper league's club of tie i is at home first. 2016/17: tie 0 (the 17th v the North runner-up) 1, tie 1
+ * (the 18th v the South runner-up) 0 (Viseu 2-0 Merelinense and Praiense 0-1 Leixões on 27 May 2017). Liga 3: 0 to
+ * 2024/25, 1 in 2025/26 (Farense 1-0 Belenenses, 23 May 2026) and after it (no source yet: as the last known). */
+int season_por_third_upper_first(int season, int i);
+
+/* The group (0 North or series 1, 1 South or series 2) whose runner-up is at home first in the runners-up's tie: South
+ * in 2013/14 and 2015/16, North in 2014/15, series 1 in Liga 3. */
+int season_por_third_runner_first(int season);
+
+/* The play-outs of 2013/14 to 2016/17 over the eight relegation groups (0 A to 7 H), home first: the season pages. Tie i
+ * of round 1: home[i] v away[i]. 2013/14: A v H, B v G, C v F, D v E. 2014/15: D v B, A v C, F v E, H v G. 2015/16: D v G,
+ * E v H, C v B, A v F. 2016/17: E v B, F v A, C v G, D v H. Returns 4 (0 for another season). */
+int season_por_third_playout_ties(int season, int *home, int *away);
+
+/* Round 2 (2015/16, 2016/17), from the ties of round 1: home[i] v away[i]. 2015/16: the winners of ties 3 v 2 and 1 v 4;
+ * 2016/17: 3 v 1 and 2 v 4 (here from 0). Returns 2 (0 for another season). */
+int season_por_third_playout_second(int season, int *home, int *away);
+
+/* The real series of a season from the clubs text of its row: "58 (Série A 14, B 14, C 14, D 16)", "80 (8 series of
+ * 10)", "48 (3 zones of 16)". sizes gets the clubs of each (north to south). Returns the count (3 to 8, sizes 8 to 20,
+ * the sum the row's count), or 0: no series, the two series of Liga 3, or the class's own three zones of 20. */
+#define POR_SERIES_MAX 8
+int season_por_third_series(const char *clubs_text, int *sizes);
+
+/* The real series of the clubs of a season (season_por_series_table.c): the long name of the club record, or the name of
+ * the list when the season's database has none. */
+typedef struct {
+    int season, series;
+    const char *name;
+} PorSeriesClub;
+extern const PorSeriesClub season_por_series_clubs[];
+extern const int season_por_series_club_count;
+
+/* 1 when the base series (n of them, sizes[]) hold the second stage of a form, 0 when it is left out (L28: a start whose
+ * database lacks real clubs): the count of series of the form, and in each series 10 clubs in 2007/08 (a promotion group
+ * of 6 and two relegation groups of 2), 8 in 2008/09 (one of 2), 5 in 2013/14 to 2016/17 (a relegation group of 3) and
+ * 2020/21, 8 in Liga 3 of 2021/22 and 2022/23 (relegation series of 2), 6 from 2023/24, 2 in the others. */
+int season_por_third_holds(PorForm form, int season, int n, const int *sizes);
+
+/* Series that hold no table (L28): of[i] is the series of club i of `count` (-1: none), n the series. A series with no club is
+ * left out. The club of a series with one club joins the smaller neighbour (one with 20 gives it a club instead: the
+ * class's list holds 20). A series of two plays (two matches a club). The series keep their order. Returns the series
+ * left; of[] holds the new numbers. */
+int season_por_third_few(int n, int *of, int count);
+
+/* The sizes of the series when the tier has only `have` clubs: the largest series (the last of them) gives one club at a
+ * time. Returns the sum of the new sizes (have, or the sum of the sizes when it has that many). */
+int season_por_third_short(int n, int *sizes, int have);
+
+/* The clubs that go down directly from a series of `size`: the row's `down`, at most half of the series. */
+int season_por_third_down_cap(int size, int down);
+
+/* The clubs of each series that go down directly, from the down text: "14 (3, 3, 3, 5)", "11 (Norte 4, Centro 3, Sul
+ * 4)", "12 (3 per series)", "30 (bottom 6 of each series)", "14 (last 4 of each zone and the 2 worst 12th-placed
+ * clubs)" (4 each: season_por_third_worst gives the 2). */
+void season_por_third_series_down(const char *down_text, int n, int *down);
+
+/* The worst clubs of the place above the direct places over the zones that go down too ("the 2 worst 12th-placed
+ * clubs", 2009/10 and 2011/12), or 0. */
+int season_por_third_worst(const char *down_text);
+
+/* The knockout of four of 2005/06 to 2008/09: the series winners A to D (0 to 3) in tree order, home first in the first
+ * leg: B v A and D v C (2007/08: C v D), as the season pages. */
+void season_por_third_ko4_tree(int season, int *tree);
+
+/* 2020/21: place (2 to 5) and series of club j (0 to 3) of qualification group g (0 to 7): the pairs of series A and B,
+ * C and D, E and F, G and H give two groups each, 2nd and 3rd of one with 4th and 5th of the other (the page). */
+int season_por_third_qualify(int g, int j, int *series);
+
+/* 2013/14 to 2016/17: the place (3 to 10) and series of club j (0 to 7) of relegation group g (0 A to 7 H): the 3rd to
+ * 10th of the series; in 2016/17 the 7th to 10th of neighbouring series (A and B, ...) swap. */
+int season_por_third_rel8(int season, int g, int j, int *series);
 
 /* The days that a form needs after the last round of its zones or series: the groups of its first phase (weekly, the
  * first round at most 9 days after the last round: 7 x rounds + 2) and each later phase (a day for the advance and the

@@ -66,6 +66,7 @@
  * marks), +0xe 0. */
 #include "win.h"
 #include "season.h"
+#include "season_europe_po.h"
 #include "season_uefa.h"
 #include "season_nation.h"
 #include "season_playoffs.h"
@@ -960,7 +961,8 @@ RT_WRAP(00904210, uefa_assign_cl)
  * holds the two. */
 RT_WRAP(00904580, uefa_assign_uc)
 {
-    uint32_t self = cpu.ecx;
+    uint32_t self = cpu.ecx, records = rt_arg(0);
+    int count = (int16_t)rt_arg(1);
     if (access_row(self)) {
         rt_ret_stdcall(0, 2);
         return;
@@ -968,6 +970,7 @@ RT_WRAP(00904580, uefa_assign_uc)
     const SeasonUefa *r = season_uefa_row((int16_t)rd16(g_mem, self + 0x439));
     if (!r || !r->uc_groups) {
         o_00904580();
+        if (!rt_unwinding) season_europe_po_fair_play(self, records, count);         /* item 306 */
         return;
     }
     uint32_t ids[SEMI_ENTRIES];
@@ -977,7 +980,9 @@ RT_WRAP(00904580, uefa_assign_uc)
         wr32(g_mem, at, 0xffffffffu);
     }
     o_00904580();
+    if (rt_unwinding) return;
     for (int i = 0; i < SEMI_ENTRIES; i++) wr32(g_mem, self + SEMI_LOSERS + SEMI_SIZE * (uint32_t)i, ids[i]);
+    season_europe_po_fair_play(self, records, count);
 }
 
 /* Uefa_Seeding::assign_intertoto_places, thiscall (records, short count) ret 8: none. The volunteer list goes

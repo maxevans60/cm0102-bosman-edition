@@ -150,6 +150,7 @@ static void ctor(const char *file, void (*original)(void))
         }
     }
     original();
+    season_cup_engine_after_constructor(self);          /* 0.7.4 slice 23: ItaCCup in a season of the cup engine */
     if (never_obj && !rt_unwinding && rd32(g_mem, rd32(g_mem, self) + 0x10) == LEAGUE_CHECK_COMPLETE)
         wr32(g_mem, self + DRAWN_AT, 0);                    /* never complete: see the module comment */
     never_obj = 0;

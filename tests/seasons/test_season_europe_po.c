@@ -126,6 +126,27 @@ static void check_order(void)
     CHECK(o[0] == 0 && o[1] == 1);
 }
 
+/* P26: the better placed club has the final's second leg, or its one match, at home (audit H, M3: Ajax 2nd v AZ 3rd in
+ * 2007, Utrecht v AZ in 2024); the final is not drawn. */
+static void check_final(void)
+{
+    CHECK(season_europe_po_final_first(2, 2, 1) && !season_europe_po_final_first(2, 1, 2));
+    CHECK(season_europe_po_final_first(1, 1, 2) && !season_europe_po_final_first(1, 2, 1));
+}
+
+/* Item 306, the run g2006 (2006/07): the original drew a fair play place (UEFA Cup, code 2) for the Netherlands and gave it
+ * to ADO, the winner of the Intertoto tie. It goes to the next club with no place, Heerenveen; the Intertoto place, given
+ * next, is ADO's again. 326 Champions League, 328 UEFA Cup, -1 none. */
+static void check_fair_play(void)
+{
+    const int comp[8] = {326, 326, 328, 328, 328, 328, -1, -1}, code[8] = {1, 2, 1, 1, 1, 2, 1, 2};
+    int to = -1;
+    CHECK(season_europe_po_fair_play_move(comp, code, 8, 328, &to) == 5 && to == 6);
+    const int none[8] = {326, 326, 328, 328, 328, -1, -1, -1};
+    CHECK(season_europe_po_fair_play_move(none, code, 8, 328, &to) == -1);
+    CHECK(season_europe_po_fair_play_move(comp, code, 6, 328, &to) == -1);          /* no club after it */
+}
+
 static void check_valid(void)
 {
     SeasonEuropeForm f = {0};
@@ -240,6 +261,8 @@ static void check_prizes(void)
 
 int main(void)
 {
+    check_final();
+    check_fair_play();
     check_valid();
     check_forms();
     check_places();

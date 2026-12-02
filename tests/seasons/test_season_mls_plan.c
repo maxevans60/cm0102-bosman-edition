@@ -14,7 +14,7 @@ static const int REAL[][3] = {
     {2002, 5, 5},   {2003, 5, 5},   {2004, 5, 5},   {2005, 6, 6},   {2006, 6, 6},   {2007, 7, 6},   {2008, 7, 7},
     {2009, 7, 8},   {2010, 8, 8},   {2011, 9, 9},   {2012, 10, 9},  {2013, 10, 9},  {2014, 10, 9},  {2015, 10, 10},
     {2016, 10, 10}, {2017, 11, 11}, {2018, 11, 12}, {2019, 12, 12}, {2020, 14, 12}, {2021, 14, 13}, {2022, 14, 14},
-    {2023, 15, 14}, {2024, 15, 14}, {2025, 15, 15}, {2026, 15, 15},
+    {2023, 15, 14}, {2024, 15, 14}, {2025, 15, 15}, {2026, 15, 15}, {2027, 15, 15},
 };
 
 static void test_table(void)
@@ -80,6 +80,8 @@ static void test_table(void)
           "re-seeding to 2018, and after the play-in round of 2020");
     CHECK(season_mls_playoff(2027)->east == 8 && season_mls_round_legs(season_mls_playoff(2027), 4) == 1 &&
               season_mls_playoff(2028)->east == 9, "2027: 8 a conference, single matches");
+    CHECK(season_mls_schedule(2027)->games == 14 && season_mls_schedule(2027)->other == 0 &&
+              season_mls_schedule(2028)->games == 34, "2027: 14 matches inside the conference, 34 again in 2027-28");
     p = season_mls_playoff(2019);
     CHECK(p && p->east == 7 && p->legs[1] == 1, "2019: 7 a conference, one-match rounds");
     p = season_mls_playoff(2020);
@@ -142,6 +144,11 @@ static void check_plan(const MlsSchedule *s, int n, const int *conf, int season,
     }
     int low = s->games, high = s->games;
     if (!exact) low = s->games - 1;
+    /* 2027: a conference of 16 plays its round robin of 15. */
+    int in[2] = {0, 0};
+    for (int i = 0; i < n; i++) in[p.conf[i]]++;
+    for (int c = 0; c < 2 && p.own == 1 && p.other == 0 && !exact; c++)
+        if (in[c] - 1 > high) high = in[c] - 1;
     if (exact) CHECK(p.own == s->own && p.other == s->other, "%d: the real season keeps its base meetings", season);
     for (int i = 0; i < n; i++) {
         CHECK(played[i] >= low && played[i] <= high, "%d: %d clubs: club %d plays %d of %d", season, n, i, played[i],

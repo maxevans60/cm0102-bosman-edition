@@ -1,0 +1,76 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2002	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2002	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2002	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Náutico 3-0 1-2 Santa Cruz; Santa Cruz 47 points v 43
+2004	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2004	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2004	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Náutico 0-1 Santa Cruz ; Santa Cruz 0-3 Náutico; Santa Cruz 41 v 39
+2006	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2006	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	9 matches each; first qualified to the final
+2006	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	pens	*	T1.1!=T2.1	Santa Cruz 1-2 Sport ; Sport 0-1 Santa Cruz [pen 5-4]; Sport 38 v 37
+2010	A	table	all	12	2	0	-	-	-	-	-	-	-	-	IDA e VOLTA; Vera Cruz, Sete de Setembro not in 2011
+2010	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Central 0-3 Sport, Santa Cruz 0-0 Náutico; second legs at 1st, 2nd
+2010	I	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	usual	A	-	Salgueiro 1-0 Cabense, Ypiranga 2-2 Porto; second legs at 5th, 6th
+2010	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Náutico 3-2 Sport ; Sport 1-0 Náutico
+2010	J	ties	I.w1,I.w2	-	-	-	-	-	2	listed	better	usual	*	-	Salgueiro 1-0 Ypiranga ; Ypiranga 0-0 Salgueiro (32 points v 29)
+2011	A	table	all	12	2	0	-	-	-	-	-	-	-	-	turno e returno, 22 matches each; dois últimos rebaixados
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Sport 3-1 Náutico, Porto 1-2 Santa Cruz; second legs at 1st, 2nd
+2011	I	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	usual	A	-	Araripina 2-3 Central, Petrolina 1-0 Salgueiro; second legs at 5th, 6th
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Sport 0-2 Santa Cruz ; Santa Cruz 0-1 Sport
+2011	J	ties	I.w1,I.w2	-	-	-	-	-	2	listed	better	usual	*	-	Araripina 1-1 Salgueiro ; Salgueiro 1-2 Araripina
+2012	A	table	all	12	2	0	-	-	-	-	-	-	-	-	22 matches each; 11th and 12th relegated
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Náutico 1-2 Sport, Salgueiro 2-1 Santa Cruz; second legs at 1st, 2nd
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Santa Cruz 0-0 Sport ; Sport 1-2 Santa Cruz (54 points v 47)
+2016	A	table	@.5-12	4+4	2	0	-	-	-	-	-	-	-	-	oito clubes em dois grupos, 6 matches each; líderes classificados
+2016	P	table	A.a2-4,A.b2-4	6	2	0	-	-	-	-	-	-	-	-	Relegation group, 10 matches each; two relegated
+2016	B	table	@.1-4,A.a1,A.b1	6	2	0	-	-	-	-	-	-	-	-	hexagonal, ida e volta, 10 matches each
+2016	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	pens	B	-	second legs at Náutico 1st, Salgueiro 2nd; (pen. 4-5)
+2016	T	ties	S.l1,S.l2	-	-	-	-	-	2	listed	better	usual	B+S	-	Salgueiro - Náutico ; Náutico - Salgueiro
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	B+S	-	Santa Cruz - Sport ; Sport - Santa Cruz (17 v 11 in B)
+2017	A	table	@.4-12	3+3+3	0	1	-	-	-	-	-	-	-	-	jogam apenas com as equipes dos outros grupos, somente ida, 27 jogos
+2017	P	table	A.4-9	6	2	0	-	-	-	-	-	-	-	-	hexagonal da permanência, ida e volta; dois últimos rebaixados
+2017	B	table	@.1-3,A.1-3	6	2	0	-	-	-	-	-	-	-	-	exclusivamente os resultados obtidos nesta fase; 10 matches each
+2017	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Santa Cruz 1-0 Salgueiro, Sport 3-2 Náutico; second legs at 1st, 2nd
+2017	T	ties	S.l1,S.l2	-	-	-	-	-	2	listed	better	usual	B+S	-	Náutico 1-2 Santa Cruz ; Santa Cruz 1-1 Náutico
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	B+S	-	Sport 1-1 Salgueiro ; Salgueiro 0-1 Sport (23 v 17 in B)
+2018	A	table	all	11	1	0	-	-	-	-	-	-	-	-	turno único; oito primeiros às quartas; Belo Jardim, Pesqueira not in 2019
+2018	G	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	usual	A	-	1x8, 2x7, 3x6, 4x5, jogo único, melhor manda
+2018	S	ties	G.w1,G.w4,G.w2,G.w3	-	-	-	-	-	1	listed	better	usual	A	-	Náutico (1) 3-2 Salgueiro (4), Central (2) 1-0 Sport (3)
+2018	T	ties	S.l1,S.l2	-	-	-	-	-	1	listed	better	usual	A	-	Sport (3rd) 3-0 Salgueiro (4th), one match
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	Central 0-0 Náutico ; Náutico 2-1 Central (1st of A)
+2019	A	table	all	10	1	0	-	-	-	-	-	-	-	-	turno único; oito primeiros às quartas; dois últimos rebaixados
+2019	G	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	1x8, 2x7, 3x6, 4x5, jogo único, melhor manda; pênaltis
+2019	S	ties	G.w1,G.w4,G.w2,G.w3	-	-	-	-	-	1	listed	better	pens	*	-	melhor campanha em casa; pênaltis; Sport v Salgueiro, Náutico v Afogados
+2019	T	ties	S.l1,S.l2	-	-	-	-	-	1	listed	better	pens	*	-	Disputa do 3º lugar em jogo único, pênaltis; Salgueiro (better) 2-3 Afogados
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	melhor campanha no segundo jogo; saldo, pênaltis (4-3)
+2020	A	table	all	10	1	0	-	-	-	-	-	-	-	-	dez equipes em turno apenas de ida
+2020	Q	table	A.7-10	4	1	0	-	-	-	-	-	-	-	-	quadrangular do rebaixamento em três datas; dois rebaixados; 3 matches each
+2020	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, 3º x 6º, 4º x 5º, melhor manda; pênaltis
+2020	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, mando do líder e vice-líder; pênaltis
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	ida e volta, melhor da primeira fase em casa na volta; saldo, pênaltis
+2021	A	table	all	10	1	0	-	-	-	-	-	-	-	-	dez equipes em turno apenas de ida
+2021	Q	table	A.7-10	4	1	0	-	-	-	-	-	-	-	-	quadrangular do rebaixamento em três datas; dois rebaixados; 3 matches each
+2021	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, 3º x 6º, 4º x 5º, melhor manda; pênaltis
+2021	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, mando do líder e vice-líder; pênaltis
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	ida e volta, melhor da primeira fase em casa na volta; saldo, pênaltis
+2022	A	table	all	10	1	0	-	-	-	-	-	-	-	-	dez equipes em turno apenas de ida
+2022	Q	table	A.7-10	4	1	0	-	-	-	-	-	-	-	-	quadrangular do rebaixamento em três datas; dois rebaixados; 3 matches each
+2022	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, 3º x 6º, 4º x 5º, melhor manda; pênaltis
+2022	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, mando do líder e vice-líder; pênaltis
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	ida e volta, melhor da primeira fase em casa na volta; saldo, pênaltis
+2023	A	table	all	13	1	0	-	-	-	-	-	-	-	-	treze clubes em jogos de ida; quatro piores rebaixados
+2023	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, 3º x 6º, 4º x 5º; mandante melhor; pênaltis
+2023	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	1	listed	better	pens	A	-	um jogo, mando do líder e vice-líder; pênaltis; Sport v Petrolina (4º)
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	volta: melhor campanha no primeiro turno; saldo, pênaltis
+2024	A	table	all	10	1	0	-	-	-	-	-	-	-	-	turno único; 9º e 10º caem
+2024	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	3º vs 6º, 4º vs 5º, jogo único, melhor colocada; pênaltis
+2024	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	2	listed	better	pens	A	-	1° vs 4°/5°, 2° vs 3°/6°; ida e volta; P.K. 5x3, 3x4
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	melhor campanha manda o 2º jogo: Sport (1st of A); pênaltis
+2025	A	table	all	10	1	0	-	-	-	-	-	-	-	-	10 equipes jogam entre si uma vez; 8º, 9º e 10º rebaixados
+2025	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	3º x 6º, 4º x 5º, jogo único, mando do melhor; pênaltis
+2025	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	2	listed	better	pens	A	-	vencedores x 1º e 2º, ida e volta, volta em casa; pênaltis
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	volta: melhor desempenho na 1ª fase; empate: pênaltis
+2026	A	table	all	8	1	0	-	-	-	-	-	-	-	-	oito equipes em turno único
+2026	G	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	3º a 6º, ida e volta; Maguary 1-1 2-1 Retrô; saldo, pênaltis
+2026	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	2	listed	better	pens	A	-	Santa Cruz (4v5) v Náutico 1º, Retrô (3v6) v Sport 2º; volta em casa
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	mando: melhor campanha na fase de classificação; saldo, pênaltis

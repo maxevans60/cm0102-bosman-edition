@@ -103,12 +103,12 @@ season	division	club	db_club_id	db_club	db_division	source
 2001/02	Série C (2002)	União Bandeirante Futebol Clube	12035	União Bandeirantes Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Sport Club Ulbra				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Grêmio Esportivo Brasil	1841	Grêmio Esportivo Brasil	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
-2001/02	Série C (2002)	Esporte Clube São Gabriel				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
+2001/02	Série C (2002)	São Gabriel Futebol Clube	10176	Sociedade Esportiva São Gabriel	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Tubarão Futebol Clube	11849	Tubarão Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Sociedade Esportiva Santa Inês				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Tocantins Esporte Clube (Maranhão)				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Palmeiras Nordeste Futebol Ltda.				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
-2001/02	Série C (2002)	Grêmio Esportivo Anápolis				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
+2001/02	Série C (2002)	Grêmio Esportivo Inhumense	4588	Grêmio Esportivo Inhumense	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Novo Horizonte Futebol Clube	8061	Novo Horizonte Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Ponta Grossa Esporte Clube	8944	Ponta Grossa Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
 2001/02	Série C (2002)	Grêmio Maringá S/S Ltda	4589	Grêmio de Esportes Maringá	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_S%C3%A9rie_C
@@ -210,7 +210,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2002/03	Série C (2003)	Uberlândia Esporte Clube	11989	Uberlândia Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
 2002/03	Série C (2003)	Associação Atlética Francana	4156	Associação Atlética Francana	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
 2002/03	Série C (2003)	Clube Atlético Bragantino	1818	Clube Atlético Bragantino	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
-2002/03	Série C (2003)	Rio Branco de Andradas Futebol Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
+2002/03	Série C (2003)	Rio Branco de Andradas Futebol Clube	9569	Clube Rio Branco	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
 2002/03	Série C (2003)	Uberaba Sport Club	11987	Uberaba Sport Club	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
 2002/03	Série C (2003)	Ipatinga Futebol Clube	5412	Ipatinga Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
 2002/03	Série C (2003)	Estrela do Norte Futebol Clube	3680	Estrela do Norte Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_S%C3%A9rie_C
@@ -361,6 +361,113 @@ season	division	club	db_club_id	db_club	db_division	source
 2003/04	Série C (2004)	Clube Esportivo Bento Gonçalves	3658	Clube Esportivo Bento Gonçalves	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2004_-_S%C3%A9rie_C
 2003/04	Série C (2004)	Clube Atlético Lages				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2004_-_S%C3%A9rie_C
 2003/04	Série C (2004)	Itacuruba Sport Club				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2004_-_S%C3%A9rie_C
+2004/05	Série A (2005)	Sport Club Corinthians Paulista	2727	Sport Club Corinthians Paulista	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Sport Club Internacional	5396	Sport Club Internacional	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Goiás Esporte Clube	4465	Goiás Esporte Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Sociedade Esportiva Palmeiras	8542	Sociedade Esportiva Palmeiras	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Fluminense Football Club	4092	Fluminense Football Club	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Club Athletico Paranaense	1021	Clube Atlético Paranaense	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Paraná Clube	8587	Paraná Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Cruzeiro Esporte Clube	2833	Cruzeiro Esporte Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Botafogo de Futebol e Regatas	1783	Botafogo de Futebol e Regatas	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Santos Futebol Clube	10158	Santos Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	São Paulo Futebol Clube	10183	São Paulo Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Club de Regatas Vasco da Gama	12285	Clube de Regatas Vasco da Gama	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Fortaleza Esporte Clube	4132	Fortaleza Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Associação Atlética Ponte Preta	8948	Associação Atlética Ponte Preta	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Clube de Regatas do Flamengo	4058	Clube de Regatas do Flamengo	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Figueirense Futebol Clube	4021	Figueirense Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Esporte Clube Juventude	5689	Esporte Clube Juventude	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	São Caetano Futebol	10172	Associação Desportiva São Caetano	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Coritiba Foot Ball Club	2733	Coritiba Football Club	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Clube Atlético Mineiro	1016	Clube Atlético Mineiro	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Paysandu Sport Club	8642	Paysandu Sport Club	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série A (2005)	Brasiliense Futebol Clube	1843	Brasiliense Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_A
+2004/05	Série B (2005)	Associação Atlética Anapolina	705	Associação Atlética Anapolina	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Avaí Futebol Clube	1075	Avaí Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Esporte Clube Bahia	1227	Esporte Clube Bahia	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Sociedade Esportiva e Recreativa Caxias do Sul	2309	Sociedade Esportiva Caxias do Sul	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Ceará Sporting Club	2318	Ceará Sporting Club	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Clube de Regatas Brasil	2077	Clube de Regatas Brasil	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Criciúma Esporte Clube	2802	Criciúma Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Sociedade Esportiva do Gama	4289	Sociedade Esportiva do Gama	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Grêmio Foot-Ball Porto Alegrense	4586	Grêmio Foot-Ball Porto-Alegrense	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Guarani Futebol Clube	4647	Guarani Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Ituano Futebol Clube	5478	Ituano Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Marília Atlético Clube	7100	Marília Atlético Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Clube Náutico Capibaribe	7792	Clube Náutico Capibaribe	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Paulista Futebol Clube	3704	Paulista FC	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Associação Portuguesa de Desportos	9002	Associação Portuguesa de Desportos	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Santa Cruz Futebol Clube	10127	Santa Cruz Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Esporte Clube Santo André	10154	Esporte Clube Santo André	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	São Raimundo Esporte Clube (Manaus)	10187	São Raimundo Esporte Clube (AM)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Sport Club do Recife	10912	Sport Club do Recife	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	União Agrícola Barbarense Futebol Clube	12036	União Agrícola Barbarense Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Vila Nova Futebol Clube	12471	Vila Nova Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série B (2005)	Esporte Clube Vitória	12552	Esporte Clube Vitória	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_B
+2004/05	Série C (2005)	Nacional Futebol Clube (Amazonas)	7711	Nacional Futebol Clube (AM)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Independência Futebol Clube	5341	Independência Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Grêmio Atlético Coariense				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Sociedade Esportiva Vila Aurora				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	São Raimundo Esporte Clube (Pará)	10188	São Raimundo Esporte Clube (PA)	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Luverdense Esporte Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Ji-Paraná Futebol Clube	5614	Ji-Paraná Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Clube do Remo	9475	Clube do Remo	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Abaeté Futebol Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Sociedade Esportiva e Recreativa São José	10178	Sociedade Esportiva São José	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	São Raimundo Esporte Clube (Roraima)	10189	São Raimundo Esporte Clube (RR)	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Moto Club	7592	Moto Clube de São Luís	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Tocantinópolis Esporte Clube	11621	Tocantinópolis Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Sociedade Imperatriz de Desportos	5333	Sociedade Imperatriz de Desportos	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Parnahyba Sport Club				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Ferroviário Atlético Clube (Fortaleza)	3999	Ferroviário Atlético Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Desportiva Recreativa Cultural Icasa				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Serrano Futebol Clube (PE)				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Piauí Esporte Clube	8786	Piauí Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Atlética Coruripe				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	América Futebol Clube (Rio Grande do Norte)	663	América Futebol Clube (RN)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Nacional Atlético Clube (Patos, 2005)				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Desportiva Vitória	12553	Associação Desportiva Vitória	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Treze Futebol Clube	11789	Treze Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	ABC Futebol Clube	56	ABC Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Agremiação Sportiva Arapiraquense	147	Agremiação Sportiva Arapiraquense	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Cultural Esporte Clube Baraúnas	1338	Associação Esportiva Clube Baraúnas	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Club Sportivo Sergipe	10354	Club Sportivo Sergipe	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Olímpica de Itabaiana	5466	Associação Olímpica de Itabaiana	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Esporte Clube Ipitanga				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Juazeiro Social Clube	5653	Juazeiro Social Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Ipatinga Futebol Clube	5412	Ipatinga Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Serra Futebol Clube	10357	Serra Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Americano Futebol Clube	679	Americano Futebol Clube (RJ)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Estrela do Norte Futebol Clube	3680	Estrela do Norte Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Clube Atlético Sorocaba	10781	Clube Atlético Sorocaba	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Mogi Mirim Esporte Clube	7461	Mogi Mirim Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Madureira Esporte Clube	6945	Madureira Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Atlética Portuguesa	9006	Associação Atlética Portuguesa	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Londrina Esporte Clube	6725	Londrina Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Clube Esportivo Nova Esperança	8052	Centro Esportivo Nova Esperança	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Cianorte Futebol Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Operário Futebol Clube	8306	Operário Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Ceilândia Esporte Clube	2321	Ceilândia Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Paranoá Esporte Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Mineiros Esporte Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Grêmio Esportivo Inhumense	4588	Grêmio Esportivo Inhumense	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Rio Branco Esporte Clube	9571	Rio Branco Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Ituiutaba Esporte Clube	5479	Ituiutaba Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	União São João Esporte Clube	12043	União São João Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	América Futebol Clube (SP)	664	América Futebol Clube (SP)	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Villa Nova Atlético Clube	12490	Villa Nova Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Volta Redonda Futebol Clube	12591	Volta Redonda Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Desportiva Cabofriense	2109	Associação Desportiva Cabofriense	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	América Futebol Clube (Belo Horizonte)	660	América Futebol Clube (MG)	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Esporte Clube Novo Hamburgo	8060	Esporte Clube Novo Hamburgo	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Joinville Esporte Clube	5636	Joinville Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Associação Desportiva Atlética do Paraná				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Iraty Sport Club	5427	Iraty Sport Club	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Grêmio Esportivo Glória				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Sport Clube Gaúcho				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Atlético de Ibirama				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
+2004/05	Série C (2005)	Clube Náutico Marcílio Dias	7079	Clube Náutico Marcílio Dias	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_S%C3%A9rie_C
 2005/06	Série A (2006)	Club Athletico Paranaense	1021	Clube Atlético Paranaense	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_A
 2005/06	Série A (2006)	Botafogo de Futebol e Regatas	1783	Botafogo de Futebol e Regatas	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_A
 2005/06	Série A (2006)	Sport Club Corinthians Paulista	2727	Sport Club Corinthians Paulista	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_A
@@ -406,7 +513,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2005/06	Série C (2006)	Clube Municipal Ananindeua				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
 2005/06	Série C (2006)	Amapá Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
 2005/06	Série C (2006)	São Raimundo Esporte Clube (Roraima)	10189	São Raimundo Esporte Clube (RR)	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
-2005/06	Série C (2006)	Operário Futebol Clube Ltda				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
+2005/06	Série C (2006)	Operário Futebol Clube (Várzea Grande)				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
 2005/06	Série C (2006)	Araguaína Futebol e Regatas				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
 2005/06	Série C (2006)	Sport Club Ulbra Ji-Paraná				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
 2005/06	Série C (2006)	Ríver Atlético Clube	9590	River Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_S%C3%A9rie_C
@@ -504,6 +611,70 @@ season	division	club	db_club_id	db_club	db_division	source
 2006/07	Série B (2007)	Santa Cruz	10127	Santa Cruz Futebol Clube	Brazilian National Second Division	https://en.wikipedia.org/wiki/2007_Campeonato_Brasileiro_Série_B
 2006/07	Série B (2007)	Remo	9475	Clube do Remo	Brazilian National Second Division	https://en.wikipedia.org/wiki/2007_Campeonato_Brasileiro_Série_B
 2006/07	Série B (2007)	Ituano	5478	Ituano Futebol Clube	Brazilian National Second Division	https://en.wikipedia.org/wiki/2007_Campeonato_Brasileiro_Série_B
+2006/07	Série C (2007)	ABC Futebol Clube	56	ABC Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	ADAP/Galo Maringá Futebol Clube	3095	ADAP Galo Maringá	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Esporte Clube Águia Negra	20	Esporte Clube Águia Negra	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Amapá Clube	12159	Amapá Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	America Football Club (Rio de Janeiro)	662	América Football Club (RJ)	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	América Futebol Clube (Sergipe)	1045	América Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Municipal Ananindeua	12147	Clube Municipal Ananindeua	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Araguaína Futebol e Regatas	1580	Araguaína Futebol e Regatas	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Agremiação Sportiva Arapiraquense	147	Agremiação Sportiva Arapiraquense	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Atlético Cajazeirense de Desportos	996	Atlético Cajazeirense de Desportos	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Alagoinhas Atlético Clube	990	Alagoinhas Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Atlético Clube Goianiense	1007	Atlético Clube Goianiense	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Esporte Clube Bahia	1227	EC Bahia	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Barras Futebol Club	3673	Barras Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Atlético Bragantino	1818	Clube Atlético Bragantino	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Cacerense Esporte Clube	11886	Cacerense Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Sociedade Esportiva e Recreativa Caxias do Sul	2309	Sociedade Esportiva Caxias do Sul	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Desportiva Confiança	2696	Associação Desportiva Confiança	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Ceilândia Esporte Clube	2321	Ceilândia Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Esportivo Nova Esperança	1951	Centro Esportivo Nova Esperança	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Central Sport Club	2337	Central Sport Club	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Chapecoense de Futebol	2412	Associação Chapecoense de Futebol	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Atlética Coruripe	6891	Associação Atlética Coruripe	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Recreativo e Atlético Catalano	2076	Clube Recreativo e Atlético Catalano	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Esporte Clube Democrata	2987	Esporte Clube Democrata	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Esportivo Bento Gonçalves	3658	Clube Esportivo Bento Gonçalves	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Esportivo Guará				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Nacional Fast Clube	3949	Nacional Fast Club	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Friburguense Atlético Clube	4194	Friburguense Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Grêmio Esportivo Jaciara	11885	Grêmio Esportivo Jaciarense	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Guarani Futebol Clube	4647	Guarani Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Desportiva Recreativa Cultural Icasa	1259	Icasa Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Sociedade Imperatriz de Desportos	5333	Sociedade Imperatriz de Desportos	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Itapipoca Esporte Clube	5474	Itapipoca Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Itumbiara Esporte Clube	5480	Itumbiara Esporte Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Jaguaré Esporte Clube	12422	Ássociação Jaguaré Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Desportiva Jaruense	2712	Clube Esportivo Jaruense	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Joinville Esporte Clube	5636	Joinville Esporte Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Atlético Juventus	5694	Clube Atlético Juventus	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Linhares Futebol Clube				https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Madureira Esporte Clube	6945	Madureira Esporte Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Nacional Futebol Clube (Amazonas)	7711	Nacional Futebol Clube (AM)	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Nacional Atlético Clube (Patos)	2711	Nacional Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Esporte Clube Noroeste	7997	Esporte Clube Noroeste	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Atlético Clube Paranavaí	7194	Clube Atlético Paranavaí	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Paysandu Sport Club	8642	Paysandu Sport Club	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Esporte Clube Poções	8857	Esporte Clube Poções	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Associação Cultural e Desportiva Potiguar	9015	Associação Cultural e Desportiva Potiguar	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Clube Atlético do Porto	8984	Clube Atlético do Porto	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Rio Branco Football Club	9567	Rio Branco Football Club	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Rio Claro Futebol Clube	1844	Rio Claro Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	River Atlético Clube	9590	River Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Roma Esporte Apucarana	5731	Roma Esporte Apucarana	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Sampaio Corrêa Futebol Clube	10024	Sampaio Corrêa Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	São Raimundo Esporte Clube (Manaus)	10187	São Raimundo Esporte Clube (AM)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	São Raimundo Esporte Clube (Roraima)	10189	São Raimundo Esporte Clube (RR)	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Sertãozinho Futebol Clube	1004	Sertãozinho Futebol Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Tuna Luso Brasileira	11861	Tuna Luso Brasileira	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Tupi Football Club	11870	Tupi Football Club	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Sport Club Ulbra	2940	Sport Club Ulbra	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Vera Cruz Futebol Clube	5721	Vera Cruz Futebol Clube	none	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Vila Nova Futebol Clube	12471	Vila Nova Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Villa Nova Atlético Clube	12490	Villa Nova Atlético Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
+2006/07	Série C (2007)	Volta Redonda Futebol Clube	12591	Volta Redonda Futebol Clube	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_S%C3%A9rie_C
 2007/08	Série A (2008)	Clube Atlético Mineiro	1016	Clube Atlético Mineiro	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2008_-_S%C3%A9rie_A
 2007/08	Série A (2008)	Clube Atlético Paranaense	1021	Clube Atlético Paranaense	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2008_-_S%C3%A9rie_A
 2007/08	Série A (2008)	Botafogo de Futebol e Regatas	1783	Botafogo de Futebol e Regatas	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2008_-_S%C3%A9rie_A
@@ -635,7 +806,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2008/09	Série B (2009)	Brasiliense Futebol Clube	1843	Brasiliense Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
 2008/09	Série B (2009)	Campinense Clube	2173	Campinense Clube	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
 2008/09	Série B (2009)	Ceará Sporting Club	2318	Ceará Sporting Club	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
-2008/09	Série B (2009)	Clube de Regatas Brasil	2077	Clube de Regatas Brasil	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
+2008/09	Série B (2009)	Ipatinga Futebol Clube	5412	Ipatinga Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
 2008/09	Série B (2009)	Duque de Caxias Futebol Clube	3343	Duque de Caxias Futebol Clube	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
 2008/09	Série B (2009)	Figueirense Futebol Clube	4021	Figueirense Futebol Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
 2008/09	Série B (2009)	Fortaleza Esporte Clube	4132	Fortaleza Esporte Clube	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2009_-_S%C3%A9rie_B
@@ -1685,6 +1856,6 @@ season	division	club	db_club_id	db_club	db_division	source
 2025/26	Série C (2026)	Maranhão Atlético Clube	7072	Maranhão AC	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
 2025/26	Série C (2026)	Maringá Futebol Clube (2010)	8444	Maringá FC	Brazilian National Third Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
 2025/26	Série C (2026)	Paysandu Sport Club	8642	Paysandu SC	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
-2025/26	Série C (2026)	Santa Cruz Futebol Clube	6124	Santa Cruz Futebol Clube	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
+2025/26	Série C (2026)	Santa Cruz Futebol Clube	5731	Santa Cruz FC (PE)	A Lower Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
 2025/26	Série C (2026)	Volta Redonda Futebol Clube	8697	Volta Redonda Futebol Clube (RJ)	Brazilian National Second Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C
 2025/26	Série C (2026)	Ypiranga Futebol Clube (Erechim)	1186	Ypiranga FC	Brazilian National First Division	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_S%C3%A9rie_C

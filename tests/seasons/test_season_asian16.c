@@ -51,6 +51,14 @@ void season_from_abs_day(long z, int *y, int *m, int *d) { (void)z; *y = 2004, *
 int season_day_of_year(int y, int m, int d) { (void)y, (void)m; return d; }
 void season_weekday_date(int y, int m, int d, int wd, int *oy, int *om, int *od) { (void)wd; *oy = y, *om = m, *od = d; }
 void season_intl_shift_more(int days) { (void)days; }
+void season_shape_form(uint32_t comp, int season, const char *form);
+void season_shape_form(uint32_t comp, int season, const char *form) { (void)comp, (void)season, (void)form; }
+/* No qualifying (slice 29c): the finals as before it. */
+int season_nat_qual_finalists(int comp, int finals, uint32_t *out, int max);
+int season_nat_qual_finalists(int comp, int finals, uint32_t *out, int max) { (void)comp, (void)finals, (void)out, (void)max; return 0; }
+void season_nat_qual_note(int comp, int finals, char *out, int room);
+void season_nat_qual_note(int comp, int finals, char *out, int room) { (void)comp, (void)finals, (void)room; *out = 0; }
+
 int season_intl_shift_now(void) { return 0; }
 int season_intl_host_ids(uint32_t key, int year, int ids[6]) { (void)key, (void)year, (void)ids; return 0; }
 int season_intl_confed_june(void) { return 1; }    /* original-faults group confed acts (items 157 to 159) */

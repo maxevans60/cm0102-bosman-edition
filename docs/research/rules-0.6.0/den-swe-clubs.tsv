@@ -372,7 +372,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2008/09	Danish 2nd Division group 2	FC Fyn	9878	FC Fyn	Danish Second Division	https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
 2008/09	Danish 2nd Division group 2	OB 2 (reserve team)				https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
 2008/09	Danish 2nd Division group 2	Brabrand IF	9351	Brabrand IF	Danish Second Division	https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
-2008/09	Danish 2nd Division group 2	Blokhus FC				https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
+2008/09	Danish 2nd Division group 2	Blokhus FC	5602	Jetsmark Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
 2008/09	Danish 2nd Division group 2	Esbjerg 2 (reserve team)				https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
 2008/09	Danish 2nd Division group 2	Randers Freja (RFC 2) (reserve team)				https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
 2008/09	Danish 2nd Division group 2	Hobro IK	7362	Hobro IK	Danish Second Division	https://en.wikipedia.org/wiki/2008%E2%80%9309_Danish_2nd_Division
@@ -397,9 +397,9 @@ season	division	club	db_club_id	db_club	db_division	source
 2009/10	Danish 2nd Division group 1	Greve Fodbold	4598	Greve Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 1	Lolland-Falster Alliancen	7686	Lolland-Falster Alliancen	Danish Second Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 1	Stenløse BK	9719	Stenløse Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
-2009/10	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund				https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
+2009/10	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund	536	Albertslund Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 1	Boldklubben 1908	1134	Boldklubben af 1908	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
-2009/10	Danish 2nd Division group 1	Allerød FK				https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
+2009/10	Danish 2nd Division group 1	Allerød FK	6577	Lillerød Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 1	BK Skjold	10612	Boldklubben Skjold	Danish Second Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 2	FC Hjørring	5073	Hjørring Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
 2009/10	Danish 2nd Division group 2	Hobro IK	7362	Hobro IK	A Lower Division	https://en.wikipedia.org/wiki/2009%E2%80%9310_Danish_2nd_Division
@@ -427,10 +427,10 @@ season	division	club	db_club_id	db_club	db_division	source
 2010/11	Danish 2nd Division group 1	Vanløse IF	12251	Vanløse Idræts Forening	Danish Second Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	Herlev IF	5003	Herlev Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	Stenløse BK	9719	Stenløse Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
-2010/11	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund				https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
+2010/11	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund	536	Albertslund Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	BK Skjold	10612	Boldklubben Skjold	Danish Second Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	Frederikssund IK	4175	Fredrikssund Idrætsklub	A Lower Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
-2010/11	Danish 2nd Division group 1	Allerød FK				https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
+2010/11	Danish 2nd Division group 1	Allerød FK	6577	Lillerød Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	Greve Fodbold	4598	Greve Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 1	Ballerup-Skovlunde Fodbold				https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
 2010/11	Danish 2nd Division group 2	Blokhus FC	5602	Blokhus Football Club	Danish Second Division	https://en.wikipedia.org/wiki/2010%E2%80%9311_Danish_2nd_Division
@@ -464,7 +464,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2011/12	Danish 2nd Division group 1	Vanløse IF	12251	Vanløse Idræts Forening	Danish Second Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 1	Boldklubben af 1893	1140	Boldklubben af 1893	Danish Second Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 1	SC Egedal				https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
-2011/12	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund				https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
+2011/12	Danish 2nd Division group 1	Boldklubberne Glostrup Albertslund	536	Albertslund Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 2	FC Fyn	9878	FC Fyn	Danish First Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 2	Næsby BK	7773	Næsby Boldklub	Danish Second Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 2	Varde IF	12265	Varde Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
@@ -480,7 +480,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2011/12	Danish 2nd Division group 2	Aarup BK				https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 2	Lindholm IF	6599	Lindholm Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2011/12	Danish 2nd Division group 2	BK Skjold	10612	Boldklubben Skjold	A Lower Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
-2011/12	Danish 2nd Division group 2	Viby IF				https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
+2011/12	Danish 2nd Division group 2	Viby IF	12418	Viby Idrætspark	A Lower Division	https://en.wikipedia.org/wiki/2011%E2%80%9312_Danish_2nd_Division
 2012/13	Danish 2nd Division group 1	Hvidovre IF	5232	Hvidovre Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2012%E2%80%9313_Danish_2nd_Division
 2012/13	Danish 2nd Division group 1	FC Helsingør	4971	FC Helsingør	Danish Second Division	https://en.wikipedia.org/wiki/2012%E2%80%9313_Danish_2nd_Division
 2012/13	Danish 2nd Division group 1	Rishøj Boldklub	6144	Rishøj Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2012%E2%80%9313_Danish_2nd_Division
@@ -622,7 +622,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2016/17	Danish 2nd Division group 3	Kjellerup IF	1136	Kjellerup IF	A Lower Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
 2016/17	Danish 2nd Division group 3	Aarhus Fremad	3761	Aarhus Fremad	Danish Second Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
 2016/17	Danish 2nd Division group 3	Odder IGF	8156	Odder IGF	Danish Second Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
-2016/17	Danish 2nd Division group 3	VSK Aarhus				https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
+2016/17	Danish 2nd Division group 3	VSK Aarhus	10622	Skovbakken IK	Danish Second Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
 2016/17	Danish 2nd Division group 3	Jammerbugt FC	5602	Jammerbugt FC	Danish Second Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
 2016/17	Danish 2nd Division group 3	Vejgaard BK	10576	Vejgaard Boldspilklub	A Lower Division	https://en.wikipedia.org/wiki/2016%E2%80%9317_Danish_2nd_Division
 2017/18	Danish 2nd Division group 1	Hvidovre IF	5232	Hvidovre IF	Danish Second Division	https://en.wikipedia.org/wiki/2017%E2%80%9318_Danish_2nd_Division
@@ -2038,7 +2038,7 @@ season	division	club	db_club_id	db_club	db_division	source
 2005/06	Danish 2nd Division group 2	Hvidovre IF	5232	Hvidovre	Danish Second Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	Brøndby IF 2				https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	KB (FC København 2)				https://www.danskfodbold.com/tabel.php?seasonid=2006
-2005/06	Danish 2nd Division group 2	BSV				https://www.danskfodbold.com/tabel.php?seasonid=2006
+2005/06	Danish 2nd Division group 2	BSV	12311	Vedbæk Boldklub	A Lower Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	Glostrup FK	4448	Glostrup FK	Danish Second Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	B 93	1140	Boldklubben af 1893	Danish First Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	FC Roskilde	9671	Roskilde Boldklub Af 1906	A Lower Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
@@ -2047,3 +2047,31 @@ season	division	club	db_club_id	db_club	db_division	source
 2005/06	Danish 2nd Division group 2	Stenløse BK				https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	Værløse BK				https://www.danskfodbold.com/tabel.php?seasonid=2006
 2005/06	Danish 2nd Division group 2	BK Avarta	1084	Boldklubben Avarta	A Lower Division	https://www.danskfodbold.com/tabel.php?seasonid=2006
+2006/07	Danish 2nd Division group 1	Lolland Falster Alliancen	7686	Lolland-Falster Alliancen	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Brøndby 2 (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Hvidovre IF	5232	Hvidovre	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	FC Roskilde	9671	FC Roskilde	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	KB (FCK 2) (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	B.93	1140	Boldklubben af 1893	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Slagelse BI	10631	Slagelse Boldklub & Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Holbæk B&I	5097	Holbæk Bold- og Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Greve Fodbold	4598	Greve Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Brønshøj BK	1923	Brønshøj Boldklub	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Skovlunde IF	58	Skovlunde Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Glostrup FK	4448	Glostrup FK - IF 32	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	Stenløse BK	9719	Stenløse Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 1	AB 70	12901	Amager Boldklub af 1970	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Skive IK	10608	Skive Idrætsklub	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Ikast FS (FCM 2) (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	FC Fyn	9878	FC Fyn	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Silkeborg 2 (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Jetsmark IF	5602	Jetsmark Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Esbjerg 2 (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Næsby BK	7773	Næsby Boldklub	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Hobro IK	7362	Hobro IK	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Vejle 2 (reserve team)				https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	FC Hjørring	5073	Hjørring Idrætsforening	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Varde IF	12265	Varde Idrætsforening	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	Holstebro BK	5109	Holstebro Boldklub	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	BK Skjold	10612	Boldklubben Skjold	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2006/07	Danish 2nd Division group 2	BK Søllerød-Vedbæk	12311	Vedbæk Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions

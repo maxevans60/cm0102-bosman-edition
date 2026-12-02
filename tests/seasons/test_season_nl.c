@@ -236,21 +236,49 @@ static void check_paths(void)
 
 /* Part b: the CONCACAF moves with test places (nation ids 100 on, group places in order). 2022-23 to 2023-24:
  * no one goes down, the B and C winners go up, so the leagues grow to 16, 16 and 9. 2023-24 to 2024-25 (League A
- * of 4 groups of 4, decision 11): the last of each A and B group go down, the B and C winners and the best C
+ * of 2 groups of 6 and 4 byes, C32): the fifth and sixth of each A group and the last of each B group go down, the B and C winners and the best C
  * runner-up go up. */
 static int concacaf_rows(const SeasonNlEdition *e, SeasonNlRow *rows)
 {
     int n = 0, nation = 100;
+    /* C32: the nations with byes (group 0, place 1 of the ranking, season_nl.c read_results). */
+    for (int k = 0; k < e->byes; k++) rows[n++] = (SeasonNlRow){nation++, 0, 0, 1, 0, 100 - k, 0, 0, 0};
     for (int l = 0; l < e->leagues; l++)
-        for (int k = 0; k < e->size[l]; k++) {
+        for (int k = 0; k < e->size[l] - (l ? 0 : e->byes); k++) {
             int g = k % e->groups[l], pos = k / e->groups[l];
             rows[n++] = (SeasonNlRow){nation++, l, g + 1, pos + 1, 4, 12 - 3 * pos - g % 2, 0, 0, 0};
         }
     return n;
 }
 
+/* C32: each nation of a League A group has 4 matches, 2 at home, at most one a day. */
+static void check_swiss(void)
+{
+    for (int n = 4; n <= 6; n++) {
+        int8_t h[NL_SWISS_DAYS][3], a[NL_SWISS_DAYS][3];
+        int each, home[6] = {0}, away[6] = {0}, days = season_nl_swiss(n, &each, h, a);
+        CHECK(days == (n == 5 ? 5 : 4) && each == n / 2, "swiss %d: %d days of %d", n, days, each);
+        for (int d = 0; d < days; d++) {
+            int seen[6] = {0};
+            for (int i = 0; i < each; i++) home[h[d][i]]++, away[a[d][i]]++, seen[h[d][i]]++, seen[a[d][i]]++;
+            for (int k = 0; k < n; k++) CHECK(seen[k] <= 1, "swiss %d day %d: nation %d plays twice", n, d, k);
+        }
+        for (int k = 0; k < n; k++) CHECK(home[k] == 2 && away[k] == 2, "swiss %d: nation %d %d home %d away", n, k, home[k], away[k]);
+    }
+    int each;
+    int8_t h[NL_SWISS_DAYS][3], a[NL_SWISS_DAYS][3];
+    CHECK(!season_nl_swiss(3, &each, h, a), "no list for 3");
+    /* 2026-27: pot 1 at home to 2 and 4, away to 2 and 5; pot 6 at home to 2 and 5, away to 3 and 5 (the page). */
+    season_nl_swiss(6, &each, h, a);
+    int met[6][6] = {{0}};
+    for (int d = 0; d < 4; d++)
+        for (int i = 0; i < 3; i++) met[h[d][i]][a[d][i]]++;
+    CHECK(met[0][1] && met[0][3] && met[1][0] && met[4][0] && met[5][1] && met[5][4] && met[2][5] && met[4][5], "the pots of 2026-27");
+}
+
 static void check_concacaf(void)
 {
+    check_swiss();
     const char *pairs[][2] = {{"2022-23", "2023-24"}, {"2023-24", "2024-25"}};
     for (int p = 0; p < 2; p++) {
         const SeasonNlEdition *from = edition("CONCACAF", pairs[p][0]), *to = edition("CONCACAF", pairs[p][1]);
@@ -301,7 +329,7 @@ static void check_concacaf(void)
             CHECK(size[0] == 16 && size[1] == 16 && size[2] == 11, "sizes with two new nations %d %d %d", size[0],
                   size[1], size[2]);
             for (int l = 0; l < e->leagues; l++)
-                CHECK(size[l] <= 4 * e->groups[l], "league %c: %d nations in %d groups (a group of five)", 'A' + l,
+                CHECK(l == 0 ? size[l] - e->byes <= 6 * e->groups[l] : size[l] <= 4 * e->groups[l], "league %c: %d nations in %d groups (a group of five)", 'A' + l,
                       size[l], e->groups[l]);
             /* A short competition: the room that the nations of the edition before leave is in B (no C nations,
              * three of B gone). Both new nations take it, the one of A because A is full. */
@@ -318,11 +346,12 @@ static void check_concacaf(void)
             CHECK(size[0] == 16 && size[1] == 15 && size[2] == 0, "short sizes %d %d %d", size[0], size[1], size[2]);
         }
     }
-    CHECK(season_nl_gold_cup_count == 12 && season_nl_gold_cups[0].year == 2005 && season_nl_gold_cups[0].teams == 12,
-          "the Gold Cups from 2005 (12 teams)");
+    CHECK(season_nl_gold_cup_count == 14 && season_nl_gold_cups[0].year == 2002 && season_nl_gold_cups[0].teams == 12,
+          "the Gold Cups from 2002 (12 teams)");
     for (int i = 0; i < season_nl_gold_cup_count; i++)
         CHECK(season_nl_gold_cups[i].teams == (season_nl_gold_cups[i].year >= 2019 ? 16 : 12) &&
-              season_nl_gold_cups[i].start.month >= 6 && season_nl_gold_cups[i].start.month <= 7,
+              season_nl_gold_cups[i].start.month >= (season_nl_gold_cups[i].year == 2002 ? 1 : 6) &&
+              season_nl_gold_cups[i].start.month <= 7,
               "Gold Cup %d: %d teams from %d.%d", season_nl_gold_cups[i].year, season_nl_gold_cups[i].teams,
               season_nl_gold_cups[i].start.day, season_nl_gold_cups[i].start.month);
 }
@@ -337,6 +366,129 @@ static int season_nl_day_of_year_test(int day, int month, int year)
 
 /* World Cups in 2026, 2030, 2034 and every 4 years after. */
 static int wc_years(int y) { return y >= 2026 && (y - 2026) % 4 == 0; }
+
+/* ---- The quarter-finals and the ties between leagues (0.7.4 slice 29, C31) ---- */
+
+static int last_index(int n) { return n - 1; }
+static int rnd_state;
+static int cycle(int n) { return rnd_state++ % n; }
+
+/* Rows of an edition: every group full, nation id = league * 100 + group * 10 + place; the points fall with the group,
+ * so group 1 ranks first at each place. */
+static int full_rows(const SeasonNlEdition *e, SeasonNlRow *rows)
+{
+    int n = 0;
+    for (int l = 0; l < e->leagues; l++)
+        for (int i = 0; i < e->size[l]; i++) {
+            int g = i % e->groups[l] + 1, pos = i / e->groups[l] + 1;
+            rows[n++] = (SeasonNlRow){l * 100 + g * 10 + pos, l, g, pos, 6, 40 - 10 * pos - g, 0, 0, 0, 0};
+        }
+    season_nl_rank(rows, n);
+    return n;
+}
+
+static int league_of(const SeasonNlRow *rows, const int *next, int n, int nation)
+{
+    for (int i = 0; i < n; i++)
+        if (rows[i].nation == nation) return next[i];
+    return -1;
+}
+
+static void check_ties(void)
+{
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    SeasonNlTie t[NL_MAX_TIES];
+    int next[NL_MAX_NATIONS];
+    const SeasonNlEdition *e18 = edition("UEFA", "2018-19"), *e20 = edition("UEFA", "2020-21"),
+                          *e22 = edition("UEFA", "2022-23"), *e24 = edition("UEFA", "2024-25"),
+                          *e26 = edition("UEFA", "2026-27"), *c24 = edition("CONCACAF", "2024-25");
+    if (!e18 || !e20 || !e22 || !e24 || !e26 || !c24) {
+        CHECK(0, "no edition");
+        return;
+    }
+    int n = full_rows(e18, rows);
+    for (int s = NL_STAGE_QF; s <= NL_STAGE_LATE; s++)
+        CHECK(!season_nl_ties(e18, rows, n, s, last_index, t), "2018-19 has no ties (stage %d)", s);
+    n = full_rows(c24, rows);
+    CHECK(!season_nl_ties(c24, rows, n, NL_STAGE_QF, last_index, t) && !c24->third, "CONCACAF: slice 28 (C32)");
+    CHECK(e18->third == 2 && e20->third == 1 && e24->third == 1, "the third place match: extra time in 2019 only");
+
+    /* 2020-21: 1 v 4 and 2 v 3 of the League C fourths, the higher at home in the second leg. */
+    n = full_rows(e20, rows);
+    CHECK(season_nl_ties(e20, rows, n, NL_STAGE_LATE, last_index, t) == 2 && t[0].first == 244 && t[0].second == 214 &&
+          t[1].first == 234 && t[1].second == 224, "2020-21 play-outs %d-%d %d-%d", t[0].first, t[0].second, t[1].first,
+          t[1].second);
+    CHECK(!season_nl_ties(e20, rows, n, NL_STAGE_QF, last_index, t) && e20->late1.day == 24 && e20->late1.month == 3 &&
+          e20->late1.year == 2 && e20->late_gap == 5, "2020-21: no quarter-finals, play-outs on 24 and 29 March 2022");
+    season_nl_tie_result(rows, n, 244, 214);             /* the lowest wins, the best and the third lose */
+    season_nl_tie_result(rows, n, 224, 234);
+    CHECK(season_nl_next_leagues(e20, e22, rows, n, next) == n && league_of(rows, next, n, 214) == 3 &&
+          league_of(rows, next, n, 234) == 3 && league_of(rows, next, n, 244) == 2 && league_of(rows, next, n, 224) == 2,
+          "2020-21: the losers of the play-outs go down");
+    n = full_rows(e20, rows);
+    CHECK(season_nl_next_leagues(e20, e22, rows, n, next) == n && league_of(rows, next, n, 244) == 3 &&
+          league_of(rows, next, n, 234) == 3 && league_of(rows, next, n, 214) == 2,
+          "2020-21 with no play-outs: the two lowest go down");
+
+    /* 2022-23: the two lowest fourths. */
+    n = full_rows(e22, rows);
+    CHECK(season_nl_ties(e22, rows, n, NL_STAGE_LATE, last_index, t) == 1 && t[0].first == 244 && t[0].second == 234,
+          "2022-23 play-out %d-%d", t[0].first, t[0].second);
+    season_nl_tie_result(rows, n, 244, 234);
+    CHECK(season_nl_next_leagues(e22, e24, rows, n, next) == n && league_of(rows, next, n, 234) == 3 &&
+          league_of(rows, next, n, 244) == 2, "2022-23: the loser goes down");
+
+    /* 2024-25: quarter-finals, A3 v B2, B3 v C2, and in March 2026 the two best C4 v D2. Each draw. */
+    n = full_rows(e24, rows);
+    int seen[4][4] = {{0}};
+    for (rnd_state = 0; rnd_state < 9;) {
+        int k = season_nl_ties(e24, rows, n, NL_STAGE_QF, cycle, t);
+        CHECK(k == 4, "2024-25: %d quarter-finals", k);
+        for (int i = 0; i < k; i++) {
+            CHECK(t[i].second % 10 == 1 && t[i].first % 10 == 2 && t[i].second / 100 == 0 && t[i].first / 100 == 0,
+                  "quarter-final %d: %d v %d", i, t[i].first, t[i].second);
+            CHECK(t[i].first / 10 != t[i].second / 10, "quarter-final %d: one group", i);
+            seen[t[i].second / 10 - 1][t[i].first / 10 - 1] = 1;
+        }
+    }
+    for (int a = 0; a < 4; a++)
+        for (int b = 0; b < 4; b++) CHECK(seen[a][b] == (a != b), "quarter-final draw of groups %d and %d", a + 1, b + 1);
+    CHECK(season_nl_ties(e24, rows, n, NL_STAGE_MARCH, last_index, t) == 8, "2024-25: 8 play-offs in March");
+    for (int i = 0; i < 8; i++)
+        CHECK(t[i].second / 100 == (i < 4 ? 0 : 1) && t[i].second % 10 == 3 && t[i].first / 100 == (i < 4 ? 1 : 2) &&
+              t[i].first % 10 == 2, "2024-25 play-off %d: %d v %d", i, t[i].first, t[i].second);
+    for (int i = 0; i < 8; i++) season_nl_tie_result(rows, n, i % 2 ? t[i].first : t[i].second,
+                                                     i % 2 ? t[i].second : t[i].first);
+    SeasonNlTie late[NL_MAX_TIES];
+    CHECK(season_nl_ties(e24, rows, n, NL_STAGE_LATE, last_index, late) == 2 && late[0].second == 214 &&
+          late[1].second == 224 && late[0].first / 100 == 3 && late[0].first % 10 == 2, "2024-25: two late ties");
+    season_nl_tie_result(rows, n, late[0].first, late[0].second);      /* a League D runner-up goes up */
+    season_nl_tie_result(rows, n, late[1].second, late[1].first);
+    int size[NL_MAX_LEAGUES] = {0};
+    CHECK(season_nl_next_leagues(e24, e26, rows, n, next) == n, "2024-25 to 2026-27");
+    for (int i = 0; i < n; i++) size[next[i]]++;
+    for (int l = 0; l < 4; l++) CHECK(size[l] == e26->size[l], "2026-27 league %c: %d", 'A' + l, size[l]);
+    for (int i = 0; i < 8; i++) {
+        int up = t[i].first, down = t[i].second, hl = down / 100, won = i % 2;
+        CHECK(league_of(rows, next, n, up) == (won ? hl : hl + 1) && league_of(rows, next, n, down) == (won ? hl + 1 : hl),
+              "play-off %d: %d to %d, %d to %d", i, up, league_of(rows, next, n, up), down, league_of(rows, next, n, down));
+    }
+    CHECK(league_of(rows, next, n, late[0].first) == 2 && league_of(rows, next, n, 214) == 3 &&
+          league_of(rows, next, n, 224) == 2 && league_of(rows, next, n, 234) == 3 && league_of(rows, next, n, 244) == 3,
+          "2024-25 League C: the loser of the late tie and the two lowest go down");
+
+    /* 2026-27: the two worst A3 and the two best A4 v B2, B4 v C2; the two worst A4 go down. */
+    n = full_rows(e26, rows);
+    CHECK(season_nl_ties(e26, rows, n, NL_STAGE_MARCH, last_index, t) == 8 && t[0].second == 33 && t[1].second == 43 &&
+          t[2].second == 14 && t[3].second == 24, "2026-27 A/B play-offs %d %d %d %d", t[0].second, t[1].second,
+          t[2].second, t[3].second);
+    for (int i = 4; i < 8; i++) CHECK(t[i].second / 100 == 1 && t[i].second % 10 == 4 && t[i].first / 100 == 2 &&
+                                      t[i].first % 10 == 2, "2026-27 B/C play-off %d", i);
+    CHECK(!season_nl_ties(e26, rows, n, NL_STAGE_LATE, last_index, t) && !e26->late1.month, "2026-27: no late ties");
+    for (int i = 0; i < 8; i++) season_nl_tie_result(rows, n, t[i].second, t[i].first);
+    CHECK(season_nl_next_leagues(e26, e26, rows, n, next) == n && league_of(rows, next, n, 34) == 1 &&
+          league_of(rows, next, n, 44) == 1 && league_of(rows, next, n, 14) == 0, "2026-27: the two worst A4 go down");
+}
 
 int main(void)
 {
@@ -386,10 +538,16 @@ int main(void)
           "the friendlies of 15 September, 12 October and 16 November 2023 are arranged after the draw");
     CHECK(!season_nl_late_window("CONCACAF", 2024, 9, 5) && !season_nl_late_window("CONCACAF", 2019, 9, 5),
           "2024-25 (6 May) and 2019-20 (27 March) are drawn before their friendlies");
-    CHECK(!season_nl_late_window("UEFA", 2024, 9, 5) && !season_nl_late_window("UEFA", 2022, 6, 2) &&
+    CHECK(!season_nl_late_window("UEFA", 2024, 9, 5) &&
           !season_nl_late_window("UEFA", 2026, 9, 24), "UEFA draws before its friendlies");
+    CHECK(season_nl_late_window("UEFA", 2022, 6, 2) && !season_nl_late_window("UEFA", 2022, 9, 22),
+          "the 2022-23 league phase of June is drawn after the play-outs of 29 March 2022 (C31)");
     CHECK(!season_nl_late_window("CONCACAF", 2031, 9, 24) && !season_nl_late_window(NULL, 2023, 9, 5),
           "no edition after the table, no confederation");
+    CHECK(season_nl_late_window_repeat("UEFA", 2021, 2024, 6, 1) && !season_nl_late_window_repeat("UEFA", 2021, 2024, 9, 22) &&
+          !season_nl_late_window_repeat("UEFA", 2021, 2022, 6, 1) && !season_nl_late_window_repeat("UEFA", 2018, 2020, 9, 6) &&
+          !season_nl_late_window_repeat("CONCACAF", 2021, 2024, 6, 2),
+          "changing rules off: the 2022-23 edition again in 2024, drawn after the play-out of March 2024");
     CHECK(season_nl_weekday(6, 9, 2018) == 3, "6 September 2018 is a Thursday");
     CHECK(season_nl_weekday(18, 10, 2026) == 6, "18 October 2026 is a Sunday");
     CHECK(season_nl_weekday(29, 2, 2020) == 5, "29 February 2020 is a Saturday");
@@ -408,6 +566,7 @@ int main(void)
     check_promotion();
     check_paths();
     check_concacaf();
+    check_ties();
     if (failures) fprintf(stderr, "season_nl_test: %d failures\n", failures);
     else printf("season_nl_test: all checks pass\n");
     return failures != 0;

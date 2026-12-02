@@ -24,6 +24,8 @@
  * sends its lowest clubs by reputation there, never a human manager's club, and the clubs go to Norra or Sodra by the
  * region scores of the original, swe_prm_region_fit_score 0x891370.
  *
+ * The play-offs of these editions (0.7.4 slice 16) are in season_swe_playoffs.c.
+ *
  * RECOMP_SWE_GROUPS=off (test switch) keeps the six groups. */
 #include "win.h"
 #include "season.h"
@@ -31,9 +33,11 @@
 #include "season_league.h"
 #include "season_rules.h"
 #include "season_second_teams.h"
+#include "season_shape.h"
 #include "season_sizes.h"
 #include "season_swe_groups.h"
 #include "season_swe_groups_plan.h"
+#include "season_swe_playoffs.h"
 #include "season_template.h"
 
 #include <stdio.h>
@@ -94,20 +98,26 @@ static uint32_t call_this(uint32_t fn, uint32_t self, int nargs, const uint32_t 
     return r;
 }
 
+/* The row of edition `year`, NULL with changing rules or the sizes off. */
+static const SeasonRule *row_of(int year)
+{
+    return season_changing_rules() && season_sizes_on() ? season_league_edition_row("swe_second", year) : NULL;
+}
+
 /* The plan of edition `year`, 0 for the class's six groups. */
 static int plan_of(int year, SweGroupsPlan *p)
 {
     static int off = -1;
     if (off < 0) off = st_env_is("RECOMP_SWE_GROUPS", "off");
-    if (off || !season_changing_rules() || !season_sizes_on()) return 0;
-    const SeasonRule *r = season_league_edition_row("swe_second", year);
+    const SeasonRule *r = off ? NULL : row_of(year);
     return r && season_swe_groups_plan(r->split_text, r->clubs, r->up, r->down, p);
 }
 
 /* 1 when the object is the Second Division in an edition of two groups. */
 static int two_groups(uint32_t obj)
 {
-    return st_readable(obj) && rd32(g_mem, obj) == VT_SECOND && (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) == 1;
+    int32_t count = st_readable(obj) && rd32(g_mem, obj) == VT_SECOND ? (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) : 0;
+    return count >= 1 && count <= 1 + SWE_PO_MAX_TIES;     /* Sodra and the ties (season_swe_playoffs.c); the class 7 */
 }
 
 static uint32_t sodra_of(uint32_t second)
@@ -235,10 +245,15 @@ RT_WRAP(008921b0, swe_groups_table)
     int key = (int)rd32(g_mem, KEY_NORRA), n = 0;
     SweGroupsPlan p;
     int year = (int16_t)rd16(g_mem, self + COMP_YEAR);
+    const SeasonRule *rule = row_of(year);
     if (!plan_of(year, &p)) {
+        /* The class's six groups of 12 are the regional groups of the rows of 2001/02 to 2004/05 (X08). */
+        if (rule && rule->split_text && strstr(rule->split_text, "6 regional groups of 12"))
+            season_shape_structure(self, rule->season, "zones");
         o_008921b0();
         return;
     }
+    season_shape_structure(self, rule->season, "groups");
     /* Here, after SwePrm's chain, its deal and the size step (0x890642), so the groups hold the clubs that play. A
      * loaded game makes no table. */
     deal(st_league_of(KEY_PREMIER), &p, year, season_change_is_creating());
@@ -252,12 +267,11 @@ RT_WRAP(008921b0, swe_groups_table)
         rt_ret_stdcall(0, 0);
         return;
     }
-    wr32(g_mem, self + COMP_STAGE_COUNT, 1);
+    season_swe_po_table(self, rule->season, rule->playoffs_text);
+    if (rt_unwinding) return;
     wr16(g_mem, self + COMP_CLUBS, (uint16_t)n);
     wr32(g_mem, self + COMP_TABLE, rows);
     g_mem[self + UP] = (uint8_t)p.up;
-    g_mem[self + UP_PLAYOFF] = 0;
-    g_mem[self + DOWN_PLAYOFF] = 0;
     g_mem[self + DOWN] = (uint8_t)p.down;
     int row = 0;
     for (int i = 0; i < count && !rt_unwinding; i++) {
@@ -366,7 +380,7 @@ static void share_places(uint32_t first, uint32_t second, uint32_t sodra)
     }
     int quota[2] = {(pairs + 1) / 2, pairs / 2};
     for (int g = 0; g < 2; g++)
-        for (int i = 0; i < n[g]; i++) {
+        for (int i = 0; ups > pairs && i < n[g]; i++) {     /* with a place for each, a play-off can give one group two */
             uint32_t row = t[g] + (uint32_t)i * ST_ROW_SIZE;
             int st = g_mem[row + ST_ROW_STATUS];
             if (st != ST_UP && st != ST_TITLE) continue;
@@ -393,6 +407,7 @@ RT_WRAP(008907f0, swe_groups_chain)
         if (i == 1) {
             call_this(rd32(g_mem, rd32(g_mem, second) + VT_FINISH), second, 0, NULL);
             if (rt_unwinding) break;
+            season_swe_po_apply(second, sodra);
             share_places(first, second, sodra);
         }
         uint32_t a[6] = {pairs[i][0], pairs[i][1], 1, 1, 0xffffffffu, 0xffffffffu};
@@ -417,6 +432,9 @@ int season_swe_groups_down(uint32_t prm)
             move_club(prm, F_DOWN, rd32(g_mem, row), lower, 0);
         }
     }
+    uint32_t up[SWE_PO_MAX_TIES];
+    int nu = rt_unwinding ? 0 : season_swe_po_winners(second, up, SWE_PO_MAX_TIES);    /* P74 */
+    for (int i = 0; i < nu && !rt_unwinding; i++) move_club(prm, F_UP, up[i], st_comp_of(KEY_SECOND), 0);
     return 1;
 }
 

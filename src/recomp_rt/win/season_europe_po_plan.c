@@ -103,6 +103,24 @@ void season_europe_po_order(int clubs, int legs, int order[SEASON_EUROPE_PO_MAX_
     for (int i = 0; i < clubs && i < SEASON_EUROPE_PO_MAX_CLUBS; i++) order[i] = o[i];
 }
 
+int season_europe_po_final_first(int legs, int row_a, int row_b)
+{
+    return legs == 2 ? row_a > row_b : row_a < row_b;
+}
+
+int season_europe_po_fair_play_move(const int *comp, const int *code, int n, int uefa, int *to)
+{
+    int from = -1;
+    for (int i = 0; i < n && from < 0; i++)
+        if (comp[i] == uefa && code[i] == 2) from = i;
+    for (int i = from + 1; from >= 0 && i < n; i++)
+        if (comp[i] == -1) {
+            *to = i;
+            return from;
+        }
+    return -1;
+}
+
 int season_europe_po_prize_order(const SeasonEuropeForm *f, int outside, int out[SEASON_EUROPE_PO_MAX_PRIZES])
 {
     int t = f->ticket_prize;

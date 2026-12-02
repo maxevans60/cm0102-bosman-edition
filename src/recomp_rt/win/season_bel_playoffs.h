@@ -28,6 +28,30 @@ void season_bel_po_moved(void);
 /* 1 for a First Division that plays these stages: season_bel_po_unfinished holds its season change. */
 int season_bel_po_holds(uint32_t obj);
 
+/* For the second division's own stages (season_bel_second_po.c): 1 in a season game with these play-offs, the two
+ * leagues (0 when the game has none), the First Division's record, 1 when its table is complete, the First Division
+ * clubs of the final round (the count), and a First Division club that a tie decided (down 1: it leaves). */
+int season_bel_po_on(void);
+uint32_t season_bel_second_league(void);
+uint32_t season_bel_top_league(void);
+uint32_t season_bel_top_record(void);
+int season_bel_top_table_done(void);
+int season_bel_po_top_clubs(uint32_t out[2], uint32_t *loser);
+void season_bel_po_decided(uint32_t club, int down);
+
+/* season_bel_second_po.c: the rules step of the two divisions (the top flight's season is its row's), the day's
+ * advance_stage of a second division with stages of its own (1 when it took the call), the statuses before the
+ * promotion chain, the stage of the 2008/09 group (-1 for none), and First Division B's final. */
+void season_bel_top_rules(uint32_t first, int season);
+void season_bel_second_rules(uint32_t second);
+int season_bel_second_advance(uint32_t second);
+void season_bel_second_settle(uint32_t second, uint32_t first);
+int season_bel_second_qualify_group(uint32_t second);
+uint32_t season_bel_second_final_winner(uint32_t second);
+int season_bel_second_final_done(uint32_t second);
+int season_bel_second_stage(uint32_t second, int stage);     /* 1 for a stage that this file made */
+int season_bel_second_holds(uint32_t second);      /* 1 for a second division with stages of its own */
+
 /* Around BelSecond::create_playoff_group 0x420230: the First Division clubs enter the final round. */
 void season_bel_po_entrants_in(uint32_t second);
 void season_bel_po_entrants_out(void);

@@ -91,6 +91,34 @@ static void test_long(void)
     CHECK(got == 0 && why[0], "rus_first long season of 60 more rounds: %d dates, want none and a reason", got);
 }
 
+/* The real dates of 2011-12 (RSSSF rus2012): Premier League 12 March 2011 to 13 May 2012, rounds 31 and 32 in November
+ * 2011, none from December to February; the FNL 4 April 2011 to 12 May 2012, its second stage from 12 March. */
+static void test_real(void)
+{
+    int days[64];
+    SeasonTemplateDate out[SEASON_TEMPLATE_MAX];
+    int n = days_of(PRM_2010, 30, 2011, days);
+    int got = season_move_real_days("rus_prm", 2011, days, n, 30, 14, out);
+    CHECK(got == 44, "rus_prm real dates: %d, want 44", got);
+    CHECK(out[0].day == season_move_day(2011, 2011, 3, 12), "rus_prm starts on 12 March 2011");
+    CHECK(out[29].day == season_move_day(2011, 2011, 11, 5), "rus_prm round 30 on 5 November 2011");
+    CHECK(out[30].day == season_move_day(2011, 2011, 11, 19) && out[31].day == season_move_day(2011, 2011, 11, 26),
+          "rus_prm rounds 31 and 32 in November 2011");
+    CHECK(out[32].day == season_move_day(2011, 2012, 3, 3) && out[43].day == season_move_day(2011, 2012, 5, 13),
+          "rus_prm rounds 33 to 44 from 3 March to 13 May 2012");
+    for (int k = 1; k < got; k++) CHECK(out[k].day > out[k - 1].day, "rus_prm real date %d not after the one before", k);
+    for (int k = 0; k < got; k++) CHECK(out[k].from >= 0 && out[k].from < n, "rus_prm real date %d record", k);
+    n = days_of(FIRST_2010, 36, 2011, days);
+    got = season_move_real_days("rus_first", 2011, days, n, 38, 14, out);
+    CHECK(got == 52, "rus_first real dates: %d, want 52", got);
+    CHECK(out[0].day == season_move_day(2011, 2011, 4, 4) && out[37].day == season_move_day(2011, 2011, 11, 7) &&
+          out[38].day == season_move_day(2011, 2012, 3, 12) && out[51].day == season_move_day(2011, 2012, 5, 12),
+          "rus_first real dates");
+    for (int k = 1; k < got; k++) CHECK(out[k].day > out[k - 1].day, "rus_first real date %d not after the one before", k);
+    CHECK(!season_move_real_days("rus_prm", 2010, days, n, 30, 14, out), "no real dates of another edition");
+    CHECK(!season_move_real_days("rus_prm", 2011, days, n, 34, 14, out), "no real dates of another size");
+}
+
 /* The new calendar: the class's dates before 1 July move 52 weeks on; those after 31 May of the next year go. */
 static void test_after(void)
 {
@@ -148,11 +176,95 @@ static void test_entry(void)
           "a new game of 2011: the update day stays");
 }
 
+/* The short kind (0.7.4 slice 22): the class's days as the original makes them (0x662ec6.., 0x907a00..), month and day. */
+static const int J1[][2] = {{3,11},{3,18},{3,25},{4,1},{4,8},{4,15},{4,22},{4,29},{5,6},{5,13},{5,20},{6,24},{7,1},{7,8},
+    {7,15},{7,22},{7,29},{8,5},{8,12},{8,19},{11,11},{11,18},{11,26}};
+static const int MLS[][2] = {{3,22},{3,29},{4,5},{4,12},{4,19},{4,26},{5,3},{5,10},{5,17},{5,22},{5,24},{9,6}};
+
+static int count_between(const int *d, int n, int from, int to)
+{
+    int c = 0;
+    for (int i = 0; i < n; i++) c += d[i] >= from && d[i] <= to;
+    return c;
+}
+
+static void test_short(void)
+{
+    const SeasonMove *j = season_move_of("jap_j2"), *u = season_move_of("usa_mls");
+    CHECK(j && j == season_move_of("jap_j1") && j->entry == 22 && u && u->entry == 33 && j->short_kind && u->short_kind,
+          "Japan and the MLS are short moves");
+    if (!j || !u) return;
+    /* 20 June of a game year is day 170 (Japan), 31 May day 150 (the MLS). */
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2025, 2026, 10) == SEASON_MOVE_BEFORE, "edition 2025");
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2026, 2026, 24) == SEASON_MOVE_LONG, "25 January 2026");
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2026, 2026, 169) == SEASON_MOVE_LONG, "19 June 2026");
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2026, 2026, 170) == SEASON_MOVE_AFTER, "20 June 2026");
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2026, 2027, 5) == SEASON_MOVE_AFTER, "January 2027");
+    CHECK(season_move_state_on(j, 2026, 2025, 1, 2027, 2027, 170) == SEASON_MOVE_AFTER, "edition 2027");
+    CHECK(season_move_state_on(j, 2026, 2026, 1, 2026, 2026, 10) == SEASON_MOVE_AFTER, "a game that starts in 2026");
+    CHECK(season_move_state_on(j, 2026, 2026, 0, 2026, 2026, 10) == SEASON_MOVE_AFTER, "the same with changing rules off");
+    CHECK(season_move_state_on(j, 2026, 2025, 0, 2026, 2026, 10) == SEASON_MOVE_BEFORE, "2025 start, rules off");
+    CHECK(season_move_state_on(u, 2027, 2025, 1, 2027, 2027, 149) == SEASON_MOVE_LONG &&
+          season_move_state_on(u, 2027, 2025, 1, 2027, 2027, 150) == SEASON_MOVE_AFTER, "the MLS changes on 31 May 2027");
+    CHECK(season_move_repeats(j, 2026, 2025, 1, 2026, 2026, 170) && !season_move_repeats(j, 2026, 2025, 1, 2026, 2026, 24) &&
+          season_move_repeats(j, 2026, 2025, 1, 2026, 2026, 180) &&
+          !season_move_repeats(j, 2026, 2025, 1, 2026, 2027, 170) && !season_move_repeats(j, 2026, 2026, 1, 2026, 2026, 170) &&
+          !season_move_repeats(j, 2026, 2025, 0, 2026, 2026, 170), "a change from 20 June 2026 on repeats the edition");
+    CHECK(!season_move_repeats(season_move_of("rus_prm"), 2011, 2010, 1, 2011, 2011, 170), "Russia repeats nothing");
+
+    int days[64], out[SEASON_TEMPLATE_MAX], from[SEASON_TEMPLATE_MAX];
+    SeasonTemplateDate plan[SEASON_TEMPLATE_MAX];
+    char why[160] = "";
+    int n = days_of(J1, (int)(sizeof J1 / sizeof J1[0]), 2023, days);      /* 2023: 11 March is a Saturday */
+    n = days_of(J1, n, 2026, days);
+    for (int i = 0; i < n; i++) days[i] -= (season_template_weekday(2026, days[i]) + 2) % 7;    /* each on a Saturday */
+    int k = season_move_weekly_days(j, "jap_j1", SEASON_MOVE_LONG, 2026, days, n, out, from);
+    CHECK(k == 16 && out[0] == season_move_day(2026, 2026, 2, 7) && out[k - 1] == season_move_day(2026, 2026, 5, 23),
+          "2026: 16 Saturdays from 7 February to 23 May, %d", k);
+    CHECK(season_template_plan_from(2026, out, k, 18, SEASON_TEMPLATE_SHUFFLED, 4, plan, why, sizeof why) == 18 &&
+          plan[0].day >= season_move_day(2026, 2026, 2, 6) && plan[17].day == season_move_day(2026, 2026, 5, 23),
+          "18 rounds: %s", why);
+    for (int s = 0; s < 2; s++) {
+        const char *file = s ? "jap_j2" : "jap_j1";
+        k = season_move_weekly_days(j, file, SEASON_MOVE_AFTER, 2026, days, n, out, from);
+        int last = s ? season_move_day(2026, 2027, 5, 22) : season_move_day(2026, 2027, 6, 5);
+        CHECK(out[0] == season_move_day(2026, 2026, 8, 8) && out[k - 1] == last, "%s 2026/27: 8 August to the last day", file);
+        CHECK(!count_between(out, k, season_move_day(2026, 2026, 12, 14), season_move_day(2026, 2027, 2, 17)), "no winter day");
+        CHECK(season_template_plan_from(2026, out, k, 38, SEASON_TEMPLATE_SHUFFLED, 4, plan, why, sizeof why) == 38 &&
+              plan[0].day == out[0], "%s: 38 rounds in %d weeks: %s", file, k, why);
+    }
+    n = days_of(MLS, (int)(sizeof MLS / sizeof MLS[0]), 2027, days);
+    for (int i = 0; i < n; i++) days[i] -= (season_template_weekday(2027, days[i]) + 2) % 7;
+    k = season_move_weekly_days(u, "usa_mls", SEASON_MOVE_LONG, 2027, days, n, out, from);
+    CHECK(out[0] == season_move_day(2027, 2027, 2, 20) && out[k - 1] == season_move_day(2027, 2027, 5, 8), "the sprint season");
+    CHECK(season_template_plan_from(2027, out, k, 15, SEASON_TEMPLATE_SEQUENTIAL, 0, plan, why, sizeof why) == 15,
+          "15 rounds: %s", why);
+    k = season_move_weekly_days(u, "usa_mls", SEASON_MOVE_AFTER, 2027, days, n, out, from);
+    CHECK(out[0] == season_move_day(2027, 2027, 7, 17) && out[k - 1] == season_move_day(2027, 2028, 4, 22) &&
+          !count_between(out, k, season_move_day(2027, 2027, 12, 13), season_move_day(2027, 2028, 2, 3)), "2027-28");
+    CHECK(season_template_plan_from(2027, out, k, 42, SEASON_TEMPLATE_SEQUENTIAL, 0, plan, why, sizeof why) == 42,
+          "42 rounds in %d weeks: %s", k, why);
+
+    int update;
+    SeasonMoveDate start, end;
+    CHECK(season_move_entry(j, SEASON_MOVE_LONG, 2026, 2026, 0, &update, &start, &end) && update == 170 && start.year == 2026 &&
+          start.month == 2 && end.month == 6 && end.year == 2026, "the short season ends on its own year's update day");
+    CHECK(season_move_entry(j, SEASON_MOVE_AFTER, 2026, 2026, 0, &update, &start, &end) &&
+          update == SEASON_MOVE_NO_UPDATE && start.month == 8 && end.year == 2027, "2026/27 has no update day in 2026");
+    CHECK(season_move_entry(u, SEASON_MOVE_AFTER, 2027, 2028, 0, &update, &start, &end) && update == 150, "31 May 2028");
+    int cup[3] = {season_move_day(2027, 2027, 4, 12), season_move_day(2027, 2027, 7, 5), season_move_day(2027, 2027, 11, 4)};
+    int w = season_move_cup_weeks(cup, 3, season_move_day(2027, 2027, 8, 1));
+    CHECK(w == 16 && cup[2] + 7 * w < season_move_day(2027, 2028, 6, 1), "the J.League Cup moves 16 weeks, %d", w);
+    CHECK(season_move_cup_weeks(cup + 2, 1, season_move_day(2027, 2027, 8, 1)) == 0, "a cup of November stays");
+}
+
 int main(void)
 {
+    test_short();
     test_state();
     test_table();
     test_long();
+    test_real();
     test_after();
     test_entry();
     if (failures) {

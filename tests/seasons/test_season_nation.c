@@ -136,13 +136,28 @@ int main(void)
         season_nation_squad_record(pol, &s, 1);
         CHECK(pol[2] == 0xff && pol[5] == 0xff, "Poland 2010: no limit of either kind");
     }
-    /* Only Croatia's rows move a foreign limit to the non-EU slots (a non-EU number with no foreign limit). */
+    /* Audit B, S10: Poland 2015/16 to 2018/19, non-EU players only: Ekstraklasa and cup 3, then 2, I liga 1. */
+    for (int y = 2014; y <= 2019; y++) {
+        static const char *const comp[3] = {"pol_first", "pol_cup", "pol_second"};
+        for (int k = 0; k < 3; k++) {
+            uint8_t pol[6] = {0xff, 0xff, 5, 0xff, 0xff, 0xff};
+            season_nation_state("Poland", y, &s);
+            int top = season_nation_comp_squad("Poland", comp[k], y, &s, k == 0);
+            season_nation_squad_record(pol, &s, top);
+            int want = y < 2015 || y > 2018 ? 0xff : k == 2 ? 1 : y == 2015 ? 3 : 2;
+            CHECK(pol[2] == 0xff && pol[5] == want, "Poland %d %s: %02x %02x", y, comp[k], pol[2], pol[5]);
+            CHECK(s.sign_non_eu == SEASON_NATION_NONE && s.sign_foreign == SEASON_NATION_NONE, "Poland %d: signings", y);
+        }
+    }
+    /* Only the rows of Croatia and Poland (2015 to 2018) move a foreign limit to the non-EU slots (a non-EU number with
+     * no foreign limit). */
     for (int i = 0; i < season_nation_count; i++)
         for (int y = 2001; y <= 2027; y++) {
             season_nation_state(season_nations[i].name, y, &s);
             int moves = s.squad_foreign == SEASON_NATION_NONE && s.squad_non_eu != SEASON_NATION_KEEP &&
                         s.squad_non_eu != SEASON_NATION_NONE;
-            if (moves && strcmp(season_nations[i].name, "Croatia"))
+            if (moves && strcmp(season_nations[i].name, "Croatia") &&
+                (strcmp(season_nations[i].name, "Poland") || y < 2015 || y > 2018))
                 CHECK(0, "%s %d would move a foreign limit to the non-EU slots", season_nations[i].name, y);
         }
 

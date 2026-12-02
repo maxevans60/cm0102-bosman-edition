@@ -1,19 +1,21 @@
-file	season	rounds	types	entry	sentence
-hol_cup	2003	7	E E E E E E E	48 40 0 0 0 0 0	The KNVB Cup has no group stage now. 88 clubs play single-match ties from the first round.
-hol_cup	2004	7	E E E E E E E	42 43 0 0 0 0 0	The KNVB Cup has 85 clubs this season.
-hol_cup	2005	8	E E E E E E E E	2 43 42 0 0 0 0 0	The KNVB Cup has one qualifying match before its main draw of 86 clubs this season.
-hol_cup	2006	7	E E E E E E E	48 40 0 0 0 0 0	The KNVB Cup has 88 clubs again, with no qualifying match.
-hol_cup	2007	7	E E E E E E E	46 41 0 0 0 0 0	The KNVB Cup has 87 clubs this season.
-hol_cup	2008	7	E E E E E E E	48 40 0 0 0 0 0	The KNVB Cup has 88 clubs this season.
-hol_cup	2009	7	E E E E E E L	48 40 0 0 0 0 0	The KNVB Cup final is played over two legs this season.
-hol_cup	2010	8	E E E E E E E E	2 55 36 0 0 0 0 0	The KNVB Cup final is a single match again. The professional clubs now enter in the third round.
-hol_cup	2011	7	E E E E E E E	56 36 0 0 0 0 0	The KNVB Cup now has 92 clubs. The professional clubs enter in the second round.
-hol_cup	2013	7	E E E E E E E	36 46 0 0 0 0 0	The KNVB Cup has 82 clubs this season.
-hol_cup	2014	7	E E E E E E E	42 43 0 0 0 0 0	The KNVB Cup has 85 clubs this season.
-hol_cup	2016	8	E E E E E E E E	38 21 44 0 0 0 0 0	The KNVB Cup now has two qualifying rounds for amateur clubs before a main draw of 64.
-hol_cup	2019	8	E E E E E E E E	52 14 36 4 0 0 0 0	The KNVB Cup main draw now has 60 clubs. The clubs in a European group stage enter in the second round.
-hol_cup	2020	8	E E E E E E E E	60 10 36 4 0 0 0 0	The KNVB Cup has 110 clubs this season.
-hol_cup	2021	8	E E E E E E E E	22 29 34 5 0 0 0 0	The KNVB Cup main draw now has 59 clubs, five of them from the second round.
-hol_cup	2022	8	E E E E E E E E	14 33 34 5 0 0 0 0	The KNVB Cup has 86 clubs this season.
-hol_cup	2023	8	E E E E E E E E	62 9 34 5 0 0 0 0	The KNVB Cup has 110 clubs this season.
-hol_cup	2024	8	E E E E E E E E	64 8 32 6 0 0 0 0	The KNVB Cup main draw now has 58 clubs, six of them from the second round.
+file	season	rounds	types	entry	groups	sentence
+hol_cup	2003	7	E E E E E E E	48 40 0 0 0 0 0	-	The KNVB Cup has no group stage now. 88 clubs play single-match ties from the first round.
+hol_cup	2004	7	E E E E E E E	78 1 0 6 0 0 0	-	The KNVB Cup has 85 clubs this season. The six clubs in Europe enter in the round of 16.
+hol_cup	2005	8	E E E E E E E E	2 79 0 0 6 0 0 0	-	The KNVB Cup has one qualifying match this season. The six clubs in Europe enter in the round of 16.
+hol_cup	2006	7	E E E E E E E	48 40 0 0 0 0 0	-	The KNVB Cup has 88 clubs again, with no qualifying match.
+hol_cup	2007	7	E E E E E E E	46 41 0 0 0 0 0	-	The KNVB Cup has 87 clubs this season.
+hol_cup	2008	7	E E E E E E E	48 40 0 0 0 0 0	-	The KNVB Cup has 88 clubs this season.
+hol_cup	2009	7	E E E E E E L	48 40 0 0 0 0 0	-	The KNVB Cup final is played over two legs this season.
+hol_cup	2010	8	E E E E E E E E	4 52 37 0 0 0 0 0	-	The KNVB Cup final is a single match again. The professional clubs now enter in the third round.
+hol_cup	2011	7	E E E E E E E	56 36 0 0 0 0 0	-	The KNVB Cup now has 92 clubs. The professional clubs enter in the second round.
+hol_cup	2013	7	E E E E E E E	36 46 0 0 0 0 0	-	The KNVB Cup has 82 clubs this season.
+hol_cup	2014	7	E E E E E E E	42 43 0 0 0 0 0	-	The KNVB Cup has 85 clubs this season.
+hol_cup	2016	8	E E E E E E E E	38 21 44 0 0 0 0 0	-	The KNVB Cup now has two qualifying rounds for amateur clubs before a main draw of 64.
+hol_cup	2017	8	E E E E E E E E	28 40 37 0 0 0 0 0	-	The KNVB Cup has 105 clubs this season, with two preliminary rounds.
+hol_cup	2018	8	E E E E E E E E	32 38 37 0 0 0 0 0	-	The KNVB Cup has 107 clubs this season, with two preliminary rounds.
+hol_cup	2019	8	E E E E E E E E	56 8 38 4 0 0 0 0	-	The KNVB Cup main draw now has 60 clubs. The clubs in a European group stage enter in the second round.
+hol_cup	2020	8	E E E E E E E E	60 10 36 4 0 0 0 0	-	The KNVB Cup has 110 clubs this season.
+hol_cup	2021	8	E E E E E E E E	12 44 29 5 0 0 0 0	-	The KNVB Cup main draw now has 59 clubs, five of them from the second round.
+hol_cup	2022	8	E E E E E E E E	12 36 33 5 0 0 0 0	-	The KNVB Cup has 86 clubs this season.
+hol_cup	2023	8	E E E E E E E E	60 12 33 5 0 0 0 0	-	The KNVB Cup has 110 clubs this season.
+hol_cup	2024	8	E E E E E E E E	64 8 32 6 0 0 0 0	-	The KNVB Cup main draw now has 58 clubs, six of them from the second round.

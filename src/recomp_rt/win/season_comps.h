@@ -120,6 +120,10 @@ int season_comps_held(const char *comp, int s);
 /* The first season from s on that the table holds the competition, 2999 when none, 0 with no row. */
 int season_comps_next_edition(const char *comp, int s);
 
+/* Makes a def's object outside the entry hook (0.7.4 slice 14: the Greek second group, in GrePrm's start_new_season,
+ * once the clubs of both groups are known), with its name. 0 when it is made already or make gives none. */
+uint32_t season_comps_make_late(const SeasonCompDef *d, int season);
+
 /* The season whose change made the object (the entry hook, which writes "The X is played for the first time."
  * or "The X is played again."),
  * or 0: not a def's object, or made at a load or before this run's season changes (0.6.2 item 135). */

@@ -1,13 +1,15 @@
 /* The fixture plans of the Argentine Primera's zones and derby round (season_sizes_arg.h): pure, no game state
  * (tests/seasons/test_arg_prm_plan.c). */
 #include "season_sizes_arg.h"
+#include "season_arg_cal.h"
 
 #define MAX_CLUBS SEASON_ARG_MAX_CLUBS
 
 void season_arg_down_places(int row, int *avg, int *tab)
 {
     *tab = 0;
-    if (row <= 2011) *avg = 2;
+    if (row == SEASON_ARG_TRANSITION) *avg = 0;     /* 2014: none */
+    else if (row <= 2011) *avg = 2;
     else if (row <= 2013) *avg = 3;
     else if (row == 2014) *avg = 2;
     else if (row == 2015) *avg = 1;
@@ -38,16 +40,18 @@ int season_arg_reducido_of(int row, SeasonArgReducido *out)
         {2014, 4, 2, 1, 0, -1, 0, 0, 0, 0, {{4, 2, 2}, {0, 1, 2}}},
         {2017, 8, 3, 1, 0, -1, 0, 0, 0, 0, {{8, 4, 1}, {0, 2, 2}, {0, 1, 2}}},
         {2018, 8, 3, 1, 0, -1, 0, 0, 0, 0, {{8, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
-        {2019, 6, 3, 1, 4, 1, 1, 1, 1, 0, {{6, 3, 2}, {0, 2, 2}, {0, 1, 1}}},
+        /* Row 2019: no club went down (L22, the season cut short in April 2020). */
+        {2019, 6, 3, 1, 4, 1, 1, 1, 0, 0, {{6, 3, 2}, {0, 2, 2}, {0, 1, 1}}},
         {2020, 6, 3, 1, 4, 1, 1, 1, 0, 0, {{6, 3, 2}, {0, 2, 2}, {0, 1, 1}}},
         {2021, 12, 4, 0, 0, -1, 0, 0, 0, 0, {{10, 5, 1}, {1, 3, 1}, {1, 2, 2}, {0, 1, 2}}},
         {2022, 14, 4, 1, 8, 1, 1, 0, 1, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 1}}},
         {2023, 14, 4, 1, 8, 1, 1, 0, 1, 1, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 1}}},
-        /* Row 2024, the 2025 season: a final of two legs (en.wikipedia.org 2025 Primera Nacional). Row 2025 keeps that form:
-         * no source gives the legs of its final. */
-        {2024, 14, 4, 1, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
-        {2025, 14, 4, 1, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
+        /* Rows 2024 and 2025: a final of two legs, level on aggregate to penalties with no extra time (en.wikipedia.org 2025
+         * and 2026 Primera Nacional). */
+        {2024, 14, 4, 2, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
+        {2025, 14, 4, 2, 8, 1, 0, 0, 2, 0, {{14, 7, 1}, {0, 4, 2}, {0, 2, 2}, {0, 1, 2}}},
     };
+    if (row > 2025) row = 2025;         /* the rows after the last known one play its form (Q248) */
     for (unsigned i = 0; i < sizeof rows / sizeof rows[0]; i++) {
         if (rows[i].row != row) continue;
         out->places = rows[i].places;
@@ -101,13 +105,42 @@ static int zone_rounds(int z, int first, int round[][SEASON_ARG_ZONE_TIES][2], i
     return 2 * c;
 }
 
-int season_arg_second_zone_plan(int a, int b, int round[][SEASON_ARG_ZONE_TIES][2])
+#define DERBY_ROUND 6       /* the 7th matchday of each half (en.wikipedia.org 2026 Primera Nacional: the 7th and the 25th) */
+
+int season_arg_second_zone_plan(int a, int b, int derbies, int round[][SEASON_ARG_ZONE_TIES][2])
 {
     int used[SEASON_ARG_ZONE_ROUNDS] = {0}, per = (a + b) / 2;
-    int ra = 2 * (a + (a & 1) - 1), rb = 2 * (b + (b & 1) - 1), rounds = ra > rb ? ra : rb;
-    if (a < 2 || b < 2 || rounds > SEASON_ARG_ZONE_ROUNDS || per > SEASON_ARG_ZONE_TIES) return 0;
+    int ra = 2 * (a + (a & 1) - 1), rb = 2 * (b + (b & 1) - 1), rounds = ra > rb ? ra : rb, half = rounds / 2;
+    if (derbies && (a != b || (derbies == 1) != (a & 1) || (derbies == 2 && half <= DERBY_ROUND))) return 0;
+    if (a < 2 || b < 2 || rounds + (derbies == 2 ? 2 : 0) > SEASON_ARG_ZONE_ROUNDS || per > SEASON_ARG_ZONE_TIES) return 0;
     zone_rounds(a, 0, round, used);
     zone_rounds(b, a, round, used);
+    /* Club r of each odd zone rests in round r (zone_rounds: the rest is the place at the end of the circle). */
+    for (int r = 0; derbies == 1 && r < a; r++) {
+        int h = r & 1 ? a + r : r, w = r & 1 ? r : a + r;
+        round[r][used[r]][0] = h;
+        round[r][used[r]++][1] = w;
+        round[a + r][used[a + r]][0] = w;
+        round[a + r][used[a + r]++][1] = h;
+    }
+    /* A round of its own in each half, the second half's first: the rounds from it on move one later. */
+    for (int k = 1; derbies == 2 && k >= 0; k--) {
+        int at = k * half + DERBY_ROUND;
+        for (int r = rounds; r > at; r--) {
+            for (int i = 0; i < used[r - 1]; i++) {
+                round[r][i][0] = round[r - 1][i][0];
+                round[r][i][1] = round[r - 1][i][1];
+            }
+            used[r] = used[r - 1];
+        }
+        for (int i = 0; i < a; i++) {
+            int first = (i & 1) == k;           /* the second derby has the venues reversed */
+            round[at][i][0] = first ? i : a + i;
+            round[at][i][1] = first ? a + i : i;
+        }
+        used[at] = a;
+        rounds++;
+    }
     for (int r = 0; r < rounds; r++)
         for (int k = used[r]; k < per; k++) round[r][k][0] = round[r][k][1] = -1;
     return rounds;

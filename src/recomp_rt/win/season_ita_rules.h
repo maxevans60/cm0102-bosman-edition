@@ -100,6 +100,10 @@ typedef struct {
  * (title 1) or not. 0 for a season before 2022/23: the class's round stays. */
 int ita_serie_a_tiebreak_form(int year, int title, ItaTiebreakForm *f);
 
+/* 1 when the title tie (one match) and the relegation ties (two legs) of a season are played in two stages: 2023/24 on.
+ * In 2022/23 both are one match at a neutral ground. */
+int ita_serie_a_tiebreak_split(int year);
+
 /* From 2026/27 Serie A's tie-break play-off is not held when a club in it is a finalist of a UEFA club competition:
  * the head-to-head table decides (FIGC C.U. 244/A, 27 May 2026, point iv; rows ita-427 and ita-444). */
 #define ITA_SERIE_A_UEFA_FINAL_FIRST 2026

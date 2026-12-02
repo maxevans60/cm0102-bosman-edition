@@ -11,6 +11,24 @@ aus_nsl	2012	2020	3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.
 aus_nsl	2021	2021	3v6.1a,4v5.1a,1vB12.2a,2vH12.2a,W3vW4.1h	https://en.wikipedia.org/wiki/2021–22_A-League_Men
 aus_nsl	2022	2022	3v6.1a,4v5.1a,1vB12.2a,2vH12.2a,W3vW4.1n	https://en.wikipedia.org/wiki/2023_A-League_Men_Grand_Final (CommBank Stadium, City 1st v Mariners 2nd)
 aus_nsl	2023	2026	3v6.1a,4v5.1a,1vB12.2a,2vH12.2a,W3vW4.1h	https://en.wikipedia.org/wiki/A-League_Men_finals_series
+bra_nat_third	2001	2001	16g.2m.q2>t32.2p.next>t16.2p.next>t8.2p.next>1g4.2m.all.u2	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2002_-_Série_C (CENE v Brasiliense 3-4 and 2-1 went to penalties: no away goals)
+bra_nat_third	2002	2002	28g.2m.q2>t56.2a.next>t28.2a.next>t14.2a.next>t8.2a.next.lucky>1g4.2m.all.u2	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2003_-_Série_C (away goals marked gf; RS Futebol the best loser of the 14)
+bra_nat_third	2003	2003	16g.2m.q2>t32.2a.next>t16.2a.next>t8.2a.next>1g4.2m.all.u2	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2004_-_Série_C (Parnahyba v Sampaio Corrêa 1-1 and 0-0: away goals)
+bra_nat_third	2004	2004	16g.2m.q2>t32.2a.next>t16.2a.next>t8.2a.next>1g4.2m.all.u2	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2005_-_Série_C (Serra v Atlético Sorocaba 4-3 and 1-2: away goals)
+bra_nat_third	2005	2005	16g.2m.q2>8g4.2m.alternate>4g4.2m.alternate>1g8.2m.all.u4	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2006_-_Série_C
+bra_nat_third	2006	2006	16g.2m.q2>8g4.2m.alternate>4g4.2m.alternate>1g8.2m.all.u4	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2007_-_Série_C (groups 17 to 28 by the places of groups 1 to 24)
+bra_nat_third	2007	2007	16g.2m.q2>8g4.2m.alternate>4g4.2m.alternate>1g8.2m.all.u4	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2008_-_Série_C
+bra_nat_third	2008	2009	4g.2m.q2.d1>t8.2a.next.u4>t4.2a.next>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2010_-_Série_C (and the page of 2009; Ituiutaba v Chapecoense gf)
+bra_nat_third	2010	2010	4g.2m.q2.d1>2g4.2m.next.u4>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2011_-_Série_C
+bra_nat_third	2011	2011	2g.2m.q4.d2>t8.2a.2012.u4>t4.2a.next>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2012_-_Série_C and its template (fase final)
+bra_nat_third	2012	2012	2g.2m.q4.d3+2>t8.2a.2012.u4>t4.2a.next>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2013_-_Série_C and its template (fase final)
+bra_nat_third	2013	2013	2g.2m.q4.d2>t8.2a.2012.u4>t4.2a.next>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2014_-_Série_C and its template (fase final)
+bra_nat_third	2014	2016	2g.2m.q4.d2>t8.2a.2015.u4>t4.2a.next>t2.2a.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2016_-_Série_C and the pages and templates of 2015 and 2017
+bra_nat_third	2017	2018	2g.2m.q4.d2>t8.2p.2015.u4>t4.2p.next>t2.2p.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2018_-_Série_C (no away goals from 2018) and the page and template of 2019
+bra_nat_third	2019	2020	2g.2m.q4.d2>2g4.2m.cross.u4>t2.2p.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2020_-_Série_C (groups C and D) and the page of 2021
+bra_nat_third	2021	2024	1g.1m.q8.d4>2g4.2m.seeds.u4>t2.2p.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2022_-_Série_C and the pages of 2023 to 2025
+bra_nat_third	2025	2026	1g.1m.q8.d2>2g4.2m.seeds.u4>t2.2p.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_Série_C (2027: rules row bra-107)
+bra_nat_third	2027	2027	2g.2m.q4.d3>2g4.2m.cross.u4>t2.2p.next	https://pt.wikipedia.org/wiki/Campeonato_Brasileiro_de_Futebol_de_2026_-_Série_C rules row bra-108 (last phase in the current model; the cross of 2020 is an inference)
 kor_league	2003	2005	A1vX2.1a,B2vX1.1a,W1vW2.2f|A2vX1.1a,B1vX2.1a,W1vW2.2f	https://en.wikipedia.org/wiki/2004_K_League_Championship (and the 2005 and 2006 pages: the better stage winner v the lower of the others, first leg at the first stage winner's side)
 kor_league	2006	2010	3v6.1a,4v5.1a,W1vW2.1h,2vW3.1a,1vW4.2a	https://en.wikipedia.org/wiki/2007_K_League_Championship (to the 2011 page)
 jap_j1	2014	2014	2v3.1a,1vW1.2a|3v2.1a,1vW1.2a|2v3.1a,4vW1.1h,1vW2.2a|4v3.1a,2vW1.1h,1vW2.2a|4v2.1a,3vW1.1h,1vW2.2a|4v3.1a,5v2.1a,W1vW2.1h,1vW3.2a	https://www.jleague.jp/championship/2015/outline.html
@@ -19,6 +37,7 @@ jap_j2	2011	2014	3-6,semi1r,finalNr	rules rows aus-jap-kor-227 to -230
 jap_j2	2015	2016	3-6,semi1r,finalHr	rules rows aus-jap-kor-231 and -232
 jap_j2	2022	2022	3-6,semi1r,finalNr	rules row aus-jap-kor-238
 jap_j2	2023	2024	3-6,semi1r,finalHr	rules rows aus-jap-kor-239 and -240
+jap_j2	2025	2025	4g10.2m.pk>EAvEB.1a+WAvWB.1a>W.1b+L.1b	https://en.wikipedia.org/wiki/J2/J3_100_Year_Vision_League (Format; Round 2: the better regional record hosts)
 jap_j2	2026	2026	3-6,semi1r,finalHr	rules row aus-jap-kor-242
 usa_mls	2001	2001	1+1+6.0330.fixed.top.pts.n	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season (1 v 8, 4 v 5, 2 v 7, 3 v 6; first to 5 points)
 usa_mls	2002	2005	4+4+0.0021.reseed.n	https://en.wikipedia.org/wiki/2003_Major_League_Soccer_season
@@ -32,3 +51,133 @@ usa_mls	2020	2021	7+7+0.0111.fixed	https://en.wikipedia.org/wiki/2021_MLS_Cup_pl
 usa_mls	2022	2025	9+9+0.1311.fixed	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs ; MLS_Cup_playoffs (no re-seeding in any round)
 usa_mls	2026	2026	8+8+0.0111.fixed	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
 usa_mls	2027	2027	9+9+0.1311.fixed	no source (row arg-usa-243: size unknown): the form of 2026 stays (Q248)
+arg_prm	2010	2010	level16v17.1en,level18v19.1en	https://en.wikipedia.org/wiki/2010–11_Argentine_Primera_División_season (Huracán v Gimnasia y Esgrima, level on the average)
+arg_prm	2012	2012	APvCL.1en	https://en.wikipedia.org/wiki/2012–13_Argentine_Primera_División_season (Superfinal at Mendoza)
+arg_prm	2013	2013	APvCL.1en,levelavg.1en	https://en.wikipedia.org/wiki/2013–14_Argentine_Primera_División_season (Superfinal; relegation playoff Colón v Rafaela)
+arg_prm	2014	2014	1v4.1e,2v3.1e,5v16.1e,6v15.1e,7v14.1e,8v13.1e,9v12.1e,10v11.1e,lib.2e,sud8.2e,levelavg.1en	https://es.wikipedia.org/wiki/Campeonato_de_Primera_División_2015_(Argentina) ; https://www.rsssf.org/tablesa/arg2015a.html (list places after the two qualified clubs)
+arg_prm	2015	2015	1Av1B.1en,2Av2B.1en	https://en.wikipedia.org/wiki/2016_Argentine_Primera_División
+arg_prm	2022	2022	leveltab.1en	https://en.wikipedia.org/wiki/2023_AFA_Liga_Profesional_de_Fútbol
+arg_prm	2024	2025	leveltab.1en	https://en.wikipedia.org/wiki/2025_AFA_Liga_Profesional_de_Fútbol ; https://en.wikipedia.org/wiki/2026_AFA_Liga_Profesional_de_Fútbol
+arg_prm	2026	2027	leveltab.1en	the rule of 2026, the last known (Q248)
+arg_second	2002	2002	APvCL.2e,LvBEST.2e,17vNEXT.2b,18vL.2b,downavg.affil	https://es.wikipedia.org/wiki/Campeonato_de_Primera_B_Nacional_2002-03 ; https://www.rsssf.org/tablesa/arg2-03.html
+arg_second	2003	2003	APvCL.2e,LvBEST.2e,next2.2b,17vR.2b,18vL.2b,downavg.affil	https://es.wikipedia.org/wiki/Campeonato_de_Primera_B_Nacional_2003-04 ; https://www.rsssf.org/tablesa/arg2-04.html
+arg_second	2004	2006	APvCL.2e,LvBEST.2e,next4.2b,17vR.2b,18vL.2b,downavg	https://es.wikipedia.org/wiki/Campeonato_de_Primera_B_Nacional_2004-05 ; 2005-06 ; 2006-07 ; https://www.rsssf.org/tablesa/arg2-07.html
+arg_second	2007	2011	17v4.2b,18v3.2b,downavg	https://es.wikipedia.org/wiki/Campeonato_de_Primera_División_2010-11_(Argentina) (Promociones) ; 2008-09 ; 2009-10 ; 2011-12 ; https://es.wikipedia.org/wiki/Campeonato_de_Primera_B_Nacional_2007-08 (Descensos) ; 2008-09 ; 2009-10 ; 2010-11 ; 2011-12
+arg_second	2013	2013	level3v4.1en	https://es.wikipedia.org/wiki/Campeonato_de_Primera_B_Nacional_2013-14
+arg_second	2014	2014	2-5,4.2b,2.2e	https://en.wikipedia.org/wiki/2015_Primera_B_Nacional
+arg_second	2017	2017	2-9,8.1b,4.2b,2.2e	https://en.wikipedia.org/wiki/2017–18_Primera_B_Nacional
+arg_second	2018	2018	2-9,8.2b,4.2b,2.2e	https://en.wikipedia.org/wiki/2018–19_Primera_B_Nacional
+arg_second	2019	2020	1Av1B.1en,2-4AB,6.2e,loser,4.2e,2.1en	https://en.wikipedia.org/wiki/2021_Primera_Nacional (row 2019, abandoned, plays the form of 2021)
+arg_second	2021	2021	2-13,10.1b,6.1b,4.2b,2.2b	https://en.wikipedia.org/wiki/2022_Primera_Nacional
+arg_second	2022	2022	1Av1B.1en,2-8AB,14.1b,loser,8.2b,4.2b,2.1en	https://en.wikipedia.org/wiki/2023_Primera_Nacional
+arg_second	2023	2023	1Av1B.1en,down.1en,2-8AB,14.1b,loser,8.2b,4.2b,2.1en,derbies.rest	https://en.wikipedia.org/wiki/2024_Primera_Nacional
+arg_second	2024	2024	1Av1B.1en,2-8AB,14.1b,loser,8.2b,4.2b,2.2p	https://en.wikipedia.org/wiki/2025_Primera_Nacional
+arg_second	2025	2025	1Av1B.1en,2-8AB,14.1b,loser,8.2b,4.2b,2.2p,derbies.7+25	https://en.wikipedia.org/wiki/2026_Primera_Nacional
+wel_first	2010	2012	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.org/wiki/Cymru_Premier ; https://en.wikipedia.org/wiki/2010–11_Welsh_Premier_League (five clubs) ; https://en.wikipedia.org/wiki/2013–14_Welsh_Premier_League (four) ; https://en.wikipedia.org/wiki/2017–18_Welsh_Premier_League (three)
+wel_first	2013	2018	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|2v5.1a,3v4.1a,W1vW2.1h,1vW3.1a|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.org/wiki/Cymru_Premier ; https://en.wikipedia.org/wiki/2010–11_Welsh_Premier_League (five clubs) ; https://en.wikipedia.org/wiki/2013–14_Welsh_Premier_League (four) ; https://en.wikipedia.org/wiki/2017–18_Welsh_Premier_League (three) ; https://en.wikipedia.org/wiki/2024–25_Cymru_Premier (the bye to the final, quarter-finals 4th v 7th and 5th v 6th) ; https://faw.cymru/cymru-leagues/news/2025-26-jd-cymru-premier-european-play-offs-explained/
+wel_first	2020	2027	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|2v5.1a,3v4.1a,W1vW2.1h,1vW3.1a|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.org/wiki/Cymru_Premier ; https://en.wikipedia.org/wiki/2010–11_Welsh_Premier_League (five clubs) ; https://en.wikipedia.org/wiki/2013–14_Welsh_Premier_League (four) ; https://en.wikipedia.org/wiki/2017–18_Welsh_Premier_League (three) ; https://en.wikipedia.org/wiki/2024–25_Cymru_Premier (the bye to the final, quarter-finals 4th v 7th and 5th v 6th) ; https://faw.cymru/cymru-leagues/news/2025-26-jd-cymru-premier-european-play-offs-explained/
+nir_prm	2015	2018	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.org/wiki/2015–16_NIFL_Premiership (four, five and three clubs) ; https://en.wikipedia.org/wiki/NIFL_Premiership (seeding in every round) ; https://en.wikipedia.org/wiki/2020–21_NIFL_Premiership (extra time and penalties)
+nir_prm	2020	2024	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h	https://en.wikipedia.org/wiki/2015–16_NIFL_Premiership (four, five and three clubs) ; https://en.wikipedia.org/wiki/NIFL_Premiership (seeding in every round) ; https://en.wikipedia.org/wiki/2020–21_NIFL_Premiership (extra time and penalties)
+nir_prm	2025	2026	1of:1v2.1a|2v3.1a,1vW1.1a|1v4.1a,2v3.1a,W1vW2.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h|2v3.1a,W1v1.1h|1v3.1a,W1v2.1h|1v2.1a,W1v3.1h|3v4.1a,2vW1.1a,W2v1.1h|3v4.1a,1vW1.1a,W2v2.1h|2v4.1a,1vW1.1a,W2v3.1h|2v3.1a,1vW1.1a,W2v4.1h|2v5.1a,3v4.1a,W1vW2.1h,W3v1.1h|1v5.1a,3v4.1a,W1vW2.1h,W3v2.1h|1v5.1a,2v4.1a,W1vW2.1h,W3v3.1h|1v5.1a,2v3.1a,W1vW2.1h,W3v4.1h|1v4.1a,2v3.1a,W1vW2.1h,W3v5.1h|5v6.1a,2vW1.1a,3v4.1a,W2vW3.1h,W4v1.1h|5v6.1a,1vW1.1a,3v4.1a,W2vW3.1h,W4v2.1h|5v6.1a,1vW1.1a,2v4.1a,W2vW3.1h,W4v3.1h|5v6.1a,1vW1.1a,2v3.1a,W2vW3.1h,W4v4.1h|4v6.1a,1vW1.1a,2v3.1a,W2vW3.1h,W4v5.1h|4v5.1a,1vW1.1a,2v3.1a,W2vW3.1h,W4v6.1h|3v6.1a,4v5.1a,1vB12.1a,2vH12.1a,W3vW4.1h,W5v7.1h	https://en.wikipedia.org/wiki/2015–16_NIFL_Premiership (four, five and three clubs) ; https://en.wikipedia.org/wiki/NIFL_Premiership (seeding in every round) ; https://en.wikipedia.org/wiki/2020–21_NIFL_Premiership (extra time and penalties) ; https://en.wikipedia.org/wiki/2025–26_NIFL_Premiership (Linfield, League Cup winner, in the final) ; https://uk.sports.yahoo.com/news/betmclean-cup-winners-path-europe-123525984.html
+nir_first	2016	2017	2v3.2a,1vW1.2a	https://en.wikipedia.org/wiki/2016–17_NIFL_Premiership (seed 1 the Premiership club)
+nir_first	2018	2018	2v3.1a,1vW1.2a	https://en.wikipedia.org/wiki/2018–19_NIFL_Premiership (seed 1 the Premiership club)
+ire_first	2002	2002	2v3.2a,1v4.2a,W1vW2.2h	https://en.wikipedia.org/wiki/2002–03_League_of_Ireland_First_Division (seed 1 the Premier Division club) ; https://en.wikipedia.org/wiki/2003_League_of_Ireland_First_Division
+ire_first	2006	2006	2v3.1a,1vW1.2a	https://en.wikipedia.org/wiki/2007_League_of_Ireland_First_Division (seed 1 the Premier Division club)
+ire_first	2008	2009	2v3.1a,1vW1.2a	https://en.wikipedia.org/wiki/2009_League_of_Ireland_First_Division (seed 1 the Premier Division club) ; https://en.wikipedia.org/wiki/2010_League_of_Ireland_First_Division
+ire_first	2011	2015	2v3.2a,1vW1.2f	https://en.wikipedia.org/wiki/2012_League_of_Ireland_First_Division (seed 1 the Premier Division club) (and the pages of 2013 to 2016)
+ire_first	2017	2018	3v4.2a,2vW1.2a,1vW2.2a	https://en.wikipedia.org/wiki/2018_League_of_Ireland_First_Division (seed 1 the Premier Division club) ; https://en.wikipedia.org/wiki/2019_League_of_Ireland_First_Division
+ire_prm	2008	2009	1v2.1a	https://en.wikipedia.org/wiki/2010_League_of_Ireland_Premier_Division ; https://rsssf.org/tablesi/ier09.html
+gre_prm	2007	2007	2-5.group2.div3	https://en.wikipedia.org/wiki/2007–08_Super_League_Greece (lead over the 5th divided by three)
+gre_prm	2008	2016	2-5.group2.div5	https://en.wikipedia.org/wiki/2008–09_Super_League_Greece ; https://en.wikipedia.org/wiki/2009–10_Super_League_Greece ; https://en.wikipedia.org/wiki/2010–11_Super_League_Greece ; https://en.wikipedia.org/wiki/2011–12_Super_League_Greece ; https://en.wikipedia.org/wiki/2012–13_Super_League_Greece ; https://en.wikipedia.org/wiki/2013–14_Super_League_Greece ; https://en.wikipedia.org/wiki/2014–15_Super_League_Greece ; https://en.wikipedia.org/wiki/2015–16_Super_League_Greece ; https://en.wikipedia.org/wiki/2016–17_Super_League_Greece (lead over the 5th divided by five and rounded)
+gre_second	2009	2009	3-6.group2.div4.up1,13-16.group2.div4.down1	https://en.wikipedia.org/wiki/2009–10_Beta_Ethniki
+gre_second	2013	2013	1-4x2.group2.lead3div3+3.up2,3rd.v16.1n	https://en.wikipedia.org/wiki/2013–14_Football_League_(Greece) ; https://en.wikipedia.org/wiki/2013–14_Super_League_Greece (one match at Kleanthis Vikelidis Stadium) ; the start points of the table fit the rule of 2014/15
+gre_second	2014	2014	1-3x2.group2.lead3div3+3.up2,5-10x2.group2.down3	https://en.wikipedia.org/wiki/2014–15_Football_League_(Greece) ; https://el.wikipedia.org/wiki/Β΄_Εθνική_ποδοσφαίρου_ανδρών_2014-15 (the lead over the 3rd divided by 3, 3 more for the first)
+gre_second	2021	2021	1x2.title.2N,loser.v13.2l	https://en.wikipedia.org/wiki/2021–22_Super_League_Greece_2 ; https://en.wikipedia.org/wiki/2021–22_Super_League_Greece (first legs at Veria, North winner and loser of the title tie)
+cro_a2a	2001	2001	N1vA11.2f,S1vA12.2f	https://en.wikipedia.org/wiki/2001–02_Croatian_First_Football_League
+cro_a2a	2002	2002	N1vS1.2a,LvA11.2a	https://en.wikipedia.org/wiki/2002–03_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2002–03_Croatian_First_Football_League
+cro_a2a	2003	2003	N1vS1.2f,LvA11.2f	https://en.wikipedia.org/wiki/2003–04_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2003–04_Croatian_First_Football_League
+cro_a2a	2004	2004	N1vS1.2f,LvA11.2a	https://en.wikipedia.org/wiki/2004–05_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2004–05_Croatian_First_Football_League
+cro_a2b	2001	2001	N1vA11.2f,S1vA12.2f	https://en.wikipedia.org/wiki/2001–02_Croatian_First_Football_League
+cro_a2b	2002	2002	N1vS1.2a,LvA11.2a	https://en.wikipedia.org/wiki/2002–03_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2002–03_Croatian_First_Football_League
+cro_a2b	2003	2003	N1vS1.2f,LvA11.2f	https://en.wikipedia.org/wiki/2003–04_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2003–04_Croatian_First_Football_League
+cro_a2b	2004	2004	N1vS1.2f,LvA11.2a	https://en.wikipedia.org/wiki/2004–05_Croatian_Second_Football_League ; https://en.wikipedia.org/wiki/2004–05_Croatian_First_Football_League
+bel_second	2005	2006	P3+T17,g4x2	https://www.rsssf.org/tablesb/belg06.html ; https://www.rsssf.org/tablesb/belg07.html
+bel_second	2007	2007	2-5,g4x2	https://www.rsssf.org/tablesb/belg08.html
+bel_second	2008	2008	4v2.2,5v3.2,W1+W2+T15+T16,g4x2	https://www.rsssf.org/tablesb/belg09.html ; https://nl.wikipedia.org/wiki/Tweede_klasse_2008-09_(voetbal_België)
+bel_second	2009	2009	2-4+T15,g4x2	https://www.rsssf.org/tablesb/belg2010.html
+bel_second	2016	2018	P1vP2.2,last4g4x2half	https://en.wikipedia.org/wiki/2016–17_Belgian_First_Division_B (to the 2018–19 page)
+bel_second	2019	2019	P1vP2.2,up2	https://www.rsssf.org/tablesb/belg2020.html
+bel_second	2020	2021	2vT17.2	https://www.rsssf.org/tablesb/belg2021.html ; https://www.rsssf.org/tablesb/belg2022.html
+bel_second	2023	2024	6v3.2,5v4.2,W.2,WvT14.2	https://www.rsssf.org/tablesb/belg2024.html ; https://www.rsssf.org/tablesb/belg2025.html
+bel_second	2025	2025	6v3.2,5v4.2,W.2,WvT16.2	https://www.rsssf.org/tablesb/belg2026.html
+bel_second	2026	2026	5v2.2,4v3.2,W.2	https://www.proleague.be/nieuws/challenger-pro-league-heeft-nieuw-format-zonder-quota-voor-u23
+bel_first	2020	2022	W2v4.2	https://en.wikipedia.org/wiki/2020–21_Belgian_First_Division_A
+bel_first	2023	2025	W2v4.1h	https://en.wikipedia.org/wiki/2023–24_Belgian_Pro_League (to the 2025–26 page)
+tur_second_b	2005	2005	up2,3-8+5x2:draw16.1n	https://www.rsssf.org/tablest/tur06.html
+tur_second_b	2008	2008	up2,3-5+5x1:draw8.1n	https://www.rsssf.org/tablest/tur09.html
+tur_second_b	2009	2009	up2,3-6+4x1:draw8.1n	https://www.rsssf.org/tablest/tur2010.html (all matches in Antalya)
+tur_second_b	2010	2010	draw8.1n	https://tr.wikipedia.org/wiki/2010-11_2._Lig (Antalya)
+tur_second_b	2011	2011	draw8.1n	https://en.wikipedia.org/wiki/2011%E2%80%9312_TFF_2._Lig (Denizli)
+tur_second_b	2012	2012	draw8.1n	https://tr.wikipedia.org/wiki/2012-13_2._Lig (kura, Konya)
+tur_second_b	2013	2018	5v2.2,4v3.2,W2vW1.2,final.1n	https://tr.wikipedia.org/wiki/2013-14_2._Lig ; https://www.tff.org/Resources/TFF/Documents/STATULER/2016-2017/2016-2017-Spor-Toto-2-Lig.pdf ; https://www.tff.org/Resources/TFF/Documents/STATULER/2018-2019/2018-19-TFF2-LIG-STATU.pdf (A a, A b, B)
+tur_second_b	2019	2019	5v2.1n,4v3.1n,W2vW1.1n,final.1n	https://tr.wikipedia.org/wiki/2019-20_2._Lig (one match, Antalya)
+tur_second_b	2020	2021	5v2.2,4v3.2,W2vW1.2,final.1n	https://www.tff.org/Resources/TFF/Documents/STATULER/2020-2021/TFF2-LIG-STATU.pdf ; https://www.tff.org/Resources/TFF/Documents/STATULER/2021-2022/2021-2022-TFF2-LIG-STATU.pdf
+tur_second_b	2022	2024	3v6.1,4v5.1,W1vW2.2l,W3v2.2,final.1n	https://www.tff.org/Resources/TFF/Documents/STATULER/2022-2023/TFF-2-Lig-Musabakalari-Statusu.pdf ; https://www.tff.org/Resources/TFF/Documents/STATULER/2024-2025/2024-2025-Sezonu-TFF-2-Lig-Musabakalari-Statusu.pdf
+tur_second_b	2025	2025	5v2.2,4v3.2,W2vW1.1n,both-up	https://tr.wikipedia.org/wiki/2025-26_2._Lig
+tur_second_b	2026	2027	5v2.2,4v3.2,W2vW1.1n,both-up	https://www.tff.org/Resources/TFF/Documents/STATULER/2026-2027/2026-2027-sezonu-tff-2-lig-musabakalari-statusu.pdf
+den_second	2005	2005	E2vW2.2	row den-swe-28 (two legs); the group at home first has no source, as 2006/07
+den_second	2006	2006	E2vW2.2	https://en.wikipedia.org/wiki/2006–07_Danish_2nd_Divisions (the best placed club that may go up)
+den_second	2007	2007	W2vE2.2	https://en.wikipedia.org/wiki/2007–08_Danish_2nd_Divisions
+den_second	2008	2008	E2vW2.2,W15vE15.2	https://en.wikipedia.org/wiki/2008–09_Danish_2nd_Divisions
+den_second	2009	2009	E2vW2.2,W16vE16.2	https://en.wikipedia.org/wiki/2009–10_Danish_2nd_Divisions
+den_second	2010	2010	E1vW1.2	https://en.wikipedia.org/wiki/2010–11_Danish_2nd_Divisions
+den_second	2011	2011	W1vE1.2	https://en.wikipedia.org/wiki/2011–12_Danish_2nd_Divisions
+den_second	2012	2012	E14vW14.2	https://en.wikipedia.org/wiki/2012–13_Danish_2nd_Divisions ; https://da.wikipedia.org/wiki/2._division_(fodbold)
+den_second	2014	2014	W11vE11.2	https://en.wikipedia.org/wiki/2014–15_Danish_2nd_Divisions
+den_prm	2016	2017	0=B2vA1.2,1=A2vB1.2,2=A4vB3.2,3=B4vA3.2,4=W0vW1.2s,5=W2vW3.2s,6=L2vL3.2s,7=XvW4.1,8=F3vL5.2,9=W6vF2.2	https://en.wikipedia.org/wiki/2016–17_Danish_Superliga ; https://en.wikipedia.org/wiki/2017–18_Danish_Superliga ; https://da.wikipedia.org/wiki/Superligaen_2017-18 (first side at home first, s the better club at home second, X the championship-round club, F the 1st Division)
+den_prm	2018	2018	0=B2vA1.2,1=A2vB1.2,2=B3vA3.2s,3=B4vA4.2s,4=W0vW1.2s,5=XvW4.1,6=F3vL2.2,7=W3vF2.2	https://en.wikipedia.org/wiki/2018–19_Danish_Superliga
+den_prm	2019	2019	0=B2vA1.2,1=A2vB1.2,2=B3vA3.2s,3=W0vW1.2s,4=XvW3.1	https://en.wikipedia.org/wiki/2019–20_Danish_Superliga
+den_prm	2020	2027	0=Xv7.1	https://en.wikipedia.org/wiki/2020–21_Danish_Superliga ; https://en.wikipedia.org/wiki/2025–26_Danish_Superliga ; https://en.wikipedia.org/wiki/2026–27_Danish_Superliga (2027/28: no page yet)
+nor_first	2008	2009	Uv5.1a,3v4.1a,W0vW1.2a	https://en.wikipedia.org/wiki/2009_Eliteserien_promotion/relegation_play-offs ; https://en.wikipedia.org/wiki/2010_Eliteserien_promotion/relegation_play-offs (U the 14th of the Tippeligaen)
+nor_first	2011	2016	3v6.1a,4v5.1a,W0vW1.1a,W2vU.2d	https://en.wikipedia.org/wiki/2012_Eliteserien_promotion/relegation_play-offs ; https://en.wikipedia.org/wiki/2013_Eliteserien_promotion/relegation_play-offs ; https://en.wikipedia.org/wiki/2016_Norwegian_First_Division ; https://en.wikipedia.org/wiki/2017_Norwegian_First_Division (the final at the winner of the 3rd v the 6th; first leg of the last tie at either club, so drawn)
+nor_first	2017	2017	3v6.1a,4v5.1a,W0vW1.1h,W2vU.2d	https://en.wikipedia.org/wiki/2018_Norwegian_First_Division
+nor_first	2018	2018	5v6.1a,4vW0.1a,3vW1.1a,W2vU.2d	https://en.wikipedia.org/wiki/2019_Norwegian_First_Division
+nor_first	2019	2020	5v6.1a,4vW0.1a,3vW1.1a,W2vU.1n	https://en.wikipedia.org/wiki/2020_Norwegian_First_Division ; https://en.wikipedia.org/wiki/2021_Norwegian_First_Division
+nor_first	2021	2027	5v6.1a,4vW0.1a,3vW1.1a,W2vU.2d	https://en.wikipedia.org/wiki/2022_Norwegian_First_Division ; https://en.wikipedia.org/wiki/2025_Norwegian_First_Division ; https://en.wikipedia.org/wiki/2026_Norwegian_First_Division (2027: no page yet)
+spa_second_b	2008	2018	16.2away.title2	https://en.wikipedia.org/wiki/2015_Segunda_División_B_play-offs (and the rows)
+spa_second_b	2019	2019	16.1npens	https://en.wikipedia.org/wiki/2020_Segunda_División_B_play-offs
+spa_second_b	2021	2021	8.1nplace.title1	https://es.wikipedia.org/wiki/Anexo:Promoción_de_ascenso_a_Segunda_División_de_España_2022 (and the row)
+spa_second_b	2022	2024	8.2place.title2	https://es.wikipedia.org/wiki/Anexo:Promoción_de_ascenso_a_Segunda_División_de_España_2023 (also 2024 and 2025, and the rows)
+spa_second_b	2025	2027	8.2place	https://es.wikipedia.org/wiki/Anexo:Promoción_de_ascenso_a_Segunda_División_de_España_2026 (2026/27 and 2027/28: the rows)
+bel_third	2008	2008	B3vA3.2,T16vA1.2,T15vB1.2,T17vW.2,B2vA2.2,sf2.f2	https://www.rsssf.org/tablesb/belg09.html ; https://nl.wikipedia.org/wiki/Derde_klasse_2008-09_(voetbal_België)
+bel_third	2015	2015	3-6A.sf2.f2,3-6B.sf2.f2,LvL.2	https://en.wikipedia.org/wiki/2015–16_Belgian_Third_Division
+bel_third	2016	2016	1-4g4x2half,13+L3.sf2.f2	https://en.wikipedia.org/wiki/2016–17_Belgian_First_Amateur_Division ; https://en.wikipedia.org/wiki/2016–17_Belgian_Second_Amateur_Division
+bel_third	2017	2017	1-4g4x2half,14+L3.sf2.f2	https://en.wikipedia.org/wiki/2017–18_Belgian_First_Amateur_Division ; https://en.wikipedia.org/wiki/2017–18_Belgian_Second_Amateur_Division
+bel_third	2018	2018	1-4g4x2half,13+L3.sf2.f2	https://en.wikipedia.org/wiki/2018–19_Belgian_First_Amateur_Division ; https://en.wikipedia.org/wiki/2018–19_Belgian_Second_Amateur_Division
+bel_third	2021	2021	1-4g4x2half,14+L3.sf2.f2	https://en.wikipedia.org/wiki/2021–22_Belgian_National_Division_1 ; https://en.wikipedia.org/wiki/2021–22_Belgian_Division_2
+bel_third	2022	2022	17+L3.sf1.f1n	https://en.wikipedia.org/wiki/2022–23_Belgian_National_Division_1 ; https://en.wikipedia.org/wiki/2022–23_Belgian_Division_2
+bel_third	2024	2024	B1-6g6x2half.up1,B7-12g6x2half.down2	https://en.wikipedia.org/wiki/2024–25_Belgian_Division_1
+bel_third	2025	2025	B1-6g6x2half.up1,B7-12g6x2half.down3	https://en.wikipedia.org/wiki/2025–26_Belgian_Division_1
+bel_third	2026	2027	B1-6g6x2half.up1,B7-12g6x2half.down2	https://en.wikipedia.org/wiki/2026–27_Belgian_Division_1 (the relegation places: the rule of 2024/25)
+swe_second	2005	2005	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2006_Superettan ; https://sv.wikipedia.org/wiki/Division_1_i_fotboll_för_herrar_2006
+swe_second	2007	2007	N2vA13.2,S2vA14.2	https://en.wikipedia.org/wiki/2008_Superettan ; https://sv.wikipedia.org/wiki/Division_1_i_fotboll_för_herrar_2008
+swe_second	2008	2008	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2009_Superettan ; https://sv.wikipedia.org/wiki/Superettan_2010 ; https://sv.wikipedia.org/wiki/Division_1_i_fotboll_för_herrar_2009
+swe_second	2009	2009	N2vA13.2,S2vA14.2	https://en.wikipedia.org/wiki/2010_Superettan ; https://sv.wikipedia.org/wiki/Superettan_2011
+swe_second	2010	2010	N2vA13.2,S2vA14.2	https://en.wikipedia.org/wiki/2011_Superettan ; https://sv.wikipedia.org/wiki/Superettan_2012
+swe_second	2011	2011	N2vA13.2,S2vA14.2	https://en.wikipedia.org/wiki/2012_Superettan
+swe_second	2012	2012	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2013_Superettan ; https://sv.wikipedia.org/wiki/Superettan_2014
+swe_second	2013	2013	N2vA13.2,S2vA14.2	https://en.wikipedia.org/wiki/2014_Superettan
+swe_second	2014	2014	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2015_Superettan
+swe_second	2015	2015	N2vA13.2,S2vA14.2,D2vN11.2,D2vS11.2	https://en.wikipedia.org/wiki/2016_Superettan ; https://en.wikipedia.org/wiki/2016_Division_1_(Swedish_football)
+swe_second	2016	2016	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2017_Superettan
+swe_second	2017	2017	N2vA13.2,S2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2018_Superettan ; https://en.wikipedia.org/wiki/2018_Division_1_(Swedish_football)
+swe_second	2018	2018	S2vA13.2,N2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2019_Superettan ; https://en.wikipedia.org/wiki/2019_Division_1_(Swedish_football)
+swe_second	2019	2019	N2vA13.2,S2vA14.2,S13vN13.2	https://en.wikipedia.org/wiki/2020_Superettan ; https://en.wikipedia.org/wiki/2020_Ettan
+swe_second	2020	2020	S2vA13.2,N2vA14.2	https://en.wikipedia.org/wiki/2021_Superettan ; https://www.svenskfotboll.se/nyheter/serier/2021/10/hostens-kval/ (no play-off of the 13ths)
+swe_second	2021	2021	N2vA13.2,S2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2022_Superettan ; https://sv.wikipedia.org/wiki/Ettan_i_fotboll_för_herrar_2022
+swe_second	2022	2022	S2vA13.2,N2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2023_Superettan ; https://sv.wikipedia.org/wiki/Ettan_i_fotboll_för_herrar_2023
+swe_second	2023	2023	N2vA13.2,S2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2024_Superettan ; https://sv.wikipedia.org/wiki/Ettan_i_fotboll_för_herrar_2024
+swe_second	2024	2024	S2vA13.2,N2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2025_Superettan ; https://sv.wikipedia.org/wiki/Ettan_i_fotboll_för_herrar_2025
+swe_second	2025	2025	N2vA13.2,S2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2026_Superettan (in progress: the pairs take turns, inference)
+swe_second	2026	2026	S2vA13.2,N2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2026_Superettan (in progress: the pairs take turns, inference)
+swe_second	2027	2027	N2vA13.2,S2vA14.2,D2vN13.2,D2vS13.2	https://en.wikipedia.org/wiki/2026_Superettan (in progress: the pairs take turns, inference)

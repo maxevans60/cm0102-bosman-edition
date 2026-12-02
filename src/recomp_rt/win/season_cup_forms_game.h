@@ -1,0 +1,31 @@
+/* The game part of the forms of the new cups (season_cup_forms_game.c, 0.7.4 slice 26). Each call does nothing for a cup
+ * with no rows in season_cup_forms.h. */
+#ifndef RECOMP_SEASON_CUP_FORMS_GAME_H
+#define RECOMP_SEASON_CUP_FORMS_GAME_H
+
+#include <stdint.h>
+
+/* Days from 1 January 2000: the first match of an edition (-1: not played) and today. */
+long season_cup_forms_first_match(const char *file, int edition);
+long season_cup_forms_today(void);
+/* 1 when the game holds clubs for the edition (4 or more). */
+int season_cup_forms_ready(const char *file, int edition, uint32_t rec);
+/* After the class's picker: the club list. After create_round_table (the table in cpu.eax): the edition's set-up. */
+int season_cup_forms_teams(uint32_t cup, const char *file);
+int season_cup_forms_rounds(uint32_t cup, const char *file, uint32_t count_ptr);
+/* The stage array before a load; slot 10 of the cup (1 when it is one of these); the last stage once drawn, or 0. */
+void season_cup_forms_load(uint32_t cup);
+int season_cup_forms_advance(uint32_t cup);
+uint32_t season_cup_forms_last(uint32_t cup);
+int season_cup_forms_owns(uint32_t cup);
+/* 1 for such a cup whose last stage is not there: it has no honours to record. */
+int season_cup_forms_void(uint32_t cup);
+/* The vtable copy of the cup: start_new_season only on the edition's own day. */
+void season_cup_forms_slots(uint32_t vtable);
+/* Each day. */
+void season_cup_forms_day(void);
+/* The edition of the news of season s of the cup's entry (Q258), and 1 while a cup starts on its own day. */
+int season_cup_forms_news_edition(const char *file, int s);
+int season_cup_forms_starting(void);
+
+#endif

@@ -127,6 +127,7 @@ static void write_entry(int state, int y, const char *why)
 /* The rows of the moved files follow the move while it can happen in this game (season_rules_row_of). */
 static void set_moved(void)
 {
+    season_move_register();
     season_rules_set_moved(season_sizes_on() &&
                            (season_start_year() >= SEASON_CAL_FIRST || season_changing_rules()));
 }

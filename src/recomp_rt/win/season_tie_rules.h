@@ -19,17 +19,24 @@
 #define SEASON_TIE_NONE 0          /* full extra time, no sudden death */
 #define SEASON_TIE_GOLDEN 1        /* golden goal in extra time (the original's bit stays) */
 #define SEASON_TIE_SILVER 2        /* silver goal: the match engine has none, so full extra time (lead decision) */
+#define SEASON_TIE_SET 3             /* golden goal: the bit is set in a round with extra time (0.7.4 slice j2) */
 /* away_goals */
 #define SEASON_TIE_AWAY_NO 0
 #define SEASON_TIE_AWAY_YES 1
+/* final (0.7.4 slice 7b, audit A, M8): the away goals rule of a final of two legs, where it differs from the other
+ * rounds */
+#define SEASON_TIE_FINAL_AS_ROUNDS 0    /* as the other rounds (ends an earlier exception) */
+#define SEASON_TIE_FINAL_NO_AWAY 1      /* no away goals rule in the final */
+#define SEASON_TIE_FINAL_NO_AWAY_ET 2   /* and 30 minutes of extra time in its second leg */
 
 typedef struct {
     const char *file;        /* the class file (bel_fa_cup), or "*" for every competition */
     int season;              /* the competition's year as the game holds it (+0x40): the start year of a split
                               * season, the year of the edition of a calendar-year competition */
-    int8_t golden;           /* SEASON_TIE_NONE, _GOLDEN, _SILVER or SEASON_TIE_KEEP */
+    int8_t golden;           /* SEASON_TIE_NONE, _GOLDEN, _SILVER, _SET or SEASON_TIE_KEEP */
     int8_t away;             /* SEASON_TIE_AWAY_NO, _YES or SEASON_TIE_KEEP */
     int8_t used, bench;      /* a count, SEASON_TIE_KEEP or SEASON_TIE_UNKNOWN */
+    int8_t final;            /* a final of two legs: SEASON_TIE_FINAL_ or SEASON_TIE_KEEP (the rule stays) */
 } SeasonTieRow;
 
 extern const SeasonTieRow season_tie_rows[];     /* season_tie_table.c, sorted by file and season */
@@ -47,6 +54,9 @@ int season_tie_golden(const char *file, int season);
 /* The away goals rule: the latest row of the file that sets it, or SEASON_TIE_KEEP. */
 int season_tie_away(const char *file, int season);
 
+/* The rule of a final of two legs: the latest row of the file that sets it, SEASON_TIE_FINAL_AS_ROUNDS when none. */
+int season_tie_final(const char *file, int season);
+
 /* The bits 1 (substitutes used) and 2 (bench) of the counts that the table gives for the file in the season: the
  * latest row not later than the season that gives the count as a number (rows with keep or unknown are passed
  * over). *used and *bench, and the seasons of the rows that gave them, *used_from and *bench_from (any may be
@@ -54,6 +64,7 @@ int season_tie_away(const char *file, int season);
 int season_tie_counts(const char *file, int season, int *used, int *bench, int *used_from, int *bench_from);
 
 /* Round flag bits (docs/research/2026-10-17-cup-round-record.md, section 2). */
+#define SEASON_TIE_FLAG_EXTRA_TIME 0x0002u
 #define SEASON_TIE_FLAG_NO_AWAY 0x0004u
 #define SEASON_TIE_FLAG_GOLDEN 0x0080u
 #define SEASON_TIE_FLAG_AWAY_AFTER_ET 0x4000u
@@ -61,12 +72,21 @@ int season_tie_counts(const char *file, int season, int *used, int *bench, int *
 /* The three flag words of a round record (+0x0d the first match or both legs, +0x0f the deciding match, +0x11 a
  * second replay or the play-off after two legs) after the rules golden and away (SEASON_TIE_KEEP leaves a rule as
  * it is). golden NONE or SILVER clears the golden goal bit in the first two, and in +0x11 when second_used is 1
- * (the round has a second replay or a play-off after two legs; else +0x11 can hold heap bytes and stays). away NO on
+ * (the round has a second replay or a play-off after two legs; else +0x11 can hold heap bytes and stays). golden SET sets it in the
+ * word of the match that decides (the first of one match, the second leg of two) when that word has extra time. away NO on
  * a round of two legs sets the no away goals bit in the deciding word and clears the League Cup bit 0x4000 in both;
  * away YES on a round of two legs clears the no away goals bit in both. A round of one match keeps its away goals
  * bits. Returns 1 when a word changed. */
 int season_tie_round(int golden, int away, int legs, int second_used, uint16_t *first, uint16_t *deciding,
                      uint16_t *second);
+
+/* The rule of a final on the round's away goals rule and its deciding word: with an exception *away is
+ * SEASON_TIE_AWAY_NO, and NO_AWAY_ET sets extra time in *deciding. */
+void season_tie_final_rule(int final, int *away, uint16_t *deciding);
+
+/* 1 when the one-match rounds of the file's knockout play-off have no extra time in the season (penalties after 90
+ * minutes). */
+int season_tie_single_no_et(const char *file, int season);
 
 /* The game part (season_ties.c). The competition whose rules a cup object plays, with its class file in *file: the
  * object itself, or for a knockout stage (Cup_Stage) the object of its record in the competition table. 0 (and

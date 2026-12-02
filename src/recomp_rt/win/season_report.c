@@ -74,7 +74,9 @@
 #include "season_cups.h"
 #include "season_comps.h"
 #include "season_uefa.h"
+#include "season_den_playoffs.h"
 #include "season_split.h"
+#include "season_jap_vision.h"
 #include "season_shape.h"
 #include "season_sizes_arg.h"
 #include "season_comps.h"
@@ -229,6 +231,7 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
         int up = (int8_t)g_mem[obj + 0xbe], po_up = (int8_t)g_mem[obj + 0xbf], po_down = (int8_t)g_mem[obj + 0xc0];
         int down = (int8_t)g_mem[obj + 0xc1];
         season_arg_report_places(obj, &up, &po_up, &po_down, &down);
+        season_den_report_places(obj, &down);
         snprintf(rules, sizeof rules, "%d\t%d\t%d\t%d\t%d\t0x%x\t%d\t%d", (int16_t)rd16(g_mem, obj + 0xa7),
                  up, po_up, po_down, down, rd16(g_mem, obj + 0xd9),
                  (int32_t)rd32(g_mem, obj + 0x1c),
@@ -236,7 +239,7 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
     }
     /* Slice 23: a UEFA cup of the access list counts its clubs, not its entry slots (season_uefa_qual.c). */
     int clubs = season_uefa_report_clubs(obj);
-    if (clubs < 0) clubs = (int16_t)rd16(g_mem, obj + 0x3e);
+    if (clubs < 0) clubs = (int16_t)rd16(g_mem, obj + 0x3e) - season_jap_vision_joined(obj);    /* X22 */
     /* Slice 24: a new competition of an original class has the file of its def (season_comps.h). */
     const char *file = season_comps_file(obj);
     if (!file) file = c ? c->file : "?";
@@ -249,7 +252,7 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
     /* 0.7.4 slice 1: the format line, the shape key that the game built (season_shape.h). The end line also goes to
      * the game's log, one line per competition and season. */
     if (c) {
-        char key[400];
+        char key[1000];
         season_shape_key(obj, file, c->kind, season, key, sizeof key);
         fprintf(f, "format\t%d\t%s\t%s\t%s\t%d\t%s\n", season, phase, slot, file, (int16_t)rd16(g_mem, obj + 0x40),
                 key);

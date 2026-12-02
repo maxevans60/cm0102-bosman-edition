@@ -10,9 +10,8 @@
 #define RECOMP_SEASON_MLS_PLAN_H
 
 #define MLS_FIRST_SEASON 2002       /* the first season of two conferences */
-#define MLS_LAST_KNOWN 2026         /* later editions keep this season's form, but the play-off of 2027 (the sprint
-                                     * season of the calendar move, O31, whose dates the game does not make) is its
-                                     * own row */
+#define MLS_LAST_KNOWN 2026         /* later editions keep this season's form, but 2027 (the sprint season of the
+                                     * calendar move, O31) has its own rows; 2028 is the season 2027-28 */
 #define MLS_MAX_CLUBS 32
 #define MLS_MAX_ROUNDS 80
 #define MLS_MAX_MATCHES (MLS_MAX_CLUBS * 40 / 2)

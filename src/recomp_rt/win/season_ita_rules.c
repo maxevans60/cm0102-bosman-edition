@@ -103,6 +103,8 @@ int ita_serie_a_tiebreak_form(int year, int title, ItaTiebreakForm *f)
     return 1;
 }
 
+int ita_serie_a_tiebreak_split(int year) { return year > ITA_SERIE_A_SPAREGGIO_BACK; }
+
 int ita_serie_a_final_zone(int year, int m, const int *zone, const int *finalist, int k)
 {
     if (k < 0 || k >= m) return 0;
