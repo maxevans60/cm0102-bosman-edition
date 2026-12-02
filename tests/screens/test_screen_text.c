@@ -113,6 +113,26 @@ static void check_table(void)
     CHECK(screen_table_column(10) == 11);
 }
 
+static void check_gd_life(void)
+{
+    TableGdLife g;
+    screen_gd_begin(&g);
+    CHECK(screen_gd_widget_column(&g, 5, 10, 0) == 10);              /* no area yet: nothing moves */
+    screen_gd_area(&g, 5, 0);
+    CHECK(screen_gd_widget_column(&g, 5, 9, 0) == 9);                 /* before the GD column */
+    CHECK(screen_gd_widget_column(&g, 5, 10, 0) == 11);               /* Pts moves */
+    CHECK(screen_gd_widget_column(&g, 6, 10, 0) == 10);               /* another area keeps its column */
+    CHECK(screen_gd_widget_column(&g, 5, 10, 1) == 10);               /* the runtime's own widget stays */
+    CHECK(screen_gd_widget_column(&g, 5, 11, 0) == 11);               /* past the table: untouched */
+    screen_gd_end(&g);                                                /* the build ended */
+    CHECK(g.area == -1 && screen_gd_widget_column(&g, 5, 10, 0) == 10);
+    screen_gd_area(&g, 7, 1);                                         /* an unwound create leaves no area */
+    CHECK(g.area == -1 && screen_gd_widget_column(&g, 7, 10, 0) == 10);
+    screen_gd_area(&g, 7, 0);                                         /* a new build starts again */
+    screen_gd_begin(&g);
+    CHECK(g.area == -1);
+}
+
 static void check_squad(void)
 {
     const uint8_t in[8] = {8, 30, 12, 10, 6, 28, 12, 9};
@@ -129,6 +149,7 @@ int main(void)
     check_texts();
     check_ratings_layout();
     check_table();
+    check_gd_life();
     check_squad();
     if (failures) {
         printf("%d failure(s)\n", failures);

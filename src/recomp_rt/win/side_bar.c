@@ -1,6 +1,6 @@
 /* Bigger text for the items of the side bar (0.8.0 slice 18, issue 60).
  *
- * The side bar build 0x75db00 (Menubar.cpp, up to the next function 0x761260) makes the date, the manager's
+ * The side bar build 0x75db00 (Menubar.cpp, and its helpers 0x761260 and 0x7612c0 up to 0x7615d0) makes the date, the manager's
  * name, Continue Game, Competitions, Nations & Clubs, Find, Game Options and the other items as labels
  * (0x804100), buttons (0x8040a0) and widgets (0x55f990) in font 1 (the small font, 9 pixels). With
  * side_bar_text = large the runtime gives each of them font 3 (the medium font, 14 pixels) by changing the
@@ -13,13 +13,14 @@
 #include "options.h"
 
 #define BAR_FIRST 0x75db00u
-#define BAR_END 0x761260u       /* menubar_add_separator, the next function */
+#define BAR_END 0x7615d0u       /* the end of menubar_add_change_player_menu 0x7612c0; 0x7615d0 is the input */
 #define FONT_SMALL 1u
 #define FONT_BAR 3u
 #define STYLE_POPUP_ITEM 0x10u  /* the widget style of a drop-down item */
 
 static int from_bar(void)
 {
+    if (rt_screen_w == 800u) return 0;    /* widescreen only: the classic bar is 90 pixels wide */
     uint32_t ret = rd32(g_mem, cpu.esp);
     return ret >= BAR_FIRST && ret < BAR_END;
 }

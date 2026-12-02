@@ -32,13 +32,13 @@ extern const uint32_t rt_site_table_area, rt_site_table_head_against, rt_site_ta
 
 static struct {
     int pending;                /* area_before changed the call */
-    int area;                   /* the table area of this build, or -1 */
+    TableGdLife life;           /* the table area of this build, or -1 (screen_text.h) */
     int creating;               /* the runtime makes its own widget: no column move */
     int have_for, goals_for;    /* the For text of the row being built */
     int site;                   /* 0 none, 1 heading, 2 For, 3 Ag: of the label call in progress */
     uint32_t args[9];           /* its arguments */
     char text[32];
-} gd = {0, -1, 0, 0, 0, 0, {0}, ""};
+} gd = {0, {-1}, 0, 0, 0, 0, 0, {0}, ""};
 static uint8_t scratch_saved[SCRATCH_SIZE];
 
 /* From the area create wrap (display.c), before the original. */
@@ -46,7 +46,7 @@ void table_gd_area_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_table_area) return;
     gd.pending = 0;
-    gd.area = -1;
+    screen_gd_begin(&gd.life);
     gd.have_for = 0;
     if (!options_bool(OPT_GOAL_DIFFERENCE) || rt_arg(4) != TABLE_COLUMNS) return;
     uint32_t weights = rt_arg(5);
@@ -67,26 +67,26 @@ void table_gd_area_after(int area, int unwound)
     if (!gd.pending) return;
     gd.pending = 0;
     memcpy(g_mem + SCRATCH, scratch_saved, SCRATCH_SIZE);
-    gd.area = unwound ? -1 : area;
+    screen_gd_area(&gd.life, area, unwound);
 }
 
 /* From the widget create wrap, before the original: the widgets of the table area move from the original
  * column to the new one. Widget create: (flags, x1, y1, x2, y2, column, row, ..., area as argument 17). */
 void table_gd_widget_before(void)
 {
-    if (gd.area < 0 || gd.creating || (int16_t)rt_arg(17) != gd.area) return;
-    uint32_t c = rt_arg(5);
-    if (c < TABLE_COLUMNS) wr32(g_mem, cpu.esp + 4 + 4 * 5, (uint32_t)screen_table_column((int)c));
+    if (gd.life.area < 0) return;
+    int c = (int)rt_arg(5), n = screen_gd_widget_column(&gd.life, (int16_t)rt_arg(17), c, gd.creating);
+    if (n != c) wr32(g_mem, cpu.esp + 4 + 4 * 5, (uint32_t)n);
 }
 
 /* From the label create wrap (columns.c), before the original: remembers the call of a heading or cell. */
 void table_gd_label_before(void)
 {
     gd.site = 0;
-    if (gd.area < 0) return;
+    if (gd.life.area < 0) return;
     uint32_t ret = rd32(g_mem, cpu.esp);
     int site = ret == rt_site_table_head_against ? 1 : ret == rt_site_table_for ? 2 : ret == rt_site_table_against ? 3 : 0;
-    if (!site || (int16_t)rt_arg(0) != gd.area) return;
+    if (!site || (int16_t)rt_arg(0) != gd.life.area) return;
     gd.site = site;
     for (int i = 0; i < 9; i++) gd.args[i] = rt_arg(i);
     const char *t = gd.args[8] ? win_str(gd.args[8]) : "";
@@ -127,4 +127,18 @@ void table_gd_label_after(void)
         make_label(d);
         gd.have_for = 0;
     }
+}
+
+void o_00491380(void);
+
+/* The table tab build 0x491380. The table area is known only while it runs: at its end, also when it
+ * unwinds, the area and the label state are forgotten, so that no later screen with the same area number
+ * has its column 10 moved. */
+RT_WRAP(00491380, table_tab_build)
+{
+    o_00491380();
+    screen_gd_end(&gd.life);
+    gd.pending = 0;
+    gd.site = 0;
+    gd.have_for = 0;
 }

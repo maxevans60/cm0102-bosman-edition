@@ -39,7 +39,7 @@ for table in (LINE_SIZES, LINE_BASELINES, CURSORS, CURSORS_END, WIDTH_SIZES, TEX
               BOX_HEIGHTS_2):
     for addr, v in table.items():
         if addr in PATCHES:
-            raise SystemExit(f"hd_text.py: {addr:#x} is in the list twice")
+            raise SystemExit(f"text_size.py: {addr:#x} is in the list twice")
         PATCHES[addr] = (v, T.format(v=v))
 if len(PATCHES) != 59:
-    raise SystemExit(f"hd_text.py: {len(PATCHES)} constants, not 59")
+    raise SystemExit(f"text_size.py: {len(PATCHES)} constants, not 59")

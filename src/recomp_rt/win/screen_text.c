@@ -80,6 +80,18 @@ int screen_table_column(int column)
     return column >= TABLE_GD_COLUMN ? column + 1 : column;
 }
 
+void screen_gd_begin(TableGdLife *g) { g->area = -1; }
+
+void screen_gd_area(TableGdLife *g, int area, int unwound) { g->area = unwound ? -1 : area; }
+
+void screen_gd_end(TableGdLife *g) { g->area = -1; }
+
+int screen_gd_widget_column(const TableGdLife *g, int widget_area, int column, int own_widget)
+{
+    if (g->area < 0 || own_widget || widget_area != g->area || column < 0 || column >= TABLE_COLUMNS) return column;
+    return screen_table_column(column);
+}
+
 void screen_squad_weights(const uint8_t *in, uint8_t *out)
 {
     memcpy(out, in, 8);

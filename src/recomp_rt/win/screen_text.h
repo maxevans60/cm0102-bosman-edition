@@ -48,6 +48,16 @@ enum { TABLE_COLUMNS = 11, TABLE_GD_COLUMN = 10 };
 void screen_table_weights(const uint8_t *in, uint8_t *out);   /* in: 11 weights, out: 12 */
 int screen_table_column(int column);                          /* the new column of an original column */
 
+/* The life of the table area of the GD column. The area is known from its create to the end of the table tab
+ * build 0x491380, and not after it: a widget of another screen that gets the same area number must keep its
+ * column. The build wrap calls screen_gd_end whether the build returned or unwound. */
+typedef struct { int area; } TableGdLife;
+void screen_gd_begin(TableGdLife *g);                          /* a new area create at the table site */
+void screen_gd_area(TableGdLife *g, int area, int unwound);   /* its result */
+void screen_gd_end(TableGdLife *g);                            /* the end of the build */
+/* The column of a widget: the new column for a widget of the table area, else the column as it is. */
+int screen_gd_widget_column(const TableGdLife *g, int widget_area, int column, int own_widget);
+
 /* The squad list in the Position(s) view (0x456900): 8 columns, two halves of 4. The third half copies the
  * second. */
 void screen_squad_weights(const uint8_t *in, uint8_t *out);   /* in: 8 weights, out: 12 */

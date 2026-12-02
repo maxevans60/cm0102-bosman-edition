@@ -202,7 +202,7 @@ static const Row rows[] = {
     {1, OPT_ATTRIBUTE_GROUPS, ROW_SWITCH, "Attribute groups", "When a profile opens next"},
     /* 0.8.0 slice 18: five rows on Graphics, two on Squads. The tabs scroll (slice 5). */
     {1, OPT_TEXT_SIZE, ROW_CHOICE, "Text size", "Applies at the next start\nWidescreen only", size_text, size_word},
-    {1, OPT_SIDE_BAR_TEXT, ROW_CHOICE, "Side bar text", "When a screen opens next", size_text, size_word},
+    {1, OPT_SIDE_BAR_TEXT, ROW_CHOICE, "Side bar text", "Widescreen only\nWhen a screen opens next", size_text, size_word},
     {1, OPT_RATING_COLOURS, ROW_SWITCH, "Rating colours", "When the match screen\nopens next"},
     {1, OPT_CARD_ICONS, ROW_CHOICE, "Card icons", "When the match screen\nopens next", cards_text, cards_word},
     {1, OPT_ASSIST_ICONS, ROW_SWITCH, "Assist icons", "When the match screen\nopens next"},

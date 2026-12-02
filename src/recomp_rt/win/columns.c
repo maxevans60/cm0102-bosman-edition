@@ -354,7 +354,7 @@ static int widget_ok(int w, int column, int row)
 }
 
 #define SUMMARY_ROW(team, row) (ratings.summary + 0x190u + (uint32_t)(team) * 0x625u + (uint32_t)(row) * 0x49u)
-#define RATING_BASE_SLOT 0xdu       /* the widget number of the first row's number label (0x722ed0 at 0x7231ef) */
+#define RATING_BASE_SLOT 0xdu       /* the widget number of the first row's number label (0x722ed0 calls 0x7ff270 at 0x7230c5) */
 #define LIGHT_CYAN 0xaebde8u
 
 /* The colour of a match rating, or 0 for none. */
