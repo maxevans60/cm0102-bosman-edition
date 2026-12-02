@@ -591,6 +591,11 @@ if(NOT WIN32)
         src/recomp_rt/win/name_index_rule.c)
     target_include_directories(name_rows_test PRIVATE src/recomp_rt/win)
     add_test(NAME name_rows COMMAND name_rows_test)
+    # 0.8.0 slice 33: real new players (the list as it ships, who is due, the clubs, the bytes, the save part).
+    add_executable(real_players_test tests/seasons/test_real_players.c src/recomp_rt/win/real_players_rule.c
+        src/recomp_rt/win/save_part.c src/recomp_rt/host/posix.c)
+    target_include_directories(real_players_test PRIVATE src/recomp_rt/win)
+    add_test(NAME real_players_entry COMMAND real_players_test "${CMAKE_SOURCE_DIR}/docs/research/real-players-0.8.0")
     # Item 198: the OFC World Cup qualifying preliminary round (who plays and the days), 2005 to 2302.
     add_executable(season_ofc_first_test tests/seasons/test_season_ofc_first.c
         src/recomp_rt/win/season_ofc_first_plan.c src/recomp_rt/win/season_uefa_days.c
@@ -934,9 +939,20 @@ if(EXISTS "${CM0102_EXE}")
             ${RULES_PARTS} ${CLUBS_PARTS} ${CLUB_RECORDS_PARTS}
         COMMENT "Making the club records table"
         VERBATIM)
+    # 0.8.0 slice 33: the list of real new players (Seasons/real_players.tsv and the names of clubs and nations).
+    set(REAL_PLAYERS_FILES)
+    foreach(t real_players real_player_clubs real_player_nations)
+        add_custom_command(
+            OUTPUT "${CMAKE_BINARY_DIR}/seasons/${t}.tsv"
+            COMMAND "${CMAKE_COMMAND}" -E copy "${CMAKE_SOURCE_DIR}/docs/research/real-players-0.8.0/${t}.tsv"
+                "${CMAKE_BINARY_DIR}/seasons/${t}.tsv"
+            DEPENDS "${CMAKE_SOURCE_DIR}/docs/research/real-players-0.8.0/${t}.tsv"
+            VERBATIM)
+        list(APPEND REAL_PLAYERS_FILES "${CMAKE_BINARY_DIR}/seasons/${t}.tsv")
+    endforeach()
     add_custom_target(seasons_rules ALL DEPENDS "${CMAKE_BINARY_DIR}/seasons/rules.tsv"
         "${CMAKE_BINARY_DIR}/seasons/names.tsv" "${CMAKE_BINARY_DIR}/seasons/clubs.tsv"
-        "${CMAKE_BINARY_DIR}/seasons/club_records.tsv")
+        "${CMAKE_BINARY_DIR}/seasons/club_records.tsv" ${REAL_PLAYERS_FILES})
     target_sources(cm0102_recomp PRIVATE "${CMAKE_BINARY_DIR}/seasons/comp_classes.c")
     add_dependencies(cm0102_recomp seasons_rules)
     # The season change (0.6.0 slice 16): the committed wraps of start_new_season match the class table.

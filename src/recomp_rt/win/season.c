@@ -40,6 +40,7 @@
 #include "season_load_check.h"
 #include "options.h"
 #include "rules.h"
+#include "real_players.h"
 #include "save_part.h"
 #include "../host.h"
 
@@ -179,13 +180,15 @@ static int part_needed(void)
 }
 
 /* The parts of a game: the season part and the rule options part (rules.c), each only when it is needed. */
-static int parts_needed(void) { return part_needed() || rules_part_needed(); }
+static int parts_needed(void) { return part_needed() || rules_part_needed() || real_players_part_needed(); }
 static int add_part(const char *host);
-/* 0 on success, 1 when the season part could not be added, 2 when the rule options part could not. */
+/* 0 on success, 1 when the season part could not be added, 2 when the rule options part could not, 3 when the part
+ * of the real new players could not. */
 static int add_parts(const char *host)
 {
     if (part_needed() && add_part(host)) return 1;
-    return rules_part_needed() && rules_write(host) ? 2 : 0;
+    if (rules_part_needed() && rules_write(host)) return 2;
+    return real_players_part_needed() && real_players_write(host) ? 3 : 0;
 }
 
 static int read_at(int fd, int64_t at, void *buf, uint32_t n)
@@ -315,6 +318,13 @@ RT_WRAP(0082e430, save_game)
     char host[2048];
     int failed = win_existing_file(path, host, sizeof host) ? add_parts(host) : part_needed() ? 1 : 2;
     if (!failed) return;
+    if (failed == 3) {
+        fprintf(stderr, "cm0102_recomp: the real new players of this game could not be added to the save %s.\n", path);
+        season_box("Save Game", "The game could not write its list of real new players into the saved game. Do not "
+                   "use this save: players could join a second time. Save the game again, perhaps under another name.");
+        if (!rt_unwinding) cpu.eax = 0;
+        return;
+    }
     if (failed == 2) {                          /* the season part, if one is needed, is in the file */
         fprintf(stderr, "cm0102_recomp: the rule options of this game could not be added to the save %s.\n", path);
         season_box("Save Game", "The game could not write its rule options into the saved game. Do not use this save: "
@@ -434,6 +444,7 @@ RT_WRAP(0082a9c0, load_game)
     caps_wide_reset();                          /* 0.6.2 slice 12: the season part below gives the caps back */
     if (!season_code_on()) {
         rules_reset();
+        real_players_reset();
         o_0082a9c0();
         if (!rt_unwinding && cpu.eax) game_on = 1;
         return;
@@ -478,10 +489,23 @@ RT_WRAP(0082a9c0, load_game)
         if (!rt_unwinding) rt_ret_cdecl(0);
         return;
     }
+    RealClosed real = {0};
+    if (found && real_players_read(host, &real) < 0) {
+        rules_free(&set);
+        season_change_reset();
+        caps_wide_reset();
+        fprintf(stderr, "cm0102_recomp: the real new players of the save %s are damaged, so the game does not load it.\n",
+                path);
+        season_box("Load Game", "This saved game cannot be loaded. Its list of real new players is damaged, or it "
+                   "comes from a newer version of the Bosman Edition.");
+        if (!rt_unwinding) rt_ret_cdecl(0);
+        return;
+    }
     rt_season_year = (uint32_t)year;
     rules_now = rules;
     if (found) rules_take(&set);
     else rules_reset();
+    real_players_take(&real);
     if (year != SEASON_FIRST_YEAR || rules)
         fprintf(stderr, "recomp: the save is a game of %d/%02d with changing rules %s\n", year, (year + 1) % 100,
                 rules ? "on" : "off");
@@ -496,6 +520,7 @@ RT_WRAP(0082a9c0, load_game)
         rt_season_year = (uint32_t)new_year;
         rules_now = 0;
         rules_reset();
+        real_players_reset();
         season_change_reset();
         caps_wide_reset();
     }
@@ -511,6 +536,7 @@ RT_WRAP(00828110, create_game)
     rules_now = !season_code_on() ? 0 : new_rules < 0 ? options_bool(OPT_CHANGING_RULES) : new_rules;
     if (season_code_on()) rules_new_game(rd32(g_mem, 0xae23a8u) != 0);    /* the nation table */
     else rules_reset();
+    real_players_reset();
     season_change_reset();
     caps_wide_reset();
     season_dates_at_create();                   /* slice 11b: the dates of the loaded data fit this year */
@@ -539,6 +565,7 @@ RT_WRAP(0082ff40, free_game)
     rt_season_year = (uint32_t)new_year;
     rules_now = 0;
     rules_reset();
+    real_players_reset();
     season_change_reset();
     caps_wide_reset();
     o_0082ff40();
