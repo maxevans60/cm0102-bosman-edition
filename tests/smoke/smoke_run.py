@@ -7,7 +7,7 @@ Usage:
     python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --same-save [--mode classic|widescreen] [--days n] [--ref-build <program>]
         [--ref-050 <0.5.0 program>] [--ref-setup <name>] [--jobs n] [--runs a,b] [--custom-db <folder>]
         [--save start.sav|prematch.sav|yeovil.sav]
-    python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --match [--days n] [--speed very-fast|fastest] [--ref-build <program>] [--sleep-danger]
+    python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --match [--days n] [--speed very-fast|faster|fastest] [--ref-build <program>] [--sleep-danger]
 
 --tolerance n: a colour channel that differs by n or less counts as equal. The Linux build differs from the
 Mac reference pictures by 1 in some channels (the compilers round floating point differently), so its
@@ -387,7 +387,7 @@ MATCH_STEPS = [
     "wait match",
     "1000 click 45 254",                    # Commentary Speed
     "wait popup",
-    "1000 click 120 255 | 192 344",  # Very Fast (widescreen and HD; the classic position is not checked)
+    "1000 click 120 268 | 192 365",  # Very Fast (the position with Faster above it is not checked)
     "wait label:Kick Off",                  # the popup is closed: the left bar shows its buttons again
     "1000 click 45 120",                    # Kick Off Match
     "wait label:Re-start 600000",           # half time
@@ -1134,9 +1134,19 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
                         text_050=True)
 
 
-# --speed fastest: the Fastest item (#31, commentary.c), one row above Very Fast.
-SPEED_CLICKS = {"very-fast": "1000 click 120 255 | 192 344",
+# --speed fastest, faster: the items of commentary.c (#31, #81), above Very Fast. A build from before 0.8.0 slice 14
+# has no Faster, and its Very Fast is one row higher (has_faster).
+SPEED_CLICKS = {"very-fast": "1000 click 120 268 | 192 365",
+                "faster": "1000 click 120 255 | 192 344",
                 "fastest": "1000 click 120 242 | 192 323"}
+SPEED_CLICKS_070 = {"very-fast": "1000 click 120 255 | 192 344",
+                    "fastest": "1000 click 120 242 | 192 323"}
+
+
+def has_faster(program):
+    """True if the build program has the Faster item (its text is in the binary)."""
+    with open(program, "rb") as f:
+        return b"  Faster\0" in f.read()
 
 
 def match(program, game, days, speed="very-fast", sleep_danger=False):
@@ -1148,11 +1158,12 @@ def match(program, game, days, speed="very-fast", sleep_danger=False):
         return 1
     # No click ends the intro (without_intro_click): with the click, the runs on a busy machine played
     # different matches.
-    def steps_of(event):
+    def steps_of(event, build=program):
+        clicks = SPEED_CLICKS if has_faster(build) else SPEED_CLICKS_070
         return without_intro_click(load_steps(fixtures)) + [
-            SPEED_CLICKS[speed] if s.startswith("1000 click 120 255") else s
+            clicks[speed] if s == SPEED_CLICKS["very-fast"] else s
             for s in (MATCH_STEPS if event else MATCH_STEPS_ORIGINAL)]
-    ref_steps = steps_of(match_event(program_keep(), REF_BUILD)) if REF_BUILD else None
+    ref_steps = steps_of(match_event(program_keep(), REF_BUILD), REF_BUILD) if REF_BUILD else None
     if not match_event(program_keep(), program):
         return compare_runs(program, game, "widescreen", MATCH_RUNS, steps_of(False), days, save, timeout=900,
                             ref_steps=ref_steps)
@@ -1227,7 +1238,7 @@ def main(argv):
         days = int(argv[argv.index("--days") + 1]) if "--days" in argv[3:] else MATCH_DAYS
         speed = argv[argv.index("--speed") + 1] if "--speed" in argv[3:] else "very-fast"
         if speed not in SPEED_CLICKS:
-            print(f"unknown speed {speed}: use very-fast or fastest")
+            print(f"unknown speed {speed}: use very-fast, faster or fastest")
             return 2
         return match(os.path.abspath(argv[1]), os.path.abspath(argv[2]), days, speed, "--sleep-danger" in argv[3:])
     if "--same-save" in argv[3:]:

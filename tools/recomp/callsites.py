@@ -45,6 +45,17 @@ CALL_SITES = {
     # and the speed getter call whose result the build copies into the match (esi) at 0x719c4e.
     "speed_very_fast": (0x719861, 0x55F990),
     "speed_copy": (0x719C49, 0x5FCFF0),
+    # Quick result (0.8.0 slice 14): the Commentary Speed button create of the match screen build 0x718e90, and
+    # the holiday tests of the match engine that decide who makes a side's changes
+    # (docs/research/2026-12-02-quick-result-0.8.0.md).
+    "speed_button": (0x719775, 0x55F990),
+    "holiday_takers": (0x6BE5BE, 0x5FD210),      # choose_shootout_takers 0x6be520
+    "holiday_subs_home": (0x6C57DC, 0x5FD210),   # handle_stoppage 0x6c54a0, the home side's substitutions
+    "holiday_subs_away": (0x6C5985, 0x5FD210),   # handle_stoppage 0x6c54a0, the away side's
+    "holiday_sent_off": (0x6CDB2B, 0x5FD210),    # send_off_player 0x6cda20
+    "holiday_off_pitch": (0x6CDED7, 0x5FD210),   # remove_player_from_pitch 0x6cdd50
+    "holiday_injured": (0x6D0DCF, 0x5FD210),     # process_injured_players 0x6d0b60
+    "holiday_fouls": (0x6D15DD, 0x5FD210),       # process_queued_fouls 0x6d1210
     # No CD box: the message box "CD Not Required" (title 0xa81384, text 0xa81354) at the end of a new game
     # 0x828110 and of a load 0x82a9c0. Both callers drop the return value (0x82a990, 0x82e405).
     "cd_box_new": (0x82A98B, 0x5E8290),
