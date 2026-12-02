@@ -1,0 +1,47 @@
+# The curated overrides of make_list.py (own knowledge), by name and the birth date of the list. An empty cell changes nothing.
+# list: drop leaves the player out, keep keeps a player whom the 2001 check would drop.
+name	born	entry	club	club_nation	ca	pa	list	why
+Roberto Firmino	1991-10-02	2009	Figueirense Futebol Clube	Brazil	100			began there
+Thiago Silva	1984-09-22	2004	Esporte Clube Juventude	Brazil	118			first season in the data is 2007, at 23
+Paulo Dybala	1993-11-15	2011	Instituto de Córdoba	Argentina				began there
+Bruno Fernandes	1994-09-08	2012	Novara	Italy				began there
+Sadio Mané	1992-04-10	2011	FC Metz	France	105			began there
+Raheem Sterling	1994-12-08	2010	Liverpool	England				youth club in the career rows
+Leonardo Bonucci	1987-05-01	2005	Internazionale	Italy	75			first season in the data is 2008
+Samir Handanovic	1984-07-14	2003	NK Domzale	Slovenia	85			a wrong career row
+Mario Mandzukic	1986-05-21	2005	NK Zagreb	Croatia	105			first season in the data is 2007
+Mauricio Isla	1988-06-12	2007	Udinese	Italy	105			a wrong career row
+Christian Pulisic	1998-09-18	2015	Borussia Dortmund	Germany	90			a college club in the data
+Nico Williams	2002-07-12	2020	Athletic Club de Bilbao	Spain				a farm club in the data
+Juan Cuadrado	1988-05-26	2008	Corporación Deportiva Independiente Medellín	Colombia	100			began there
+Angeliño	1997-01-04		Manchester City	England				a reserve club with no name of its own
+Yuto Nagatomo	1986-09-12	2007	FC Tokyo	Japan	115			a later club in the career rows
+Edouard Mendy	1992-03-01	2011	AS Cherbourg Football	France	60			first season in the data is 2016, at 24
+David Raya	1995-09-15		Blackburn Rovers	England				a loan in the career rows
+Jordan Pickford	1994-03-07		Sunderland	England				a loan in the career rows
+Chris Smalling	1989-11-22	2008	Fulham	England				a wrong club in the data
+Jasper Cillessen	1989-04-22	2010	NEC Nijmegen	Holland				began there
+Philippe Coutinho	1992-06-12	2009	Clube de Regatas Vasco da Gama	Brazil				began there
+Lionel Messi	1987-06-24	2004	F.C. Barcelona	Spain	139			first team season; first in the data in 2007
+João Pereira	1984-02-25						keep	the 3.9.68 player of this name is another one
+Scott Brown	1985-06-25						keep	the 3.9.68 players of this name are others
+Hugo Almeida	1984-05-23						keep	the 3.9.68 player of this name is another one
+Corrêa	1980-12-29						keep	the 3.9.68 player of this name is another one
+Andrey Eshchenko	1984-02-09						keep	not Mescheryakov
+Xabi Prieto	1983-08-29	2003	Real Sociedad C.F.	Spain	115			first season in the data is 2007, at 24
+Emmanuel Adebayor	1984-02-26						drop	in 2001 as Abedayor (Metz)
+Maxi Pereira	1984-06-08						drop	in 2001 as Victorio Pereira
+Marcos Angeleri	1983-04-07						drop	in 2001 as Angelleri
+Markus Rosenberg	1982-09-27						drop	in 2001 as Marcus Rosenberg
+Mathieu Debuchy	1985-07-28						drop	in 2001 as Matthieu Debuchy
+Nabil El Zhar	1986-08-27						drop	in 2001 as Elzhar (Nîmes)
+Geoffrey Jourdren	1986-02-04						drop	in 2001 as Jourden (Montpellier)
+Kalidou Koulibaly	1991-06-20	2010	FC Metz	France				a wrong career row
+Brad Guzan	1984-09-09	2005	Chivas USA	United States				a reused club record of 2001 in the data
+Sacha Kljestan	1985-09-09	2006	Chivas USA	United States				a reused club record of 2001 in the data
+Geoff Cameron	1985-07-11	2008	Houston Dynamo	United States				a reused club record of 2001 in the data
+Stuart Holden	1985-08-02	2006	Houston Dynamo	United States				a reused club record of 2001 in the data
+DeAndre Yedlin	1993-07-09	2013	Seattle Sounders	United States				a reused club record of 2001 in the data
+Jack Harrison	1996-11-20	2016	New York City FC	United States				a reused club record of 2001 in the data
+Filipe Luís	1985-08-09	2003	Figueirense Futebol Clube	Brazil	90			began there; a farm side in the career rows
+Maxi Moralez	1987-02-27	2005	Racing Club	Argentina	105			began there; first in the data in 2007
