@@ -106,6 +106,7 @@ void net_lobby_test_start(void);        /* the connection test on this game's lo
 /* net_session.c (0.7.0 slice 6): drop in, drop out and host quit. */
 void net_session_turn(void);            /* at each human turn */
 void net_session_game_ends(void);       /* at free_game_data 0x82ff40: the game ends */
+int net_session_joined(void);           /* 1 while this program is the joiner of a network game */
 int net_session_hosting(void);          /* 1 while this game hosts a network game */
 typedef struct {                        /* one joining computer: its managers' names and clubs, empty while made */
     int slot, managers;
