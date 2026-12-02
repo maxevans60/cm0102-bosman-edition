@@ -280,3 +280,9 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
+
+# Inflation (0.8.0 slice 13): the money constants that no wrap covers.
+from inflation import INSNS as INFLATION_INSNS  # noqa: E402
+
+assert not set(INFLATION_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(INFLATION_INSNS)
