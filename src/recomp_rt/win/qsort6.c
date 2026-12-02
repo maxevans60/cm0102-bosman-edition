@@ -13,7 +13,7 @@
  * arguments, which it uses as the pointers into its own stack of ranges. Later code reads some of these
  * stack bytes before it writes them: with the rows alone the same-save check from start.sav gave
  * another general.dat. So qsort6 also writes each of these stack words, in the same order, and gives
- * back the eax of the original (0x7c6a30 returns it, and its caller at 0x7c0166 sets only al).
+ * back the eax, ecx and edx of the original (0x7c6a30 returns it, and its caller at 0x7c0166 sets only al).
  *
  * Pointer compares are unsigned, as in the original (jb, ja, jbe, jae), and the size test after the
  * partition is signed (jl at 0x945420).
@@ -106,6 +106,24 @@ qsort6_cmp *qsort6_host_cmp(uint32_t cmp, uint32_t width)
     }
 }
 
+uint32_t qsort6_cmp_edx(uint32_t cmp, const uint8_t *a, uint32_t a_at, const uint8_t *b, uint32_t b_at)
+{
+    switch (cmp) {
+    case 0x7c6d40u: return word(a) == word(b) ? (a_at & ~0xffu) | a[4] : a_at;      /* dl, 0x7c6d65 */
+    case 0x83b670u: return b_at;
+    case 0x4b0810u: return word(a) && word(b) ? (uint32_t)(int32_t)(int16_t)rd16(g_mem, word(b) + 0x80u) : b_at;
+    default: return a_at;                                   /* 0x757ea0, 0x844740 */
+    }
+}
+
+void qsort6_short_regs(const qsort6_stack *st, const uint8_t *lo, uint32_t lo_at, uint32_t width, int swapped)
+{
+    const uint8_t *second = lo + width;
+    st->regs[0] = lo_at + (swapped ? 2 * width : width);
+    st->regs[1] = swapped ? ((width - 1) & ~0xffu) | second[width - 1]
+                          : qsort6_cmp_edx(st->cmp, second, lo_at + width, lo, lo_at);
+}
+
 /* The original's qsort frame: ebp = q, so its return address is at q + 4. */
 typedef struct {
     const qsort6_stack *st;
@@ -172,6 +190,7 @@ static inline __attribute__((always_inline)) uint8_t *short_sort(const Sort *s, 
         put(s, -0x138, 0x9454c5u);
         eax = swap(s, -0x138, max, hi, addr(s, p), addr(s, max));
         hi -= w;
+        if (hi == lo) qsort6_short_regs(s->st, lo, addr(s, lo), w, max == lo);
     }
     return eax;
 }
@@ -244,6 +263,8 @@ static inline __attribute__((always_inline)) uint8_t *sort_with(uint8_t *base, u
                 }
                 if (up < hi) { lo = up; continue; }
                 eax = up;
+                st->regs[0] = width;                /* 0x945422, 0x945425: both parts empty, or a pop follows */
+                st->regs[1] = lo_a + width;
             } else {
                 if (up < hi) {
                     put(&s, -4, (uint32_t)(top + 1));
@@ -255,6 +276,8 @@ static inline __attribute__((always_inline)) uint8_t *sort_with(uint8_t *base, u
                 }
                 if (lo + width < down) { hi = down - width; continue; }
                 eax = lo + width;
+                st->regs[0] = (uint32_t)(down - 1 - lo);    /* 0x945412..0x94541c */
+                st->regs[1] = hi_a - addr(&s, up);
             }
         }
         top--;                                      /* 0x945391 */

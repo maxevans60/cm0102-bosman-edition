@@ -10,8 +10,10 @@
  * row, the key, its return address (0x9464a4, or 0x9464e3 for the last row) and esi at e - 0x14 .. e - 0x20, where
  * esi is the row that the step tests, or at 0x9464e0 what the step before left there. All compares write the same
  * four words, so only the last is written here. The argument words change too: the low row at e + 8 (written at
- * 0x946479 and 0x9464c1) and n & 1 at e + 0xc (0x946486, 0x94648b). eax is the row or 0. Each caller of the
- * pushes of these compares loads ecx and edx again before it reads them, as after any cdecl call. */
+ * 0x946479 and 0x9464c1) and n & 1 at e + 0xc (0x946486, 0x94648b). eax is the row or 0. ecx is
+ * the last row tested (the two pops at 0x9464a4 and 0x9464e7), or base when no compare ran (0x946470). edx is that of
+ * the last compare, or as at entry. The caller of 0x842080 at 0x8c9ab4 pushes what is left in ecx (0x8c9acb), so it
+ * must be equal. */
 #include "qsort6.h"
 
 static void put(uint8_t *mem, uint32_t at, uint32_t v)
@@ -59,7 +61,9 @@ int bsearch6(const bsearch6_call *c, uint32_t *eax)
             n = half;
         }
     }
+    c->regs[0] = row ? row : c->base;
     if (row) {
+        c->regs[1] = qsort6_cmp_edx(c->cmp, key, c->key, mem + row, row);
         put(mem, e - 0x14, row);
         put(mem, e - 0x18, c->key);
         put(mem, e - 0x1c, from);

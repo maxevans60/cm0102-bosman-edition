@@ -11,10 +11,11 @@ typedef struct {
     uint32_t q, rows, ebp, ebx, esi, edi, cmp;
     int sorted;         /* item 151b: 1 when the rows are already in strict order (qsort6_strict), so the
                            steps are known without a compare */
+    uint32_t *regs;     /* ecx and edx: the values at entry, and then those that 0x945333 leaves */
 } qsort6_stack;
 
 /* The stack bytes that the original's qsort can write: from esp - QSORT6_BELOW to esp + QSORT6_ABOVE. */
-#define QSORT6_BELOW 0x140u
+#define QSORT6_BELOW 0x144u
 #define QSORT6_ABOVE 0xcu
 
 /* A compare of the original in host code, on two rows. */
@@ -23,6 +24,14 @@ typedef int qsort6_cmp(const uint8_t *a, const uint8_t *b);
 /* The host copy of the compare at the address cmp, or NULL when there is none or rows of width bytes are too
  * short for it. 0x4b0810 reads the game memory g_mem; the others read the rows only. */
 qsort6_cmp *qsort6_host_cmp(uint32_t cmp, uint32_t width);
+
+/* The edx that the compare cmp leaves, for the rows a and b at the game addresses a_at and b_at. */
+uint32_t qsort6_cmp_edx(uint32_t cmp, const uint8_t *a, uint32_t a_at, const uint8_t *b, uint32_t b_at);
+
+/* ecx and edx after the last compare and swap of the short sort 0x945487 of rows from lo on: swapped is 1 when the
+ * two rows at lo changed places. They are then (0x9454e2..0x9454fc) the row after the second and width - 1 with the last
+ * byte of the second row in dl, else the second row and the edx of its compare. */
+void qsort6_short_regs(const qsort6_stack *st, const uint8_t *lo, uint32_t lo_at, uint32_t width, int swapped);
 
 /* Sorts num rows of width bytes at base with the compare st->cmp (one that qsort6_host_cmp knows), exactly as 0x945333 sorts them:
  * the same compares in the same order and the same swaps, so rows that compare equal end in the same
@@ -47,10 +56,11 @@ uint8_t *qsort6_insert(uint8_t *base, uint32_t num, uint32_t width, const qsort6
 extern int qsort6_insert_max_visit;     /* the parts a walk may visit; the self-test lowers it */
 
 /* bsearch 0x946464 in host code (bsearch6.c): the arguments, and the registers and esp at entry. Gives 1 with
- * eax set and the stack written as 0x946464 does, or 0 with nothing written: the original must run. */
+ * eax, regs (ecx, edx) set and the stack written as 0x946464 does, or 0 with nothing written: the original must run. */
 typedef struct {
     uint8_t *mem;
     uint32_t esp, ebp, ebx, esi, edi, key, base, num, width, cmp;
+    uint32_t *regs;
 } bsearch6_call;
 int bsearch6(const bsearch6_call *c, uint32_t *eax);
 

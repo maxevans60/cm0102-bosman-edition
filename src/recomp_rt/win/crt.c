@@ -111,9 +111,15 @@ static void keep_sorted_rows(const uint8_t *rows, uint32_t base, uint32_t num, u
 
 static int insert_off;             /* the self-test: 1 tests qsort6's own sorted path */
 
+static uint32_t host_regs[2];      /* ecx and edx: set to those at entry, then those that the host code leaves */
+
+static void regs_in(void) { host_regs[0] = cpu.ecx, host_regs[1] = cpu.edx; }
+static void regs_out(void) { cpu.ecx = host_regs[0], cpu.edx = host_regs[1]; }
+
 static uint8_t *host_sort(uint8_t *rows, uint32_t base, uint32_t num, uint32_t width, uint32_t cmp)
 {
-    qsort6_stack st = {g_mem, cpu.esp - 4, base, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi, cmp, 0};
+    qsort6_stack st = {g_mem, cpu.esp - 4, base, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi, cmp, 0, host_regs};
+    regs_in();
     if (cmp != HISTORY_CMP) return qsort6(rows, num, width, &st);
     if (!sorted_path_on() || num < 2 || width < 5) return qsort6(rows, num, width, &st);
     int head = head_in_order(rows, base, num, width);
@@ -161,12 +167,13 @@ static int qsort_check(uint32_t base, uint32_t num, uint32_t width, uint32_t cmp
     memcpy(g_mem + low, before, span);
     uint32_t esp_in = cpu.esp;
     o_00945333();
-    int bad = memcmp(copy, g_mem + base, bytes) ? 1 : want != cpu.eax ? 2 : memcmp(host, g_mem + low, span) ? 3 : 0;
+    int bad = memcmp(copy, g_mem + base, bytes) ? 1 : want != cpu.eax ? 2 : memcmp(host, g_mem + low, span) ? 3
+              : host_regs[0] != cpu.ecx || host_regs[1] != cpu.edx ? 4 : 0;
     if (bad) {
         uint32_t at = 0;
         if (bad == 3) while (host[at] == g_mem[low + at]) at++;
         fprintf(stderr, "recomp: qsort check: %u rows of %u bytes at 0x%x differ: %s (eax 0x%x, host 0x%x, "
-                "stack byte esp%+d)\n", num, width, base, bad == 1 ? "rows" : bad == 2 ? "eax" : "stack", cpu.eax,
+                "stack byte esp%+d)\n", num, width, base, bad == 1 ? "rows" : bad == 2 ? "eax" : bad == 3 ? "stack" : "ecx or edx", cpu.eax,
                 want, bad == 3 ? (int)(low + at - esp_in) : 0);
     }
     free(copy);
@@ -205,6 +212,7 @@ RT_WRAP(00945333, qsort)
         return;
     }
     uint8_t *eax = host_sort(g_mem + base, base, num, width, cmp);
+    regs_out();
     rt_ret_cdecl(eax ? (uint32_t)(eax - g_mem) : cpu.eax);
 }
 
@@ -215,7 +223,8 @@ static unsigned long long bsearch_host_calls;      /* the self-test counts them 
 static int host_search(uint32_t *eax)
 {
     bsearch6_call c = {g_mem, cpu.esp, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi,
-                       rt_arg(0), rt_arg(1), rt_arg(2), rt_arg(3), rt_arg(4)};
+                       rt_arg(0), rt_arg(1), rt_arg(2), rt_arg(3), rt_arg(4), host_regs};
+    regs_in();
     return bsearch6(&c, eax);
 }
 
@@ -230,8 +239,10 @@ static int bsearch_check(void)
     memcpy(host, g_mem + low, sizeof host);
     memcpy(g_mem + low, before, sizeof before);
     o_00946464();
-    int bad = want != cpu.eax ? 1 : memcmp(host, g_mem + low, sizeof host) ? 2 : 0;
-    if (bad) fprintf(stderr, "recomp: bsearch check: %s differs (eax 0x%x, host 0x%x)\n", bad == 1 ? "eax" : "the stack",
+    int bad = want != cpu.eax ? 1 : memcmp(host, g_mem + low, sizeof host) ? 2
+              : host_regs[0] != cpu.ecx || host_regs[1] != cpu.edx ? 3 : 0;
+    if (bad) fprintf(stderr, "recomp: bsearch check: %s differs (eax 0x%x, host 0x%x)\n", bad == 1 ? "eax" : bad == 2 ? "the stack"
+                     : "ecx or edx",
                      cpu.eax, want);
     return bad;
 }
@@ -243,6 +254,7 @@ RT_WRAP(00946464, bsearch)
     if (qsort_mode == 1) { if (bsearch_check()) abort(); return; }
     if (qsort_mode == 3) { test_fails += bsearch_check() != 0; return; }
     if (qsort_mode == 2 || !host_search(&eax)) { o_00946464(); return; }
+    regs_out();
     rt_ret_cdecl(eax);
 }
 

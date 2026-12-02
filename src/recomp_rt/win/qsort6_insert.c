@@ -139,8 +139,8 @@ static uint8_t *swap(Ins *s, int32_t at, uint8_t *a, uint8_t *b, uint32_t esi, u
     return a;
 }
 
-/* The short sort 0x945487 of qsort6.c. */
-static uint8_t *short_sort(Ins *s, uint8_t *lo, uint8_t *hi)
+/* The short sort 0x945487 of qsort6.c. The walk does the last step of the sort first: regs is 1 for that one. */
+static uint8_t *short_sort(Ins *s, uint8_t *lo, uint8_t *hi, int regs)
 {
     uint32_t w = s->width, lo_a = ad(s, lo), hi_a = ad(s, hi);
     put(s, -0x108, s->st->cmp);
@@ -167,6 +167,7 @@ static uint8_t *short_sort(Ins *s, uint8_t *lo, uint8_t *hi)
         put(s, -0x138, 0x9454c5u);
         eax = swap(s, -0x138, max, hi, ad(s, p), ad(s, max));
         hi -= w;
+        if (hi == lo && regs) qsort6_short_regs(s->st, lo, lo_a, w, max == lo);
     }
     return eax;
 }
@@ -345,7 +346,7 @@ static void walk(Ins *s, uint8_t *lo, uint8_t *hi, int t)
     uint32_t w = s->width, size = (uint32_t)(hi - lo) / w + 1;
     size_t mark = s->nrec;
     if (size <= 8) {
-        uint8_t *e = short_sort(s, lo, hi);
+        uint8_t *e = short_sort(s, lo, hi, s->eax_open);
         if (s->eax_open) s->eax_open = 0, s->eax = e;
         close_words(s, mark);
         return;
@@ -382,7 +383,11 @@ static void walk(Ins *s, uint8_t *lo, uint8_t *hi, int t)
         push_writes(s, branch, t, ad(s, xl), ad(s, xh));
         close_words(s, from);
     }
-    if (eax && s->eax_open) s->eax_open = 0, s->eax = eax;
+    if (eax && s->eax_open) {                       /* both parts empty: the end of the sort, as in qsort6.c */
+        s->eax_open = 0, s->eax = eax;
+        s->st->regs[0] = branch == 1 ? w : (uint32_t)(down - 1 - lo);
+        s->st->regs[1] = branch == 1 ? ad(s, lo) + w : ad(s, hi) - ad(s, up);
+    }
     s->nrec = node_end;
     close_words(s, mark);
 }
