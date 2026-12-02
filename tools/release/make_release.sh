@@ -148,6 +148,11 @@ python3 -I "$REPO/tools/seasons/make_rules.py" --out "$STAGE/Seasons/rules.tsv"
 python3 -I "$REPO/tools/seasons/make_names.py" --out "$STAGE/Seasons/names.tsv"
 python3 -I "$REPO/tools/seasons/make_clubs.py" --out "$STAGE/Seasons/clubs.tsv"
 python3 -I "$REPO/tools/seasons/make_club_records.py" --out "$STAGE/Seasons/club_records.tsv"
+# The list of real new players (0.8.0 slice 33, src/recomp_rt/win/real_players.c).
+python3 -I "$REPO/tools/real_players/check_list.py"
+for t in real_players real_player_clubs real_player_nations; do
+    cp "$REPO/docs/research/real-players-0.8.0/$t.tsv" "$STAGE/Seasons/$t.tsv"
+done
 GAME="$STAGE"
 MANIFEST="$OUT/manifest-download.tsv"
 {
@@ -159,7 +164,7 @@ MANIFEST="$OUT/manifest-download.tsv"
     for z in "$STAGE"/Seasons/*.zip; do
         printf '%s\t%s\tSeasons/%s\n' "$(shasum -a 256 "$z" | cut -d ' ' -f 1)" "$(wc -c < "$z" | tr -d ' ')" "$(basename "$z")"
     done
-    for t in rules names clubs club_records; do
+    for t in rules names clubs club_records real_players real_player_clubs real_player_nations; do
         printf '%s\t%s\tSeasons/%s.tsv\n' "$(shasum -a 256 "$STAGE/Seasons/$t.tsv" | cut -d ' ' -f 1)" \
             "$(wc -c < "$STAGE/Seasons/$t.tsv" | tr -d ' ')" "$t"
     done

@@ -19,11 +19,19 @@ CALLBACK_FILES = ("picker.c", "assistant.c", "commentary.c", "holiday_next.c", "
                   "season_club_cups.c", "season_playoffs.c", "season_ned_playoff.c", "season_nl.c", "season_nl_euro.c", "season_nl_wc.c",
                   "season_gold_cup.c", "season_divisions.c", "season_tur_groups.c", "season_pol_first.c", "screen_sweep.c",
                   "season_national_fill.c", "news_text.c", "manager_options.c",
-                  "rule_loans.c")
+                  "rule_loans.c", "real_players.c")
                                 # in src/recomp_rt/win
 
 # address: (bytes of the first eight, name)
 CALLBACKS = {
+    # 0.8.0 slice 33 (real_players.c): a real player takes over a new player.
+    0x538EC0: ("81ec78020000568b", "staff_normalise_player_physical_attributes (staff), cdecl"),
+    0x538BC0: ("81ec740200005356", "staff_normalise_player_attributes (staff), cdecl"),
+    0x7A6F10: ("64a1000000006aff", "player_regen_sign_for_club (staff, club), ret 8"),
+    0x7875E0: ("568b74240885f675", "news_club_has_human_manager (club), ret 4"),
+    0x7A8BA0: ("6aff680bf2950064", "player_regen_post_youth_promotion_news (staff, club), ret 8"),
+    0x7A8350: ("81ec00020000568b", "PLAYER_REGEN::add_player_data_to_pool (staff id, nation, second nation), ret 0xc"),
+    0x7ABAC0: ("83ec08568b742410", "PLAYER_REGEN::regenerate_as_youth_player (staff), ret 4: the test aid"),
     # 0.8.0 slice 27 (rule_loans.c): the work permit of a loan.
     0x8C7560: ("8b44240881ec1002", "TRANSFER_MANAGER::player_needs_work_permit (staff, club, flag), ret 0xc"),
     0x8C7E20: ("64a1000000006aff", "TRANSFER_MANAGER::update_work_permit_on_move (staff, club), ret 8"),
