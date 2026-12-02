@@ -41,6 +41,7 @@
  * the first new player that the change takes, because its allocations (0x944e46, 0x944cf1, the list adds 0x68d0d0)
  * alone change the play: a call at the new game made the 14 days of the same-save check differ in that game. */
 #include "win.h"
+#include "real_players.h"
 #include "season.h"
 #include "season_names.h"
 
@@ -127,6 +128,10 @@ void o_007ad590(void);
 /* PLAYER_REGEN::pick_club_from_nation_list 0x7ad590, thiscall (ret 4), the new player on the stack: his club or 0. */
 RT_WRAP(007ad590, youth_english_list)
 {
+    if (real_players_no_club()) {           /* 0.8.0 slice 33: a real new player gets his club after the call */
+        rt_ret_stdcall(0, 1);
+        return;
+    }
     uint32_t self = cpu.ecx, nation = rd32(g_mem, rt_arg(0) + 0x1a), table = rd32(g_mem, self);
     int32_t row = (int32_t)rd32(g_mem, KEY_ENGLAND);
     uint32_t id = nation ? rd32(g_mem, nation) : 0xffffffffu;

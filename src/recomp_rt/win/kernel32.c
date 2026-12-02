@@ -36,6 +36,7 @@ RT_IMPORT(HeapDestroy) { rt_ret_stdcall(1, 1); }
 
 RT_IMPORT(HeapAlloc)
 {
+    win_work_tick();
     uint32_t flags = rt_arg(1), size = rt_arg(2);
     rt_ret_stdcall(flags & HEAP_ZERO_MEMORY ? rt_alloc_zero(size) : rt_alloc(size), 3);
 }

@@ -8,8 +8,9 @@
  * goes to. A clean sheet: a goalkeeper (position rating 20, the test of the original's goalkeeper columns, 0x8757c2)
  * who starts (entry 0 to 10), stays on to the end (the minutes +0x30 and +0x34 of his entry are not set, as the
  * minutes sum 0x7c1212..0x7c1226 tests them) and whose opponents score no goal (the byte that goes to +8).
- * A goalkeeper who is substituted or sent off, or who comes on, gets none. Every match of a goalkeeper marks his row as
- * counted, also with 0: a cell, a history row and a total with appearances that were never counted show "-".
+ * A goalkeeper who is substituted or sent off, or who comes on, gets none. Every match of a goalkeeper counts one
+ * appearance of his row, also one as a substitute: a cell, a history row and a total with fewer counted than played
+ * appearances show "-".
  *
  * Display: the Profile tab 0x870700 and the career history 0x885820 take the columns of a goalkeeper from a list of
  * field codes (0xa84a9c: 1 3 5 c d e f 10 11; 0xa84a90 is the second page). With the option on the five reads of that
@@ -90,7 +91,7 @@ static int32_t row_count(uint32_t staff, uint32_t row)
     const CleanSheetLive *part = NULL;
     if (now && rd8(g_mem, now) && club == (own ? rd32(g_mem, own) : 0xffffffffu) &&
         rd16(g_mem, row) == season_of(own)) {
-        live = (CleanSheetLive){rd8(g_mem, now), rd32(g_mem, now + 0x1c), clean_sheet_now(player, category)};
+        live = (CleanSheetLive){rd8(g_mem, now), rd32(g_mem, now + 0x1c), clean_sheet_now(player, category, rd8(g_mem, now))};
         part = &live;
     }
     return clean_sheet_history(player, category, rd16(g_mem, row), club, apps, rd32(g_mem, record + 0x1c), part);
@@ -127,7 +128,7 @@ RT_WRAP(007c25b0, stats_cell)
     o_007c25b0();
     if (rt_unwinding || !data) return;
     uint32_t now = category >= 1 && category <= PLAYER_LOG_CATEGORIES ? record_of(rd32(g_mem, data), category) : 0;
-    put_count(text, now && rd8(g_mem, now) ? clean_sheet_now(rd32(g_mem, data), category) : 0);
+    put_count(text, now ? clean_sheet_now(rd32(g_mem, data), category, rd8(g_mem, now)) : 0);
 }
 
 /* thiscall (record, field, text, ...), ret 0x1c: a row of the career history. The staff record is in the frame. */
@@ -175,7 +176,7 @@ RT_WRAP(007c5fe0, stats_archive)
     uint32_t apps[PLAYER_LOG_CATEGORIES + 1], minutes[PLAYER_LOG_CATEGORIES + 1];
     int any = 0, has[PLAYER_LOG_CATEGORIES + 1] = {0};
     for (int c = 1; data && c <= PLAYER_LOG_CATEGORIES; c++) {
-        uint32_t r = clean_sheet_now(player, c) >= 0 ? record_of(player, c) : 0;
+        uint32_t r = clean_sheet_counted(player, c) ? record_of(player, c) : 0;
         if (!r) continue;
         any = has[c] = 1;
         apps[c] = rd8(g_mem, r);

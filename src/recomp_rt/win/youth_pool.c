@@ -50,6 +50,7 @@
 #include "win.h"
 #include "youth_pool.h"
 #include "regen_rules_game.h"
+#include "real_players.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -160,7 +161,9 @@ static void log_club(const Now *t, uint32_t slot)
 RT_WRAP(007a65d0, youth_pool_regen_queue)
 {
     counted = 0;
+    uint32_t self = cpu.ecx;
     o_007a65d0();
+    real_players_test_day(self);                    /* nothing without the test aid RECOMP_REAL_PLAYERS_NOW */
     counted = 0;
 }
 
@@ -186,7 +189,11 @@ RT_WRAP(007abac0, youth_pool_new_player)
         young = 1;
         log_act(&t, "new player for", target);
     } else target = nation;
-    int strong = needs || target != nation ? -1 : regen_strong_nation(pool, rec);   /* 0.8.0, before any other change */
+    /* 0.8.0 slice 33: a real new player, unless this one keeps a nation from an empty youth pool. */
+    RealNew real = {.list = -1};
+    if (!young && !needs) real = real_players_pick();
+    if (real.list >= 0) target = real.nation;
+    int strong = real.list >= 0 || needs || target != nation ? -1 : regen_strong_nation(pool, rec);  /* before any change */
     if (rt_unwinding) return;
     if (strong >= 0) target = strong;
     uint32_t id = rd32(g_mem, pool), old_nation = rd32(g_mem, pool + 4), old_second = rd32(g_mem, pool + 8);
@@ -195,16 +202,22 @@ RT_WRAP(007abac0, youth_pool_new_player)
         wr32(g_mem, pool + 4, (uint32_t)target);
         wr32(g_mem, pool + 8, 0);
     }
-    if (young && (int)start_players <= YOUTH_POOL_OLDER_MAX) wr32(g_mem, trec + 0x88, YOUTH_POOL_OLDER_MAX + 1);
+    if (real.list >= 0) wr32(g_mem, pool + 8, real.nation2 ? rd32(g_mem, real.nation2) : 0);
+    if ((young || real.list >= 0) && (int)start_players <= YOUTH_POOL_OLDER_MAX)    /* he keeps the nation (0x7abcd7) */
+        wr32(g_mem, trec + 0x88, YOUTH_POOL_OLDER_MAX + 1);
     regen_set_age_nation(strong >= 0 ? rec : 0);
+    if (real.list >= 0) real_players_in_call(1);
     o_007abac0();
+    real_players_in_call(0);
     regen_set_age_nation(0);
-    log_club(&t, slot);
     if (!rt_unwinding) regen_new_player(slot, id);  /* 0.8.0: the regen fixes */
+    if (!rt_unwinding && real.list >= 0 && rd32(g_mem, self + 0x40) + 1 == pool_count)     /* it made the new player */
+        real_players_enter(self, slot, &real);
+    log_club(&t, slot);
     /* No return on rt_unwinding here: +0x88 and the pool entry must go back in every case. */
     add(&t, slot, 1);
     wr32(g_mem, trec + 0x88, start_players);
-    if (target != nation && rd32(g_mem, self + 0x3c) == pool && rd32(g_mem, self + 0x40) == pool_count &&
+    if ((target != nation || real.list >= 0) && rd32(g_mem, self + 0x3c) == pool && rd32(g_mem, self + 0x40) == pool_count &&
         rd32(g_mem, pool) == id) {                  /* it returned before it took the entry (0x7abae6, 0x7abaf1) */
         wr32(g_mem, pool + 4, old_nation);
         wr32(g_mem, pool + 8, old_second);
