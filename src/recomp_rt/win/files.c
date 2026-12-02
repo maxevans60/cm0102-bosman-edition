@@ -27,6 +27,7 @@
 #include "dbfolders.h"
 #include "cp1252.h"
 #include "folder_names.h"
+#include "save_order.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -1277,10 +1278,35 @@ static void find_add_dir(Find *f, const char *host, const char *mask, int is_roo
     host_closedir(d);
 }
 
-RT_IMPORT(FindFirstFileA)
+/* The load list shows the newest save first (0.8.0 slice 19, issue 78): a find of the mask *.sav puts its names in
+ * the order of save_order.h. The file dialog 0x58f7c0 lists them in the order of the find. */
+typedef struct { char *name, *path; SaveEntry e; } SortRow;
+
+static int sort_row_cmp(const void *a, const void *b)
 {
-    const char *pattern = win_str(rt_arg(0));
-    uint32_t data = rt_arg(1);
+    return save_order_cmp(&((const SortRow *)a)->e, &((const SortRow *)b)->e);
+}
+
+static void find_sort_newest(Find *f)
+{
+    if (f->count < 2) return;
+    SortRow *rows = calloc((size_t)f->count, sizeof *rows);
+    if (!rows) return;
+    for (int i = 0; i < f->count; i++) {
+        HostStat st;
+        rows[i].name = f->names[i];
+        rows[i].path = f->paths[i];
+        rows[i].e.name = f->names[i];
+        if (host_stat(f->paths[i], &st) == 0) rows[i].e.mtime = st.mtime, rows[i].e.mtime_ns = st.mtime_ns;
+    }
+    qsort(rows, (size_t)f->count, sizeof *rows, sort_row_cmp);
+    for (int i = 0; i < f->count; i++) f->names[i] = rows[i].name, f->paths[i] = rows[i].path;
+    free(rows);
+}
+
+/* A find for a Windows pattern: NULL with win_last_error set when the folder is missing or nothing matches. */
+static Find *find_open(const char *pattern)
+{
     char full[1024], dirpart[1024], h[2048], u[2048];
     full_path(pattern, full, sizeof full);
     char *slash = strrchr(full, '\\');
@@ -1292,8 +1318,7 @@ RT_IMPORT(FindFirstFileA)
     if (!f) rt_fatal("too many finds");
     if (!win_paths(dirpart, h, u, sizeof h) || !(is_dir(u) || is_dir(h))) {
         win_last_error = ERROR_PATH_NOT_FOUND;
-        rt_ret_stdcall(INVALID_HANDLE, 2);
-        return;
+        return NULL;
     }
     f->used = 1;
     int is_root = strlen(dirpart) <= 3;
@@ -1306,12 +1331,55 @@ RT_IMPORT(FindFirstFileA)
     if (!f->count) {
         free_find(f);
         win_last_error = ERROR_FILE_NOT_FOUND;
+        return NULL;
+    }
+    if (!strcasecmp(mask, "*.sav")) find_sort_newest(f);
+    return f;
+}
+
+RT_IMPORT(FindFirstFileA)
+{
+    uint32_t data = rt_arg(1);
+    Find *f = find_open(win_str(rt_arg(0)));
+    if (!f) {
         rt_ret_stdcall(INVALID_HANDLE, 2);
         return;
     }
     fill_find_data(f, data, 0);
     f->next = 1;
-    rt_ret_stdcall(FIND_BASE + 4 * (uint32_t)i, 2);
+    rt_ret_stdcall(FIND_BASE + 4 * (uint32_t)(f - finds), 2);
+}
+
+/* 1 when the file has the header that the list tests (save_order.h save_header_ok). */
+static int save_file_header_ok(const char *host)
+{
+    FILE *fp = host_fopen(host, "rb");
+    unsigned char h[12];
+    size_t got = fp ? fread(h, 1, sizeof h, fp) : 0;
+    if (fp) fclose(fp);
+    return save_header_ok(h, got);
+}
+
+/* The newest saved game of a Windows folder that the button Restore Last Saved Game can load: the first name of the
+ * find for *.sav (newest first) that the list would show (a .sav with the archive header: check_saved_game_file
+ * 0x838e10 at 0x58fd7b) and that accept (when not NULL) takes for its Windows path. Its file name goes in name.
+ * 1 when there is one, 0 when not. */
+int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath))
+{
+    char pattern[1100], path[0x104];
+    if (!save_join(pattern, sizeof pattern, sizeof pattern, winfolder, "*.sav")) return 0;
+    Find *f = find_open(pattern);
+    if (!f) return 0;
+    int found = 0;
+    for (int i = 0; i < f->count && !found; i++) {
+        if (!save_loadable_name(f->names[i]) || strlen(f->names[i]) >= room) continue;
+        if (!save_join(path, sizeof path, sizeof path, winfolder, f->names[i])) continue;
+        if (is_dir(f->paths[i]) || !save_file_header_ok(f->paths[i]) || (accept && !accept(path))) continue;
+        snprintf(name, room, "%s", f->names[i]);
+        found = 1;
+    }
+    free_find(f);
+    return found;
 }
 
 static Find *find_of(uint32_t h)
