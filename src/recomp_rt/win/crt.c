@@ -172,6 +172,7 @@ static int qsort_check(uint32_t base, uint32_t num, uint32_t width)
 
 RT_WRAP(00945333, qsort)
 {
+    win_work_tick();
     uint32_t base = rt_arg(0), num = rt_arg(1), width = rt_arg(2), cmp = rt_arg(3);
     if (qsort_mode < 0) {
         const char *v = getenv("RECOMP_QSORT");
@@ -406,6 +407,7 @@ RT_WRAP(00945640, ftol)
         ftol_mode = !v ? 0 : !strcmp(v, "check") ? 1 : !strcmp(v, "original") ? 2 : -2;
         if (ftol_mode == -2) rt_fatal("RECOMP_FTOL=%s: use original or check", v);
     }
+    win_work_tick();
     if (ftol_mode == 0) { ftol_host(); return; }
     if (ftol_mode == 2) { o_00945640(); return; }
     if (ftol_check()) {
