@@ -48,6 +48,7 @@
  * record that no screen has updated today shows the value of its last update. */
 #include "win.h"
 #include "pick_score.h"
+#include "position_keys.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -129,6 +130,30 @@ static uint32_t next_fixture(uint32_t club)
  * daily update or the random numbers (research, section "store"). */
 static int picking;
 
+/* Planning views (0.8.0 slice 20, issue 79), set by best_xi.c around its own calls only (picker_plan), so the
+ * Assistant's pick and the stars never see them. injured_fit: the squad test counts an injured player as fit
+ * (the wrap of 0x62c400 below answers "not injured" during the test 0x45cbe0). leave_grey: a player who cannot
+ * play for another reason (away with a national team, a ban, a loan, the competition's rules) is not listed. */
+static int plan_injured_fit, plan_leave_grey, ignore_injury;
+void picker_plan(int injured_fit, int leave_grey)
+{
+    plan_injured_fit = injured_fit;
+    plan_leave_grey = leave_grey;
+}
+
+void o_0062c400(void);
+
+/* Injury::get_player_injury_status, thiscall (staff), ret 4: 2 is injured (0x62c400 pseudocode). Only while the
+ * picker runs the squad test for a planning view, the answer is 0, fit. Else the original. */
+RT_WRAP(0062c400, injury_status)
+{
+    if (ignore_injury) {
+        rt_ret_stdcall(0, 1);
+        return;
+    }
+    o_0062c400();
+}
+
 void o_0062c680(void);
 int playersearch_holds_update(uint32_t staff);     /* playersearch.c: an extra player of the full search */
 
@@ -143,26 +168,7 @@ RT_WRAP(0062c680, daily_update)
     o_0062c680();
 }
 
-#define ATTRIBUTES 31             /* the shown attributes, 1 to 31 in the getter 0x5431e0 (names: 0x5428a0) */
-enum { ACCELERATION = 1, AGGRESSION, AGILITY, ANTICIPATION, BALANCE, BRAVERY, CREATIVITY, CROSSING,
-       DECISIONS, DETERMINATION, DRIBBLING, FINISHING, FLAIR, HANDLING, HEADING, INFLUENCE, JUMPING,
-       LONG_SHOTS, MARKING, OFF_THE_BALL, PACE, PASSING, POSITIONING, REFLEXES, SET_PIECES, STAMINA,
-       STRENGTH, TACKLING, TEAMWORK, TECHNIQUE, WORK_RATE };
-
-/* The key attributes of each position (spec 2026-10-15-features-0.4.0, Q138 to Q140), ended by 0. A
- * sweeper uses the DC list, a slot without a side (a sub) the centre list, and AML, AMR and DM on a side
- * the AMC and DMC lists. */
-enum { ROLE_GK, ROLE_DC, ROLE_DLR, ROLE_DMC, ROLE_MC, ROLE_MLR, ROLE_AM, ROLE_FC };
-static const uint8_t keys[][7] = {
-    [ROLE_GK] = {HANDLING, REFLEXES, AGILITY, POSITIONING, JUMPING},
-    [ROLE_DC] = {TACKLING, MARKING, HEADING, POSITIONING, STRENGTH, JUMPING},
-    [ROLE_DLR] = {TACKLING, MARKING, PACE, POSITIONING, CROSSING},
-    [ROLE_DMC] = {TACKLING, POSITIONING, PASSING, TEAMWORK, WORK_RATE},
-    [ROLE_MC] = {PASSING, DECISIONS, TEAMWORK, WORK_RATE, TECHNIQUE},
-    [ROLE_MLR] = {CROSSING, DRIBBLING, PACE, PASSING, TECHNIQUE},
-    [ROLE_AM] = {PASSING, CREATIVITY, DECISIONS, TECHNIQUE, FLAIR},
-    [ROLE_FC] = {FINISHING, OFF_THE_BALL, ANTICIPATION, TECHNIQUE, PACE},   /* Q140 */
-};
+/* ATTRIBUTES, the attribute numbers and the key attributes of each position (pk_keys) are in position_keys.h. */
 
 /* attr[k] is 0 for an attribute that the screen of the viewer hides (0x543280). */
 typedef struct { uint32_t staff, data; int condition, age, ability; uint8_t attr[ATTRIBUTES + 1]; } Candidate;
@@ -223,7 +229,7 @@ static int value(const Candidate *c, uint16_t mask)
 {
     if ((mask & 1) && rd8(g_mem, c->data + 0x0f) < ABLE) return -1;
     int f, role = role_of(c, mask, &f);
-    return pick_value(c->attr, keys[role], f);
+    return pick_value(c->attr, pk_keys[role], f);
 }
 
 static int rank_of(int v) { return pick_rank(v); }
@@ -427,10 +433,20 @@ static int load(uint32_t club, uint32_t fixture, uint32_t viewer, Candidate *c, 
         uint32_t av[4] = {staff, fixture, club, TODAY};
         /* The reason, for Best XI's tags: 1 injured, 2 away with a national team, 3 the squad screen's test
          * (a ban, a loan or the competition's rules). */
-        int cannot = (call_this(0x62c400u, rd32(g_mem, FITNESS), 1, s1) & 0xff) == 2   /* al */ ? 1
+        int cannot;
+        if (!plan_injured_fit)
+            cannot = (call_this(0x62c400u, rd32(g_mem, FITNESS), 1, s1) & 0xff) == 2   /* al */ ? 1
                    : call_this(0x7757d0u, rd32(g_mem, NATIONS), 5, intl)                ? 2
                    : fixture && !(call_cdecl(AVAILABLE, 4, av) & 0xff)                 ? 3 : 0;
+        else {
+            /* Planning: the injury does not count, in 0x45cbe0 either. */
+            ignore_injury = 1;
+            cannot = call_this(0x7757d0u, rd32(g_mem, NATIONS), 5, intl)               ? 2
+                   : fixture && !(call_cdecl(AVAILABLE, 4, av) & 0xff)                 ? 3 : 0;
+            ignore_injury = 0;
+        }
         if (cannot && !out) continue;
+        if (cannot > 1 && plan_leave_grey) continue;
         if (out) out[n] = cannot;
         c[n].staff = staff;
         c[n].data = rd32(g_mem, staff + PLAYER_DATA);
