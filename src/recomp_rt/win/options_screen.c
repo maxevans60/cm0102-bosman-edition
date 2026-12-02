@@ -1,8 +1,8 @@
 /* The Bosman Edition Options box (spec 2026-10-16-features-0.5.0, slice 6; #56).
  *
  * A box the size of the original's Game Settings box (build 0x823950), with every option of the settings
- * file (options.h) on four tabs, Graphics and Game with nine rows each (Graphics was Screen until 0.6.0),
- * Network (0.7.0 slice 4: Online play) and Squads (0.7.3 slice 13: both other tabs were full). Labels and notes come from the mockup docs/research/mockups/2026-10-16-options-screen.html, variant B.
+ * file (options.h) on five tabs, Graphics and Game with nine rows each (Graphics was Screen until 0.6.0),
+ * Network (0.7.0 slice 4: Online play) and Squads (0.7.3 slice 13: both other tabs were full) and Rules (0.8.0 slice 5). Labels and notes come from the mockup docs/research/mockups/2026-10-16-options-screen.html, variant B.
  * The version line shows the project version (CMakeLists.txt, CM0102_VERSION).
  *
  * The box is a screen of the runtime on the game's own screen stack, as Team views (views.c). The push of
@@ -71,13 +71,28 @@
  * one's ping (nc_ping_ms of the player slot's socket). With many human managers the list rows get closer, so that
  * 15 fit above Close.
  *
- * Node slots: 0 the tab (1 Graphics, 2 Game, 3 Network, 4 Squads), 1 the place that opened the box (1 start screen, 2 game). Only
+ * Rules tab (0.8.0 slice 5): the rule options (rules.c) in one scrolling list, an area of the game with more rows than
+ * it shows. The layout 0x403350 gives such an area a scrollbar (0x403600, called when rows < the last row + 1), as the
+ * list of saves of the file dialog has (0x58f7c0), so arrows, thumb and wheel work as there. A rule option of off and
+ * on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the
+ * next new game, as the Changing rules row (rules_open says when they can change). The Rules button of Setup Game opens
+ * the box on this tab. In a running game a column in grey shows the game's own value, which does not change. The
+ * program of a joiner runs no game, so it shows a line of text in place of the list.
+ * A build puts the first row back with Area::set_scroll_row 0x403320, which 0x403600 reads (area +0x1fc); the first
+ * row of now is at +0xb96 of the area (the scrollbar, +0xb7a, word 7).
+ *
+ * The other tabs show nine rows. A tab with more gets a strip on its right, an empty list with a scrollbar of its own.
+ * When its first row has changed and the mouse is free, the box builds again from that row.
+ *
+ * Node slots: 0 the tab (1 Graphics, 2 Game, 3 Network, 4 Squads, 5 Rules), 1 the place that opened the box (1 start
+ * screen, 2 game), 2 the first row that the tab shows. Only
  * numbers, so the box needs no leave function. */
 #include "win.h"
 #include "options.h"
 #include "dbfolders.h"
 #include "net_core.h"
 #include "net_errors.h"
+#include "rules.h"
 #include "season.h"
 #include "../host.h"
 
@@ -122,18 +137,30 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 
 #define VALUE_ID 0x7d3au            /* data: row index * 16 + value index. Ids that the original does not use. */
 #define TAB_ID 0x7d3bu              /* data: the tab, 1 to TABS */
-#define TABS 4
+#define TABS 5
+#define RULES_TAB 5
 #define CLOSE_ID 0x7d3cu
 #define ITEM_ID 0x4b8u              /* the side bar item; the side bar input 0x7615d0 uses no such id */
 #define REBUILD 0xfffffff5u         /* -0xb: build the box again */
 #define CLOSE 0xfffffff7u           /* -9: close the box, as Ok and Cancel of Game Settings (0x8259a0) */
 
+#define AREAS 4u                    /* Display + this: area 0; 0xbf1 bytes each (0x55fba0) */
+#define AREA_SIZE 0xbf1u
+#define AREA_FIRST_ROW 0xb96u       /* s32: the first row shown (0x403674) */
+#define AREA_HAS_BAR 0xbedu         /* s32: the area has a scrollbar (0x4036f0 in 0x403600) */
+#define SET_SCROLL_ROW 0x403320u    /* thiscall on an area (row): the first row of the next draw */
+#define SCROLL_WIDGET_MODE 2        /* Display +0: a scrollbar thumb is dragged (0x561f10) */
+#define MOUSE_LEFT 0xb67a34u        /* not 0: the left button is down */
+#define MOUSE_FRAMES 0xb67a3cu      /* not 0: the wheel or a key holds the button for this many frames */
+
 #define ROWS 9
+#define RULE_LINES 11               /* the rows that the Rules list shows */
 #define TEXT_SIZE 0x200u
 
 #define PASSWORD_ID 0x7d60u         /* the game password field */
 #define KICK_ID 0x7d61u             /* data: the player slot */
 #define TEST_ID 0x7d62u             /* the Test button of the connection test */
+#define RULE_ID 0x7d7au             /* data: row of rule_rows * 16 + the word */
 #define COPY_ID 0x7d63u             /* the Copy link button of the invite link (0.7.1, #137) */
 #define KICK_CODE 0x7d              /* the confirm's code; the original's codes are below 0x40 */
 #define CONFIRM_PUSH 0x591840u      /* cdecl (title, heading, text, 1, colour, colour, code) */
@@ -149,7 +176,7 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH, ROW_COLOURS } RowKind;
 
 typedef struct {
-    int tab;                        /* 1 Graphics, 2 Game, 3 Network, 4 Squads */
+    int tab;                        /* 1 Graphics, 2 Game, 3 Network, 4 Squads (5, Rules, has rule_rows) */
     OptionId id;
     RowKind kind;
     const char *label;
@@ -180,6 +207,10 @@ static const Row rows[] = {
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Squad numbers 1 to 99", "New numbers from now on\nNew games keep database numbers"},
+    {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
+    {4, OPT_KEY_ATTRIBUTES, ROW_SWITCH, "Key attributes", "Player profile"},
+    {4, OPT_PLAN_INJURED, ROW_SWITCH, "Plan with injured", "Best XI counts injured\nplayers as fit"},
+    {4, OPT_HIDE_GREY, ROW_SWITCH, "Hide unavailable", "Best XI leaves out\nplayers who cannot play"},
 };
 #define ROW_COUNT ((int)(sizeof rows / sizeof rows[0]))
 
@@ -199,8 +230,12 @@ static int invite_built;            /* the box was built with the invite link ro
 static int copy_done;               /* the link was copied since the box opened */
 static char kick_name[64];
 static int failed_row = -1;         /* the row whose last value could not be written to settings.txt */
+static int failed_rule;             /* the last value of the Rules list could not be written to settings.txt */
 static int open_failed;             /* the last Open folder of the box could not start the file manager */
 static char picked[1100];           /* the save folder chosen in this run, for the next start */
+
+static int scroll_area = -1;        /* the area of the open tab that scrolls */
+static int tab_for_open = 1;        /* the tab on which the box opens */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
 {
@@ -244,18 +279,24 @@ static uint32_t text(const char *s)
 
 static uint32_t colour16(uint32_t at) { return rd16(g_mem, at); }
 
-/* An area with columns of the given weights (bytes in game memory), one row. */
-static int area(int x1, int y1, int x2, int y2, int columns, const uint8_t *weights, uint32_t flags,
-                uint32_t colour)
+/* An area with columns of the given weights (bytes in game memory) that shows lines rows. */
+static int area_rows(int x1, int y1, int x2, int y2, int columns, const uint8_t *weights, int lines, uint32_t flags,
+                     uint32_t colour)
 {
     uint32_t w = 0;
     if (weights) {
         w = scratch + TEXT_SIZE;
         memcpy(g_mem + w, weights, (size_t)columns);
     }
-    uint32_t a[11] = {(uint32_t)x1, (uint32_t)y1, (uint32_t)x2, (uint32_t)y2, (uint32_t)columns, w, 1, 0, flags,
+    uint32_t a[11] = {(uint32_t)x1, (uint32_t)y1, (uint32_t)x2, (uint32_t)y2, (uint32_t)columns, w, (uint32_t)lines, 0, flags,
                       colour, 0xffffffffu};
     return (int16_t)call_this(AREA_CREATE, display(), 11, a);
+}
+
+static int area(int x1, int y1, int x2, int y2, int columns, const uint8_t *weights, uint32_t flags,
+                uint32_t colour)
+{
+    return area_rows(x1, y1, x2, y2, columns, weights, 1, flags, colour);
 }
 
 static void box_text(int x1, int y1, int x2, int y2, uint32_t style, uint32_t colour, uint32_t flags, uint32_t font,
@@ -339,7 +380,7 @@ static const uint8_t weights_two[] = {38, 17, 17, 48};
 static const uint8_t weights_three[] = {32, 14, 14, 14, 32};   /* a row with three values */
 static const uint8_t weights_path[] = {38, 17, 22, 43};
 #define ROW_X1 160
-#define ROW_X2 729
+static int row_x2 = 729;            /* the right edge of the rows */
 
 /* The left edge of column c of a row area, in classic numbers. */
 static int column_x(const uint8_t *weights, int columns, int c)
@@ -347,7 +388,7 @@ static int column_x(const uint8_t *weights, int columns, int c)
     int total = 0, before = 0;
     for (int i = 0; i < columns; i++) total += weights[i];
     for (int i = 0; i < c; i++) before += weights[i];
-    return ROW_X1 + (ROW_X2 - ROW_X1 + 1) * before / total;
+    return ROW_X1 + (row_x2 - ROW_X1 + 1) * before / total;
 }
 
 static int last_column_x(const uint8_t *weights, int columns) { return column_x(weights, columns, columns - 1); }
@@ -360,20 +401,20 @@ static void note(const char *s, const uint8_t *weights, int columns, int y1, int
     int x = last_column_x(weights, columns) + 4;
     const char *nl = strchr(s, '\n');
     if (!nl) {
-        box_text(x, y1, ROW_X2, y2, 1, 0, 1, 1, colour, s);
+        box_text(x, y1, row_x2, y2, 1, 0, 1, 1, colour, s);
         return;
     }
     char first[96];
     snprintf(first, sizeof first, "%.*s", (int)(nl - s), s);
     int mid = (y1 + y2) / 2;
-    box_text(x, y1 + 1, ROW_X2, mid, 1, 0, 1, 1, colour, first);
-    box_text(x, mid + 1, ROW_X2, y2 - 1, 1, 0, 1, 1, colour, nl + 1);
+    box_text(x, y1 + 1, row_x2, mid, 1, 0, 1, 1, colour, first);
+    box_text(x, mid + 1, row_x2, y2 - 1, 1, 0, 1, 1, colour, nl + 1);
 }
 
 static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, uint32_t light)
 {
     if (r->kind == ROW_PATH) {
-        int a = area(ROW_X1, y1, ROW_X2, y2, 4, weights_path, 1, 0);
+        int a = area(ROW_X1, y1, row_x2, y2, 4, weights_path, 1, 0);
         plain(a, 0, r->label, 3, light);
         choice(a, 1, "Change", VALUE_ID, (uint32_t)index * 16u, green);
         choice(a, 2, "Open folder", VALUE_ID, (uint32_t)index * 16u + 1u, green);
@@ -384,13 +425,13 @@ static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, u
         /* The whole path on a line under the row, from the label's left edge to the box's right edge. */
         char folder[1100], path[1104];
         folder_text(folder, sizeof folder);
-        fit_front(folder, (ROW_X2 - ROW_X1 - 8) * (int)rt_screen_w / 800, path, sizeof path);
-        box_text(ROW_X1 + 4, y2 + 1, ROW_X2, y2 + 19, 1, 0, 1, 2, colour16(TEXT_YELLOW), path);
+        fit_front(folder, (row_x2 - ROW_X1 - 8) * (int)rt_screen_w / 800, path, sizeof path);
+        box_text(ROW_X1 + 4, y2 + 1, row_x2, y2 + 19, 1, 0, 1, 2, colour16(TEXT_YELLOW), path);
         return;
     }
     int cur = current_index(r);
     if (r->kind == ROW_COLOURS) {
-        int a = area(ROW_X1, y1, ROW_X2, y2, 5, weights_three, 1, 0);
+        int a = area(ROW_X1, y1, row_x2, y2, 5, weights_three, 1, 0);
         plain(a, 0, r->label, 3, light);
         for (int i = 0; i < 3; i++) {
             if (i == cur) current(a, i + 1, colours_text[i]);
@@ -399,7 +440,7 @@ static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, u
         note(index == failed_row ? "Not saved: settings.txt\ncannot be written" : r->note, weights_three, 5, y1, y2, light);
         return;
     }
-    int a = area(ROW_X1, y1, ROW_X2, y2, 4, weights_two, 1, 0);
+    int a = area(ROW_X1, y1, row_x2, y2, 4, weights_two, 1, 0);
     plain(a, 0, r->label, 3, light);
     for (int i = 0; i < 2; i++) {
         const char *s = r->kind == ROW_SWITCH ? switch_text[i] : display_text[i];
@@ -434,7 +475,7 @@ static void two_lines(int x1, int y1, int x2, int y2, const char *s, uint32_t co
 /* The Connection test row (0.7.0 slice 7, see the head of this file). */
 static void test_row(int y, uint32_t green, uint32_t light)
 {
-    int a = area(ROW_X1, y, ROW_X2, y + 32, 4, weights_two, 1, 0);
+    int a = area(ROW_X1, y, row_x2, y + 32, 4, weights_two, 1, 0);
     plain(a, 0, "Connection test", 3, light);
     int ms;
     NetTest t = net_test_state(&ms);
@@ -444,7 +485,7 @@ static void test_row(int y, uint32_t green, uint32_t light)
     test_built = test_asked && t == NT_RUNNING;
     if (t == NT_RUNNING && test_asked) current(a, 1, "Test");
     else choice(a, 1, "Test", TEST_ID, 0, green);
-    two_lines(column_x(weights_two, 4, 2) + 4, y, ROW_X2, y + 32, line, light);
+    two_lines(column_x(weights_two, 4, 2) + 4, y, row_x2, y + 32, line, light);
 }
 
 /* The invite link row (0.7.1, #137): while this host's game is in the online list, its game code and link, and a
@@ -457,12 +498,12 @@ static int invite_row(int y, uint32_t green, uint32_t light)
         copy_done = 0;
         return 0;
     }
-    int a = area(ROW_X1, y, ROW_X2, y + 32, 4, weights_two, 1, 0);
+    int a = area(ROW_X1, y, row_x2, y + 32, 4, weights_two, 1, 0);
     plain(a, 0, "Invite link", 3, light);
     if (copy_done) current(a, 1, "Copied");
     else choice(a, 1, "Copy link", COPY_ID, 0, green);
     snprintf(line, sizeof line, "Game code %s  %s", code, link);
-    two_lines(column_x(weights_two, 4, 2) + 4, y, ROW_X2, y + 32, line, light);
+    two_lines(column_x(weights_two, 4, 2) + 4, y, row_x2, y + 32, line, light);
     return 35;
 }
 
@@ -489,7 +530,7 @@ static void network_rows(int y, uint32_t green, uint32_t light)
     y += invite_row(y, green, light);
     if (!password_field) password_field = win_static_alloc(PASSWORD_MAX + 8);   /* not the game heap (Q152) */
     snprintf((char *)g_mem + password_field, PASSWORD_MAX + 1, "%s", options_string(OPT_GAME_PASSWORD));
-    int a = area(ROW_X1, y, ROW_X2, y + 32, 4, weights_two, 1, 0);
+    int a = area(ROW_X1, y, row_x2, y + 32, 4, weights_two, 1, 0);
     plain(a, 0, "Game password", 3, light);
     uint32_t w[18] = {0x18, (uint32_t)column_x(weights_two, 4, 1) + 2, (uint32_t)y + 2,
                       (uint32_t)column_x(weights_two, 4, 3) - 4, (uint32_t)y + 30, 0, 0, 0x22, colour16(FIELD_COLOUR),
@@ -497,20 +538,20 @@ static void network_rows(int y, uint32_t green, uint32_t light)
     call_this(WIDGET_CREATE, display(), 18, w);
     note("Empty: no password", weights_two, 4, y, y + 32, light);
     y += 42;
-    box_text(ROW_X1, y, ROW_X2, y + 22, 1, 0, 1, 3, light, "Human managers online");
+    box_text(ROW_X1, y, row_x2, y + 22, 1, 0, 1, 3, light, "Human managers online");
     y += 26;
     NetManager m[MANAGERS];
     int n = net_session_managers(m, MANAGERS);
     if (!net_session_hosting()) {
-        box_text(ROW_X1, y, ROW_X2, y + 18, 1, 0, 1, 1, light, "Shown while this computer hosts a network game");
+        box_text(ROW_X1, y, row_x2, y + 18, 1, 0, 1, 1, light, "Shown while this computer hosts a network game");
         return;
     }
-    if (!n) box_text(ROW_X1, y, ROW_X2, y + 18, 1, 0, 1, 1, light, "None");
+    if (!n) box_text(ROW_X1, y, row_x2, y + 18, 1, 0, 1, 1, light, "None");
     static const uint8_t weights_kick[] = {40, 32, 12, 12};
     int step = n ? (LIST_BOTTOM - y) / n : 15;
     if (step > 15) step = 15;
     for (int i = 0; i < n; i++, y += step) {
-        int r = area(ROW_X1, y, ROW_X2, y + step - 1, 4, weights_kick, 1, 0);
+        int r = area(ROW_X1, y, row_x2, y + step - 1, 4, weights_kick, 1, 0);
         plain(r, 0, m[i].name[0] ? m[i].name : "New manager", 1, light);
         plain(r, 1, m[i].club, 1, light);
         int ms = net_session_ping(m[i].slot);
@@ -589,11 +630,145 @@ static int kick_answer(void)
     return 1;
 }
 
+/* The defaults of the next new game can change: in a running game, and in the box of the start screen. Not in the side
+ * bar's box between the load of the data and the new game, and not for the joiner of a network game. */
+static int rules_open(void)
+{
+    return season_code_on() && !net_session_joined() && (season_game_on() || node_slot(1) == 1);
+}
+
+static uint32_t area_at(int a) { return display() + AREAS + (uint32_t)a * AREA_SIZE; }
+
+/* The first row of the scrolling area now, or -1 with no scrollbar. */
+static int first_row_now(void)
+{
+    if (scroll_area < 0 || !rd32(g_mem, area_at(scroll_area) + AREA_HAS_BAR)) return -1;
+    return (int32_t)rd32(g_mem, area_at(scroll_area) + AREA_FIRST_ROW);
+}
+
+/* A cell in a given line of the scrolling list. */
+static void line_label(int a, int column, int line, uint32_t style, uint32_t frame, uint32_t flags, uint32_t font,
+                       uint32_t colour, const char *s)
+{
+    uint32_t l[9] = {(uint32_t)a, (uint32_t)column, (uint32_t)line, style, frame, flags, font, colour, text(s)};
+    call_this(CELL_LABEL, SCREENS, 9, l);
+}
+
+static void line_button(int a, int column, int line, uint32_t green, const char *s, int row, int word)
+{
+    uint32_t b[11] = {(uint32_t)a, (uint32_t)column, (uint32_t)line, 1, 0, 0xc, 2, green, text(s), RULE_ID,
+                      (uint32_t)(row * 16 + word)};
+    call_this(CELL_BUTTON, SCREENS, 11, b);
+}
+
+/* A word of a rule option as the list shows it. */
+static void rule_text(const RuleRow *r, int n, char *out, int room)
+{
+    rule_word(r, n, out, room);
+    if (out[0] >= 'a' && out[0] <= 'z') out[0] = (char)(out[0] - 'a' + 'A');
+    if (strchr(out, '.')) {
+        char number[16];
+        snprintf(number, sizeof number, "%.15s", out);
+        snprintf(out, (size_t)room, "x %s", number);
+    }
+}
+
+/* The Rules tab (see the head of this file). */
+static void rules_list(int first, uint32_t green, uint32_t light)
+{
+    static const uint8_t weights_new[] = {60, 14, 14, 14}, weights_game[] = {54, 15, 11, 11, 11};
+    if (net_session_joined()) {
+        box_text(ROW_X1 + 4, 176, row_x2, 196, 1, 0, 1, 1, light, "The host's game holds the rules of this network game.");
+        box_text(ROW_X1 + 4, 198, row_x2, 218, 1, 0, 1, 1, light, "They are set on the host's computer.");
+        return;
+    }
+    int game = season_game_on(), open = rules_open();
+    const char *head = game   ? "Grey: this game, fixed. Buttons: your next new game."
+                       : open ? "For your next new game. A game keeps its rules from start to end."
+                              : "Setup Game sets the rules of a new game.";
+    if (failed_rule) head = "Not saved: settings.txt cannot be written";
+    box_text(ROW_X1 + 4, 174, row_x2, 194, 1, 0, 1, 1, failed_rule ? colour16(TEXT_YELLOW) : light, head);
+    /* In a running game a column more: the game's own value, in grey. Then the default of the next new game. */
+    int c1 = game ? 2 : 1;
+    int a = area_rows(ROW_X1, 198, row_x2, 505, c1 + 3, game ? weights_game : weights_new, RULE_LINES, 1, 0);
+    uint32_t yellow = colour16(TEXT_YELLOW), c[4] = {0x70, 0x80, 0x70, 0};
+    uint32_t grey = call(COLOUR, 4, c) & 0xffff, ink = open ? light : grey, now_ink = open ? yellow : grey;
+    int line = 0, heading = -1;
+    for (int i = 0; i < rule_row_count; i++) {
+        const RuleRow *r = &rule_rows[i];
+        if (r->heading != heading) {
+            heading = r->heading;
+            line_label(a, 0, line++, 1, 0, 1, 3, yellow, rule_headings[heading]);
+        }
+        int word = rule_next_word(r), words = rule_words(r);
+        char s[24];
+        if (game) {
+            rule_text(r, rule_game_word(r), s, sizeof s);
+            line_label(a, 1, line, 1, 0, 0xc, 2, grey, s);
+        }
+        line_label(a, 0, line, 1, 0, 1, 2, ink, r->label);
+        if (words == 2) {
+            for (int v = 0; v < 2; v++) {               /* On, then Off, as the other tabs */
+                int w = !v;
+                if (w == word) line_label(a, c1 + v, line, 0x221, now_ink, 0xc, 2, now_ink, switch_text[v]);
+                else if (open) line_button(a, c1 + v, line, green, switch_text[v], i, w);
+                else line_label(a, c1 + v, line, 1, 0, 0xc, 2, ink, switch_text[v]);
+            }
+        } else {
+            if (open && word > 0) line_button(a, c1, line, green, "<", i, word - 1);
+            rule_text(r, word, s, sizeof s);
+            line_label(a, c1 + 1, line, 0x221, now_ink, 0xc, 2, now_ink, s);
+            if (open && word + 1 < words) line_button(a, c1 + 2, line, green, ">", i, word + 1);
+        }
+        line++;
+    }
+    scroll_area = a;
+    uint32_t row[1] = {(uint32_t)first};
+    call_this(SET_SCROLL_ROW, area_at(a), 1, row);
+}
+
+/* A click on a value of the Rules list. */
+static void set_rule(int row, int word)
+{
+    if (!rules_open() || row >= rule_row_count || word >= rule_words(&rule_rows[row])) return;
+    const RuleRow *r = &rule_rows[row];
+    char value[24], old[24];
+    rule_word(r, word, value, sizeof value);
+    snprintf(old, sizeof old, "%.23s", options_string(r->option));
+    int ok = options_set(r->option, value);
+    if (ok < 0) options_set(r->option, old);        /* the file cannot be written: only the memory changes back */
+    failed_rule = ok < 0;
+    fprintf(stderr, "recomp: option %s = %s (%d)\n", r->key, value, ok);
+}
+
+/* The first row that a tab of switch rows shows, and its strip with the scrollbar when not every row fits. */
+static int tab_scroll(int tab)
+{
+    int n = 0, path = 0;
+    for (int i = 0; i < ROW_COUNT; i++) {
+        if (rows[i].tab != tab) continue;
+        n++;
+        path |= rows[i].kind == ROW_PATH;
+    }
+    row_x2 = 729;
+    if (n <= ROWS) return 0;
+    int last = n - ROWS + path, first = (int)node_slot(2);     /* a row with a path needs the height of two */
+    if (first > last) first = last;
+    int a = area_rows(696, 176, 731, 176 + ROWS * 35 - 1, 1, NULL, ROWS, 1, 0);
+    for (int i = 0; i < ROWS + last; i++) line_label(a, 0, i, 1, 0, 1, 1, 0, " ");
+    scroll_area = a;
+    uint32_t row[1] = {(uint32_t)first};
+    call_this(SET_SCROLL_ROW, area_at(a), 1, row);
+    row_x2 = 694;
+    return first;
+}
+
 /* The build of the box: cdecl, no arguments. The frame follows 0x823950. */
 static void options_build(void)
 {
     if (!scratch) scratch = rt_alloc_zero(TEXT_SIZE + 16);
     int tab = (int)node_slot(0);
+    row_x2 = 729;
     if (tab < 1 || tab > TABS) {
         tab = 1;
         set_slot(0, 1);
@@ -612,21 +787,28 @@ static void options_build(void)
     box_text(490, 115, 724, 135, 1, 0, 1, 1, light, "Changes save at once to settings.txt");
 
     /* The tabs: the open tab as a framed label, the other as a button. */
-    /* Squads (tab 4) stands second, so the clicks at x 304, 584 and 680 still reach Graphics, Game and Network. */
-    static const uint8_t weights_tabs[TABS] = {8, 7, 7, 6};
-    static const uint8_t tab_of_column[TABS] = {1, 4, 2, 3};
+    /* The clicks at x 304, 584 and 680 reach Graphics, Game and Network, as before Squads (tab 4) and Rules (5). */
+    static const uint8_t weights_tabs[TABS] = {30, 24, 20, 21, 17};
+    static const uint8_t tab_of_column[TABS] = {1, 4, 5, 2, 3};
     int t = area(165, 142, 724, 168, TABS, weights_tabs, 1, 0);
-    static const char *const tab_names[TABS] = {"Graphics", "Squads", "Game", "Network"};
+    static const char *const tab_names[TABS] = {"Graphics", "Squads", "Rules", "Game", "Network"};
     for (int i = 0; i < TABS; i++) {
         if (tab_of_column[i] == tab) current(t, i, tab_names[i]);
         else choice(t, i, tab_names[i], TAB_ID, tab_of_column[i], green);
     }
 
     int y = 176;
-    for (int i = 0; i < ROW_COUNT; i++) {
-        if (rows[i].tab != tab) continue;
-        build_row(&rows[i], i, y, y + 32, green, light);
-        y += 35;
+    scroll_area = -1;
+    if (tab == RULES_TAB) {
+        rules_list((int)node_slot(2), green, light);
+    } else {
+        int first = tab_scroll(tab), seen = 0;
+        for (int i = 0; i < ROW_COUNT; i++) {
+            if (rows[i].tab != tab || seen++ < first) continue;
+            if (y > 176 + (ROWS - 1) * 35) break;
+            build_row(&rows[i], i, y, y + 32, green, light);
+            y += rows[i].kind == ROW_PATH ? 70 : 35;        /* the path has a line under its row */
+        }
     }
 
     if (tab == 3) network_rows(y, green, light);
@@ -720,10 +902,20 @@ static void options_input(void)
             return;
         }
     }
-    if (w < 0 && test_built && net_test_state(NULL) != NT_RUNNING) {
+    if (w < 0 && node_slot(0) == 3 && test_built && net_test_state(NULL) != NT_RUNNING) {
         save_password();
         rt_ret_cdecl(REBUILD);                      /* the connection test ended: show its result */
         return;
+    }
+    /* The strip of a tab with more rows than it shows: build from its first row when the mouse is free. */
+    if (w < 0 && scroll_area >= 0 && node_slot(0) != RULES_TAB && !rd32(g_mem, MOUSE_LEFT) &&
+        !rd32(g_mem, MOUSE_FRAMES) && rd32(g_mem, display()) != SCROLL_WIDGET_MODE) {
+        int first = first_row_now();
+        if (first >= 0 && (uint32_t)first != node_slot(2)) {
+            set_slot(2, (uint32_t)first);
+            rt_ret_cdecl(REBUILD);
+            return;
+        }
     }
     /* A held button gives its widget again after 400 ms of real time (the repeat of the poll, user32.c). After
      * a build the same widget number can be another button, and the count of builds would depend on the
@@ -736,6 +928,7 @@ static void options_input(void)
          * the same press (research note, section 11): the field does not take the press. */
         if (id != PASSWORD_ID) handled_press = win_press_count();
         save_password();
+        if (first_row_now() >= 0) set_slot(2, (uint32_t)first_row_now());   /* the next build keeps the place */
         if (id == TEST_ID) {
             test_asked = 1;
             net_lobby_test_start();
@@ -750,6 +943,10 @@ static void options_input(void)
             r = CLOSE;
         } else if (id == TAB_ID && data >= 1 && data <= TABS) {
             set_slot(0, data);
+            set_slot(2, 0);
+            r = REBUILD;
+        } else if (id == RULE_ID) {
+            set_rule((int)(data / 16), (int)(data % 16));
             r = REBUILD;
         } else if (id == VALUE_ID && data / 16 < (uint32_t)ROW_COUNT) {
             apply(&rows[data / 16], (int)(data / 16), (int)(data % 16));
@@ -821,8 +1018,11 @@ int options_screen_open(int from)
         fprintf(stderr, "recomp: options box not opened\n");
         return 0;
     }
-    set_slot(0, 1);
+    set_slot(0, (uint32_t)tab_for_open);
     set_slot(1, (uint32_t)from);
+    set_slot(2, 0);
+    failed_rule = 0;
+    scroll_area = -1;
     failed_row = -1;
     test_asked = test_built = 0;
     copy_done = 0;
@@ -830,6 +1030,15 @@ int options_screen_open(int from)
     handled_press = win_press_count();              /* the press that opened the box does not click in it */
     fprintf(stderr, "recomp: options box opened from %s\n", from == 1 ? "the start screen" : "the side bar");
     return 1;
+}
+
+/* The Rules button of Setup Game (database.c). */
+int options_screen_open_rules(void)
+{
+    tab_for_open = RULES_TAB;
+    int ok = options_screen_open(1);
+    tab_for_open = 1;
+    return ok;
 }
 
 /* The hook that the main loop calls for the item, cdecl (0), as 0x823930. The main loop then builds the

@@ -57,6 +57,7 @@ void season_comps_reset(void) {}
 void season_cup_groups_reset(void) {}
 void season_intl_qual_reset(void) {}
 void season_uefa_league_reset(void) {}
+void season_subgroups_reset(void) {}
 void season_playoffs_hold(void) {}
 void season_playoffs_release(void) {}
 void season_new_cups_day(void) {}

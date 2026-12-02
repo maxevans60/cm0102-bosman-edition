@@ -1,4 +1,5 @@
-/* Faster commentary (#31): a sixth commentary speed, "Fastest", twice as fast as Very Fast.
+/* Faster commentary (#31, #81): two commentary speeds above Very Fast, "Faster" (0.8.0 slice 14) and "Fastest",
+ * which is twice as fast as Very Fast.
  *
  * The speed is a percentage of each line's delay: Very Fast 20, Fast 55, Medium 90, Slow 125,
  * Very Slow 150. The human manager record keeps it (+0x9ad2, getter 0x5fcff0, setter 0x5fd100) and the
@@ -7,13 +8,13 @@
  * with action id 0xc, so an item with data 10 needs no input code.
  * See docs/research/2026-10-15-commentary-speed-inventory.md.
  *
- * The runtime adds the item "Fastest" (data 10) above Very Fast in the speed popup. The original skips
- * an extra pause after special events only at Very Fast (0x6b5686 in the commentary step 0x6b55c0), so
- * during that step the match shows 20, and during a line's delay (0x6d7b00) 10 again.
+ * The runtime adds the items "Fastest" (data 10) and "Faster" (data 15) above Very Fast in the speed popup. The
+ * original skips an extra pause after special events only at Very Fast (0x6b5686 in the commentary step 0x6b55c0),
+ * so during that step the match shows 20, and during a line's delay (0x6d7b00) its own speed again.
  *
  * The speed changes how often other matches of the day step while a line waits. In the original
  * those steps take numbers from the human match, so its result depends on the speed. Since item 155
- * they take numbers from a second stream (match_numbers.c), and the speed, Fastest too, does not change it. */
+ * they take numbers from a second stream (match_numbers.c), and the speed, Faster and Fastest too, does not change it. */
 #include "win.h"
 
 #include <string.h>
@@ -24,15 +25,22 @@ extern const uint32_t rt_site_speed_copy;
 #define WIDGET_CREATE 0x55f990u
 #define SPEED_GET 0x5fcff0u          /* thiscall on [HUMANS], (manager or 0 for the current one) */
 #define HUMANS 0xb63c98u
+#define TEXT_BUFFER 0xde1f64u        /* the original formats texts here; a widget create copies its text */
 #define MATCH_SPEED 0x2db0u
 #define FASTEST 10
+#define FASTER 15
 #define VERY_FAST 20
 
 static uint32_t match;                 /* the match of the last match screen build, 0: none */
-static int in_step;                    /* 1 while the commentary step runs with Fastest shown as Very Fast */
+/* smoke_run.py has_faster looks for this text in the program. The volatile pointer keeps it there: the compiler puts
+ * a memcpy of the literal into the code. */
+static const char *volatile faster_text = "  Faster";
 
-/* The Very Fast item create: create the Fastest item first, with the same arguments except the text,
- * the data and the current-item style. */
+static uint8_t in_step;                /* the speed while the commentary step runs with it shown as Very Fast, else 0 */
+
+/* The Very Fast item create: create the Fastest and Faster items first, with the same arguments except the text,
+ * the data and the current-item style. The text of Faster goes through the buffer that the original formats its own
+ * item texts in (0x7197ad), and not on the game's heap: one more heap block changes the save. */
 void commentary_widget_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_speed_very_fast) return;
@@ -43,13 +51,22 @@ void commentary_widget_before(void)
     Cpu saved = cpu;
     uint32_t zero[1] = {0};
     cpu.ecx = rd32(g_mem, HUMANS);
-    int current = (int16_t)rt_callback(SPEED_GET, 1, zero) == FASTEST;
+    int current = (int16_t)rt_callback(SPEED_GET, 1, zero);
     cpu = saved;
-    args[0] = current ? 0x2002 : 2;
+    args[0] = current == FASTEST ? 0x2002 : 2;
     args[13] = text;
     args[16] = FASTEST;
     rt_callback(WIDGET_CREATE, 18, args);
     cpu = saved;
+    char kept[sizeof "  Faster"];
+    memcpy(kept, g_mem + TEXT_BUFFER, sizeof kept);
+    memcpy(g_mem + TEXT_BUFFER, faster_text, sizeof kept);
+    args[0] = current == FASTER ? 0x2002 : 2;
+    args[13] = TEXT_BUFFER;
+    args[16] = FASTER;
+    rt_callback(WIDGET_CREATE, 18, args);
+    cpu = saved;
+    memcpy(g_mem + TEXT_BUFFER, kept, sizeof kept);
 }
 
 void o_005fcff0(void);
@@ -70,16 +87,17 @@ RT_WRAP(006b55c0, commentary_step)
 {
     uint32_t record = injury_pause_before();
     win_game_work();                    /* a match runs: no idle sleep (user32.c, #58) */
-    if (!match || g_mem[match + MATCH_SPEED] != FASTEST) {
+    uint8_t speed = match ? g_mem[match + MATCH_SPEED] : 0;
+    if (speed != FASTEST && speed != FASTER) {
         o_006b55c0();
         injury_pause_after(record);
         return;
     }
     g_mem[match + MATCH_SPEED] = VERY_FAST;
-    in_step = 1;
+    in_step = speed;
     o_006b55c0();
     in_step = 0;
-    if (g_mem[match + MATCH_SPEED] == VERY_FAST) g_mem[match + MATCH_SPEED] = FASTEST;
+    if (g_mem[match + MATCH_SPEED] == VERY_FAST) g_mem[match + MATCH_SPEED] = speed;
     injury_pause_after(record);
 }
 
@@ -90,7 +108,7 @@ RT_WRAP(006d7b00, commentary_line)
         o_006d7b00();
         return;
     }
-    g_mem[match + MATCH_SPEED] = FASTEST;
+    g_mem[match + MATCH_SPEED] = in_step;
     o_006d7b00();
     g_mem[match + MATCH_SPEED] = VERY_FAST;
 }

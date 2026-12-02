@@ -16,10 +16,10 @@ P14	10	done	ita_ser_c1a;ita_ser_c1b;ita_ser_c2a	2014/15 to 2015/16	Serie C promo
 P15	10	done	ita_ser_c1a;ita_ser_c1b;ita_ser_c2a	2016/17 to 2027/28	Serie C promotion play-off
 P16	10	done	ita_ser_c1a;ita_ser_c1b;ita_ser_c2a	2018/19	Serie C play-out outside the groups
 P17	9	done	ita_ser_a	2022/23 to 2027/28	Serie A relegation play-off
-P18	11	open	spa_second	2010/11 to 2027/28	Segunda División
-P19	11	open	spa_second_b	2004/05 to 2007/08	Segunda División B promotion play-off
-P20	11	open	spa_second_b	2008/09 to 2019/20	Segunda División B promotion play-off
-P21	11	open	spa_second_b	2021/22 to 2027/28	Primera RFEF / Primera Federación play-off
+P18	11	done	spa_second	2010/11 to 2027/28	Segunda División
+P19	11	done	spa_second_b	2004/05 to 2007/08	Segunda División B promotion play-off
+P20	11	done	spa_second_b	2008/09 to 2019/20	Segunda División B promotion play-off
+P21	11	done	spa_second_b	2021/22 to 2027/28	Primera RFEF / Primera Federación play-off
 P22	12	done	por_second;por_second_b	2016/17	Segunda Liga and Campeonato de Portugal
 P23	12	done	por_second;por_second_b	2021/22 to 2027/28	Liga Portugal 2 and Liga 3
 P24	12	done	por_second_b	2001/02 to 2003/04	Segunda Divisão B relegation
@@ -85,7 +85,7 @@ S10	17	open	tur_first	2011/12	Süper Lig play-off groups
 S11	17	open	tur_second_b	2002/03 to 2026/27	TFF 2. Lig groups and play-offs
 S12	12	done	por_second_b	2007/08 to 2008/09, 2013/14 to 2016/17, 2021/22 to 2027/28	Third tier second stages
 S13	12	done	por_second_b	2005/06 to 2006/07, 2009/10 to 2011/12, 2017/18 to 2020/21	Third tier play-offs
-S14	11	open	spa_second_b	2020/21	Segunda División B subgroups
+S14	11	done	spa_second_b	2020/21	Segunda División B subgroups
 S15	21	open	bra_nat_second	2002/03 to 2004/05	Série B group stages
 S16	21	open	bra_nat_third	2001/02 to 2027/28	Série C stages
 S17	21	open	bra_reg_*;new state championships	2001/02 to 2027/28	State championships

@@ -12,6 +12,10 @@ docs/research/2026-10-13-screen-stack-inventory.md section 6a.
 
 # name: (address of the call, called function)
 CALL_SITES = {
+    # The common name of a new player (0.8.0 slice 28, regen_rules.c): 0x53a5b0 in 0x7abac0.
+    "retire_new": (0x7A58B5, 0x7A8510),           # find_new_retirements 0x7a5790
+    "retire_first": (0x7A5998, 0x7A8510),         # the new game's list 0x7a58f0
+    "regen_common_name": (0x7ABD91, 0x53A5B0),
     # Attribute colours (#19): the label create 0x804100 of an attribute number.
     "profile_value": (0x87AC15, 0x804100),       # player profile, every value cell (0x87a510)
     "squad_attribute": (0x45C7CA, 0x804100),     # squad list, View Attributes (0x456900)
@@ -45,6 +49,18 @@ CALL_SITES = {
     # and the speed getter call whose result the build copies into the match (esi) at 0x719c4e.
     "speed_very_fast": (0x719861, 0x55F990),
     "speed_copy": (0x719C49, 0x5FCFF0),
+    # Quick result (0.8.0 slice 14): the Commentary Speed button create of the match screen build 0x718e90, and
+    # the holiday tests of the match engine that decide who makes a side's changes
+    # (docs/research/2026-12-02-quick-result-0.8.0.md).
+    "speed_button": (0x719775, 0x55F990),
+    "holiday_takers": (0x6BE5BE, 0x5FD210),      # choose_shootout_takers 0x6be520
+    "holiday_subs_home": (0x6C57DC, 0x5FD210),   # handle_stoppage 0x6c54a0, the home side's substitutions
+    "holiday_subs_away": (0x6C5985, 0x5FD210),   # handle_stoppage 0x6c54a0, the away side's
+    "holiday_sent_off": (0x6CDB2B, 0x5FD210),    # send_off_player 0x6cda20
+    "holiday_off_pitch": (0x6CDED7, 0x5FD210),   # remove_player_from_pitch 0x6cdd50
+    "holiday_injured": (0x6D0DCF, 0x5FD210),     # process_injured_players 0x6d0b60
+    "holiday_fouls": (0x6D15DD, 0x5FD210),       # process_queued_fouls 0x6d1210
+    "holiday_score": (0x6E38CF, 0x5FD210),       # match_man_score_player_for_role 0x6e2f20
     # No CD box: the message box "CD Not Required" (title 0xa81384, text 0xa81354) at the end of a new game
     # 0x828110 and of a load 0x82a9c0. Both callers drop the return value (0x82a990, 0x82e405).
     "cd_box_new": (0x82A98B, 0x5E8290),
@@ -57,6 +73,10 @@ CALL_SITES = {
     # widget create of the tactics screen 0x899ea0 (docs/research/2026-10-16-foreign-and-tactics-positions.md).
     "squad_name": (0x45BA84, 0x8040A0),
     "tactics_name": (0x89E3EB, 0x55F990),
+    # Position colours (0.8.0 slice 20, issue 75): the label create of the positions text in the squad list
+    # 0x456900, in the Position view (0x45c00e) and in the Positions column (0x45c3ed); position_views.c.
+    "squad_pos_a": (0x45C00E, 0x804100),
+    "squad_pos_b": (0x45C3ED, 0x804100),
     # Options box (#56): the Game Settings item create of the side bar drop-down "Game Options" in 0x75db00
     # (docs/research/2026-10-16-options-screen.md, 1a). The new item follows it.
     "options_item": (0x760602, 0x55F990),
@@ -84,6 +104,16 @@ CALL_SITES = {
     "jobs_international": (0x6B0D70, 0x55F990),
     "search_name": (0x80D9A4, 0x8040A0),
     "match_line": (0x71A4FD, 0x6B55C0),
+    # Manager options (0.8.0 slice 8, manager_options.c): the job scores of an application 0x69ca00 and of a vacancy
+    # 0x69ba50, and the tests of club_can_be_managed 0x544820 for the two buttons of a club screen 0x482a40 and the
+    # Job Information list 0x6b0b10 (docs/research/2026-12-02-manager-options-0.8.0.md).
+    "job_apply": (0x69CCED, 0x69D1B0),
+    "job_pick": (0x69BE55, 0x69D1B0),
+    "job_rumour": (0x69BFC4, 0x69D1B0),
+    "button_apply": (0x482CAC, 0x544820),
+    "button_control": (0x482A6A, 0x544820),
+    "job_list": (0x6B0FFF, 0x544820),
+    "job_missing": (0x69D09B, 0x544820),          # fix_missing_jobs 0x69d060
 }
 
 SITES = {addr: (name, target) for name, (addr, target) in CALL_SITES.items()}

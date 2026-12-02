@@ -50,4 +50,7 @@ int season_divisions_por_tier(int season);
 #include "season_change.h"
 extern const SeasonRuleKind season_kind_divisions;
 
+/* 1 when the new divisions play (season games, RECOMP_NEW_DIVISIONS not off). */
+int season_divisions_on(void);
+
 #endif

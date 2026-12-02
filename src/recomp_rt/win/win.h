@@ -24,6 +24,7 @@ static inline void win_put_str(uint32_t dst, const char *s, uint32_t room)
 /* Settings of the run (main.c). */
 extern char win_game_dir[1024];        /* host folder of the original: cwd, registry Location */
 extern char win_user_dir[1024];        /* host folder of every write: ~/Library/Application Support/cm0102 */
+int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath));   /* files.c: the newest loadable save (0.8.0 slice 19) */
 const char *win_save_folder(void);   /* files.c: the folder of the saved games (save_folder or the user folder) */
 int win_game_date(int *year, int *month, int *day);   /* savename.c: the game date, month and day from 1; 0 when unknown */
 extern char win_exe_path[1024];        /* host path of the player's cm0102.exe: the CD drive D:\ */
@@ -106,6 +107,7 @@ void net_lobby_test_start(void);        /* the connection test on this game's lo
 /* net_session.c (0.7.0 slice 6): drop in, drop out and host quit. */
 void net_session_turn(void);            /* at each human turn */
 void net_session_game_ends(void);       /* at free_game_data 0x82ff40: the game ends */
+int net_session_joined(void);           /* 1 while this program is the joiner of a network game */
 int net_session_hosting(void);          /* 1 while this game hosts a network game */
 typedef struct {                        /* one joining computer: its managers' names and clubs, empty while made */
     int slot, managers;
@@ -169,6 +171,7 @@ void holiday_next_turn(void);                  /* at each human turn, before the
 /* The Bosman Edition Options box (options_screen.c). */
 uint32_t options_screen_build_fn(void);        /* the build function of the box, for the wait state "options" */
 int options_screen_open(int from);             /* pushes the box (from: 1 start screen, 2 game); 0 when it fails */
+int options_screen_open_rules(void);            /* the same from Setup Game, on the Rules tab */
 void options_screen_after_poll(uint32_t ret, uint32_t display, uint32_t widget);   /* after each input poll */
 int options_screen_widget_before(void);        /* at each widget create: 1 for the Game Settings item */
 void options_screen_widget_after(void);        /* after that create: adds the Bosman Edition Options item */
@@ -214,6 +217,11 @@ typedef struct {
 int picker_depth(uint32_t club, uint32_t team_index, const uint16_t *formation, uint32_t viewer, const Pick *xi,
                  const int *row_of, int rows, Depth *out);
 int picker_pick(uint32_t club, uint32_t team_index, int kind);
+/* The rating of each player of a club's squad for the star players (picker.c): reads only, no allocation. */
+int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max);
+/* Planning views (best_xi.c, issue 79): count an injured player as fit, leave out a player who cannot play for
+ * another reason. Set before the picker calls of a view and cleared (0, 0) after them. */
+void picker_plan(int injured_fit, int leave_grey);
 /* The one masking rule of best XI, squad depth and the comparison: the value that a player's screens
  * show, 1 to 20, or 0 when the game hides it from the viewer (0 hides nothing). */
 int picker_shown_attribute(uint32_t viewer, uint32_t staff, uint32_t k);
@@ -229,6 +237,7 @@ int bid_list_before(void);              /* bid_list.c */
 void bid_list_after(void);
 int open_jobs_before(void);             /* open_jobs.c */
 void open_jobs_after(void);
+void quick_result_widget_before(void);   /* quick_result.c */
 
 /* The wait step of the script (waits.c). */
 int waits_parse(const char *name, int *kind, uint32_t *value);   /* 0: no such state */

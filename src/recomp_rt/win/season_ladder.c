@@ -399,16 +399,22 @@ static void write_round(uint32_t t, uint32_t eng, int r, int id, int clubs, int 
 }
 
 /* The days of a stage: the first draw on day 1 and the first match on day 3 after the table, each later round drawn the
- * day after the last match before it and played 3 days after that draw; a second leg `gap` days after the first. Gives
- * the day of the last match. With table, writes the dates. */
+ * day after the last match before it and played 3 days after that draw; a second leg season_ladder_leg_gap days after
+ * the first (`gap`, EngFirst's, or the row's final_gap for a two-leg final). Gives the day of the last match. With
+ * table, writes the dates and the gap of each round of two legs (+0x22, the days from the first leg to the second:
+ * Cup::create_tie_fixtures dates the second leg so, 0x51d13c..0x51d175). */
 static int stage_days(uint32_t table, const SeasonLadderPlan *p, const SeasonLadder *l, int gap, uint32_t year)
 {
     int last = 0;
     for (int r = 0; r < p->rounds && !rt_unwinding; r++) {
         int draw = last + 1, match = r == 0 ? 3 : last + 4, legs = round_legs(l, p->type[r]);
         int final = p->type[r] == LADDER_ROUND_FINAL, neutral = final && l->final_at == LADDER_NEUTRAL;
-        if (table) season_playoffs_round_dates(table, r, draw, match, final ? 2 : 1, neutral ? 4 : 0, year);
-        last = match + (legs == 2 ? gap : 0);
+        int days = legs == 2 ? season_ladder_leg_gap(l, p->type[r], gap) : 0;
+        if (table) {
+            season_playoffs_round_dates(table, r, draw, match, final ? 2 : 1, neutral ? 4 : 0, year);
+            if (legs == 2 && !rt_unwinding) g_mem[table + (uint32_t)r * ROUND_SIZE + 0x22] = (uint8_t)days;
+        }
+        last = match + days;
     }
     return last;
 }

@@ -1221,16 +1221,16 @@ season	part	list	clubs	with_record	database_division	note
 2013	spa	Segunda División B Group II	20	20	Spanish Second Division B2	
 2013	spa	Segunda División B Group III	20	20	Spanish Second Division B3	
 2013	spa	Segunda División B Group IV	20	20	Spanish Second Division B4	
-2020	spa	Segunda División B Subgroup 1A	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 1B	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 2A	11	11		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 2B	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 3A	11	11		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 3B	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 4A	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 4B	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 5A	10	10		left out: the real groups do not match the database divisions (slice 18)
-2020	spa	Segunda División B Subgroup 5B	10	10		left out: the real groups do not match the database divisions (slice 18)
+2020	spa	Segunda División B Subgroup 1A	10	10	Spanish Second Division B1	
+2020	spa	Segunda División B Subgroup 1B	10	10	Spanish Second Division B1	
+2020	spa	Segunda División B Subgroup 2A	11	11	Spanish Second Division B2	
+2020	spa	Segunda División B Subgroup 2B	10	10	Spanish Second Division B2	
+2020	spa	Segunda División B Subgroup 3A	11	11	Spanish Second Division B3	
+2020	spa	Segunda División B Subgroup 3B	10	10	Spanish Second Division B3	
+2020	spa	Segunda División B Subgroup 4A	10	10	Spanish Second Division B4	
+2020	spa	Segunda División B Subgroup 4B	10	10	Spanish Second Division B4	
+2020	spa	Segunda División B Subgroup 5A	10	10	Spanish Second Division B	
+2020	spa	Segunda División B Subgroup 5B	10	10	Spanish Second Division B	
 2021	spa	Primera División RFEF Group 1 (North West)	20	20		left out: a division that the original has no class for (comp_file new, slice 20)
 2021	spa	Primera División RFEF Group 2 (South East)	20	20		left out: a division that the original has no class for (comp_file new, slice 20)
 2022	spa	Primera Federación Group 1 (West)	20	20		left out: a division that the original has no class for (comp_file new, slice 20)

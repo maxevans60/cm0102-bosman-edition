@@ -48,6 +48,15 @@ def main():
         check(smoke_run.match_event(smoke_run.program_keep({"RECOMP_ORIGINAL_FAULTS": smoke_run.KEEP_IN_RUNS}), new),
               "original-faults-keep (KEEP_IN_RUNS) leaves match_numbers on")
         os.environ.pop("RECOMP_ORIGINAL_FAULTS", None)
+    with tempfile.TemporaryDirectory() as d:
+        new = fake_build(d, "new", ["  Fastest", "  Faster"])
+        old = fake_build(d, "old", ["  Fastest"])
+        check(smoke_run.has_faster(new), "a build with the text of Faster has it")
+        check(not smoke_run.has_faster(old), "Fastest alone is not Faster")
+        check(smoke_run.speed_click(new, "very-fast") == smoke_run.SPEED_CLICKS["very-fast"], "the Very Fast row")
+        check(smoke_run.speed_click(old, "very-fast") == smoke_run.SPEED_CLICKS_070["very-fast"],
+              "the Very Fast row of an older build")
+        check(smoke_run.speed_click(old, "faster") is None, "an older build has no Faster")
     print("FAIL" if bad else "PASS")
     return 1 if bad else 0
 

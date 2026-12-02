@@ -4,6 +4,7 @@
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
  * club_keys and callup_counts. */
 #include "win.h"
+#include "inflation.h"
 #include "season.h"
 #include "season_intl.h"
 #include "season_names.h"
@@ -342,7 +343,24 @@ RT_WRAP(00598800, get_transfer_budget)
 {
     uint32_t from = rd32(g_mem, cpu.esp), finance = cpu.ecx;
     floor_on = floor_used = 0;
+    int mark = -1;
+    if (infl_on()) {        /* 0.8.0 slice 13: the fixed sums of the budget at today's level */
+        uint32_t club = rd32(g_mem, 0xae23b4u) + rd32(g_mem, finance + 8u) * 0x245u;
+        uint32_t staff_count = rd32(g_mem, 0xae2364u);
+        mark = infl_open();
+        infl_hold_budget(finance, INFL_INCOME);
+        if (rt_arg(1))      /* the values of the listed players count (0x598877) */
+            for (uint32_t i = 0; i < 50u; i++) {
+                uint32_t staff = rd32(g_mem, club + 0xd7u + 4u * i);
+                if (staff && rd32(g_mem, staff) < staff_count) infl_hold32(staff + 0x52u, INFL_INCOME);
+            }
+    }
     o_00598800();
+    if (mark >= 0) {
+        int64_t b = infl_result64(mark, INFL_INCOME, (int64_t)(((uint64_t)cpu.edx << 32) | cpu.eax));
+        cpu.eax = (uint32_t)b, cpu.edx = (uint32_t)((uint64_t)b >> 32);
+        infl_close(mark);
+    }
     if (rt_unwinding) return;
     int64_t v = (int64_t)(((uint64_t)cpu.edx << 32) | cpu.eax);
     int wide = 0;

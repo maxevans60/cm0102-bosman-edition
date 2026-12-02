@@ -29,6 +29,8 @@
  * screen again; the cards are then made for the chosen tactic's slots. The team does not change. */
 #include "win.h"
 #include "views.h"
+#include "options.h"
+#include "position_keys.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -301,7 +303,7 @@ static int fit_text(uint32_t buf, char *text, int room, uint32_t *font)
 
 /* One card: the dark panel, the position box, then up to three rows of a name and its stars. Classic numbers. */
 static void card(uint32_t buf, int x1, int y1, int x2, int head, int row, int star_row, const char *pos,
-                 uint32_t const *staff, const int *score, const int *out, int n)
+                 uint32_t const *staff, const int *score, const int *out, const int *fit, int n)
 {
     /* star_row not 0: a narrow card, each player on two lines, the name, then the stars under it. */
     int line = row + star_row, y2 = y1 + head + 3 * line + 4;
@@ -322,6 +324,8 @@ static void card(uint32_t buf, int x1, int y1, int x2, int head, int row, int st
         uint32_t font, tag_font = 2;
         short_name(staff[r], name, sizeof name);
         uint32_t colour = r == 0 ? rd16(g_mem, ITEM_HIGHLIGHT) : rd16(g_mem, PALE);
+        /* Option position_colours (issue 75): the name shows the player's fit for the slot, green, amber or red. */
+        if (options_bool(OPT_POSITION_COLOURS) && fit[r] > 0) colour = pk_fit_colour(fit[r]);
         int tw = 0;
         if (out[r] > 0 && out[r] < 4) {
             /* The tag after the name; in a narrow card in font 1, the name cut to the room that is left. */
@@ -385,7 +389,9 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
     int own_row[SLOTS];
     for (int s = 0; s < SLOTS; s++) own_row[s] = s;
     static Depth d;
+    picker_plan(options_bool(OPT_PLAN_INJURED), options_bool(OPT_HIDE_GREY));    /* issue 79 */
     picker_depth(club, team, t->masks, human_manager(), p, own_row, SLOTS, &d);
+    picker_plan(0, 0);
 
     /* The columns: one per line of the formation, the goalkeeper on the left. */
     Spot spots[SLOTS];
@@ -481,20 +487,22 @@ static void cards(uint32_t buf, uint32_t club, uint32_t team, const Tactic *t, c
         int s = at[a].s;
         /* The slot's player, then the next two of the slot's own row (Q420). */
         uint32_t staff[3];
-        int score[3], out[3], n = 0;
+        int score[3], out[3], fit[3], n = 0;
         if (p->staff[s]) {
             staff[n] = p->staff[s];
             score[n] = p->score[s];
+            fit[n] = p->fit[s];
             out[n++] = 0;
         }
         for (int q = 0; q < d.n[s] && n < 3; q++) {
             if (d.staff[s][q] == p->staff[s]) continue;
             staff[n] = d.staff[s][q];
             score[n] = d.score[s][q];
+            fit[n] = d.fit[s][q];
             out[n++] = d.out[s][q];
         }
         card(buf, at[a].left, at[a].top, at[a].right, head, row, at[a].h > card_h ? star_row : 0, at[a].label, staff,
-             score, out, n);
+             score, out, fit, n);
     }
 }
 
@@ -509,7 +517,9 @@ int best_xi_build(uint32_t club, uint32_t team, uint32_t buf, int x1, int y1, in
     static int listed;
     if (!listed++ && getenv("RECOMP_VIEWS_LOG")) fprintf(stderr, "recomp: best xi tactics %d current 0\n", n);
     Pick p;
+    picker_plan(options_bool(OPT_PLAN_INJURED), options_bool(OPT_HIDE_GREY));    /* issue 79 */
     picker_compute_view(club, team, 1, list[chosen].masks, human_manager(), &p);
+    picker_plan(0, 0);
     log_draw(club, chosen, &list[chosen], &p);
     cards(buf, club, team, &list[chosen], &p, x1, y1, x2, y2);
     return n;

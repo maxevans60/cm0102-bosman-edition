@@ -14,6 +14,8 @@
 #ifndef RECOMP_OPTIONS_H
 #define RECOMP_OPTIONS_H
 
+#include "rules_list.h"
+
 typedef enum {
     OPT_DISPLAY,               /* enum: widescreen (default), classic; an old hd gives the default */
     OPT_SPACE_TO_CONTINUE,     /* switch, on */
@@ -41,6 +43,14 @@ typedef enum {
     OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
     OPT_ANY_CLUB_FINANCES,     /* switch, on: the finances of any club (club_finances.c) */
     OPT_PAUSE_MINOR_INJURY,    /* switch, off: a minor injury pauses the match (injury_pause.c) */
+    OPT_POSITION_COLOURS,      /* switch, off: positions of the first eleven and Best XI names coloured by fit (position_views.c, best_xi.c) */
+    OPT_KEY_ATTRIBUTES,        /* switch, off: the key attributes of a player's position stand out on his profile (position_views.c) */
+    OPT_PLAN_INJURED,          /* switch, off: Best XI counts injured players as fit (picker.c planning) */
+    OPT_HIDE_GREY,             /* switch, off: Best XI leaves out players who cannot play for a reason other than injury (picker.c planning) */
+    /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
+#define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
+    RULE_LIST(X)
+#undef X
     OPT_COUNT
 } OptionId;
 

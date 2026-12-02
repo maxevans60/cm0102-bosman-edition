@@ -117,6 +117,13 @@ int host_stat(const char *path, HostStat *out)
     out->mtime = (int64_t)st.st_mtime;
     out->mtime_ns = out->ctime = out->ctime_ns = 0;
     out->dev = out->ino = 0;
+    /* The fraction of a second of the last write, from the FILETIME (100 ns units): the order of saves that are
+     * written in one second (save_order.h). _stat64 gives whole seconds. */
+    WIN32_FILE_ATTRIBUTE_DATA fa;
+    if (GetFileAttributesExW(w, GetFileExInfoStandard, &fa)) {
+        uint64_t ft = ((uint64_t)fa.ftLastWriteTime.dwHighDateTime << 32) | fa.ftLastWriteTime.dwLowDateTime;
+        out->mtime_ns = (int64_t)(ft % 10000000ull) * 100;
+    }
     return 0;
 }
 
