@@ -29,3 +29,4 @@ The demotion (0x69f573): when a human takes a club in a background nation and no
 0x6b66a0 keeps one byte per continent at 0xb67a58, for European and other continental matches. It fills them when [0xa15704] is 1 and then clears the flag. The only other write is 0x81cff2 (the Select League(s) screen). So without more, a new continent has no byte until the program starts again. The wrap of 0x69ebc0 sets [0xa15704] after a human's appointment with the option on. The fill only adds: the continent of the nation he left keeps its byte until the program starts again.
 
 A nation with no bit gets none at the appointment (0x69f513 tests bit 1). Job Information does not list its clubs.
+When a human leaves a club of such a nation, the demotion would set bit 1 on it. The wrap of 0x69ebc0 puts its flags back.
