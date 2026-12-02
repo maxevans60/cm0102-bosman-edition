@@ -55,6 +55,8 @@ void commentary_widget_before(void)
 void o_005fcff0(void);
 void o_006b55c0(void);
 void o_006d7b00(void);
+uint32_t injury_pause_before(void);      /* injury_pause.c */
+void injury_pause_after(uint32_t record);
 
 /* The speed getter. At the copy in the match screen build, esi is the match. */
 RT_WRAP(005fcff0, speed_get)
@@ -66,9 +68,11 @@ RT_WRAP(005fcff0, speed_get)
 /* The commentary step, thiscall (human game record). */
 RT_WRAP(006b55c0, commentary_step)
 {
+    uint32_t record = injury_pause_before();
     win_game_work();                    /* a match runs: no idle sleep (user32.c, #58) */
     if (!match || g_mem[match + MATCH_SPEED] != FASTEST) {
         o_006b55c0();
+        injury_pause_after(record);
         return;
     }
     g_mem[match + MATCH_SPEED] = VERY_FAST;
@@ -76,6 +80,7 @@ RT_WRAP(006b55c0, commentary_step)
     o_006b55c0();
     in_step = 0;
     if (g_mem[match + MATCH_SPEED] == VERY_FAST) g_mem[match + MATCH_SPEED] = FASTEST;
+    injury_pause_after(record);
 }
 
 /* Shows a commentary line and sets its delay from the speed. */

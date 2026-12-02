@@ -73,6 +73,17 @@ CALL_SITES = {
     "permit_check_b": (0x8C7872, 0x8C7560),
     "permit_complete": (0x8C3902, 0x8C7560),
     "permit_decide": (0x8C391B, 0x8C7950),
+    # Screen extras (0.8.0 slice 30, docs/research/2026-12-02-screen-extras-0.8.0.md): an amount of the bid
+    # popups of 0x8e9760; the two own club tests of the club info tab 0x460590; the sub-heading and the
+    # International item of Job Information 0x6b0b10; the name of a row of the player search 0x808690; the commentary
+    # step of the match screen input 0x71a240.
+    "bid_amount": (0x8EC339, 0x55F990),
+    "finances_keep": (0x46066F, 0x600C90),
+    "finances_items": (0x4608EA, 0x600C90),
+    "jobs_heading": (0x6B0C30, 0x803F80),
+    "jobs_international": (0x6B0D70, 0x55F990),
+    "search_name": (0x80D9A4, 0x8040A0),
+    "match_line": (0x71A4FD, 0x6B55C0),
 }
 
 SITES = {addr: (name, target) for name, (addr, target) in CALL_SITES.items()}

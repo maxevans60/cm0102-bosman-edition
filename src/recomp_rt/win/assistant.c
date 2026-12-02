@@ -79,6 +79,7 @@ static uint32_t text(int i)
 void o_008040a0(void);
 void o_004671f0(void);
 void foreign_cell_button(void);
+void search_marks_cell_button(void);
 uint32_t star_players_before(void);
 void star_players_made(int widget, uint32_t person);
 
@@ -105,6 +106,7 @@ static int clear_made;  /* the squad list made its Clear Squad button in this bu
  * Squad (another club's) gets an Assistant button with Team views only. */
 RT_WRAP(008040a0, cell_button)
 {
+    search_marks_cell_button(); /* the names of the player search (search_marks.c) */
     foreign_cell_button();      /* the squad list's names (foreign.c) */
     uint32_t site = rd32(g_mem, cpu.esp);
     if (site == rt_site_squad_filter) {

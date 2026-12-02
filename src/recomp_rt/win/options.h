@@ -39,6 +39,8 @@ typedef enum {
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
     OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
+    OPT_ANY_CLUB_FINANCES,     /* switch, on: the finances of any club (club_finances.c) */
+    OPT_PAUSE_MINOR_INJURY,    /* switch, off: a minor injury pauses the match (injury_pause.c) */
     OPT_COUNT
 } OptionId;
 

@@ -119,6 +119,8 @@ RT_WRAP(0055f990, widget_create)
     int holiday = holiday_widget_before();
     int options_item = options_screen_widget_before();
     commentary_widget_before();
+    int bid = bid_list_before();            /* the amounts of a bid (bid_list.c) */
+    int jobs = open_jobs_before();          /* the View list of Job Information (open_jobs.c) */
     if (rt_screen_w != CLASSIC_W && from_comp_text()) {
         uint32_t a = cpu.esp + 8;
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_h, CLASSIC_H, 0));
@@ -127,6 +129,8 @@ RT_WRAP(0055f990, widget_create)
     o_0055f990();
     if (holiday) holiday_widget_after();
     if (options_item) options_screen_widget_after();
+    if (bid) bid_list_after();
+    if (jobs) open_jobs_after();
 }
 
 /* Widget rect setter 0x800890, thiscall on the screen stack: (widget, x1, y1, x2, y2), each a 16-bit

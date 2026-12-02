@@ -66,6 +66,8 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
     CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
     CHECK(options_bool(OPT_STAR_PLAYERS) == 1);
+    CHECK(options_bool(OPT_ANY_CLUB_FINANCES) == 1);
+    CHECK(options_bool(OPT_PAUSE_MINOR_INJURY) == 0);
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);

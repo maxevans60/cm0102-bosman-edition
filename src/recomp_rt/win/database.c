@@ -165,8 +165,11 @@ void o_005ed300(void);
 
 /* The sub-heading, thiscall on S (text, unused), ret 8. Setup Game's "Setup Game" makes way for the top row. */
 void o_00803f80(void);
+void open_jobs_heading(void);
+
 RT_WRAP(00803f80, sub_heading)
 {
+    open_jobs_heading();            /* the Job Information screen (open_jobs.c) */
     if (rd32(g_mem, cpu.esp) == rt_site_setup_subheading && !setup_legacy()) {
         rt_ret_stdcall(0xffffffffu, 2);
         return;

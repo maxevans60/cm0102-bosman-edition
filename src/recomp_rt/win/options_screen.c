@@ -173,6 +173,8 @@ static const Row rows[] = {
     {2, OPT_FULL_PLAYER_SEARCH, ROW_SWITCH, "Full player search", "From the next game day"},
     {2, OPT_FASTER_DAYS, ROW_SWITCH, "Faster holidays", ""},
     {2, OPT_SAVE_BACKUPS, ROW_SWITCH, "Save backups", ""},
+    {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, "Finances of any club", ""},
+    {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Pause on minor injury", "Opens your tactics"},
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Changing rules", "Default for a new game\nSetup Game sets each game"},
     {2, OPT_SAVE_FOLDER, ROW_PATH, "Save folder", "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
