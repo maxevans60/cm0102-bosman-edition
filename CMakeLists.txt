@@ -556,6 +556,11 @@ if(NOT WIN32)
     add_executable(name_index_test tests/seasons/test_name_index.c src/recomp_rt/win/name_index_rule.c)
     target_include_directories(name_index_test PRIVATE src/recomp_rt/win)
     add_test(NAME name_index COMMAND name_index_test)
+    # 0.8.0 slice 32: the reserved name rows of real new players.
+    add_executable(name_rows_test tests/seasons/test_name_rows.c src/recomp_rt/win/name_rows_rule.c
+        src/recomp_rt/win/name_index_rule.c)
+    target_include_directories(name_rows_test PRIVATE src/recomp_rt/win)
+    add_test(NAME name_rows COMMAND name_rows_test)
     # Item 198: the OFC World Cup qualifying preliminary round (who plays and the days), 2005 to 2302.
     add_executable(season_ofc_first_test tests/seasons/test_season_ofc_first.c
         src/recomp_rt/win/season_ofc_first_plan.c src/recomp_rt/win/season_uefa_days.c

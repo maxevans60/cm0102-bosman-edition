@@ -730,6 +730,11 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
 
+/* The blank name rows that a load adds to a name table (0.8.0 slice 32, src/recomp_rt/win/name_rows.c): 0 first, 1
+ * second, 2 common names. 0 rows in the original. The sites of tools/recomp/name_rows.py read it. */
+uint32_t rt_name_rows_extra(uint32_t table);
+uint32_t rt_name_rows_first_limit(uint32_t first);      /* the site 0x539db1: first names in a pick of a second name row */
+
 /* Load every player (0.8.0 slice 9, src/recomp_rt/win/load_all.c): 1 when a new game keeps every staff row, and the
  * rows that the player and preferences tables get more at a load of the database files. The sites of
  * tools/recomp/load_all.py call them. */

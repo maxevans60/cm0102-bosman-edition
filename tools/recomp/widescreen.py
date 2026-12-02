@@ -287,6 +287,12 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
 
+# Blank name rows for real new players (0.8.0 slice 32).
+from name_rows import INSNS as NAME_ROWS_INSNS  # noqa: E402
+
+assert not set(NAME_ROWS_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(NAME_ROWS_INSNS)
+
 # The under-offer mark of a private bid (0.8.0 slice 6).
 from private_bids import INSNS as PRIVATE_BIDS_INSNS  # noqa: E402
 
