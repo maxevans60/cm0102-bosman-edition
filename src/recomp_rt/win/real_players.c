@@ -352,6 +352,7 @@ static void clear_training(uint32_t s, uint32_t p)
     uint32_t e = rd32(g_mem, t + 0x651d) + rd32(g_mem, p) * 6, rows = rd32(g_mem, t + 0x6521), kept = 0;
     memset(g_mem + e, 0, 6);
     g_mem[e] = (int8_t)g_mem[p + 0xf] < 15 ? 1 : 6;
+    wr16(g_mem, e + 1, rd16(g_mem, t + 0x688d));   /* the count of the last update (0x8b1750): no steps to make up */
     uint32_t n = rows ? rd32(g_mem, t + 0x6525) : 0;
     for (uint32_t i = 0; i < n; i++) {
         if (rd32(g_mem, rows + 8 * i) == rd32(g_mem, s)) continue;
