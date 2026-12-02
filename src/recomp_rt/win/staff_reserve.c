@@ -14,6 +14,7 @@
  * at the box). There only a valid estimate above 23,000 gives RESERVE_CUSTOM: the 3.9.68 files estimate 22,986,
  * 3.9.60 and 3.9.65 about 20,700, so the official data keep 23,000 and the base game is unchanged. The test switch RECOMP_STAFF_RESERVE=<rows> sets any
  * size from 23,000 up. RECOMP_SCREEN_LOG=1 prints how many rows a new game used. */
+#include "load_all.h"
 #include "options.h"
 #include "season_records.h"
 #include "win.h"
@@ -167,6 +168,7 @@ uint32_t rt_staff_reserve_size(void)
         if (n >= (long)RESERVE_BASE && n <= (long)RESERVE_MAX) r = (uint32_t)n;
         else fprintf(stderr, "recomp: RECOMP_STAFF_RESERVE=%s is not %u to %u rows\n", v, RESERVE_BASE, RESERVE_MAX);
     }
+    r += load_all_reserve_extra();    /* 0.8.0 slice 9: the virtual players of a game with every player */
     rt_staff_reserve = r;
     return r;
 }

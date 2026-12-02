@@ -56,7 +56,8 @@ typedef struct {
 } RuleSet;
 
 void rules_reset(void);                                /* no game: every rule option off */
-void rules_new_game(void);                             /* the values of the options */
+void rules_new_game(int data_loaded);                  /* the values of the options. With the database in memory, the
+                                                          values that act at its load are those of that load */
 int rules_read(const char *host, RuleSet *out);        /* 1 read, 0 no part (all off), -1 damaged */
 void rules_take(RuleSet *set);                         /* the values of a loaded game; takes the tail over */
 void rules_free(RuleSet *set);

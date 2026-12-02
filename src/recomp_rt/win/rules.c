@@ -113,11 +113,19 @@ static void log_rules(const char *what)
     }
 }
 
-void rules_new_game(void)
+/* The rule options that act at the load of the database, before the game is made: Start New Game loads the data
+ * again when one of them is not as at the last load (season_dates.c). */
+static const int data_rules[] = {RULE_LOAD_ALL_PLAYERS, RULE_REAL_PLAYERS};
+#define DATA_RULES ((int)(sizeof data_rules / sizeof data_rules[0]))
+static int loaded_with[DATA_RULES];
+
+void rules_new_game(int data_loaded)
 {
     rules_reset();
     for (int i = 0; i < rule_row_count; i++)
         now.value[rule_rows[i].id] = (uint8_t)value_of(&rule_rows[i], rule_next_word(&rule_rows[i]));
+    if (data_loaded)        /* changed on a screen after Start New Game: the data in memory fits the old value */
+        for (int i = 0; i < DATA_RULES; i++) now.value[data_rules[i]] = (uint8_t)loaded_with[i];
     active = 1;
     log_rules("new game");
 }
@@ -182,12 +190,6 @@ int rules_write(const char *host)
     free(data);
     return bad;
 }
-
-/* The rule options that act at the load of the database, before the game is made: Start New Game loads the data
- * again when one of them is not as at the last load (season_dates.c). */
-static const int data_rules[] = {RULE_LOAD_ALL_PLAYERS, RULE_REAL_PLAYERS};
-#define DATA_RULES ((int)(sizeof data_rules / sizeof data_rules[0]))
-static int loaded_with[DATA_RULES];
 
 void rules_data_loaded(void)
 {

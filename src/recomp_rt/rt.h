@@ -727,6 +727,12 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
 
+/* Load every player (0.8.0 slice 9, src/recomp_rt/win/load_all.c): 1 when a new game keeps every staff row, and the
+ * rows that the player and preferences tables get more at a load of the database files. The sites of
+ * tools/recomp/load_all.py call them. */
+uint32_t rt_load_all_players(void);
+uint32_t rt_load_all_rows(uint32_t from_save);
+
 /* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
  * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */
 uint32_t rt_game_list_names(void);
