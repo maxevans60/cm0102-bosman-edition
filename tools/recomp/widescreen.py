@@ -280,3 +280,9 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
+
+# The rule option for the Creativity and Marking faults of the match engine (0.8.0 slice 11).
+from creativity_marking import INSNS as CREATIVITY_INSNS  # noqa: E402
+
+assert not set(CREATIVITY_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(CREATIVITY_INSNS)
