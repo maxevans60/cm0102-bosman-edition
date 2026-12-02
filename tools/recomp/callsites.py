@@ -56,6 +56,7 @@ CALL_SITES = {
     "holiday_off_pitch": (0x6CDED7, 0x5FD210),   # remove_player_from_pitch 0x6cdd50
     "holiday_injured": (0x6D0DCF, 0x5FD210),     # process_injured_players 0x6d0b60
     "holiday_fouls": (0x6D15DD, 0x5FD210),       # process_queued_fouls 0x6d1210
+    "holiday_score": (0x6E38CF, 0x5FD210),       # match_man_score_player_for_role 0x6e2f20
     # No CD box: the message box "CD Not Required" (title 0xa81384, text 0xa81354) at the end of a new game
     # 0x828110 and of a load 0x82a9c0. Both callers drop the return value (0x82a990, 0x82e405).
     "cd_box_new": (0x82A98B, 0x5E8290),

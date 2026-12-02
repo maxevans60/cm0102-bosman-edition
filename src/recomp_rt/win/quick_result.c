@@ -12,9 +12,17 @@
  * A human manager makes the changes of his side on the tactics screen, so the engine makes none for him. The engine
  * asks HUMAN_MANAGER 0x5fd210 "is he on holiday?" at each place where it decides that. During a quick result the
  * answer is yes at the tests for substitutions, injured players, sent-off players, the place of a player who went
- * off and the takers of a shoot-out, and the engine does what it does for a manager on holiday. The other tests keep the real answer, so his tactic
- * (0x6c5a61) and his set piece takers (0x6cf059) stay. The engine's change of a captain who went off (0x897760)
- * writes the human's tactic, and the captain comes back after the match.
+ * off, the choice of the replacement (0x6e38cf) and the takers of a shoot-out, and the engine does what it does for
+ * a manager on holiday. The other tests keep the real answer: the style at a stoppage (0x6c5a61), the set piece takers
+ * (0x6cf059) and the holiday options.
+ *
+ * His tactic stays. A substitution ends in reassign_positions 0x6e1aa0, which with eleven players calls
+ * choose_computer_tactic 0x6e0230 (0x6e1ae8). That picks a preset, writes it to word 0 of the saved row of the club
+ * (0x8967d0 at 0x6e0be9) and gives the match copy the computer's instructions (0x6ddab0). For a manager on holiday
+ * with option 2, "keep my tactic", it does neither for the first team; for a second team it has no such test. So during
+ * a quick result the call does nothing for a side that a human controls, and 0x6e1aa0 places the players in his
+ * formation. The match also writes the captain of the saved row (0x897760): the row, without the list of players that
+ * the original itself clears after some matches (0x896fe0), is as before when the match ends.
  *
  * The button is there for a match that one human watches. A network game does not have it: no run has shown that
  * it works there. While nobody clicks it, no game memory changes except the widgets of the screen. */
@@ -24,7 +32,7 @@
 
 extern const uint32_t rt_site_speed_button;
 extern const uint32_t rt_site_holiday_takers, rt_site_holiday_subs_home, rt_site_holiday_subs_away,
-    rt_site_holiday_sent_off, rt_site_holiday_off_pitch, rt_site_holiday_injured, rt_site_holiday_fouls;
+    rt_site_holiday_sent_off, rt_site_holiday_off_pitch, rt_site_holiday_injured, rt_site_holiday_fouls, rt_site_holiday_score;
 
 #define WIDGET_CREATE 0x55f990u
 #define WIDGET_ID 0xba966u             /* Display + this + w * 0x18c: the id of widget w */
@@ -41,18 +49,24 @@ extern const uint32_t rt_site_holiday_takers, rt_site_holiday_subs_home, rt_site
 #define TACTICS 0xde1d08u
 #define RUN_STEPS 0x6b98c0u            /* thiscall on the engine (s8 steps, -1: to the end of a period) */
 #define FILL_STATS 0x729ff0u           /* thiscall on [MATCH_STATS] (engine, record, 1) */
-#define IS_HUMAN_CLUB 0x600a50u        /* cdecl (club, with holiday, any team, manager, 0) */
 #define TACTIC_ROW 0x8982b0u           /* thiscall on [TACTICS] (club, second team): the row, -1 for none */
 #define TEXT_BUFFER 0xde1f64u          /* the original formats texts here; a widget create copies its text */
 
 /* The match day entry. */
-#define E_HOME 0x20u                   /* clubs */
-#define E_AWAY 0x24u
-#define E_HOME_FIRST 0x44u             /* u8: the first team plays; 0: the second */
 #define E_ENGINE 0x57u
 #define E_LIVE 0x5bu
 #define E_RECORD 0x5fu
 #define E_STATE 0x67u                  /* s8: the result of run_match_steps; 2 played, 8 abandoned */
+/* The MATCH_MAN of a side, engine + 0x9032 + side * 0xd0. */
+#define MATCH_MAN 0x9032u
+#define MATCH_MAN_SIZE 0xd0u
+#define M_SECOND 0x19u                 /* u8: 1 for a second team */
+#define M_MANAGER 0x1bu
+#define M_CLUB 0x2fu
+#define STAFF_COUNT 0xae2364u
+/* A saved tactic row: word 0 the preset, 20 players at +2, the rest from +0x52 (captain, set pieces). */
+#define ROW_SIZE 0x91u
+#define ROW_REST 0x52u
 /* The live block. */
 #define L_PAUSED 0xc5u                 /* u32 per channel */
 #define L_VIEWERS 0x105u               /* u8 counts */
@@ -120,7 +134,8 @@ RT_WRAP(005fd210, is_on_holiday)
     uint32_t site = rd32(g_mem, cpu.esp);
     if (running && (site == rt_site_holiday_takers || site == rt_site_holiday_subs_home ||
                     site == rt_site_holiday_subs_away || site == rt_site_holiday_sent_off ||
-                    site == rt_site_holiday_off_pitch || site == rt_site_holiday_injured || site == rt_site_holiday_fouls)) {
+                    site == rt_site_holiday_off_pitch || site == rt_site_holiday_injured || site == rt_site_holiday_fouls ||
+                    site == rt_site_holiday_score)) {
         cpu.eax = 1;
         cpu.esp += 8;
         return;
@@ -128,15 +143,37 @@ RT_WRAP(005fd210, is_on_holiday)
     o_005fd210();
 }
 
-/* The address of the captain in the saved tactic of a human's club, 0 when the club has no human manager. */
-static uint32_t captain_at(uint32_t club, int first_team)
+/* 1 when a human controls the side of the MATCH_MAN: its manager is a human's staff record, as the engine tests it
+ * (0x6c57c6..0x6c57d3). 0x6db500 puts the assistant there for a side that the human does not control. */
+static int human_side(uint32_t man)
 {
-    uint32_t tactics = rd32(g_mem, TACTICS);
-    if (!club || !tactics) return 0;
-    uint32_t h[5] = {club, 1, 1, 0, 0}, r[2] = {club, !first_team};
-    if (!call_this(IS_HUMAN_CLUB, 0, 5, h) || rt_unwinding) return 0;
-    uint32_t row = call_this(TACTIC_ROW, tactics, 2, r);
-    return rt_unwinding || row == 0xffffffffu ? 0 : rd32(g_mem, tactics + 0x601) + row * 0x91 + 0x52;
+    uint32_t manager = rd32(g_mem, man + M_MANAGER);
+    if (!manager) return 0;
+    int32_t id = (int32_t)rd32(g_mem, manager), staff = (int32_t)rd32(g_mem, STAFF_COUNT);
+    return id >= staff - 0x10 && id < staff && g_mem[manager + 0x5f];
+}
+
+void o_006e0230(void);
+
+/* MATCH_MAN::choose_computer_tactic, thiscall (players, count, flags, s8 mode), ret 0x10: al 1 for a new tactic. */
+RT_WRAP(006e0230, choose_computer_tactic)
+{
+    if (running && human_side(cpu.ecx)) {
+        cpu.eax = 0;
+        cpu.esp += 4 + 0x10;
+        return;
+    }
+    o_006e0230();
+}
+
+/* The saved tactic row of the side when a human controls it, else 0. */
+static uint32_t saved_row(uint32_t man)
+{
+    uint32_t tactics = rd32(g_mem, TACTICS), club = rd32(g_mem, man + M_CLUB);
+    if (!tactics || !club || !human_side(man)) return 0;
+    uint32_t a[2] = {club, g_mem[man + M_SECOND]};
+    uint32_t row = call_this(TACTIC_ROW, tactics, 2, a);
+    return rt_unwinding || row == 0xffffffffu ? 0 : rd32(g_mem, tactics + 0x601) + row * ROW_SIZE;
 }
 
 /* Plays the match of the entry to its end. */
@@ -150,18 +187,19 @@ static void play(uint32_t entry)
         g_mem[live + L_PAUSES]--;
     }
     g_mem[entry + E_STATE] = 1;
-    uint32_t captain[2], was[2];
+    uint32_t engine = rd32(g_mem, entry + E_ENGINE), row[2];
+    uint8_t was[2][ROW_SIZE];
     for (int i = 0; i < 2; i++) {
-        captain[i] = captain_at(rd32(g_mem, entry + (i ? E_AWAY : E_HOME)), g_mem[entry + E_HOME_FIRST + i]);
+        row[i] = saved_row(engine + MATCH_MAN + (uint32_t)i * MATCH_MAN_SIZE);
         if (rt_unwinding) return;
-        was[i] = captain[i] ? rd32(g_mem, captain[i]) : 0;
+        if (row[i]) memcpy(was[i], g_mem + row[i], ROW_SIZE);
     }
     uint8_t state;
     running = 1;
     do {
         uint32_t steps[1] = {0xffffffffu};
         win_game_work();
-        state = (uint8_t)call_this(RUN_STEPS, rd32(g_mem, entry + E_ENGINE), 1, steps);
+        state = (uint8_t)call_this(RUN_STEPS, engine, 1, steps);
         if (rt_unwinding) {
             running = 0;
             return;
@@ -170,10 +208,13 @@ static void play(uint32_t entry)
     } while (state != 2 && state != 8);
     running = 0;
     for (int i = 0; i < 2; i++)
-        if (captain[i]) wr32(g_mem, captain[i], was[i]);
+        if (row[i]) {
+            memcpy(g_mem + row[i], was[i], 2);
+            memcpy(g_mem + row[i] + ROW_REST, was[i] + ROW_REST, ROW_SIZE - ROW_REST);
+        }
     wr32(g_mem, day + 0x25, rd32(g_mem, day + 0x25) + 1);   /* the count of matches played */
     /* The record that the panels of the screen show, as after a live step (0x6b5904..0x6b591c). */
-    uint32_t fill[3] = {rd32(g_mem, entry + E_ENGINE), rd32(g_mem, entry + E_RECORD), 1};
+    uint32_t fill[3] = {engine, rd32(g_mem, entry + E_RECORD), 1};
     call_this(FILL_STATS, rd32(g_mem, MATCH_STATS), 3, fill);
     if (rt_unwinding) return;
     g_mem[live] = 0x40;                                     /* played (0x6b57e9); no line waits */

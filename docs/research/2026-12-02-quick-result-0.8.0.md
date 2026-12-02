@@ -13,7 +13,7 @@ Source: the code of the original 3.9.68 (disassembly and pseudocode). No game ra
 | 0x6b6970 | Drops the last viewer of a watched match and plays the started engine to the end with -1 (0x6b6b76..0x6b6ba2). | The precedent for the loop. |
 | 0x6b4360 | Plays the match day. After the screens it records each watched match (0x7293f0, then 0x6b5f00 for all). | Nothing. A quick result goes through it as any watched match. |
 | 0x6d6f70 | Adds a commentary event: a ring of 12 lines, and the report of at most 700. It overwrites old lines when nobody reads them. | Nothing. |
-| 0x5fd210 | "Is this manager on holiday?", thiscall on the human managers (manager), `ret 4`. | During a quick result, yes at seven call sites. |
+| 0x5fd210 | "Is this manager on holiday?", thiscall on the human managers (manager), `ret 4`. | During a quick result, yes at eight call sites. |
 
 ## Who makes the changes of the human's side
 
@@ -29,8 +29,18 @@ The engine makes the changes of a side when its manager is not a human, or is on
 | 0x6cf059 | restart takers 0x6ceb90 | real answer: the human's set piece takers stay |
 | 0x6d0dcf | injured players 0x6d0b60 | yes |
 | 0x6d15dd | fouls and cards 0x6d1210 | yes |
+| 0x6e38cf | the score of a player for a role 0x6e2f20: a human's side takes 2000 from a starter | yes |
+| 0x6ddb26 | the computer's instructions 0x6ddab0, with holiday option 2 | not reached: 0x6e0230 is skipped |
+| 0x6e02f6 | the computer's choice of a tactic 0x6e0230, with option 2 | not reached |
+| 0x6e1399 | substitutions 0x6e1090, with option 3 (the saved selection) | real answer |
+| 0x6e1be6 | positions 0x6e1aa0, with option 3 | real answer |
+| 0x6dc96b, 0x6dd2fa | the team pick 0x6dbc50, with option 3 | not reached: the team is picked at the start |
 
-The substitutions left (+0x17 of the side's record at engine +0x9032 + side * 0xd0) are set for a human's side too (end of 0x6db500). `make_substitutions` 0x6e1090 reads the side's staff record only behind a test for 0. It calls 0x897760, which writes the captain of the club's saved tactic (row 0x8982b0, +0x52). A quick result puts the captain back after the match.
+The substitutions left (+0x17 of the side's record at engine +0x9032 + side * 0xd0) are set for a human's side too (end of 0x6db500). `make_substitutions` 0x6e1090 reads the side's staff record only behind a test for 0. It calls 0x897760, which writes the captain of the club's saved row (0x8982b0, +0x52).
+
+## The tactic
+
+Each substitution ends in 0x6e1aa0 (0x6e192e), which with eleven players calls 0x6e0230 (0x6e1ae8). 0x6e0230 writes a preset to word 0 of the saved row (0x8967d0 at 0x6e0be9), copies the tactic of 0x896660 into the match and gives it the computer's instructions (0x6ddab0). A yes at 0x6e02f6 and 0x6ddb26 with option 2 (0x5fea50) would stop that for a first team only: both tests ask +0x19 first. So a quick result skips 0x6e0230 for a side that a human controls (its manager, +0x1b, is a human's record) and returns 0, as it does at its end. 0x6e1aa0 then uses the formation of the match, which is his. After the match, word 0 and +0x52..+0x90 of his saved row are as before. The players at +2 are left to the original (0x896fe0).
 
 ## Where it is not offered
 

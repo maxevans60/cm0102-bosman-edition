@@ -32,6 +32,10 @@ extern const uint32_t rt_site_speed_copy;
 #define VERY_FAST 20
 
 static uint32_t match;                 /* the match of the last match screen build, 0: none */
+/* smoke_run.py has_faster looks for this text in the program. The volatile pointer keeps it there: the compiler puts
+ * a memcpy of the literal into the code. */
+static const char *volatile faster_text = "  Faster";
+
 static uint8_t in_step;                /* the speed while the commentary step runs with it shown as Very Fast, else 0 */
 
 /* The Very Fast item create: create the Fastest and Faster items first, with the same arguments except the text,
@@ -56,7 +60,7 @@ void commentary_widget_before(void)
     cpu = saved;
     char kept[sizeof "  Faster"];
     memcpy(kept, g_mem + TEXT_BUFFER, sizeof kept);
-    memcpy(g_mem + TEXT_BUFFER, "  Faster", sizeof kept);
+    memcpy(g_mem + TEXT_BUFFER, faster_text, sizeof kept);
     args[0] = current == FASTER ? 0x2002 : 2;
     args[13] = TEXT_BUFFER;
     args[16] = FASTER;

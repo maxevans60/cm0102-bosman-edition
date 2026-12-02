@@ -1149,6 +1149,11 @@ def has_faster(program):
         return b"  Faster\0" in f.read()
 
 
+def speed_click(program, speed):
+    """The click of the speed in the popup of the build program, or None when the build has no such speed."""
+    return (SPEED_CLICKS if has_faster(program) else SPEED_CLICKS_070).get(speed)
+
+
 def match(program, game, days, speed="very-fast", sleep_danger=False):
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures"))
     import fixtures  # noqa: E402  (fixtures.py imports this file)
@@ -1156,12 +1161,16 @@ def match(program, game, days, speed="very-fast", sleep_danger=False):
     if not os.path.exists(save):
         print(f"FAIL: no saved test game {save} (tests/fixtures/fixtures.py says where it comes from)")
         return 1
+    for build in [program] + ([REF_BUILD] if REF_BUILD else []):
+        if speed_click(build, speed) is None:
+            print(f"FAIL: {build} has no commentary speed {speed}")
+            return 1
     # No click ends the intro (without_intro_click): with the click, the runs on a busy machine played
     # different matches.
     def steps_of(event, build=program):
-        clicks = SPEED_CLICKS if has_faster(build) else SPEED_CLICKS_070
+        click = speed_click(build, speed)
         return without_intro_click(load_steps(fixtures)) + [
-            clicks[speed] if s == SPEED_CLICKS["very-fast"] else s
+            click if s == SPEED_CLICKS["very-fast"] else s
             for s in (MATCH_STEPS if event else MATCH_STEPS_ORIGINAL)]
     ref_steps = steps_of(match_event(program_keep(), REF_BUILD), REF_BUILD) if REF_BUILD else None
     if not match_event(program_keep(), program):
