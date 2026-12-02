@@ -1350,17 +1350,31 @@ RT_IMPORT(FindFirstFileA)
     rt_ret_stdcall(FIND_BASE + 4 * (uint32_t)(f - finds), 2);
 }
 
-/* The newest saved game of a Windows folder that the button Restore Last Saved Game can load (save_order.h): its
- * file name in name, and 1; or 0 when there is none. The folder has the trailing backslash of the game options. */
-int win_newest_save(const char *winfolder, char *name, size_t room)
+/* 1 when the file has the header that the list tests (save_order.h save_header_ok). */
+static int save_file_header_ok(const char *host)
 {
-    char pattern[1100];
-    snprintf(pattern, sizeof pattern, "%s*.sav", winfolder);
+    FILE *fp = host_fopen(host, "rb");
+    unsigned char h[12];
+    size_t got = fp ? fread(h, 1, sizeof h, fp) : 0;
+    if (fp) fclose(fp);
+    return save_header_ok(h, got);
+}
+
+/* The newest saved game of a Windows folder that the button Restore Last Saved Game can load: the first name of the
+ * find for *.sav (newest first) that the list would show (a .sav with the archive header: check_saved_game_file
+ * 0x838e10 at 0x58fd7b) and that accept (when not NULL) takes for its Windows path. Its file name goes in name.
+ * 1 when there is one, 0 when not. */
+int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath))
+{
+    char pattern[1100], path[0x104];
+    if (!save_join(pattern, sizeof pattern, sizeof pattern, winfolder, "*.sav")) return 0;
     Find *f = find_open(pattern);
     if (!f) return 0;
     int found = 0;
     for (int i = 0; i < f->count && !found; i++) {
-        if (!save_loadable_name(winfolder, f->names[i]) || is_dir(f->paths[i]) || strlen(f->names[i]) >= room) continue;
+        if (!save_loadable_name(f->names[i]) || strlen(f->names[i]) >= room) continue;
+        if (!save_join(path, sizeof path, sizeof path, winfolder, f->names[i])) continue;
+        if (is_dir(f->paths[i]) || !save_file_header_ok(f->paths[i]) || (accept && !accept(path))) continue;
         snprintf(name, room, "%s", f->names[i]);
         found = 1;
     }

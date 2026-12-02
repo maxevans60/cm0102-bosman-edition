@@ -30,17 +30,43 @@ int main(void)
 
     check(save_has_ending("a.sav") && save_has_ending("A.SAV") && !save_has_ending("a.qst") && !save_has_ending("sav")
               && !save_has_ending(".sa"), "ending");
-    check(save_loadable_name("C:\\CM\\", "Arsenal 2002-01-05.sav"), "normal save");
-    check(!save_loadable_name("C:\\CM\\", "temp_save_file.sav"), "temp file");
-    check(!save_loadable_name("C:\\CM\\", "TEMP_SAVE_FILE.SAV"), "temp file, upper case");
-    check(!save_loadable_name("C:\\CM\\", "notes.txt"), "not a save");
-    char longname[300];
-    memset(longname, 'a', sizeof longname);
-    memcpy(longname + 255, ".sav", 5);
-    check(!save_loadable_name("C:\\CM\\", longname), "name too long for the path buffer");
-    memset(longname, 'a', sizeof longname);
-    memcpy(longname + 240, ".sav", 5);
-    check(save_loadable_name("C:\\CM\\", longname), "name that fits");
+    check(save_loadable_name("Arsenal 2002-01-05.sav"), "normal save");
+    check(!save_loadable_name("temp_save_file.sav"), "temp file");
+    check(!save_loadable_name("TEMP_SAVE_FILE.SAV"), "temp file, upper case");
+    check(!save_loadable_name("notes.txt"), "not a save");
+
+    char out[0x200];
+    check(save_join(out, sizeof out, 0x104, "C:\\CM\\", "a.sav") && !strcmp(out, "C:\\CM\\a.sav"), "join, backslash");
+    check(save_join(out, sizeof out, 0x104, "C:\\CM", "a.sav") && !strcmp(out, "C:\\CM\\a.sav"), "join, no backslash");
+    check(save_join(out, sizeof out, 0x104, "/home/x/", "a.sav") && !strcmp(out, "/home/x/a.sav"), "join, slash");
+    check(save_join(out, sizeof out, 0x104, "", "a.sav") && !strcmp(out, "a.sav"), "join, no folder");
+    check(save_join(out, sizeof out, 0x200, "C:\\CM", "*.sav") && !strcmp(out, "C:\\CM\\*.sav"), "join, pattern");
+    char name[300], folder[0x100];
+    memset(name, 'a', sizeof name);
+    memcpy(name + 250, ".sav", 5);
+    check(save_join(out, sizeof out, 0x104, "C:\\", name) && strlen(out) == 3 + 254, "fits");
+    memset(folder, 'f', 0x100 - 1);
+    folder[0xff] = 0;
+    memset(name, 'a', sizeof name);
+    memcpy(name + 3, ".sav", 5);                              /* 255 + 1 + 7 = 263 bytes: over 0x103 */
+    check(!save_join(out, sizeof out, 0x104, folder, name), "too long with the added backslash");
+    memcpy(name + 3, "\0", 1);
+    name[0] = 'a'; name[1] = 0;                                /* 255 + 1 + 1 = 257 */
+    check(save_join(out, sizeof out, 0x104, folder, name) && strlen(out) == 257, "257 fits");
+    folder[0xff] = 'f';
+    folder[0xfe] = 0;                                          /* 254 + 1 + 1 + ... */
+    check(!save_join(out, 100, 0x104, folder, "a.sav"), "room too small");
+
+    unsigned char h[12] = {3, 0, 0, 0, 0x16, 0, 0, 0, 5, 0, 0, 0};
+    check(save_header_ok(h, 12), "header form 3");
+    h[0] = 1; check(save_header_ok(h, 12), "header form 1");
+    h[0] = 4; check(save_header_ok(h, 12), "header form 4");
+    h[0] = 0; check(!save_header_ok(h, 12), "header form 0");
+    h[0] = 5; check(!save_header_ok(h, 12), "header form 5");
+    h[0] = 3; h[4] = 0x17; check(!save_header_ok(h, 12), "quick start archive id 0x17");
+    h[4] = 0x16; check(!save_header_ok(h, 11), "11 bytes");
+    check(!save_header_ok(h, 0), "zero-byte file");
+    h[1] = 1; check(!save_header_ok(h, 12), "form with a high byte");
 
     if (!failed) printf("save_order: ok\n");
     return failed;

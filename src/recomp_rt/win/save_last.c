@@ -11,15 +11,23 @@
  * and frees the string (0x944c94). A failed load shows the box of the original and stays on Setup Game.
  *
  * The button does the same without the list: it sets the two globals for the newest saved game of the folder of the
- * list, then calls the original input with -1 and the flag. So a save that cannot be loaded (a newer version, a
- * damaged season part, another database) meets the same checks and boxes as a choice from the list (season.c load_game
- * wrap). The button changes no game state itself.
+ * list, then calls the original input with -1 and the flag. The button changes no game state itself.
  *
- * The newest save is the first loadable name of the find that the list uses (files.c win_newest_save). The path is
+ * A load that fails does not return to Setup Game. The wrap in season.c refuses a save with a damaged season part or
+ * one that a newer version made (box "Load Game", return 0), and a refused or failed load with neither error flag
+ * 0xdd7134 and 0xdd7138 set ends at 0x81c60f..0x81c67d in the box and exit(-1). So the button takes only a save that
+ * the list would show (the archive header test of check_saved_game_file 0x838e10, 0x9331c0 zget_archive_id) and that
+ * season.c would not refuse (season_save_refused). A save that fails later, in the original's own load (a damaged
+ * file body, another database), meets the same exit as a choice from the list: the button adds no check for it.
+ * With no such save the button is grey.
+ *
+ * The newest save is the first name of the find that the list uses (files.c win_newest_save). The path is
  * the folder string of the game options and the file name as the host lists it. A host name is UTF-8 and so is every
  * path of the runtime (savename.c), so a name with accents loads as it does from the list. */
 #include "win.h"
 #include "save_last.h"
+#include "save_order.h"
+#include "season.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -46,10 +54,16 @@ static const char *folder(void)
     return memchr(dir, 0, FOLDER_BYTES) && dir[0] ? dir : NULL;
 }
 
+/* The newest save that the list would show and that the load would not refuse (season.c). The load wrap of the
+ * original's caller has no way back from a refusal: 0x81c53a returns 0, no error screen is set, and 0x81c60f ends in
+ * the box and exit(-1) at 0x81c67d. A save with a damaged season part, or one of a newer version that cannot be
+ * read, is therefore skipped, as a file without the archive header is; the next newest save is taken. */
+static int accept(const char *winpath) { return !season_save_refused(winpath); }
+
 static int newest(char *name, size_t room)
 {
     const char *dir = folder();
-    return dir && win_newest_save(dir, name, room);
+    return dir && win_newest_save(dir, name, room, accept);
 }
 
 void save_last_item(uint32_t item)
@@ -65,14 +79,12 @@ void save_last_item(uint32_t item)
 
 int save_last_click(void)
 {
-    char name[300], path[FOLDER_BYTES + 8];
+    char name[300], path[FOLDER_BYTES];
     const char *dir = folder();
-    if (!dir || !win_newest_save(dir, name, sizeof name)) {
+    if (!dir || !newest(name, sizeof name) || !save_join(path, sizeof path, FOLDER_BYTES, dir, name)) {
         fprintf(stderr, "recomp: restore last saved game: no saved game to load\n");
         return 0;
     }
-    size_t dn = strlen(dir);       /* _makepath 0x945b13 (0x59087e) adds the backslash when the folder has none */
-    snprintf(path, sizeof path, "%s%s%s", dir, dn && dir[dn - 1] != '\\' && dir[dn - 1] != '/' ? "\\" : "", name);
     Cpu saved = cpu;
     uint32_t args[1] = {FOLDER_BYTES};
     uint32_t at = rt_callback(OPERATOR_NEW, 1, args);
