@@ -28,7 +28,7 @@ A simulation of the loop with no row dropped, over 56 databases (the three of th
 
 ## The value of the game
 
-The data is loaded at Start New Game, before the game is made, and the option can change between the two. `rules_new_game` takes the value of the load for the options that act there, so the tables always have the room that the trim needs. The next Start New Game loads the data again. The load of a save clears the stored values (`rules_data_forget`).
+The data is loaded at Start New Game, before the game is made, and the option can change between the two. `rules_new_game` takes the value of the load for the options that act there, so the tables always have the room that the trim needs. The next Start New Game loads the data again. `database_free_all_tables` 0x528080 clears the stored values (`rules_data_forget`). The load of a save calls it at 0x82abf2, so a load that fails before keeps the data and its values.
 
 ## A saved game
 
