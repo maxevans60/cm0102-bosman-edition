@@ -22,7 +22,7 @@ typedef enum {
     OPT_SAVE_FOLDER,           /* text, empty: the normal save folder */
     OPT_SOUND,                 /* switch, on (the game's own Sound setting applies as well) */
     OPT_CLICKABLE_NAMES,       /* switch, on */
-    OPT_ATTRIBUTE_COLOURS,     /* switch, on */
+    OPT_ATTRIBUTE_COLOURS,     /* enum: off, bosman (default), classic; an old on gives bosman (columns.c) */
     OPT_FASTER_DAYS,           /* switch, on */
     OPT_MATCH_COLUMNS,         /* switch, on */
     OPT_REMEMBER_WINDOW,       /* switch, on */
@@ -38,11 +38,16 @@ typedef enum {
     OPT_ONLINE_PLAY,           /* switch, on: online games in the game list and a host in the lobby (net_lobby.c) */
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
+    OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
     OPT_COUNT
 } OptionId;
 
 /* Values of OPT_DISPLAY for options_enum. */
 enum { DISPLAY_WIDESCREEN = 0, DISPLAY_CLASSIC = 1 };
+
+/* Values of OPT_ATTRIBUTE_COLOURS for options_enum (attr_scheme.h has the same numbers). Before 0.8.0 the option
+ * was a switch: on in an old settings.txt reads as Bosman, off as Off. */
+enum { ATTRIBUTE_COLOURS_OFF = 0, ATTRIBUTE_COLOURS_BOSMAN = 1, ATTRIBUTE_COLOURS_CLASSIC = 2 };
 
 /* Values of OPT_DATABASE for options_enum. */
 enum { DATABASE_3968 = 0, DATABASE_3960 = 1, DATABASE_3965 = 2, DATABASE_CUSTOM = 3 };   /* custom: the value "folder:<name>", a folder in Databases */

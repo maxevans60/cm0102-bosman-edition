@@ -64,7 +64,8 @@ static void check_defaults(void)
     CHECK(!strcmp(options_string(OPT_SAVE_FOLDER), ""));
     CHECK(options_bool(OPT_SOUND) == 1);
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
-    CHECK(options_bool(OPT_ATTRIBUTE_COLOURS) == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_bool(OPT_STAR_PLAYERS) == 1);
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);
@@ -171,13 +172,36 @@ int main(void)
     CHECK(options_bool(OPT_SOUND) == 1);
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
     CHECK(options_enum(OPT_DISPLAY) == DISPLAY_WIDESCREEN);
-    CHECK(options_bool(OPT_ATTRIBUTE_COLOURS) == 0);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
     CHECK(options_bool(OPT_FASTER_DAYS) == 0);
     CHECK(options_bool(OPT_CONDITION_COLOURS) == 0);
     CHECK(options_bool(OPT_SQUAD_VIEWS) == 0);
     CHECK(options_bool(OPT_ATTRIBUTE_GROUPS) == 0);
     CHECK(options_bool(OPT_FOREIGN_COLOURS) == 0);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
+
+    /* 5a. attribute_colours (0.8.0 slice 15): an old on is bosman, an old off is off, the new words read, a bad word
+     * gives bosman, and options_set takes on and the new words (an old on is written as bosman). */
+    put("attribute_colours = on\nstar_players = off\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_bool(OPT_STAR_PLAYERS) == 0);
+    CHECK(!strstr(get(), "attribute_colours = bosman"));         /* the old line stays as it is */
+    put("attribute_colours = Classic\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_CLASSIC);
+    put("attribute_colours = no\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
+    put("attribute_colours = purple\n");
+    options_load(path);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "classic") == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_CLASSIC && strstr(get(), "attribute_colours = classic\n"));
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "on") == 1);
+    CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN && strstr(get(), "attribute_colours = bosman\n"));
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "off") == 1 && options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
+    CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "rainbow") == 0);
 
     /* 5b. full_player_search (0.5.0 slice 5): off by default, on when the file says so. */
     put("full_player_search = on\n");

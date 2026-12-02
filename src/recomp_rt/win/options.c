@@ -33,8 +33,8 @@ static const OptionDef defs[OPT_COUNT] = {
         "sound = off mutes the game. With sound = on, the game's own Sound setting still applies."},
     [OPT_CLICKABLE_NAMES] = {"clickable_names", KIND_SWITCH, "on", NULL,
         "clickable_names = on lets you click a player or club name to open its profile."},
-    [OPT_ATTRIBUTE_COLOURS] = {"attribute_colours", KIND_SWITCH, "on", NULL,
-        "attribute_colours = on colours attribute numbers by value."},
+    [OPT_ATTRIBUTE_COLOURS] = {"attribute_colours", KIND_ENUM, "bosman", "off|bosman|classic",
+        "attribute_colours = bosman colours attribute numbers in four bands (red, amber, light green, bright green). classic goes from dark red for 20 to grey for 1. off gives no colours. An old on means bosman."},
     [OPT_FASTER_DAYS] = {"faster_days", KIND_SWITCH, "on", NULL,
         "faster_days = on makes days pass faster while you are on holiday."},
     [OPT_MATCH_COLUMNS] = {"match_columns", KIND_SWITCH, "on", NULL,
@@ -70,6 +70,9 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.7.3 slice 13 (issue 140): read at each new number (squad_numbers.c). */
     [OPT_SQUAD_NUMBERS_99] = {"squad_numbers_99", KIND_SWITCH, "off", NULL,
         "squad_numbers_99 = on lets a new game keep database squad numbers from 51 to 99, and gives a signing a number up to 99 when 1 to 50 are taken. off gives no new number above 50. In a network game the host's setting applies."},
+    /* 0.8.0 slice 15 (issue 123): read when a squad list is built (star_players.c). */
+    [OPT_STAR_PLAYERS] = {"star_players", KIND_SWITCH, "on", NULL,
+        "star_players = on shows a star beside the three best players of a squad list, by the best XI rating (only the attributes that your manager can see). It changes no game decision."},
 };
 
 #define TEXT_MAX 1100
@@ -108,6 +111,15 @@ static int parse_enum(const char *list, const char *v)
     }
 }
 
+/* A word of an option that was a switch before and is a choice now: on gives the old look. attribute_colours
+ * was a switch up to 0.7.x, so its on, yes and true read as bosman and its off, no and false as off. */
+static void legacy_word(int id, char *word)
+{
+    if (id != OPT_ATTRIBUTE_COLOURS) return;
+    int on = parse_switch(word);
+    if (on >= 0) snprintf(word, TEXT_MAX, "%s", on ? "bosman" : "off");
+}
+
 static void reset(void)
 {
     for (int id = 0; id < OPT_COUNT; id++) {
@@ -138,6 +150,7 @@ static void set_value(const char *path, int id, const char *value)
         return;
     }
     lower(word);
+    legacy_word(id, word);
     int ok = d->kind == KIND_SWITCH ? parse_switch(word) >= 0 : parse_enum(d->values, word) >= 0;
     if (ok) {
         snprintf(text_value[id], TEXT_MAX, "%s", word);
@@ -295,6 +308,7 @@ static int normalise(int id, const char *value, char *out)
     if (d->kind == KIND_TEXT) return 1;
     if (is_custom_database(id, out)) return 1;
     lower(out);
+    legacy_word(id, out);
     if (d->kind == KIND_SWITCH) {
         int on = parse_switch(out);
         if (on < 0) return 0;

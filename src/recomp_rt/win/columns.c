@@ -35,6 +35,7 @@
  * See docs/research/2026-10-14-columns-and-colours-inventory.md. */
 #include "win.h"
 #include "options.h"
+#include "attr_scheme.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -47,7 +48,8 @@ extern const uint32_t rt_site_tactics_area_heading;
 extern const uint32_t rt_site_tactics_status;
 extern const uint32_t rt_site_ratings_area;
 
-/* The colours of the bands, RGB565, light enough for the dark backgrounds of the game. */
+/* The colours of the bands, RGB565, light enough for the dark backgrounds of the game. The attribute bands
+ * are in attr_scheme.h (Bosman and Classic); the condition and morale bands use these. */
 #define COLOUR_LOW 0xFA8Au       /* 1 to 5: red (255, 80, 80) */
 #define COLOUR_MID 0xFD84u       /* 6 to 10: amber (255, 176, 32) */
 #define COLOUR_GOOD 0xA70Cu      /* 11 to 15: light green (160, 224, 96) */
@@ -91,11 +93,11 @@ static uint32_t attribute_colour(const char *s)
     return columns_attribute_colour(v);
 }
 
-/* The attribute colour of a value 1 to 20, or 0 for any other value. The Best XI tab uses it too. */
+/* The attribute colour of a value 1 to 20, or 0 for any other value, in the scheme of the option
+ * attribute_colours (attr_scheme.h; 0 with Off). Bosman has the four bands above. */
 uint32_t columns_attribute_colour(int v)
 {
-    if (v < 1 || v > 20) return 0;
-    return v <= 5 ? COLOUR_LOW : v <= 10 ? COLOUR_MID : v <= 15 ? COLOUR_GOOD : COLOUR_TOP;
+    return attr_scheme_colour(options_enum(OPT_ATTRIBUTE_COLOURS), v);
 }
 
 /* Calls of the game's functions. Each keeps the registers of the caller. */
@@ -461,7 +463,7 @@ RT_WRAP(00804100, label_create)
 {
     groups_label_before();
     uint32_t ret = rd32(g_mem, cpu.esp);
-    if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute) && options_bool(OPT_ATTRIBUTE_COLOURS)) {
+    if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute) && options_enum(OPT_ATTRIBUTE_COLOURS) != ATTRIBUTE_COLOURS_OFF) {
         uint32_t text = rt_arg(8);
         uint32_t colour = text ? attribute_colour(win_str(text)) : 0;
         if (colour) wr32(g_mem, cpu.esp + 4 + 4 * 7, colour);
