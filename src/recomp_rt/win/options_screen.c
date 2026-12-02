@@ -146,7 +146,7 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define MANAGERS 15
 #define LIST_BOTTOM 505             /* the Kick list ends above Close (509) */
 
-typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH } RowKind;
+typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH, ROW_COLOURS } RowKind;
 
 typedef struct {
     int tab;                        /* 1 Graphics, 2 Game, 3 Network, 4 Squads */
@@ -161,7 +161,7 @@ static const Row rows[] = {
     {1, OPT_SHARP_PICTURE, ROW_SWITCH, "Sharp picture", ""},
     {1, OPT_REMEMBER_WINDOW, ROW_SWITCH, "Remember window", ""},
     {1, OPT_SOUND, ROW_SWITCH, "All sound", "Applies at the next start"},
-    {1, OPT_ATTRIBUTE_COLOURS, ROW_SWITCH, "Attribute colours", ""},
+    {1, OPT_ATTRIBUTE_COLOURS, ROW_COLOURS, "Attribute colours", ""},
     {1, OPT_CONDITION_COLOURS, ROW_SWITCH, "Condition colours", ""},
     {1, OPT_FOREIGN_COLOURS, ROW_SWITCH, "Foreign colours", ""},
     {1, OPT_MATCH_COLUMNS, ROW_SWITCH, "Match columns", "When the tactics or\nmatch screen opens next"},
@@ -176,6 +176,7 @@ static const Row rows[] = {
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Changing rules", "Default for a new game\nSetup Game sets each game"},
     {2, OPT_SAVE_FOLDER, ROW_PATH, "Save folder", "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
+    {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Squad numbers 1 to 99", "New numbers from now on\nNew games keep database numbers"},
 };
 #define ROW_COUNT ((int)(sizeof rows / sizeof rows[0]))
@@ -183,6 +184,8 @@ static const Row rows[] = {
 static const char *const switch_text[] = {"On", "Off"}, *const switch_word[] = {"on", "off"};
 static const char *const display_text[] = {"Widescreen", "Classic"};
 static const char *const display_word[] = {"widescreen", "classic"};
+static const char *const colours_text[] = {"Off", "Bosman", "Classic"};
+static const char *const colours_word[] = {"off", "bosman", "classic"};
 
 /* Game memory for the texts and the column weights. The create functions copy each text. */
 static uint32_t scratch;
@@ -323,7 +326,7 @@ static int open_save_folder(const char *dir)
 static int current_index(const Row *r)
 {
     if (r->kind == ROW_SWITCH) return options_bool(r->id) ? 0 : 1;
-    if (r->kind == ROW_DISPLAY) return options_enum(r->id);
+    if (r->kind == ROW_DISPLAY || r->kind == ROW_COLOURS) return options_enum(r->id);
     return 0;
 }
 
@@ -331,6 +334,7 @@ static int current_index(const Row *r)
  * Settings: 3, 1, 1, 1, 1 at 0x8239ad). A switch row has two values, so its note starts in the third value
  * column. */
 static const uint8_t weights_two[] = {38, 17, 17, 48};
+static const uint8_t weights_three[] = {32, 14, 14, 14, 32};   /* a row with three values */
 static const uint8_t weights_path[] = {38, 17, 22, 43};
 #define ROW_X1 160
 #define ROW_X2 729
@@ -383,6 +387,16 @@ static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, u
         return;
     }
     int cur = current_index(r);
+    if (r->kind == ROW_COLOURS) {
+        int a = area(ROW_X1, y1, ROW_X2, y2, 5, weights_three, 1, 0);
+        plain(a, 0, r->label, 3, light);
+        for (int i = 0; i < 3; i++) {
+            if (i == cur) current(a, i + 1, colours_text[i]);
+            else choice(a, i + 1, colours_text[i], VALUE_ID, (uint32_t)index * 16u + (uint32_t)i, green);
+        }
+        note(index == failed_row ? "Not saved: settings.txt\ncannot be written" : r->note, weights_three, 5, y1, y2, light);
+        return;
+    }
     int a = area(ROW_X1, y1, ROW_X2, y2, 4, weights_two, 1, 0);
     plain(a, 0, r->label, 3, light);
     for (int i = 0; i < 2; i++) {
@@ -668,6 +682,7 @@ static void apply(const Row *r, int index, int value)
     const char *word = NULL;
     if (r->kind == ROW_SWITCH && value < 2) word = switch_word[value];
     if (r->kind == ROW_DISPLAY && value < 2) word = display_word[value];
+    if (r->kind == ROW_COLOURS && value < 3) word = colours_word[value];
     if (!word) return;
     char old[1100];
     snprintf(old, sizeof old, "%s", options_string(r->id));
