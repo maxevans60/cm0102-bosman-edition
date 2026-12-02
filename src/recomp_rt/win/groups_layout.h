@@ -20,16 +20,35 @@ enum {
     /* Heading rows. */
     CELL_HEAD_GOALKEEPING, CELL_HEAD_TECHNICAL, CELL_HEAD_MENTAL, CELL_HEAD_PHYSICAL,
     /* Goalkeeper attributes of the player data that the original does not show (Max, 2026-10-21). */
-    CELL_ONE_ON_ONES, CELL_CONSISTENCY
+    CELL_ONE_ON_ONES, CELL_CONSISTENCY,
+    /* The hidden attributes of the option hidden_attributes (0.8.0 slice 21, issue 122), as the groups_layout_hidden
+     * list holds them. Consistency (above) is one of them for an outfield player. */
+    CELL_INJURY_PRONENESS, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY, CELL_IMPORTANT_MATCHES,
+    CELL_NATURAL_FITNESS, CELL_PROFESSIONALISM, CELL_PRESSURE, CELL_TEMPERAMENT, CELL_SPORTSMANSHIP,
+    CELL_VERSATILITY, CELL_DIRTINESS, CELL_HEAD_HIDDEN, CELL_HEAD_PERSONALITY,
+    /* The button cells of the two pages. */
+    CELL_BUTTON_HIDDEN, CELL_BUTTON_ATTRIBUTES
 };
 
 typedef struct {
-    int cell[GROUP_COLUMNS][GROUP_ROWS];       /* blank cells fill each column to GROUP_ROWS */
+    int cell[GROUP_COLUMNS][GROUP_ROWS];   /* blank cells fill each column to its rows */
 } GroupLayout;
 
 /* Fills out for a goalkeeper (keeper 1) or an outfield player. Every column has its heading rows, in
  * classic mode too (Q125). */
 void groups_layout(int keeper, GroupLayout *out);
+
+/* The two pages of the option hidden_attributes. Page 0 is groups_layout with a button in the last cell of the first
+ * column, which is free. Page 1 has the hidden attributes in the first two columns (Hidden and Personality), the
+ * button back in the same cell, and the third column of groups_layout. */
+void groups_layout_hidden(int keeper, int page, GroupLayout *out);
+
+/* The text of a button cell, or NULL for any other cell. */
+const char *groups_button(int cell);
+
+/* Where the value of a hidden attribute cell is: *where 0 the player data (the byte at +*offset), 1 the staff
+ * record (+*offset), 2 the player data and converted to a rating as One On Ones. Returns 0 for any other cell. */
+int groups_hidden_source(int cell, int *where, int *offset);
 
 /* The position ratings of the player data that the positions text reads, +0x0f to +0x15 (1 to 20):
  * goalkeeper, sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker. */
@@ -43,7 +62,7 @@ int groups_is_keeper(const signed char ratings[GROUP_RATINGS]);
 /* The text of a heading cell, or NULL for any other cell. */
 const char *groups_heading(int cell);
 
-/* The name of a hidden attribute cell (CELL_ONE_ON_ONES, CELL_CONSISTENCY), or NULL for any other cell. */
+/* The name of a hidden attribute cell (CELL_ONE_ON_ONES to CELL_DIRTINESS), or NULL for any other cell. */
 const char *groups_hidden_name(int cell);
 
 #endif

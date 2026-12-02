@@ -55,6 +55,9 @@ typedef enum {
     OPT_ASSIST_ICONS,          /* switch, off: assists in Player Ratings (columns.c) */
     OPT_GOAL_DIFFERENCE,       /* switch, off: the GD column of league tables (table_gd.c) */
     OPT_SQUAD_COLUMNS,         /* enum: two, three (the squad list, widescreen only: squad_columns.c) */
+    OPT_HIDDEN_ATTRIBUTES,     /* switch, off: the hidden attributes of a player on his profile (groups.c) */
+    OPT_CLEAN_SHEETS,          /* switch, off: clean sheets counted and shown for goalkeepers (clean_sheets.c) */
+    OPT_SCOUT_RATING,          /* switch, off: the last scout rating kept and shown on the profile (scout_rating.c) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
     RULE_LIST(X)

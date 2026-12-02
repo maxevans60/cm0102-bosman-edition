@@ -831,6 +831,13 @@ uint32_t rt_marking_byte(uint32_t sum);
 uint32_t rt_fitness_fix(void);
 uint32_t rt_keepers_fix(void);
 
+/* Clean sheets (win/clean_sheets.c, tools/recomp/clean_sheets.py) and the last scout rating (win/scout_rating.c,
+ * tools/recomp/scout_rating.py), 0.8.0 slice 21. */
+uint32_t rt_keeper_columns(uint32_t original);
+void rt_clean_sheet(uint32_t data, uint32_t category, uint32_t index, uint32_t entry, uint32_t against);
+void rt_scout_rating(uint32_t search, uint32_t staff, uint32_t ability, uint32_t potential, uint32_t asked);
+void rt_profile_born(uint32_t staff);
+
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }
 static inline void rt_ret_cdecl(uint32_t v) { cpu.eax = v; cpu.esp += 4; }

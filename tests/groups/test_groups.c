@@ -122,6 +122,32 @@ int main(void)
         }
     }
 
+    /* Hidden attributes (0.8.0 slice 21, issue 122): page 0 changes one free cell, page 1 holds each of them once. */
+    for (int keeper = 0; keeper < 2; keeper++) {
+        GroupLayout base, h;
+        groups_layout(keeper, &base);
+        CHECK(base.cell[0][GROUP_ROWS - 1] == CELL_BLANK);
+        groups_layout_hidden(keeper, 0, &h);
+        CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_HIDDEN && groups_button(CELL_BUTTON_HIDDEN));
+        h.cell[0][GROUP_ROWS - 1] = CELL_BLANK;
+        CHECK(!memcmp(&base, &h, sizeof h));
+        groups_layout_hidden(keeper, 1, &h);
+        CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_ATTRIBUTES && groups_button(CELL_BUTTON_ATTRIBUTES));
+        CHECK(!memcmp(base.cell[2], h.cell[2], sizeof h.cell[2]));
+        CHECK(groups_heading(h.cell[0][0]) && groups_heading(h.cell[1][0]));
+        for (int k = CELL_ONE_ON_ONES; k <= CELL_DIRTINESS; k++) {
+            int where, off;
+            CHECK(occurs(&h, k) == 1 && groups_hidden_name(k) && groups_hidden_source(k, &where, &off) && off > 0);
+        }
+    }
+    {
+        int w, o;
+        CHECK(groups_hidden_source(CELL_AMBITION, &w, &o) && w == 1 && o == 0x57);
+        CHECK(groups_hidden_source(CELL_INJURY_PRONENESS, &w, &o) && w == 0 && o == 0x2d);
+        CHECK(groups_hidden_source(CELL_ONE_ON_ONES, &w, &o) && w == 2 && o == 0x35);
+        CHECK(!groups_hidden_source(ATTR_PACE, &w, &o));
+    }
+
     if (failures) printf("%d failures\n", failures);
     else printf("groups: all checks passed\n");
     return failures != 0;

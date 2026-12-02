@@ -1,0 +1,12 @@
+"""The last scout rating (0.8.0 slice 21, issue 74; src/recomp_rt/win/scout_rating.c, option scout_rating).
+
+PLAYER_SEARCH::report_on_player 0x7b62a0 at 0x7b69d5: edi the search, ebp the player, [esp+0x6d] and [esp+0x6e] the
+ability and potential stars, [esp+0x300] the kind of report. The profile 0x870700 at 0x874ff7: ebx the staff record, the
+Born line is in the text buffer 0xde1f64."""
+
+INSNS = {
+    0x7B69D5: ("mov dword ptr [esp + 0x14], 0",
+               "W32(esp + 0x14u, 0u); "
+               "rt_scout_rating(edi, ebp, R8(esp + 0x6du), R8(esp + 0x6eu), R8(esp + 0x300u));"),
+    0x874FF7: ("lea ecx, [esp + 0x3c]", "rt_profile_born(ebx); ecx = esp + 0x3cu;"),
+}

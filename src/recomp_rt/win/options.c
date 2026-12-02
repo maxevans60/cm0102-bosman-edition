@@ -102,6 +102,13 @@ static const OptionDef defs[OPT_COUNT] = {
         "goal_difference = on adds a GD column (goals for minus goals against) to the league tables of the competition screen."},
     [OPT_SQUAD_COLUMNS] = {"squad_columns", KIND_ENUM, "two", "two|three",
         "squad_columns = three lists the players of the Position(s) squad view in three columns instead of two (widescreen only)."},
+    /* 0.8.0 slice 21 (issue 122): read when a profile is built (groups.c). */
+    [OPT_HIDDEN_ATTRIBUTES] = {"hidden_attributes", KIND_SWITCH, "off", NULL,
+        "hidden_attributes = on adds a button to the attribute table of the profile. It shows a second page with the attributes that the original hides (injury proneness, consistency, ambition, loyalty and others). It turns the attribute groups layout on for the profile."},
+    [OPT_CLEAN_SHEETS] = {"clean_sheets", KIND_SWITCH, "off", NULL,
+        "clean_sheets = on counts the clean sheets of goalkeepers from now on and shows them in the column CS of their statistics, in place of the shots on target percentage. The counts go into the saved game."},
+    [OPT_SCOUT_RATING] = {"scout_rating", KIND_SWITCH, "off", NULL,
+        "scout_rating = on keeps the stars of the last scout report on each player from now on and shows them on the profile. The ratings go into the saved game."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},
