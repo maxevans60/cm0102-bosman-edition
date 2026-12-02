@@ -181,10 +181,11 @@ static int part_needed(void)
 /* The parts of a game: the season part and the rule options part (rules.c), each only when it is needed. */
 static int parts_needed(void) { return part_needed() || rules_part_needed(); }
 static int add_part(const char *host);
+/* 0 on success, 1 when the season part could not be added, 2 when the rule options part could not. */
 static int add_parts(const char *host)
 {
     if (part_needed() && add_part(host)) return 1;
-    return rules_part_needed() && rules_write(host);
+    return rules_part_needed() && rules_write(host) ? 2 : 0;
 }
 
 static int read_at(int fd, int64_t at, void *buf, uint32_t n)
@@ -312,8 +313,9 @@ RT_WRAP(0082e430, save_game)
     if (cpu.eax != 1 || !parts_needed() || part_added) return;
     /* A part is not in the file yet: a save that did not reach its last part, or an add that failed. */
     char host[2048];
-    if (win_existing_file(path, host, sizeof host) && !add_parts(host)) return;
-    if (!part_needed()) {                       /* only the rule options are missing */
+    int failed = win_existing_file(path, host, sizeof host) ? add_parts(host) : part_needed() ? 1 : 2;
+    if (!failed) return;
+    if (failed == 2) {                          /* the season part, if one is needed, is in the file */
         fprintf(stderr, "cm0102_recomp: the rule options of this game could not be added to the save %s.\n", path);
         season_box("Save Game", "The game could not write its rule options into the saved game. Do not use this save: "
                    "it would load with every rule option off. Save the game again, perhaps under another name.");
@@ -444,7 +446,8 @@ RT_WRAP(0082a9c0, load_game)
         caps_wide_reset();
         fprintf(stderr, "cm0102_recomp: the rule options of the save %s are damaged, so the game does not load it.\n",
                 path);
-        season_box("Load Game", "This saved game cannot be loaded. Its rule options are damaged.");
+        season_box("Load Game", "This saved game cannot be loaded. Its rule options are damaged, or it comes "
+                   "from a newer version of the Bosman Edition.");
         if (!rt_unwinding) rt_ret_cdecl(0);
         return;
     }

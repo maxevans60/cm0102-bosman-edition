@@ -74,9 +74,10 @@
  * Rules tab (0.8.0 slice 5): the rule options (rules.c) in one scrolling list, an area of the game with more rows than
  * it shows. The layout 0x403350 gives such an area a scrollbar (0x403600, called when rows < the last row + 1), as the
  * list of saves of the file dialog has (0x58f7c0), so arrows, thumb and wheel work as there. A rule option of off and
- * on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the next
- * new game. They change only in the box of the start screen with no game: there the Rules button of Setup Game opens
- * the box on this tab. In a running game the list shows the game's own values in grey, and they do not change.
+ * and on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the
+ * next new game, as the Changing rules row (rules_open says when they can change). The Rules button of Setup Game opens
+ * the box on this tab. In a running game a column in grey shows the game's own value, which does not change. The
+ * program of a joiner runs no game, so it shows a line of text in place of the list.
  * A build puts the first row back with Area::set_scroll_row 0x403320, which 0x403600 reads (area +0x1fc); the first
  * row of now is at +0xb96 of the area (the scrollbar, +0xb7a, word 7).
  *
@@ -609,8 +610,12 @@ static int kick_answer(void)
     return 1;
 }
 
-/* The rule options can change: the box of the start screen, with no game. */
-static int rules_open(void) { return node_slot(1) == 1 && !season_game_on() && season_code_on(); }
+/* The defaults of the next new game can change: in a running game, and in the box of the start screen. Not in the side
+ * bar's box between the load of the data and the new game, and not for the joiner of a network game. */
+static int rules_open(void)
+{
+    return season_code_on() && !net_session_joined() && (season_game_on() || node_slot(1) == 1);
+}
 
 static uint32_t area_at(int a) { return display() + AREAS + (uint32_t)a * AREA_SIZE; }
 
@@ -651,14 +656,21 @@ static void rule_text(const RuleRow *r, int n, char *out, int room)
 /* The Rules tab (see the head of this file). */
 static void rules_list(int first, uint32_t green, uint32_t light)
 {
-    static const uint8_t weights[] = {60, 14, 14, 14};
+    static const uint8_t weights_new[] = {60, 14, 14, 14}, weights_game[] = {54, 15, 11, 11, 11};
+    if (net_session_joined()) {
+        box_text(ROW_X1 + 4, 176, row_x2, 196, 1, 0, 1, 1, light, "The host's game holds the rules of this network game.");
+        box_text(ROW_X1 + 4, 198, row_x2, 218, 1, 0, 1, 1, light, "They are set on the host's computer.");
+        return;
+    }
     int game = season_game_on(), open = rules_open();
-    const char *head = game   ? "The rules of this game. They stay fixed for the whole game."
+    const char *head = game   ? "Grey: this game, fixed. Buttons: your next new game."
                        : open ? "For your next new game. A game keeps its rules from start to end."
                               : "Setup Game sets the rules of a new game.";
     if (failed_rule) head = "Not saved: settings.txt cannot be written";
     box_text(ROW_X1 + 4, 174, row_x2, 194, 1, 0, 1, 1, failed_rule ? colour16(TEXT_YELLOW) : light, head);
-    int a = area_rows(ROW_X1, 198, row_x2, 505, 4, weights, RULE_LINES, 1, 0);
+    /* In a running game a column more: the game's own value, in grey. Then the default of the next new game. */
+    int c1 = game ? 2 : 1;
+    int a = area_rows(ROW_X1, 198, row_x2, 505, c1 + 3, game ? weights_game : weights_new, RULE_LINES, 1, 0);
     uint32_t yellow = colour16(TEXT_YELLOW), c[4] = {0x70, 0x80, 0x70, 0};
     uint32_t grey = call(COLOUR, 4, c) & 0xffff, ink = open ? light : grey, now_ink = open ? yellow : grey;
     int line = 0, heading = -1;
@@ -668,21 +680,25 @@ static void rules_list(int first, uint32_t green, uint32_t light)
             heading = r->heading;
             line_label(a, 0, line++, 1, 0, 1, 3, yellow, rule_headings[heading]);
         }
-        int word = game ? rule_game_word(r) : rule_next_word(r), words = rule_words(r);
+        int word = rule_next_word(r), words = rule_words(r);
         char s[24];
+        if (game) {
+            rule_text(r, rule_game_word(r), s, sizeof s);
+            line_label(a, 1, line, 1, 0, 0xc, 2, grey, s);
+        }
         line_label(a, 0, line, 1, 0, 1, 2, ink, r->label);
         if (words == 2) {
             for (int v = 0; v < 2; v++) {               /* On, then Off, as the other tabs */
                 int w = !v;
-                if (w == word) line_label(a, v + 1, line, 0x221, now_ink, 0xc, 2, now_ink, switch_text[v]);
-                else if (open) line_button(a, v + 1, line, green, switch_text[v], i, w);
-                else line_label(a, v + 1, line, 1, 0, 0xc, 2, ink, switch_text[v]);
+                if (w == word) line_label(a, c1 + v, line, 0x221, now_ink, 0xc, 2, now_ink, switch_text[v]);
+                else if (open) line_button(a, c1 + v, line, green, switch_text[v], i, w);
+                else line_label(a, c1 + v, line, 1, 0, 0xc, 2, ink, switch_text[v]);
             }
         } else {
-            if (open && word > 0) line_button(a, 1, line, green, "<", i, word - 1);
+            if (open && word > 0) line_button(a, c1, line, green, "<", i, word - 1);
             rule_text(r, word, s, sizeof s);
-            line_label(a, 2, line, 0x221, now_ink, 0xc, 2, now_ink, s);
-            if (open && word + 1 < words) line_button(a, 3, line, green, ">", i, word + 1);
+            line_label(a, c1 + 1, line, 0x221, now_ink, 0xc, 2, now_ink, s);
+            if (open && word + 1 < words) line_button(a, c1 + 2, line, green, ">", i, word + 1);
         }
         line++;
     }
@@ -865,7 +881,7 @@ static void options_input(void)
             return;
         }
     }
-    if (w < 0 && test_built && net_test_state(NULL) != NT_RUNNING) {
+    if (w < 0 && node_slot(0) == 3 && test_built && net_test_state(NULL) != NT_RUNNING) {
         save_password();
         rt_ret_cdecl(REBUILD);                      /* the connection test ended: show its result */
         return;
