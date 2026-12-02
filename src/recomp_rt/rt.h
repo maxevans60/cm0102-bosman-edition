@@ -415,6 +415,17 @@ void rt_match_day_set_place(uint32_t list);
 /* Test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c, tools/recomp/market_weekly.py at
  * 0x5cdc4e): the Enable Computer Bids flag that the day loop reads, 0 on days that are not Mondays when it is on. */
 uint32_t rt_market_bids_flag(uint32_t flag);
+/* Inflation (0.8.0 slice 13, win/inflation_frame.c, tools/recomp/inflation.py): a money constant at today's level. */
+uint32_t rt_infl_fee(uint32_t v);
+uint32_t rt_infl_wage(uint32_t v);
+uint32_t rt_infl_income(uint32_t v);
+uint32_t rt_infl_pay(uint32_t v);           /* a sum of wages: the wage factor, not the cap of one wage */
+uint32_t rt_infl_fee_2001(uint32_t v);      /* a fee or value of today in 2001 pounds */
+uint32_t rt_infl_days_pay(uint32_t days, uint32_t wage);    /* days x wage, at most 2^31 - 1 */
+double rt_infl_fee_d(double v);
+double rt_infl_wage_d(double v);
+double rt_infl_income_d(double v);
+uint32_t rt_infl_pending(uint32_t v);       /* a pending fee inside get_transfer_budget, in 2001 pounds */
 /* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
  * the private bid of a computer club with the option on. */
 uint32_t rt_private_bid_hidden(uint32_t offer);

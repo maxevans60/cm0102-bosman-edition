@@ -32,6 +32,7 @@
  * Conference's row (eng_conf_feeders), a champion that may not go up gives its place to the next club (eng_chain),
  * and the unplayed exchange picks as the original picks (above). */
 #include "win.h"
+#include "inflation.h"
 #include "../rt_host.h"
 #include "season_change.h"
 #include "season_sizes.h"
@@ -257,12 +258,26 @@ static int refuse_champion(void)
 
 void o_00599e00(void);
 
+/* The fixed costs of the original at today's level (inflation, 0.8.0 slice 13). */
+static void stadium_upgrade(void)
+{
+    if (!infl_on()) {
+        o_00599e00();
+        return;
+    }
+    uint32_t fin = cpu.ecx;
+    int mark = infl_open();
+    infl_hold_finance(fin, INFL_INCOME);
+    o_00599e00();
+    infl_close(mark);
+}
+
 /* The check 0x599e00, thiscall (club object: +8 the club's index, 0x599e0f..0x599e22), (+0xe4, +0xe2 of a league,
  * its record id, 1), ret 0x10: al 1 when the club may go up. Only the test seam changes it. */
 RT_WRAP(00599e00, may_go_up_check)
 {
     if (!refuse_champion() || !season_sizes_on()) {
-        o_00599e00();
+        stadium_upgrade();
         return;
     }
     uint32_t obj = cpu.ecx, rec_id = rt_arg(2), conf = object_of(KEY_CONF);
@@ -272,7 +287,7 @@ RT_WRAP(00599e00, may_go_up_check)
         cpu.esp += 4 + 0x10;   /* ret 0x10 */
         return;
     }
-    o_00599e00();
+    stadium_upgrade();
 }
 
 void o_005752e0(void);

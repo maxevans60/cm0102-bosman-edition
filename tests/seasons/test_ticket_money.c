@@ -1,6 +1,7 @@
 /* Season ticket money in the first season (0.8.0 slice 16; src/recomp_rt/win/ticket_money.c): which sales pass the
  * flag 1 to 0x599a20. The stub of the original raises the holders and books the money as 0x599a20 does. */
 #include "win.h"
+#include "inflation.h"
 #include "ticket_money.h"
 
 #include <stdio.h>
@@ -9,6 +10,11 @@
 Cpu cpu;
 uint8_t *g_mem;
 int rt_unwinding;
+
+int infl_on(void) { return 0; }         /* the rule option inflation is off (0.8.0 slice 13) */
+int infl_open(void) { return 0; }
+void infl_close(int mark) { (void)mark; }
+void infl_hold_finance(uint32_t fin, int kind) { (void)fin, (void)kind; }
 
 #define FIN 0x1000u
 #define STACK 0x3000u

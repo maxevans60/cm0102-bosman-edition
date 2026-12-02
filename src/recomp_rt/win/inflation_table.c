@@ -1,0 +1,78 @@
+/* Inflation (0.8.0 slice 13): the growth table and the arithmetic. No game memory here.
+ *
+ * The rise in July at the start of each season, in tenths of a percent, from public sources (Deloitte's Annual Review
+ * of Football Finance and transfer window releases, press reports that quote them, and interpolation between two
+ * sourced seasons where docs/research/2026-12-02-inflation-0.8.0.md says so). 2001/02 is the base. No series falls.
+ * Club income takes the higher of its own level and the wage level of the season, so that a club can pay its squad.
+ * One table for every nation. The seasons after the last row keep its level. */
+#include "inflation.h"
+
+#include <math.h>
+
+static const struct { short wage, fee, income; } rise[INFL_LAST - INFL_FIRST] = {
+    { 84, 52, 100 },    /* 2002/03 */
+    { 66, 52, 60 },     /* 2003/04 */
+    { 0, 52, 15 },
+    { 53, 52, 29 },
+    { 135, 156, 109 },  /* 2006/07 */
+    { 234, 151, 263 },
+    { 110, 141, 25 },
+    { 50, 64, 20 },     /* 2009/10 */
+    { 141, 0, 119 },
+    { 43, 0, 43 },
+    { 75, 8, 70 },      /* 2012/13 */
+    { 67, 222, 291 },
+    { 68, 207, 28 },
+    { 121, 189, 86 },   /* 2015/16 */
+    { 92, 310, 252 },
+    { 146, 114, 58 },
+    { 107, 34, 69 },    /* 2018/19 */
+    { 41, 0, 0 },
+    { 53, 0, 0 },
+    { 56, 0, 59 },      /* 2021/22 */
+    { 103, 95, 110 },
+    { 2, 203, 43 },
+    { 95, 34, 78 },     /* 2024/25 */
+    { 60, 117, 91 },
+    { 60, 53, 1 },      /* 2026/27 */
+};
+
+double infl_factor(int kind, int season)
+{
+    double wage = 1.0, fee = 1.0, income = 1.0;
+    if (season > INFL_LAST) season = INFL_LAST;
+    for (int y = INFL_FIRST; y < season; y++) {
+        wage *= 1.0 + rise[y - INFL_FIRST].wage / 1000.0;
+        fee *= 1.0 + rise[y - INFL_FIRST].fee / 1000.0;
+        income *= 1.0 + rise[y - INFL_FIRST].income / 1000.0;
+    }
+    if (kind == INFL_WAGE) return wage;
+    if (kind == INFL_FEE) return fee;
+    return income > wage ? income : wage;
+}
+
+int infl_season(int day, int year, int start_year)
+{
+    int leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    int season = day >= 181 + leap ? year : year - 1;     /* 1 July */
+    return season > start_year ? season : start_year;     /* the days before 1 July of a new game: its own season */
+}
+
+int64_t infl_mul(int64_t v, double f)
+{
+    return f == 1.0 ? v : llround((double)v * f);
+}
+
+int64_t infl_div(int64_t v, double f)
+{
+    return f == 1.0 ? v : llround((double)v / f);
+}
+
+int32_t infl_sum(int kind, int32_t v, double f)
+{
+    if (f == 1.0) return v;
+    int64_t cap = kind == INFL_WAGE ? INFL_WAGE_CAP : INFL_SUM_CAP, size = v < 0 ? -(int64_t)v : v;
+    int64_t r = infl_mul(size, f);
+    if (r > cap) r = size > cap ? size : cap;
+    return (int32_t)(v < 0 ? -r : r);
+}
