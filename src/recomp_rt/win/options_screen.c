@@ -74,7 +74,7 @@
  * Rules tab (0.8.0 slice 5): the rule options (rules.c) in one scrolling list, an area of the game with more rows than
  * it shows. The layout 0x403350 gives such an area a scrollbar (0x403600, called when rows < the last row + 1), as the
  * list of saves of the file dialog has (0x58f7c0), so arrows, thumb and wheel work as there. A rule option of off and
- * and on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the
+ * on has two values, and one with levels shows its value between "<" and ">". The values are the defaults of the
  * next new game, as the Changing rules row (rules_open says when they can change). The Rules button of Setup Game opens
  * the box on this tab. In a running game a column in grey shows the game's own value, which does not change. The
  * program of a joiner runs no game, so it shows a line of text in place of the list.
