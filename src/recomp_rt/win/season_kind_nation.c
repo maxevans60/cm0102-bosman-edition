@@ -40,6 +40,7 @@
 #include "season_nation.h"
 #include "season_rules.h"
 #include "season_calendar.h"
+#include "rules.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -349,12 +350,38 @@ static int nation_in_game(const char *nation, int season)
     return 0;
 }
 
+/* The news of the foreign player limits. */
+static void limit_news(const SeasonNation *n, const SeasonNationState *was, const SeasonNationState *now)
+{
+    char a[160], b[160];
+    if (was->sign_non_eu != now->sign_non_eu && now->sign_non_eu != SEASON_NATION_KEEP) {
+        limit_text(now->sign_non_eu, a, sizeof a, "non-EU");
+        season_change_news("%s: a club may now hold %s.", n->name, a);
+    }
+    if (was->sign_foreign != now->sign_foreign && now->sign_foreign != SEASON_NATION_KEEP) {
+        limit_text(now->sign_foreign, a, sizeof a, "foreign");
+        season_change_news("%s: a club may now hold %s.", n->name, a);
+    }
+    if (was->squad_non_eu != now->squad_non_eu && now->squad_non_eu != SEASON_NATION_KEEP) {
+        limit_text(now->squad_non_eu, a, sizeof a, "non-EU");
+        season_change_news("%s: a match squad in the top division may now hold %s.", n->name, a);
+    }
+    int kind_change = now->squad_foreign == SEASON_NATION_NONE && now->squad_non_eu != SEASON_NATION_KEEP &&
+                      now->squad_non_eu != SEASON_NATION_NONE;     /* season_nation_squad_record: Croatia, issue 135 */
+    if (kind_change && was->squad_foreign != SEASON_NATION_NONE)
+        season_change_news("%s: players of the EU and EEA no longer count as foreign players in a match squad.", n->name);
+    else if (!kind_change && was->squad_foreign != now->squad_foreign && now->squad_foreign != SEASON_NATION_KEEP) {
+        limit_text(now->squad_foreign, b, sizeof b, "foreign");
+        season_change_news("%s: a match squad in the top division may now hold %s.", n->name, b);
+    }
+}
+
 static void news_for(const SeasonNation *n, int season)
 {
     SeasonNationState was, now;
     state_in(n->name, season - 1, &was);
     if (!state_in(n->name, season, &now) || !nation_in_game(n->name, season)) return;
-    char a[160], b[160];
+    char a[160];
     if (!windows_same(&was, &now) && now.windows != SEASON_NATION_KEEP) {
         if (now.windows == SEASON_NATION_WINDOWS_NONE) {
             season_change_news("%s: clubs can sign players at any time.", n->name);
@@ -363,26 +390,7 @@ static void news_for(const SeasonNation *n, int season)
             season_change_news("%s: the transfer windows are now %s.", n->name, a);
         }
     }
-    if (was.sign_non_eu != now.sign_non_eu && now.sign_non_eu != SEASON_NATION_KEEP) {
-        limit_text(now.sign_non_eu, a, sizeof a, "non-EU");
-        season_change_news("%s: a club may now hold %s.", n->name, a);
-    }
-    if (was.sign_foreign != now.sign_foreign && now.sign_foreign != SEASON_NATION_KEEP) {
-        limit_text(now.sign_foreign, a, sizeof a, "foreign");
-        season_change_news("%s: a club may now hold %s.", n->name, a);
-    }
-    if (was.squad_non_eu != now.squad_non_eu && now.squad_non_eu != SEASON_NATION_KEEP) {
-        limit_text(now.squad_non_eu, a, sizeof a, "non-EU");
-        season_change_news("%s: a match squad in the top division may now hold %s.", n->name, a);
-    }
-    int kind_change = now.squad_foreign == SEASON_NATION_NONE && now.squad_non_eu != SEASON_NATION_KEEP &&
-                      now.squad_non_eu != SEASON_NATION_NONE;     /* season_nation_squad_record: Croatia, issue 135 */
-    if (kind_change && was.squad_foreign != SEASON_NATION_NONE)
-        season_change_news("%s: players of the EU and EEA no longer count as foreign players in a match squad.", n->name);
-    else if (!kind_change && was.squad_foreign != now.squad_foreign && now.squad_foreign != SEASON_NATION_KEEP) {
-        limit_text(now.squad_foreign, b, sizeof b, "foreign");
-        season_change_news("%s: a match squad in the top division may now hold %s.", n->name, b);
-    }
+    if (!rule_on(RULE_NO_FOREIGN_LIMITS)) limit_news(n, &was, &now);
     if (!was.brexit && now.brexit)
         season_change_news("%s: from 1 January 2021 players from the EU need a work permit to sign for a club.", n->name);
 }
@@ -480,6 +488,10 @@ RT_WRAP(008cf6b0, restriction_lookup)
 {
     uint32_t fixture = rd32(g_mem, cpu.esp + 4), rec = rd32(g_mem, cpu.esp + 8);
     o_008cf6b0();
+    if (!rt_unwinding && readable(rec) && rule_on(RULE_NO_FOREIGN_LIMITS)) {     /* foreign_limits.c */
+        for (uint32_t i = 0; i < 6; i++) wr8(g_mem, rec + i, 0xff);
+        return;
+    }
     if (rt_unwinding || !active() || !readable(fixture) || !readable(rec)) return;
     uint32_t comp_rec = rd32(g_mem, fixture + 0x14);
     if (!readable(comp_rec)) return;
