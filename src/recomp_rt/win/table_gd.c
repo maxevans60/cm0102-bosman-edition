@@ -38,7 +38,7 @@ static struct {
     int site;                   /* 0 none, 1 heading, 2 For, 3 Ag: of the label call in progress */
     uint32_t args[9];           /* its arguments */
     char text[32];
-} gd = {0, {-1}, 0, 0, 0, 0, 0, {0}, ""};
+} gd = {0, {-1}, 0, 0, 0, 0, {0}, ""};
 static uint8_t scratch_saved[SCRATCH_SIZE];
 
 /* From the area create wrap (display.c), before the original. */
