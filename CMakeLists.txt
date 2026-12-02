@@ -142,6 +142,11 @@ if(NOT WIN32)
         src/recomp_rt/win/private_bids.c)
     target_include_directories(contracts_bids_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME contracts_bids COMMAND contracts_bids_test)
+    # The rule options of the match engine (0.8.0 slices 11 and 29).
+    add_executable(match_rules_test tests/match_rules/test_match_rules.c src/recomp_rt/win/creativity_marking.c
+        src/recomp_rt/win/fitness_keepers.c)
+    target_include_directories(match_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME match_rules COMMAND match_rules_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)

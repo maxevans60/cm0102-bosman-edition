@@ -768,6 +768,15 @@ uint32_t rt_net_screen_x(uint32_t v, int far_edge);
 uint32_t rt_net_screen_y(uint32_t v, int far_edge);
 void rt_net_rect_in16(uint32_t x1_at, uint32_t y1_at, uint32_t x2_at, uint32_t y2_at);
 
+/* The rule option "Creativity and marking fixes" (win/creativity_marking.c, tools/recomp/creativity_marking.py): 1
+ * reads Creativity at 0x6eda39; the byte of a Positioning or Marking sum at 0x6ef644 and 0x6ef6d8. */
+uint32_t rt_creativity_fix(void);
+uint32_t rt_marking_byte(uint32_t sum);
+/* The rule options "More real fitness" and "Handling and reflexes less linked" (win/fitness_keepers.c,
+ * tools/recomp/fitness_keepers.py): 1 when the option is on. */
+uint32_t rt_fitness_fix(void);
+uint32_t rt_keepers_fix(void);
+
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }
 static inline void rt_ret_cdecl(uint32_t v) { cpu.eax = v; cpu.esp += 4; }
