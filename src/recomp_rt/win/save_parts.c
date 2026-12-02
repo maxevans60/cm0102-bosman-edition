@@ -297,6 +297,7 @@ typedef struct {
 static int raw_byte(Reader *r, uint8_t *b)
 {
     if (r->at == r->have) {
+        win_work_pump();
         long n = host_read(r->fd, r->buf, sizeof r->buf);
         if (n <= 0) return 0;
         r->have = (uint32_t)n, r->at = 0;

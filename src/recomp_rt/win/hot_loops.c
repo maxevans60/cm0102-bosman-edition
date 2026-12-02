@@ -257,6 +257,7 @@ static void hot_mode_read(void)
 
 RT_WRAP(007ae350, list_has_id)
 {
+    win_work_tick();
     hot_mode_read();
     if (hot_mode == 2) { o_007ae350(); return; }
     if (hot_mode == 1) {
@@ -316,6 +317,7 @@ static int human_club_check(void)
 
 RT_WRAP(0053a610, attr_vector)
 {
+    win_work_tick();
     hot_mode_read();
     if (hot_mode == 2) { o_0053a610(); return; }
     if (hot_mode == 1) {
@@ -329,6 +331,7 @@ RT_WRAP(0053a610, attr_vector)
 
 RT_WRAP(00600a50, human_club)
 {
+    win_work_tick();
     hot_mode_read();
     if (hot_mode == 2) { o_00600a50(); return; }
     if (hot_mode == 1) {
@@ -528,6 +531,7 @@ RT_WRAP(007adcd0, regen_writer_007adcd0) { ridx.valid = 0; o_007adcd0(); ridx.va
 
 RT_WRAP(0069fc60, llist_has_id)
 {
+    win_work_tick();
     hot_mode_read();
     if (hot_mode == 2) { o_0069fc60(); return; }
     if (hot_mode == 1) {

@@ -138,6 +138,12 @@ void win_save_window(void);
 void win_screen_mode(int pref_full);
 void win_present(void);                /* show the primary surface */
 void win_poll_events(void);            /* SDL events to the message queue */
+/* user32.c (0.8.0 slice 22, issue 84): the window events while the game works. win_work_tick is for functions that
+ * the work calls often, win_work_pump for file work (at each call it reads the clock). Neither touches game memory or
+ * a register, and neither runs game code. */
+extern uint32_t win_work_ticks, win_work_limit;
+void win_work_pump(void);
+static inline void win_work_tick(void) { if (++win_work_ticks >= win_work_limit) win_work_pump(); }
 void win_game_work(void);              /* user32.c: game work ran in this pass, no idle sleep (#58) */
 /* user32.c: a hook on the game's random function 0x90cfc0 (cdecl (range)): called after each call with the esp of
  * the call (the return address is at [esp]), the caller's edi and the result, returns the result to use. NULL
