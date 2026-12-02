@@ -40,6 +40,7 @@
 #define STAFF_SIZE 0x6eu
 #define HUMAN_ROWS 16u              /* the last rows of the staff table */
 #define STAFF_NATION 0x1au
+#define STAFF_CLUB 0x39u
 #define STAFF_HUMAN 0x5fu           /* 1: a human manager, 5: being made */
 #define STAFF_NON_PLAYER 0x69u
 #define NP_ABILITY 0x4u
@@ -231,10 +232,19 @@ RT_WRAP(00544820, manager_club_open)
     o_00544820();
 }
 
-/* MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff), ret 8. */
+/* MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff), ret 8. Its demotion 0x69f573..0x69f592
+ * would give the background bit to the nation of the old club (staff +0x39) when that nation was not loaded. */
 RT_WRAP(0069ebc0, manager_appointed)
 {
-    int refill = rule_on(RULE_MANAGE_ANY_TEAM) && human_row(rt_arg(1));
+    uint32_t staff = rt_arg(1), nation = 0;
+    int human_staff = rule_on(RULE_MANAGE_ANY_TEAM) && human_row(staff);
+    uint8_t flags = 0;
+    if (human_staff) {
+        uint32_t old = rd32(g_mem, staff + STAFF_CLUB);
+        nation = old ? rd32(g_mem, old + CLUB_NATION) : 0;
+        if (nation) flags = g_mem[nation + NATION_FLAGS];
+    }
     o_0069ebc0();
-    if (refill && !rt_unwinding) wr32(g_mem, QUICK_REFILL, 1);
+    if (nation && !(flags & 3)) g_mem[nation + NATION_FLAGS] = flags;
+    if (human_staff && !rt_unwinding) wr32(g_mem, QUICK_REFILL, 1);
 }
