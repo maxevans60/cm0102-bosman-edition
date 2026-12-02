@@ -291,6 +291,7 @@ static void frames(void)
     f_004c0720();
     CHECK(seen == infl_div(30000000, inc) && rd64(g_mem, FIN) == 30000000, "the strength score sees 2001 pounds");
     CHECK(rt_infl_fee_2001((uint32_t)llround(5000000 * f)) == 5000000, "a fee in 2001 pounds");
+    CHECK(rt_infl_fee_2001(2500000) < 2500000 && rt_infl_fee_2001(0) == 0, "a fee of 2026 in the bands of 2001");
     CHECK(rt_infl_days_pay(1826, 2000000) == INT32_MAX && rt_infl_days_pay(30, 700) == 21000, "days x wage");
     CHECK((int32_t)rt_infl_pay(1000000) == llround(1000000 * w), "a sum of wages is not one wage");
 

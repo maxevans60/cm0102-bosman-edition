@@ -114,8 +114,6 @@ _SITES = {
         0x866BE1: "mov edx, 0x4c4b40",
         0x866C29: "cmp ecx, 0x7270e0",
         0x866C31: "cmp eax, 0x7270e0",
-        # move_player_to_club 0x8c9720: the fee that counts for the chairman.
-        0x8C99EE: "cmp ecx, 0x2625a0",
         # weekly_board_confidence_update 0x697c40: the sums spent on players that the board talks about.
         0x6985D7: "push 0x4c4b40",
         0x6985E5: "add eax, 0x2625a0",
@@ -151,15 +149,13 @@ _SITES = {
         0x8D0849: "mov eax, 0xf4240",
     },
     "wage": {
-        # create_initial_shortlists 0x83a1b0 and make_club_bids 0x84a020: bounds of a wage.
+        # create_initial_shortlists 0x83a1b0: bounds of a wage.
         0x83A4AB: "fcom qword ptr [0x9688d0]",
         0x83A4BC: "fsub qword ptr [0x9688d0]",
         0x83A4C8: "fadd qword ptr [0x9688d0]",
         0x83A632: "fcom qword ptr [0x968888]",
         0x83A63F: "fsub qword ptr [0x968888]",
         0x83A64B: "fadd qword ptr [0x968888]",
-        0x84A378: "cmp eax, 0x4e20",
-        0x84A37F: "mov eax, 0x4e20",
     },
     "income": {
         # can_club_scout_nation 0x7f9190 and the board's reply news 0x6a9350: a balance of 1,000,000.
@@ -229,7 +225,9 @@ INSNS.update({
     0x4A07E0: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
     0x4A0809: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
     0x4A0874: _before("push ebx", "ebx", "t0 = ebx; esp -= 4; W32(esp, t0);"),
-    # move_player_to_club 0x8c9720: the reputation that a club gains is a share of the value (0x8ca338 to 0x8ca372).
+    # move_player_to_club 0x8c9720: the fee against 2,500,000 and (750 + attributes) x reputation (0x8c9a0f).
+    0x8C99EB: ("mov ecx, dword ptr [edi + 0x1b]", "ecx = rt_infl_fee_2001(R32(edi + 0x1bu));"),
+    # The same function: the reputation that a club gains is a share of the value (0x8ca338 to 0x8ca372).
     0x8CA293: ("mov ebx, eax", "ebx = rt_infl_fee_2001(eax);"),
     # fill_shortlist_slot 0x83f3a0: the pay left of a person against (reputation + 500) x 10.
     0x83FC4C: ("shl eax, 1", "eax = rt_infl_pay(eax << 1);"),
