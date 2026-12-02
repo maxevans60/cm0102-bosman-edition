@@ -9,6 +9,8 @@
 #define CONTRACTS 0xae1050u             /* CONTRACT_MANAGER: [this] is the contract table, 80 bytes each, +4 the club id */
 #define TRANSFER_MANAGER 0xde1f54u
 #define UPDATE_PERMIT 0x008c7e20u       /* update_work_permit_on_move, thiscall (staff, club), ret 8 */
+#define NEEDS_PERMIT 0x008c7560u        /* player_needs_work_permit, thiscall (staff, club, flag), ret 0xc */
+#define CUP_CLAUSE 0x1cu                /* of a loan contract */
 #define CLUB_OF 0x39u
 #define EURO_MARK 0x6du                 /* 1 and 2 registered, 4 to be taken off, 8 and 16 not for this club */
 
@@ -49,16 +51,36 @@ uint32_t rt_loan_permit(uint32_t staff, uint32_t club, uint32_t needs)
 /* The AI's shortlist entry: bit 0 of +0x24 is a loan. */
 uint32_t rt_ai_loan_permit(uint32_t entry_flags) { return (entry_flags & 1u) && rule_on(RULE_NO_EU_LOAN_RULE); }
 
-/* 0x8c2689: a loan is signed, +0x39 is the loan club. */
-void rt_loan_signed(uint32_t staff)
+/* The same at the tests of the entry's type, where the AI also takes a loan that gets its permit at the signing. */
+uint32_t rt_ai_loan_type(uint32_t entry_flags)
 {
-    if (!rule_on(RULE_NON_EU_LOANS) || rule_on(RULE_NO_EU_LOAN_RULE)) return;
-    uint32_t args[2] = {staff, rd32(g_mem, staff + CLUB_OF)};
-    if (!args[1]) return;
+    return (entry_flags & 1u) && (rule_on(RULE_NON_EU_LOANS) || rule_on(RULE_NO_EU_LOAN_RULE));
+}
+
+/* 0x85ab9f: the AI registers a player on loan whose loan contract lets him play in the cups. */
+uint32_t rt_ai_loan_euro(uint32_t contract)
+{
+    return rule_on(RULE_LOANS_IN_EUROPE) && g_mem[contract + CUP_CLAUSE] != 0;
+}
+
+static uint32_t call_manager(uint32_t fn, int nargs, const uint32_t *args)
+{
     Cpu saved = cpu;
     cpu.ecx = rd32(g_mem, TRANSFER_MANAGER);
-    rt_callback(UPDATE_PERMIT, 2, args);
+    uint32_t r = rt_callback(fn, nargs, args);
     if (!rt_unwinding) cpu = saved;
+    return r;
+}
+
+/* 0x8c2689: a loan is signed, +0x39 is the loan club. UPDATE_PERMIT deletes the permit of a player who needs none. */
+void rt_loan_signed(uint32_t staff)
+{
+    uint32_t mark = g_mem[staff + EURO_MARK];
+    if (rule_on(RULE_LOANS_IN_EUROPE) && (mark == 1u || mark == 4u)) g_mem[staff + EURO_MARK] = mark == 4u ? 0x10u : 0u;
+    if (!rule_on(RULE_NON_EU_LOANS) || rule_on(RULE_NO_EU_LOAN_RULE)) return;
+    uint32_t args[3] = {staff, rd32(g_mem, staff + CLUB_OF), 0};
+    if (!args[1] || !call_manager(NEEDS_PERMIT, 3, args) || rt_unwinding) return;
+    call_manager(UPDATE_PERMIT, 2, args);
 }
 
 /* 0x4d0b33: a loan ends. The mark that the loan club gave does not count for the player's own club. */

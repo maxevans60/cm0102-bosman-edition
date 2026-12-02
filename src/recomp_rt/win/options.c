@@ -73,6 +73,15 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.8.0 slice 15 (issue 123): read when a squad list is built (star_players.c). */
     [OPT_STAR_PLAYERS] = {"star_players", KIND_SWITCH, "on", NULL,
         "star_players = on shows a star beside the three best players of a squad list, by the best XI rating (only the attributes that your manager can see). It changes no game decision."},
+    /* 0.8.0 slice 20 (issues 75, 108, 79): display and planning views only. */
+    [OPT_POSITION_COLOURS] = {"position_colours", KIND_SWITCH, "off", NULL,
+        "position_colours = on colours the positions text of your first eleven in the squad list, and the names on the Best XI cards, by how well the player suits the position: green for 15 or more, amber for 10 to 14, red below 10. off keeps the original colours. It changes no game decision."},
+    [OPT_KEY_ATTRIBUTES] = {"key_attributes", KIND_SWITCH, "off", NULL,
+        "key_attributes = on shows the names of the key attributes of a player's main position in light cyan on his profile (the same attributes that the assistant uses to pick a team). It shows no value that the game hides."},
+    [OPT_PLAN_INJURED] = {"plan_injured", KIND_SWITCH, "off", NULL,
+        "plan_injured = on makes the Best XI screen count injured players as fit, for planning before a season. It changes no game decision and does not change Pick best team."},
+    [OPT_HIDE_GREY] = {"hide_grey", KIND_SWITCH, "off", NULL,
+        "hide_grey = on leaves out of the Best XI screen the players who cannot play the next match for a reason other than injury (away with a national team, a ban, a loan or the competition's rules)."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},

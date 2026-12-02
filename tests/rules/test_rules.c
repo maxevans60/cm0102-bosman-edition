@@ -65,7 +65,7 @@ static void head(uint8_t *d, uint32_t version, uint32_t length)
 static void ids(void)
 {
     int seen[RULE_IDS] = {0};
-    CHECK(rule_row_count == 37);
+    CHECK(rule_row_count == 36);
     for (int i = 0; i < rule_row_count; i++) {
         const RuleRow *r = &rule_rows[i];
         CHECK(r->id > 0 && r->id < RULE_IDS && !seen[r->id]);
@@ -82,7 +82,7 @@ static void ids(void)
           RULE_NO_NATION_BIAS == 9 && RULE_FAR_FUTURE_TRANSFERS == 10 && RULE_JANUARY_CL == 11 &&
           RULE_SHORT_FA_APPEAL == 12);
     CHECK(RULE_NON_EU_LOANS == 20 && RULE_NO_EU_LOAN_RULE == 21 && RULE_MORE_LOANS == 22 && RULE_NO_LOAN_4_MONTHS == 23 &&
-          RULE_NO_LOAN_PROTECTION == 24 && RULE_LOANS_IN_EUROPE == 25);
+          RULE_LOANS_IN_EUROPE == 25);
     CHECK(RULE_LOAD_ALL_PLAYERS == 30 && RULE_REGEN_FIXES == 31 && RULE_NO_MASKING == 32 && RULE_ANY_AGE == 33 &&
           RULE_RETIREMENTS == 34 && RULE_MANAGERS_RETIRE_LATER == 35 && RULE_REGEN_STRONG_NATIONS == 36 &&
           RULE_MORE_REGENS == 37 && RULE_BRAZIL_COMMON_NAMES == 38 && RULE_B_TEAM_50 == 39 &&
@@ -94,7 +94,7 @@ static void ids(void)
 static void new_games(void)
 {
     /* Off by default, and off with no game. */
-    rules_new_game();
+    rules_new_game(0);
     CHECK(!rules_part_needed());
     for (int id = -1; id <= RULE_IDS; id++) CHECK(rule_value(id) == 0 && rule_on(id) == 0 && rule_data_value(id) == 0);
     rules_reset();
@@ -106,7 +106,7 @@ static void new_games(void)
     season_code = 0;
     CHECK(rule_data_value(RULE_MORE_LOANS) == 0);
     season_code = 1;
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rule_value(RULE_MORE_LOANS) == 9 && rule_value(RULE_RETIREMENTS) == 2 && rule_value(RULE_MORE_REGENS) == 3 &&
           rule_value(RULE_INFLATION) == 1 && rule_on(RULE_INFLATION) && !rule_on(RULE_FITNESS));
     /* The option of the next game does not change the game that runs. */
@@ -121,7 +121,25 @@ static void new_games(void)
     CHECK(!rules_data_stale());
     options_set(OPT_RULE_LOAD_ALL_PLAYERS, "on");
     CHECK(rules_data_stale());
+    /* Changed after the load of the data: the game takes the value of the load, the next load the new one. */
+    rules_new_game(1);
+    CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS) && !rules_data_stale());
+    rules_reset();
+    CHECK(rules_data_stale());
+    rules_new_game(0);                  /* no data in memory: the game loads it with its own value */
+    CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_data_loaded();
+    rules_reset();
     options_set(OPT_RULE_LOAD_ALL_PLAYERS, "off");
+    CHECK(rules_data_stale());
+    rules_new_game(1);
+    CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
+    rules_data_forget();                /* a save was loaded: its data has no room for the option */
+    rules_new_game(1);
+    CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
+    rules_data_loaded();
     CHECK(!rules_data_stale());
 }
 
@@ -134,7 +152,7 @@ static void saves(uint32_t version)
     CHECK(rules_read(other, &set) == 0);
     options_set(OPT_RULE_MORE_LOANS, "5");
     options_set(OPT_RULE_INFLATION, "on");
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rules_part_needed() && rules_write(save) == 0);
     /* The layout: version, length, one byte for each id. */
     uint8_t *data = NULL;
@@ -218,7 +236,7 @@ static void saves(uint32_t version)
     uint32_t full = 999;
     patch(save, 8, &full, 4);
     long before = size_of(save);
-    rules_new_game();
+    rules_new_game(0);
     CHECK(rules_write(save) == 1 && size_of(save) == before);
     rules_reset();
 }
