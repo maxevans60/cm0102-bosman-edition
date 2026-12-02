@@ -135,7 +135,12 @@ static void new_games(void)
     rules_new_game(1);
     CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
     rules_reset();
-    rules_data_forget();                /* a save was loaded: its data has no room for the option */
+    rules_take(&(RuleSet){0});          /* a load of a save that fails early: the tables and their values stay */
+    rules_reset();
+    rules_new_game(1);
+    CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
+    rules_data_forget();                /* the tables are freed and a save loads: its data has no room for the option */
     rules_new_game(1);
     CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS));
     rules_reset();

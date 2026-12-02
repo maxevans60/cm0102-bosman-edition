@@ -468,7 +468,6 @@ RT_WRAP(0082a9c0, load_game)
     }
     rt_season_year = (uint32_t)year;
     rules_now = rules;
-    rules_data_forget();
     if (found) rules_take(&set);
     else rules_reset();
     if (year != SEASON_FIRST_YEAR || rules)
