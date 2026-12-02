@@ -129,14 +129,11 @@ void table_gd_label_after(void)
     }
 }
 
-void o_00491380(void);
-
-/* The table tab build 0x491380. The table area is known only while it runs: at its end, also when it
- * unwinds, the area and the label state are forgotten, so that no later screen with the same area number
- * has its column 10 moved. */
-RT_WRAP(00491380, table_tab_build)
+/* The end of the table tab build 0x491380, called by its wrap in season_round_names_game.c after the build,
+ * also when it unwinds. The table area is known only while the build runs: it and the label state are
+ * forgotten here, so that no later screen with the same area number has its column 10 moved. */
+void table_gd_end(void)
 {
-    o_00491380();
     screen_gd_end(&gd.life);
     gd.pending = 0;
     gd.site = 0;
