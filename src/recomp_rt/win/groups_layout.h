@@ -5,7 +5,6 @@
 
 #define GROUP_COLUMNS 3
 #define GROUP_ROWS 13            /* the rows of a column with heading rows (the original has 12) */
-#define GROUP_MAX_ROWS 16        /* the most rows of a column with the hidden attributes (widescreen) */
 
 /* The kinds of cell. 1 to 31 are the attribute numbers of the game's getter (names: 0x5428a0), in
  * alphabetical order of their English names. */
@@ -26,23 +25,26 @@ enum {
      * list holds them. Consistency (above) is one of them for an outfield player. */
     CELL_INJURY_PRONENESS, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY, CELL_IMPORTANT_MATCHES,
     CELL_NATURAL_FITNESS, CELL_PROFESSIONALISM, CELL_PRESSURE, CELL_TEMPERAMENT, CELL_SPORTSMANSHIP,
-    CELL_VERSATILITY, CELL_DIRTINESS, CELL_HEAD_HIDDEN
+    CELL_VERSATILITY, CELL_DIRTINESS, CELL_HEAD_HIDDEN, CELL_HEAD_PERSONALITY,
+    /* The button cells of the two pages. */
+    CELL_BUTTON_HIDDEN, CELL_BUTTON_ATTRIBUTES
 };
 
 typedef struct {
-    int cell[GROUP_COLUMNS][GROUP_MAX_ROWS];   /* blank cells fill each column to its rows */
+    int cell[GROUP_COLUMNS][GROUP_ROWS];   /* blank cells fill each column to its rows */
 } GroupLayout;
 
 /* Fills out for a goalkeeper (keeper 1) or an outfield player. Every column has its heading rows, in
  * classic mode too (Q125). */
 void groups_layout(int keeper, GroupLayout *out);
 
-/* The same with the hidden attributes in the free cells of the table of rows rows each (GROUP_ROWS to
- * GROUP_MAX_ROWS): a heading Hidden, then the hidden attributes by priority (injury proneness, adaptability, ambition, loyalty, consistency and so on), first the
- * free cells of the first column, then of the second, then of the third. A hidden attribute that the layout
- * shows already (Consistency of a goalkeeper) is left out. With no free cell the layout is the one of
- * groups_layout. */
-void groups_layout_hidden(int keeper, int rows, GroupLayout *out);
+/* The two pages of the option hidden_attributes. Page 0 is groups_layout with a button in the last cell of the first
+ * column, which is free. Page 1 has the hidden attributes in the first two columns (Hidden and Personality), the
+ * button back in the same cell, and the third column of groups_layout. */
+void groups_layout_hidden(int keeper, int page, GroupLayout *out);
+
+/* The text of a button cell, or NULL for any other cell. */
+const char *groups_button(int cell);
 
 /* Where the value of a hidden attribute cell is: *where 0 the player data (the byte at +*offset), 1 the staff
  * record (+*offset), 2 the player data and converted to a rating as One On Ones. Returns 0 for any other cell. */

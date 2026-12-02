@@ -46,6 +46,8 @@ typedef enum {
     OPT_PLAN_INJURED,          /* switch, off: Best XI counts injured players as fit (picker.c planning) */
     OPT_HIDE_GREY,             /* switch, off: Best XI leaves out players who cannot play for a reason other than injury (picker.c planning) */
     OPT_HIDDEN_ATTRIBUTES,     /* switch, off: the hidden attributes of a player on his profile (groups.c) */
+    OPT_CLEAN_SHEETS,          /* switch, off: clean sheets counted and shown for goalkeepers (clean_sheets.c) */
+    OPT_SCOUT_RATING,          /* switch, off: the last scout rating kept and shown on the profile (scout_rating.c) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
     RULE_LIST(X)

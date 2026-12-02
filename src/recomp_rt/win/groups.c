@@ -39,6 +39,16 @@ extern const uint32_t rt_site_profile_value;
 #define RATING 0x544380u      /* cdecl (player data, byte): a relative attribute as a 1 to 20 rating */
 #define MASKED 0xf9u          /* the value of an attribute that the viewer does not know (0x5434c6) */
 #define YELLOW 0xaebdecu         /* the colour global of the values and the "Born" line */
+#define BUTTON_MARK 2            /* second byte of the name of a button cell */
+#define SCREENS 0xb74450u        /* thiscall on it: the cell creates */
+#define CELL_BUTTON 0x8040a0u    /* (area, column, row, style, colour, flags, font, text colour, text, id, data) */
+#define BUTTON_COLOUR 0xaebe04u  /* u16 colours of the page buttons of the profile (0x87bea5, 0x87be92) */
+#define BUTTON_TEXT 0xae3184u
+#define PAGE_ID 0x60u            /* the button's id; no test of the profile's input 0x888260 has it */
+#define DISPLAYS 0xb74c4cu       /* the Display of a player slot, 0x300 bytes apart */
+#define PLAYER_SLOT 0xb77c7au
+#define WIDGET_ID 0xba966u       /* Display + this + w * 0x18c: the id of widget w */
+#define REBUILD 0xfffffff5u      /* -0xb: the screen builds again, as the page buttons do (0x88b4a1) */
 #define MARK 1                   /* first byte of the name of a heading or blank cell */
 
 /* Scratch text: the end of the game's text buffer 0xde1f64, as in columns.c (other bytes). */
@@ -46,12 +56,12 @@ extern const uint32_t rt_site_profile_value;
 
 static struct {
     int widened;                 /* the area of the last profile build got rows rows */
-    int rows;                    /* the rows of each column of that build: GROUP_ROWS to GROUP_MAX_ROWS */
+    int page;                    /* the page of the option hidden_attributes: 1 the hidden ones */
     uint32_t table;              /* the runtime's table, GROUP_COLUMNS * GROUP_ROWS cells */
     uint32_t first;              /* the value byte of the first cell of the table in use */
     uint32_t count;              /* the cells in use */
     int blank_value;             /* the next value label of the profile gets an empty text */
-} groups = {0, GROUP_ROWS, 0, TABLE + VALUE, CELLS, 0};
+} groups = {0, 0, 0, TABLE + VALUE, CELLS, 0};
 
 static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
 {
@@ -128,7 +138,7 @@ uint32_t rt_groups_cells(uint32_t esp)
     groups.blank_value = 0;
     if (!own_table() || !groups.widened) return groups.count;
     groups.widened = 0;
-    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS * GROUP_MAX_ROWS * CELL);
+    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS * GROUP_ROWS * CELL);
     /* The generated code keeps its registers in locals: the calls of the game's functions below push
      * below the build's own stack. */
     uint32_t keep_esp = cpu.esp;
@@ -136,12 +146,11 @@ uint32_t rt_groups_cells(uint32_t esp)
     uint32_t staff = rd32(g_mem, esp + 0x20), viewer = rd32(g_mem, esp + 0x70);
     GroupLayout l;
     int keeper = staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0;
-    int rows = groups.rows;
-    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, rows, &l);
+    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, groups.page, &l);
     else groups_layout(keeper, &l);
     uint32_t to = groups.table;
     for (int c = 0; c < GROUP_COLUMNS; c++)
-        for (int r = 0; r < rows; r++, to += CELL) {
+        for (int r = 0; r < GROUP_ROWS; r++, to += CELL) {
             int k = l.cell[c][r];
             uint32_t from = k >= 1 && k <= 31 ? attribute_cell(k)
                 : k >= CELL_FOOT && k <= CELL_ON_LOAN ? TABLE + (uint32_t)(31 + k - CELL_FOOT) * CELL : 0;
@@ -153,14 +162,15 @@ uint32_t rt_groups_cells(uint32_t esp)
                 hidden_cell(to, k, viewer, staff);
                 continue;
             }
-            const char *h = groups_heading(k);
+            const char *h = groups_heading(k), *b = groups_button(k);
             memset(g_mem + to, 0, CELL);
             wr8(g_mem, to, MARK);
-            if (h) win_put_str(to + 1, h, VALUE - 2);
+            if (b) wr8(g_mem, to + 1, BUTTON_MARK);
+            if (h || b) win_put_str(to + (b ? 2 : 1), b ? b : h, VALUE - 3);
         }
     cpu.esp = keep_esp;
     groups.first = groups.table + VALUE;
-    groups.count = (uint32_t)(GROUP_COLUMNS * rows);
+    groups.count = (uint32_t)(GROUP_COLUMNS * GROUP_ROWS);
     return groups.count;
 }
 
@@ -168,25 +178,31 @@ uint32_t rt_groups_table(void) { return groups.first; }
 uint32_t rt_groups_count(void) { return groups.count; }
 
 /* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
- * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). With the
- * hidden attributes on, an area that is tall enough (rows of 18 pixels) gets more rows, up to GROUP_MAX_ROWS, for
- * more free cells: classic 220 pixels keeps 13, widescreen about 290 pixels gets 16. Arguments of the area
+ * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). Arguments of the area
  * create: 0x6e, y1, 0x30c, y2, columns, weights, rows. */
 void groups_area_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_profile_area) return;
     groups.widened = own_table();
-    groups.rows = GROUP_ROWS;
-    if (groups.widened && options_bool(OPT_HIDDEN_ATTRIBUTES)) {
-        int h = (int)rt_arg(3) - (int)rt_arg(1), n = h / 18;
-        groups.rows = n < GROUP_ROWS ? GROUP_ROWS : n > GROUP_MAX_ROWS ? GROUP_MAX_ROWS : n;
-    }
-    if (groups.widened && (int)(rt_arg(6) & 0xff) < groups.rows) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)groups.rows);
+    if (groups.widened && (int)(rt_arg(6) & 0xff) < GROUP_ROWS) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)GROUP_ROWS);
+}
+
+/* The button of the hidden attributes in place of a label of the table, with its area, column, row, style, flags
+ * and font. The label's text is below the name mark and stays the game's. */
+static void page_button(uint32_t text)
+{
+    uint32_t a[11] = {rt_arg(0), rt_arg(1), rt_arg(2), 0x30, rd16(g_mem, BUTTON_COLOUR), 0xc, 1,
+                      rd16(g_mem, BUTTON_TEXT), text, PAGE_ID, 0};
+    Cpu saved = cpu;
+    cpu.ecx = SCREENS;
+    uint32_t r = rt_callback(CELL_BUTTON, 11, a);
+    cpu = saved;
+    if (!rt_unwinding) rt_ret_stdcall(r, 9);
 }
 
 /* From the label create wrap (columns.c), before the colours: the name and value labels of a heading
- * or blank cell. */
-void groups_label_before(void)
+ * or blank cell. 1 when the label is made already (the button cell). */
+int groups_label_before(void)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), text = rt_arg(8);
     if (ret == rt_site_profile_name) {
@@ -194,11 +210,35 @@ void groups_label_before(void)
         while (m && rd8(g_mem, m) == ' ') m++;
         groups.blank_value = m && rd8(g_mem, m) == MARK;
         if (groups.blank_value) {
-            memmove(g_mem + m, g_mem + m + 1, strlen(win_str(m + 1)) + 1);
+            int button = rd8(g_mem, m + 1) == BUTTON_MARK;
+            memmove(g_mem + m, g_mem + m + 1 + button, strlen(win_str(m + 1 + button)) + 1);
+            if (button) {
+                page_button(text);
+                return 1;
+            }
             if (rd8(g_mem, m)) wr32(g_mem, cpu.esp + 4 + 4 * 7, rd16(g_mem, YELLOW));
         }
     } else if (ret == rt_site_profile_value && groups.blank_value) {
         if (text) wr8(g_mem, text, 0);
         groups.blank_value = 0;
     }
+    return 0;
+}
+
+void o_0088b2f0(void);
+
+/* The input of the Profile tab, cdecl (s16 widget), called by the profile's input 0x888260 (0x889a30) and the
+ * comparison's 0x889c30: the button changes the page and the screen builds again. */
+RT_WRAP(0088b2f0, profile_tab_input)
+{
+    int16_t w = (int16_t)rt_arg(0);
+    if (w >= 0 && options_bool(OPT_HIDDEN_ATTRIBUTES)) {
+        uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
+        if (rd16(g_mem, display + WIDGET_ID + (uint32_t)w * 0x18cu) == PAGE_ID) {
+            groups.page = !groups.page;
+            rt_ret_cdecl(REBUILD);
+            return;
+        }
+    }
+    o_0088b2f0();
 }

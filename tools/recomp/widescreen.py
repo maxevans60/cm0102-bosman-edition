@@ -330,3 +330,15 @@ from fitness_keepers import INSNS as FITNESS_INSNS  # noqa: E402
 
 assert not set(FITNESS_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(FITNESS_INSNS)
+
+# Clean sheets and the last scout rating (0.8.0 slice 21).
+from clean_sheets import INSNS as CLEAN_SHEET_INSNS, PATCHES as CLEAN_SHEET_PATCHES  # noqa: E402
+
+assert not set(CLEAN_SHEET_INSNS) & (set(INSNS) | set(PATCHES))
+assert not set(CLEAN_SHEET_PATCHES) & (set(INSNS) | set(PATCHES))
+INSNS.update(CLEAN_SHEET_INSNS)
+PATCHES.update(CLEAN_SHEET_PATCHES)
+from scout_rating import INSNS as SCOUT_RATING_INSNS  # noqa: E402
+
+assert not set(SCOUT_RATING_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(SCOUT_RATING_INSNS)

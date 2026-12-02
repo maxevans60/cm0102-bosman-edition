@@ -31,6 +31,7 @@ const char *groups_heading(int cell)
     case CELL_HEAD_MENTAL: return "Mental";
     case CELL_HEAD_PHYSICAL: return "Physical";
     case CELL_HEAD_HIDDEN: return "Hidden";
+    case CELL_HEAD_PERSONALITY: return "Personality";
     default: return NULL;
     }
 }
@@ -105,26 +106,23 @@ void groups_layout(int keeper, GroupLayout *out)
     }
 }
 
-void groups_layout_hidden(int keeper, int rows, GroupLayout *out)
+void groups_layout_hidden(int keeper, int page, GroupLayout *out)
 {
-    static const int order[] = {CELL_INJURY_PRONENESS, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY, CELL_CONSISTENCY,
-        CELL_IMPORTANT_MATCHES, CELL_NATURAL_FITNESS, CELL_PROFESSIONALISM, CELL_PRESSURE, CELL_TEMPERAMENT,
-        CELL_SPORTSMANSHIP, CELL_VERSATILITY, CELL_DIRTINESS};
-    const int n = (int)(sizeof order / sizeof order[0]);
+    static const int hidden[] = {CELL_HEAD_HIDDEN, CELL_CONSISTENCY, CELL_DIRTINESS, CELL_IMPORTANT_MATCHES,
+        CELL_INJURY_PRONENESS, CELL_NATURAL_FITNESS, CELL_ONE_ON_ONES, CELL_VERSATILITY, -1};
+    static const int personality[] = {CELL_HEAD_PERSONALITY, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY,
+        CELL_PRESSURE, CELL_PROFESSIONALISM, CELL_SPORTSMANSHIP, CELL_TEMPERAMENT, -1};
     groups_layout(keeper, out);
-    if (rows < GROUP_ROWS) rows = GROUP_ROWS;
-    if (rows > GROUP_MAX_ROWS) rows = GROUP_MAX_ROWS;
-    int next = 0, head = 1;
-    for (int c = 0; c < GROUP_COLUMNS; c++)
-        for (int r = 0; r < rows; r++) {
-            if (out->cell[c][r]) continue;
-            if (head) {
-                out->cell[c][r] = CELL_HEAD_HIDDEN;
-                head = 0;
-                continue;
-            }
-            if (keeper && order[next] == CELL_CONSISTENCY) next++;   /* shown already */
-            if (next >= n) return;
-            out->cell[c][r] = order[next++];
-        }
+    if (page) {
+        memset(out->cell[0], 0, sizeof out->cell[0]);
+        memset(out->cell[1], 0, sizeof out->cell[1]);
+        for (int r = 0; hidden[r] >= 0; r++) out->cell[0][r] = hidden[r];
+        for (int r = 0; personality[r] >= 0; r++) out->cell[1][r] = personality[r];
+    }
+    out->cell[0][GROUP_ROWS - 1] = page ? CELL_BUTTON_ATTRIBUTES : CELL_BUTTON_HIDDEN;
+}
+
+const char *groups_button(int cell)
+{
+    return cell == CELL_BUTTON_HIDDEN ? "Hidden attributes" : cell == CELL_BUTTON_ATTRIBUTES ? "All attributes" : NULL;
 }

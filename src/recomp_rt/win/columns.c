@@ -456,13 +456,13 @@ static uint32_t condition_label_colour(const char *s)
 }
 
 void o_00804100(void);
-void groups_label_before(void);
+int groups_label_before(void);
 void position_views_label_before(void);
 
 /* The label create 0x804100. */
 RT_WRAP(00804100, label_create)
 {
-    groups_label_before();
+    if (groups_label_before()) return;  /* the button of the hidden attributes took the label's place */
     position_views_label_before();      /* key attributes and position colours (position_views.c) */
     uint32_t ret = rd32(g_mem, cpu.esp);
     if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute) && options_enum(OPT_ATTRIBUTE_COLOURS) != ATTRIBUTE_COLOURS_OFF) {

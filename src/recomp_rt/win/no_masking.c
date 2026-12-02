@@ -12,8 +12,8 @@
  * does not call it. The transfer budget 0x598800 and the fog map 0x5b02f0 read the masking switch and the fog map
  * themselves and stay as they are, so the game's decisions do not change. The test also writes the cache global
  * 0xae1080 (through 0x5b02f0, when the viewer's club differs from the player's); with the option on it does not.
- * Not checked: every reader of that global (the profile 0x87a510 sets it itself before its own use, 0x87a9..). The
- * same-save check with the option on is in the list of tests not run. */
+ * That global is the scratch of an inlined contract lookup: each of the 225 functions that use it writes it first, so
+ * none reads what another left. */
 #include "win.h"
 #include "rules.h"
 

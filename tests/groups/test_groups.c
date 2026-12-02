@@ -122,38 +122,24 @@ int main(void)
         }
     }
 
-    /* Hidden attributes (0.8.0 slice 21, issue 122): they take the free cells only; the others do not move. */
-    for (int keeper = 0; keeper < 2; keeper++)
-        for (int rows = GROUP_ROWS; rows <= GROUP_MAX_ROWS; rows++) {
-            GroupLayout base, h;
-            groups_layout(keeper, &base);
-            groups_layout_hidden(keeper, rows, &h);
-            int free_cells = 0, hidden = 0, heads = 0;
-            for (int c = 0; c < GROUP_COLUMNS; c++)
-                for (int r = 0; r < GROUP_MAX_ROWS; r++) {
-                    int b = r < rows ? base.cell[c][r] : -1, k = h.cell[c][r];
-                    if (r >= rows) CHECK(k == CELL_BLANK);
-                    else if (b != CELL_BLANK) CHECK(k == b);
-                    else {
-                        free_cells++;
-                        heads += k == CELL_HEAD_HIDDEN;
-                        hidden += k != CELL_BLANK && k != CELL_HEAD_HIDDEN;
-                        CHECK(k == CELL_BLANK || k == CELL_HEAD_HIDDEN || groups_hidden_name(k));
-                    }
-                }
-            CHECK(heads == 1 && hidden == (free_cells - 1 < 13 - keeper ? free_cells - 1 : 13 - keeper));
-            CHECK(!keeper || occurs(&h, CELL_CONSISTENCY) == 1);
-            for (int k = CELL_INJURY_PRONENESS; k <= CELL_DIRTINESS; k++) {
-                int n = 0, where, off;
-                for (int c = 0; c < GROUP_COLUMNS; c++)
-                    for (int r = 0; r < GROUP_MAX_ROWS; r++) n += h.cell[c][r] == k;
-                CHECK(n <= 1 && groups_hidden_name(k) && groups_hidden_source(k, &where, &off) && off > 0);
-            }
+    /* Hidden attributes (0.8.0 slice 21, issue 122): page 0 changes one free cell, page 1 holds each of them once. */
+    for (int keeper = 0; keeper < 2; keeper++) {
+        GroupLayout base, h;
+        groups_layout(keeper, &base);
+        CHECK(base.cell[0][GROUP_ROWS - 1] == CELL_BLANK);
+        groups_layout_hidden(keeper, 0, &h);
+        CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_HIDDEN && groups_button(CELL_BUTTON_HIDDEN));
+        h.cell[0][GROUP_ROWS - 1] = CELL_BLANK;
+        CHECK(!memcmp(&base, &h, sizeof h));
+        groups_layout_hidden(keeper, 1, &h);
+        CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_ATTRIBUTES && groups_button(CELL_BUTTON_ATTRIBUTES));
+        CHECK(!memcmp(base.cell[2], h.cell[2], sizeof h.cell[2]));
+        CHECK(groups_heading(h.cell[0][0]) && groups_heading(h.cell[1][0]));
+        for (int k = CELL_ONE_ON_ONES; k <= CELL_DIRTINESS; k++) {
+            int where, off;
+            CHECK(occurs(&h, k) == 1 && groups_hidden_name(k) && groups_hidden_source(k, &where, &off) && off > 0);
         }
-    groups_layout_hidden(0, GROUP_ROWS, &l);
-    CHECK(l.cell[0][11] == CELL_HEAD_HIDDEN && l.cell[0][12] == CELL_INJURY_PRONENESS);   /* classic: one cell */
-    groups_layout_hidden(0, 99, &l);                  /* clamped to GROUP_MAX_ROWS */
-    CHECK(l.cell[1][15] != CELL_BLANK || l.cell[2][15] != CELL_BLANK || l.cell[0][15] != CELL_BLANK);
+    }
     {
         int w, o;
         CHECK(groups_hidden_source(CELL_AMBITION, &w, &o) && w == 1 && o == 0x57);
