@@ -2,7 +2,8 @@
 
 | Function | Address | What it does | What we change |
 |---|---|---|---|
-| Squad screen build (club_screen_draw_squad_tab) | 0x456900 | Builds the squad list. A name is a cell button made at 0x45ba84 (id 0x7d7, data the staff record). The club is the caller's [esp + 0x14] at that site. | Nothing. We read the name call as foreign.c does. |
+| Club screen node build | 0x454900 (pushed at 0x453e2c, 0x454444) | The top node while the squad list shows; node slot 4 is the tab (1 = squad list). A star is drawn only for this node and tab. |  |  |
+| Squad list build (club_screen_draw_squad_tab) | 0x456900 (callee, called at 0x455266) | Builds the squad list. A name is a cell button made at 0x45ba84 (id 0x7d7, data the staff record). The club is the caller's [esp + 0x14] at that site. | Nothing. We read the name call as foreign.c does. |
 | Cell button create | 0x8040a0 | Makes a button cell and returns the widget number in ax. | We wrap it only to note the widget number of a name. |
 | Label create | 0x804100 | Makes a value label. Profile and squad attribute values pass colour in the 8th argument. | The colour now comes from the chosen scheme (attr_scheme.h). Off: no change of the argument, as before. |
 | Widget draw | 0x5ee590 | Draws one widget. The runtime draws after it (names.c, views_widget_drawn). | We draw a star at the right end of a marked name widget. |

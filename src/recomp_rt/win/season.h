@@ -78,6 +78,7 @@ int season_set_new_game(int start_year, int changing_rules);
  * year gets 2001 for a save without a season part. Returns 1 with a part, 0 without one (or for a file that is
  * no save), -1 for a damaged part (year stays 2001). It only reads the file. */
 int season_of_save(const char *host, int *year);
+int season_save_refused(const char *winpath);   /* 1 when the load of the save would be refused (slice 19) */
 
 /* At each human turn (testrun.c): the test log of RECOMP_SEASON_LOG=1. */
 void season_log_turn(void);

@@ -150,13 +150,19 @@ static void box(const char *title, const char *text)
 
 static int back_to_start;           /* the host left: Network Play goes back once more, to the start screen */
 
+static int joined;                  /* this program is the joiner of a network game */
+
+int net_session_joined(void) { return joined; }
+
 void o_007fdc00(void);
 
 /* ScreenManager::run_network_client, thiscall (ScreenManager *), no arguments: the joiner's whole session. */
 RT_WRAP(007fdc00, run_network_client)
 {
     nc_host_left_clear();
+    joined = 1;
     o_007fdc00();
+    joined = 0;
     net_password_reset();          /* the join passed: the hello carried the password, and the next host gets none */
     if (rt_unwinding || !nc_host_left()) return;
     int kicked = nc_kicked();      /* read before the clear */

@@ -2246,13 +2246,13 @@ spa-187	2024	spa_second	2	22	3-6	-	-	partial: reserve teams leave their place to
 spa-188	2024	spa_second_b	3	40	2-5	-	title	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
 spa-194	2025	spa_first	1	20	-	-	-	ok	-	split	2	0	-	0	0	-	38
 spa-195	2025	spa_second	2	22	3-6	-	-	partial: reserve teams leave their place to the next club	-	split	2	0	-	0	0	-	42
-spa-196	2025	spa_second_b	3	40	2-5	-	title	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
+spa-196	2025	spa_second_b	3	40	2-5	-	-	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
 spa-202	2026	spa_first	1	20	-	-	-	ok	-	split	2	0	-	0	0	-	38
 spa-203	2026	spa_second	2	22	3-6	-	-	partial: reserve teams leave their place to the next club	-	split	2	0	-	0	0	-	42
-spa-204	2026	spa_second_b	3	40	2-5	-	title	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
+spa-204	2026	spa_second_b	3	40	2-5	-	-	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
 spa-210	2027	spa_first	1	20	-	-	-	ok	-	split	2	0	-	0	0	-	38
 spa-211	2027	spa_second	2	22	3-6	-	-	partial: reserve teams leave their place to the next club	-	split	2	0	-	0	0	-	42
-spa-212	2027	spa_second_b	3	40	2-5	-	title	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
+spa-212	2027	spa_second_b	3	40	2-5	-	-	partial: the places of each group or zone	-	split	2	0	-	0	0	-	-
 uefa-2	2001	european_cup	1	72	-	-	-	ok	-	split	-	-	-	-	-	-	-
 uefa-3	2001	european_cup	1	-1	-	-	-	ok	-	split	-	-	-	-	-	-	-
 uefa-4	2001	european_cup	1	-1	-	-	-	ok	-	split	-	-	-	-	-	-	-

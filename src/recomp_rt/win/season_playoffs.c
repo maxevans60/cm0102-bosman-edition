@@ -115,12 +115,14 @@
 #define FINAL_LEG_DAYS 3                /* a two-leg final: the second leg 3 days after the first (0x425f99) */
 
 /* The days between the two legs of the Segunda's final in the season that starts in `year`. The real gap was 3 days
- * in 2010/11 to 2019/20 and longer from 2020/21 (final legs 13 and 20 June 2021, 11 and 19 June 2022, 11 and 17 June
- * 2023, 16 and 23 June 2024, 15 and 21 June 2025, 14 and 20 June 2026: 7, 8, 6, 7, 6, 6 days; each with es.wikipedia
- * and a news page, the maintainer's notes). Later seasons keep the last gap. */
+ * in 2010/11 to 2019/20 (4 in 2014/15) and longer from 2020/21 (final legs 13 and 20 June 2021, 11 and 19 June 2022,
+ * 11 and 17 June 2023, 16 and 23 June 2024, 15 and 21 June 2025, 14 and 20 June 2026: 7, 8, 6, 7, 6, 6 days; the
+ * sources are in season_ladder_table.c, P18, whose rows give the same gaps). Later seasons keep the last gap. */
 static int final_gap(int year)
 {
     static const int gap[] = {7, 8, 6, 7, 6, 6};              /* 2020/21 to 2025/26 */
+    if (year == 2014) return 4;                               /* 17 and 21 June 2015 (en.wikipedia "2015 Segunda
+                                                               * División play-offs"; season_ladder_table.c P18) */
     if (year < 2020) return FINAL_LEG_DAYS;
     return gap[year >= 2025 ? 5 : year - 2020];
 }
@@ -898,9 +900,10 @@ static void build_stage(uint32_t obj)
     if (two) {
         /* A two-leg final at the clubs' grounds, as the semi-finals of this table (+0x21 2 legs and +0x22 4 days
          * between them, 0x572b1c, 0x572b20) and the two-leg final of BraChampCup::create_schedule 0x425c10 (+0x89 2
-         * at 0x425f92, +0x8a 3 days at 0x425f99, venue 0 at 0x425f38). final_gap() days here (3 to 2019/20, so that the play-off ends 15
-         * days after the table). The final's tie rule (+0xd) is that of the semi-finals without their fixed pairs
-         * flag 0x200 (0x572af3). Inference: +0x21 is the count of legs and +0x22 the days between them. */
+         * at 0x425f92, +0x8a 3 days at 0x425f99, venue 0 at 0x425f38). final_gap() days here (3 to 2019/20, so that
+         * the play-off ends 15 days after the table; 4 in 2014/15). The final's tie rule (+0xd) is that of the
+         * semi-finals without their fixed pairs flag 0x200 (0x572af3). Inference: +0x21 is the count of legs and +0x22
+         * the days between them. */
         uint32_t f = table + ROUND_SIZE;
         g_mem[f + 0x21] = 2;
         g_mem[f + 0x22] = (uint8_t)final_gap((int)year);

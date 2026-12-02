@@ -326,6 +326,10 @@ _Avoid_: cross play-off (that is a tie between two divisions), play-off ladder (
 The rule that a play-off or play-out is not held when one club leads the other by more than a set number of points, such as Serie B's 3rd ahead of the 4th by more than 9 points. The leading club then goes up, or the trailing club goes down (0.7.4).
 _Avoid_: gap rule of a split (a split text that the encoder cannot read), points cap
 
+**Subgroups**:
+A season of a group in two phases in one table: first the clubs play in two subgroups, then in sections by their subgroup place, each club against the clubs of the other subgroup, with every point and goal kept, such as the Segunda División B of 2020/21 (0.7.4).
+_Avoid_: split (one table that splits after a set number of matches), zones, sub-groups
+
 **Level-points rule**:
 The rule that a two-leg play-off final or play-out goes to extra time and penalties on a level aggregate only when its two clubs ended level on points; otherwise the better-placed club goes through, as in Serie B from 2015/16 (0.7.4).
 _Avoid_: tie-break (a match between level clubs of a table), away goals rule

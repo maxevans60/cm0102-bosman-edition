@@ -249,14 +249,11 @@ static int on_top(void)
 /* The widget draw wrap (names.c) calls this after the game draws widget w (an address): the drawings of the
  * Compare tab, of the Choose Season screen and the stars of Best XI, on the game's draw surface, so the screen
  * dumps hold them too. */
-void star_players_widget_drawn(uint32_t w);
-
 void views_widget_drawn(uint32_t w)
 {
     compare_widget_drawn(w);
     season_screen_widget_drawn(w);      /* the Choose Season screen (0.6.0 slice 13) */
     setup_widget_drawn(w);              /* the changing rules button of Setup Game */
-    star_players_widget_drawn(w);       /* the stars of the squad list (0.8.0 slice 15) */
     if (!star_count || !on_top() || rd32(g_mem, NO_DRAW)) return;
     uint32_t first = display() + WIDGETS;
     if (w < first || (w - first) % WIDGET_SIZE) return;

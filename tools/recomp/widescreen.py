@@ -175,6 +175,12 @@ from league_sizes_ita import INSNS as ITA_SIZE_INSNS  # noqa: E402
 assert not set(ITA_SIZE_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(ITA_SIZE_INSNS)
 
+# Load every player (0.8.0 slice 9): the trim of the staff table and the spare rows of the load (load_all.py).
+from load_all import INSNS as LOAD_ALL_INSNS  # noqa: E402
+
+assert not set(LOAD_ALL_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(LOAD_ALL_INSNS)
+
 # New divisions (0.6.0 slice 20): the club count of the 3. Liga in the German Regional object (new_divisions.py).
 from new_divisions import INSNS as DIVISION_INSNS, PATCHES as DIVISION_PATCHES  # noqa: E402
 
@@ -280,3 +286,47 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
+
+# Inflation (0.8.0 slice 13): the money constants that no wrap covers.
+from inflation import INSNS as INFLATION_INSNS  # noqa: E402
+
+assert not set(INFLATION_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(INFLATION_INSNS)
+
+# Blank name rows for real new players (0.8.0 slice 32).
+from name_rows import INSNS as NAME_ROWS_INSNS  # noqa: E402
+
+assert not set(NAME_ROWS_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(NAME_ROWS_INSNS)
+# The rule options for new players, retirements and the new game's data (0.8.0 slices 10 and 28).
+from regen_rules import INSNS as REGEN_INSNS, PATCHES as REGEN_PATCHES  # noqa: E402
+
+assert not set(REGEN_INSNS) & (set(INSNS) | set(PATCHES)) and not set(REGEN_PATCHES) & (set(PATCHES) | set(INSNS))
+INSNS.update(REGEN_INSNS)
+PATCHES.update(REGEN_PATCHES)
+
+# The transfer, contract and loan rule options (0.8.0 slices 26 and 27).
+from rule_transfers import INSNS as RULE_TRANSFER_INSNS  # noqa: E402
+
+assert not set(RULE_TRANSFER_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(RULE_TRANSFER_INSNS)
+from rule_loans import INSNS as RULE_LOAN_INSNS  # noqa: E402
+
+assert not set(RULE_LOAN_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(RULE_LOAN_INSNS)
+# The under-offer mark of a private bid (0.8.0 slice 6).
+from private_bids import INSNS as PRIVATE_BIDS_INSNS  # noqa: E402
+
+assert not set(PRIVATE_BIDS_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(PRIVATE_BIDS_INSNS)
+# The rule option for the Creativity and Marking faults of the match engine (0.8.0 slice 11).
+from creativity_marking import INSNS as CREATIVITY_INSNS  # noqa: E402
+
+assert not set(CREATIVITY_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(CREATIVITY_INSNS)
+
+# The rule options for fitness and goalkeepers (0.8.0 slice 29).
+from fitness_keepers import INSNS as FITNESS_INSNS  # noqa: E402
+
+assert not set(FITNESS_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(FITNESS_INSNS)

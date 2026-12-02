@@ -45,6 +45,11 @@ int main(void)
     CHECK(season_tie_away("bel_fa_cup", 2020) == SEASON_TIE_AWAY_YES, "Belgian Cup 2020");
     CHECK(season_tie_away("bel_fa_cup", 2021) == SEASON_TIE_AWAY_NO, "Belgian Cup 2021");
     CHECK(season_tie_away("bel_fa_cup", 2040) == SEASON_TIE_AWAY_NO, "Belgian Cup 2040 (the last row stays)");
+    /* The Segunda's promotion play-off (0.7.4 item P18): away goals 2010/11 to 2020/21, none from 2021/22. */
+    CHECK(season_tie_away("spa_second", 2009) == SEASON_TIE_KEEP, "Segunda 2009");
+    CHECK(season_tie_away("spa_second", 2010) == SEASON_TIE_AWAY_YES, "Segunda 2010");
+    CHECK(season_tie_away("spa_second", 2020) == SEASON_TIE_AWAY_YES, "Segunda 2020");
+    CHECK(season_tie_away("spa_second", 2021) == SEASON_TIE_AWAY_NO, "Segunda 2021");
     /* The Libertadores object holds edition Y as year Y - 1 (its constructor takes the game year, 0x831a96). */
     CHECK(season_tie_away("conmebol_liber", 2003) == SEASON_TIE_AWAY_NO, "Libertadores 2003");
     CHECK(season_tie_away("conmebol_liber", 2004) == SEASON_TIE_AWAY_YES, "Libertadores 2004 (the 2005 edition)");

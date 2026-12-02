@@ -140,6 +140,25 @@ The season is the start year of the rules row of the edition. A table bracket ta
 
 Limits: the league must be a plain league with no stages of its own and no other play-off kind in that season. A split league qualifies (the split keeps no stage), so a bracket can take clubs of both sections from the final table, and a later bracket can bring in a club of the top section by its table place. The Belgian First Division keeps its own stages (`season_bel_playoffs.c`). A play-off group (Greece) is the group shape of slice 4. A club from another division needs a change of the shape: tell the lead.
 
+The days between the legs (slice 11, approved shape change). Every two-leg round takes the gap of EngFirst's semi-finals (4 days, +0x22 of its round table, 0x572b20). A row can give its two-leg final another gap with the last field, `final_gap` (days from the first leg to the second; 0: 4). `season_ladder_leg_gap` gives the gap of each round, and `stage_days` writes it to +0x22 of the round. The Segunda's rows (P18) use it: 3 days to 2019/20 (4 in 2014/15), then 7, 8, 6, 7 and 6.
+
+## The subgroups (slice 11)
+
+`src/recomp_rt/win/season_subgroups.h`, pure part `season_subgroups_plan.c` (ctest `season_subgroups`), game part `season_subgroups.c`. The real form is the Segunda División B 2020/21 (S14).
+
+A group of clubs plays its season in two phases in its one table. Phase 1: the clubs split into two subgroups, and each subgroup plays a round robin of its own. Phase 2: the clubs split into sections by their place in their subgroup, and in each section every club meets each club of the other subgroup, home and away. The clubs keep every point and goal of phase 1. The table keeps each subgroup together in phase 1 and each section together in phase 2. The group can be a league object or a League_Stage group of a tier (SpaSecondB's groups in slots 0 to 2, and the fifth of 2020/21 in slot 3).
+
+How a nation calls it:
+
+1. Add one row to `season_subgroups_rows` in `season_subgroups_plan.c`: the file, the first and last season of the rules rows, a part of the row's split text, the meetings of phase 1 and of phase 2, the count of sections, and the cuts (section k holds the subgroup places `cut[k-1] + 1` to `cut[k]`) and the base size (a subgroup of more clubs has that many more in its second section).
+2. That is all for the matches: the wrap of `League::create_fixtures` 0x6835c0 gives phase 1 as a fixed list, and the wrap of `League::update_for_date` 0x6847c0 makes phase 2 on the first day that every club has played phase 1. Phase 1 takes the round table's days before the last ones, spread; phase 2 the last days. A club of the real season takes its real subgroup (`season_spa_groups_sub`). The other subgroup places come from the original's compare of the group deals (0x53fd40, the city's latitude), then the club id, so the same clubs always make the same subgroups.
+3. The nation's code reads the outcome: `season_subgroups_section_of(group, club)` and the table order (`season_po_order`) give each club's section and place. It sets the statuses itself, and it sets the places +0xbe to +0xc1 of each group to 0 so that no place moves by itself. Spain: `season_spa_playoffs.c` (S14).
+4. Set the item to done in the items file and run the format-row check over the nation. The table's key of such a row is the encoder's (S14's row is `gap`), so the check compares no structure.
+
+The state: once phase 2 is made, the last byte of each row's position array holds 0x70 plus the club's section. The League save keeps the rows and their arrays, so the save format does not change. The table order (+0xa3) is set again after a load. `League::check_complete` takes each club's own count of matches (`rt_league_played_target`).
+
+Limits: two subgroups; a round of the round table holds at most clubs / 2 matches (a club rests where its subgroup or section is odd); the round table needs as many days as both phases.
+
 ## The shapes of slice 4: group, final and title
 
 Slice 4 owns `group:N`, `final:N` and `title:N`. Its proofs are P49 (the Greek promotion play-off group, 2009/10 to 2012/13) and S02 (the K League's two stages and championship, 2004 to 2006). The builders are in `src/recomp_rt/win/season_po_shapes.h`, the pure plans in `season_po_plan.h` (ctest `season_po_plan`).

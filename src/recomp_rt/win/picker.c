@@ -575,6 +575,36 @@ int picker_compute_view(uint32_t club, uint32_t team_index, int kind, const uint
     return n;
 }
 
+/* The rating of each player of the club's squad for the star players of the squad list (star_players.c): his
+ * best value over the 11 slots of the formation, from the attributes that the viewer's screens show. Only
+ * reads the player records and the attribute getters 0x543280 and 0x5431e0. It makes no fixture search
+ * (next_fixture allocates on the game's heap) and asks no availability (0x7757d0): an injured or banned player
+ * has a rating too. A player who takes no slot, or whose key attributes are all hidden, has none and is not
+ * listed. Returns the count of players listed, at most max. */
+int picker_ratings(uint32_t club, const uint16_t *formation, uint32_t viewer, uint32_t *ids, int *rating, int max)
+{
+    int n = 0;
+    for (uint32_t i = 0; i < 50 && n < max; i++) {
+        uint32_t staff = rd32(g_mem, club + SQUAD + 4 * i);
+        if (!staff || !rd32(g_mem, staff + PLAYER_DATA)) continue;
+        if (rd32(g_mem, staff) >= rd32(g_mem, STAFF_COUNT)) continue;     /* a virtual player */
+        Candidate c;
+        memset(&c, 0, sizeof c);
+        c.staff = staff;
+        c.data = rd32(g_mem, staff + PLAYER_DATA);
+        for (uint32_t k = 1; k <= ATTRIBUTES; k++) c.attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
+        int best = -1;
+        for (int s = 0; s < SLOTS; s++) {
+            int v = value(&c, formation[s]);
+            if (v > best) best = v;
+        }
+        if (best < 0) continue;
+        ids[n] = staff;
+        rating[n++] = best;
+    }
+    return n;
+}
+
 /* Squad depth (Q106, Q107, Q161): for each row, every player of the squad who can take one of its slots,
  * unavailable players too, with his best value over the row's slots (and the fit there). xi's players in
  * the row's slots rank as the best available players (their value raised to the highest value of the
