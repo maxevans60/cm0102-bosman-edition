@@ -128,6 +128,11 @@ if(NOT WIN32)
         src/recomp_rt/host/posix.c)
     target_include_directories(options_test PRIVATE src/recomp_rt/win)
     add_test(NAME options COMMAND options_test)
+    # The rule options and their save part (0.8.0 slice 5).
+    add_executable(rules_test tests/rules/test_rules.c src/recomp_rt/win/rules.c src/recomp_rt/win/save_part.c
+        src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
+    target_include_directories(rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME rules COMMAND rules_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)

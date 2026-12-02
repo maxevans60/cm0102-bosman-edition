@@ -24,7 +24,7 @@ static void put(const char *text)
 
 static char *get(void)
 {
-    static char buf[16384];
+    static char buf[65536];
     FILE *f = host_fopen(path, "r");
     size_t n = f ? fread(buf, 1, sizeof buf - 1, f) : 0;
     if (f) fclose(f);
@@ -78,6 +78,8 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_CHANGING_RULES) == 1);
     CHECK(options_bool(OPT_ONLINE_PLAY) == 1);
     CHECK(options_bool(OPT_SQUAD_NUMBERS_99) == 0);
+    for (int id = OPT_RULE_NO_UNPROTECTED; id <= OPT_RULE_INFLATION; id++)      /* 0.8.0 slice 5 */
+        CHECK(options_enum((OptionId)id) == 0 && !strcmp(options_string((OptionId)id), "off"));
     CHECK(options_enum(OPT_DATABASE) == DATABASE_3960);
     CHECK(!strcmp(options_string(OPT_DATABASE), "3.9.60"));   /* item 11 of 0.6.1: the original data */
     CHECK(options_enum(OPT_SEASON) == 0 && !strcmp(options_string(OPT_SEASON), "2001/02"));
@@ -108,13 +110,16 @@ int main(void)
     CHECK(strstr(get(), "full_player_search = on makes the player search list every player") != NULL);
     CHECK(strstr(get(), "\nchanging_rules = on\n") != NULL);
     CHECK(strstr(get(), "changing_rules = on lets the rules of each league and cup change each July") != NULL);
+    CHECK(strstr(get(), "\nno_unprotected_contracts = off\n") != NULL);
+    CHECK(strstr(get(), "# more_loans = off|2|3|4|5|6|7|8|9 (More loans per club).") != NULL);
+    CHECK(strstr(get(), "\ninflation = off\n") != NULL);
     CHECK(strstr(get(), "\nonline_play = on\n") != NULL);
     CHECK(strstr(get(), "\nsquad_numbers_99 = off\n") != NULL);
     CHECK(strstr(get(), "squad_numbers_99 = on lets a new game keep database squad numbers") != NULL);
     CHECK(strstr(get(), "online_play = on shows online games in the game list") != NULL);
     CHECK(strstr(get(), "\nseason = 2001/02\n") != NULL);
     CHECK(strstr(get(), "season = the season of a new game, 2001/02 to 2026/27.") != NULL);
-    static char first[16384];
+    static char first[65536];
     snprintf(first, sizeof first, "%s", get());
     options_load(path);                         /* a second start changes nothing */
     CHECK(!strcmp(first, get()));
@@ -151,7 +156,7 @@ int main(void)
         CHECK(has_one_line(t, (OptionId)id));
         CHECK(has_one_comment(t, (OptionId)id));
     }
-    static char again[16384];
+    static char again[65536];
     snprintf(again, sizeof again, "%s", t);
     options_load(path);                         /* the added lines are not added twice */
     CHECK(!strcmp(again, get()));
@@ -337,7 +342,7 @@ int main(void)
     free(big);
 
     /* 8. options_set: switches, choices and text, through the temporary file and a rename. */
-    char tmp2[1100], bak2[1100], snap[16384];
+    char tmp2[1100], bak2[1100], snap[65536];
     snprintf(tmp2, sizeof tmp2, "%s.tmp", path);
     snprintf(bak2, sizeof bak2, "%s.bak", path);
     /* 8a. A switch: the line changes, the comments, the other lines and the CRLF stay. */

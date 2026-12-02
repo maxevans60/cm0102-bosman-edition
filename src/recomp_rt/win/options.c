@@ -73,6 +73,11 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.8.0 slice 15 (issue 123): read when a squad list is built (star_players.c). */
     [OPT_STAR_PLAYERS] = {"star_players", KIND_SWITCH, "on", NULL,
         "star_players = on shows a star beside the three best players of a squad list, by the best XI rating (only the attributes that your manager can see). It changes no game decision."},
+    /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
+#define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
+        key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},
+    RULE_LIST(X)
+#undef X
 };
 
 #define TEXT_MAX 1100
@@ -120,6 +125,14 @@ static void legacy_word(int id, char *word)
     if (on >= 0) snprintf(word, TEXT_MAX, "%s", on ? "bosman" : "off");
 }
 
+/* A rule option of off and on takes the words of a switch too. */
+static void rule_switch_word(const OptionDef *d, char *word)
+{
+    if (d->kind != KIND_ENUM || strcmp(d->values, "off|on")) return;
+    int on = parse_switch(word);
+    if (on >= 0) strcpy(word, on ? "on" : "off");
+}
+
 static void reset(void)
 {
     for (int id = 0; id < OPT_COUNT; id++) {
@@ -151,6 +164,7 @@ static void set_value(const char *path, int id, const char *value)
     }
     lower(word);
     legacy_word(id, word);
+    rule_switch_word(d, word);
     int ok = d->kind == KIND_SWITCH ? parse_switch(word) >= 0 : parse_enum(d->values, word) >= 0;
     if (ok) {
         snprintf(text_value[id], TEXT_MAX, "%s", word);
@@ -309,6 +323,7 @@ static int normalise(int id, const char *value, char *out)
     if (is_custom_database(id, out)) return 1;
     lower(out);
     legacy_word(id, out);
+    rule_switch_word(d, out);
     if (d->kind == KIND_SWITCH) {
         int on = parse_switch(out);
         if (on < 0) return 0;
