@@ -133,6 +133,10 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # The sums of the transfer, contract and loan rule options (0.8.0 slices 26 and 27).
+    add_executable(rule_transfers_test tests/rules/test_transfers_loans.c src/recomp_rt/win/rule_loan_text.c)
+    target_include_directories(rule_transfers_test PRIVATE src/recomp_rt/win)
+    add_test(NAME rule_transfers COMMAND rule_transfers_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)

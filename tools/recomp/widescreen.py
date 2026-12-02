@@ -280,3 +280,9 @@ from player_setup import INSNS as PLAYER_SETUP_INSNS  # noqa: E402
 
 assert not set(PLAYER_SETUP_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PLAYER_SETUP_INSNS)
+
+# The transfer and contract rule options (0.8.0 slice 26).
+from rule_transfers import INSNS as RULE_TRANSFER_INSNS  # noqa: E402
+
+assert not set(RULE_TRANSFER_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(RULE_TRANSFER_INSNS)

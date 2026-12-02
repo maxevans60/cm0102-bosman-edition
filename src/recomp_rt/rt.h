@@ -756,6 +756,21 @@ uint32_t rt_net_classic_y(uint32_t v, int far_edge);
 uint32_t rt_net_screen_x(uint32_t v, int far_edge);
 uint32_t rt_net_screen_y(uint32_t v, int far_edge);
 void rt_net_rect_in16(uint32_t x1_at, uint32_t y1_at, uint32_t x2_at, uint32_t y2_at);
+/* The transfer and contract rule options (0.8.0 slice 26, win/rule_transfers.c, tools/recomp/rule_transfers.py). */
+uint32_t rt_transfer_rule(uint32_t id);      /* 1 when the rule option is on */
+uint32_t rt_wage_asked(uint32_t type);
+uint32_t rt_signing_fee(uint32_t fee);
+uint32_t rt_hearing_days(uint32_t days);
+uint32_t rt_euro_mark(uint32_t staff, uint32_t fixture, uint32_t mark);
+/* The loan rule options (0.8.0 slice 27, win/rule_loans.c, tools/recomp/rule_loans.py). */
+uint32_t rt_loan_rule(uint32_t id);          /* 1 when the rule option is on */
+uint32_t rt_loan_limit(uint32_t original);   /* the most loans, the original's number or more */
+void rt_loan_message(uint32_t text, uint32_t original);
+uint32_t rt_loan_offer_permit(uint32_t needs);
+uint32_t rt_loan_permit(uint32_t staff, uint32_t club, uint32_t needs);
+uint32_t rt_ai_loan_permit(uint32_t entry_flags);
+void rt_loan_signed(uint32_t staff);
+void rt_loan_end_mark(uint32_t staff);
 
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }
