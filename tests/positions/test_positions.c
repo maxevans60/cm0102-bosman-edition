@@ -48,6 +48,8 @@ int main(void)
     /* A striker whose AM rating ties his F rating gets the forward keys; a wing-back is a wide defender. */
     ratings(r, 1, 1, 2, 2, 8, 15, 15, 2, 9, 9, 9);
     CHECK(pk_main_role(r) == ROLE_FC);
+    ratings(r, 1, 1, 15, 2, 8, 3, 15, 2, 9, 9, 9);
+    CHECK(pk_main_role(r) == ROLE_DC);                     /* a D and F tie: the first, D */
     ratings(r, 1, 1, 5, 2, 9, 3, 3, 17, 18, 4, 6);
     CHECK(pk_main_role(r) == ROLE_DLR);                    /* wide, the wing-back rating 17 beats M 9 */
     ratings(r, 1, 1, 5, 2, 9, 3, 3, 17, 6, 6, 18);
