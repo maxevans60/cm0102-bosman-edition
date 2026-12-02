@@ -133,6 +133,10 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # The manager rule options (0.8.0 slice 8).
+    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
+    target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME manager_options COMMAND manager_options_test)
     # Load every player (0.8.0 slice 9): the copy order of the trim and the spare rows.
     add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
     target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)

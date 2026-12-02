@@ -18,7 +18,7 @@ CALLBACK_FILES = ("picker.c", "assistant.c", "commentary.c", "holiday_next.c", "
                   "season_super_cups.c", "season_new_cups.c", "season_cup_groups.c",
                   "season_club_cups.c", "season_playoffs.c", "season_ned_playoff.c", "season_nl.c", "season_nl_euro.c", "season_nl_wc.c",
                   "season_gold_cup.c", "season_divisions.c", "season_tur_groups.c", "season_pol_first.c", "screen_sweep.c",
-                  "season_national_fill.c", "news_text.c")
+                  "season_national_fill.c", "news_text.c", "manager_options.c")
                                 # in src/recomp_rt/win
 
 # address: (bytes of the first eight, name)

@@ -62,6 +62,7 @@
  * the vector, ecx = the upper half of the player pointer and the sign-extended byte at staff + 0x58 in cx, and
  * edx = the staff. */
 #include "win.h"
+#include "manager_options.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -474,7 +475,9 @@ RT_WRAP(0069ba50, job_vacancy_index)
 {
     if (!vacancy_depth++) vacancy_esp = cpu.esp;
     ridx.valid = 0;
+    manager_vacancy_begin(rt_arg(0));
     o_0069ba50();
+    manager_vacancy_end();
     ridx.valid = 0;
     if (--vacancy_depth < 0 || rt_unwinding) vacancy_depth = 0;
 }

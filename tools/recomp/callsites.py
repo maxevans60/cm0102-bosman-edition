@@ -77,6 +77,16 @@ CALL_SITES = {
     "permit_check_b": (0x8C7872, 0x8C7560),
     "permit_complete": (0x8C3902, 0x8C7560),
     "permit_decide": (0x8C391B, 0x8C7950),
+    # Manager options (0.8.0 slice 8, manager_options.c): the job scores of an application 0x69ca00 and of a vacancy
+    # 0x69ba50, and the tests of club_can_be_managed 0x544820 for the two buttons of a club screen 0x482a40 and the
+    # Job Information list 0x6b0b10 (docs/research/2026-12-02-manager-options-0.8.0.md).
+    "job_apply": (0x69CCED, 0x69D1B0),
+    "job_pick": (0x69BE55, 0x69D1B0),
+    "job_rumour": (0x69BFC4, 0x69D1B0),
+    "button_apply": (0x482CAC, 0x544820),
+    "button_control": (0x482A6A, 0x544820),
+    "job_list": (0x6B0FFF, 0x544820),
+    "job_missing": (0x69D09B, 0x544820),          # fix_missing_jobs 0x69d060
 }
 
 SITES = {addr: (name, target) for name, (addr, target) in CALL_SITES.items()}
