@@ -294,6 +294,13 @@ void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2
  * mode. The constants of tools/recomp/widescreen.py read these. */
 extern uint32_t rt_screen_w, rt_screen_h;
 
+/* Screen fixes (0.8.0 slice 18). rt_text_size (win/text_size.c): a text size, baseline or line height of the
+ * font engine, times 1.2 in widescreen with text_size = large, else unchanged (tools/recomp/text_size.py).
+ * rt_squad_edge (win/squad_columns.c): the value that the squad list compares ebx with at 0x45c016: 4, or 8
+ * for three columns (tools/recomp/squad_columns.py). */
+uint32_t rt_text_size(uint32_t v);
+uint32_t rt_squad_edge(void);
+
 /* The start year of the game (0.6.0 slice 11, src/recomp_rt/win/season.c): 2001 in the base game. The year
  * sites of tools/recomp/seasons.py read it in place of the constants 2001, 2002 and 2003. */
 extern uint32_t rt_season_year;

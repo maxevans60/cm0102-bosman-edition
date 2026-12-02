@@ -128,6 +128,10 @@ if(NOT WIN32)
         src/recomp_rt/host/posix.c)
     target_include_directories(options_test PRIVATE src/recomp_rt/win)
     add_test(NAME options COMMAND options_test)
+    # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
+    add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
+    target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)
+    add_test(NAME screen_text COMMAND screen_text_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)

@@ -146,7 +146,7 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define MANAGERS 15
 #define LIST_BOTTOM 505             /* the Kick list ends above Close (509) */
 
-typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH } RowKind;
+typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH, ROW_CHOICE } RowKind;
 
 typedef struct {
     int tab;                        /* 1 Graphics, 2 Game, 3 Network, 4 Squads */
@@ -154,7 +154,14 @@ typedef struct {
     RowKind kind;
     const char *label;
     const char *note;
+    const char *const *texts;       /* ROW_CHOICE: the two buttons, and the words that settings.txt gets */
+    const char *const *words;
 } Row;
+
+/* The two choices of the 0.8.0 screen rows (slice 18). The first is today's look. */
+static const char *const size_text[] = {"Normal", "Large"}, *const size_word[] = {"normal", "large"};
+static const char *const cards_text[] = {"Normal", "Small"}, *const cards_word[] = {"normal", "small"};
+static const char *const squad_text[] = {"Two", "Three"}, *const squad_word[] = {"two", "three"};
 
 static const Row rows[] = {
     {1, OPT_DISPLAY, ROW_DISPLAY, "Display mode", "Applies at the next start"},
@@ -166,6 +173,14 @@ static const Row rows[] = {
     {1, OPT_FOREIGN_COLOURS, ROW_SWITCH, "Foreign colours", ""},
     {1, OPT_MATCH_COLUMNS, ROW_SWITCH, "Match columns", "When the tactics or\nmatch screen opens next"},
     {1, OPT_ATTRIBUTE_GROUPS, ROW_SWITCH, "Attribute groups", "When a profile opens next"},
+    /* 0.8.0 slice 18. The Graphics tab is full: the tab scrolls once slice 5 has landed. */
+    {1, OPT_TEXT_SIZE, ROW_CHOICE, "Text size", "Applies at the next start\nWidescreen only", size_text, size_word},
+    {1, OPT_SIDE_BAR_TEXT, ROW_CHOICE, "Side bar text", "When a screen opens next", size_text, size_word},
+    {1, OPT_RATING_COLOURS, ROW_SWITCH, "Rating colours", "When the match screen\nopens next"},
+    {1, OPT_CARD_ICONS, ROW_CHOICE, "Card icons", "When the match screen\nopens next", cards_text, cards_word},
+    {1, OPT_ASSIST_ICONS, ROW_SWITCH, "Assist icons", "When the match screen\nopens next"},
+    {1, OPT_GOAL_DIFFERENCE, ROW_SWITCH, "Goal difference", "When a table opens next"},
+    {1, OPT_SQUAD_COLUMNS, ROW_CHOICE, "Squad columns", "Widescreen only\nWhen a squad opens next", squad_text, squad_word},
     {2, OPT_SPACE_TO_CONTINUE, ROW_SWITCH, "Space to continue", ""},
     {2, OPT_SHORTCUTS, ROW_SWITCH, "Shortcut keys", ""},
     {2, OPT_CLICKABLE_NAMES, ROW_SWITCH, "Clickable names", ""},
@@ -323,8 +338,14 @@ static int open_save_folder(const char *dir)
 static int current_index(const Row *r)
 {
     if (r->kind == ROW_SWITCH) return options_bool(r->id) ? 0 : 1;
-    if (r->kind == ROW_DISPLAY) return options_enum(r->id);
+    if (r->kind == ROW_DISPLAY || r->kind == ROW_CHOICE) return options_enum(r->id);
     return 0;
+}
+
+/* The text of button i of a row. */
+static const char *value_text(const Row *r, int i)
+{
+    return r->kind == ROW_SWITCH ? switch_text[i] : r->kind == ROW_CHOICE ? r->texts[i] : display_text[i];
 }
 
 /* Column weights: the label, three values and the note, as wide as the original's columns allow (Game
@@ -386,7 +407,7 @@ static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, u
     int a = area(ROW_X1, y1, ROW_X2, y2, 4, weights_two, 1, 0);
     plain(a, 0, r->label, 3, light);
     for (int i = 0; i < 2; i++) {
-        const char *s = r->kind == ROW_SWITCH ? switch_text[i] : display_text[i];
+        const char *s = value_text(r, i);
         if (i == cur) current(a, i + 1, s);
         else choice(a, i + 1, s, VALUE_ID, (uint32_t)index * 16u + (uint32_t)i, green);
     }
@@ -668,6 +689,7 @@ static void apply(const Row *r, int index, int value)
     const char *word = NULL;
     if (r->kind == ROW_SWITCH && value < 2) word = switch_word[value];
     if (r->kind == ROW_DISPLAY && value < 2) word = display_word[value];
+    if (r->kind == ROW_CHOICE && value < 2) word = r->words[value];
     if (!word) return;
     char old[1100];
     snprintf(old, sizeof old, "%s", options_string(r->id));

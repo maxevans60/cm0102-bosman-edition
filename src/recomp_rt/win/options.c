@@ -70,6 +70,21 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.7.3 slice 13 (issue 140): read at each new number (squad_numbers.c). */
     [OPT_SQUAD_NUMBERS_99] = {"squad_numbers_99", KIND_SWITCH, "off", NULL,
         "squad_numbers_99 = on lets a new game keep database squad numbers from 51 to 99, and gives a signing a number up to 99 when 1 to 50 are taken. off gives no new number above 50. In a network game the host's setting applies."},
+    /* 0.8.0 slice 18 (issues 60, 82, 83, 103, 105, 118): display only, each default is today's look. */
+    [OPT_TEXT_SIZE] = {"text_size", KIND_ENUM, "normal", "normal|large",
+        "text_size = large draws the text of widescreen mode about 20 percent bigger. Read at start. Classic mode and the Traditional font keep their size."},
+    [OPT_SIDE_BAR_TEXT] = {"side_bar_text", KIND_ENUM, "normal", "normal|large",
+        "side_bar_text = large draws the items of the side bar (the date, Continue Game, the manager's name, Competitions, Nations & Clubs, Find, Game Options) in a bigger font."},
+    [OPT_RATING_COLOURS] = {"rating_colours", KIND_SWITCH, "off", NULL,
+        "rating_colours = on colours the match ratings of the match screens: red below 5, amber 5 and 6, light green 7, bright green from 8."},
+    [OPT_CARD_ICONS] = {"card_icons", KIND_ENUM, "normal", "normal|small",
+        "card_icons = small draws the yellow and red card boxes of the Player Ratings view of the match screen narrower."},
+    [OPT_ASSIST_ICONS] = {"assist_icons", KIND_SWITCH, "off", NULL,
+        "assist_icons = on adds a column to the Player Ratings view of the match screen with an A for each assist of a player."},
+    [OPT_GOAL_DIFFERENCE] = {"goal_difference", KIND_SWITCH, "off", NULL,
+        "goal_difference = on adds a GD column (goals for minus goals against) to the league tables of the competition screen."},
+    [OPT_SQUAD_COLUMNS] = {"squad_columns", KIND_ENUM, "two", "two|three",
+        "squad_columns = three lists the players of the Position(s) squad view in three columns instead of two (widescreen only)."},
 };
 
 #define TEXT_MAX 1100
