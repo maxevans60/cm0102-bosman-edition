@@ -125,11 +125,15 @@ static void the_club(void)
 {
     RealClub c[] = {{"FC Heim 1846", "Germany", "1. FC Heim|Heimer SB"}, {"FC Heim 1846", "Austria", "Wrong"}};
     RealPlayer r = {.club = "FC Heim 1846", .club_nation = "Germany"}, none = {.club = "", .club_nation = ""};
-    CHECK(real_club_match(&r, c, 2, "FC HEIM 1846", "Germany") == 3);
-    CHECK(real_club_match(&r, c, 2, "1. FC Heim", "Germany") == 2 && real_club_match(&r, c, 2, "Heimer SB", "Germany") == 2);
-    CHECK(!real_club_match(&r, c, 2, "FC Heim 1846", "Austria") && !real_club_match(&r, c, 2, "Wrong", "Germany"));
-    CHECK(!real_club_match(&r, c, 2, "", "Germany") && !real_club_match(&r, c, 2, "Heimer", "Germany"));
-    CHECK(!real_club_match(&none, c, 2, "", ""));
+    RealNation k[] = {{"Serbia", "Yugoslavia"}, {"China", "China PR"}};
+    RealPlayer z = {.club = "FK Red", .club_nation = "Serbia"};
+    CHECK(real_club_match(&z, c, 2, k, 2, "FK Red", "Yugoslavia") == 3 && real_club_match(&z, c, 2, k, 2, "FK Red", "Serbia") == 3);
+    CHECK(!real_club_match(&z, c, 2, k, 2, "FK Red", "China PR") && !real_club_match(&z, c, 2, k, 2, "FK Red", "China"));
+    CHECK(real_club_match(&r, c, 2, k, 2, "FC HEIM 1846", "Germany") == 3);
+    CHECK(real_club_match(&r, c, 2, k, 2, "1. FC Heim", "Germany") == 2 && real_club_match(&r, c, 2, k, 2, "Heimer SB", "Germany") == 2);
+    CHECK(!real_club_match(&r, c, 2, k, 2, "FC Heim 1846", "Austria") && !real_club_match(&r, c, 2, k, 2, "Wrong", "Germany"));
+    CHECK(!real_club_match(&r, c, 2, k, 2, "", "Germany") && !real_club_match(&r, c, 2, k, 2, "Heimer", "Germany"));
+    CHECK(!real_club_match(&none, c, 2, k, 2, "", ""));
     CHECK(real_club_better(0, 5000, 1, 100, 100) && !real_club_better(1, 100, 0, 5000, 100));
     CHECK(real_club_better(1, 9000, 1, 5200, 100) && !real_club_better(1, 5000, 1, 5000, 100));
 }
@@ -159,7 +163,10 @@ static void bytes(void)
     CHECK((int8_t)p[0x1e] >= -95 && (int8_t)p[0x1e] <= 0);
     r.positions[0] = 18;                    /* a goalkeeper: only that */
     real_player_make(&r, 0, p, m, rnd);
-    CHECK(p[0x0f] == 20 && p[0x14] == 1 && p[0x17] == 1);
+    CHECK(p[0x0f] == 20 && p[0x14] == 1 && p[0x17] == 1 && p[0x2e] == 15);
+    r.attributes[0x2e - 0x1b] = 7;
+    real_player_make(&r, 0, p, m, rnd);
+    CHECK(p[0x2e] >= 5 && p[0x2e] <= 10);
     for (int i = 0; i < 200; i++) {
         real_player_make(&r, 4, p, m, rnd);
         CHECK(m[6] >= 1 && m[6] <= 20 && m[7] >= 1 && m[7] <= 20);

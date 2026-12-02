@@ -47,6 +47,7 @@
 #define STAFF_STATE 0xae2d0cu       /* 0x4f bytes a staff: +0 the contract, +0xb the flags */
 #define STATE_SIZE 0x4fu
 #define NEWS 0xb7431cu
+#define TRAINING 0xde1f44u          /* the training manager */
 
 #define PART_NAME "bosman_real_players.dat"
 #define PART_MIN 16u
@@ -309,7 +310,7 @@ static uint32_t club_for(const RealPlayer *r, int nation, int *real)
     for (int i = 0; i < n; i++) {
         uint32_t c = table + (uint32_t)i * CLUB_SIZE, where = rd32(g_mem, c + 0x53);
         if (!where) continue;
-        int m = real_club_match(r, clubs, club_rows, (const char *)g_mem + c + 4, (const char *)g_mem + where + 4);
+        int m = real_club_match(r, clubs, club_rows, nations, nation_rows, (const char *)g_mem + c + 4, (const char *)g_mem + where + 4);
         if (m > best) best = m, found = c;
     }
     *real = found && squad(found) < SQUAD;
@@ -340,6 +341,26 @@ static void reputations(uint32_t p, int ca, int age)
     wr16(g_mem, p + 0xb, (uint32_t)(home + regen_game_random(50)));
 }
 
+/* The training of the retired person, which stays with the player row and the slot. Training manager +0x651d: 6 bytes
+ * a player row, the schedule +0 and the progress in the nibbles of +3, +4 and +5, which 0x8b3640 takes off and puts
+ * back around 0x538ec0 and 0x538bc0. The new entry is that of a new game (0x8b3c50). Position training: +5 bit 0x10,
+ * and the rows of 8 bytes at +0x6521 (count +0x6525), sorted by staff id (0x8b49b0, 0x8b4b20). */
+static void clear_training(uint32_t s, uint32_t p)
+{
+    uint32_t t = rd32(g_mem, TRAINING);
+    if (!t || !rd32(g_mem, t + 0x651d)) return;
+    uint32_t e = rd32(g_mem, t + 0x651d) + rd32(g_mem, p) * 6, rows = rd32(g_mem, t + 0x6521), kept = 0;
+    memset(g_mem + e, 0, 6);
+    g_mem[e] = (int8_t)g_mem[p + 0xf] < 15 ? 1 : 6;
+    uint32_t n = rows ? rd32(g_mem, t + 0x6525) : 0;
+    for (uint32_t i = 0; i < n; i++) {
+        if (rd32(g_mem, rows + 8 * i) == rd32(g_mem, s)) continue;
+        if (kept != i) memmove(g_mem + rows + 8 * kept, g_mem + rows + 8 * i, 8);
+        kept++;
+    }
+    if (kept != n) wr32(g_mem, t + 0x6525, kept);
+}
+
 void real_players_enter(uint32_t self, uint32_t s, const RealNew *n)
 {
     const RealPlayer *r = &list[n->list];
@@ -358,6 +379,7 @@ void real_players_enter(uint32_t self, uint32_t s, const RealNew *n)
     real_player_make(r, (int8_t)g_mem[nation + 0x76], g_mem + p, g_mem + s + 0x56, regen_game_random);
     if (rt_unwinding) return;
     g_mem[p + 0x45] = 10;                               /* as the load (0x536285) */
+    clear_training(s, p);
     wr16(g_mem, p + 5, (uint32_t)r->attr_ca);           /* the load normalises with the ability of the bytes */
     wr16(g_mem, p + 7, (uint32_t)r->pa);
     uint32_t args[2] = {s};

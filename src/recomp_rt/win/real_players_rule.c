@@ -219,9 +219,14 @@ int real_same_person(const RealPlayer *r, const char *first, const char *second,
     return *r->second && real_same_name(r->second, second) && real_same_name(r->first, first);
 }
 
-int real_club_match(const RealPlayer *r, const RealClub *clubs, int n, const char *name, const char *nation)
+int real_club_match(const RealPlayer *r, const RealClub *clubs, int n, const RealNation *nations, int nn,
+                    const char *name, const char *nation)
 {
-    if (!*r->club || !real_same_name(r->club_nation, nation)) return 0;
+    if (!*r->club) return 0;
+    int same = real_same_name(r->club_nation, nation);
+    for (int i = 0; i < nn && !same; i++)
+        same = !strcmp(nations[i].nation, r->club_nation) && real_same_name(nations[i].other, nation);
+    if (!same) return 0;
     if (real_same_name(r->club, name)) return 3;
     for (int i = 0; i < n; i++) {
         if (strcmp(clubs[i].club, r->club) || strcmp(clubs[i].nation, r->club_nation)) continue;
@@ -244,7 +249,7 @@ int real_club_better(int a_division, int a_reputation, int b_division, int b_rep
 
 /* The order of the attribute vector of 0x53a610: 0 to 8 positions, 9 to 11 sides (right, left, central), 12 and 13
  * the feet, 14 to 31 the attributes that the load converts (its counts at 0x53a610: 12 + 2 and 32), then the others. */
-enum { GK, SW, D, DM, M, AM, ATT, WB, FREE, RIGHT, LEFT, CENTRAL, FOOT_L, FOOT_R, CONVERT, CONVERT_END = 32, VECTOR = 54 };
+enum { GK, SW, D, DM, M, AM, ATT, WB, FREE, RIGHT, LEFT, CENTRAL, FOOT_L, FOOT_R, CONVERT, CONVERT_END = 32, BYTE_2E = 39, VECTOR = 54 };
 static const uint8_t place[VECTOR] = {
     0x0f, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x1a, 0x17, 0x18, 0x19, 0x30, 0x3b,
     0x1e, 0x23, 0x24, 0x26, 0x27, 0x2a, 0x2b, 0x31, 0x32, 0x33, 0x35, 0x37, 0x38, 0x39, 0x3a, 0x3e, 0x41, 0x43,
@@ -382,6 +387,7 @@ void real_player_make(const RealPlayer *r, int zone, uint8_t *player, uint8_t *m
     make_positions(v, rnd);
     make_feet(v, rnd);
     make_unknown(v, r->attr_ca, rnd);
+    if (v[GK] == 20 && v[BYTE_2E] < 8) v[BYTE_2E] = rnd(6) + 5;     /* player +0x2e, 0x537bb0 to 0x537bd0 */
     for (int i = CONVERT; i < CONVERT_END; i++) {           /* the last loop of 0x535a80, from 0x5389b0 */
         int a = v[i] * 10 - r->attr_ca;
         v[i] = (a > 200 ? 200 : a < -200 ? -200 : a) / 2;

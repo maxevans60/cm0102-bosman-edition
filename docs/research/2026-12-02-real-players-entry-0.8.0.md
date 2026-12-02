@@ -14,12 +14,17 @@ Original: `cm0102.exe` 3.9.68, virtual addresses, read in the code. Code: `src/r
 | 0x538a02 to 0x538a5c | The last loop of 0x535a80 converts 18 attributes, vector places 14 to 31 of 0x53a610: value x 10 less CA (+5), from -200 to 200, halved. The others keep 1 to 20. Then 0x538ec0 and 0x538bc0 (0x538a62, 0x538a68). |
 | 0x7ac4ee, 0x7ac504 | Reputations of a new player under 20: home rand(750) + 250 + 20 CA, world rand(20) + 1 + 5 CA, current home + rand(50). 20 and older: 30 CA (0x7ac001) and 15 CA. |
 | 0x549ef0, 0x9b8448 | A Date: day from 0, year, and +4 is 1 when the day counts 29 February. The 3.9.68 staff have 0 there. |
+| 0x537bb0 to 0x537bd0 | A goalkeeper (+0xf 20) with +0x2e below 8 gets rand(6) + 5 there. |
+| 0x8b3640, 0x8b3c50, 0x8b49b0 | Training stays with the player row: manager +0x651d, 6 bytes a row, progress in the nibbles of +3 to +5. 0x538ec0 and 0x538bc0 take it off and put it back. Position training: +5 bit 0x10 and the rows at +0x6521 by staff id. |
 
 ## The change (only with `real_new_players` on)
 
 - Before 0x7abac0: the due player with the highest PA (then the lower list row) takes the new player. Due: his entry season is later than the start season, and the running season (from 1 July) is his entry season or one of the two after it. A new player who keeps a nation from an empty youth pool is left alone. His nation goes into the pool entry, and nation +0x88 is raised for the call, so the nation does not change.
+- With no retirements almost no new players come through (the option `retirements = none`), so almost none of the list joins.
 - In the call both picks of a club give none.
 - After the call and the regen fixes: names, birth date, age, nations, mental bytes, player bytes as the load makes them with `attr_ca`, both normalisations with `attr_ca` in +5, then the entry CA (at most PA), PA and the reputations. Then 0x7a6f10.
+- Before the normalisations the training entry becomes that of a new game and the position training rows of the slot go, so nothing of the retired person stays.
+- The clubs and nations of the list that a start database lacks take the other nation names.
 - Unknown attributes take the rule at 0x537b0f (rand(7) + CA / 10 - 3). The load first copies from a similar player of the database, but no person of a running game has database bytes.
 - The corrections of the reputations for single ages (0x7ac015 to 0x7ac1a0 and others) are left out.
 - Club: long name and nation, then the other names. Names compare without case and accents. With 50 players, or with no club found: a club of his nation with a place, a division first, then the reputation nearest to 50 x CA, no second team.

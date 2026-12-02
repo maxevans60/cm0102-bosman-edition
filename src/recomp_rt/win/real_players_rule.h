@@ -58,8 +58,9 @@ int real_before(const RealPlayer *list, int a, int b);
 int real_same_person(const RealPlayer *r, const char *first, const char *second, const char *common, int year, int day);
 
 /* How well a club fits the first club of a player: 3 the long name, 2 an other long name, 0 no. nation is the name of
- * the nation of the club. */
-int real_club_match(const RealPlayer *r, const RealClub *clubs, int n, const char *name, const char *nation);
+ * the nation of the club, which can be the other name of the list's nation (Serbia: Yugoslavia in 2001). */
+int real_club_match(const RealPlayer *r, const RealClub *clubs, int n, const RealNation *nations, int nn,
+                    const char *name, const char *nation);
 /* The club of his nation when his own has no place: 1 when club b goes before club a. A club with a division goes
  * first, then the reputation that is nearest to ca * 50 (the measure of 0x7ad590). */
 int real_club_better(int a_division, int a_reputation, int b_division, int b_reputation, int ca);
