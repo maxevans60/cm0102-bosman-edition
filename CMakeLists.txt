@@ -147,6 +147,14 @@ if(NOT WIN32)
         src/recomp_rt/win/fitness_keepers.c)
     target_include_directories(match_rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME match_rules COMMAND match_rules_test)
+    # No foreign player limits (0.8.0 slice 7): the calls it acts on.
+    add_executable(foreign_limits_test tests/rules/test_foreign_limits.c)
+    target_include_directories(foreign_limits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME foreign_limits COMMAND foreign_limits_test)
+    # No work permits (0.8.0 slice 25): the calls that keep the list of permits.
+    add_executable(work_permits_test tests/rules/test_work_permits.c)
+    target_include_directories(work_permits_test PRIVATE src/recomp_rt/win)
+    add_test(NAME work_permits COMMAND work_permits_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
