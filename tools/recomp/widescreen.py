@@ -292,6 +292,12 @@ from name_rows import INSNS as NAME_ROWS_INSNS  # noqa: E402
 
 assert not set(NAME_ROWS_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(NAME_ROWS_INSNS)
+# The rule options for new players, retirements and the new game's data (0.8.0 slices 10 and 28).
+from regen_rules import INSNS as REGEN_INSNS, PATCHES as REGEN_PATCHES  # noqa: E402
+
+assert not set(REGEN_INSNS) & (set(INSNS) | set(PATCHES)) and not set(REGEN_PATCHES) & (set(PATCHES) | set(INSNS))
+INSNS.update(REGEN_INSNS)
+PATCHES.update(REGEN_PATCHES)
 
 # The under-offer mark of a private bid (0.8.0 slice 6).
 from private_bids import INSNS as PRIVATE_BIDS_INSNS  # noqa: E402
