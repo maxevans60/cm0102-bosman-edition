@@ -47,6 +47,7 @@
 #include "season_spa_groups.h"
 #include "season_spa_playoffs.h"
 #include "season_subgroups.h"
+#include "season_rules.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -92,7 +93,7 @@ int season_subgroups_on(void)
 {
     static int off = -1;
     if (off < 0) off = getenv("RECOMP_SUBGROUPS") && !strcmp(getenv("RECOMP_SUBGROUPS"), "off");
-    return !off && season_playoffs_on();
+    return !off && season_playoffs_on() && season_rules_count();
 }
 
 static int on(void) { return season_subgroups_on(); }

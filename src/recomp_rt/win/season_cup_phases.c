@@ -42,6 +42,7 @@
 #include "season_cups.h"
 #include "season_shape.h"
 #include "season_cup_engine.h"
+#include "season_uefa_league.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -66,9 +67,12 @@
 #define ROUND_SIZE CUP_ENGINE_ROUND_SIZE
 #define GROUP_ROUND_SIZE 0x41u          /* a match day of a League round table (0x68a160) */
 #define VT_CREATE_TABLE 0x3cu
+#define NAME_TABLE 0x7f60u              /* a stage name of our own (season_round_names_game.c): the one table of a season */
 #define WEEK 7
 
 #define F_NEW 0x00944cf1u
+#define F_DELETE 0x00944c94u           /* operator delete, cdecl (block), as 0x683ab6 */
+#define FIXED_SIZE 0x10u                /* an entry of a fixed match list (0x683903) */
 #define F_RANDOM 0x0090cfc0u            /* utils_random, cdecl (range) */
 #define F_LEAGUE_ROW 0x006826d0u        /* League::get_table_row, thiscall (index) */
 #define F_LEAGUE_STAGE 0x0068b100u      /* League_Stage::League_Stage, thiscall, 22 arguments */
@@ -115,7 +119,9 @@ static int layout_of(uint32_t obj, const SeasonCupRow *row, int list_count, Layo
     int first = list_count >= 0 ? list_count - later : L->ph[0].list_new;
     if (first < 0) return 0;
     L->list_first[0] = 0;
-    int at = L->ph[0].kind == 'K' ? first : L->ph[0].list_new;
+    /* A row that starts with a group stage draws the clubs of the list (fit_entry may have fewer, 0.7.4 slice 24). */
+    if (L->ph[0].kind == 'G') L->ph[0].list_new = (int16_t)first;
+    int at = first;
     for (int i = 1; i < L->n; i++) {
         L->list_first[i] = at;
         at += L->ph[i].list_new;
@@ -152,6 +158,8 @@ int season_cup_phases_owns(uint32_t obj)
     return owned(obj, &L);
 }
 
+const char *season_cup_phases_name(int id) { return id == (int)NAME_TABLE ? "League Phase" : NULL; }
+
 static int phase_of_slot(const Layout *L, int s)
 {
     for (int i = 0; i < L->n; i++)
@@ -170,6 +178,13 @@ static uint32_t stage_at(uint32_t obj, int s)
 {
     uint32_t arr = rd32(g_mem, obj + COMP_STAGES);
     return rd(arr) ? rd32(g_mem, arr + 4u * (uint32_t)s) : 0;
+}
+
+int season_cup_phases_paired(uint32_t obj, int s)
+{
+    Layout L;
+    int i = owned(obj, &L) ? phase_of_slot(&L, s) : -1;
+    return i > 0 && L.ph[i].kind == 'K' && L.ph[i - 1].kind == 'G' ? L.row->groups[L.ph[i - 1].spec].pair : 0;
 }
 
 uint32_t season_cup_phases_final(uint32_t obj)
@@ -237,7 +252,8 @@ static int plan_on(uint32_t tmpl, int c, const Layout *L, int year, Plan *P)
 {
     const SeasonCupRow *row = L->row;
     int K = season_cup_engine_ko_rounds(row), span[SEASON_CUP_ENGINE_MAX], k = 0;
-    if (c < 1 || c > SEASON_CUP_ENGINE_MAX || !rd(tmpl) || !rd(tmpl + (uint32_t)c * ROUND_SIZE) || K < 1) return 0;
+    if (c < 1 || c > SEASON_CUP_ENGINE_MAX || !rd(tmpl) || !rd(tmpl + (uint32_t)c * ROUND_SIZE) || (K < 1 && !row->groups[0].title))
+        return 0;
     SeasonCupWhen tw[SEASON_CUP_ENGINE_MAX];
     for (int r = 0; r < c; r++) {
         uint32_t rec = tmpl + (uint32_t)r * ROUND_SIZE;
@@ -259,7 +275,10 @@ static int plan_on(uint32_t tmpl, int c, const Layout *L, int year, Plan *P)
         span[k] = x.legs == 2 ? x.days : 0;
         k++;
     }
-    return season_cup_phase_when(tw, c, row, span, P->ko, P->day);
+    if (!season_cup_phase_when(tw, c, row, year, span, P->ko, P->day)) return 0;
+    for (k = 0; row->dates && k < K; k++)
+        if (P->rec[k][0x21] == 2 && span[k]) P->rec[k][0x22] = (uint8_t)span[k];
+    return 1;
 }
 
 static int make_plan(uint32_t obj, const Layout *L, Plan *P)
@@ -351,15 +370,22 @@ static int qualifiers_of(uint32_t obj, const Layout *L, int i, uint32_t *out)
     const SeasonCupGroupSpec *g = &L->row->groups[L->ph[i].spec];
     struct { uint32_t club; double score; } next[SEASON_CUP_GROUPS_MAX];
     int n = 0, nn = 0;
-    for (int place = 0; place <= g->per; place++)
-        for (int x = 0; x < g->groups; x++) {
+    for (int place = 0; g->up && place < g->per; place++)       /* the upper groups first */
+        for (int x = 0; x < g->up; x++) {
+            uint32_t st = stage_at(obj, L->slot[i] + x), row = rd(st) ? table_row(st, place) : 0;
+            if (rt_unwinding || !row) return -1;
+            if (n < MAX_CLUBS) out[n++] = rd32(g_mem, row);
+        }
+    int per = g->up ? g->lp : g->per;
+    for (int place = 0; place <= per; place++)
+        for (int x = g->up; x < g->groups; x++) {
             uint32_t st = stage_at(obj, L->slot[i] + x);
             int clubs = rd(st) ? (int16_t)rd16(g_mem, st + LEAGUE_CLUBS) : 0;
             if (place >= clubs) continue;
             uint32_t row = table_row(st, place);
             if (rt_unwinding || !row) return -1;
-            if (place < g->per && n < MAX_CLUBS) out[n++] = rd32(g_mem, row);
-            else if (place == g->per && g->next > 0 && nn < SEASON_CUP_GROUPS_MAX)
+            if (place < per && n < MAX_CLUBS) out[n++] = rd32(g_mem, row);
+            else if (place == per && g->next > 0 && nn < SEASON_CUP_GROUPS_MAX)
                 next[nn].club = rd32(g_mem, row), next[nn++].score = row_score(st, row, clubs, g->meetings);
         }
     for (int a = 1; a < nn; a++)
@@ -387,6 +413,42 @@ static uint32_t group_table(const Plan *P, int word, int days, int year, int shi
     return rt_unwinding ? 0 : t;
 }
 
+/* The fixed match list of a league phase (new[] of the game, the count before the first entry; an entry: +2 the year,
+ * +8 the home club's id, +0xc the away club's, as season_uefa_league.c): clubs[] the strongest first,
+ * with two sections the first section before the other. */
+static uint32_t league_list(const uint32_t *clubs, int n, int days, int year, int north, int pots)
+{
+    int16_t home[SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2], away[SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2];
+    int matches;
+    if (north) {                        /* two sections, each drawn by itself: their matches of a day together */
+        int16_t h[2][SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2], a[2][SEASON_CUP_LEAGUE_CLUBS * SEASON_CUP_LEAGUE_MATCHES / 2];
+        int m0 = season_cup_league_draw(north, pots, random_below, h[0], a[0]);
+        int m1 = rt_unwinding ? 0 : season_cup_league_draw(n - north, pots, random_below, h[1], a[1]);
+        matches = 0;
+        for (int d = 0; m0 && m1 && d < days; d++)
+            for (int s = 0; s < 2; s++)
+                for (int i = 0, per = (s ? m1 : m0) / days; i < per; i++, matches++) {
+                    home[matches] = (int16_t)(h[s][d * per + i] + (s ? north : 0));
+                    away[matches] = (int16_t)(a[s][d * per + i] + (s ? north : 0));
+                }
+    } else {
+        matches = season_cup_league_draw(n, pots, random_below, home, away);
+    }
+    if (rt_unwinding || matches != n / 2 * days) return 0;
+    uint32_t size[1] = {4u + FIXED_SIZE * (uint32_t)matches};
+    uint32_t block = season_cup_engine_call(F_NEW, 0, 1, size);
+    if (rt_unwinding || !rd(block)) return 0;
+    memset(g_mem + block, 0, size[0]);
+    wr32(g_mem, block, (uint32_t)matches);
+    for (int i = 0; i < matches; i++) {
+        uint32_t e = block + 4 + FIXED_SIZE * (uint32_t)i;
+        wr16(g_mem, e + 2, (uint16_t)year);
+        wr32(g_mem, e + 8, rd32(g_mem, clubs[home[i]]));
+        wr32(g_mem, e + 0xc, rd32(g_mem, clubs[away[i]]));
+    }
+    return block + 4;
+}
+
 static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
 {
     const SeasonCupPhase *p = &L->ph[i];
@@ -400,32 +462,51 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         if (rd(c)) clubs[n++] = c;
     }
     int sizes[SEASON_CUP_GROUPS_MAX];
-    if (!season_cup_group_sizes(n, g->groups, sizes)) {
+    if (!season_cup_spec_sizes(g, n, sizes)) {
         snprintf(what, sizeof what, "group stage of phase %d: %d clubs for %d groups (the row: %d)", i + 1, n,
                  g->groups, p->clubs);
         season_cup_engine_log(obj, what);
         return 0;
     }
     season_cup_engine_sort(clubs, n, 1);
-    /* Pots of `groups` clubs, the strongest first: one club of each pot a group, the group by chance. */
-    uint32_t members[SEASON_CUP_GROUPS_MAX][10];
+    if (season_cup_spec_north(g, n)) {
+        /* Two sections: the northernmost clubs of each pot, then the others, each section in the order of the pots. */
+        uint32_t other[MAX_CLUBS];
+        int size = n / g->pots, up = g->north / g->pots, a = 0, b = 0;
+        for (int k = 0; k < g->pots; k++) {
+            uint32_t pot[MAX_CLUBS];
+            memcpy(pot, clubs + k * size, sizeof pot[0] * (size_t)size);
+            season_cup_north_first(pot, size, up);
+            for (int c = 0; c < size; c++) {
+                if (c < up) clubs[a++] = pot[c];
+                else other[b++] = pot[c];
+            }
+        }
+        memcpy(clubs + a, other, sizeof other[0] * (size_t)b);
+    }
+    /* Pots of `groups` clubs, the strongest first: one club of each pot a group, the group by chance. The upper groups
+     * (up) by themselves with the strongest uc clubs, then the others. */
+    uint32_t members[SEASON_CUP_GROUPS_MAX][SEASON_CUP_LEAGUE_CLUBS];
     int filled[SEASON_CUP_GROUPS_MAX] = {0};
-    for (int pot = 0; pot * g->groups < n && !rt_unwinding; pot++) {
-        int used[SEASON_CUP_GROUPS_MAX] = {0};
-        for (int a = 0; a < g->groups && pot * g->groups + a < n; a++) {
-            int cand[SEASON_CUP_GROUPS_MAX], c = 0;
-            for (int x = 0; x < g->groups; x++)
-                if (!used[x] && filled[x] < sizes[x]) cand[c++] = x;
-            if (!c) break;
-            int x = cand[random_below(c)];
-            if (rt_unwinding) return 0;
-            used[x] = 1;
-            members[x][filled[x]++] = clubs[pot * g->groups + a];
+    for (int tier = 0; tier < (g->up ? 2 : 1); tier++) {
+        int g0 = tier ? g->up : 0, g1 = g->up && !tier ? g->up : g->groups, at = tier ? g->uc : 0, end = g->up && !tier ? g->uc : n;
+        for (; at < end && !rt_unwinding; at += g1 - g0) {
+            int used[SEASON_CUP_GROUPS_MAX] = {0};
+            for (int a = 0; a < g1 - g0 && at + a < end; a++) {
+                int cand[SEASON_CUP_GROUPS_MAX], c = 0;
+                for (int x = g0; x < g1; x++)
+                    if (!used[x] && filled[x] < sizes[x]) cand[c++] = x;
+                if (!c) break;
+                int x = cand[random_below(c)];
+                if (rt_unwinding) return 0;
+                used[x] = 1;
+                members[x][filled[x]++] = clubs[at + a];
+            }
         }
     }
     int shift = WEEK * late_weeks(P->day[p->word][0]);
     for (int x = 0; x < g->groups && !rt_unwinding; x++) {
-        int days = season_cup_group_days(filled[x], g->meetings);
+        int days = g->league ? g->league : season_cup_group_days(filled[x], g->meetings);
         uint32_t mem = season_cup_engine_malloc(4u * (uint32_t)filled[x]);
         uint32_t table = mem ? group_table(P, p->word, days, year, shift) : 0;
         uint32_t sz[1] = {0xee};                                      /* as 0x5860b3 */
@@ -442,6 +523,7 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         cpu.esp -= 16;
         uint32_t order = cpu.esp, places = cpu.esp + 8;
         g_mem[order] = 4, g_mem[order + 1] = 1, g_mem[order + 2] = 2, g_mem[order + 3] = 0;
+        if (g->league || g->title) g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0;    /* no head-to-head */
         g_mem[places] = (uint8_t)g->per, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
         int slot = L->slot[i] + x;
         /* The arguments of season_cup_groups.c (EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d): parent, clubs,
@@ -449,8 +531,29 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
          * name (0x43d + n: Group A to Group H, the names repeat after the eighth), 0xf, 2, 0, 8, -1, 0, 2. */
         uint32_t a[22] = {obj, (uint32_t)filled[x], mem, (uint32_t)g->meetings, rd32(g_mem, obj + COMP_RECORD), table,
                           (uint32_t)days, 3, 1, 8, order, places, (uint32_t)year, (uint32_t)slot,
-                          0x43du + (uint32_t)(x % 8), 0xf, 2, 0, 8, 0xffffffffu, 0, 2};
+                          g->groups == 1 ? NAME_TABLE : 0x43du + (uint32_t)(x % 8), 0xf, 2, 0, 8, 0xffffffffu, 0, 2};
+        uint32_t fixed = 0;
+        if (g->league) {
+            /* A league phase: the matches of a club as the twentieth argument (+0xa7, League::check_complete 0x689ad0)
+             * and the fixed match list of season_uefa_league.c, which create_fixtures 0x6835c0 plays. */
+            a[19] = (uint32_t)days;
+            fixed = league_list(members[x], filled[x], days, year, season_cup_spec_north(g, filled[x]), g->pots);
+            if (rt_unwinding) return 0;
+            if (!fixed) {
+                season_cup_engine_log(obj, "a league phase: no match list");
+                cpu.esp = saved_esp;
+                season_cup_engine_free(mem);
+                season_cup_engine_free(table);
+                return 0;
+            }
+            season_uefa_league_fixed(st, fixed);
+        }
         season_cup_engine_call(F_LEAGUE_STAGE, st, 22, a);
+        if (fixed && !season_uefa_league_fixed_taken() && !rt_unwinding) {
+            uint32_t del[1] = {fixed - 4};
+            season_cup_engine_call(F_DELETE, 0, 1, del);
+            season_cup_engine_log(obj, "a league phase: the match list was not played");
+        }
         if (rt_unwinding) return 0;
         cpu.esp = saved_esp;
         wr32(g_mem, rd32(g_mem, obj + COMP_STAGES) + 4u * (uint32_t)slot, st);
@@ -494,11 +597,18 @@ static int build_knockout(uint32_t obj, const Layout *L, const Plan *P, int i, c
         uint32_t q[MAX_CLUBS];
         int nq = qualifiers_of(obj, L, i - 1, q);
         if (nq < 0) return 0;
-        for (int k = nq - 1; k >= 0 && n < MAX_CLUBS; k--) clubs[n++] = q[k];
-        for (int k = 0; k < p->list_new && n < MAX_CLUBS; k++) {
+        const SeasonCupGroupSpec *g = &L->row->groups[L->ph[i - 1].spec];
+        int winners = g->early && nq > g->groups ? g->groups : 0;       /* early: the byes before the group winners */
+        for (int k = 0; g->low && k < p->list_new && n < MAX_CLUBS; k++) {      /* low: the weakest clubs */
             uint32_t c = list_club(obj, L->list_first[i] + k);
             if (rd(c)) clubs[n++] = c;
         }
+        for (int k = nq - 1; k >= winners && n < MAX_CLUBS; k--) clubs[n++] = q[k];
+        for (int k = 0; !g->low && k < p->list_new && n < MAX_CLUBS; k++) {
+            uint32_t c = list_club(obj, L->list_first[i] + k);
+            if (rd(c)) clubs[n++] = c;
+        }
+        for (int k = winners - 1; k >= 0 && n < MAX_CLUBS; k--) clubs[n++] = q[k];
     }
     int want = 0;
     for (int r = 0; r < p->rounds; r++) want += entry[p->word + r];
@@ -584,7 +694,8 @@ int season_cup_phases_advance(uint32_t obj)
  * rounds give up clubs and its last round keeps its size (season_cup_engine_shrink, as season_cup_engine_fit); then
  * its last round takes fewer new clubs, so the group stage after it draws fewer clubs, as long as the groups can be
  * played (season_cup_phases). The phases after the first keep their new clubs, so the places of the list stay
- * (layout_of counts them back from its end). A row that starts with a group stage keeps its count. Writes entry[] and
+ * (layout_of counts them back from its end). A row that starts with a group stage draws fewer clubs in its groups, as
+ * long as they can be played (a league phase keeps its count; 0.7.4 slice 24). Writes entry[] and
  * returns the clubs of the list, or 0 when the row cannot be played with `have` clubs. */
 static int fit_entry(const Layout *L, int have, int16_t *entry)
 {
@@ -592,7 +703,14 @@ static int fit_entry(const Layout *L, int have, int16_t *entry)
     int want = season_cup_engine_entrants(row);
     for (int w = 0; w < SEASON_CUP_ENGINE_MAX; w++) entry[w] = row->entry[w];
     if (have >= want) return want;
-    if (L->ph[0].kind != 'K') return 0;
+    if (L->ph[0].kind != 'K') {
+        SeasonCupRow fewer = *row;
+        SeasonCupPhase fp[SEASON_CUP_PHASE_MAX];
+        fewer.entry[0] = (int16_t)(row->entry[0] - (want - have));
+        if (fewer.entry[0] < 1 || season_cup_phases(&fewer, fp) != L->n) return 0;
+        entry[0] = fewer.entry[0];
+        return have;
+    }
     int need = season_cup_engine_shrink(entry, L->ph[0].rounds, want - have), last = L->ph[0].word + L->ph[0].rounds - 1;
     SeasonCupRow fitted = *row;
     SeasonCupPhase ph[SEASON_CUP_PHASE_MAX];
@@ -612,13 +730,26 @@ static int fit_entry(const Layout *L, int have, int16_t *entry)
 }
 
 /* The entrant list of the row: of the `have` clubs (the class's clubs and more of the nation) the strongest that the
- * fitted row takes, weakest first. Writes clubs[] and entry[] and returns the count, or 0. */
-static int entrants(const Layout *L, uint32_t *clubs, int have, int16_t *entry)
+ * fitted row takes, weakest first (cup: clubs[] is its field, the strongest first; 0 for a list with no field). Writes clubs[] and entry[]
+ * and returns the count, or 0. */
+static int entrants(const Layout *L, uint32_t *clubs, int have, int16_t *entry, uint32_t cup)
 {
     int want = fit_entry(L, have, entry);
     if (!want) return 0;
-    season_cup_engine_sort(clubs, have, 1);
-    season_cup_engine_sort(clubs, want, 0);
+    if (cup) {
+        season_cup_engine_field_fit(cup, clubs, have, want);
+        season_cup_engine_turn(clubs, want);
+    } else {
+        season_cup_engine_sort(clubs, have, 1);
+        season_cup_engine_sort(clubs, want, 0);
+    }
+    if (L->ph[0].kind == 'G' && L->n > 1 && L->row->groups[0].low) {
+        /* The byes are the weakest clubs: from the start of the list to their places, after the clubs of the groups. */
+        uint32_t t[MAX_CLUBS];
+        int byes = L->ph[1].list_new;
+        for (int i = 0; i < want; i++) t[(i + want - byes) % want] = clubs[i];
+        memcpy(clubs, t, sizeof clubs[0] * (size_t)want);
+    }
     return want;
 }
 
@@ -694,9 +825,10 @@ int season_cup_phases_table(uint32_t cup, uint32_t count_ptr, const SeasonCupRow
             for (int j = 0; j < n && !dup; j++) dup = clubs[j] == club;
             if (rd(club) && !dup) clubs[n++] = club;
         }
-        n = season_cup_engine_more(clubs, n, want);
+        int field = season_cup_engine_field(cup, clubs, n, want);
+        n = field ? field : season_cup_engine_more(clubs, n, want);
         if (rt_unwinding) return 0;
-        n = entrants(&L, clubs, n, entry);
+        n = entrants(&L, clubs, n, entry, field > 0 ? cup : 0);
         if (!n) {
             season_cup_engine_log(cup, "not applied: too few clubs for the row, the class's rounds play");
             return 0;
@@ -791,8 +923,8 @@ void season_cup_phases_load(uint32_t cup)
 {
     if (!season_cup_engine_on() || !rd(cup) || rd(rd32(g_mem, cup + COMP_STAGES))) return;
     int year = (int16_t)rd16(g_mem, cup + COMP_YEAR);
-    const SeasonCupRow *a = season_cups_row(season_change_file(cup), season_rule_year(year));
-    const SeasonCupRow *b = season_cups_row(season_change_file(cup), season_rule_year(year - 1));
+    const SeasonCupRow *a = season_cup_engine_lookup(season_change_file(cup), season_rule_year(year));
+    const SeasonCupRow *b = season_cup_engine_lookup(season_change_file(cup), season_rule_year(year - 1));
     if (!season_cup_engine_groups_row(a) && !season_cup_engine_groups_row(b)) return;
     Cpu saved = cpu;
     big_array(cup, 0);
@@ -835,9 +967,10 @@ int season_cup_phases_league_start(uint32_t self, const SeasonLeagueCup *k)
         for (int j = 0; j < n && !dup; j++) dup = clubs[j] == club;
         if (rd(club) && !dup) clubs[n++] = club;
     }
-    n = season_cup_engine_more(clubs, n, want);
+    int field = season_cup_engine_field(self, clubs, n, want);
+    n = field ? field : season_cup_engine_more(clubs, n, want);
     if (rt_unwinding) return 0;
-    n = entrants(&L, clubs, n, entry);
+    n = entrants(&L, clubs, n, entry, field > 0 ? self : 0);
     if (!n) {
         season_cup_engine_log(self, "not applied: too few clubs for the row, the class's groups play");
         return 0;

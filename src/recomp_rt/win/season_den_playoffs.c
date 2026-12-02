@@ -96,7 +96,7 @@ static int on(void)
 {
     static int off = -1;
     if (off < 0) off = getenv("RECOMP_DEN_PLAYOFFS") && !strcmp(getenv("RECOMP_DEN_PLAYOFFS"), "off");
-    return !off && season_sizes_on() && season_game_changes() && season_changing_rules();
+    return !off && season_sizes_on() && season_game_changes() && season_changing_rules() && season_rules_count();
 }
 
 static int is_file(uint32_t obj, const char *want)

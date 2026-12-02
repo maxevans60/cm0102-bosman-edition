@@ -30,7 +30,7 @@ static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
 int season_arg_trans_spec(uint32_t second)
 {
-    return season_sizes_on() && season_changing_rules() && readable(second) && season_arg_cal_transition(second) &&
+    return season_arg_cal_on() && season_changing_rules() && readable(second) && season_arg_cal_transition(second) &&
            !strcmp(season_change_file(second), "arg_second") && !season_sizes_kept(second) &&
            season_arg_reducido_marked(second);
 }

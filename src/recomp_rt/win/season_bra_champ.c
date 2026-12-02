@@ -40,6 +40,7 @@
 #include "../rt_host.h"
 #include "season.h"
 #include "season_bra_champ.h"
+#include "season_rules.h"
 #include "season_bra_form.h"
 #include "season_bra_pick.h"
 #include "season_bra_stage.h"
@@ -154,7 +155,8 @@ static const struct {
 
 static int state_index(uint32_t obj)
 {
-    const char *f = readable(obj) && season_comps_on() ? season_change_file(obj) : NULL;
+    /* No rules table: nothing is known, and the base game stays the original (L2). */
+    const char *f = readable(obj) && season_comps_on() && season_rules_count() ? season_change_file(obj) : NULL;
     for (int i = 0; f && i < 8; i++)
         if (!strcmp(f, STATE[i].file)) return i;
     return -1;

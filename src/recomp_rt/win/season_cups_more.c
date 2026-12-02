@@ -143,7 +143,7 @@ int season_super_four_pick(const uint32_t *league, int count, uint32_t cw, uint3
  *   played on national-team dates (the dates of the Euro 2004 qualifiers of 2003 are an inference).
  * - Conference League Cup (eng.tsv): 2004/05, 2007/08 and 2008/09, a knockout of the Conference clubs with extra time
  *   and penalties (the game holds one Conference division; the months are an inference). From 2024/25 the National
- *   League Cup has 16 Premier League 2 under-21 sides, which the game does not hold (Q336): not played. A game with
+ *   League Cup has 16 Premier League 2 under-21 sides (0.7.4 slice 24, C19). A game with
  *   changing rules off plays every edition in its start season's format (season_new_cup_played, open item 131).
  * - All-Ireland cup (wal-nir-irl.tsv): 2010/11 to 2012/13 12 clubs (two-legged first round, quarter-finals and
  *   semi-finals, one-match final), 2013/14 8 clubs (4 from each league). Item 148: in each of these editions every
@@ -174,7 +174,10 @@ static const SeasonNewCup new_cups[] = {
                                      {2, ET_PENS, 29, 2, 0, 4}}},
     {"new_conf_cup", 2004, 0, 0, {{1, ET_PENS, 22, 2, 1, 0}, {1, ET_PENS, 18, 0, 1, 0}, {1, ET_PENS, 14, 11, 0, 0},
                                   {1, ET_PENS, 16, 10, 0, 0}, {1, ET_PENS, 19, 9, 0, 0}}},
-    {"new_conf_cup", 2024, 0, -1, {{0}}},
+    /* 0.7.4 slice 24 (C19): the 16 National League clubs; the 16 under-21 sides join at the group draw (the group
+     * formats below). A group season plays no round of this table. */
+    {"new_conf_cup", 2024, 0, 16, {{1, CUP_PENALTIES, 29, 3, 1, 0}, {1, CUP_PENALTIES, 1, 3, 1, 0},
+                                   {1, CUP_PENALTIES, 25, 1, 1, 0}, {1, CUP_PENALTIES, 21, 0, 1, 0}}},
     {"new_all_ireland", 2004, 0, 6, {{1, ET_PENS, 21, 4, 1, 0}, {1, ET_PENS, 16, 4, 1, 0}, {1, ET_PENS, 15, 2, 1, 0}},
      {2, 2}, NEW_CUP_CUP_WINNERS},
     {"new_all_ireland", 2005, 0, 8, {{1, ET_PENS, 22, 3, 1, 0}, {1, ET_PENS, 10, 3, 1, 0}, {1, ET_PENS, 20, 1, 1, 0}},
@@ -432,12 +435,44 @@ int season_new_cup_round_code(int rounds, int r)
  *     14 days), final 15 May 2010. Group days of the draw's schedule (28 July 2009): 29 August, 19 September,
  *     3 October and 9 November 2009, 27 February and 13 March 2010. The pots by strength (the mix was 2+1 and 1+2;
  *     they keep the two champions apart, which the real draw did not: a gap, the draw rule is not found). */
+/* 0.7.4 slice 24, the words after draw: pens, guests, regions, ko_regions, plain_order, bye_seeds. Sources (read
+ * 2 December 2026): en.wikipedia.org, the season pages of the Scottish League Cup, the EFL Trophy and the National
+ * League Cup; the EFL Trophy rules of 2025/26 (images.gc.eflservices.co.uk 4cbb6d70-57ee-11f0-93d9-a7065137c85a.pdf:
+ * level clubs by goal difference, goals, wins; a group winner at home to a runner-up of another group). */
 static const SeasonCupGroups group_formats[] = {
     {"sco_lge_cup", 2016, 8, 0, 1, 1, 1, 16, {{15, 6, 0}, {18, 6, 0}, {22, 6, 0}, {25, 6, 0}, {29, 6, 0}},
-     {{1, ET_PENS, 26, 10, 0, 0}, {1, ET_PENS, 22, 9, 0, 0}, {1, ET_PENS, 20, 8, 0, 0}, {1, ET_PENS, 9, 7, 0, 0}}},
+     {{1, ET_PENS, 26, 10, 0, 0}, {1, ET_PENS, 22, 9, 0, 0}, {1, ET_PENS, 20, 8, 0, 0}, {1, ET_PENS, 9, 7, 0, 0}},
+     0, {0, 0, 0}, 1, 0, 1, 0, 1, 1},
+    /* 2022/23 on: the groups are not regional ("this season the group stage was not regionalised"). */
+    {"sco_lge_cup", 2022, 8, 0, 1, 1, 1, 16, {{9, 6, 0}, {12, 6, 0}, {16, 6, 0}, {19, 6, 0}, {23, 6, 0}},
+     {{1, ET_PENS, 26, 10, 0, 0}, {1, ET_PENS, 22, 9, 0, 0}, {1, ET_PENS, 20, 8, 0, 0}, {1, ET_PENS, 9, 7, 0, 0}},
+     0, {0, 0, 0}, 1, 0, 0, 0, 1, 1},
+    /* The regional knockout rounds, by the sections of the season pages: the last 32 in 2016/17, the last 16 too from
+     * 2017/18, the quarter-finals too from 2023/24. */
     {"eng_auto_cup", 2016, 16, 0, 1, 2, 0, 32, {{30, 7, 0}, {4, 9, 0}, {8, 10, 0}},
      {{1, ET_PENS, 2, 3, 1, 0}, {1, CUP_PENALTIES, 20, 1, 1, 0}, {1, CUP_PENALTIES, 23, 0, 1, 0},
-      {1, CUP_PENALTIES, 9, 0, 1, 0}, {1, CUP_PENALTIES, 3, 11, 0, 0}}},
+      {1, CUP_PENALTIES, 9, 0, 1, 0}, {1, CUP_PENALTIES, 3, 11, 0, 0}},
+     0, {0, 0, 0}, 1, 1, 1, 1, 1, 0},
+    {"eng_auto_cup", 2017, 16, 0, 1, 2, 0, 32, {{30, 7, 0}, {4, 9, 0}, {8, 10, 0}},
+     {{1, ET_PENS, 2, 3, 1, 0}, {1, CUP_PENALTIES, 20, 1, 1, 0}, {1, CUP_PENALTIES, 23, 0, 1, 0},
+      {1, CUP_PENALTIES, 9, 0, 1, 0}, {1, CUP_PENALTIES, 3, 11, 0, 0}},
+     0, {0, 0, 0}, 1, 1, 1, 2, 1, 0},
+    {"eng_auto_cup", 2023, 16, 0, 1, 2, 0, 32, {{30, 7, 0}, {4, 9, 0}, {8, 10, 0}},
+     {{1, ET_PENS, 2, 3, 1, 0}, {1, CUP_PENALTIES, 20, 1, 1, 0}, {1, CUP_PENALTIES, 23, 0, 1, 0},
+      {1, CUP_PENALTIES, 9, 0, 1, 0}, {1, CUP_PENALTIES, 3, 11, 0, 0}},
+     0, {0, 0, 0}, 1, 1, 1, 3, 1, 0},
+    /* The National League Cup (C19): four groups of four National League clubs and four under-21 sides. The days are the
+     * day of most matches of each match day and the rounds' days of the season pages; 2026/27 has no knockout days yet,
+     * those of 2025/26 stand (inference). */
+    {"new_conf_cup", 2024, 4, 0, 1, 2, 0, 8, {{1, 9, 0}, {5, 10, 0}, {3, 11, 0}, {21, 0, 1}},
+     {{1, CUP_PENALTIES, 29, 3, 1, 0}, {1, CUP_PENALTIES, 1, 3, 1, 0}, {1, CUP_PENALTIES, 25, 1, 1, 0}},
+     0, {19, 8, 0}, 1, 2, 0, 0, 1, 0},
+    {"new_conf_cup", 2025, 4, 0, 1, 2, 0, 8, {{12, 7, 0}, {16, 8, 0}, {21, 9, 0}, {25, 10, 0}},
+     {{1, CUP_PENALTIES, 17, 2, 1, 0}, {1, CUP_PENALTIES, 17, 1, 1, 0}, {1, CUP_PENALTIES, 27, 0, 1, 0}},
+     0, {14, 6, 0}, 1, 2, 0, 0, 1, 0},
+    {"new_conf_cup", 2026, 4, 0, 1, 2, 0, 8, {{18, 7, 0}, {8, 8, 0}, {13, 9, 0}, {3, 10, 0}},
+     {{1, CUP_PENALTIES, 17, 2, 1, 0}, {1, CUP_PENALTIES, 17, 1, 1, 0}, {1, CUP_PENALTIES, 27, 0, 1, 0}},
+     0, {5, 7, 0}, 1, 2, 0, 0, 1, 0},
     {"tur_cup", 2005, 0},   /* 0.7.4 slice 23: the cup engine plays the groups of 2005/06 to 2010/11 (tur.tsv) */
     {"tur_cup", 2011, 0},
     {"tur_cup", 2012, 2, 4, 2, 2, 0, 4, {{30, 0, 1}, {6, 1, 1}, {13, 1, 1}, {27, 1, 1}, {6, 2, 1}, {13, 2, 1}},
@@ -490,3 +525,70 @@ const SeasonCupGroups *season_cup_groups(const char *file, int season)
 
 /* season_cup_group_sizes and season_cup_group_days are in season_cups.c (0.7.4 slice 23: the cup engine's group
  * stages use them, and season_cups.c links in the host tests that have no rules table). */
+
+/* ---- The academy sides of the EFL Trophy (0.7.4 slice 24, C18) ---- */
+
+int season_academy_clubs(int season, const char *out[16])
+{
+    int year = 0, n = 0;
+    for (int i = 0; i < season_academy_row_count; i++)
+        if (season_academy_rows[i].season <= season && season_academy_rows[i].season > year)
+            year = season_academy_rows[i].season;
+    for (int i = 0; year && i < season_academy_row_count && n < 16; i++)
+        if (season_academy_rows[i].season == year) out[n++] = season_academy_rows[i].club;
+    return n == 16 ? 16 : 0;
+}
+
+/* The under-21 sides of the National League Cup (en.wikipedia.org, "2024-25 National League Cup", "2025-26 National League
+ * Cup" and "2026-27 National League Cup", read 2 December 2026; Derby County took Reading's place in 2024/25). */
+static const char *const nlc_sides[3][16] = {
+    {"Blackburn Rovers", "Brighton & Hove Albion", "Derby County", "Fulham", "Leeds United", "Manchester United",
+     "Middlesbrough", "Newcastle United", "Nottingham Forest", "Southampton", "Stoke City", "Sunderland",
+     "Tottenham Hotspur", "West Bromwich Albion", "West Ham United", "Wolverhampton Wanderers"},
+    {"Blackburn Rovers", "Brighton & Hove Albion", "Burnley", "Everton", "Fulham", "Leeds United", "Leicester City",
+     "Manchester United", "Middlesbrough", "Newcastle United", "Nottingham Forest", "Southampton", "Sunderland",
+     "West Bromwich Albion", "West Ham United", "Wolverhampton Wanderers"},
+    {"Birmingham City", "Derby County", "Everton", "Fulham", "Ipswich Town", "Leeds United", "Leicester City",
+     "Middlesbrough", "Newcastle United", "Norwich City", "Nottingham Forest", "Southampton", "Stoke City",
+     "West Bromwich Albion", "West Ham United", "Wolverhampton Wanderers"},
+};
+
+int season_nlc_academy_clubs(int season, const char *out[16])
+{
+    if (season < 2024) return 0;
+    for (int i = 0; i < 16; i++) out[i] = nlc_sides[season > 2026 ? 2 : season - 2024][i];
+    return 16;
+}
+
+/* The letters of a name in small letters and single spaces, "fc", "afc" and "and" left out ("&" is no letter). */
+static void academy_plain(const char *name, char *out, size_t size)
+{
+    size_t n = 0, word = 0;
+    for (const char *p = name;; p++) {
+        char c = *p >= 'A' && *p <= 'Z' ? (char)(*p + 32) : *p;
+        int letter = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+        if (letter && n + 2 < size) out[n++] = c;
+        if (!letter && n > word) {
+            if ((n - word == 2 && !memcmp(out + word, "fc", 2)) || (n - word == 3 && (!memcmp(out + word, "and", 3) || !memcmp(out + word, "afc", 3))))
+                n = word;
+            else
+                out[n++] = ' ';
+            word = n;
+        }
+        if (!*p || n + 2 >= size) break;
+    }
+    while (n && out[n - 1] == ' ') n--;
+    out[n] = 0;
+}
+
+int season_academy_side(const char *name, const char *club)
+{
+    char a[96], b[96];
+    academy_plain(name, a, sizeof a);
+    academy_plain(club, b, sizeof b);
+    size_t n = strlen(b);
+    if (!n || strncmp(a, b, n) || a[n] != ' ') return 0;
+    const char *t = a + n + 1;
+    return !strcmp(t, "reserves") || !strcmp(t, "reserve") || !strcmp(t, "ii") || !strcmp(t, "b") ||
+           (t[0] == 'u' && t[1] == '2' && t[2] >= '0' && t[2] <= '9' && !t[3]);
+}

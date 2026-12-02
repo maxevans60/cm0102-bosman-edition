@@ -529,13 +529,23 @@ TWO_YEAR_CLASSES = {"arg_prm", "arg_second"}   # arg_second: item 286 (season_le
 MOVED_CLASSES = {"ire_prm", "ire_first"}
 
 
+def arg_row_of_edition(edition):
+    """The row that an Argentine edition plays (season_arg_cal.c season_arg_cal_row, 0.7.4 slice 22b): the transition
+    of 2014 plays the second row of 2013 (the first row of 2013 is read here), the calendar year 2015 row 2014, the
+    short season of 2016 row 2015 (the season 2016/17 of edition 2016 plays row 2016: not told apart here), and each
+    calendar year from 2021 the row before (2021 plays row 2020). The other editions play row Y."""
+    if edition in (2014, 2015) or edition >= 2021:
+        return edition - 1
+    return edition
+
+
 def edition_season(file, edition):
     """The season of the row that an edition (+0x40) plays (season_sizes.c season_sizes_edition): row Y when its real
     season begins with Y, else row Y - 1 when its real season begins with Y, else Y. A class of TWO_YEAR_CLASSES
     plays row Y. A class of MOVED_CLASSES (Irish calendar move) can play the second row of season Y - 1, a
     RowSeason."""
     if file in TWO_YEAR_CLASSES:
-        return edition
+        return arg_row_of_edition(edition)
     if file in MOVED_CLASSES:
         # Gap row 2: a size run has changing rules on, so the Irish calendar move can happen (season_calendar_game.c
         # set_moved) and an edition plays the row whose real season begins with it, of its own season or the season
@@ -2131,7 +2141,8 @@ def self_test():
     if p != [(2009, 16, 30, 30, 30)]:
         bad.append(("played", p))
     if (encoded_row("nor_prm", 2009) != (16, 2) or encoded_row("por_second", 2014) != (24, 2) or
-            edition_season("arg_prm", 2015) != 2015 or edition_season("arg_prm", 2024) != 2024 or
+            edition_season("arg_prm", 2015) != 2014 or edition_season("arg_prm", 2024) != 2023 or
+            edition_season("arg_prm", 2019) != 2019 or edition_season("arg_prm", 2021) != 2020 or
             edition_row("nor_prm", 2008) != (14, 2) or edition_row("nor_prm", 2009) != (16, 2) or
             edition_row("por_second", 2014) != (24, 2)):
         bad.append(("encoded", encoded_row("nor_prm", 2009), encoded_row("por_second", 2014)))

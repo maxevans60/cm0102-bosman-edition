@@ -11,6 +11,7 @@
 #include "season_afc_clubs.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
+#include "season_rules.h"
 #include "season_con_champ.h"
 #include "season_cups.h"
 #include "season_nat_qual.h"
@@ -107,7 +108,8 @@ int season_chain_on(void)
 {
     const char *v = getenv("RECOMP_CUPS");                  /* as season_game of season_cup_groups.c */
     if (v && !strcmp(v, "off")) return 0;
-    return season_code_on() && (season_start_year() != SEASON_FIRST_YEAR || season_changing_rules());
+    /* No rules table: the chains are not known, and the base game stays the original (L2). */
+    return season_code_on() && season_rules_count() && (season_start_year() != SEASON_FIRST_YEAR || season_changing_rules());
 }
 
 static int object_year(uint32_t cup) { return (int16_t)rd16(g_mem, cup + CUP_YEAR); }

@@ -176,7 +176,7 @@ static uint32_t object_of(uint32_t key)
 
 static uint32_t group_obj(int g) { return g >= 0 && g < ITA_C_GROUPS ? object_of(GROUP_KEY[g]) : 0; }
 
-static int on(void) { return season_playoffs_on() && season_sizes_on(); }
+static int on(void) { return season_playoffs_on() && season_sizes_on() && season_rules_count(); }
 
 static const char *name_of(uint32_t obj) { return win_str(rd32(g_mem, obj + COMP_RECORD) + 4); }
 

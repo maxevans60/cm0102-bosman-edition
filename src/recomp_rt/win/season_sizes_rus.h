@@ -34,7 +34,6 @@ static inline int season_rus_first_take(int count)
  * Belgium, Denmark, Greece, Japan, Russia and Turkey: written on day 175 of 2020, freed in June 2021). The block holds
  * the 31 match days that the class writes. The count stays 30, so no one reads the last one. */
 #define RUS_PRM_DAY_BYTES 0x41
-#define RUS_PRM_DAYS 30
 #define RUS_PRM_DAYS_WRITTEN 31
 
 static inline uint32_t season_rus_prm_days_bytes(void)

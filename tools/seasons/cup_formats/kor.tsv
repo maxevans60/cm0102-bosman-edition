@@ -1,0 +1,9 @@
+file	season	rounds	types	entry	groups	dates	sentence
+kor_league_cup	2004	1	G	13	g=1 m=1 p=1 title=1	11/7 15/7 18/7 22/7 25/7 28/7 1/8 4/8 8/8 11/8 14/8 18/8 21/8	The K League Cup is one table of 13 clubs now. Each club meets each other once, and the first of the table wins the cup.
+kor_league_cup	2005	1	G	13	g=1 m=1 p=1 title=1	6/3 9/3 13/3 16/3 20/3 2/4 9/4 16/4 23/4 27/4 1/5 5/5 8/5	The K League Cup is one table of 13 clubs again, from March to May.
+kor_league_cup	2006	1	G	14	g=1 m=1 p=1 title=1	14/5 17/5 20/5 24/5 27/5 31/5 3/6 6/6 15/7 19/7 22/7 26/7 29/7	The K League Cup is one table of 14 clubs now.
+kor_league_cup	2007	4	G E E E	12 4 2 0	g=2 m=2 p=2 early=1	14/3 21/3 4/4 11/4 18/4 25/4 2/5 9/5 16/5 23/5 30/5 20/6 27/6	The K League Cup now has two groups of six, home and away. The runners-up meet the AFC clubs, and the winners wait in the semi-finals.
+kor_league_cup	2008	4	G E E E	12 4 2 0	g=2 m=2 p=2 early=1	19/3 2/4 16/4 30/4 14/5 25/6 2/7 27/8 17/9 24/9 1/10 8/10 22/10	-
+kor_league_cup	2009	4	G LN LN LN	11 8 0 0	g=2 m=1 p=2	25/3 8/4 22/4 5/5 27/5 8/7:14 19/8:7 2/9:14	The K League Cup now has single round robin groups. The four AFC clubs join in the two-leg quarter-finals.
+kor_league_cup	2010	4	G E E E	15 8 0 0	g=3 m=1 p=2 x=2	22/5 26/5 29/5 2/6 6/6 14/7 28/7 25/8	The K League Cup now has three groups of five. The top two and the two best third-placed clubs go to the quarter-finals.
+kor_league_cup	2011	4	G E E E	12 8 0 0	g=2 m=1 p=2	16/3 6/4 20/4 5/5 11/5 29/6 6/7 13/7	The K League Cup has two groups of six again. The four AFC clubs join in the quarter-finals.

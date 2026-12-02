@@ -69,9 +69,9 @@ Games drawn late or by a save of 0.7.3: such a save has no record, so no object,
 | Edition | Form (page "<year> Africa Cup of Nations qualification") |
 |---|---|
 | 2004 | 46 teams, 7 groups of 4 and 6 of 3: the winners and the best runner-up of the groups of 4. Hosts and holders direct |
-| 2006 | Joint with the 2006 World Cup (rules row int-continental-51: the top three of 5 groups). Page: "2006 and 2010 FIFA World Cup qualification (CAF)" |
+| 2006 | Joint with the 2006 World Cup (rules row int-continental-51: the top three of 5 groups). Page: "2006 FIFA World Cup qualification (CAF)" |
 | 2008 | 11 groups of 4 and 1 of 3: the winners and the 3 best runners-up of the groups of 4 |
-| 2010 | Joint with the 2010 World Cup (rules row int-continental-95). Page: "2006 and 2010 FIFA World Cup qualification (CAF)" |
+| 2010 | Joint with the 2010 World Cup (rules row int-continental-95). Page: "2010 FIFA World Cup qualification (CAF)" |
 | 2012 | 11 groups (44 teams, Togo added to group K as a fifth): the winners, the runner-up of K and the 2 best other runners-up |
 | 2013 | Preliminary round of 4, first round of 28 and second round of 30, two legs, away goals, then penalties with no extra time |
 | 2015 | Preliminary rounds, 7 groups of 4: the top two and the best third |

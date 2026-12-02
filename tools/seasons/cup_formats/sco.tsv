@@ -1,5 +1,21 @@
-file	season	rounds	types	sentence
-sco_fa_cup	2007	7	R R R R R E E	Scottish Cup replays now stop after the quarter-finals. The semi-finals are settled on the day.
-sco_fa_cup	2020	7	E E E E E E E	The Scottish Cup has no replays. Level ties go to extra time and penalties.
-sco_fa_cup	2021	7	RP RP E E E E E	The Scottish Cup brings back replays in the early rounds. A level replay goes straight to penalties.
-sco_fa_cup	2022	7	E E E E E E E	The Scottish Cup has no replays again. Level ties go to extra time and penalties.
+file	season	rounds	types	entry	groups	dates	sentence
+sco_chal_cup	2025	6	G P P P P E	30 32 0 0 0 0	g=1 m=1 p=22 league=6 north=12 pots=3 pair=2	12/8 26/8 6/9 23/9 11/10 11/11 9/12 13/1 27/1 24/2 5/4	The Scottish Challenge Cup now has a league phase of 30 clubs with six matches each. The first 22 join the Championship clubs in the last 32.
+sco_fa_cup	2007	8	R R R R R R E E	34 15 16 16 0 0 0 0	-	-	The Scottish Cup now has 81 clubs in eight rounds. The Premier League clubs enter in the fourth round. Replays stop after the quarter-finals.
+sco_fa_cup	2008	8	R R R R R R E E	36 14 16 16 0 0 0 0	-	-	The Scottish Cup has 82 clubs this season.
+sco_fa_cup	2009	8	R R R R R R E E	34 15 16 16 0 0 0 0	-	-	The Scottish Cup has 81 clubs this season.
+sco_fa_cup	2012	9	R R R R R R R E E	4 34 14 16 16 0 0 0 0	-	-	The Scottish Cup now has a preliminary round and 84 clubs.
+sco_fa_cup	2013	8	R R R R R R E E	36 14 16 16 0 0 0 0	-	-	The Scottish Cup has 82 clubs and no preliminary round this season.
+sco_fa_cup	2014	9	R R R R R R R E E	16 28 14 16 16 0 0 0 0	-	-	The Scottish Cup has a preliminary round again and 90 clubs.
+sco_fa_cup	2015	10	R R R R R R R R E E	10 5 31 14 16 16 0 0 0 0	-	-	The Scottish Cup now has two preliminary rounds.
+sco_fa_cup	2016	10	R R R R R R R R E E	10 7 30 14 16 16 0 0 0 0	-	-	The Scottish Cup now has 93 clubs.
+sco_fa_cup	2017	10	R R R R R R R R E E	6 9 30 14 16 16 0 0 0 0	-	-	The Scottish Cup now has 91 clubs.
+sco_fa_cup	2018	10	R R R R R R R R E E	14 5 28 15 16 16 0 0 0 0	-	-	The Scottish Cup now has 94 clubs.
+sco_fa_cup	2019	10	R R R R R R R R E E	26 1 29 14 16 16 0 0 0 0	-	-	The Scottish Cup now has 102 clubs.
+sco_fa_cup	2020	9	E E E E E E E E E	4 50 14 20 12 0 0 0 0	-	-	The Scottish Cup has no replays. The top flight enters in the third round, the last 32. Level ties go to extra time and penalties.
+sco_fa_cup	2021	9	RP RP RP RP E E E E E	22 49 10 20 12 0 0 0 0	-	-	The Scottish Cup brings back replays before the fourth round. A level replay goes straight to penalties.
+sco_fa_cup	2022	9	RP E E E E E E E E	48 36 10 20 12 0 0 0 0	-	-	The Scottish Cup has replays in the preliminary round only. It now has 126 clubs.
+sco_fa_cup	2023	10	E E E E E E E E E E	6 49 34 10 20 12 0 0 0 0	-	-	The Scottish Cup now has two preliminary rounds and 131 clubs. It has no replays.
+sco_fa_cup	2024	10	E E E E E E E E E E	4 50 34 10 20 12 0 0 0 0	-	-	The Scottish Cup now has 130 clubs.
+sco_fa_cup	2025	10	E E E E E E E E E E	8 48 34 10 20 12 0 0 0 0	-	-	The Scottish Cup now has 132 clubs.
+sco_fa_cup	2026	11	E E E E E E E E E E E	10 35 0 50 10 20 12 0 0 0 0	-	-	The Scottish Cup now has three preliminary rounds and 137 clubs.
+sco_chal_cup	2026	6	G P P P P E	40 32 0 0 0 0	g=1 m=1 p=22 league=6 north=20 pots=4 pair=2	11/8 25/8 8/9 22/9 26/9 13/10 3/11 24/11 12/1 9/2 4/4	The Scottish Challenge Cup league phase now has 40 clubs, ten of them guests from the leagues below.

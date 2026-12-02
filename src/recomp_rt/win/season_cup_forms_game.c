@@ -423,7 +423,7 @@ static uint32_t best_free(const NationCups *k, const Picks *p, const Real *real,
         int away = 0;
         if (s->kind == 'F' && s->level) {
             int l = nation_level(&levels, c);
-            if (l == 1) continue;           /* the first division has its own places in every form with an F */
+            if (l == 1) continue;           /* a first division club enters by its own places only (T1.1-10 can leave one out) */
             away = l >= s->level ? 2 * (l - s->level) : 2 * (s->level - l) + 1;
         }
         if (best && (away > far || (away == far && season_cup_engine_strength(c, best) <= 0))) continue;
@@ -1314,44 +1314,23 @@ static int draw_tables(uint32_t cup, const CupForm *f, int step, const CupFormPl
     return 1;
 }
 
-/* 1 when the list holds every club of the nation: a step with fewer clubs than the real one is as full as the database
- * allows (L33; the log lines of the edition give the counts). Only a form with an F source takes clubs of the whole
- * nation. */
-static int no_club_left(uint32_t cup, const CupForm *f)
-{
-    const char *file = season_change_file(cup);
-    const NationCups *k = file ? nation_of(file) : NULL;
-    uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST), base;
-    int count = (int16_t)rd16(g_mem, cup + CUP_TEAMS), total = club_total(&base), whole = 0;
-    for (int i = 0; i < f->steps; i++)
-        for (int x = 0; x < f->step[i].srcs; x++) whole |= f->step[i].src[x].kind == 'F';
-    if (!k || !whole || !rd(list)) return 0;
-    int nation = cup_nation(k);
-    for (int i = 0; i < total; i++) {
-        uint32_t c = base + CLUB_SIZE * (uint32_t)i;
-        int in = 0;
-        if (nation_id(c) != nation || second_team(c)) continue;
-        for (int j = 0; j < count && !in; j++) in = rd32(g_mem, list + 6u * (uint32_t)j) == c;
-        if (!in) return 0;
-    }
-    return 1;
-}
-
-/* The form that the edition plays, noted when its last step is drawn: each step's key, with its club count before a
- * "/" when the database gives it fewer than the real one (the check then fails, or the item names the case, L27). */
+/* The form that the edition plays, noted when its last step is drawn: each step's key, with its club count before a "/"
+ * when it got fewer clubs than the real one, and the count of the knockout rounds that were played. The check accepts a
+ * short field only with the counts that the clubs of the start's database give (make_new_cup_forms.py short_ok,
+ * new_cup_totals.tsv). */
 static void note_form(uint32_t cup, const CupForm *f, const CupFormPlan *skip)
 {
     char text[400] = "", key[40];
     size_t at = 0;
     Entrant *e = malloc(sizeof *e * CUP_FORM_CLUBS);
-    int rounds = 0, groups = 0, all = no_club_left(cup, f);
+    int rounds = 0, groups = 0;
     for (int i = 0; e && i < f->steps && !rt_unwinding; i++) {
         int n = collect(cup, f, i, skip, e);
         season_cup_form_step_key(&f->step[i], key, sizeof key);
-        if (n == f->step[i].real || (n < f->step[i].real && all)) at += (size_t)snprintf(text + at, sizeof text - at, "%s%s", i ? "," : "", key);
+        if (n == f->step[i].real) at += (size_t)snprintf(text + at, sizeof text - at, "%s%s", i ? "," : "", key);
         else at += (size_t)snprintf(text + at, sizeof text - at, "%s%d/%s", i ? "," : "", n, key);
         if (at >= sizeof text) at = sizeof text - 1;
-        rounds += f->step[i].kind == 'K';
+        rounds += f->step[i].kind == 'K' && skip->slot[i] >= 0;
         groups += f->step[i].kind == 'K' ? 0 : f->step[i].groups;
     }
     free(e);

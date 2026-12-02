@@ -626,7 +626,7 @@ int season_nat_qual_finalists(int comp, int finals, uint32_t *out, int max)
 {
     const NatQualEdition *e = season_nat_qual_edition(comp, finals);
     const NatQualJoint *j = season_nat_qual_joint(comp, finals);
-    if ((!e && !j) || !season_changing_rules()) return 0;
+    if ((!e && !j) || !season_changing_rules() || !season_rules_count()) return 0;   /* no table: the C table does not act */
     uint32_t won[NATQ_MAX];
     char name[64];
     const char *direct = j ? j->direct : direct_of_edition(e, finals);
@@ -650,7 +650,7 @@ void season_nat_qual_note(int comp, int finals, char *out, int room)
     uint32_t won[NATQ_MAX];
     char form[CHAIN_FORM_MAX] = "";
     *out = 0;
-    if ((!e && !j) || !season_changing_rules()) return;
+    if ((!e && !j) || !season_changing_rules() || !season_rules_count()) return;
     int m = j ? joint_winners(j, won, NATQ_MAX) : season_nat_qual_winners(comp, finals, won, NATQ_MAX);
     if (rt_unwinding) return;
     if (!m) {           /* the qualifying of the World Cup of the section's year begins two years before the finals */
@@ -675,7 +675,7 @@ void season_nat_qual_draw_day(uint32_t self, int comp)
     const NatQualJoint *j = season_nat_qual_joint(comp, year);
     long last = season_nat_qual_last_day(comp, year);
     /* The section's last matchday is 12 October (rt_caf_round_date, season_caf_pool.c). */
-    if (j && season_intl_on() && season_changing_rules() && season_start_year() < year - 2) last = season_abs_day(year - 1, 10, 12);
+    if (j && season_intl_on() && season_changing_rules() && season_rules_count() && season_start_year() < year - 2) last = season_abs_day(year - 1, 10, 12);
     long now = season_abs_day(year + (int16_t)rd16(g_mem, self + 0xb8u), 1, 1) + (int16_t)rd16(g_mem, self + 0xb6u);
     if (!last || last + 1 <= now) return;
     season_from_abs_day(last + 1, &y, &m, &d);

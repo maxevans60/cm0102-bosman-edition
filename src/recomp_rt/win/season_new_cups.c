@@ -1088,7 +1088,13 @@ RT_WRAP(0051e220, new_cups_open_draw)
         rt_ret_stdcall(0, 1);
         return;
     }
+    uint32_t cup = cpu.ecx;
+    int round = (int16_t)rt_arg(0);
     o_0051e220();
+    if (rt_unwinding) return;
+    Cpu saved = cpu;
+    season_cup_engine_drawn(cup, round);                /* 0.7.4 slice 24 */
+    if (!rt_unwinding) cpu = saved;
 }
 
 /* ---- The season change: kind "new_cups" ---- */

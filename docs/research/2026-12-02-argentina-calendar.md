@@ -41,4 +41,6 @@ A 2014 start keeps the class's calendar until August 2016: the research has no c
 - The rows of the transition have no line in the format-row check: it knows one row of a file and season.
 - The league table entry keeps its start and end dates and its two-years flag, so labels of a calendar year show two years.
 - With changing rules off the window of the start season is kept. A 2023 start with changing rules off ends the Primera in July: the leagues are held back on 1 August (season_change_hold), and the pass still updates their attendances and discipline that day and again in January.
-- `tests/seasons/league_size_run.py` (TWO_YEAR_CLASSES) and `tests/seasons/rules_report_check.py` (CALENDAR_START_FILES) still read an Argentine edition as row Y. They need the editions above before the next game run.
+- With changing rules off the Argentine change does not run (calendar years stay). A 2020 start has no league until January 2021.
+- With no rules table nothing of the calendar acts.
+- `tests/seasons/league_size_run.py` (arg_row_of_edition) and `tests/seasons/rules_report_check.py` read the row of an Argentine edition as season_arg_cal_row does. No game run has shown it.

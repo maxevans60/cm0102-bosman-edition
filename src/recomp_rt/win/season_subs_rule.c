@@ -95,7 +95,7 @@ int season_subs_rule_from(int season, const char *file, int *used, int *bench, i
     int found, u = 0, b = 0, uf = 0, bf = 0;
     found = rules_counts(season, file, &u, &b, &uf, &bf);
     int tu = 0, tb = 0, tuf = 0, tbf = 0;
-    int tie = season_tie_counts(file, season, &tu, &tb, &tuf, &tbf);
+    int tie = season_rules_count() ? season_tie_counts(file, season, &tu, &tb, &tuf, &tbf) : 0;   /* no table: none */
     if ((tie & 1) && !(season >= SEASON_SUBS_ERA && tuf < SEASON_SUBS_ERA) &&
         (!(found & SEASON_SUBS_USED) || uf < tuf)) {
         u = clamp(tu);

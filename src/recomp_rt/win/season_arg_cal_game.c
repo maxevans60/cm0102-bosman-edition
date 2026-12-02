@@ -39,6 +39,10 @@ static int game_doy(void) { return (int16_t)rd16(g_mem, GAME_DATE); }
 static int year_of(uint32_t obj) { return (int16_t)rd16(g_mem, obj + COMP_YEAR); }
 static int is_file(const char *file) { return file && (!strcmp(file, "arg_prm") || !strcmp(file, "arg_second")); }
 
+/* The calendar acts in a season game with a rules table only: with no table the base game stays the original (L2), as
+ * season_comps_def_held does for the new competitions. */
+int season_arg_cal_on(void) { return season_sizes_on() && season_rules_count(); }
+
 int season_arg_cal_is(uint32_t obj) { return readable(obj) && is_file(season_change_file(obj)); }
 
 static uint32_t league(const char *file)
@@ -101,7 +105,7 @@ static SeasonArgEdition edition_of(int year)
 
 const SeasonRule *season_arg_cal_move_row(const char *file, int year)
 {
-    if (!is_file(file) || !season_sizes_on()) return NULL;
+    if (!is_file(file) || !season_arg_cal_on()) return NULL;
     /* With changing rules off a lookup is of the start season (row_now, season_sizes.c). */
     int n, season = season_arg_cal_row(edition_of(year), &n);
     const SeasonRule *r = season_rules_find(season, file, n);
@@ -130,7 +134,7 @@ int season_arg_cal_transition(uint32_t obj)
 int season_arg_cal_change_day(uint32_t obj, int entry_day)
 {
     SeasonArgEdition e;
-    if (!season_sizes_on() || !season_arg_cal_is(obj) || !current(&e)) return entry_day;
+    if (!season_arg_cal_on() || !season_arg_cal_is(obj) || !current(&e)) return entry_day;
     return season_arg_cal_january(e, season_changing_rules()) ? SEASON_ARG_JANUARY_DAY : entry_day;
 }
 
@@ -163,7 +167,7 @@ int season_arg_cal_template(uint32_t prm, int half, int halves, uint32_t old, in
 {
     int base = year_of(prm), days[SEASON_TEMPLATE_MAX], out[SEASON_TEMPLATE_MAX], record;
     SeasonArgEdition e = making(base);
-    if (!season_sizes_on() || e.mode == SEASON_ARG_WINTER || have < 1 || have > SEASON_TEMPLATE_MAX) return 0;
+    if (!season_arg_cal_on() || e.mode == SEASON_ARG_WINTER || have < 1 || have > SEASON_TEMPLATE_MAX) return 0;
     for (int i = 0; i < have; i++) {
         uint32_t r = old + (uint32_t)i * DATE_SIZE;
         days[i] = season_template_day(base, (int16_t)rd16(g_mem, r + 2), (int16_t)rd16(g_mem, r));
@@ -188,7 +192,7 @@ int season_arg_cal_template(uint32_t prm, int half, int halves, uint32_t old, in
 
 int season_arg_cal_move_days(uint32_t obj, const char *file, int base, const int *days, int n, int *out_days, int *out_from)
 {
-    if (!season_sizes_on() || !readable(obj) || !file || strcmp(file, "arg_second") || n < 1) return 0;
+    if (!season_arg_cal_on() || !readable(obj) || !file || strcmp(file, "arg_second") || n < 1) return 0;
     SeasonArgEdition e = making(base);
     int record, w = weekday_of(base, days, n, &record);
     int k = season_arg_cal_days(e, window_of(e), 1, -1, 0, w, out_days, SEASON_TEMPLATE_MAX);
@@ -265,7 +269,7 @@ void season_arg_cal_daily(void)
 {
     SeasonArgEdition e;
     close_change();
-    if (game_doy() != (int16_t)rd16(g_mem, ENTRY_ARGENTINA_DAY) || !season_sizes_on() || !current(&e)) return;
+    if (game_doy() != (int16_t)rd16(g_mem, ENTRY_ARGENTINA_DAY) || !season_arg_cal_on() || !current(&e)) return;
     if (season_arg_cal_january(e, season_changing_rules()) || !both_complete()) {
         if (!rt_unwinding) hold(1);
     }
@@ -274,7 +278,7 @@ void season_arg_cal_daily(void)
 void season_arg_cal_before(uint32_t comp, const char *file)
 {
     SeasonArgEdition e;
-    if (!comp || !is_file(file) || change.on || !season_sizes_on() || !current(&e)) return;
+    if (!comp || !is_file(file) || change.on || !season_arg_cal_on() || !current(&e)) return;
     open_change(e);
 }
 
@@ -287,7 +291,7 @@ void season_arg_cal_january_day(void)
 {
     SeasonArgEdition e, to;
     if (holding) hold(0);
-    if (change.on || !season_sizes_on() || season_change_is_creating() || !current(&e)) return;
+    if (change.on || !season_arg_cal_on() || season_change_is_creating() || !current(&e)) return;
     to = season_arg_cal_next(e, season_changing_rules());
     int january = season_arg_cal_january(e, season_changing_rules());
     if (game_year() < to.edition || (game_year() == to.edition && game_doy() < (january ? SEASON_ARG_JANUARY_DAY : SEASON_ARG_AUGUST_DAY + 1)))
@@ -308,7 +312,7 @@ void season_arg_cal_january_day(void)
  * ret 8). A game that starts in 2020 has no Argentine league before 2021 (season_arg_cal_first). */
 static void ctor(void (*original)(void))
 {
-    if (season_change_is_creating() && season_sizes_on()) {
+    if (season_change_is_creating() && season_arg_cal_on()) {
         uint32_t slot = cpu.esp + 4, arg = rd32(g_mem, slot);
         int start = season_start_year(), first = season_arg_cal_first(start).edition;
         if ((int16_t)(arg & 0xffffu) == start && first != start)

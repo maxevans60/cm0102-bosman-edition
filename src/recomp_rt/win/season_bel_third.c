@@ -47,6 +47,7 @@
 #include "season_shape.h"
 #include "season_sizes.h"
 #include "season_template.h"
+#include "season_rules.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -129,7 +130,7 @@ static int on(void)
 {
     static int off = -1;
     if (off < 0) off = st_env_is("RECOMP_BEL_THIRD", "off");
-    return !off && season_sizes_on() && season_game_changes();
+    return !off && season_sizes_on() && season_game_changes() && season_rules_count();
 }
 
 static void say(uint32_t third, const char *fmt, ...)

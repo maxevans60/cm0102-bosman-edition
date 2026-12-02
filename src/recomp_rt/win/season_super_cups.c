@@ -321,6 +321,10 @@ RT_WRAP(00858960, super_spa_rounds)
     uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
     o_00858960();
     if (!rt_unwinding) rounds_made(self, stage, count);
+    /* 0.7.4 slice 24 (item C22): a season of two clubs takes the type row of the cup table (cup_formats/spa.tsv:
+     * one match in 2018/19, where the class plays two legs). A four-club season keeps the rounds made above. */
+    if (!rt_unwinding && readable(self) && (int16_t)rd16(g_mem, self + CUP_TEAMS) != 4)
+        season_kind_cups_table(self, stage, count);
 }
 
 /* Test log (O326, RECOMP_SUPER_TRACE=1): for the Supercopa, at each Cup::update_for_date 0x51f890 whose state

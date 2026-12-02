@@ -142,7 +142,7 @@ int season_den2_sized(void)
 {
     static int off = -1;
     if (off < 0) off = st_env_is("RECOMP_DEN_GROUPS", "off");
-    return !off && season_sizes_on() && season_game_changes() && season_changing_rules();
+    return !off && season_sizes_on() && season_game_changes() && season_changing_rules() && season_rules_count();
 }
 
 static int is_second(uint32_t obj) { return readable(obj) && rd32(g_mem, obj) == VT_SECOND; }

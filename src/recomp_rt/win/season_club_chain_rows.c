@@ -1,5 +1,6 @@
 /* The rows of the club cup chains (season_club_chain.h): the form and the dates of every edition, each with the pages
- * that give them. W is en.wikipedia.org (the page of the edition), R is rsssf.org. Where a page gives two or three
+ * that give them. W is en.wikipedia.org (the page of the edition), R is rsssf.org: sudamcup and copa pages at
+ * www.rsssf.org/sacups/NAME.html, ascup pages at www.rsssf.org/tablesa/NAME.html. Where a page gives two or three
  * days for a round, the row takes the first. A sourced day of a longer range is taken when the round's days overlap
  * the round before. Year of a row: the object's +0x40 (the AFC Champions League and ACL Two: the start year of the
  * season; the Copa Sudamericana and the Libertadores qualifying: the calendar year). */
@@ -346,8 +347,10 @@ const SeasonChainRow season_chain_rows[] = {
      "W 2026-27 AFC Champions League Elite, its league stage"},
 
     /* AFC Champions League Two. */
-    /* 2027-28: the nations' places and the first and the last day are the page's (25 November 2026); the form is that of
-     * 2026-27 and the other days are those of 2026-27 a day earlier (inference: the page has no rounds yet). */
+    /* 2027-28 is not settled: the page (25 November 2026) contradicts itself. Its lines give Saudi Arabia and Japan 3 direct
+     * and 2 preliminary places (13 and 5 in each region), its total lines 14 and 4 and its infobox 32 clubs. The row takes
+     * the totals with the form of 2026-27: 4 and 1 for these two. The other places and the first and the last day are the
+     * page's; the other days are those of 2026-27 a day earlier (inference: the page has no rounds yet). */
     {ACL, 2027, "K2/2 @10.8 <KSA1 <UAE1 <UZB1 <IRQ1 <JPN1 <KOR1 <AUS1 <SIN1 | L4x4 "
      "@13.9,11.10,25.10,1.11,22.11,6.12,7.2+,14.2+ @E:14.9,12.10,26.10,2.11,23.11,30.11,8.2+,15.2+ <w <KSA4 <UAE3 "
      "<IRN3 <QAT2 <UZB1 <JOR1 <JPN4 <KOR3 <THA3 <CHN2 <AUS1 <MAS1 | K4/4 t @7.3+,14.3+ <t1.8 | K4 x neu @21.4+ | "

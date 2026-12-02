@@ -1,0 +1,14 @@
+file	season	full	near	source
+bel_fa_cup	2012	Belgian First Division;Belgian Second Division;Belgian Third Division A/Belgian Third Division B	Belgian Fourth Division  A/Belgian Fourth Division  B/Belgian Fourth Division  C/Belgian Fourth Division  D	the 2012-13 and 2016-17 pages: the top three tiers enter in rounds 3 to 6
+den_cup	2006	Danish Premier Division;Danish First Division;Danish Second Division	-	the 2020-21 and 2022-23 pages: all teams of the top three divisions enter; the 2006-07 page: 26, 16 and 12 clubs
+gre_cup	2002	Greek National A Division;Greek National B Division	-	the 2008-09, 2012-13 and 2017-18 pages: the top two divisions
+gre_cup	2020	Greek National A Division	Greek National B Division	the 2020-21 page: the 14 Super League clubs
+gre_cup	2021	Greek National A Division;Greek National B Division	-	the 2021-22 to 2025-26 pages: Super League 1 and 2
+hol_cup	2003	Dutch Premier Division;Dutch First Division	-	the pages: the professional clubs enter
+jap_emp_cup	2003	Japanese J-League 1;Japanese J-League 2	Japanese Football League;Japanese Administrative Division	the pages: every J1 and J2 club
+jap_j_cup	2002	Japanese J-League 1	Japanese J-League 2	the pages: every J1 club (2018 to 2023 two J2 clubs by name)
+jap_j_cup	2023	Japanese J-League 1;Japanese J-League 2	Japanese Administrative Division	the 2024 page: all 60 clubs of J1, J2 and J3
+rus_cup	2002	Russian Premier Division;Russian First Division	Russian Second Division - West/Russian Second Division - Central/Russian Second Division - South/Russian Second Division - Volga/Russian Second Division - Ural/Russian Second Division - East	the pages: the top two divisions enter; the second division enters but holds more clubs in the databases than in real life, so its clubs are named, then fill
+tur_cup	2002	Turkish Premier Division	Turkish 2. Division Category A;Turkish 2. Division Category B G1/Turkish 2. Division Category B G2/Turkish 2. Division Category B G3/Turkish 2. Division Category B G4/Turkish 2. Division Category B G5	the pages name all 18 top division clubs
+tur_cup	2009	Turkish Premier Division;Turkish 2. Division Category A	Turkish 2. Division Category B G1/Turkish 2. Division Category B G2/Turkish 2. Division Category B G3/Turkish 2. Division Category B G4/Turkish 2. Division Category B G5	the 2009-10 page: the second tier enters in round 2; the 2011-12 page: round 2
+tur_cup	2017	Turkish Premier Division;Turkish 2. Division Category A;Turkish 2. Division Category B G1/Turkish 2. Division Category B G2/Turkish 2. Division Category B G3/Turkish 2. Division Category B G4/Turkish 2. Division Category B G5	Turkish Lower Division	the 2020-21 page: all teams of the top three leagues

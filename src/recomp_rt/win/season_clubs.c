@@ -567,6 +567,7 @@ int season_clubs_reserve_name(const char *name)
 {
     char plain[128];
     plain_name(name, plain, sizeof plain);
+    if (!strcmp(plain, "willem ii")) return 0;              /* the first team (season_ned_second.c, FIRST_TEAMS) */
     const char *last = strrchr(plain, ' ');
     last = last ? last + 1 : plain;
     if (!strcmp(last, "b") || !strcmp(last, "ii") || !strcmp(last, "2") || !strcmp(last, "reserves") ||

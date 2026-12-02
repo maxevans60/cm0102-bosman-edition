@@ -372,6 +372,17 @@ The cup table is one file per nation in `tools/seasons/cup_formats/` (`eng.tsv` 
 
 The club lists (`<part>-clubs.tsv`) keep their parts. `make_clubs.py` reads the rules rows by group.
 
+### League phase and early byes (0.7.4 slice 24)
+
+- `league=6`: the G is one table (g=1 m=1) of an even number of clubs, 12 to 40, in which each club plays six (`season_cup_league_draw`). It needs `pots=3` (three of each other pot) or `pots=4` (two of each other pot, one at home); the last pot is always away.
+- `early=1`: in the knockout after the G the byes of the list enter before the group winners.
+- `title=1`: the last word, one table of up to 14 clubs whose first wins the cup. No knockout.
+- `up`, `uc`, `lp`: the `uc` strongest clubs in the first `up` groups (`p` go through), the rest in the others (`lp` go through, `x` the best of their next place). `low=1`: the byes after the groups are the weakest clubs. `pair=1`: the first round after the groups is the weaker half at home to the stronger half.
+- `north=N`: a league phase in two sections, N clubs, the northernmost of each pot, and the rest. `pair=2`: as `pair=1` with the home side by chance.
+- `regions` (a column): the first rounds of a knockout drawn within north and south (`season_cup_engine_drawn`).
+- Group formats (`SeasonCupGroups`): `pens`, `guests`, `regions`, `ko_regions`, `plain_order`, `bye_seeds`.
+- Rows and sources: `2026-12-02-cups-part2-rows.md`.
+
 ## The play-offs of Wales and the two Irelands (slice 18)
 
 A shape of these nations' own (L7): `season_uk_po_plan.c` (the forms and their sources, ctest `season_uk_po_plan`) and `season_uk_po.c` (the game). Each tie is a knockout of two clubs (`season_finals_build`), one stage each.

@@ -324,7 +324,16 @@ if(NOT WIN32)
         src/recomp_rt/win/season_cups_table.c)
     target_include_directories(season_cups_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_cups COMMAND season_cups_test)
+    # 0.7.4, L33: the real fields of the engine's cups.
+    add_executable(season_cup_fields_test tests/seasons/test_season_cup_fields.c src/recomp_rt/win/season_cup_fields.c
+        src/recomp_rt/win/season_cup_fields_table.c)
+    target_include_directories(season_cup_fields_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_cup_fields COMMAND season_cup_fields_test)
+    add_test(NAME season_cup_fields_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_cup_fields.py" --check)
+    add_test(NAME season_cup_fields_names COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_cup_fields.py" --self-test)
+    add_test(NAME season_cup_fields_divisions COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/cup_fields_check.py")
     add_test(NAME season_cups_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_cups_table.py" --check)
+    add_test(NAME season_academy_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_academy_table.py" --check)
     # 0.7.4 slice 23: the ties of each round of an engine row are those of the season's page (tools/seasons/cup_ties.tsv).
     add_test(NAME season_cup_ties COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/cup_ties_check.py")
     add_test(NAME season_cup_ties_self COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/cup_ties_check.py" --self-test)
@@ -557,7 +566,7 @@ if(NOT WIN32)
     add_test(NAME season_cup_sizes_uk COMMAND season_cup_sizes_uk_test)
     # The rest of the domestic cups (0.6.0 slice 21c): four-club super cups, group stages and new cups.
     add_executable(season_cups_more_test tests/seasons/test_season_cups_more.c
-        src/recomp_rt/win/season_cups_more.c src/recomp_rt/win/season_rules.c src/recomp_rt/host/posix.c
+        src/recomp_rt/win/season_cups_more.c src/recomp_rt/win/season_academy_table.c src/recomp_rt/win/season_rules.c src/recomp_rt/host/posix.c
         src/recomp_rt/win/season_cups.c src/recomp_rt/win/season_cups_table.c
         src/recomp_rt/win/season_cup_forms.c src/recomp_rt/win/season_cup_forms_rows.c
         src/recomp_rt/win/season_cup_forms_clubs.c)
@@ -569,7 +578,8 @@ if(NOT WIN32)
     target_include_directories(season_cup_forms_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_cup_forms COMMAND season_cup_forms_test)
     add_test(NAME season_cup_forms_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_new_cup_forms.py" --check)
-    add_test(NAME season_cups_more COMMAND season_cups_more_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
+    add_test(NAME season_cups_more COMMAND season_cups_more_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv"
+        "${CMAKE_SOURCE_DIR}/docs/research/rules-0.6.0/eng-academy.tsv")
     set_tests_properties(season_cups_more PROPERTIES FIXTURES_REQUIRED rules_table)
     # Titles taken away after the season (0.6.2 item 108): the holder of a start season before the ruling.
     add_executable(season_titles_test tests/seasons/test_season_titles.c src/recomp_rt/win/season_titles.c)

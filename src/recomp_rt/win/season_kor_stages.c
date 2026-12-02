@@ -52,6 +52,7 @@
  * The base game and RECOMP_KOR_STAGES=off (tests): nothing here acts (season_game_changes). */
 #include "win.h"
 #include "season_change.h"
+#include "season_cups.h"
 #include "season_finals.h"
 #include "season_jap_vision.h"
 #include "season_kor_stages.h"
@@ -102,7 +103,7 @@ static int on(void)
 {
     static int off = -1;
     if (off < 0) off = getenv("RECOMP_KOR_STAGES") && !strcmp(getenv("RECOMP_KOR_STAGES"), "off");
-    return !off && season_game_changes();
+    return !off && season_game_changes() && season_rules_count();
 }
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int nargs, const uint32_t *args)
@@ -277,6 +278,7 @@ RT_WRAP(00685d30, league_add_result)
     if (!live(self) || !readable(match) || g_mem[match + MATCH_STAGE] != 0xff) {
         o_00685d30();
         if (!rt_unwinding) season_jap_vision_result(self, match);   /* 0.7.4 slice 22: the shoot-outs of Japan 2026 */
+        if (!rt_unwinding) season_cup_groups_result(self, match);  /* 0.7.4 slice 24: the bonus point of a cup group */
         if (!rt_unwinding) season_den2_result(self, match);     /* 0.7.4 slice 15b: the Danish 2nd Divisions */
         return;
     }

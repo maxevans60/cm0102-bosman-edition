@@ -104,20 +104,20 @@ C10	23	open	tur_cup	2001/02, 2003/04 to 2010/11, 2012/13 to 2027/28	Turkish Cup 
 C11	23	open	jap_emp_cup	2001/02 to 2027/28	Emperor's Cup
 C12	23	open	jap_j_cup	2001/02 to 2027/28	J.League Cup
 C13	24	open	kor_league_cup	2003/04 to 2010/11	Korean League Cup
-C14	24	open	pol_lge_cup	2006/07 to 2008/09	Polish League Cup
+C14	24	done	pol_lge_cup	2006/07 to 2008/09	Polish League Cup
 C15	24	open	wel_lge_cup	2002/03 to 2006/07, 2010/11 to 2019/20, 2021/22 to 2025/26	Welsh League Cup
-C16	24	open	nir_cup	2008/09, 2010/11 to 2015/16	Irish Cup
-C17	24	open	sco_lge_cup	2016/17 to 2027/28	Scottish League Cup
+C16	24	done	nir_cup	2008/09, 2010/11 to 2015/16	Irish Cup
+C17	24	done	sco_lge_cup	2016/17 to 2027/28	Scottish League Cup
 C18	24	open	eng_auto_cup	2016/17 to 2027/28	EFL Trophy
 C19	24	open	new (England Conference League Cup)	2024/25 to 2027/28	National League Cup
 C20	24	open	fin_cup	2016/17 to 2020/21	Finnish Cup groups
 C21	24	open	sco_chal_cup	2025/26	Scottish Challenge Cup league phase
-C22	24	open	spa_super	2018/19	Supercopa de España
+C22	24	done	spa_super	2018/19	Supercopa de España
 C23	24	open	spa_cup;sco_fa_cup	2001/02 to 2027/28	Copa del Rey and Scottish Cup entrants
-C24	27	done	asia_club_champ	2002/03 to 2027/28	AFC Champions League
-C25	27	done	new (acl_two)	2024/25 to 2027/28	AFC Champions League Two
-C26	27	done	conmebol_liber	2001/02 to 2027/28	Copa Libertadores qualifying
-C27	27	done	new (sudamericana)	2002/03 to 2027/28	Copa Sudamericana
+C24	27	open	asia_club_champ	2002/03 to 2027/28	AFC Champions League
+C25	27	open	new (acl_two)	2024/25 to 2027/28	AFC Champions League Two
+C26	27	open	conmebol_liber	2001/02 to 2027/28	Copa Libertadores qualifying
+C27	27	open	new (sudamericana)	2002/03 to 2027/28	Copa Sudamericana
 C28	27	done	new (recopa)	2005/06 to 2013/14	Recopa Sudamericana
 C29	28	done	con_champ	2001/02 to 2027/28	CONCACAF Champions Cup
 C30	28	done	oceania_club_champ	2001/02 to 2027/28	Oceania Champions Cup
@@ -175,6 +175,13 @@ X25	22	done	usa_mls	2026/27	MLS sprint season of 2027 and the move to July to Ma
 X96	29	open	wc_europe_league;euro_champ_qual	2024/25, 2026/27	European qualifying of the 2026 World Cup and of Euro 2028: the draw after the Nations League phase (13 December 2024; December 2026), with the 24 nations of the March ties in the groups of four or resting in March in a group of five (found by slice 29: the game draws in March of the campaign year, so the March matchdays of a group of five can meet a tie of C31)
 X97	29	open	new (UEFA Nations League)	2025/26	UEFA Nations League C/D play-offs of March 2026 in a game that starts in 2025/26: the game holds no 2024-25 edition then (decision 6 of 2026-10-18-nations-league.md), so it plays no late ties; the 2026-27 leagues are the real ones (found by slice 29)
 X98	29	open	asia_nations	2018/19, 2022/23, 2026/27	Asian Cup qualifying of 2019, 2023 and 2027: the first and second rounds were joint with the World Cup (8 groups of 5 for 2019 and 2023, 9 groups of 4 for 2027; first round of 2027 with 20 teams). The game's World Cup Asian section plays the original's rounds, so the teams that the second round sent straight to the finals and to the third round are the real ones (found by slice 29c)
+X18-s24	24	done	kor_league_cup	2003/04 to 2005/06	Korean League Cup of 2004 to 2006 as one table with no final (found by slice 24: the engine ends a season with a knockout)
+X19-s24	24	open	fin_cup	2017/18	Finnish Cup of 2018 early rounds (4, 20, 10, 4 ties, two winners past the fourth round; the engine has no bye of winners in a row with groups)
+X20-s24	24	open	spa_cup	2005/06	Copa del Rey with parallel early rounds (the engine needs a round with new clubs and byes, and two knockouts side by side)
+X21-s24	24	done	wel_lge_cup	2019/20, 2021/22 to 2025/26	Welsh League Cup regional draws (two rounds in 2019/20, to the quarter-finals from 2021/22)
+X22-s24	24	open	nir_cup	2002/03, 2003/04	Irish Cup rounds in which winners skip a round while new clubs enter (the engine has byes or new clubs in a round, not both)
+X23-s24	24	open	wel_lge_cup	2023/24 to 2025/26	Welsh League Cup wildcards of the English leagues (Cardiff City, Swansea City, Newport County, Merthyr Town): other Welsh clubs fill their places
+X24-s24	24	open	eng_auto_cup;new_conf_cup	2016/17 to 2027/28	Invited clubs: the National League Cup takes the best 16 of the division, not the invited ones (2026/27: 14 of the division and Braintree Town and Truro City of the National League South); the groups of both by latitude or chance, not the real draws
 X26	15	done	den_first	2020/21 to 2027/28	Danish 1st Division split after 22 matches into two groups of 6, points kept (the game played one table; found by slice 15b, audit J M7, built by slice j2)
 X17	23	open	tur_cup	2002/03, 2011/12	Turkish Cup of 48 and 57 clubs, all of divisions the game holds (found by the slice 23 review: the TurCup class keeps 64 clubs, so the real count needs the class list to follow the row)
 X27	24	open	tur_cup	2024/25 to 2025/26	Turkish Cup group stage as a league phase: each club plays 3 (2024/25) or 4 (2025/26) of its group, not all (found by slice 23: the engine plays full round robins)

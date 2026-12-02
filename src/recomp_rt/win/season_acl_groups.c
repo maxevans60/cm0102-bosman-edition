@@ -32,6 +32,7 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
+#include "season_rules.h"
 #include "season_club_editions.h"
 #include "season_comps.h"
 #include "season_uefa_days.h"
@@ -87,7 +88,7 @@ static int is_acl(uint32_t obj) { return readable(obj) && !strcmp(season_change_
 
 static int chain_on(void)
 {
-    return season_code_on() && (season_start_year() != SEASON_FIRST_YEAR || season_changing_rules());
+    return season_code_on() && season_rules_count() && (season_start_year() != SEASON_FIRST_YEAR || season_changing_rules());
 }
 
 static const SeasonChain *chain(uint32_t obj) { return is_acl(obj) ? season_chain_for(obj, FILE_NAME) : NULL; }

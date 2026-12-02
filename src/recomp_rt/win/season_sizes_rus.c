@@ -4,7 +4,6 @@
  * GROWN, season_sizes.c). */
 #include "win.h"
 #include "../rt_host.h"
-#include "season_names.h"
 #include "season_sizes.h"
 #include "season_sizes_rus.h"
 

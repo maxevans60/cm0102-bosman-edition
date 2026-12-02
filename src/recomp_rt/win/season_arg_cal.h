@@ -75,6 +75,8 @@ int season_arg_trans_pair(int m, int k, int *a, int *b);
 
 /* ---- The game ---- */
 
+/* 1 in a season game with a rules table: the calendar acts only then. */
+int season_arg_cal_on(void);
 /* season_league_set_move_row: the row of the edition of a year of an Argentine league, or NULL. */
 const SeasonRule *season_arg_cal_move_row(const char *file, int year);
 /* The season that season_sizes_row_season gives for a row: SEASON_ARG_TRANSITION for the transition of 2014. */

@@ -90,7 +90,7 @@ extern const SeasonCompDef season_div_gre_group;    /* season_divisions.c: the s
 
 static int readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }
 
-static int on(void) { return season_game_changes() && season_changing_rules() && season_sizes_on(); }
+static int on(void) { return season_game_changes() && season_changing_rules() && season_sizes_on() && season_rules_count(); }
 
 static int year_of(uint32_t obj) { return (int16_t)rd16(g_mem, obj + COMP_YEAR); }
 static const char *name(uint32_t club) { return readable(club) ? win_str(club + 4) : "?"; }

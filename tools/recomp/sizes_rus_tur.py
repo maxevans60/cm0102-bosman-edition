@@ -4,7 +4,7 @@ docs/specs/2026-11-13-league-sizes-0.7.2-spec.md, D22).
 Instruction rows (address: (the instruction in the original, C code)) for league_sizes.INSNS. The runtime is
 src/recomp_rt/win/season_sizes_rus.c. The table allocations and the date templates of RusFirst, TurFirst and
 TurSecond are the size engine's (league_sizes.py GROWN). Each rt_ function returns the original's constant in the
-base game (Q152).
+base game (Q152), except rt_rus_prm_days_bytes: 31 match days of room in every game (L34).
 """
 
 RUS_FIRST_TAKE_MAX = 22   # season_sizes_rus.h: the pointers that the stack frame of 0x7ea6c0 holds

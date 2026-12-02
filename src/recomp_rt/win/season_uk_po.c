@@ -40,6 +40,7 @@
 #include "season_uefa.h"
 #include "season_uk_po.h"
 #include "season_uk_po_plan.h"
+#include "season_rules.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -88,7 +89,7 @@ static int on(void)
 {
     static int off = -1;
     if (off < 0) off = getenv("RECOMP_UK_PO") && !strcmp(getenv("RECOMP_UK_PO"), "off");
-    return !off && season_sizes_on() && season_game_changes();
+    return !off && season_sizes_on() && season_game_changes() && season_rules_count();
 }
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int nargs, const uint32_t *args)

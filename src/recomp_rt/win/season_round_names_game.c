@@ -18,6 +18,7 @@
 #include "season_bel_third.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_cups.h"
 #include "season_round_names.h"
 #include "season_sizes.h"
 #include "season_swe_groups.h"
@@ -99,6 +100,7 @@ RT_WRAP(004b4850, round_name)
     }
     if (!name && readable(buf) && size >= 2 && size <= 0x1000) {
         name = season_bra_third_name(code);              /* 0.7.4 slice 21b: the groups of the Série C */
+        if (!name) name = season_cup_phases_name(code);  /* 0.7.4 slice 24: the one table of a cup */
         if (name) part = 0;
     }
     if (!name) {

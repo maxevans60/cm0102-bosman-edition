@@ -24,6 +24,9 @@ typedef struct {
 
 int season_cup_engine_readable(uint32_t p);
 int season_cup_engine_on(void);
+/* season_cups_row, but an engine row gives NULL when the game has no rules table: nothing is known then, and the base
+ * game stays the original (L2). A type row (0.7.3) is as it was. */
+const SeasonCupRow *season_cup_engine_lookup(const char *file, int season);
 /* The engine row of the cup's season (its +0x40 year with changing rules on), or NULL. */
 const SeasonCupRow *season_cup_engine_row_of(uint32_t cup);
 const SeasonLeagueCup *season_cup_engine_league(uint32_t obj);
@@ -36,6 +39,14 @@ void season_cup_engine_sort(uint32_t *clubs, int n, int strongest_first);
 /* clubs[0..n-1] (no duplicate is added), then the strongest clubs of the nation of clubs[0] that are no
  * second team, the highest division first, up to want (a short squad plays, season_cup_engine.c). Returns the count. */
 int season_cup_engine_more(uint32_t *clubs, int n, int want);
+/* The real field of a cup of the field table (L33, season_cup_engine.c "The field"): clubs[0..n-1] is the class's list,
+ * and gets at most `want` clubs, the strongest first. Returns the clubs, or 0 for a cup with no field. */
+int season_cup_engine_field(uint32_t cup, uint32_t *clubs, int n, int want);
+/* The field of n clubs that season_cup_engine_field gave, cut to `total` clubs: its places go by the same order, so a fill
+ * goes out before a named club. */
+int season_cup_engine_field_fit(uint32_t cup, uint32_t *clubs, int n, int total);
+int season_cup_engine_has_field(uint32_t cup);
+void season_cup_engine_turn(uint32_t *clubs, int n);
 void season_cup_engine_log(uint32_t cup, const char *what);
 /* The day of a round record (+0 the draw, +3 the first match) as a serial day, and the other way. */
 int season_cup_engine_when_of(uint32_t rec, uint32_t day_at, int year);
@@ -52,7 +63,9 @@ int season_cup_phases_table(uint32_t cup, uint32_t count_ptr, const SeasonCupRow
 int season_cup_phases_league_start(uint32_t self, const SeasonLeagueCup *k);
 /* The kind of stage slot s of an object that plays phases: 'K' a knockout, 'G' a group, 0 none. */
 int season_cup_phases_stage_kind(uint32_t obj, int s);
-/* The last stage of the final knockout, or 0. */
+/* 1 when the first round of knockout stage s is drawn between the weaker and the stronger half of its list (pair). */
+int season_cup_phases_paired(uint32_t obj, int s);
+/* The last stage (the final knockout, or a title table), or 0. */
 uint32_t season_cup_phases_final(uint32_t obj);
 /* After a load: the stage array of a League class that plays phases gets CUP_ENGINE_STAGE_SLOTS slots. */
 void season_cup_phases_after_load(uint32_t self);

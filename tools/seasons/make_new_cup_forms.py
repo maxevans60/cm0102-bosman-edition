@@ -9,6 +9,9 @@ The real clubs of the editions (L33): new_cup_clubs.tsv (a club and its names in
 and new_cup_entrants.tsv (the clubs of an edition and a label by their numbers, the count of the clubs on the page, the
 page) give src/recomp_rt/win/season_cup_forms_clubs.c.
 
+new_cup_totals.tsv: the clubs of Argentina and of Australia in the database of each start year (club.dat, nation +0x53,
+without the second teams of season_cup_forms_game.c second_team): the count that a short field must hold (short_ok).
+
     make_new_cup_forms.py          writes the file
     make_new_cup_forms.py --check  fails when the file is not that of the table (ctest season_cup_forms_table)
 """
@@ -100,6 +103,88 @@ def shape_of(nation, comp, season):
         if first - shift <= season:
             best = text
     return best
+
+
+def read_form(form):
+    """[(kind, the first word's clubs, the real clubs, sources)] of a form; a source: (kind, step from 0 or None, clubs,
+    label)."""
+    out = []
+    for i, step in enumerate(form.split("|")):
+        words = step.split()
+        clubs = int(re.match(r"^[A-Z](\d+)", words[0]).group(1)) if words[0][0] == "K" else None
+        real = next((int(w[1:]) for w in words[1:] if re.match(r"^n\d+$", w)), clubs)
+        src = []
+        for w in (w[1:] for w in words if w[0] == "<"):
+            m = re.match(r"^F(\d+)(?:\.\d)?(?::([a-z]))?$", w)
+            if m:
+                src.append(("F", None, int(m.group(1)), m.group(2)))
+            elif re.match(r"^[wl]\d*$", w):
+                src.append((w[0], int(w[1:]) - 1 if w[1:] else i - 1, 0, None))
+            else:
+                src.append((w[0], None, 0, None))
+        out.append((words[0][0], clubs, real, src or [("w", i - 1, 0, None)]))
+    return out
+
+
+def carried(steps, counts):
+    """The clubs that each step gets from the steps before it, when the steps hold `counts` clubs (season_cup_form_plan),
+    and the steps that are played. None for a form with another kind of step or source."""
+    won, lost, carry, played = [], [], [], []
+    for i, (kind, clubs, _, src) in enumerate(steps):
+        if kind != "K" or any(k not in "wlFDOTUR" for k, *_ in src):
+            return None
+        carry.append(sum((won if k == "w" else lost)[at] for k, at, *_ in src if k in "wl"))
+        n = counts[i]
+        played.append(n > clubs // 2)
+        ties = clubs // 2 if n >= clubs else max(1, n - clubs // 2)
+        won.append(n - ties if played[i] else n)
+        lost.append(ties if played[i] else 0)
+    return carry, played
+
+
+TOTALS = ROOT / "tools/seasons/new_cup_totals.tsv"
+# A-League clubs of New Zealand are not clubs of the nation, and an A-League club can be out of the places of the cup.
+TOTAL_MARGIN = {"Argentina": 0, "Australia": 2}
+
+
+def short_ok(nation, comp, season, game, start):
+    """1 when the game's key of a cup of KEYS is a field that is short only because the database of the start holds no
+    more clubs of the nation (L33): every step has the key of the form and a count, the new clubs of all steps are the
+    nation's clubs of new_cup_totals.tsv, a step of the form is short of new clubs only when every step before it holds no
+    more than its clubs by name (the fill goes from the last step to the first), and the rounds are those that these counts
+    play. Anything else of the key must be the table's."""
+    pieces = dict(p.partition(":")[::2] for p in game.split()[1:])
+    steps_key = pieces.get("form", "").split(",")
+    rows_ = [r for r in rows() if KEYS[r[0]] == (nation, comp) and r[1] - r[2] <= season]
+    if game.split()[0] != "cup" or not rows_ or not any("/" in k for k in steps_key) or set(pieces) != {"rounds", "form"}:
+        return False
+    file, first, shift, form, late = rows_[-1]
+    total = next((int(t["clubs"]) for t in table(TOTALS) if t["nation"] == nation and int(t["start"]) == start), None)
+    names = {e["label"]: 0 if e["clubs"] == "-" else len(e["clubs"].split()) for e in table(ENTRANTS)
+             if e["file"] == file and int(e["edition"]) == season + shift}
+    for text_ in (form, late):
+        if not text_ or total is None:
+            continue
+        steps, words = read_form(text_), text_.split("|")
+        if len(steps) != len(steps_key) or any(k.split("/")[-1] != step_key(w) for k, w in zip(steps_key, words)):
+            continue
+        counts = [int(k.split("/")[0]) if "/" in k else s[2] for k, s in zip(steps_key, steps)]
+        got, full = carried(steps, counts), carried(steps, [s[2] for s in steps])
+        if not got or any(n > s[2] for n, s in zip(counts, steps)):
+            continue
+        new = [n - c for n, c in zip(counts, got[0])]
+        want = [s[2] - c for s, c in zip(steps, full[0])]
+        ok = min(new) >= 0 and abs(sum(new) - total) <= TOTAL_MARGIN[nation] and str(sum(got[1])) == pieces["rounds"]
+        short = [i for i in range(len(steps)) if new[i] < want[i]]
+        for i, step in enumerate(steps):
+            f = [x for x in step[3] if x[0] == "F"]
+            fixed = want[i] - sum(x[2] for x in f)          # the clubs of the divisions
+            ok = ok and fixed <= new[i] <= want[i]
+            if f and i < max(short, default=0):
+                ok = ok and new[i] - fixed <= sum(names.get(x[3] or "-", 0) for x in f)
+        if ok:
+            return True
+    return False
 
 
 def text():

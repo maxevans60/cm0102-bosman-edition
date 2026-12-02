@@ -187,7 +187,7 @@ static int on(void)
 {
     static int off = -1;
     if (off < 0) off = getenv("RECOMP_POR_THIRD") && !strcmp(getenv("RECOMP_POR_THIRD"), "off");
-    return !off && season_game_changes() && season_changing_rules();
+    return !off && season_game_changes() && season_changing_rules() && season_rules_count();
 }
 
 static const char *club_name(uint32_t club) { return readable(club) ? win_str(club + 4) : "?"; }
@@ -634,7 +634,7 @@ static uint32_t group(uint32_t obj, int index, const uint32_t *club, int n, cons
  * row). season_ties.c gives the same rule to the rounds; the builder's flag makes it of the stage itself. */
 static int away_goals_off(uint32_t obj)
 {
-    return !season_tie_rules_off() && season_tie_away(FILE_B, season_of(obj)) == SEASON_TIE_AWAY_NO;
+    return !season_tie_rules_off() && season_rules_count() && season_tie_away(FILE_B, season_of(obj)) == SEASON_TIE_AWAY_NO;
 }
 
 static uint32_t tie(uint32_t obj, int index, uint32_t home_first, uint32_t other, int legs, int venue, const char *what)

@@ -41,8 +41,11 @@
 #include "season_cups.h"
 #include "season_cup_forms.h"
 #include "season_cup_forms_game.h"
+#include "season_cup_engine.h"
+#include "season_clubs.h"
 #include "season_pol_first.h"
 #include "season_intl.h"
+#include "season_uefa_league.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,6 +79,7 @@
 #define F_MALLOC 0x00944e46u
 #define F_FREE 0x009452cau
 #define F_NEW 0x00944cf1u
+#define F_DELETE 0x00944c94u            /* operator delete, cdecl (block), as 0x683ab6 */
 #define F_LEAGUE_STAGE 0x0068b100u      /* League_Stage::League_Stage, thiscall, 22 arguments */
 #define F_GROUP_NEWS 0x00684230u        /* League::send_group_draw_news, thiscall () */
 #define F_CUP_STAGE 0x00522e00u         /* Cup_Stage::Cup_Stage, thiscall, 15 arguments */
@@ -346,6 +350,35 @@ static int strength(uint32_t club)
     return level * 100 - (place > 0 ? place : 40);
 }
 
+/* The latitude of a club: club +0x69 the stadium, +0x38 its city, +0x23 a double (the compare 0x53fd40 reads them,
+ * 0x53fd76..0x53fd98; season_den_groups.c). 0 when it has none. */
+double season_cup_latitude(uint32_t club)
+{
+    uint32_t stadium = readable(club) ? rd32(g_mem, club + 0x69u) : 0, city = readable(stadium) ? rd32(g_mem, stadium + 0x38u) : 0;
+    double v = 0;
+    if (readable(city)) memcpy(&v, g_mem + city + 0x23u, sizeof v);
+    return v == v ? v : 0;
+}
+
+void season_cup_north_first(uint32_t *c, int n, int north)
+{
+    /* The `north` clubs of the highest latitude go first; both parts keep their order. Level latitudes by place. */
+    uint32_t all[512];
+    uint8_t is_north[512] = {0};
+    if (n > 512 || north < 0 || north > n) return;
+    memcpy(all, c, sizeof all[0] * (size_t)n);
+    for (int k = 0; k < north; k++) {
+        int best = -1;
+        for (int i = 0; i < n; i++)
+            if (!is_north[i] && (best < 0 || season_cup_latitude(all[i]) > season_cup_latitude(all[best]))) best = i;
+        is_north[best] = 1;
+    }
+    int m = 0;
+    for (int pass = 1; pass >= 0; pass--)
+        for (int i = 0; i < n; i++)
+            if (is_north[i] == pass) c[m++] = all[i];
+}
+
 static void sort_by_strength(uint32_t *c, int n)
 {
     for (int i = 1; i < n; i++) {
@@ -384,6 +417,113 @@ static void groups_failed(uint32_t cup, const SeasonCupGroups *g, int group, int
     g_mem[cup + CUP_BASE_DONE] = 0;
 }
 
+/* The EFL Trophy from 2016/17 (0.7.4 slice 24, C18): the 48 clubs of League One and League Two (the strongest of the
+ * list, sorted), then 16 places of the academy sides of the season, by the second-team records of the database ("Chelsea
+ * Reserves" from October 2017, "Chelsea FC U21" later; season_academy_side). A side that the database does not hold is
+ * another English second-team record, the strongest first, then a club of the class's list below League Two (the
+ * Conference clubs), as decision L33. Returns the clubs: 64, or n when the list does not hold 48. */
+#define AUTO_LEAGUE 48
+#define AUTO_ACADEMY 16
+#define CLUBS 0xae23b4u
+#define CLUB_COUNT 0xae235cu
+#define CLUB_COUNT_LESS 0xae2350u
+#define CLUB_SIZE 0x245u
+#define CLUB_NATION 0x53u
+#define CLUB_NAME 0x4u
+#define CLUB_REPUTATION 0x80u
+static int academy_sides(uint32_t cup, uint32_t *clubs, int n, int hosts)
+{
+    /* England: the nation of most of the clubs (a Welsh club may be the strongest). */
+    uint32_t all[MAX_CLUBS], nation = 0, table = rd32(g_mem, CLUBS);
+    for (int i = 0, most = 0; i < n; i++) {
+        int same = 0;
+        for (int j = 0; j < n; j++) same += rd32(g_mem, clubs[j] + CLUB_NATION) == rd32(g_mem, clubs[i] + CLUB_NATION);
+        if (same > most) most = same, nation = rd32(g_mem, clubs[i] + CLUB_NATION);
+    }
+    const char *want[AUTO_ACADEMY];
+    int trophy = is_auto_cup(cup), m = hosts, real = 0, second = 0;
+    int wants = trophy ? season_academy_clubs(cup_season(cup), want) : season_nlc_academy_clubs(cup_season(cup), want);
+    int count = (int)rd32(g_mem, CLUB_COUNT) - 2 * (int)rd32(g_mem, CLUB_COUNT_LESS);
+    if (n < hosts || !wants || !readable(table) || !readable(nation)) return n;
+    memcpy(all, clubs, sizeof all[0] * (size_t)n);
+    for (int w = 0; w < wants; w++) {
+        uint32_t best = 0;
+        for (int k = 0; k < count && k < 200000; k++) {
+            uint32_t c = table + CLUB_SIZE * (uint32_t)k;
+            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_academy_side(win_str(c + CLUB_NAME), want[w])) continue;
+            if (!best || (int16_t)rd16(g_mem, c + CLUB_REPUTATION) > (int16_t)rd16(g_mem, best + CLUB_REPUTATION)) best = c;
+        }
+        if (best) clubs[m++] = best, real++;
+    }
+    while (m < hosts + AUTO_ACADEMY) {
+        uint32_t best = 0;
+        for (int k = 0; k < count && k < 200000; k++) {
+            uint32_t c = table + CLUB_SIZE * (uint32_t)k;
+            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_clubs_reserve_name(win_str(c + CLUB_NAME))) continue;
+            int in = 0;
+            for (int j = hosts; j < m && !in; j++) in = clubs[j] == c;
+            if (!in && (!best || (int16_t)rd16(g_mem, c + CLUB_REPUTATION) > (int16_t)rd16(g_mem, best + CLUB_REPUTATION)))
+                best = c;
+        }
+        if (!best) break;
+        clubs[m++] = best, second++;
+    }
+    for (int i = hosts; i < n && m < hosts + AUTO_ACADEMY; i++) clubs[m++] = all[i];
+    if (m < hosts + AUTO_ACADEMY) {       /* the nation of the first club of the list is the one that fills */
+        for (int i = 0; i < hosts; i++)
+            if (rd32(g_mem, clubs[i] + CLUB_NATION) == nation) {
+                uint32_t t = clubs[0];
+                clubs[0] = clubs[i], clubs[i] = t;
+                m = season_cup_engine_more(clubs, m, hosts + AUTO_ACADEMY);
+                clubs[i] = clubs[0], clubs[0] = t;
+                break;
+            }
+    }
+    fprintf(stderr, "recomp: cup groups: %s %d: %d of 16 academy sides by name, %d other second teams, %d other clubs\n",
+            format_file(cup), cup_season(cup), real, second, m - hosts - real - second);
+    return m;
+}
+
+/* The fixed match list of a group with guests (SeasonCupGroups.guests), as season_cup_phases.c (new[] of the game: the
+ * count, then 0x10 bytes a match: +2 the year, +8 the home club's id, +0xc the away club's); 0 when the group is not the
+ * full one. *days: the match days. */
+static uint32_t guest_list(const uint32_t *members, int n, int guests, int year, int *days)
+{
+    int8_t home[16], away[16];
+    int matches = n == (guests == 1 ? 4 : 8) ? season_cup_guest_matches(guests, home, away, days) : 0;
+    if (!matches) return 0;
+    uint32_t size[1] = {4u + 0x10u * (uint32_t)matches}, block = call_cdecl(F_NEW, 1, size);
+    if (rt_unwinding || !readable(block)) return 0;
+    memset(g_mem + block, 0, size[0]);
+    wr32(g_mem, block, (uint32_t)matches);
+    for (int i = 0; i < matches; i++) {
+        uint32_t e = block + 4 + 0x10u * (uint32_t)i;
+        wr16(g_mem, e + 2, (uint16_t)year);
+        wr32(g_mem, e + 8, rd32(g_mem, members[home[i]]));
+        wr32(g_mem, e + 0xc, rd32(g_mem, members[away[i]]));
+    }
+    return block + 4;
+}
+
+/* The groups g0 to g0 + groups - 1 from clubs[], the strongest first: pots of `groups` clubs, one club of each pot a
+ * group, the group by chance. */
+static void deal_pots(const uint32_t *clubs, int n, int g0, int groups, const int *sizes, uint32_t members[][10], int *filled)
+{
+    for (int p = 0; p * groups < n && !rt_unwinding; p++) {
+        int used[MAX_GROUPS] = {0};
+        for (int k = 0; k < groups && p * groups + k < n; k++) {
+            int cand[MAX_GROUPS], c = 0;
+            for (int x = g0; x < g0 + groups; x++)
+                if (!used[x] && filled[x] < sizes[x]) cand[c++] = x;
+            if (!c) break;
+            int x = cand[random_below(c)];
+            if (rt_unwinding) return;
+            used[x] = 1;
+            members[x][filled[x]++] = clubs[p * groups + k];
+        }
+    }
+}
+
 static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
 {
     /* Item 145: a new cup (the All-Ireland cup) picks its clubs again on the day of the draw, as real life did. At the
@@ -409,15 +549,22 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         int in = g->base_rounds == 0 || i >= from || g_mem[list + 6u * (uint32_t)i + 5] == 1;
         if (in && !(g->byes && is_bye(club))) clubs[n++] = club;
     }
-    int sizes[MAX_GROUPS];
-    if (!season_cup_group_sizes(n, g->groups, sizes)) {
+    int sizes[MAX_GROUPS], academy = g->guests != 0, hosts = g->guests == 2 ? AUTO_ACADEMY : AUTO_LEAGUE;
+    if (academy) {
+        sort_by_strength(clubs, n);
+        if (g->guests == 2 && n > hosts) n = hosts;
+        n = academy_sides(cup, clubs, n, hosts);
+        if (rt_unwinding) return;
+    }
+    /* A group of guests of another size has no match list, and the format has no dates for its round robin. */
+    if ((g->guests == 2 && n != 8 * g->groups) || !season_cup_group_sizes(n, g->groups, sizes)) {
         fprintf(stderr, "recomp: cup groups: %s: %d clubs for %d groups, the class's rounds play\n",
                 format_file(cup), n, g->groups);
         wr32(g_mem, cup + CUP_STAGE_COUNT, 0);
         g_mem[cup + CUP_BASE_DONE] = 0;
         return;
     }
-    sort_by_strength(clubs, n);
+    if (!academy) sort_by_strength(clubs, n);       /* the academy places stay the last pot: one side a group */
     /* Item 145: pots of one division after the other (the All-Ireland cup of 2005/06 to 2007/08: two clubs of each
      * league in each group). The clubs keep their order of strength within their division; the division of the
      * strongest club comes first. */
@@ -433,25 +580,30 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         }
         memcpy(clubs, sorted, sizeof clubs[0] * (size_t)n);
     }
-    /* Pots of `groups` clubs: one club of each pot a group, the place in the group by chance. */
     uint32_t members[MAX_GROUPS][10];
     int filled[MAX_GROUPS] = {0};
-    for (int p = 0; p * g->groups < n && !rt_unwinding; p++) {
-        int used[MAX_GROUPS] = {0};
-        for (int k = 0; k < g->groups && p * g->groups + k < n; k++) {
-            int cand[MAX_GROUPS], c = 0;
-            for (int x = 0; x < g->groups; x++)
-                if (!used[x] && filled[x] < sizes[x]) cand[c++] = x;
-            if (!c) break;
-            int x = cand[random_below(c)];
-            if (rt_unwinding) return;
-            used[x] = 1;
-            members[x][filled[x]++] = clubs[p * g->groups + k];
-        }
+    if (g->regions && g->groups % 2 == 0) {
+        /* Two regions of half the groups. The guests keep the last pots of each region. */
+        int half = g->groups / 2, north = 0, own = academy && n > hosts ? hosts : n, guests = n - own;
+        for (int x = 0; x < half; x++) north += sizes[x];
+        int north_guests = guests / 2, north_own = north - north_guests;
+        uint32_t list[MAX_CLUBS];
+        season_cup_north_first(clubs, own, north_own);
+        season_cup_north_first(clubs + own, guests, north_guests);
+        memcpy(list, clubs, sizeof list[0] * (size_t)north_own);
+        memcpy(list + north_own, clubs + own, sizeof list[0] * (size_t)north_guests);
+        deal_pots(list, north, 0, half, sizes, members, filled);
+        memcpy(list, clubs + north_own, sizeof list[0] * (size_t)(own - north_own));
+        memcpy(list + own - north_own, clubs + own + north_guests, sizeof list[0] * (size_t)(guests - north_guests));
+        if (!rt_unwinding) deal_pots(list, n - north, half, half, sizes, members, filled);
+    } else {
+        deal_pots(clubs, n, 0, g->groups, sizes, members, filled);
     }
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, cup + CUP_YEAR);
     for (int x = 0; x < g->groups && !rt_unwinding; x++) {
         int days = season_cup_group_days(filled[x], g->meetings);
+        uint32_t fixed = g->guests ? guest_list(members[x], filled[x], g->guests, (int)year, &days) : 0;
+        if (rt_unwinding) return;
         uint32_t mem = game_malloc(4u * (uint32_t)filled[x]);
         uint32_t table = days <= 10 ? group_table(g, days, year) : 0;
         uint32_t sz[1] = {0xee};                                      /* as 0x5860b3 */
@@ -460,6 +612,10 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         if (!readable(obj)) {
             game_free(mem);
             if (!rt_unwinding) game_free(table);
+            if (fixed && !rt_unwinding) {
+                uint32_t del[1] = {fixed - 4};
+                call_cdecl(F_DELETE, 1, del);
+            }
             if (!rt_unwinding) groups_failed(cup, g, x, days);
             return;
         }
@@ -477,6 +633,7 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         cpu.esp -= 16;
         uint32_t order = cpu.esp, places = cpu.esp + 8;
         g_mem[order] = 4, g_mem[order + 1] = 1, g_mem[order + 2] = 2, g_mem[order + 3] = 0;
+        if (g->plain_order) g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0;   /* no head-to-head (4) */
         g_mem[places] = (uint8_t)g->per_group, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
         /* The arguments of season_uefa_cup.c (as EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d): parent, clubs,
          * list, meetings, record, round table, match days, 3 and 1 points, 8, order, places, year, stage, the group
@@ -485,7 +642,19 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
         uint32_t a[22] = {cup, (uint32_t)filled[x], mem, (uint32_t)g->meetings, rd32(g_mem, cup + 4), table,
                           (uint32_t)days, 3, 1, 8, order, places, year, (uint32_t)x, 0x43du + (uint32_t)(x % 8),
                           0xf, 2, 0, 8, 0xffffffffu, 0, 2};
+        /* The match flags, argument 18 (+0xab, 0x68b23a; a save keeps them, 0x6895bc, 0x6887c0): 0x1 without 0x2, a
+         * level match goes to penalties after 90 minutes (season_jap_vision.c). */
+        if (g->pens) a[17] = 1;
+        if (fixed) {
+            a[19] = (uint32_t)days;                     /* the matches of a club (+0xa7), as a league phase */
+            season_uefa_league_fixed(obj, fixed);
+        }
         call_this(F_LEAGUE_STAGE, obj, 22, a);
+        if (fixed && !rt_unwinding && !season_uefa_league_fixed_taken()) {
+            uint32_t del[1] = {fixed - 4};
+            call_cdecl(F_DELETE, 1, del);
+            fprintf(stderr, "recomp: cup groups: %s: group %d: the match list was not played\n", format_file(cup), x + 1);
+        }
         if (rt_unwinding) return;
         cpu.esp = saved_esp;
         wr32(g_mem, rd32(g_mem, cup + CUP_STAGES) + 4u * (uint32_t)x, obj);
@@ -497,6 +666,37 @@ static void draw_groups(uint32_t cup, const SeasonCupGroups *g)
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)(g->groups - 1));
     fprintf(stderr, "recomp: cup groups: %s %u/%02u: %d clubs drawn in %d groups\n", format_file(cup), year,
             (year + 1) % 100, n, g->groups);
+}
+
+/* ---- The bonus point of a group (C17 to C19) ----
+ *
+ * League_Stage's points function (vtable 0x96d0f0 +0x90, 0x68aad0) gives the shoot-out's winner of a level match +0xc3 (1
+ * point, 0x68ab2a..0x68ab59) and the loser none (0x68ab51), as JapJ1's 0x66d770: each gets one more after
+ * League::apply_result_to_table 0x685f60 (the wrap of 0x685d30, season_kor_stages.c), so 2 and 1. The fixture: +0x43 and
+ * +0x44 the goals, +0x49 and +0x4a the penalties, +0x1c and +0x20 the clubs. A row: +0x19 the points, +0x27 at home, +0x35
+ * away. */
+#define COMP_TABLE 0xadadfcu
+#define COMP_SLOTS 0xadadf8u
+void season_cup_groups_result(uint32_t stage, uint32_t match)
+{
+    if (!readable(stage) || rd32(g_mem, stage) != 0x0096d0f0u || !readable(match)) return;
+    if (rd16(g_mem, stage + 0xabu) != 1 || g_mem[match + 0x42] != g_mem[stage + 0x44]) return;
+    if (g_mem[match + 0x43] != g_mem[match + 0x44] || g_mem[match + 0x49] == g_mem[match + 0x4a]) return;
+    uint32_t rec = rd32(g_mem, stage + 4), objs = rd32(g_mem, COMP_TABLE);
+    int id = readable(rec) ? (int32_t)rd32(g_mem, rec) : -1;
+    if (id < 0 || id >= (int32_t)rd32(g_mem, COMP_SLOTS) || !readable(objs)) return;
+    uint32_t cup = rd32(g_mem, objs + 4u * (uint32_t)id);
+    const SeasonCupGroups *g = readable(cup) ? layout(cup) : NULL;
+    if (!g || !g->pens) return;
+    uint32_t table = rd32(g_mem, stage + 0xb1u);
+    int clubs = (int16_t)rd16(g_mem, stage + 0x3eu);
+    for (int side = 0; side < 2 && readable(table); side++)
+        for (int i = 0; i < clubs; i++) {
+            uint32_t row = table + 0x3bu * (uint32_t)i, at = row + (side ? 0x35u : 0x27u);
+            if (rd32(g_mem, row) != rd32(g_mem, match + (side ? 0x20u : 0x1cu))) continue;
+            wr16(g_mem, at, (uint16_t)(rd16(g_mem, at) + 1));
+            wr16(g_mem, row + 0x19u, (uint16_t)(rd16(g_mem, row + 0x19u) + 1));
+        }
 }
 
 /* ---- The knockout ---- */
@@ -602,6 +802,7 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
      * by score, then the rest by place and score. */
     uint32_t order[MAX_CLUBS];
     int group_of[MAX_CLUBS], n = 0;
+    double winner_score[MAX_GROUPS];
     struct { uint32_t club; int group; double score; int place; } next[MAX_CLUBS];
     int nn = 0;
     for (int x = 0; x < g->groups; x++) {
@@ -611,8 +812,18 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
             ko_failed(cup, g, "no group table");
             return;
         }
+        winner_score[x] = row_score(st, row, (int16_t)rd16(g_mem, st + 0x3e), g->meetings);
         order[n] = rd32(g_mem, row), group_of[n++] = x;
     }
+    if (g->bye_seeds)                                   /* the best winners first: the last of them are no seeds */
+        for (int a = 1; a < n; a++)
+            for (int b = a; b > 0 && winner_score[group_of[b]] > winner_score[group_of[b - 1]]; b--) {
+                uint32_t t = order[b];
+                int gt = group_of[b];
+                order[b] = order[b - 1], order[b - 1] = t;
+                group_of[b] = group_of[b - 1], group_of[b - 1] = gt;
+            }
+    int winners = n;
     /* The byes: the clubs of the team list that the group draw left out (it read their European mark, is_bye, on
      * its day; the mark is not read again here, so a club is never both in a group and a bye). */
     uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST);
@@ -621,6 +832,13 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
         uint32_t club = rd32(g_mem, list + 6u * (uint32_t)i);
         if (readable(club) && !in_groups(cup, g, club)) order[n] = club, group_of[n++] = -1;
         if (rt_unwinding) return;
+    }
+    if (g->bye_seeds && n > winners) {                  /* the byes before the winners */
+        uint32_t o[MAX_CLUBS];
+        int og[MAX_CLUBS], byes = n - winners;
+        for (int i = 0; i < n; i++) o[(i + byes) % n] = order[i], og[(i + byes) % n] = group_of[i];
+        memcpy(order, o, sizeof o[0] * (size_t)n);
+        memcpy(group_of, og, sizeof og[0] * (size_t)n);
     }
     for (int place = 1; place < 10; place++)
         for (int x = 0; x < g->groups; x++) {
@@ -656,12 +874,16 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
     }
     /* Seeded clubs (the first half) against the others, not of the same group when a draw is found. */
     int half = ko / 2, pair[64];
-    for (int relax = 0; relax < 2; relax++) {
+    /* Within the regions (the two halves of the groups): a seed meets a club of its own half. */
+#define REGION_OF(k) (group_of[k] < 0 ? -1 : group_of[k] >= g->groups / 2)
+    for (int relax = g->ko_regions ? -1 : 0, tries = 0; relax < 2;) {
         int ok = 1, used[64] = {0};
         for (int i = 0; i < half && ok; i++) {
             int cand[64], c = 0;
             for (int j = 0; j < half; j++)
-                if (!used[j] && (relax || group_of[i] < 0 || group_of[i] != group_of[half + j])) cand[c++] = j;
+                if (!used[j] && (relax > 0 || group_of[i] < 0 || group_of[i] != group_of[half + j]) &&
+                    (relax >= 0 || REGION_OF(i) == REGION_OF(half + j)))
+                    cand[c++] = j;
             if (!c) {
                 ok = 0;
                 break;
@@ -671,7 +893,9 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
             used[pair[i]] = 1;
         }
         if (ok) break;
-        if (relax) {
+        if (relax <= 0 && ++tries < 200) continue;      /* a dead end of the chance draw: again with the same rules */
+        tries = 0;
+        if (relax++ > 0) {
             ko_failed(cup, g, "no pairing");
             return;
         }
@@ -684,8 +908,22 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
         return;
     }
     for (int i = 0; i < half; i++) {
-        wr32(g_mem, clubs + 8u * (uint32_t)i, order[i]);
-        wr32(g_mem, clubs + 8u * (uint32_t)i + 4, order[half + pair[i]]);
+        uint32_t seed = order[i], other = order[half + pair[i]];
+        /* The under-21 sides of the National League Cup have no home match: every knockout tie of 2024/25 and 2025/26
+         * between the two kinds was at the National League club's (the season pages; the rule itself is an inference). */
+        if (g->guests == 2 && season_clubs_reserve_name(win_str(seed + CLUB_NAME)) &&
+            !season_clubs_reserve_name(win_str(other + CLUB_NAME))) {
+            uint32_t t = seed;
+            seed = other, other = t;
+        }
+        /* The Scottish League Cup: the home side by chance (2023/24: Kilmarnock, no seed, at home to Celtic, a seed). */
+        if (g->bye_seeds && random_below(2)) {
+            uint32_t t = seed;
+            seed = other, other = t;
+        }
+        if (rt_unwinding) return;
+        wr32(g_mem, clubs + 8u * (uint32_t)i, seed);
+        wr32(g_mem, clubs + 8u * (uint32_t)i + 4, other);
     }
     uint32_t year = (uint32_t)(int16_t)rd16(g_mem, cup + CUP_YEAR);
     uint32_t table = game_malloc((uint32_t)rounds * ROUND_SIZE);
@@ -720,6 +958,31 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)g->groups);
     fprintf(stderr, "recomp: cup groups: %s %u/%02u: knockout of %d clubs drawn\n", format_file(cup), year,
             (year + 1) % 100, ko);
+}
+
+int season_cup_groups_section(uint32_t parent, uint32_t club)
+{
+    const SeasonCupGroups *g = layout(parent);
+    for (int x = 0; g && x < g->groups; x++) {
+        uint32_t st = stage_at(parent, x), table = readable(st) ? rd32(g_mem, st + 0xb1u) : 0;
+        int clubs = readable(table) ? (int16_t)rd16(g_mem, st + 0x3eu) : 0;
+        for (int i = 0; i < clubs && i < 10; i++)
+            if (rd32(g_mem, table + 0x3bu * (uint32_t)i) == club) return x >= g->groups / 2;
+    }
+    return -1;
+}
+
+int season_cup_groups_regional(uint32_t parent, uint32_t stage, int round)
+{
+    const SeasonCupGroups *g = layout(parent);
+    return g && (int32_t)rd32(g_mem, parent + CUP_STAGE_NOW) == g->groups && stage_at(parent, g->groups) == stage &&
+           round > 0 && round < g->ko_regions;
+}
+
+int season_cup_groups_guests_away(uint32_t parent, uint32_t stage)
+{
+    const SeasonCupGroups *g = layout(parent);
+    return g && g->guests == 2 && (int32_t)rd32(g_mem, parent + CUP_STAGE_NOW) == g->groups && stage_at(parent, g->groups) == stage;
 }
 
 /* Item 145: 1 before the day of the group draw of a format that gives one (draw[0] > 0): the cup waits, and
@@ -882,6 +1145,7 @@ RT_WRAP(00595160, groups_stage_honours)
     if (season_intl_ofc_honours(cpu.ecx)) return;   /* the OFC Nations Cup of one group (season_intl_ofc.c) */
     if (season_pol_first_honours(cpu.ecx)) return;  /* the Ekstraklasa in one table (season_pol_first.c) */
     if (season_fin_first_honours(cpu.ecx)) return;  /* the Ykkonen in one table (season_fin_first.c) */
+    if (season_cup_engine_kor_honours(o_00595160)) return;  /* 0.7.4 slice 24: the Korean League Cup */
     uint32_t self = cpu.ecx, ko = season_cup_groups_ko(self);
     if (!ko) ko = season_ofc_champ_final(self);
     if (!ko) {

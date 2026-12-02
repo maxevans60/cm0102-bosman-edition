@@ -20,6 +20,7 @@
 #include "season_sizes.h"
 #include "season_sizes_arg.h"
 #include "season_sizes_arg_second.h"
+#include "season_rules.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -104,7 +105,7 @@ static void not_played(uint32_t obj, const char *why)
     close_stages(obj, why);
 }
 
-static int on(void) { return season_sizes_on() && season_changing_rules(); }
+static int on(void) { return season_sizes_on() && season_changing_rules() && season_rules_count(); }
 
 /* A complete tie of a stage name, the k-th one (the stage in *stage): its winner and loser. 0 when there is none, -1
  * when it is not complete. */

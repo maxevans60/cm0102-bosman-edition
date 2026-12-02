@@ -137,7 +137,7 @@ def need_winner(lines, file, season, fails, name):
 
 
 def check_x2016_read(lines, log, fails, name):
-    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 56, 32, 5), fails, name)
+    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 64, 32, 5), fails, name)
     need_winner(lines, "eng_auto_cup", 2016, fails, name)
     need_groups(lines, "sco_lge_cup", 2016, (9, 8, None, 16, 4), fails, name)
     need_winner(lines, "sco_lge_cup", 2016, fails, name)
@@ -194,7 +194,7 @@ def check_g2001(lines, log, fails, name):
 
 
 def check_e2016(lines, log, fails, name):
-    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 56, 32, 5), fails, name)
+    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 64, 32, 5), fails, name)
     need_winner(lines, "eng_auto_cup", 2016, fails, name)
 
 
@@ -396,7 +396,7 @@ def check_run(name, program, game, keep, reuse):
 
 def check_e2016_load(lines, log, fails, name):
     need_log(log, "cup groups: eng_auto_cup 2016/17: knockout of 32 clubs drawn", fails, name)
-    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 56, 32, 5), fails, name)
+    need_groups(lines, "eng_auto_cup", 2016, (17, 16, 64, 32, 5), fails, name)
     need_winner(lines, "eng_auto_cup", 2016, fails, name)
 
 
@@ -447,7 +447,7 @@ LOAD_RUNS = {
     "a2007-load-gap": (2007, None, IRELANDS, 400, 2009, "new cups: new_all_ireland is not held in 2008",
                        check_a2007_gap),
     "e2016-load": (2016, os.path.join(DB, "October 2016"), ["England"], 100, 2016,
-                   "cup groups: eng_auto_cup 2016/17: 56 clubs drawn in 16 groups", check_e2016_load),
+                   "cup groups: eng_auto_cup 2016/17: 64 clubs drawn in 16 groups", check_e2016_load),
     "i2023-load": (2023, os.path.join(DB, "October 2023"), ["Italy"], 189, 2023,
                    "super cups: ita_super 2023 with four clubs", check_i2023_load),
     "n2008-load": (2008, os.path.join(DB, "September 2008"), ["Norway"], 150, 2008,
