@@ -99,6 +99,8 @@
  * as a game of an older build. */
 #include "win.h"
 #include "season_esp_second.h"
+#include "season_spa_groups.h"
+#include "season_spa_playoffs.h"
 #include "season_names.h"
 
 #include <ctype.h>
@@ -489,7 +491,8 @@ static int third_tables(const Nation *n, uint32_t *out, int max)
     uint32_t stages = rd32(g_mem, obj + LEAGUE_STAGES);
     for (int i = 0; readable(stages) && i < 4 && k < max; i++) {
         uint32_t st = rd32(g_mem, stages + 4u * (uint32_t)i);
-        if (readable(st) && table_of(st, &rows)) out[k++] = st;
+        /* Groups only: Spain's play-off of 0.7.4 slice 11 puts Cup_Stages in slots 1 to 3 (season_spa_playoffs.h). */
+        if (season_spa_po_is_group(st) && table_of(st, &rows)) out[k++] = st;
     }
     return k;
 }
@@ -681,6 +684,38 @@ static void test_put(const Nation *n)
     }
 }
 
+/* The fifth group of 2020/21 (0.7.4 S14), which 0x850970 does not know: its two rules of the third tier. A reserve side
+ * whose first team goes down from the top division is held (0xfe, 0x850b23..0x850c2a); one whose first team goes down from
+ * the second division goes down (3, 0x850d73..0x850dea, with the news 0x48ece0), and is held when it stays (0x850e36). A
+ * place of promotion that it held goes to the best placed row of 0xff (0x850ef9). */
+static void fifth_group(const Nation *n, uint32_t self, uint32_t stage)
+{
+    int rows, top_rows, second_rows;
+    uint32_t table = table_of(stage, &rows), top = table_of(league_of(n->top), &top_rows);
+    uint32_t second = table_of(league_of(n->second), &second_rows);
+    for (int i = 0; i < rows && !rt_unwinding; i++) {
+        uint32_t row = table + (uint32_t)i * ROW_SIZE, club = rd32(g_mem, row), up[2];
+        int k = readable(club) ? above_of(club, up) : 0, s = g_mem[row + ROW_STATUS];
+        for (int j = 0; j < k && s != ST_DOWN; j++) {
+            int t = tier_of(n, rd32(g_mem, up[j] + CLUB_DIVISION));
+            int down = t == 1 ? row_status(top, top_rows, up[j]) == ST_DOWN
+                     : t == 2 && row_status(second, second_rows, up[j]) == ST_DOWN;
+            if (t != 2 && !(t == 1 && down)) continue;
+            s = t == 2 && down ? ST_DOWN : ST_HELD;
+            int was_up = g_mem[row + ROW_STATUS] == ST_UP;
+            g_mem[row + ROW_STATUS] = (uint8_t)s;
+            if (was_up) first_row(stage, ST_NONE, ST_UP, NULL);
+            if (s == ST_DOWN) {
+                Cpu saved = cpu;
+                uint32_t a[4] = {rd32(g_mem, self + 4u), club, up[j], 1};
+                cpu.ecx = league_of(n->third);
+                rt_callback(0x0048ece0u, 4, a);
+                if (!rt_unwinding) cpu = saved;
+            }
+        }
+    }
+}
+
 /* SpaFirst::resolve_b_team_clashes 0x850970 and PorPrm::apply_b_team_promotion_limits 0x7d0320: thiscall, no
  * arguments, ret 0. */
 static void season_change(Nation *n, void (*original)(void))
@@ -697,7 +732,16 @@ static void season_change(Nation *n, void (*original)(void))
         int ng = third_tables(n, groups, 8);
         for (int i = 0; i < ng; i++) shift_up(n, groups[i], 3);
     }
+    /* 0x850970 reads slots 0 to 2 of the third tier as group tables (0x8509a3..0x8509ca): Spain's play-off stages of
+     * 0.7.4 slice 11 are hidden from it. */
+    uint32_t hidden[2] = {0, 0}, five = n == &SPAIN ? season_spa_groups_stage(0) : 0;
+    if (n == &SPAIN) season_spa_po_hide(0, hidden);
+    season_spa_groups_tags(five, 0);            /* a tag that 0x850970 does not know: it passes a club with none */
+    cpu.ecx = self;
     original();
+    season_spa_groups_tags(five, 1);
+    if (five && !rt_unwinding) fifth_group(n, self, five);
+    if (n == &SPAIN) season_spa_po_show(0, hidden);    /* also while unwinding: the slots stay live */
     if (rt_unwinding || !on) return;
     old_save_down(n, self, 1);
     old_save_down(n, league_of(n->second), 2);
