@@ -322,7 +322,14 @@ SAME_SAVE_RUNS = [
     # edition, outside the 14 days of each saved game. The fix keeps the original's random numbers, so with its test
     # switch on the original's pick the save is that of normal.
     ("asian-pick-off", {"faster_days": "off", "_env": {"RECOMP_ASIAN_PICK": "original"}}),
+    # GitHub issue 131 (0.8.0 slice 16, ticket_money.c): the first season books its season ticket money, in every
+    # game. The planned difference is club money, so this run (the original's first season) may differ from normal in
+    # TICKET_PARTS only. An older --ref-build has no fix, so ref-build is compared with this run (compare_runs).
+    ("ticket-money-off", {"faster_days": "off", "_env": {"RECOMP_TICKET_MONEY": "original"}}),
 ]
+TICKET_OFF = "ticket-money-off"
+TICKET_ENV = {"RECOMP_TICKET_MONEY": "original"}
+TICKET_PARTS = ("finance.dat",)
 
 # --ref-050 <0.5.0 program> (Q342): the run ref-0.5.0 plays the 0.5.0 build, and the run text-0.5.0 plays this
 # build with the Setup Game text of 0.5.0 (test variable RECOMP_SETUP_TEXT=0.5.0) and the season code off. Its
@@ -334,7 +341,7 @@ REF_050 = None
 # with ref-build.
 REF_SETUP = None
 TEXT_050_RUN = ("text-0.5.0", {"faster_days": "off", "_against": "ref-0.5.0",
-                               "_env": {"RECOMP_SETUP_TEXT": "0.5.0", "RECOMP_SEASON_CODE": "off"}})
+                               "_env": {"RECOMP_SETUP_TEXT": "0.5.0", "RECOMP_SEASON_CODE": "off", **TICKET_ENV}})
 
 # The parts of a saved game that depend on where the game's memory blocks sit (Q152): any change of memory
 # layout, even opening one of the original's own screens, changes them after a few days. Research of slices 3
@@ -623,17 +630,22 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
         if unknown:
             raise SystemExit(f"--runs: no run named {', '.join(unknown)} in this check")
         keep = set(ONLY_RUNS) | {r[1].get("_against") for r in runs if r[0] in ONLY_RUNS}     # and their references
+        if REF_BUILD:
+            keep.add(TICKET_OFF)
         runs = [r for i, r in enumerate(runs) if i == 0 or r[0] in keep]
         if len(runs) + bool(REF_BUILD) + bool(REF_050 and text_050) < 2:
             raise SystemExit("--runs: fewer than two runs are left, so nothing is compared")
     if REF_BUILD:
         # ref_steps: the steps of the reference build when they differ from this build's (the match check, item 155)
-        runs = list(runs) + [("ref-build", dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps
-                                                                                   else {})))]
+        ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
+        ticket = any(name == TICKET_OFF for name, _ in runs)
+        if ticket:                      # the reference plays without the fix, whether or not it has it
+            ref.update(_env=dict(ref.get("_env", {}), **TICKET_ENV), _against=TICKET_OFF)
+        runs = list(runs) + [("ref-build", ref)]
         if REF_SETUP:
             # This build with the Setup Game of the reference build (test variable RECOMP_SETUP_TEXT): its save
             # must equal the save of ref-build, so Setup Game is the only thing that moves memory.
-            env = dict(runs[0][1].get("_env", {}), RECOMP_SETUP_TEXT=REF_SETUP)
+            env = dict(ref.get("_env", {}), RECOMP_SETUP_TEXT=REF_SETUP)
             runs = list(runs) + [("setup-" + REF_SETUP, dict(runs[0][1], _env=env, _against="ref-build"))]
     if REF_050 and text_050:
         runs = list(runs) + [("ref-0.5.0", dict(runs[0][1], _program=REF_050, _against="")),
@@ -980,7 +992,7 @@ def q48_runs(runs, new_game):
             if new_game:                          # compared with history-q48-off, so with the same groups
                 o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP))
         elif name == "rules-on" and new_game:
-            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF))
+            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF, **TICKET_ENV))
             out.append(("rules-on-q48", dict(q, _against="rules-on-q48-ref" if REF_BUILD else "")))
             if REF_BUILD:
                 out.append(("rules-on-q48-ref", dict(q, _program=REF_BUILD, _against="")))
@@ -1105,7 +1117,7 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,
-                                     "foreign-off": NEW_GAME_LAYOUT_PARTS},
+                                     "foreign-off": NEW_GAME_LAYOUT_PARTS, TICKET_OFF: TICKET_PARTS},
                             required={"rules-on": RULES_PART}, rows={"rules-on": HOST_ROWS, "rules-on-q48": HOST_ROWS},
                             text_050=True)
     # --save: load the saved test game, then the same Go on Holiday steps as the new game.
@@ -1130,7 +1142,7 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
     steps = without_intro_click(load) + holiday + ["400000 quit"]
     q48 = {Q48_REFERENCE: Q48_SAVE_PARTS} if save_name in Q48_SAVE_ROWS else {}
     return compare_runs(program, game, mode, q48_runs(keep_runs(SAME_SAVE_RUNS + [SQUAD_ON_RUN], save_name), False), steps, days, save,
-                        allowed=q48, rows={Q48_REFERENCE: Q48_SAVE_ROWS[save_name]} if q48 else None,
+                        allowed=dict(q48, **{TICKET_OFF: TICKET_PARTS}), rows={Q48_REFERENCE: Q48_SAVE_ROWS[save_name]} if q48 else None,
                         text_050=True)
 
 
