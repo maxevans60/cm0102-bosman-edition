@@ -78,7 +78,7 @@
  * - set_up_rules: the stage count +0x2c becomes 1 (the final); the draw date stays the original's;
  * - the group template (six_template): the 5 real days, so the League scheduler makes a round robin of 3 fixtures a
  *   day;
- * - the draw: the original's six (the first round is not played: the six are the original's choice, inference);
+ * - the draw: the original's six, with the four qualified teams of the first round (slice 28c);
  *   create_group_table makes 6 rows (the sites of seasons.py), create_group_stage (group B) is skipped, the predicted
  *   places are 1 to 6 and the group's progress codes are its places;
  * - advance_stage (ofc_advance): at the group's end the final of its first two, a Cup_Stage in stage[0];
@@ -86,6 +86,8 @@
  * A save made in the edition by an older build keeps the original's two groups of 3 and its path. */
 #include "win.h"
 #include "season_intl.h"
+#include "season_nat_qual.h"          /* 0.7.4 slice 28c: the qualifying rounds */
+#include "season_shape.h"
 #include "season_uefa_days.h"         /* season_day_of_year */
 
 #include <stdio.h>
@@ -281,7 +283,53 @@ static int club_reputation(uint32_t club) { return readable(club) ? (int16_t)rd1
  * six stay. */
 static void draw_one_group(uint32_t self, uint32_t six);
 
+/* The edition of 2016 has no third-place match (int-continental-164 and the edition's page, whose box has no third
+ * place; the others have one). */
+#define NO_THIRD_PLACE 2016
+
+/* The form that the draw made, for the format-row check (0.7.4 slice 28, item C35): an edition's rules row is the one
+ * of the season of its first match or, for the editions of two seasons, both (make_format_table.py compares only the
+ * rows that the table holds). */
+static void note_form(uint32_t self)
+{
+    int n = (int16_t)rd16(g_mem, self + TEAM_COUNT), y = year_of(self);
+    const char *form = n == TEAMS ? (y == NO_THIRD_PLACE ? "G2x4m1|K2x1|K1x1" : "G2x4m1|K2x1|K1x1l&K1x1")
+                       : n == ONE_GROUP && (int16_t)rd16(g_mem, self + MEETINGS) == 2 ? "G1x4m2"
+                       : n == SIX && six_staged(self) ? "G1x6m1|K1x2" : "G2x3m1|K2x1|K1x1l&K1x1";
+    char qual[96], text[160];
+    season_nat_qual_form(0, y, qual, sizeof qual);          /* slice 28c: the qualifying that this game played */
+    if (rt_unwinding) return;
+    snprintf(text, sizeof text, "%s%s", qual, form);
+    season_shape_form(self, y - 1, text);
+    season_shape_form(self, y, text);
+}
+
+/* 0.7.4 slice 28c (C35): the first two of each group of the first round (2004) with Australia and New Zealand, which the
+ * original's six hold. When the round was not played (a save of 0.7.3) the original's six stay. */
+static void draw_six(uint32_t self, uint32_t six)
+{
+    uint32_t won[4], team[SIX];
+    int n = 0;
+    if (season_nat_qual_winners(0, year_of(self), won, 4) != 4 || rt_unwinding) return;
+    for (int k = 0; k < SIX; k++) {
+        uint32_t t = rd32(g_mem, six + 4u * (uint32_t)k), nation = team_nation(t);
+        int32_t id = readable(nation) ? (int32_t)rd32(g_mem, nation) : -1;
+        if (readable(t) && (id == (int32_t)rd32(g_mem, 0x9cf224u) || id == (int32_t)rd32(g_mem, KEY_NEW_ZEALAND))) team[n++] = t;
+    }
+    if (n != 2) return;
+    for (int k = 0; k < 4; k++) team[n++] = won[k];
+    for (int k = 0; k < SIX; k++) wr32(g_mem, six + 4u * (uint32_t)k, team[k]);
+}
+
+static void ofc_draw(uint32_t self);
+
 void season_intl_ofc_draw(uint32_t self)
+{
+    ofc_draw(self);
+    if (!rt_unwinding && season_intl_on() && is_ofc(self)) note_form(self);
+}
+
+static void ofc_draw(uint32_t self)
 {
     if (!season_intl_on() || !is_ofc(self)) return;
     const SeasonIntlEdition *e = season_intl_rule_edition("oceania_nations", year_of(self));
@@ -289,6 +337,10 @@ void season_intl_ofc_draw(uint32_t self)
     n_kept = 0;
     if (e && e->teams == ONE_GROUP && readable(six) && (int16_t)rd16(g_mem, self + TEAM_COUNT) == 6) {
         draw_one_group(self, six);
+        return;
+    }
+    if (six_staged(self) && readable(six) && (int16_t)rd16(g_mem, self + TEAM_COUNT) == SIX) {
+        draw_six(self, six);
         return;
     }
     if (!e || e->teams != TEAMS || !readable(six) || (int16_t)rd16(g_mem, self + TEAM_COUNT) != 6) return;
@@ -367,8 +419,8 @@ static void draw_one_group(uint32_t self, uint32_t six)
  * - 2012, 2016 and 2024 (https://en.wikipedia.org/wiki/2012_OFC_Nations_Cup_qualification, ..._2016_OFC_Nations_Cup,
  *   ..._2024_OFC_Men's_Nations_Cup_qualification): 7 straight with the hosts, 1 from the round of the four lowest.
  * After the table each edition takes the split of the last row (2024, split_of); with changing rules off the split
- * of the start season's edition stays (Q232). Max chose (option b) that the game plays no round: the qualifying
- * places go to the strongest of the next nations of the ranking.
+ * of the start season's edition stays (Q232). 0.7.4 slice 28c plays the rounds (season_nat_qual.c). Where
+ * the game does not play one, the qualifying places go to the strongest of the next nations of the ranking (option b).
  *
  * The ranking is the game's own FIFA ranking: the FIFA_RANKINGS object (its pointer at [0xb74318] +0x1c, read at
  * 0x49c248..0x49c253 by the rankings screen) has at +0 its table, a record of 0x2c bytes for each nation id, +0x10
@@ -472,10 +524,19 @@ static int split_draw(uint32_t self, uint32_t teams[TEAMS], uint32_t *first, uin
     qsort(list, (size_t)n, sizeof list[0], ranked_compare);
     uint32_t direct[TEAMS], qual[2];
     int nd = 0, nq = 0;
+    /* 0.7.4 slice 28c (C35): the qualifying that the game played gives its places, and the nations that did not enter it
+     * go straight. Not played (a save of 0.7.3, changing rules off): as 0.7.0. */
+    uint32_t won[2];
+    int nw = season_nat_qual_winners(0, year, won, places);
+    if (rt_unwinding) return 0;
+    if (nw != places) nw = 0;
+    for (int k = 0; k < nw; k++) qual[nq++] = won[k];
     for (int i = 0; i < n; i++)
-        if (list[i].host) direct[nd++] = list[i].team;
+        if (list[i].host && !team_in(qual, nq, list[i].team)) direct[nd++] = list[i].team;
+    for (int pass = nw ? 0 : 1; pass < 2; pass++)
     for (int i = 0; i < n; i++) {
-        if (list[i].host) continue;
+        if (list[i].host || team_in(qual, nw, list[i].team) || (pass && nw && team_in(direct, nd, list[i].team))) continue;
+        if (!pass && season_nat_qual_enters(0, year, team_nation(list[i].team))) continue;
         if (nd < TEAMS - places) direct[nd++] = list[i].team;
         else if (nq < places) qual[nq++] = list[i].team;
     }
@@ -538,6 +599,16 @@ void season_intl_ofc_rules(uint32_t self)
      * for a league whose size changes, each edition works it out again. A new game is unchanged: the constructor set
      * -1 just before (set_up_rules from the constructor, 0x798994). */
     wr16(g_mem, self + TEAM_MATCHES, 0xffffu);
+    /* 0.7.4 slice 28c (C35): the draw comes the day after the last match of the qualifying, when that is later than the
+     * original's 5 March. */
+    long last = season_nat_qual_last_day(0, year_of(self));
+    long now = season_intl_abs_day(year_of(self) + (int16_t)rd16(g_mem, self + DRAW_OFFSET), (int16_t)rd16(g_mem, self + DRAW_DAY));
+    int qy, qm, qd;
+    season_from_abs_day(last + 1, &qy, &qm, &qd);
+    if (last && qy == year_of(self) && season_intl_abs_day(qy, season_day_of_year(qy, qm, qd)) > now) {
+        wr16(g_mem, self + DRAW_DAY, (uint16_t)season_day_of_year(qy, qm, qd));
+        wr16(g_mem, self + DRAW_OFFSET, 0);
+    }
     if (one_group(self)) {
         int year = year_of(self);
         wr32(g_mem, self + STAGE_COUNT, 0);
@@ -959,7 +1030,12 @@ void season_intl_ofc_template(void (*original)(void))
     uint32_t self = cpu.ecx;
     int stage = (int8_t)rd8(g_mem, cpu.esp + 4u);
     if (one_group_template(self) || six_template(self)) return;
+    uint32_t rounds = rt_arg(1);
     original();
+    /* The knockout's rounds: the semi-finals, the final and the third place (0x8c at 0x79927a), the last record. */
+    if (!rt_unwinding && stage == 1 && season_intl_on() && is_ofc(self) && year_of(self) == NO_THIRD_PLACE &&
+        readable(rounds) && rd16(g_mem, rounds) == 3)
+        wr16(g_mem, rounds, 2);
     if (rt_unwinding || stage > 0 || !drawn8(self)) return;
     second_slots(cpu.eax);
 }

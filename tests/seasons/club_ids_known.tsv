@@ -132,3 +132,12 @@ blip	Oliveirense	8239	two clubs: UD Oliveirense (professional, id 8239) and AD O
 blip	Yeni Malatyaspor	6991	Malatya Belediyespor was renamed Yeni Malatyaspor; Malatyaspor (6992) is the older club
 blip	Erzurumspor	10574	not settled: 10574 Erzurumspor FK or 3630 Buyuksehir Belediye Erzurumspor, both from one rename; left as built (open for the maintainer)
 real	Lisma-Mordovia Saransk	11242	Svetotekhnika Saransk was renamed Lisma-Mordovia (RSSSF Russia 2003); Biokhimik-Mordovia (1601, Insar) is another club
+real	RSC Queluz	7162	https://en.wikipedia.org/wiki/RSC_Queluz redirects to Real S.C. (Real Sport Clube, of Queluz, known as Real Massama); the record is Real Sport Club Massamá
+nodiv	Real SC	7162	https://en.wikipedia.org/wiki/2010–11_Segunda_Divisão has Real SC in the Zona Sul and no SC Vila Real, the other club (12473); https://en.wikipedia.org/wiki/Real_S.C.: Real Sport Clube, known as Real Massama
+blip	Os Sandinenses	10092	https://en.wikipedia.org/wiki/2005–06_Segunda_Divisão has Os Sandinenses in Série A and Dragões Sandinenses (2867) in Série B, two clubs; https://en.wikipedia.org/wiki/Os_Sandinenses: G.D.R.C. Os Sandinenses, 7th in 2005/06
+blip	Atlético SC	13929	https://en.wikipedia.org/wiki/2011–12_Segunda_Divisão links the Zona Sul club to Atlético SC Reguengos (Reguengos de Monsaraz; the record's short name is Atl. Reguengos); Atlético Clube de Portugal (989) was in the Liga de Honra
+real	Blokhus FC	5602	https://da.wikipedia.org/wiki/Jammerbugt_FC and https://en.wikipedia.org/wiki/Jammerbugt_FC: Blokhus FC is the elite extension of Jetsmark IF from 1 July 2008 (Jammerbugt FC from 2013); record 5602 is Jetsmark Idrætsforening in the 2008 database and Blokhus Football Club in those of 2009 to 2011
+real	BSV	12311	https://da.wikipedia.org/wiki/Boldklubben_Søllerød-Vedbæk: BSV, 25 February 2002, the merger of Søllerød Boldklub and Vedbæk Boldklub; record 12311 is Vedbæk Boldklub in the 2005 to 2010 databases and BK Søllerød-Vedbæk in those of 2011 to 2013
+nodiv	São Raimundo Esporte Clube (Pará)	10188	the record is the club of Santarém (PA), in no division of the 2004 data; record 10187 is the club of Manaus (AM), in the Série B of the same season
+blip	São Raimundo Esporte Clube (Pará)	10188	the rows on both sides are the club of Manaus (AM), another club; the record is the club of Santarém (PA)
+exact	Santa Cruz Futebol Clube	5731	the record is the club of Recife (PE), the club of the Série C of 2026 (its page); record 6124 is the club of Santa Cruz (RN)

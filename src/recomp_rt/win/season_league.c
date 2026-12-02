@@ -60,8 +60,14 @@ static int edition_is_year(const char *file)
     return file && (!strcmp(file, "arg_prm") || !strcmp(file, "arg_second"));
 }
 
+static const SeasonRule *(*move_row)(const char *file, int year);
+
+void season_league_set_move_row(const SeasonRule *(*fn)(const char *file, int year)) { move_row = fn; }
+
 const SeasonRule *season_league_edition_row(const char *file, int year)
 {
+    const SeasonRule *moved = move_row && file ? move_row(file, year) : NULL;
+    if (moved) return moved;
     if (edition_is_year(file)) {
         const SeasonRule *a = season_rules_find(year, file, 0);
         if (a) return a;
@@ -76,6 +82,8 @@ const SeasonRule *season_league_edition_row(const char *file, int year)
 
 int season_league_edition(const char *file, int year)
 {
+    const SeasonRule *moved = move_row && file ? move_row(file, year) : NULL;
+    if (moved) return moved->season;
     if (edition_is_year(file)) return year;
     const SeasonRule *r = starting_row(file, year);
     return r ? r->season : year;

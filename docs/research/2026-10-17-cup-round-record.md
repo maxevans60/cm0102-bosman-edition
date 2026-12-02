@@ -97,7 +97,7 @@ The record is not zeroed (operator new 0x944e46). The FA Cup never writes +0x11,
 | 0x2000 | Outcome-code variant for league-style use. Unknown, unused here | 0x51c0c5, 0x51f3b0 |
 | 0x4000 | Away goals count only after ET (League Cup rule): no away-goal decision at 90, away goals in ET decide | 0x6bd930, 0x51f6aa, 0x51f755 |
 
-When +0x0d has 0x800, the tie code replaces the whole word by 0x1000 (home level >= away) or 0x800 (0x51cdc1). apply_round_rules 0x521d60 does the opposite mapping and sets 0x1 when levels are equal. No listed cup sets 0x800, so this conflict is untested.
+When +0x0d has 0x800, the tie code replaces the whole word by 0x1000 (home level >= away) or 0x800 (0x51cdc1). apply_round_rules 0x521d60 does the opposite mapping and sets 0x1 when levels are equal. No listed cup sets 0x800. apply_round_rules reads the list bytes +4 of the tie's first side (at home in the first leg) and second side: first lower, 0x1000 (0x521dcb), second lower, 0x800 (0x521ddf), equal, penalties 0x1 (0x521deb). The lower byte goes through in both codes, so code that sets 0x800 in +0x0f must write the two bytes (0.7.4, season_ladder.c and season_ita_c_playoff.c).
 
 A single match that ends level with no 0x2/0x21/0x800/0x1000 returns 0 from 0x51c020. In a cup with more than one round, process_fixture then always makes a replay (0x51a6e0 to 0x51a803), whatever +0x20 says. Replay 1 gets +0x0f, replay 2 gets +0x11, a third level replay hits an assert (0x51aac5).
 

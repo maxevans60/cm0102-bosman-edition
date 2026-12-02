@@ -65,7 +65,7 @@ The names come from the original's `club_comp.dat` (3.9.68). The club field at +
 
 ## Club moves
 
-Every season database keeps the original's sizes: 28, 28 and 56 clubs in the three national divisions, plus "A Lower Division" from November 2007 on. Every real division differs in size, so `bra-clubs.tsv` lists every club of Séries A to D for each season with a database: 2002, 2003, 2004, 2006 and 2008 to 2026 (no database for 2005 and 2007 starts, 2004/05 and 2006/07). The years 2027 and 2028 have no database.
+Every season database keeps the original's sizes: 28, 28 and 56 clubs in the three national divisions, plus "A Lower Division" from November 2007 on. Every real division differs in size, so `bra-clubs.tsv` lists every club of Séries A to D for each season with a database: 2002, 2003, 2004, 2006 and 2008 to 2026 (0.7.4: 2005, and the Série C of 2007, too). The years 2027 and 2028 have no database.
 
 Matching: exact name first, then the same club id found by name in another season database, then a token match of at least 0.5. 41 wrong token matches were removed by hand. The remaining token and id matches are listed below for the checker. `db_club_id` is empty when no club matched.
 

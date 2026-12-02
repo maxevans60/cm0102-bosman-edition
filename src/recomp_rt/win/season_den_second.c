@@ -77,7 +77,9 @@
  * every place of the 2nd Division that a second team leaves). */
 #include "win.h"
 #include "season.h"
+#include "season_change.h"
 #include "season_clubs.h"
+#include "season_den_groups.h"
 #include "season_names.h"
 #include "season_second_teams.h"
 
@@ -303,7 +305,7 @@ static uint32_t next_up(uint32_t league, uint32_t div, int above, int y)
     int n, left = 0, down = 0, barred = 0;
     uint32_t table = st_table_of(league, &n);
     for (int i = 0; i < n; i++) {
-        uint32_t row = table + (uint32_t)i * ST_ROW_SIZE, club = rd32(g_mem, row);
+        uint32_t row = table + (uint32_t)season_den2_row_of_place(league, n, i) * ST_ROW_SIZE, club = rd32(g_mem, row);
         if (!st_readable(club) || division_of(club) != div) {
             left++;
             continue;
@@ -333,7 +335,7 @@ static int stay_up(uint32_t league, uint32_t div, int y)
     int n;
     uint32_t table = st_table_of(league, &n);
     for (int i = 0; i < n; i++) {
-        uint32_t row = table + (uint32_t)i * ST_ROW_SIZE, club = rd32(g_mem, row);
+        uint32_t row = table + (uint32_t)season_den2_row_of_place(league, n, i) * ST_ROW_SIZE, club = rd32(g_mem, row);
         if (g_mem[row + ST_ROW_STATUS] != ST_DOWN || !st_readable(club) || division_of(club) != div ||
             barred_in(club, 2, y))
             continue;
@@ -379,8 +381,11 @@ static void test_place(void)
 static int season_den_barred(uint32_t club, uint32_t div)
 {
     if (switched_off() || !season_changing_rules() || !danish(club)) return 0;
-    return barred_in(club, level_of(div), season_start_year());
+    /* The club moves of a new game; from 0.7.4 slice 15b also the size step, before the Superliga's year goes up. */
+    return barred_in(club, level_of(div), season_change_is_creating() ? season_start_year() : st_season_year(KEY_PRM) + 1);
 }
+
+int season_den_barred_first(uint32_t club, int y) { return rule_on() && barred_in(club, 1, y); }
 
 /* DenPrm::refresh_second_division_clubs 0x553cb0, thiscall (this the Superliga), no arguments. */
 void o_00553cb0(void);
@@ -486,7 +491,21 @@ RT_WRAP(00553cb0, den_second_exchange)
             if (division_of(club) == lower && second_team(club)) wr16(g_mem, club + ST_CLUB_REPUTATION, 10000);
         }
     }
-    if (!rt_unwinding) o_00553cb0();
+    if (!rt_unwinding && season_den2_sized()) {
+        /* 0.7.4 slice 15b: the 2nd Division has the count of its row. Its relegated clubs (status 3) go down here, and the
+         * size step that follows this change (season_sizes.c) takes as many from A Lower Division as the next row needs. */
+        int n;
+        uint32_t rows = st_table_of(second_league, &n);
+        for (int i = 0; i < n && !rt_unwinding; i++) {
+            uint32_t row = rows + (uint32_t)i * ST_ROW_SIZE, club = rd32(g_mem, row);
+            if (g_mem[row + ST_ROW_STATUS] == ST_DOWN && st_readable(club) && division_of(club) == second)
+                move(F_MOVE_DOWN, self, club, lower);
+        }
+        need = 0;
+        if (!rt_unwinding) rt_ret_stdcall(0, 0);
+    } else if (!rt_unwinding) {
+        o_00553cb0();
+    }
     for (int k = 0; k < nheld; k++) {
         wr32(g_mem, held[k] + ST_CLUB_DIVISION, lower);
         if (log_on()) fprintf(stderr, "recomp: den second: %.51s stays in A Lower Division\n", name_of(held[k]));

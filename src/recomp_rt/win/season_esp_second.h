@@ -17,6 +17,9 @@ void season_esp_second_moves(void);
 /* Around the original's exchange of the Portuguese Second Division B, por_prm_exchange_second_b_with_lower 0x7cff70
  * (the form with the database's zones): phase 0 before the call, 1 after it. nation_key is the key of the nation of
  * the tier ([0x9cf434] Portugal, [0x9cf488] Spain). */
+/* 1 when a Portuguese reserve side has a club above it in the third tier or lower, so it stays out of the tier's pool
+ * (items 121, 122; the pool of season_divisions.c). */
+int season_esp_second_barred(uint32_t club);
 void season_esp_second_pool(uint32_t nation_key, int phase);
 
 #endif

@@ -44,6 +44,7 @@
 #include "season_pol_first.h"
 #include "season_playoffs.h"
 #include "season_pol_second.h"
+#include "season_shape.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -362,6 +363,20 @@ RT_WRAP(007c8df0, pol_first_schedule)
 
 /* ---- the table ---- */
 
+/* 0.7.4 slice 17, item P44: the notes of the format-row check (season_shape.h) for a season of the 2001/02 row, which
+ * plays the original: two groups of 8, then the championship and relegation groups (create_second_group_stage
+ * 0x7c9900, create_final_stage 0x7c9b60). The final stage's 13th and 14th get status 2 (places 0, 0, 2, 2 at
+ * 0x7c9b85..0x7c9b92) and play the I liga's 3rd and 4th in PolSecond::create_play_off_stage 0x7cc290 (0x7cc300..
+ * 0x7cc375): the relegation group's 5th and 6th, as row gre-pol-cro-190 gives. Notes only: the original plays on. */
+static void note_original(uint32_t self)
+{
+    if (!switched_on() || !is_pol_first(self)) return;
+    int year = (int16_t)rd16(g_mem, self + OBJ_YEAR), s = season_rules_last_season(year, "pol_first");
+    if (!s || !season_rules_find(s, "pol_first", 0) || format_of(year) != ORIGINAL) return;
+    season_shape_structure(self, s, "groups");
+    season_shape_playout(self, s, 2);
+}
+
 /* PolFirst::create_table 0x7c9450 (thiscall, returns 1, ret 0). One table and the split: every club of the
  * division in the table and in the slot list +0xee, in the order of the club table; the TV rights as 0x7c966c. */
 void o_007c9450(void);
@@ -370,6 +385,7 @@ RT_WRAP(007c9450, pol_first_table)
     uint32_t self = cpu.ecx;
     int mode = mode_of(self), n = mode == ORIGINAL ? 0 : club_count(self);
     if (!n) {
+        note_original(self);
         o_007c9450();
         return;
     }

@@ -1,11 +1,14 @@
 /* The Argentine Primera at its real size (season_sizes_arg.h). */
 #include "win.h"
+#include "season_bel_third.h"
 #include "season_sizes_arg.h"
+#include "season_arg_po.h"
 #include "season_kor_stages.h"
 #include "season_spa_playoffs.h"
 #include "season_po_shapes.h"
 #include "season_shape.h"
 #include "season_sizes_arg_second.h"
+#include "season_arg_cal.h"
 #include "season_sizes.h"
 #include "season.h"
 #include "season_league.h"
@@ -107,6 +110,13 @@ static int form_of(uint32_t obj, int n, Form *f)
         return 0;
     }
     f->season = season_sizes_row_season(obj, "arg_prm");
+    if (f->season == SEASON_ARG_TRANSITION) {
+        /* 0.7.4 slice 22b: the Torneo de Transicion of 2014, one table, each pair once, no derby round. */
+        f->meet = 1;
+        f->rounds = n + (n & 1) - 1;
+        f->matches = n - 1;
+        return 1;
+    }
     const SeasonLeagueRule *r = f->season >= 0 ? season_league_row("arg_prm", f->season) : NULL;
     if (!r) return 0;
     f->halves = r->halves != 0;
@@ -235,6 +245,19 @@ void season_arg_schedule(uint32_t self, int stage, uint32_t count_at)
         return;
     }
     int base = (int16_t)rd16(g_mem, self + COMP_YEAR);
+    /* 0.7.4 slice 22b: an edition of another calendar takes the dates of that calendar. */
+    uint32_t cal;
+    int cal_count;
+    if (season_arg_cal_template(self, stage, f.halves, old, have, &cal, &cal_count)) {
+        uint32_t ct = season_sizes_build_template(self, "arg_prm", cal, cal_count, f.rounds, SEASON_TEMPLATE_SEQUENTIAL);
+        season_sizes_game_free(cal);
+        if (rt_unwinding) return;
+        if (ct) put_template(count_at, old, ct, f.rounds);
+        else if (stage == -1) no_room(self);
+        else fprintf(stderr, "recomp: league sizes: arg_prm %d: no room for the Clausura's %d rounds\n", base, f.rounds);
+        return;
+    }
+    if (rt_unwinding) return;
     if (f.halves && stage == -1 && f.rounds != have && !clausura_room(self, &f, base)) {
         no_room(self);
         return;
@@ -363,15 +386,34 @@ int season_arg_stage_kind(uint32_t obj, int *season)
     int n = readable(obj) ? (int16_t)rd16(g_mem, obj + COMP_CLUBS) : 0;
     if (!is_prm(obj) || !form_of(obj, n, &f)) return SEASON_ARG_KO_NONE;
     if (season) *season = f.season;
+    static struct { uint32_t obj; int year; } noted;
+    if (season_changing_rules() && (noted.obj != obj || noted.year != (int16_t)rd16(g_mem, obj + COMP_YEAR))) {
+        /* 0.7.4 slice 20 (season_arg_po.h): the play-offs of the row, and their ties as a text. Once an edition: a play-off
+         * that is not played drops its form. */
+        char form[200];
+        noted.obj = obj;
+        noted.year = (int16_t)rd16(g_mem, obj + COMP_YEAR);
+        if (f.halves && (f.season == 2012 || f.season == 2013)) season_shape_title(obj, f.season, 2);
+        if (!f.halves && f.season == 2014) season_shape_europe(obj, f.season, SEASON_ARG_LIG_CLUBS);
+        if (season_arg_tiebreak_slots(f.season)) season_shape_tiebreak(obj, f.season);
+        if (*season_arg_form_text("arg_prm", f.season, form, sizeof form)) season_shape_form(obj, f.season, form);
+    }
     /* 0.7.4 slice 1 (season_shape.h): the title stages that season_arg_stages.c builds, a knockout of 16 after each
      * half, or the final of the two zone winners. */
     if (f.zones && f.halves) season_shape_title(obj, f.season, 16);
-    else if (f.zones) season_shape_final(obj, f.season, 2);
+    else if (f.zones) {
+        /* 0.7.4 slice 20 (S18): the final of the zone winners gives the title, the runners-up play for a continental place. */
+        season_shape_title(obj, f.season, 2);
+        season_shape_europe(obj, f.season, 2);
+    }
     else if (f.split) season_shape_title(obj, f.season, 16);
     if (f.zones) return f.halves ? SEASON_ARG_KO_ZONES : SEASON_ARG_KO_FINAL;
     if (f.split) return SEASON_ARG_KO_TABLE;
     if (f.season >= SEASON_ARG_PROMO_FIRST && f.season <= SEASON_ARG_PROMO_LAST) return SEASON_ARG_KO_PROMO;
-    return SEASON_ARG_KO_NONE;
+    if (!season_changing_rules()) return SEASON_ARG_KO_NONE;
+    if (f.halves && (f.season == 2012 || f.season == 2013)) return SEASON_ARG_KO_SUPER;
+    if (!f.halves && f.season == 2014) return SEASON_ARG_KO_LIGUILLA;
+    return season_arg_tiebreak_slots(f.season) ? SEASON_ARG_KO_TIEBREAK : SEASON_ARG_KO_NONE;
 }
 
 static int zones_plan(const Form *f, const uint32_t *club, int n, int round[][SEASON_ARG_MAX_CLUBS / 2][2],
@@ -729,6 +771,8 @@ RT_WRAP(00684640, league_record_honours)
     int kor = season_kor_stages_honours(self, rows, SEASON_ARG_HONOURS_ROWS);
     /* 0.7.4 slice 11: the title final of Spain's third tier gives its champion and runner-up. */
     if (!kor && !rt_unwinding) kor = season_spa_po_honours(self, rows, SEASON_ARG_HONOURS_ROWS);
+    /* 0.7.4 slice 13b: the winner of the Belgian third tier's mini league. */
+    if (!kor && !rt_unwinding) kor = season_bel_third_honours(self, rows, SEASON_ARG_HONOURS_ROWS);
     if (rt_unwinding) return;
     if (kor) {
         o_00684640();
@@ -752,25 +796,57 @@ static int in_division(uint32_t self, int32_t id)
     return rd32(g_mem, clubs + (uint32_t)id * CLUB_SIZE + CLUB_DIVISION) == rd32(g_mem, self + COMP_RECORD);
 }
 
+/* A record of the second division whose club is in the Primera now and has matches of the last seasons in it
+ * (season_sizes_arg.h). The matches are the s8 at +0xc, +0xf and +0x12 (0x409eb5..0x409ec3). */
+static int record_absent(uint32_t self, uint32_t rec)
+{
+    uint32_t prm = prm_object(), clubs = rd32(g_mem, CLUBS);
+    int32_t id = (int32_t)rd32(g_mem, rec);
+    if (!season_sizes_on() || !season_changing_rules() || id < 0 || !readable(clubs) || !readable(prm) ||
+        strcmp(season_change_file(self), "arg_second") || (int16_t)rd16(g_mem, self + COMP_YEAR) > SEASON_ARG_PROMO_LAST)
+        return 0;
+    return rd32(g_mem, clubs + (uint32_t)id * CLUB_SIZE + CLUB_DIVISION) == rd32(g_mem, prm + COMP_RECORD) &&
+           (g_mem[rec + 0xc] || g_mem[rec + 0xf] || g_mem[rec + 0x12]);
+}
+
+int season_arg_averages_absent(uint32_t self)
+{
+    uint32_t recs = rd32(g_mem, self + AVERAGES);
+    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT), n = 0;
+    if (!readable(recs) || have > 4 * MAX_CLUBS) return 0;
+    for (int i = 0; i < have; i++) n += record_absent(self, recs + (uint32_t)i * AVG_SIZE);
+    if (!n) return 0;
+    uint8_t out[4 * MAX_CLUBS * AVG_SIZE];      /* the same order, the absent clubs last */
+    int at = 0;
+    for (int pass = 0; pass < 2; pass++)
+        for (int i = 0; i < have; i++)
+            if (record_absent(self, recs + (uint32_t)i * AVG_SIZE) == pass)
+                memcpy(out + (size_t)(at++) * AVG_SIZE, g_mem + recs + (uint32_t)i * AVG_SIZE, AVG_SIZE);
+    memcpy(g_mem + recs, out, (size_t)at * AVG_SIZE);
+    return n;
+}
+
 /* The records of the clubs of the division, and a free record (id -1, the edition) for each other place: the count of
- * the division. */
+ * the division, and the absent clubs' (second division). */
 void season_arg_averages_fit(uint32_t self, int n, const char *file)
 {
     uint32_t old = rd32(g_mem, self + AVERAGES);
-    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT), keep = 0, stale = 0;
+    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT), keep = 0, stale = 0, absent = 0;
     if (!readable(old) || have < 1 || have > 4 * MAX_CLUBS) return;
     for (int i = 0; i < have; i++) {
         int32_t id = (int32_t)rd32(g_mem, old + (uint32_t)i * AVG_SIZE);
         if (id == -1) continue;
-        if (in_division(self, id)) keep++; else stale++;
+        if (in_division(self, id)) keep++;
+        else if (record_absent(self, old + (uint32_t)i * AVG_SIZE)) absent++;
+        else stale++;
     }
-    if (have == n && !stale) {
+    if (have == n + absent && !stale) {
         if (logging())
             fprintf(stderr, "recomp: league sizes: %s %d: averages of %d clubs (%d held, %d kept, 0 left the "
                             "division)\n", file, (int16_t)rd16(g_mem, self + COMP_YEAR), n, have, keep);
         return;
     }
-    uint32_t block = season_sizes_game_malloc((uint32_t)n * AVG_SIZE);
+    uint32_t block = season_sizes_game_malloc((uint32_t)(n + absent) * AVG_SIZE);
     if (!block) return;
     int k = 0;
     for (int i = 0; i < have && k < n; i++) {
@@ -782,9 +858,13 @@ void season_arg_averages_fit(uint32_t self, int n, const char *file)
         wr32(g_mem, block + (uint32_t)k * AVG_SIZE, 0xffffffffu);
         wr16(g_mem, block + (uint32_t)k * AVG_SIZE + 8, rd16(g_mem, self + COMP_YEAR));
     }
+    for (int i = 0; i < have && k < n + absent; i++) {
+        uint32_t r = old + (uint32_t)i * AVG_SIZE;
+        if (record_absent(self, r)) memcpy(g_mem + block + (uint32_t)(k++) * AVG_SIZE, g_mem + r, AVG_SIZE);
+    }
     season_sizes_game_free(old);
     wr32(g_mem, self + AVERAGES, block);
-    wr16(g_mem, self + AVERAGE_COUNT, (uint16_t)n);
+    wr16(g_mem, self + AVERAGE_COUNT, (uint16_t)(n + absent));
     if (logging())
         fprintf(stderr, "recomp: league sizes: %s %d: averages of %d clubs (%d held, %d kept, %d left the division)\n",
                 file, (int16_t)rd16(g_mem, self + COMP_YEAR), n, have, keep, stale);
@@ -870,6 +950,7 @@ void season_arg_averages_empty(uint32_t self, int n)
  * season_arg_down_places (season_arg_plan.c). */
 #define F_SORT_TABLE 0x006827d0u    /* League::sort_table, thiscall (rows or 0), ret 4 */
 #define F_RECORD_HONOURS 0x00684640u
+#define F_ADD_HISTORY 0x004afce0u   /* cdecl (object, 1st, 2nd, 3rd, host): a row of the history (0x4afd4d..0x4afd7b) */
 #define ROW_POSITION 4u
 #define ROW_STATUS 0x37u
 #define STATUS_DOWN 3               /* 0x405e4f */
@@ -879,6 +960,34 @@ void season_arg_averages_empty(uint32_t self, int n)
  * update_relegation_averages(0) (vtable +0x34, as 0x405cb0): that call only rewrites each club's slot of the current
  * season from the annual table and sorts (0x406589..0x40671b), so a second call gives the same records. Returns the
  * count (0 on unwinding), with the count by the averages, the lowest average kept and the annual table's place. */
+/* The clubs of the division by the averages as the records hold them, the worst first (the records are sorted, the last
+ * the worst). 0.7.4 slice 20: a tie-break match between two level clubs puts its loser at the worse place. */
+static int avg_order(uint32_t self, int32_t *id, float *av, int max)
+{
+    uint32_t recs = rd32(g_mem, self + AVERAGES), clubs = rd32(g_mem, CLUBS), w, l;
+    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT), n = 0;
+    for (int k = have - 1; readable(recs) && k >= 0 && n < max; k--) {
+        int32_t c = (int32_t)rd32(g_mem, recs + (uint32_t)k * AVG_SIZE);
+        if (c < 0 || !in_division(self, c)) continue;
+        uint32_t bits = rd32(g_mem, recs + (uint32_t)k * AVG_SIZE + 4);
+        memcpy(&av[n], &bits, sizeof av[n]);
+        id[n++] = c;
+    }
+    for (int k = 0; season_arg_po_tiebreak_result(self, k, &w, &l); k++) {
+        int iw = -1, il = -1;
+        for (int i = 0; i < n; i++) {
+            if (clubs + (uint32_t)id[i] * CLUB_SIZE == w) iw = i;
+            if (clubs + (uint32_t)id[i] * CLUB_SIZE == l) il = i;
+        }
+        if (iw >= 0 && il > iw && av[iw] == av[il]) {
+            int32_t c = id[iw];
+            id[iw] = id[il];
+            id[il] = c;
+        }
+    }
+    return n;
+}
+
 static int relegated(uint32_t self, const Form *f, int32_t *down, int *by_avg_out, float *worst_kept_out,
                      int *worst_pos_out, int *rows_out)
 {
@@ -888,17 +997,13 @@ static int relegated(uint32_t self, const Form *f, int32_t *down, int *by_avg_ou
     if (rt_unwinding) return 0;
     int avg, tab, nd = 0;
     season_arg_down_places(f->season, &avg, &tab);
-    uint32_t recs = rd32(g_mem, self + AVERAGES), clubs = rd32(g_mem, CLUBS);
-    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT);
-    float worst_kept = 1e9f;
-    for (int k = have - 1; readable(recs) && k >= 0; k--) {
-        int32_t id = (int32_t)rd32(g_mem, recs + (uint32_t)k * AVG_SIZE);
-        if (id < 0 || !in_division(self, id)) continue;
-        uint32_t bits = rd32(g_mem, recs + (uint32_t)k * AVG_SIZE + 4);
-        float a;
-        memcpy(&a, &bits, sizeof a);
-        if (nd < avg) down[nd++] = id;
-        else if (a < worst_kept) worst_kept = a;
+    uint32_t clubs = rd32(g_mem, CLUBS);
+    float worst_kept = 1e9f, av[SNAP_MAX];
+    int32_t ids[SNAP_MAX];
+    int na = avg_order(self, ids, av, SNAP_MAX);
+    for (int k = 0; k < na; k++) {
+        if (nd < avg) down[nd++] = ids[k];
+        else if (av[k] < worst_kept) worst_kept = av[k];
     }
     int by_avg = nd, worst_pos = -1, rows_n = 0;
     uint32_t annual = readable(stages) ? rd32(g_mem, stages + 4) : 0;
@@ -917,6 +1022,10 @@ static int relegated(uint32_t self, const Form *f, int32_t *down, int *by_avg_ou
             int pos = g_mem[rows + (uint32_t)r * ROW_SIZE + ROW_POSITION];
             if (!skip && in_division(self, id) && pos > worst_pos) worst_pos = pos, pick = id;
         }
+        /* 0.7.4 slice 20: level on points there, the loser of the tie-break match (season_arg_po.h). */
+        uint32_t w, l;
+        for (int k = 0; pick >= 0 && season_arg_po_tiebreak_result(self, k, &w, &l); k++)
+            if (w == clubs + (uint32_t)pick * CLUB_SIZE) pick = (int32_t)((l - clubs) / CLUB_SIZE);
         if (pick >= 0) down[nd++] = pick;
     }
     if (by_avg_out) *by_avg_out = by_avg;
@@ -936,14 +1045,14 @@ int season_arg_promo_primera(uint32_t self, uint32_t *club)
     if (!is_prm(self) || !form_of(self, n, &f)) return 0;
     int nd = relegated(self, &f, down, NULL, NULL, NULL, NULL);
     if (rt_unwinding) return 0;
-    uint32_t recs = rd32(g_mem, self + AVERAGES), clubs = rd32(g_mem, CLUBS);
-    int have = (int16_t)rd16(g_mem, self + AVERAGE_COUNT), got = 0;
-    int32_t w[2];
-    for (int k = have - 1; readable(recs) && k >= 0 && got < 2; k--) {
-        int32_t id = (int32_t)rd32(g_mem, recs + (uint32_t)k * AVG_SIZE), skip = 0;
-        if (id < 0 || !in_division(self, id)) continue;
-        for (int i = 0; i < nd; i++) skip |= down[i] == id;
-        if (!skip) w[got++] = id;                   /* w[0] the 18th, w[1] the 17th */
+    uint32_t clubs = rd32(g_mem, CLUBS);
+    int32_t w[2], ids[SNAP_MAX];
+    float av[SNAP_MAX];
+    int na = avg_order(self, ids, av, SNAP_MAX), got = 0;
+    for (int k = 0; k < na && got < 2; k++) {
+        int skip = 0;
+        for (int i = 0; i < nd; i++) skip |= down[i] == ids[k];
+        if (!skip) w[got++] = ids[k];               /* w[0] the 18th, w[1] the 17th */
     }
     if (got < 2) return 0;
     club[0] = clubs + (uint32_t)w[1] * CLUB_SIZE;
@@ -970,7 +1079,7 @@ void season_arg_report_places(uint32_t obj, int *up, int *po_up, int *po_down, i
             season_arg_down_places(row, &avg, &tab);
         }
         *down = avg + tab;
-        if (row <= SEASON_ARG_PROMO_LAST) *po_down = 2;
+        if (row <= SEASON_ARG_PROMO_LAST && row != SEASON_ARG_TRANSITION) *po_down = 2;
         return;
     }
     if (!readable(obj) || strcmp(season_change_file(obj), "arg_second")) return;
@@ -981,10 +1090,14 @@ void season_arg_report_places(uint32_t obj, int *up, int *po_up, int *po_down, i
     }
     int row = season_sizes_row_season(obj, "arg_second");
     if (row >= SEASON_ARG_PROMO_FIRST && row <= SEASON_ARG_PROMO_LAST) *po_up = 2;
-    int a, b;
-    if (season_arg_second_zones_live(obj, n, &a, &b)) {     /* item 291: the final's and the Reducido's winners, and the zones */
-        *up = 2;
-        *down = season_arg_second_row_down(row);
+    int red;
+    if (season_arg_halves_spec(obj, &red)) *up = 2;         /* 0.7.4 slice 20: the ties send their winners up */
+    if (season_arg_third_spec(obj)) *up = 3;
+    if (season_arg_second_averages_mode(obj)) *down = season_arg_second_row_down(row);     /* audit H: not by the table */
+    int a, b, derbies;
+    if (season_arg_second_zones_live(obj, n, &a, &b, &derbies)) {     /* item 291: the final's and the Reducido's winners, and the zones */
+        *up = row == SEASON_ARG_TRANSITION ? 2 * SEASON_ARG_TRANS_UP : 2;
+        *down = row == SEASON_ARG_TRANSITION ? 0 : season_arg_second_row_down(season_arg_second_form_row(row));
     }
 }
 
@@ -992,7 +1105,8 @@ void season_arg_report_places(uint32_t obj, int *up, int *po_up, int *po_down, i
  * season_arg_step_order reads the Primera's); a club with no record goes after those that have one. */
 void season_arg_second_step_order(uint32_t obj, uint32_t *club, int n)
 {
-    if (!season_sizes_on() || !readable(obj) || n < 1 || n > SNAP_MAX || season_arg_second_one_table(obj)) return;
+    if (!season_sizes_on() || !readable(obj) || n < 1 || n > SNAP_MAX) return;
+    if (season_arg_trans_step_order(obj, club, n) || season_arg_second_one_table(obj)) return;
     uint32_t clubs = rd32(g_mem, CLUBS), recs = rd32(g_mem, obj + AVERAGES);
     int have = (int16_t)rd16(g_mem, obj + AVERAGE_COUNT);
     if (!readable(clubs) || !readable(recs) || have < 1) return;
@@ -1127,11 +1241,22 @@ RT_WRAP(00405ca0, arg_record_honours)
         }
         fprintf(stderr, "\n");
     }
-    call_this(F_RECORD_HONOURS, self, 0, NULL);
-    if (rt_unwinding) return;
-    uint32_t clausura = rd32(g_mem, stages);
-    if (readable(clausura)) call_this(rd32(g_mem, rd32(g_mem, clausura) + 0x30), clausura, 0, NULL);
-    if (rt_unwinding) return;
+    /* 0.7.4 slice 20: after a Superfinal the half of its winner comes last, so that the newest title is the winner's: the
+     * Supercopa Argentina of the next year takes it (season_new_cups.c), as in 2013 and 2014. The 2012/13 Superfinal is a
+     * league title of its own (es.wikipedia Copa Campeonato; that of 2013/14 a national cup). */
+    uint32_t clausura = rd32(g_mem, stages), sw = 0, sl = 0, first_row = 0;
+    int super = season_arg_stage_kind(self, NULL) == SEASON_ARG_KO_SUPER && season_arg_po_superfinal_result(self, &sw, &sl);
+    if (super) first_row = season_po_row_of(self, sw) == 0;
+    for (int half = 0; half < 2; half++) {
+        if ((half == 0) == !first_row) call_this(F_RECORD_HONOURS, self, 0, NULL);
+        else if (readable(clausura)) call_this(rd32(g_mem, rd32(g_mem, clausura) + 0x30), clausura, 0, NULL);
+        if (rt_unwinding) return;
+    }
+    if (super && f.season == 2012) {
+        uint32_t h[5] = {self, sw, sl, 0, 0};
+        call_cdecl(F_ADD_HISTORY, 5, h);            /* the call of 0x684771: the object, the champion, the runner-up */
+        if (rt_unwinding) return;
+    }
     rt_ret_stdcall(0, 0);
 }
 
@@ -1265,4 +1390,18 @@ uint32_t season_arg_third_record(void)
 int season_arg_third(uint32_t record)
 {
     return season_sizes_on() && readable(record) && rd32(g_mem, record) == rd32(g_mem, 0x9cf688u);
+}
+
+int season_arg_avg_order(uint32_t prm, int32_t *id, float *avg, int max)
+{
+    uint32_t a0[1] = {0};
+    if (!is_prm(prm)) return 0;
+    call_this(rd32(g_mem, rd32(g_mem, prm) + 0x34), prm, 1, a0);      /* the averages of the season (0x405cb0) */
+    return rt_unwinding ? 0 : avg_order(prm, id, avg, max);
+}
+
+void season_arg_prm_down(uint32_t prm, int *avg, int *tab, int *season)
+{
+    *season = season_sizes_row_season(prm, "arg_prm");
+    season_arg_down_places(*season, avg, tab);
 }

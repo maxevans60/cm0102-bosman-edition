@@ -46,4 +46,11 @@ uint32_t rt_arg_second_fixed_at(uint32_t obj, uint32_t original);
 int season_arg_second_row_up(int row);
 int season_arg_second_row_down(int row);
 
+/* Audit H of 0.7.4: rows 2002 to 2011 relegate by the averages (season_arg_second_avg_of). The mode of the edition, 0
+ * when it relegates by its table. _down sends the clubs down, just before the honours of the season. _draw(obj) and
+ * _draw(0) around the averages screen, which leaves out the records of clubs in the Primera. */
+int season_arg_second_averages_mode(uint32_t obj);
+void season_arg_second_averages_down(uint32_t obj);
+void season_arg_second_averages_draw(uint32_t obj);
+
 #endif

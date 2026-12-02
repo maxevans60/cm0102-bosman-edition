@@ -15,10 +15,14 @@ Columns:
     season      the competition's year as the game holds it: the start year of a split season (2004 for
                 2004/05), the year of the edition of a calendar-year competition (2005 for the Copa Libertadores
                 2005), from 2001 to 2099
-    golden      golden (golden goal in extra time), silver (silver goal), none (full extra time), keep or unknown
-                (the row does not set it). The game only removes the golden goal: silver plays as full extra time,
+    golden      golden (golden goal in extra time, where the class has it), set (the game sets the golden goal in every
+                round that has extra time, for a class that has none), silver (silver goal), none (full extra time), keep or unknown
+                (the row does not set it). silver plays as full extra time,
                 because the match engine has no silver goal (docs/research/2026-12-01-tie-rules.md)
     away_goals  yes, no, keep or unknown (the row does not set it)
+    final       the away goals rule of a final of two legs, where it differs: no_away (no away goals rule in the final),
+                no_away_et (and extra time in its second leg), as_rounds (ends an exception) or keep (the row does
+                not set it)
     subs_used   a count, keep (the row does not set it) or unknown (not known in this season: the latest earlier
                 count stays, as "unknown" does in the rules table, item 274)
     bench       as subs_used
@@ -34,8 +38,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 SRC = os.path.join(HERE, "tie_rules.tsv")
 OUT = os.path.join(ROOT, "src", "recomp_rt", "win", "season_tie_table.c")
-COLUMNS = ["file", "season", "golden", "away_goals", "subs_used", "bench", "source", "note"]
-GOLDEN = {"golden": "SEASON_TIE_GOLDEN", "silver": "SEASON_TIE_SILVER", "none": "SEASON_TIE_NONE",
+COLUMNS = ["file", "season", "golden", "away_goals", "final", "subs_used", "bench", "source", "note"]
+FINAL = {"as_rounds": "SEASON_TIE_FINAL_AS_ROUNDS", "no_away": "SEASON_TIE_FINAL_NO_AWAY",
+         "no_away_et": "SEASON_TIE_FINAL_NO_AWAY_ET", "keep": "SEASON_TIE_KEEP"}
+GOLDEN = {"golden": "SEASON_TIE_GOLDEN", "set": "SEASON_TIE_SET", "silver": "SEASON_TIE_SILVER", "none": "SEASON_TIE_NONE",
           "keep": "SEASON_TIE_KEEP", "unknown": "SEASON_TIE_KEEP"}
 AWAY = {"yes": "SEASON_TIE_AWAY_YES", "no": "SEASON_TIE_AWAY_NO", "keep": "SEASON_TIE_KEEP",
         "unknown": "SEASON_TIE_KEEP"}
@@ -66,7 +72,7 @@ def text():
         where = f"tie_rules.tsv line {n}"
         if len(r) != len(COLUMNS):
             fail(f"{where}: a row needs {len(COLUMNS)} columns separated by tabs")
-        file, season, golden, away, used, bench, source, _note = r
+        file, season, golden, away, final, used, bench, source, _note = r
         if file != "*" and (not file or not all(c.islower() or c.isdigit() or c == "_" for c in file)):
             fail(f"{where}: bad file {file!r}")
         if not season.isdigit() or not FIRST <= int(season) <= LAST:
@@ -75,6 +81,8 @@ def text():
             fail(f"{where}: golden must be one of {', '.join(GOLDEN)}")
         if away not in AWAY:
             fail(f"{where}: away_goals must be one of {', '.join(AWAY)}")
+        if final not in FINAL:
+            fail(f"{where}: final must be one of {', '.join(FINAL)}")
         if not source:
             fail(f"{where}: no source (write none found)")
         key = (file, int(season))
@@ -82,7 +90,7 @@ def text():
             fail(f"{where}: a second row for {file} in {season}")
         seen.add(key)
         out.append((file, int(season), GOLDEN[golden], AWAY[away], count(used, where, "subs_used"),
-                    count(bench, where, "bench")))
+                    count(bench, where, "bench"), FINAL[final]))
     out.sort(key=lambda x: (x[0], x[1]))
     lines = ["/* The tie rules, bench and substitutes used by competition and season (season_tie_rules.h). Made by",
              " * tools/seasons/make_tie_rules.py from tools/seasons/tie_rules.tsv. Do not edit by hand: change the",
@@ -90,8 +98,8 @@ def text():
              '#include "season_tie_rules.h"',
              "",
              "const SeasonTieRow season_tie_rows[] = {"]
-    for file, season, golden, away, used, bench in out:
-        lines.append(f'    {{"{file}", {season}, {golden}, {away}, {used}, {bench}}},')
+    for file, season, golden, away, used, bench, final in out:
+        lines.append(f'    {{"{file}", {season}, {golden}, {away}, {used}, {bench}, {final}}},')
     lines += ["};", f"const int season_tie_row_count = {len(out)};", ""]
     return "\n".join(lines)
 

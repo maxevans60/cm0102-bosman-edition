@@ -16,7 +16,8 @@
  * This file. Before the original's create_tie_fixtures makes the fixtures of a round (the wrap is in
  * season_kind_cup_breaks.c), the three words of the round get the season's rules: no golden goal from the season
  * the table gives (the IFAB end of 2004 for every competition, UEFA's silver goal of 2002/03 and 2003/04 as full
- * extra time), and the away goals rule on or off in a round of two legs. Every later read of the round (the second
+ * extra time), and the away goals rule on or off in a round of two legs. A final of two legs (round code 150) can
+ * have a rule of its own: no away goals, and extra time (column final of the table; the CONMEBOL finals). Every later read of the round (the second
  * leg, a replay, the play-off) then has the rules too, and the fixture screen shows them. The words are changed in
  * the record, so a saved game keeps them. A knockout stage (Cup_Stage, vtable 0x969468, made by Cup_Stage::Cup_Stage
  * 0x522e00) has no class of its own: its competition is the object of its record in the competition table (the
@@ -43,6 +44,7 @@
 #define CUP_ROUND_TABLE 0xa3u           /* the round records */
 #define ROUND_SIZE 0x68u
 #define ROUND_CODE 0x07u                /* s16: 150 the final, 130 the semi-finals */
+#define FINAL_CODE 150
 #define ROUND_FIRST 0x0du
 #define ROUND_DECIDING 0x0fu
 #define ROUND_SECOND 0x11u
@@ -90,7 +92,7 @@ uint32_t season_ties_competition(uint32_t obj, const char **file)
 static const char *golden_word(int g)
 {
     return g == SEASON_TIE_NONE ? "none" : g == SEASON_TIE_SILVER ? "silver goal, played as full extra time" :
-           g == SEASON_TIE_GOLDEN ? "golden" : "kept";
+           g == SEASON_TIE_GOLDEN ? "golden" : g == SEASON_TIE_SET ? "golden, set" : "kept";
 }
 
 void season_ties_round(uint32_t cup, int round)
@@ -104,8 +106,11 @@ void season_ties_round(uint32_t cup, int round)
     if (!comp) return;
     int season = season_rule_year((int16_t)rd16(g_mem, comp + COMP_YEAR));
     int golden = season_tie_golden(file, season), away = season_tie_away(file, season);
-    if (golden == SEASON_TIE_KEEP && away == SEASON_TIE_KEEP) return;
+    int no_et = season_tie_single_no_et(file, season);
     uint32_t r = table + ROUND_SIZE * (uint32_t)round;
+    int last = (int16_t)rd16(g_mem, r + ROUND_CODE) == FINAL_CODE && g_mem[r + ROUND_LEGS] == 2
+                   ? season_tie_final(file, season) : SEASON_TIE_FINAL_AS_ROUNDS;
+    if (golden == SEASON_TIE_KEEP && last == SEASON_TIE_FINAL_AS_ROUNDS && away == SEASON_TIE_KEEP && !no_et) return;
     uint16_t first = (uint16_t)rd16(g_mem, r + ROUND_FIRST), deciding = (uint16_t)rd16(g_mem, r + ROUND_DECIDING);
     uint16_t second = (uint16_t)rd16(g_mem, r + ROUND_SECOND);
     uint16_t f = first, d = deciding, s = second;
@@ -114,7 +119,11 @@ void season_ties_round(uint32_t cup, int round)
      * whose deciding match has no penalties (0x51ac80, 0x51ae44). Else it can hold heap bytes (the record is not
      * zeroed), so it stays as it is. */
     int second_used = g_mem[r + ROUND_REPLAYS] > 1 || (legs == 2 && !(deciding & 0x1u));
-    if (!season_tie_round(golden, away, legs, second_used, &f, &d, &s)) {
+    season_tie_final_rule(last, &away, &d);         /* a final of two legs (M8) */
+    int changed = season_tie_round(golden, away, legs, second_used, &f, &d, &s) || d != deciding;
+    /* Penalties after 90 minutes: the extra time bit goes, the penalties bit stays (0x51c1c9). */
+    if (no_et && legs == 1 && (f & SEASON_TIE_FLAG_EXTRA_TIME)) f &= (uint16_t)~SEASON_TIE_FLAG_EXTRA_TIME, changed = 1;
+    if (!changed) {
         /* Test log, RECOMP_SEASON_TIES_LOG=1: a round whose words already hold the rules, once per round and season. */
         static struct { uint32_t r; int season; } seen[512];
         static int nseen;

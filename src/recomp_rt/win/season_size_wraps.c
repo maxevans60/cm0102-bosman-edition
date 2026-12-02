@@ -128,6 +128,16 @@ RT_WRAP(00553a00, rules_553a00)
     season_sizes_rules(self);
 }
 
+/* DenSecond::set_up_rules */
+void o_00554b60(void);
+RT_WRAP(00554b60, rules_554b60)
+{
+    uint32_t self = cpu.ecx;
+    o_00554b60();
+    if (rt_unwinding) return;
+    season_sizes_rules(self);
+}
+
 /* EngConf::set_up_rules */
 void o_0056ede0(void);
 RT_WRAP(0056ede0, rules_56ede0)
@@ -592,6 +602,7 @@ const char *const season_size_files[] = {
     "cro_a2b",
     "den_first",
     "den_prm",
+    "den_second",
     "eng_conf",
     "eng_first",
     "eng_prm",
@@ -638,7 +649,7 @@ const char *const season_size_files[] = {
     "tur_second",
     "wel_first",
 };
-const int season_size_file_count = 57;
+const int season_size_file_count = 58;
 /* The largest count of each file (0: the class counts the clubs of the data). */
 const int season_size_caps[] = {
     30,       /* arg_prm */
@@ -653,6 +664,7 @@ const int season_size_caps[] = {
     16,       /* cro_a2b */
     16,       /* den_first */
     14,       /* den_prm */
+    32,       /* den_second */
     24,       /* eng_conf */
     24,       /* eng_first */
     20,       /* eng_prm */
@@ -713,6 +725,7 @@ const int season_size_floors[] = {
     0,       /* cro_a2b */
     0,       /* den_first */
     0,       /* den_prm */
+    0,       /* den_second */
     0,       /* eng_conf */
     0,       /* eng_first */
     0,       /* eng_prm */
@@ -773,6 +786,7 @@ const int season_size_fixed[] = {
     0,       /* cro_a2b */
     0,       /* den_first */
     0,       /* den_prm */
+    0,       /* den_second */
     0,       /* eng_conf */
     0,       /* eng_first */
     0,       /* eng_prm */
@@ -833,7 +847,9 @@ const SeasonGrown season_grown[] = {
     {"cro_a1", 16, 16, SEASON_TEMPLATE_SEQUENTIAL},
     {"cro_a2a", 16, 18, SEASON_TEMPLATE_SEQUENTIAL},
     {"cro_a2b", 16, 16, SEASON_TEMPLATE_SEQUENTIAL},
+    {"den_first", 16, 16, SEASON_TEMPLATE_SHUFFLED},
     {"den_prm", 12, 14, SEASON_TEMPLATE_SHUFFLED},
+    {"den_second", 16, 32, SEASON_TEMPLATE_SHUFFLED},
     {"eng_conf", 22, 24, SEASON_TEMPLATE_SHUFFLED},
     {"fin_prm", 12, 14, SEASON_TEMPLATE_SHUFFLED},
     {"fra_third", 20, 21, SEASON_TEMPLATE_MIRRORED},
@@ -860,7 +876,7 @@ const SeasonGrown season_grown[] = {
     {"tur_second", 20, 20, SEASON_TEMPLATE_SHUFFLED},
     {"wel_first", 18, 18, SEASON_TEMPLATE_SHUFFLED},
 };
-const int season_grown_count = 36;
+const int season_grown_count = 38;
 
 /* Each wrap: the original, then season_sizes_schedule(this, stage, &count). */
 
@@ -965,6 +981,17 @@ RT_WRAP(00516700, schedule_516700)
     season_sizes_schedule(self, stage, count_at);
 }
 
+/* DenFirst::create_schedule */
+void o_005519b0(void);
+RT_WRAP(005519b0, schedule_5519b0)
+{
+    uint32_t self = cpu.ecx, count_at = rt_arg(1);
+    int stage = (int8_t)(rt_arg(0) & 0xff);
+    o_005519b0();
+    if (rt_unwinding) return;
+    season_sizes_schedule(self, stage, count_at);
+}
+
 /* DenPrm::create_schedule */
 void o_00552900(void);
 RT_WRAP(00552900, schedule_552900)
@@ -972,6 +999,17 @@ RT_WRAP(00552900, schedule_552900)
     uint32_t self = cpu.ecx, count_at = rt_arg(1);
     int stage = (int8_t)(rt_arg(0) & 0xff);
     o_00552900();
+    if (rt_unwinding) return;
+    season_sizes_schedule(self, stage, count_at);
+}
+
+/* DenSecond::create_schedule */
+void o_00554170(void);
+RT_WRAP(00554170, schedule_554170)
+{
+    uint32_t self = cpu.ecx, count_at = rt_arg(1);
+    int stage = (int8_t)(rt_arg(0) & 0xff);
+    o_00554170();
     if (rt_unwinding) return;
     season_sizes_schedule(self, stage, count_at);
 }

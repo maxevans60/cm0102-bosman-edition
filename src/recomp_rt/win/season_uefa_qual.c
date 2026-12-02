@@ -1361,6 +1361,8 @@ static void ecl_fill_drops(uint32_t ecl)
 
 void season_uefa_ecl_fill_drops(uint32_t ecl) { ecl_fill_drops(ecl); }
 
+void season_acl_update(uint32_t cup);       /* season_acl_groups.c */
+void season_con_champ_update(uint32_t cup); /* season_con_champ.c */
 void o_0051f890(void);
 
 
@@ -1521,6 +1523,13 @@ RT_WRAP(0051f890, cup_update_for_date)
 {
     uint32_t cup = cpu.ecx;
     season_super_cups_trace(cup, rt_arg(0));
+    {                                       /* 0.7.4 slice 27: the AFC Champions League starts on its own day */
+        Cpu saved = cpu;
+        season_acl_update(cup);
+        if (!rt_unwinding) season_con_champ_update(cup);
+        if (rt_unwinding) return;
+        cpu = saved;
+    }
     int kind = season_uefa_cup_kind(cup);
     if (kind && access_row_of(cup)) {
         Cpu saved = cpu;

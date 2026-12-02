@@ -1761,3 +1761,39 @@ season	division	club	db_club_id	db_club	db_division	source
 2025/26	cro_a2a	Hrvace	1431	NK Hrvace	Croatian Second Division South	https://en.wikipedia.org/wiki/2025–26_First_Football_League_(Croatia)
 2025/26	cro_a2a	Croatia Zmijavci	7444	NK Croatia Zmijavci	Croatian Second Division South	https://en.wikipedia.org/wiki/2025–26_First_Football_League_(Croatia)
 2025/26	cro_a2a	Jarun	8395	NK Jarun	Croatian Second Division North	https://en.wikipedia.org/wiki/2025–26_First_Football_League_(Croatia)
+2026/27	pol_first	Cracovia	2787	Cracovia	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	GKS Katowice	4256	GKS Katowice	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Górnik Zabrze	4505	Górnik Zabrze	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Jagiellonia Białystok	5551	Jagiellonia Bialystok	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Korona Kielce	6117	Korona Kielce	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Lech Poznań	6428	Lech Poznan	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Legia Warsaw	6443	Legia Warszawa	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Motor Lublin	7594	Motor Lublin	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Piast Gliwice	8784	Piast Gliwice	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Pogoń Szczecin	8870	Pogon Szczecin	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Radomiak Radom	9303	Radomiak Radom	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Raków Częstochowa	9334	Raków Czestochowa	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Śląsk Wrocław	1683	Slask Wroclaw	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Widzew Łódź	7470	Widzew Lodz	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Wieczysta Kraków	6971	Wieczysta Krakow	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Wisła Kraków	2232	Wisla Kraków	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Wisła Płock	8347	Wisla Plock	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_first	Zagłębie Lubin	5083	Zaglebie Lubin	Polish First Division	https://en.wikipedia.org/wiki/2026–27_Ekstraklasa
+2026/27	pol_second	Arka Gdynia	840	Arka Gdynia	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Bruk-Bet Termalica Nieciecza	2695	Bruk-Bet Termalica Nieciecza	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Chrobry Głogów	2533	Chrobry Glogow	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Lechia Gdańsk	6430	Lechia Gdansk	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	ŁKS Łódź	6270	LKS Lodz	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Miedź Legnica	7361	Miedz Legnica	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Odra Opole	8161	Odra Opole	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Podbeskidzie Bielsko-Biała	8859	Podbeskidzie Bielsko-Biala	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Pogoń Grodzisk Mazowiecki	7351	Pogon Grodzisk Mazowiecki	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Pogoń Siedlce	7171	Pogon Siedlce	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Polonia Bytom	8923	Polonia Bytom	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Polonia Warsaw	8922	Polonia Warsaw	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Puszcza Niepołomice	2923	Puszcza Niepolomice	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Ruch Chorzów	9738	Ruch Chorzow	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Stal Mielec	7843	Stal Mielec	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Stal Rzeszów	7901	Stal Rzeszow	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Unia Skierniewice	774	Unia Skierniewice	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga
+2026/27	pol_second	Warta Poznań	3068	Warta Poznan	Polish Second Division	https://en.wikipedia.org/wiki/2026–27_I_liga

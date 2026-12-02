@@ -19,8 +19,10 @@ competition of every season. Each gets the shape key of its real form (season_sh
                  with no count: the check then compares only that the division has such places. A play-off that only
                  the up or down text names gives the word with no count (not in a split season, TEXT_PLAYOFF). A text
                  that the encoder cannot read (po_status gap) gives "unread": no play-off piece of the row is compared
-    cup row      (tier cup or super cup) cup; in a season that an engine row of the cup table holds (0.7.4 slice 5,
-                 tools/seasons/cup_formats/) cup rounds:N, N the row's rounds
+    cup row      (tier cup or super cup, or a row whose comp_file has rows in the cup table: the Danish Cup rows
+                 have the tier n/a, 0.7.4 slice 23) cup; in a season that an engine row of the cup table holds
+                 (0.7.4 slice 5, tools/seasons/cup_formats/) cup rounds:N, N the row's knockout rounds, and with
+                 group stages (0.7.4 slice 23) cup rounds:N cupgroups:G, G the groups of all of them
     other row    comp
     not held     not_held; a row that the game does not play by a decision (notes "not played in the game", Q336)
                  not_played
@@ -32,7 +34,7 @@ the shape "new". The status of a row is that of the item that covers it, else "c
     open                         the slice has not brought it: the check lists the row and does not fail on it
     accepted: outside the game: <division>
                                  L5, a play-off against a division that the game does not hold: the check accepts a
-                                 difference
+                                 key without that play-off (accepts), and compares every other piece
     done                         the slice brought it: the check compares the row as any other
 A slice that brings an item sets its status to done (or accepted under L5) in the items file, never in this tool.
 
@@ -48,10 +50,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import make_rules  # noqa: E402
+import make_bra_formats  # noqa: E402
 import encode_leagues  # noqa: E402
 import make_cups_table  # noqa: E402
+import make_new_cup_forms  # noqa: E402
 
-CUP_ROWS = make_cups_table.engine_rows()      # {file: [(season, rounds, entry)]} of the cup table
+CUP_ROWS = make_cups_table.engine_rows()      # {file: [(season, rounds, entry, groups)]} of the cup table
 
 ITEMS = os.path.join(ROOT, "docs", "research", "2026-12-01-format-items.tsv")
 ITEM_COLUMNS = ["item", "slice", "status", "comp_files", "seasons", "competition"]
@@ -94,8 +98,9 @@ def read_items(path=ITEMS):
         if len(cells) != len(ITEM_COLUMNS):
             fail(f"items line {n}: {len(cells)} columns")
         it = dict(zip(ITEM_COLUMNS, cells))
-        if not re.match(r"^[A-Z]\d{2}$", it["item"]) or it["item"] in seen:
-            fail(f"items line {n}: the item {it['item']!r} is not a new id like P01")
+        if not re.match(r"^[A-Z]\d{2}(-s\d+)?$", it["item"]) or it["item"] in seen:
+            fail(f"items line {n}: the item {it['item']!r} is not a new id like P01 (or X18-s12: a slice's new item "
+                 f"before the lead renumbers it)")
         seen.add(it["item"])
         if not re.match(r"^\d+(,\d+)*$", it["slice"]):
             fail(f"items line {n}: slice {it['slice']!r} is not numbers joined by commas")
@@ -106,6 +111,9 @@ def read_items(path=ITEMS):
         it["files"] = [f.strip() for f in it["comp_files"].split(";") if f.strip()]
         out.append(it)
     return out
+
+
+BRA_KEYS = make_bra_formats.keys()      # {row id: (key, status)} of the state championship forms
 
 
 def covers(item, row):
@@ -157,6 +165,9 @@ def read_forms(path=FORMS):
 
 
 PLAY_OFF_FORMS = read_forms()
+# 0.7.4 slice 29: the form of an international competition by file ("new:" and the comp of a new one) and season, from the
+# sources (the columns of play_off_forms.tsv). The game notes the form that it built (season_shape_form).
+COMP_FORMS = read_forms(os.path.join(HERE, "comp_forms.tsv"))
 
 
 def league_shape(e, r=None):
@@ -212,26 +223,51 @@ def shape_of(r, encoded):
         return "not_held"
     if NOT_PLAYED in (r.get("notes") or ""):
         return "not_played"
+    if r["id"] in BRA_KEYS:             # a state championship by its real form (0.7.4 slice 21c)
+        return BRA_KEYS[r["id"]][0]
     e = encoded.get(r["id"])
     if e is not None and e["comp_file"] not in encode_leagues.LEAGUE_NOT:
         return league_shape(e, r)
-    if r["tier"] in ("cup", "super_cup"):
+    if is_new_cup(r):
+        pieces = make_new_cup_forms.shape_of(r["nation"], r["comp"], int(r["season"]))
+        return f"cup {pieces}" if pieces else "cup"
+    if r["tier"] in ("cup", "super_cup") or any(f in CUP_ROWS for f in r["comp_file"].split(";")):
         return cup_shape(r)
+    m = CHAIN_FORM.search(r.get("notes") or "")
+    if m:
+        return f"comp form:{m.group(1)}"
+    form = COMP_FORMS.get((r["comp_file"] if r["comp_file"] != "new" else "new:" + r["comp"], int(r["season"])))
+    if form:
+        return "comp form:" + form
     return "comp"
+
+
+NEW_CUPS = set(make_new_cup_forms.KEYS.values())
+
+
+def is_new_cup(r):
+    """A row of a new cup of 0.7.4 slice 26 (tools/seasons/new_cup_forms.tsv): its shape is the form of the cup's row."""
+    return r["comp_file"] == "new" and (r["nation"], r["comp"]) in NEW_CUPS
+
+
+# 0.7.4 slice 27 (src/recomp_rt/win/season_club_chain.h): the whole form of an Asian or South American club cup, or of the
+# Copa Libertadores qualifying, in the notes of its row. The game notes the form that it built (season_shape_form).
+CHAIN_FORM = re.compile(r"Form \(0\.7\.4 slice 2[78]\): (\S+?)\.(?:\s|$)")
 
 
 def cup_shape(r, cups=None):
     """A cup row: "cup", with rounds:N in a season that an engine row of the cup table holds (0.7.4 slice 5, the cup
     engine; tools/seasons/make_cups_table.py). The latest row of the cup that is not later than the season holds the
-    season, as the game takes it (season_cups_row); a type row (no entry) leaves the class's rounds, so no piece."""
+    season, as the game takes it (season_cups_row); a type row (no entry) leaves the class's rounds, so no piece. An
+    engine row with group stages adds cupgroups:G (0.7.4 slice 23)."""
     cups = CUP_ROWS if cups is None else cups
     latest = None
     for f in r["comp_file"].split(";"):
-        for season, rounds, entry in cups.get(f, []):
+        for season, rounds, entry, groups in cups.get(f, []):
             if season <= int(r["season"]) and (latest is None or season > latest[0]):
-                latest = (season, rounds, entry)
+                latest = (season, rounds, entry, groups)
     if latest and latest[2]:
-        return f"cup rounds:{latest[1]}"
+        return f"cup rounds:{latest[1]}" + (f" cupgroups:{latest[3]}" if latest[3] else "")
     return "cup"
 
 
@@ -239,7 +275,7 @@ def kind_of(r, encoded):
     e = encoded.get(r["id"])
     if e is not None and e["comp_file"] not in encode_leagues.LEAGUE_NOT:
         return "league"
-    return "cup" if r["tier"] in ("cup", "super_cup") else "comp"
+    return "cup" if r["tier"] in ("cup", "super_cup") or is_new_cup(r) else "comp"
 
 
 def is_format_row(r):
@@ -262,6 +298,8 @@ def format_rows(rows=None, items=None):
         statuses = [x["status"] for x in mine]
         status = ("open" if "open" in statuses else
                   "; ".join(s for s in statuses if s.startswith("accepted")) or "done" if statuses else "check")
+        if r["id"] in BRA_KEYS:         # S17 is done row by row: done, or level (compared, not proved)
+            status = BRA_KEYS[r["id"]][1]
         slices = sorted({s for x in mine for s in x["slice"].split(",")}, key=int)
         out.append({"row": r["id"], "season": r["season"], "nation": r["nation"], "comp_file": r["comp_file"],
                     "kind": kind_of(r, encoded), "shape": shape_of(r, encoded),
@@ -288,6 +326,13 @@ def parse_key(key):
     return words[0], pieces
 
 
+def same_form(table, game):
+    """A table form of "1of:a|b" (0.7.4 slice 18): the game notes the one form that the season's table and cups gave, and
+    it must be one of the list. Any other form: the sets are equal."""
+    forms = table.removeprefix("1of:").split("|")
+    return game in forms if table.startswith("1of:") else set(game.split("|")) == set(forms)
+
+
 def same(table, game):
     """1 when the game's key plays the table's key: the same structure (a table structure "gap" matches any), and
     each piece of one in the other, with the same count where the table gives one. A row that is not a league (cup,
@@ -304,8 +349,17 @@ def same(table, game):
         gp = {w: n for w, n in gp.items() if w not in PLAYOFF_WORDS}
     if set(tp) != set(gp):
         return False
-    return all(tp[w] is None or tp[w] == gp[w] or 
-               (w == "form" and gp[w] is not None and set(gp[w].split("|")) == set(tp[w].split("|"))) for w in tp)
+    # 0.7.4 C31: the late ties of a Nations League are cancelled when a side of them plays the European play-offs (the
+    # rule of the pages; season_nl.c late_wait).
+    if gp.get("form") == "late:cancelled" and str(tp.get("form")).startswith("late:"):
+        return True
+    # 0.7.4 C36: a qualifying that began before the game did ("q:real", season_nat_qual_note) is not compared; the
+    # finals hold the real teams. "q:none" (a qualifying that the game should have played) is compared and fails.
+    if "q:real" in str(gp.get("form")).split("|") and "q:" in str(tp.get("form")):
+        return same_form("|".join(p for p in tp["form"].split("|") if not p.startswith("q:")),
+                         "|".join(p for p in gp["form"].split("|") if p != "q:real"))
+    return all(tp[w] is None or tp[w] == gp[w] or (w == "form" and gp[w] in tp[w].split("/")) or
+               (w == "form" and gp[w] is not None and same_form(tp[w], gp[w])) for w in tp)
 
 
 def split_sizes(structure):
@@ -330,22 +384,31 @@ def shared_split(table, game):
 ACCEPTED_STARTS = re.compile(r"\b(\d{4}) start: (\d+) clubs")
 
 
+def without(key, word):
+    """The key without one piece."""
+    words = key.split()
+    return " ".join(words[:1] + [w for w in words[1:] if w.split(":")[0] != word])
+
+
 def accepts(status, table, game, start):
-    """1 when the accepted status of a row accepts the game's key in a run from `start`. A status with "YYYY start: N
-    clubs" (X20, L28) accepts a split only in that start, only of N clubs and only in the row's proportions. No other
-    status accepts a structure that is not the row's split (P54 accepts the play-off against K League 2 and not a
-    missing split)."""
-    if not split_sizes(parse_key(table)[0]) or parse_key(table)[0] == parse_key(game)[0]:
-        return not all(ACCEPTED_STARTS.search(s) for s in status.split("; "))
-    for s in status.split("; "):
-        held = {int(y): int(n) for y, n in ACCEPTED_STARTS.findall(s)}
-        if held.get(start) == sum(split_sizes(parse_key(game)[0])) and shared_split(table, game):
-            # Another accepted item of the row (P54) is a play-off against a division outside the game.
-            drop = {"playout"} if len(status.split("; ")) > 1 else set()
-            if [{w: n for w, n in parse_key(k)[1].items() if w not in drop} for k in (table, game)].count(
-                    {w: n for w, n in parse_key(table)[1].items() if w not in drop}) == 2:
-                return True
-    return False
+    """1 when the accepted status of a row accepts the game's key in a run from `start` (audit H of 0.7.4). An accepted
+    status covers one thing only, and every other piece of the row is compared as in any row (same): the ladder, the
+    form, the split, the rounds of a cup and so on.
+    - The play-off against a division outside the game (L5): the game may lack the row's playout piece. No other piece,
+      and a playout of another count is a difference.
+    - A status with "YYYY start: N clubs" (X20, L28): in that start the split may be one of N clubs in the row's
+      proportions."""
+    statuses = status.split("; ")
+    wants = [table]
+    if not all(ACCEPTED_STARTS.search(s) for s in statuses):
+        wants.append(without(table, "playout"))
+    if any(same(w, game) for w in wants):
+        return True
+    size = sum(split_sizes(parse_key(game)[0]))
+    if not any({int(y): int(n) for y, n in ACCEPTED_STARTS.findall(s)}.get(start) == size for s in statuses) or \
+            not shared_split(table, game):
+        return False
+    return any(same(" ".join(game.split()[:1] + w.split()[1:]), game) for w in wants)
 
 
 def nation_of_rows(nations):

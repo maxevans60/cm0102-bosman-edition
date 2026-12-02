@@ -27,6 +27,7 @@
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_cups.h"
 #include "season_rules.h"
 #include "season_subs_rule.h"
 #include "season_tie_rules.h"
@@ -169,14 +170,22 @@ RT_WRAP(005ea3d0, gre_cup_set_fixture_subs)
 {
     uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
     o_005ea3d0();
-    if (rt_unwinding || !active() || !readable(comp) || !readable(fixture)) return;
+    if (rt_unwinding) return;
+    /* 0.7.4 slice 23: in a season of the cup engine the stage of the fixture is not the class's 10 for its knockout
+     * (season_cup_engine.c): the word of the stage's kind, as the original writes it for round 10 and the others. */
+    int ko = season_cup_engine_ko_fixture(comp, fixture);
+    if (ko >= 0) {
+        uint32_t w = rd16(g_mem, fixture + 0x4d);
+        wr16(g_mem, fixture + 0x4d, (uint16_t)(ko ? (w & 0xff77u) | 0x77u : (w & 0xff37u) | 0x37u));
+    }
+    if (!active() || !readable(comp) || !readable(fixture)) return;
     const char *file = season_change_file(comp);
     int used = 0, bench = 0;
     int mask = strcmp(file, "?") ? lookup(file, season_of(comp), &used, &bench) : 0;
     uint32_t word = rd16(g_mem, fixture + 0x4d);
     /* Round 10 (0x5ea3d4: the word at fixture +0x30): the original names 7. The table has one count for the season,
      * not one for a round, so round 10 keeps the original's bench. */
-    if ((mask & SEASON_SUBS_BENCH) && (int16_t)rd16(g_mem, fixture + 0x30) != 10)
+    if ((mask & SEASON_SUBS_BENCH) && (ko >= 0 ? !ko : (int16_t)rd16(g_mem, fixture + 0x30) != 10))
         word = (word & ~0xfu) | (uint32_t)bench;
     if (mask & SEASON_SUBS_USED) word = (word & ~0xf0u) | ((uint32_t)used << 4);
     wr16(g_mem, fixture + 0x4d, word);

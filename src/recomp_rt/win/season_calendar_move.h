@@ -11,7 +11,7 @@
  * "transition" of tools/seasons/encode_leagues.py) whose real season begins in the edition's year. Russia: edition
  * 2011 plays row 2011/12 ("2011-12 (second stage, March to May 2012)"), from the change of 27 December 2010 to the
  * change of 20 June 2012: 30 rounds from March to November 2011, the split of row 2011/12 after them, and the 14
- * rounds of the two groups of 8 from March to May 2012 (the FNL: 38 rounds, then 8 and 12). From edition 2012 each
+ * rounds of the two groups of 8, two of them in November 2011 and 12 from March to May 2012 (the FNL: 38 rounds, then 8 and 12). From edition 2012 each
  * season runs from July to May.
  *
  * Three states of an edition:
@@ -21,6 +21,14 @@
  *   SEASON_MOVE_AFTER   the editions after it, and every edition of a game that starts after the long season.
  * The moves need the league sizes on (season_sizes_on): their templates come from the size engine (GROWN of
  * tools/recomp/league_sizes.py).
+ *
+ * The short kind (0.7.4 slice 22: Japan 2026, the MLS 2027): the transition season is a short one of the spring of year
+ * L, and the first season of the new calendar starts in the same year L. Both are edition L: the season change of the
+ * summer of L starts the leagues again and keeps their edition (season_calendar_move_game.c, move_before), so an edition
+ * is the year that its season starts in, as for every league of two years, and the rules rows "2026" and "2026/27" are
+ * both played. The date tells the two editions L apart: SEASON_MOVE_LONG before the update day of year L,
+ * SEASON_MOVE_AFTER from it. A game that starts in year L or later starts in the new calendar. The dates of both come
+ * from weeks, not from the class's dates (season_move_weekly_days).
  *
  * The Irish move of 2003 (0.7.2, season_calendar.h) keeps its own code: it moves the other way (to calendar years)
  * and its short season is cut, not long.
@@ -48,6 +56,12 @@ typedef struct {
     int long_start_day, long_start_month;    /* the start of the long season, in its edition's year */
     const char *news;                        /* the sentence of the long season's change (season_change_news), with
                                               * %d/%02d for its season */
+    /* The short kind (short_kind 1): {day, month} each. The template runs weekly from first to last of the season (the
+     * transition season: short_first to short_last), without the weeks of the winter break; lower_last is the last
+     * date of the leagues after the first. */
+    int short_kind;
+    int first[2], last[2], lower_last[2], break_from[2], break_to[2], short_first[2], short_last[2];
+    const char *after_news;                  /* the sentence of the change to the new calendar */
 } SeasonMove;
 
 extern const SeasonMove season_moves[];
@@ -58,6 +72,26 @@ const SeasonMove *season_move_of(const char *file);
 
 /* The state of an edition: long_edition is the edition of the long season (0: none, every edition is BEFORE). */
 int season_move_state(int long_edition, int start_year, int changing_rules, int edition);
+
+/* The same for a move of either kind, on a day of the year `doy` of game_year (a short move: the date tells the
+ * transition season from the first season of the new calendar). */
+int season_move_state_on(const SeasonMove *m, int long_edition, int start_year, int changing_rules, int edition,
+                         int game_year, int doy);
+
+/* 1 when a change of this day (from the update day of year long_edition on) starts the second season of edition long_edition of a short move (the first of the new
+ * calendar): the leagues keep their edition. */
+int season_move_repeats(const SeasonMove *m, int long_edition, int start_year, int changing_rules, int edition,
+                        int game_year, int doy);
+
+/* A short move: the weekly days of a season (state SEASON_MOVE_LONG the transition season, else the new calendar) of a
+ * file on the weekday that most of the class's n days have. out_from holds a class record of that weekday. Returns the
+ * count. */
+int season_move_weekly_days(const SeasonMove *m, const char *file, int state, int base, const int *days, int n,
+                            int *out_days, int *out_from);
+
+/* A cup of the entry of a short move whose class dates begin before the new calendar's season does: the whole weeks
+ * that bring the first of its n days to `from` or after it (0 when it is there). */
+int season_move_cup_weeks(const int *days, int n, int from);
 
 /* The day (from 1 January of base) of a date of year y, month 1 to 12. */
 int season_move_day(int base, int y, int month, int day);
@@ -75,6 +109,12 @@ int season_move_after_days(const SeasonMove *m, int base, const int *days, int n
 int season_move_long_days(const SeasonMove *m, int base, const int *days, int n, int rounds, int more, int mode,
                           int earlier, SeasonTemplateDate *out, char *why, int why_size);
 
+/* The real dates of a long season, when the table holds them for this file, edition and round counts: out gets the
+ * rounds + more dates in order, each with the class record it copies. Returns rounds + more, or 0 (season_move_long_days
+ * then plans the dates from the class's). */
+int season_move_real_days(const char *file, int base, const int *days, int n, int rounds, int more,
+                          SeasonTemplateDate *out);
+
 /* The entry of a state for edition y on a day of game_year (creating: in a new game, before its run to the start
  * date): the update day (day of the year 0..365 of a date in 2001, as key_nation_build_table 0x667150 writes it), and
  * the start and end dates of the season. BEFORE gives 0. Outside a new game the long season and an edition of the new
@@ -89,6 +129,13 @@ int season_move_entry(const SeasonMove *m, int state, int y, int game_year, int 
                       SeasonMoveDate *start, SeasonMoveDate *end);
 
 /* ---- The game (season_calendar_move_game.c) ---- */
+
+/* The season whose names row a league of a short move takes at the change of `season` (season_names.c): the row of its
+ * edition in the transition season's years, else `season`. */
+int season_move_names_season(const char *file, int season);
+
+/* Before the competitions of a game are made or loaded: the lookups of season_league.c ask the moves. */
+void season_move_register(void);
 
 /* The long season's edition of a move from the rules table (0 for none). */
 int season_move_long_edition(const SeasonMove *m);

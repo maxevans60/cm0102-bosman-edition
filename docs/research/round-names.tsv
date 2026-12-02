@@ -45,3 +45,4 @@ new_conference_league	30	2024	long,plural	Knockout Phase Play-offs	https://kassi
 new_conference_league	30	2024	abbreviated	KO Play-offs	the long name in the original's short words; source of the name as the row above
 arg_prm	20	2024	long,plural	Round of 16	LPF reglamento 2025 and 2026 ("octavos de final"); en Wikipedia 2025 and 2026 Argentine Primera Division (section "Final stage"), read 2026-11-15
 arg_prm	20	2024	abbreviated	Rnd of 16	the long name in the original's short words ("2nd Rnd", 0x4b7a84 on); source of the name as the row above
+oceania_club_champ	40	2004	long,plural,abbreviated	Third Place Play-Off	https://en.wikipedia.org/wiki/2005_OFC_Club_Championship (section "Third place play-off"); rules table row club-world-75

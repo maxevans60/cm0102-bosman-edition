@@ -74,11 +74,16 @@
 #include <stdio.h>
 #include <string.h>
 
+int season_cup_engine_ita_c_schedule(void (*original)(void));     /* season_cup_engine.c */
+
 #define F_ENG_ROUNDS 0x00571980u        /* EngFirst::create_schedule, thiscall (stage, &rounds, &name, flag) */
 #define F_CUP_STAGE 0x00522e00u         /* Cup_Stage::Cup_Stage, thiscall, 15 arguments */
 #define F_SET_UP_ROUND 0x0051c800u      /* Cup::set_up_round, thiscall (round) */
 #define F_LEAGUE_ROW 0x006826d0u        /* League::get_table_row, thiscall (index) */
 #define F_RANDOM 0x0090cfc0u            /* utils_random, cdecl (n): 0 to n - 1 */
+#define F_DRAW_DATE 0x00521e60u         /* cdecl (table, round, day, month, year+, weekday, year) */
+#define F_MATCH_DATE 0x00521eb0u        /* cdecl (table, round, day, month, year+, weekday, a7, year, venue) */
+#define GAME_DATE 0x00ae2c90u           /* s16 the day of the year */
 #define F_MALLOC 0x00944e46u
 #define F_FREE 0x009452cau
 #define F_NEW 0x00944cf1u
@@ -261,17 +266,18 @@ static int club_place(uint32_t club, int *place)
     return -1;
 }
 
-/* The Coppa Italia Serie C final of the season: the honours row of the cup's record for the year of the cup's
- * edition now (k 0 the winner, 1 the runner-up). No row (the final is not played yet, or no cup): group -1. */
-static ItaCCupClub cup_club(int k)
+/* The Coppa Italia Serie C final of the season that ends in `year`: the honours row of the cup's record for `year`, its spring
+ * (k 0 the winner, 1 the runner-up). An honours row holds the year when its final was played, the year where the season
+ * ends (comp_util_add_history_record 0x4afce0; docs/research/2026-10-17-season-date-shifts.md), and that final is in the
+ * spring. No row (the final is not played yet, or the cup is not held, as in 2020/21): group -1. */
+static ItaCCupClub cup_club(int k, int year)
 {
     ItaCCupClub c = {-1, 0};
     int32_t id = (int32_t)rd32(g_mem, KEY_C_CUP);
-    uint32_t recs = rd32(g_mem, COMP_RECORDS), cup = object_of(KEY_C_CUP), hist = rd32(g_mem, HISTORY);
+    uint32_t recs = rd32(g_mem, COMP_RECORDS), hist = rd32(g_mem, HISTORY);
     int count = (int)rd32(g_mem, HISTORY_COUNT);
-    if (id < 0 || !readable(recs) || !cup || !readable(hist) || count <= 0 || count > 100000) return c;
+    if (id < 0 || !readable(recs) || !readable(hist) || count <= 0 || count > 100000) return c;
     uint32_t rec = recs + COMP_RECORD_SIZE * (uint32_t)id;
-    int year = (int16_t)rd16(g_mem, cup + COMP_YEAR);
     for (int i = 0; i < count; i++) {
         uint32_t h = hist + 0x1au * (uint32_t)i;
         if (rd32(g_mem, h + 4) != rec || (int16_t)rd16(g_mem, h + 8) != year) continue;
@@ -280,6 +286,74 @@ static ItaCCupClub cup_club(int k)
         break;
     }
     return c;
+}
+
+/* 1 when the season's cup final is still to play: the cup's edition (+0x40) is the season of obj and no honours row of
+ * its spring exists. Only to 20 May: a later plan takes the place of the cup's club from the table. */
+static int cup_pending(int year)
+{
+    uint32_t cup = object_of(KEY_C_CUP), recs = rd32(g_mem, COMP_RECORDS), hist = rd32(g_mem, HISTORY);
+    int32_t id = (int32_t)rd32(g_mem, KEY_C_CUP);
+    int count = (int)rd32(g_mem, HISTORY_COUNT);
+    if (!cup || id < 0 || (int16_t)rd16(g_mem, cup + COMP_YEAR) != year || !readable(recs) || !readable(hist) ||
+        count <= 0 || count > 100000 || (int16_t)rd16(g_mem, GAME_DATE) > 139)
+        return 0;
+    for (int i = 0; i < count; i++) {
+        uint32_t h = hist + 0x1au * (uint32_t)i;
+        if (rd32(g_mem, h + 4) == recs + COMP_RECORD_SIZE * (uint32_t)id && (int16_t)rd16(g_mem, h + 8) == year + 1) return 0;
+    }
+    return 1;
+}
+
+/* ItaCCup::create_schedule 0x63cf90, thiscall (stage, &rounds, &name, flag) ret 0x10: stage 15 is the knockout (5 rounds:
+ * the semi-finals the fourth, matches 0x63d380, days to the second leg +0x22 0x63d3de, the final the fifth, draw 0x63d40c,
+ * first leg 0x63d424, days 0x63d487). In the Serie C era both take their real dates (ita_c_cup_dates). The semi-finals keep
+ * their draw of 30 November (0x63d36a). */
+static void cup_match_date(uint32_t table, uint32_t round, int day, int month, int gap, uint32_t year)
+{
+    uint32_t m[9] = {table, round, (uint32_t)day, (uint32_t)(month - 1), 1, 0xffffffffu, 2, year, 0};
+    call_cdecl(F_MATCH_DATE, 9, m);
+    if (!rt_unwinding) g_mem[table + round * ROUND_SIZE + 0x22u] = (uint8_t)gap;
+}
+
+void o_0063cf90(void);
+RT_WRAP(0063cf90, ita_c_cup_schedule)
+{
+    uint32_t self = cpu.ecx, count_at = rd32(g_mem, cpu.esp + 8);
+    int stage = (int8_t)g_mem[cpu.esp + 4];
+    if (season_cup_engine_ita_c_schedule(o_0063cf90)) return;      /* 0.7.4 slice 23: the Italian Cup of Serie C in the engine */
+    if (rt_unwinding || stage < 15 || !on() || !readable(cpu.eax) || !readable(count_at) ||
+        (int16_t)rd16(g_mem, count_at) != 5)
+        return;
+    uint32_t table = cpu.eax, year = (uint32_t)(int16_t)rd16(g_mem, self + COMP_YEAR);
+    ItaCCupDates d;
+    if (!ita_c_cup_dates((int)year, &d)) return;
+    Cpu saved = cpu;
+    cup_match_date(table, 3, d.semi_day, d.semi_month, d.semi_gap, year);
+    if (rt_unwinding) return;
+    uint32_t a[7] = {table, 4, (uint32_t)d.draw_day, (uint32_t)(d.draw_month - 1), 1, 0xffffffffu, year};
+    call_cdecl(F_DRAW_DATE, 7, a);
+    if (rt_unwinding) return;
+    cup_match_date(table, 4, d.day, d.month, d.gap, year);
+    if (rt_unwinding) return;
+    cpu = saved;
+}
+
+/* The log of the cup's honours rows of the season that ends in `year`. */
+static void log_cup(int year)
+{
+    int32_t id = (int32_t)rd32(g_mem, KEY_C_CUP);
+    uint32_t recs = rd32(g_mem, COMP_RECORDS), hist = rd32(g_mem, HISTORY);
+    int count = (int)rd32(g_mem, HISTORY_COUNT), found = 0;
+    if (id < 0 || !readable(recs) || !readable(hist) || count <= 0 || count > 100000) return;
+    for (int i = 0; i < count; i++) {
+        uint32_t h = hist + 0x1au * (uint32_t)i, w = rd32(g_mem, h + 0xau), ru = rd32(g_mem, h + 0xeu);
+        if (rd32(g_mem, h + 4) != recs + COMP_RECORD_SIZE * (uint32_t)id || (int16_t)rd16(g_mem, h + 8) != year) continue;
+        fprintf(stderr, "recomp: serie c play-off: the cup final of %d: %.40s beat %.40s\n", year,
+                readable(w) ? win_str(w + 4) : "?", readable(ru) ? win_str(ru + 4) : "?");
+        found = 1;
+    }
+    if (!found) fprintf(stderr, "recomp: serie c play-off: no cup final in %d\n", year);
 }
 
 /* The plan of obj's season: GROUP8 from obj's table, the others from the three groups. tables[] gets the objects of
@@ -296,7 +370,8 @@ static int plan_of(uint32_t obj, ItaCPlan *p, uint32_t *tables, int no_cup)
         if (!tables[i] || !read_group(tables[i], &g[i])) return 0;
     }
     ItaCCupClub none = {-1, 0}, w = none, ru = none;
-    if (form != ITA_C_GROUP8 && !no_cup) w = cup_club(0), ru = cup_club(1);
+    int cup_year = (int16_t)rd16(g_mem, obj + COMP_YEAR);
+    if (form != ITA_C_GROUP8 && !no_cup) w = cup_club(0, cup_year + 1), ru = cup_club(1, cup_year + 1);
     if (rt_unwinding) return 0;
     return ita_c_plan(year, playoffs_text(obj), g, groups, w, ru, p);
 }
@@ -390,7 +465,7 @@ static void write_round(uint32_t t, uint32_t eng, int r, int name, int clubs, in
     wr16(g_mem, t + 0x1c, (uint16_t)add);
     wr16(g_mem, t + 0x1e, (uint16_t)from);
     unsigned first, decide, extra;
-    season_ladder_round_flags(level == ITA_C_LEVEL_HIGH ? LADDER_HIGHER_PLACE : LADDER_PENALTIES, legs,
+    season_ladder_round_flags(level == ITA_C_LEVEL_PEN ? LADDER_PENALTIES : LADDER_HIGHER_PLACE, legs,
                               rd16(g_mem, t + 0x0d) & ~FLAG_FIXED, rd16(g_mem, t + 0x0f), &first, &decide, &extra);
     /* Extra time and penalties over two legs: no away goals (every form, season_ita_c_plan.h). */
     if (level == ITA_C_LEVEL_PEN && legs == 2) decide = season_ladder_points_decide(decide, 1);
@@ -575,8 +650,10 @@ int season_ita_c_build(uint32_t obj)
     if (form == ITA_C_NONE) return 0;
     int g = season_ita_group(obj);
     uint32_t y = (uint32_t)(int16_t)rd16(g_mem, obj + COMP_YEAR);
-    /* Group A hosts the play-off of the three groups: it waits for their tables. */
-    if (form != ITA_C_GROUP8 && g == 0 && (!table_final(group_obj(1)) || !table_final(group_obj(2)))) {
+    /* Group A hosts the play-off of the three groups: it waits for their tables and for the cup's final. */
+    if (form != ITA_C_GROUP8 && g == 0 &&
+        (!table_final(group_obj(1)) || !table_final(group_obj(2)) ||
+         ((form == ITA_C_NAT16 || form == ITA_C_NAT) && cup_pending((int)y)))) {
         wr32(g_mem, obj + COMP_STAGE_NOW, 0xffffffffu);
         wr32(g_mem, obj + COMP_STAGE_COUNT, 1);
         return 1;
@@ -588,6 +665,7 @@ int season_ita_c_build(uint32_t obj)
     if (form == ITA_C_GROUP8 || g == 0) {
         ItaCPlan p;
         uint32_t tables[ITA_C_GROUPS] = {0, 0, 0};
+        if (form != ITA_C_GROUP8 && form != ITA_C_CROSS8) log_cup((int)y + 1);
         int held = plan_of(obj, &p, tables, 0), left = season_playoffs_days_left(obj);
         uint32_t eng = held ? eng_rounds(obj) : 0;
         if (rt_unwinding) return 1;
@@ -757,7 +835,7 @@ int season_ita_c_draw_round(uint32_t cup, int round)
         fprintf(stderr, "recomp: serie c play-off: round %d: the sides do not fit the round, the ties stay\n", round + 1);
         return 1;
     }
-    int one_high = p.round[round].legs == 1 && p.round[round].level == ITA_C_LEVEL_HIGH;
+    int high = p.round[round].level != ITA_C_LEVEL_PEN;
     int16_t out[ITA_C_MAX][3];
     for (int t = 0; t < k; t++)
         for (int side = 0; side < 2; side++) memcpy(out[2 * t + side], raw[pair[t][side]], sizeof out[0]);
@@ -769,8 +847,10 @@ int season_ita_c_draw_round(uint32_t cup, int round)
             wr16(g_mem, tie + 0x0eu + 2u * (uint32_t)side, (uint16_t)out[2 * t + side][2]);
         }
         int h = s[pair[t][0]].entrant, a = s[pair[t][1]].entrant;
-        /* The better side through after one match: its list byte +4 below the other's (0x51cdb6..0x51cdc1). */
-        if (one_high) {
+        /* The side through on a level score: its list byte +4 below the other's. One match: 0x51cdb6..0x51cdc1. Two legs:
+         * apply_round_rules 0x521d60 compares the bytes when it ORs +0x0f 0x800 into the second leg: the second leg's
+         * home side through (0x521ddf) or its away side (0x1000, 0x521dcb), and penalties with equal bytes (0x521deb). */
+        if (high) {
             g_mem[list + 6u * (uint32_t)(through[t] ? a : h) + 4] = 1;
             g_mem[list + 6u * (uint32_t)(through[t] ? h : a) + 4] = 2;
         }

@@ -4,7 +4,8 @@
  *
  * The object. One object of the class euro_champ_qual (constructor 0x57ce10, size 0x102, vtable 0x96a0d4) holds
  * every league of an edition: the League object is group A1 and stage[0..G-2] are the other groups, in the
- * order of the leagues (class doc 10, "One object or four"). Stage[G-1] is the finals of four. It takes the
+ * order of the leagues (class doc 10, "One object or four"). The quarter-finals, the play-offs, the finals of four and
+ * the late ties are the stages after them (held_groups below). It takes the
  * record "Asian Cup Qualifying" (record 444 in the 3.9.68 data), the one nation competition record that no
  * code of the original reads and that has no history (nations doc 5.5), through the shared module
  * season_comps.h, in league table entry 1 (create_other_int_comps 0x830ac0, update day 15 August).
@@ -29,9 +30,11 @@
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_club_chain_game.h"
 #include "season_comps.h"
 #include "season_intl.h"
 #include "season_nl.h"
+#include "season_shape.h"
 #include "season_wcq26.h"
 
 #include <stdio.h>
@@ -67,6 +70,11 @@
 #define CUP_LAST_DATE 0x00521eb0u       /* cup_set_round_match_date, cdecl (rec, round, day, month0, yoff, weekday,
                                            time, year, venue) */
 #define CUP_SLOT 0x00521f10u            /* cdecl (rec, round, slot, weekday, time, 3, flag) */
+#define LEAGUE_RESULT 0x00686940u       /* League slot 17, thiscall (team, status, stage, &code, fixture, arg), ret 0x18 */
+#define COMP_TABLE 0x00adadfcu          /* competition objects by record id (0x5196d3) */
+#define WC_EUROPE_KEY 0x9cf780u         /* key id of the World Cup European section (season_wcq26.c) */
+#define F_CUP_ROWS 0xa7u                /* Cup: 6 bytes a team in the order of the list, +5 status (0x522f30..) */
+#define CUP_TIES 64                     /* a bound for the rows of a Cup_Stage */
 #define QUAL_CLEAR 0x0090fbe0u          /* the class's slot 12: clear_competition_for_comp_clubs, thiscall () */
 
 #define NATIONS 0xae23a8u               /* nation records, 0x122 bytes */
@@ -297,6 +305,8 @@ static int nation_by_name(const char *names)
     return any;
 }
 
+int season_nl_nation_by_name(const char *names) { return nation_by_name(names); }
+
 /* ---- Editions ---- */
 
 /* One object per confederation: the UEFA Nations League and the CONCACAF Nations League (part b). Each holds its
@@ -485,34 +495,72 @@ static uint32_t stage_at(uint32_t self, int i)
     return rd32(g_mem, stages + 4u * (uint32_t)i);
 }
 
-/* The group count of the edition that the object holds: the stage array has one slot a group after group
- * one, and one for the finals (make_stages), so G = +0x2c. */
-static int held_groups(uint32_t self) { return (int32_t)rd32(g_mem, self + F_STAGE_COUNT); }
+/* The stages of an edition (0.7.4 slice 29, item C31). Group 1 is the League object and stage[0..G-2] are the others
+ * (G groups). Then, in an edition with quarter-finals, stage[G-1] holds them and stage[G] the play-offs of the same
+ * days; in a CONCACAF edition from 2023-24 (C32) stage[G-1] holds the quarter-finals alone. The finals of four come
+ * next, and after them, for UEFA from LATE_MONTH of the year after the finals, the late ties. The stage count +0x2c is
+ * G (an edition with no stage between, and an edition that a build of 0.7.3 or older drew), G + 1 (CONCACAF with
+ * quarter-finals) or G + 2 (UEFA), and one more once the late ties are made. So the count and the confederation give
+ * the layout, and the save needs no new field (League::save writes the count and the stages 0 to +0x30, each of which
+ * must exist: 0x689912..0x689925). +0xff is G - 2: make_stages writes it, and a load takes G from the types of the
+ * stages (held_groups_at_load). */
+static int held_groups(uint32_t self) { return (int8_t)rd8(g_mem, self + F_LAST_GROUP) + 2; }
+static int stage_count(uint32_t self) { return (int32_t)rd32(g_mem, self + F_STAGE_COUNT); }
+/* 1 for a CONCACAF object with a slot for its quarter-finals. */
+static int has_qf(uint32_t self) { return conf_of(self) == &confs[1] && stage_count(self) - held_groups(self) == 1; }
+/* The stages between the groups and the finals. */
+static int march_stages(uint32_t self) { return has_qf(self) ? 1 : stage_count(self) - held_groups(self) >= 2 ? 2 : 0; }
+static int finals_stage(uint32_t self) { return held_groups(self) - 1 + march_stages(self); }
+static int late_stage(uint32_t self) { return stage_count(self) > finals_stage(self) + 1 ? finals_stage(self) + 1 : -1; }
 
-static void set_stage_bytes(uint32_t self, int groups)
+/* An edition that the object holds with the groups of a save of 0.7.3 (4 + 4 + 3): its own groups and moves. */
+static void old_layout(uint32_t self, SeasonNlEdition *e)
+{
+    if (!e->byes || has_qf(self) || stage_count(self) != 11) return;
+    e->groups[0] = 4, e->byes = 0, e->down_last[0] = 1;
+}
+
+static void set_stage_bytes(uint32_t self, int groups, int qf)
 {
     wr8(g_mem, self + F_LAST_GROUP, (uint32_t)(groups - 2));
     wr8(g_mem, self + F_RUNNERS_UP, (uint32_t)(groups - 1));
-    wr8(g_mem, self + F_PLAYOFF, (uint32_t)(groups - 1));
+    wr8(g_mem, self + F_PLAYOFF, (uint32_t)(groups - 1 + qf));
 }
 
-/* A new stage array of `groups` slots: groups 2 to G and the finals. The class's start_new_season keeps the
- * array (class doc 7) and the League load makes it from the saved count +0x2c (0x688e11, 0x688e53). */
-static void make_stages(uint32_t self, int groups)
+/* The stage type byte +0x43 that the save tells apart: 2 a League_Stage, 1 a Cup_Stage (0x68992c..0x6899b5). */
+#define F_STAGE_TYPE 0x43u
+#define STAGE_LEAGUE 2
+
+/* After a load: the leading League_Stages are the groups after the first. An object that has drawn no edition yet has
+ * no stage; its draw writes the bytes (make_stages). */
+static void held_groups_at_load(uint32_t self, int concacaf)
 {
-    if (held_groups(self) != groups) {
-        uint32_t stages = game_malloc(4u * (uint32_t)groups);
+    int last = (int32_t)rd32(g_mem, self + F_STAGE), g = 0, count = stage_count(self);
+    while (g <= last && readable(stage_at(self, g)) && rd8(g_mem, stage_at(self, g) + F_STAGE_TYPE) == STAGE_LEAGUE) g++;
+    if (g > 0) set_stage_bytes(self, g + 1, concacaf && count == g + 2);
+    else if (count >= 2 && count <= MAX_GROUPS) set_stage_bytes(self, count, 0);
+}
+
+/* The stage count of a new edition before its late ties. */
+static int edition_stages(const SeasonNlEdition *e) { return group_count(e) + (e->qf ? 2 : 0) + (e->byes > 0); }
+
+/* A new stage array of `count` slots for an edition of `groups` groups. The class's start_new_season keeps the
+ * array (class doc 7) and the League load makes it from the saved count +0x2c (0x688e11, 0x688e53). */
+static void make_stages(uint32_t self, int groups, int count)
+{
+    if (stage_count(self) != count) {
+        uint32_t stages = game_malloc(4u * (uint32_t)count);
         if (rt_unwinding || !stages) return;
         game_free(rd32(g_mem, self + F_STAGES));
         if (rt_unwinding) return;
         wr32(g_mem, self + F_STAGES, stages);
-        wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)groups);
+        wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)count);
     } else {
         /* start_new_season deleted the stages (0x57eb58..0x57eb6e) but keeps their addresses in the array. */
         uint32_t stages = rd32(g_mem, self + F_STAGES);
-        if (readable(stages)) memset(g_mem + stages, 0, 4u * (size_t)groups);
+        if (readable(stages)) memset(g_mem + stages, 0, 4u * (size_t)count);
     }
-    set_stage_bytes(self, groups);
+    set_stage_bytes(self, groups, count == groups + 1);
 }
 
 /* The draw day of the edition at +0x40 into +0xb6 and +0xb8. A draw day that has passed becomes tomorrow
@@ -555,7 +603,7 @@ static uint32_t draw_team[MAX_GROUPS][GROUP_ROOM];
 static int draw_size[MAX_GROUPS];
 
 typedef struct {
-    int nation, league, group, rep;
+    int nation, league, group, rep, pos;
 } Entrant;
 
 static int by_rep(const void *a, const void *b)
@@ -563,6 +611,79 @@ static int by_rep(const void *a, const void *b)
     const Entrant *x = a, *y = b;
     if (x->rep != y->rep) return y->rep - x->rep;
     return x->nation - y->nation;
+}
+
+/* C32: the groups of League A of CONCACAF from 2023-24. The real groups and pots of the table, in pot order. Else the
+ * `byes` nations of the highest reputation are not drawn, and the others go to the groups by pots of two. */
+static void draw_league_a(const SeasonNlEdition *e, Entrant *mine, int k)
+{
+    int real = k > 0, groups = e->groups[0];
+    for (int i = 0; i < k; i++) real &= mine[i].group == 0 || (mine[i].group <= groups && mine[i].pos > 0);
+    int drawn = 0;
+    for (int i = 0; i < k; i++) drawn += mine[i].group > 0;
+    if (real && drawn >= 4 * groups) {
+        for (int pos = 1; pos <= GROUP_ROOM; pos++)
+            for (int i = 0; i < k; i++) {
+                int g = mine[i].group - 1;
+                if (g < 0 || mine[i].pos != pos || draw_size[g] >= GROUP_ROOM) continue;
+                draw_team[g][draw_size[g]++] = season_nl_nation_team(mine[i].nation);
+                if (rt_unwinding) return;
+            }
+        return;
+    }
+    for (int i = 0; i < k; i++) mine[i].rep = (int16_t)rd16(g_mem, nation_at(mine[i].nation) + NATION_REPUTATION);
+    qsort(mine, (size_t)k, sizeof mine[0], by_rep);
+    for (int i = e->byes; i < k; i += groups) {
+        int first = random_below(groups);
+        if (rt_unwinding) return;
+        for (int j = 0; j < groups && i + j < k; j++) {
+            int g = (first + j) % groups;
+            if (draw_size[g] < GROUP_ROOM) draw_team[g][draw_size[g]++] = season_nl_nation_team(mine[i + j].nation);
+            if (rt_unwinding) return;
+        }
+    }
+}
+
+/* The draw that is being made (update_for_date), for season_nl_fixtures and the template of a League A group. */
+static SeasonNlEdition draw_held;
+static const SeasonNlEdition *draw_edition;
+
+static int drawn_group(uint32_t club)
+{
+    for (int g = 0; draw_edition && draw_edition->byes && g < draw_edition->groups[0]; g++)
+        for (int i = 0; i < draw_size[g]; i++)
+            if (draw_team[g][i] == club) return g;
+    return -1;
+}
+
+/* C32 (season_nl.h): the list of 16-byte entries at League +0xea (season_uefa_league.c). The rows of a new table are in
+ * the order of the draw. */
+uint32_t season_nl_fixtures(uint32_t league)
+{
+    if (!draw_edition || !draw_edition->byes || !readable(league)) return 0;
+    uint32_t table = rd32(g_mem, league + F_TABLE);
+    int n = (int16_t)rd16(g_mem, league + F_TEAMS), each = 0;
+    int g = readable(table) ? drawn_group(rd32(g_mem, table)) : -1;
+    int8_t home[NL_SWISS_DAYS][3], away[NL_SWISS_DAYS][3];
+    if (g < 0 || draw_size[g] != n) return 0;
+    int days = season_nl_swiss(n, &each, home, away);
+    if (!days || (int16_t)rd16(g_mem, league + 0xa9u) != days) return 0;
+    uint32_t a[1] = {4u + 16u * (uint32_t)(days * each)};
+    uint32_t block = call_cdecl(GAME_NEW, 1, a);
+    if (rt_unwinding || !readable(block)) return 0;
+    memset(g_mem + block, 0, a[0]);
+    wr32(g_mem, block, (uint32_t)(days * each));
+    for (int d = 0; d < days; d++)
+        for (int i = 0; i < each; i++) {
+            uint32_t at = block + 4u + 16u * (uint32_t)(d * each + i);
+            wr16(g_mem, at + 2u, rd16(g_mem, league + F_YEAR));
+            wr32(g_mem, at + 8u, rd32(g_mem, draw_team[g][home[d][i]]));
+            wr32(g_mem, at + 0xcu, rd32(g_mem, draw_team[g][away[d][i]]));
+        }
+    wr16(g_mem, league + 0xa7u, 4);                     /* the matches of a nation (check_complete 0x689b47) */
+    if (logging()) fprintf(stderr, "recomp: season nl: %s group A%d: %d nations, %d days of %d matches\n",
+                           draw_edition->edition, g + 1, n, days, each);
+    return block + 4u;
 }
 
 /* Fills the groups of league l with its nations: the real groups of the table where they are known, else by
@@ -575,6 +696,10 @@ static void draw_league(const SeasonNlEdition *e, int l, Entrant *list, int n)
     int k = 0;
     for (int i = 0; i < n; i++)
         if (list[i].league == l && k < NL_MAX_NATIONS) mine[k++] = list[i];
+    if (l == 0 && e->byes) {
+        draw_league_a(e, mine, k);
+        return;
+    }
     int known = k > 0, per[MAX_GROUPS] = {0};
     for (int i = 0; i < k; i++) {
         if (mine[i].group < 1 || mine[i].group > groups) known = 0;
@@ -630,7 +755,7 @@ static int real_entrants(const SeasonNlEdition *e, Entrant *out)
                                    e->edition, t->nation);
             continue;
         }
-        out[n++] = (Entrant){id, t->league, t->group, 0};
+        out[n++] = (Entrant){id, t->league, t->group, 0, t->pos};
     }
     return n;
 }
@@ -649,12 +774,63 @@ static int left_out(const SeasonNlEdition *e, int nation)
     return any;
 }
 
+/* C32: the nations of the table's leagues of the edition that no row holds, the highest reputation first (the four
+ * that enter the quarter-finals: every other nation that can play is in a group). */
+static int bye_nations(const SeasonNlRow *rows, int n, const SeasonNlEdition *e, int out[4])
+{
+    int m = 0;
+    for (int i = 0; i < season_nl_tier_count; i++) {
+        const SeasonNlTier *t = &season_nl_tiers[i];
+        if (strcmp(t->confed, e->confed) || strcmp(t->edition, e->edition) || t->out) continue;
+        int id = nation_by_name(t->nation), held = !season_nl_nation_can_play(id);
+        for (int j = 0; j < n && !held; j++) held = rows[j].nation == id;
+        for (int j = 0; j < m && !held; j++) held = out[j] == id;
+        if (held) continue;
+        int rep = (int16_t)rd16(g_mem, nation_at(id) + NATION_REPUTATION), at = m < 4 ? m : 4;
+        for (; at > 0 && rep > (int16_t)rd16(g_mem, nation_at(out[at - 1]) + NATION_REPUTATION); at--)
+            if (at < 4) out[at] = out[at - 1];
+        if (at < 4) out[at] = id;
+        if (m < 4) m++;
+    }
+    return m < e->byes ? m : e->byes;
+}
+
+/* The team and status of row i of a Cup_Stage: 1 the winner and 2 the loser of a tie of the last round (Cup::
+ * process_fixture 0x51af95..0x51afac). The rows keep the order of the list that made the stage, so rows 2k and 2k + 1
+ * are the two sides of tie k. */
+static uint32_t cup_team(uint32_t cup, int i, int *status)
+{
+    uint32_t rows = readable(cup) ? rd32(g_mem, cup + F_CUP_ROWS) : 0;
+    int n = readable(cup) ? (int16_t)rd16(g_mem, cup + F_TEAMS) : 0;
+    if (!readable(rows) || i < 0 || i >= n || i >= CUP_TIES) return 0;
+    if (status) *status = rd8(g_mem, rows + (uint32_t)i * 6u + 5u);
+    return rd32(g_mem, rows + (uint32_t)i * 6u);
+}
+
+/* The winner (won 1) or the loser (won 0) of tie k of a stage of one round, 0 while it is not decided. */
+static uint32_t tie_side(uint32_t cup, int k, int won)
+{
+    for (int i = 2 * k; i < 2 * k + 2; i++) {
+        int s = 0;
+        uint32_t team = cup_team(cup, i, &s);
+        if (team && s == (won ? 1 : 2)) return team;
+    }
+    return 0;
+}
+
+static void read_ties(uint32_t cup, SeasonNlRow *rows, int n)
+{
+    for (int k = 0; readable(cup) && k < NL_MAX_TIES; k++) {
+        int w = season_nl_nation_of_club(tie_side(cup, k, 1)), l = season_nl_nation_of_club(tie_side(cup, k, 0));
+        if (w >= 0 && l >= 0) season_nl_tie_result(rows, n, w, l);
+    }
+}
+
 /* The results of the edition that the object holds (the group tables), one row a nation. */
 static int read_results(uint32_t self, const SeasonNlEdition *old, SeasonNlRow *rows)
 {
     int n = 0, groups = held_groups(self);
-    /* Group g is the League object (g 0) or stage[g - 1]; the stage array has a slot for each group after the
-     * first and one for the finals (make_stages), so the groups are 0 to +0x2c - 1. */
+    /* Group g is the League object (g 0) or stage[g - 1]. */
     for (int g = 0; g < groups && g < MAX_GROUPS; g++) {
         uint32_t st = stage_at(self, g - 1);
         if (!readable(st)) continue;
@@ -670,9 +846,16 @@ static int read_results(uint32_t self, const SeasonNlEdition *old, SeasonNlRow *
             if (nation < 0) continue;
             rows[n++] = (SeasonNlRow){nation, group_league(old, g), g - first_group(old, group_league(old, g)) + 1,
                                       r + 1, rd8(g_mem, row + 0x11u), (int16_t)rd16(g_mem, row + ROW_POINTS), 0, 0,
-                                      0};
+                                      0, 0};
         }
     }
+    /* C32: the nations of the edition that no group holds entered the quarter-finals: the first places of League A. */
+    int byes[4], m = has_qf(self) ? bye_nations(rows, n, old, byes) : 0;
+    for (int i = 0; i < m && n < NL_MAX_NATIONS; i++) rows[n++] = (SeasonNlRow){byes[i], 0, 0, 1, 0, 100 - i, 0, 0, 0, 0};
+    /* C31: the ties between leagues that the edition has played. */
+    int at = (int32_t)rd32(g_mem, self + F_STAGE);       /* a slot after +0x30 is not written yet */
+    read_ties(march_stages(self) == 2 && at >= groups ? stage_at(self, groups) : 0, rows, n);
+    read_ties(late_stage(self) >= 0 ? stage_at(self, late_stage(self)) : 0, rows, n);
     return n;
 }
 
@@ -698,7 +881,10 @@ static int entrants(uint32_t self, const SeasonNlEdition *e, Entrant *out)
     NlConf *c = conf_of(self);
     const SeasonNlEdition *old = c && readable(st0) && rd32(g_mem, self + F_DRAWN) ? edition(c, year_of(st0)) : NULL;
     SeasonNlEdition from;
-    if (old) from = *old;                               /* edition() may give the static `repeat` */
+    if (old) {
+        from = *old;                                    /* edition() may give the static `repeat` */
+        old_layout(self, &from);
+    }
     SeasonNlRow rows[NL_MAX_NATIONS];
     int n = old ? read_results(self, &from, rows) : 0;
     if (rt_unwinding) return 0;
@@ -714,13 +900,13 @@ static int entrants(uint32_t self, const SeasonNlEdition *e, Entrant *out)
     for (int j = 0; j < m && n < NL_MAX_NATIONS; j++) {
         int have = 0;
         for (int i = 0; i < played; i++) have |= rows[i].nation == real[j].nation;
-        if (!have) rows[n++] = (SeasonNlRow){real[j].nation, real[j].league, 0, 0, 0, 0, 0, 0, 0};
+        if (!have) rows[n++] = (SeasonNlRow){real[j].nation, real[j].league, 0, 0, 0, 0, 0, 0, 0, 0};
     }
     int next[NL_MAX_NATIONS], k = 0;
     if (!season_nl_next_leagues(&from, e, rows, n, next)) return real_entrants(e, out);
     for (int i = 0; i < n; i++) {
         if (left_out(e, rows[i].nation) || !season_nl_nation_can_play(rows[i].nation)) continue;
-        out[k++] = (Entrant){rows[i].nation, next[i], 0, 0};
+        out[k++] = (Entrant){rows[i].nation, next[i], 0, 0, 0};
         if (logging() && rows[i].pos <= 0)
             fprintf(stderr, "recomp: season nl: %s: %s joins in league %c (its table league %c)\n", label(e),
                     win_str(nation_at(rows[i].nation) + NATION_NAME), 'A' + next[i], 'A' + rows[i].league);
@@ -795,6 +981,9 @@ static void prepare_draw(uint32_t self, const SeasonNlEdition *e)
 
 /* ---- The round templates (vtable +0x3c) ---- */
 
+/* The ties of the two-leg stage that is being made (make_cup), for its template. */
+static int draw_ties_n;
+
 void season_nl_league_round(uint32_t rec, int i, SeasonNlDate d, int year)
 {
     /* The weekday of the date itself, so the date does not move; flag 1 for a weekend and 2 for a midweek
@@ -808,13 +997,19 @@ void season_nl_league_round(uint32_t rec, int i, SeasonNlDate d, int year)
     call_cdecl(ROUND_MATCH, 7, b);
 }
 
-static void cup_round(uint32_t rec, int round, SeasonNlDate d, int year, int teams, int value, uint32_t flags)
+static const SeasonNlDate no_date = {0, 0, 0};
+
+static void cup_round(uint32_t rec, int round, SeasonNlDate draw, SeasonNlDate d, int year, int teams, int value,
+                      uint32_t flags, int gap)
 {
+    /* gap: the days to the second leg (C32), 0 for one match. */
     /* A cup round record keeps the day of the year and a year offset from the stage's year (+0x00 and +0x02 for
      * the draw, +0x03 and +0x05 for the match: 0x521ea6, 0x521ea9, 0x521ef6, 0x521efe), so the year argument is
      * the edition year and the offset is the day's (the class's play-off passes +0x40 and 1, 0x57d494..0x57d4b6).
-     * The draw on the first day of the month, the match on its day, weekday -1 (no move). */
-    uint32_t f[7] = {rec, (uint32_t)round, 1, (uint32_t)(d.month - 1), (uint32_t)d.year, 0xffffffffu, (uint32_t)year};
+     * The draw on its day, or with none on the first day of the month of the match, weekday -1 (no move). */
+    if (!draw.month) draw = (SeasonNlDate){1, d.month, d.year};
+    uint32_t f[7] = {rec, (uint32_t)round, (uint32_t)draw.day, (uint32_t)(draw.month - 1), (uint32_t)draw.year,
+                     0xffffffffu, (uint32_t)year};
     call_cdecl(CUP_FIRST_DATE, 7, f);
     if (rt_unwinding) return;
     uint32_t l[9] = {rec, (uint32_t)round, (uint32_t)d.day, (uint32_t)(d.month - 1), (uint32_t)d.year, 0xffffffffu, 1,
@@ -830,20 +1025,44 @@ static void cup_round(uint32_t rec, int round, SeasonNlDate d, int year, int tea
     wr16(g_mem, r + 0x18u, (uint32_t)teams);
     wr16(g_mem, r + 0x1au, (uint32_t)teams / 2u);
     wr16(g_mem, r + 0x1cu, round == 0 ? (uint32_t)teams : 0u);
-    wr16(g_mem, r + 0xfu, 0);
+    wr16(g_mem, r + 0xfu, gap ? flags & 7u : 0);
+    if (gap) {                          /* two legs, as season_club_chain_game.c draw_knockout */
+        wr16(g_mem, r + 0xdu, 0x200u | (flags & 4u));
+        wr16(g_mem, r + 0x11u, flags & 7u);
+    }
     wr16(g_mem, r + 0x1eu, 0);
     wr8(g_mem, r + 0x20u, 0);
-    wr8(g_mem, r + 0x21u, 1);
-    wr8(g_mem, r + 0x22u, 0);
+    wr8(g_mem, r + 0x21u, gap ? 2 : 1);
+    wr8(g_mem, r + 0x22u, (uint32_t)gap);
     wr32(g_mem, r + 0x5cu, 0);
     wr32(g_mem, r + 0x60u, 0);
     wr32(g_mem, r + 0x64u, 0);
 }
 
+/* A round of two-leg ties (C31), as the two-leg play-off of season_nl_euro.c (tie_round, the class's own 0x57d4bf..
+ * 0x57d530): +0x21 2, +0x22 the days to the second leg, +0x0d 0x200 keeps the pairs of the list, +0x0f 7 for extra
+ * time and penalties in the second leg and no away goals (bit 0x4, docs/research/2026-10-17-cup-round-record.md 2).
+ * The pages of the editions give this rule: the away goals rule is not applied, also in March 2022. */
+static void tie_round(uint32_t rec, SeasonNlDate draw, SeasonNlDate d, int gap, int year, int teams, int value)
+{
+    cup_round(rec, 0, draw, d, year, teams, value, 0x200u, 0);
+    if (rt_unwinding) return;
+    wr16(g_mem, rec + 0xfu, 7u);
+    wr8(g_mem, rec + 0x21u, 2);
+    wr8(g_mem, rec + 0x22u, (uint32_t)gap);
+}
+
+/* The draws of the two-leg stages. The March ties: 22 November (https://en.wikipedia.org/wiki/
+ * 2024–25_UEFA_Nations_League_promotion/relegation_play-offs, "held on 22 November 2024"; 2026-27 the same, an
+ * inference). The late ties: the first day of the month in which they are made (LATE_MONTH), so that their fixtures
+ * exist 12 weeks before the matches, when the friendlies of March are arranged (0x5cbb00). */
+#define LATE_MONTH 12
+static const SeasonNlDate march_draw = {22, 11, 0};
+
 /* vtable +0x3c, thiscall (stage as a byte, short *rounds, short *code, int *is_league), ret 0x10 (the class's
  * own 0x57d190). A group (stage up to +0xff): six rounds on the matchdays of the edition, home and away (+0x3c
  * = 2); a group of three rests one team each round (create_fixtures rounds the count up, 0x6835e9, class doc
- * 3). The finals (+0x101): semi-finals and final, one match each with extra time and penalties (flags 3; 0x100
+ * 3). The finals: semi-finals and final, one match each with extra time and penalties (flags 3; 0x100
  * and 0x200 as the Euro's rounds: the match-day list and the fixed bracket, sweep-international section 7). */
 static void round_template(void)
 {
@@ -856,17 +1075,58 @@ static void round_template(void)
     int year = year_of(self);
     if (e && stage <= (int8_t)rd8(g_mem, self + F_LAST_GROUP)) {
         if (readable(out_league)) wr32(g_mem, out_league, 1);
-        if (readable(out_rounds)) wr16(g_mem, out_rounds, 6);
+        /* C32: a League A group of the draw that is being made has 4 match days (5 with 5 nations: the fifth 3 days
+         * after the fourth). A group of 3 or 2 plays twice against each nation on the 6 days. */
+        int8_t h[NL_SWISS_DAYS][3], v[NL_SWISS_DAYS][3];
+        int each, g = stage + 1, rounds = 6;
+        int swiss = e->byes && draw_edition && draw_edition->byes && g < e->groups[0] ? season_nl_swiss(draw_size[g], &each, h, v) : 0;
+        if (swiss) rounds = swiss;
+        if (readable(out_rounds)) wr16(g_mem, out_rounds, (uint32_t)rounds);
         if (readable(out_code)) wr16(g_mem, out_code, (uint32_t)(0x3e9 + stage));
-        rec = game_malloc(6u * LEAGUE_ROUND);
-        for (int i = 0; rec && i < 6 && !rt_unwinding; i++) season_nl_league_round(rec, i, e->md[i], year);
-    } else if (e && stage == (int8_t)rd8(g_mem, self + F_PLAYOFF)) {
+        rec = game_malloc((uint32_t)rounds * LEAGUE_ROUND);
+        for (int i = 0; rec && i < rounds && !rt_unwinding; i++) {
+            SeasonNlDate d = e->md[i];
+            if (swiss == 5 && i == 4) d = e->md[3], d.day += 3;
+            season_nl_league_round(rec, i, d, year);
+        }
+    } else if (e && e->byes && has_qf(self) && stage == (int8_t)rd8(g_mem, self + F_RUNNERS_UP)) {
         if (readable(out_league)) wr32(g_mem, out_league, 0);
-        if (readable(out_rounds)) wr16(g_mem, out_rounds, 2);
+        if (readable(out_rounds)) wr16(g_mem, out_rounds, 1);
         if (readable(out_code)) wr16(g_mem, out_code, 0);
-        rec = game_malloc(2u * ROUND_SIZE);
-        if (rec && !rt_unwinding) cup_round(rec, 0, e->sf, year, 4, 0x82, 0x303);
-        if (rec && !rt_unwinding) cup_round(rec, 1, e->final, year, 2, 0x96, 0x203);
+        rec = game_malloc(ROUND_SIZE);
+        /* Away goals, then extra time and penalties (the pages of the three editions). */
+        if (rec && !rt_unwinding)
+            cup_round(rec, 0, no_date, e->qf_days[0], year, 8, 0x78, 0x203, e->qf_days[1].day - e->qf_days[0].day);
+    } else if (e && stage == finals_stage(self)) {
+        int concacaf = e->byes && has_qf(self);         /* C32: its third place match has a day of its own */
+        int third = concacaf ? 1 + e->third_extra : e->third, rounds = third ? 3 : 2;
+        if (readable(out_league)) wr32(g_mem, out_league, 0);
+        if (readable(out_rounds)) wr16(g_mem, out_rounds, (uint32_t)rounds);
+        if (readable(out_code)) wr16(g_mem, out_code, 0);
+        rec = game_malloc((uint32_t)rounds * ROUND_SIZE);
+        if (rec && !rt_unwinding) cup_round(rec, 0, no_date, e->sf, year, 4, 0x82, 0x303, 0);
+        if (rec && !rt_unwinding) cup_round(rec, 1, no_date, e->final, year, 2, 0x96, 0x203, 0);
+        /* The third place match is the last record, of round id 0x8c, as in the Africa Cup of Nations (0x4018f3..
+         * 0x401994): the fixture tree leaves it out of the links (0x524580, 0x524bb8) and process_fixture gives its
+         * sides the places 3 and 4 (0x51af63..0x51af8e). Extra time in 2019, penalties only from 2021. */
+        if (rec && rounds == 3 && !rt_unwinding)
+            cup_round(rec, 2, no_date, concacaf ? e->third_day : e->final, year, 2, 0x8c, third == 2 ? 0x203u : 0x201u, 0);
+        if (rec && concacaf && !rt_unwinding) {         /* its draw: the day after the semi-finals, as the Copa's (0x5e0ea4) */
+            uint32_t f[7] = {rec, 2, (uint32_t)e->sf.day + 1u, (uint32_t)(e->sf.month - 1), (uint32_t)e->sf.year,
+                             0xffffffffu, (uint32_t)year};
+            call_cdecl(CUP_FIRST_DATE, 7, f);
+        }
+    } else if (e && stage > (int8_t)rd8(g_mem, self + F_LAST_GROUP) && draw_ties_n > 0) {
+        /* The quarter-finals, the play-offs or the late ties: one round of two-leg ties (round id 0x78 or 0xa0). */
+        int late = stage == late_stage(self), qf = !late && stage == held_groups(self) - 1;
+        if (readable(out_league)) wr32(g_mem, out_league, 0);
+        if (readable(out_rounds)) wr16(g_mem, out_rounds, 1);
+        if (readable(out_code)) wr16(g_mem, out_code, 0);
+        rec = game_malloc(ROUND_SIZE);
+        if (rec && !rt_unwinding)
+            tie_round(rec, late ? (SeasonNlDate){1, LATE_MONTH, e->late1.year - 1} : march_draw,
+                      late ? e->late1 : e->march1, late ? e->late_gap : e->march_gap, year, 2 * draw_ties_n,
+                      qf ? 0x78 : 0xa0);
     } else {
         if (readable(out_rounds)) wr16(g_mem, out_rounds, 0);
     }
@@ -877,6 +1137,153 @@ static void round_template(void)
 
 /* ---- The vtable slots ---- */
 
+/* A Cup_Stage of `n` teams in stage slot `idx` of the object, with the template of the slot (round_template), in the
+ * pairs of the list. Returns 1 when it was made. */
+static int make_cup(uint32_t self, int idx, const uint32_t *list, int n)
+{
+    uint32_t teams = game_malloc(4u * (uint32_t)n), out = game_malloc(8), cup = 0;
+    if (rt_unwinding || !teams || !out) return 0;
+    for (int k = 0; k < n; k++) wr32(g_mem, teams + 4u * (uint32_t)k, list[k]);
+    uint32_t xa[4] = {(uint32_t)idx, out, out + 4u, 0};
+    uint32_t tmpl = vcall(self, 0x3cu, 4, xa);
+    if (rt_unwinding) return 0;
+    uint32_t na[1] = {0xb2};
+    cup = tmpl ? call_cdecl(GAME_NEW, 1, na) : 0;
+    if (rt_unwinding) return 0;
+    if (readable(cup)) {
+        uint32_t ca[15] = {self, (uint32_t)n, teams, (uint32_t)(int16_t)rd16(g_mem, out), rd32(g_mem, self + F_RECORD), tmpl,
+                           (uint32_t)year_of(self), (uint32_t)idx, 4, (uint32_t)(int16_t)rd16(g_mem, out + 4u), 0x14, 1, 0,
+                           0, 0};
+        cup = call_this(CUP_STAGE_NEW, cup, 15, ca);
+        if (rt_unwinding) return 0;
+    } else {
+        cup = 0;
+    }
+    game_free(teams);
+    game_free(tmpl);
+    game_free(out);
+    if (rt_unwinding) return 0;
+    if (!cup) return 0;
+    wr32(g_mem, rd32(g_mem, self + F_STAGES) + 4u * (uint32_t)idx, cup);
+    uint32_t z[1] = {0};
+    call_this(CUP_START, cup, 1, z);
+    return !rt_unwinding;
+}
+
+/* A stage of two-leg ties (C31). `what` is its name in the test log and in the form note. */
+static int make_ties(uint32_t self, const SeasonNlEdition *e, int idx, const SeasonNlTie *ties, int n, const char *what)
+{
+    uint32_t list[2 * NL_MAX_TIES];
+    for (int k = 0; k < n; k++) {
+        list[2 * k] = season_nl_nation_team(ties[k].first);
+        if (rt_unwinding) return 0;
+        list[2 * k + 1] = season_nl_nation_team(ties[k].second);
+        if (rt_unwinding || !list[2 * k] || !list[2 * k + 1]) return 0;
+    }
+    draw_ties_n = n;
+    int made = make_cup(self, idx, list, 2 * n);
+    draw_ties_n = 0;
+    for (int k = 0; made && logging() && k < n; k++)
+        fprintf(stderr, "recomp: season nl: %s %s: %s v %s\n", label(e), what,
+                win_str(nation_at(ties[k].first) + NATION_NAME), win_str(nation_at(ties[k].second) + NATION_NAME));
+    return made;
+}
+
+/* The rule of a two-leg stage as its round record holds it (+0xa3): the legs, then "e" extra time, "p" penalties and
+ * "n" no away goals. */
+static const char *rule_text(uint32_t cup)
+{
+    static char out[16];
+    uint32_t r = readable(cup) ? rd32(g_mem, cup + 0xa3u) : 0;
+    if (!readable(r)) return "none";
+    uint32_t f = rd16(g_mem, r + 0xfu);
+    snprintf(out, sizeof out, "%d%s%s%s", rd8(g_mem, r + 0x21u), f & 2u ? "e" : "", f & 1u ? "p" : "", f & 4u ? "n" : "");
+    return out;
+}
+
+/* 1 when the team is in the European play-offs of March of `year`: the play-off stage (+0x101) of the Euro qualifying
+ * or of the World Cup's European section whose campaign ends then (both hold the year of the finals - 2 at +0x40:
+ * season_nl_euro.c, season_nl_wc.c). */
+static int in_european_playoff(uint32_t team, int year)
+{
+    static const uint32_t keys[2] = {EURO_QUAL_KEY, WC_EUROPE_KEY};
+    uint32_t table = rd32(g_mem, COMP_TABLE);
+    for (int i = 0; i < 2 && readable(table); i++) {
+        uint32_t comp = rd32(g_mem, table + 4u * rd32(g_mem, keys[i]));
+        if (!readable(comp) || year_of(comp) != year - 2) continue;
+        int po = (int8_t)rd8(g_mem, comp + F_PLAYOFF);
+        uint32_t cup = po >= 0 && (int32_t)rd32(g_mem, comp + F_STAGE) >= po ? stage_at(comp, po) : 0;
+        if (!readable(cup) || rd8(g_mem, cup + F_STAGE_TYPE) == STAGE_LEAGUE) continue;
+        for (int k = 0; k < (int16_t)rd16(g_mem, cup + F_TEAMS) && k < CUP_TIES; k++)
+            if (cup_team(cup, k, NULL) == team) return 1;
+    }
+    return 0;
+}
+
+/* The late ties of the edition (C31: the play-outs of March 2022 and 2024, the C/D play-offs of March 2026), made on
+ * the first update day from 1 December before them, once the finals are over. 1 while the edition is not over for
+ * them: they are to come, or they are made now or in play. 0 when the edition has none, when they cannot be made any
+ * more, or when they are cancelled: a side of them plays the European play-offs of the same days (the rule of the
+ * pages of the three editions; then the lowest of League C go down, or nobody moves in 2026).
+ * Until then the object is complete (its finals are the last stage of +0x2c), so the winner is known in June
+ * (0x6849e8..0x684a9e). Then the array gets one more slot. +0x4c keeps the end news from coming twice (0x6849e8). */
+static int late_wait(uint32_t self)
+{
+    NlConf *c = conf_of(self);
+    int year = year_of(self), gone = late_stage(self) >= 0, late = finals_stage(self) + 1;
+    const SeasonNlEdition *now = c ? edition(c, year) : NULL;
+    if (!now || !now->late1.month) return 0;
+    SeasonNlEdition e = *now;
+    if (gone) {                                          /* made: over when it is complete (its byte +0xb1) */
+        uint32_t cup = stage_at(self, late_stage(self));
+        return readable(cup) && !rd8(g_mem, cup + 0xb1u);
+    }
+    if ((int32_t)rd32(g_mem, self + F_STAGE) != finals_stage(self)) return 0;
+    int ty = (int16_t)rd16(g_mem, 0xae2c90u + 2u), td = (int16_t)rd16(g_mem, 0xae2c90u);
+    int ly = year + e.late1.year, leg = season_nl_day_of_year(e.late1.day, e.late1.month, ly);
+    if (rt_unwinding) return 1;
+    int due = season_nl_day_of_year(1, LATE_MONTH, ly - 1);
+    if (rt_unwinding) return 1;
+    if (ty < ly - 1 || (ty == ly - 1 && td < due)) return 1;
+    if (ty > ly || (ty == ly && td > leg - 14)) return 0;
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    SeasonNlTie ties[NL_MAX_TIES];
+    int n = read_results(self, &e, rows);
+    if (rt_unwinding) return 1;
+    season_nl_rank(rows, n);
+    int k = season_nl_ties(&e, rows, n, NL_STAGE_LATE, random_below, ties);
+    if (rt_unwinding) return 1;
+    for (int i = 0; i < k; i++)
+        for (int s = 0; s < 2; s++) {
+            uint32_t team = season_nl_nation_team(s ? ties[i].second : ties[i].first);
+            if (rt_unwinding) return 1;
+            if (!in_european_playoff(team, ly)) continue;
+            fprintf(stderr, "recomp: season nl: %s: the ties of March %d are cancelled, %s plays the European play-offs\n",
+                    label(&e), ly, win_str(nation_at(s ? ties[i].second : ties[i].first) + NATION_NAME));
+            season_shape_form(self, ly - 1, "late:cancelled");
+            return 0;
+        }
+    if (k <= 0) return 0;
+    int count = stage_count(self);
+    uint32_t old = rd32(g_mem, self + F_STAGES), stages = game_malloc(4u * (uint32_t)(count + 1));
+    if (rt_unwinding || !stages || !readable(old)) return 0;
+    memcpy(g_mem + stages, g_mem + old, 4u * (size_t)count);
+    wr32(g_mem, self + F_STAGES, stages);
+    wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)(count + 1));
+    game_free(old);
+    if (rt_unwinding) return 1;
+    if (!make_ties(self, &e, late, ties, k, "late ties")) {
+        if (!rt_unwinding) wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)count);
+        return 0;
+    }
+    wr32(g_mem, self + F_STAGE, (uint32_t)late);
+    char form[160], text[120];
+    season_nl_ties_text(rows, n, ties, k, text, sizeof text);
+    snprintf(form, sizeof form, "late:%s:%s", text, rule_text(stage_at(self, late)));
+    season_shape_form(self, ly - 1, form);
+    return 1;
+}
+
 /* The move to the next edition once the edition that the object holds is complete: its year and draw day.
  * The tables stay (the next draw reads them). The object then waits: its update does nothing before the draw
  * day (0x57fddf). A second call before the draw changes nothing. */
@@ -886,6 +1293,7 @@ static void next_edition(uint32_t self)
     int year = year_of(self);
     NlConf *c = conf_of(self);
     if (!c || !rd32(g_mem, self + F_DRAWN) || !readable(st0) || year_of(st0) != year) return;
+    if (late_wait(self) || rt_unwinding) return;
     int next = next_year(c, year);
     const SeasonNlEdition *e = edition(c, next);
     if (!e) return;
@@ -914,6 +1322,9 @@ static void start_new_season(void)
     rt_ret_stdcall(0, 0);
 }
 
+static int group_done(uint32_t stage);
+static void early_quarter_finals(uint32_t self, const SeasonNlEdition *e);
+
 /* vtable +0x14, thiscall (Date *today, int full), ret 8. On the draw day of a new edition: the leagues from the
  * tables of the edition that ended, then the original start_new_season 0x57eb20 (it frees the tables and
  * stages, keeps the year, which is the game year, and calls set_up_rules), the stage array of the edition, and
@@ -922,6 +1333,7 @@ static void update_for_date(void)
 {
     uint32_t self = cpu.ecx, sp = cpu.esp, today = rd32(g_mem, sp + 4u), full = rd32(g_mem, sp + 8u);
     NlConf *conf = conf_of(self);
+    draw_edition = NULL;
     if (conf && readable(today)) {
         int year = year_of(self);
         int day = (int16_t)rd16(g_mem, today), ty = (int16_t)rd16(g_mem, today + 2u);
@@ -977,7 +1389,9 @@ static void update_for_date(void)
             }
             if (!rd32(g_mem, self + F_DRAWN)) {
                 wr32(g_mem, self + F_FINISHED, 0);     /* else check_complete gives 1 at once (0x689b15) */
-                make_stages(self, group_count(&cur));
+                draw_held = cur;
+                draw_edition = &draw_held;
+                make_stages(self, group_count(&cur), edition_stages(&cur));
                 if (rt_unwinding) return;
                 game_free(rd32(g_mem, self + F_TEMPLATE));
                 wr32(g_mem, self + F_TEMPLATE, 0);
@@ -993,11 +1407,16 @@ static void update_for_date(void)
     }
     uint32_t a[2] = {today, full};
     uint32_t r = call_this(QUAL_UPDATE, self, 2, a);
+    draw_edition = NULL;
+    if (rt_unwinding) return;
+    const SeasonNlEdition *now = conf ? edition(conf, year_of(self)) : NULL;
+    if (now && now->byes && readable(stage_at(self, 0)) && year_of(stage_at(self, 0)) == year_of(self))
+        early_quarter_finals(self, now);
     if (rt_unwinding) return;
     /* All stages complete, the finals too: Comp::all_stages_complete (vtable +0xc, 0x48ce10) calls
      * check_complete (1, 1), which tests every stage up to +0x30 (0x689bb6..0x689be8). The flag +0xdd alone
      * is set when the League object's own table is done (0x689bea). */
-    if (is_nl(self) && rd32(g_mem, self + F_FINISHED) && (int32_t)rd32(g_mem, self + F_STAGE) == held_groups(self) - 1 &&
+    if (is_nl(self) && rd32(g_mem, self + F_FINISHED) && (int32_t)rd32(g_mem, self + F_STAGE) == stage_count(self) - 1 &&
         (vcall(self, 0xcu, 0, NULL) & 0xffu))
         next_edition(self);
     if (rt_unwinding) return;
@@ -1008,8 +1427,8 @@ static void update_for_date(void)
     if (conf && logging() && readable(today)) {
         /* Test log: the state of the edition when it changes (stage, +0xdd of 0x689c06, the finals' complete
          * byte +0xb1 that Cup::check_complete 0x521e00 tests). */
-        int groups = held_groups(self);
-        uint32_t cup = groups >= 2 ? stage_at(self, groups - 1) : 0;
+        int fin = finals_stage(self);
+        uint32_t cup = (int32_t)rd32(g_mem, self + F_STAGE) >= fin ? stage_at(self, fin) : 0;
         uint32_t state = (rd32(g_mem, self + F_STAGE) & 0xff) | (rd32(g_mem, self + F_FINISHED) ? 0x100u : 0) |
                          (readable(cup) && rd8(g_mem, cup + 0xb1u) ? 0x200u : 0) | (readable(cup) ? 0x400u : 0);
         if (state != conf->log_state)
@@ -1021,79 +1440,296 @@ static void update_for_date(void)
     rt_ret_stdcall(r, 2);
 }
 
-/* vtable +0x28, thiscall (): when every group is complete, the finals of four: the winners of the League A
- * groups, A1 v A4 and A2 v A3 in a fixed bracket (as the Euro's knockout, 0x57bb40). The real draw of the
- * semi-finals is not made (decision for Max). Nothing after the finals. */
+/* C32: the quarter-finals of League A of CONCACAF: the fourth and the third of the four nations with byes against the
+ * best and the other group winner, the second and the first against the best and the other runner-up; the nation with
+ * the bye at home in the second leg (the pages of the three editions: the choice was theirs, three of four took it). */
+static void quarter_finals(uint32_t self, const SeasonNlEdition *e)
+{
+    uint32_t club[4] = {0}, list[8];                    /* best winner, other winner, best second, other second */
+    double score[4] = {0};
+    for (int g = 0; g < 2 && g < e->groups[0]; g++) {
+        uint32_t st = stage_at(self, g - 1), z[1] = {0};
+        if (!readable(st)) return;
+        call_this(TABLE_SORT, st, 1, z);
+        if (rt_unwinding) return;
+        uint32_t table = rd32(g_mem, st + F_TABLE);
+        for (int p = 0; readable(table) && p < 2 && p < (int16_t)rd16(g_mem, st + F_TEAMS); p++) {
+            uint32_t row = table + (uint32_t)p * ROW_SIZE;
+            double sc = season_chain_row_score(st, row);
+            int at = 2 * p + (g == 1 && sc <= score[2 * p]);
+            if (g == 1 && at == 2 * p) club[2 * p + 1] = club[2 * p];
+            club[at] = rd32(g_mem, row), score[at] = sc;
+        }
+    }
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    SeasonNlEdition old = *e;
+    int n = read_results(self, &old, rows), byes[4], m = 0;
+    if (rt_unwinding) return;
+    for (int i = 0; i < n; i++)
+        if (rows[i].group == 0 && m < 4) byes[m++] = rows[i].nation;
+    if (m < 4 || !club[0] || !club[1] || !club[2] || !club[3]) {
+        fprintf(stderr, "recomp: season nl: %s: no quarter-finals, %d nations with byes\n", label(e), m);
+        return;
+    }
+    for (int k = 0; k < 4; k++) {
+        list[2 * k] = club[k];
+        list[2 * k + 1] = season_nl_nation_team(byes[3 - k]);
+        if (rt_unwinding) return;
+        if (logging())
+            fprintf(stderr, "recomp: season nl: %s quarter-final %d: %s v %s\n", label(e), k + 1,
+                    win_str(nation_at(season_nl_nation_of_club(club[k])) + NATION_NAME),
+                    win_str(nation_at(byes[3 - k]) + NATION_NAME));
+    }
+    int slot = held_groups(self) - 1, made = make_cup(self, slot, list, 8);
+    if (made && !rt_unwinding) wr32(g_mem, self + F_STAGE, (uint32_t)slot);
+}
+
+/* C32: the winners of the quarter-finals by their record in them (season_chain_record_cmp): 1 v 4 and 2 v 3. */
+static int qf_winners(uint32_t self, uint32_t w[4])
+{
+    uint32_t stage = stage_at(self, held_groups(self) - 1), list = readable(stage) ? rd32(g_mem, stage + 0xa7u) : 0;
+    uint32_t ties = readable(stage) ? rd32(g_mem, stage + 0xadu) : 0, round = readable(ties) ? rd32(g_mem, ties) : 0;
+    ChainRecord rec[4];
+    int n = 0;
+    for (int t = 0; readable(list) && readable(round) && t < 4; t++) {
+        /* The club list (6 bytes, the fate at +5, 1 a winner) and the ties, as season_club_chain_game.c. */
+        uint32_t first = rd32(g_mem, list + 12u * (uint32_t)t), second = rd32(g_mem, list + 12u * (uint32_t)t + 6u);
+        int won1 = g_mem[list + 12u * (uint32_t)t + 5] == 1, won2 = g_mem[list + 12u * (uint32_t)t + 11] == 1;
+        if (won1 == won2) return 0;
+        uint32_t tie = round + 0x35u * (uint32_t)t;
+        int a1 = (int8_t)g_mem[tie + 0x14], b1 = (int8_t)g_mem[tie + 0x15];
+        int b2 = (int8_t)g_mem[tie + 0x1e], a2 = (int8_t)g_mem[tie + 0x1f];
+        ChainRecord r = {0, 0, 0, 0};
+        season_chain_record_add(&r, won1 ? a1 : b1, won1 ? b1 : a1, !won1);
+        season_chain_record_add(&r, won1 ? a2 : b2, won1 ? b2 : a2, won1);
+        int at = n++;
+        for (; at > 0 && season_chain_record_cmp(&r, &rec[at - 1]) > 0; at--) rec[at] = rec[at - 1], w[at] = w[at - 1];
+        rec[at] = r, w[at] = won1 ? first : second;
+    }
+    return n == 4;
+}
+
+int season_nl_concacaf_results(int year, SeasonNlRow *rows, int winners[4], int *n_winners)
+{
+    NlConf *c = &confs[1];
+    uint32_t self = season_comps_object(c->def), st0 = self ? stage_at(self, 0) : 0, w[4];
+    *n_winners = 0;
+    if (!self || !readable(st0) || !rd32(g_mem, self + F_DRAWN) || year_of(st0) != year) return 0;
+    const SeasonNlEdition *e = edition(c, year);
+    if (!e) return 0;
+    SeasonNlEdition old = *e;
+    old_layout(self, &old);
+    for (int g = 0; g < held_groups(self); g++)
+        if (!group_done(stage_at(self, g - 1))) return 0;       /* the league phase is not over */
+    int n = read_results(self, &old, rows);
+    if (rt_unwinding) return 0;
+    season_nl_rank(rows, n);
+    if (has_qf(self) && (int32_t)rd32(g_mem, self + F_STAGE) >= held_groups(self) - 1 && qf_winners(self, w))
+        for (int i = 0; i < 4; i++) winners[(*n_winners)++] = season_nl_nation_of_club(w[i]);
+    return n;
+}
+
+/* 1 when every row of a group's table has its matches (check_complete 0x689b47..0x689b64). */
+static int group_done(uint32_t stage)
+{
+    uint32_t table = readable(stage) ? rd32(g_mem, stage + F_TABLE) : 0;
+    int teams = readable(table) ? (int16_t)rd16(g_mem, stage + F_TEAMS) : 0, want = readable(table) ? (int16_t)rd16(g_mem, stage + 0xa7u) : 0;
+    for (int r = 0; r < teams; r++)
+        if ((int8_t)rd8(g_mem, table + (uint32_t)r * ROW_SIZE + 0x11u) < want) return 0;
+    return teams > 0 && want > 0;
+}
+
+/* The quarter-finals play in the November window, before the last match days of Leagues B and C, and League calls
+ * advance_stage only when every stage up to +0x30 is complete (0x6849aa..0x6849e0). So they are made on the day after
+ * the League A groups end, in their slot after the groups: +0x30 then covers the groups of B and C and them, and
+ * advance_stage makes the finals when all are complete. */
+static void early_quarter_finals(uint32_t self, const SeasonNlEdition *e)
+{
+    if (!has_qf(self) || !e->byes || !rd32(g_mem, self + F_DRAWN) ||
+        (int32_t)rd32(g_mem, self + F_STAGE) != held_groups(self) - 2)
+        return;
+    for (int g = 0; g < e->groups[0]; g++)
+        if (!group_done(stage_at(self, g - 1))) return;
+    SeasonNlEdition held = *e;
+    quarter_finals(self, &held);
+}
+
+/* The form note of an edition (season_shape.h): what the object built in the season of its league phase. */
+static void note_form(uint32_t self, const SeasonNlEdition *e, const char *march)
+{
+    char form[220];
+    snprintf(form, sizeof form, "%s%s%s%s", march, *march ? "|" : "", "sf2|f1",
+             !e->third ? "" : e->third == 2 ? "+third:ep" : "+third:p");
+    season_shape_form(self, e->year, form);
+}
+
+/* The ties of a stage of one round as the list that made it holds them (cup_team). */
+static int stage_ties(uint32_t cup, SeasonNlTie *out)
+{
+    int n = readable(cup) ? (int16_t)rd16(g_mem, cup + F_TEAMS) / 2 : 0;
+    if (n > NL_MAX_TIES) n = NL_MAX_TIES;
+    for (int k = 0; k < n; k++)
+        out[k] = (SeasonNlTie){season_nl_nation_of_club(cup_team(cup, 2 * k, NULL)), season_nl_nation_of_club(cup_team(cup, 2 * k + 1, NULL))};
+    return n;
+}
+
+/* The form of the March stages as the object holds them, for note_form in June (also after a load). */
+static void march_form(uint32_t self, const SeasonNlEdition *e, char *out, size_t room)
+{
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    SeasonNlTie qf[NL_MAX_TIES], po[NL_MAX_TIES];
+    char text[2][100];
+    int g = held_groups(self), n = read_results(self, e, rows);
+    if (rt_unwinding) return;
+    season_nl_rank(rows, n);
+    season_nl_ties_text(rows, n, qf, stage_ties(stage_at(self, g - 1), qf), text[0], sizeof text[0]);
+    season_nl_ties_text(rows, n, po, stage_ties(stage_at(self, g), po), text[1], sizeof text[1]);
+    int at = snprintf(out, room, "qf:%s:%s|po:", text[0], rule_text(stage_at(self, g - 1)));
+    if (at < (int)room) snprintf(out + at, room - (size_t)at, "%s:%s", text[1], rule_text(stage_at(self, g)));
+}
+
+/* The March stages (C31): the quarter-finals and the play-offs, made together when every group is complete. */
+static int make_march(uint32_t self, const SeasonNlEdition *e)
+{
+    SeasonNlRow rows[NL_MAX_NATIONS];
+    SeasonNlTie qf[NL_MAX_TIES], po[NL_MAX_TIES];
+    int n = read_results(self, e, rows), g = held_groups(self);
+    if (rt_unwinding) return 0;
+    season_nl_rank(rows, n);
+    int k = season_nl_ties(e, rows, n, NL_STAGE_QF, random_below, qf);
+    if (rt_unwinding) return 0;
+    int m = season_nl_ties(e, rows, n, NL_STAGE_MARCH, random_below, po);
+    if (rt_unwinding) return 0;
+    if (k != 4 || m <= 0) {
+        fprintf(stderr, "recomp: season nl: %s: %d quarter-finals and %d play-offs cannot be made\n", label(e), k, m);
+        return 0;
+    }
+    if (!make_ties(self, e, g - 1, qf, k, "quarter-final") || !make_ties(self, e, g, po, m, "play-off")) return 0;
+    wr32(g_mem, self + F_STAGE, (uint32_t)g);
+    return 1;
+}
+
+/* The finals of four: A1 v A4 and A2 v A3 for CONCACAF (item C32, slice 28); for UEFA an open draw, as the pages of
+ * the finals of 2021, 2023 and 2025 give it (the pairs of the list at random). */
+static void make_finals(uint32_t self, const SeasonNlEdition *e, const uint32_t w[4])
+{
+    uint32_t bracket[4] = {w[0], w[3], w[1], w[2]};
+    if (!strcmp(e->confed, "UEFA"))
+        for (int i = 3; i > 0; i--) {
+            int k = random_below(i + 1);
+            if (rt_unwinding) return;
+            uint32_t x = bracket[i];
+            bracket[i] = bracket[k];
+            bracket[k] = x;
+        }
+    int idx = finals_stage(self);
+    int made = make_cup(self, idx, bracket, 4);
+    if (rt_unwinding) return;
+    if (made) wr32(g_mem, self + F_STAGE, (uint32_t)idx);
+    uint32_t cup = made ? stage_at(self, idx) : 0;
+    if (made && has_qf(self)) {         /* the form for the format-row check: League A as it was built (C32) */
+        uint32_t qs = stage_at(self, idx - 1), qr = readable(qs) ? rd32(g_mem, qs + 0xa3u) : 0, fr = rd32(g_mem, cup + 0xa3u);
+        char form[80];
+        snprintf(form, sizeof form, "G%dm%d|K%dx%d%s|K2x1|K1x1%s", e->groups[0], (int16_t)rd16(g_mem, self + 0xa7u),
+                 (int16_t)rd16(g_mem, qs + F_TEAMS) / 2, readable(qr) ? rd8(g_mem, qr + 0x21u) : 0,
+                 readable(qr) && (rd16(g_mem, qr + 0xdu) & 4u) ? "" : "a",
+                 (int16_t)rd16(g_mem, cup + 0x3cu) < 3 || !readable(fr) ? "" :
+                 rd16(g_mem, fr + 2u * ROUND_SIZE + 0xdu) & 2u ? "&K1x1e" : "&K1x1");
+        season_shape_form(self, e->season, form);
+    } else if (made && !strcmp(e->confed, "UEFA")) {
+        char march[160] = "";
+        if (march_stages(self)) march_form(self, e, march, sizeof march);
+        if (rt_unwinding) return;
+        note_form(self, e, march);
+    }
+    if (logging() && readable(cup)) {
+        /* Test log: the round records as the stage holds them (+0xa3, count +0x3c; class doc 12.1). */
+        uint32_t rr = rd32(g_mem, cup + 0xa3u);
+        int nr = (int16_t)rd16(g_mem, cup + 0x3cu);
+        for (int k = 0; readable(rr) && k < nr && k < 4; k++) {
+            uint32_t r = rr + (uint32_t)k * ROUND_SIZE;
+            fprintf(stderr, "recomp: season nl: finals round %d: draw day %d +%d, match day %d +%d, id 0x%x, flags 0x%x, "
+                    "teams %d, ties %d, entrants %d, legs %d\n", k, (int16_t)rd16(g_mem, r), (int8_t)rd8(g_mem, r + 2u),
+                    (int16_t)rd16(g_mem, r + 3u), (int8_t)rd8(g_mem, r + 5u), rd16(g_mem, r + 7u), rd16(g_mem, r + 0xdu),
+                    (int16_t)rd16(g_mem, r + 0x18u), (int16_t)rd16(g_mem, r + 0x1au), (int16_t)rd16(g_mem, r + 0x1cu),
+                    rd8(g_mem, r + 0x21u));
+        }
+        fprintf(stderr, "recomp: season nl: finals stage: rounds %d, year %d, complete %d\n", nr,
+                (int16_t)rd16(g_mem, cup + 0x40u), rd8(g_mem, cup + 0xb1u));
+    }
+    if (logging()) {
+        fprintf(stderr, "recomp: season nl: %s finals:", label(e));
+        for (int k = 0; k < 4; k++)
+            fprintf(stderr, " %s;", bracket[k] ? win_str(nation_at(season_nl_nation_of_club(bracket[k])) + NATION_NAME) : "none");
+        fputc('\n', stderr);
+    }
+}
+
+/* vtable +0x28, thiscall (), called when every stage up to +0x30 is complete and +0x30 is not the last one
+ * (0x6849aa..0x6849e0). After the groups: the March stages of an edition that has them, else the finals of the group
+ * winners of League A. After the March stages: the finals of the quarter-final winners. The late ties come from the
+ * update (late_wait). */
 static void advance_stage(void)
 {
     uint32_t self = cpu.ecx;
     int groups = held_groups(self), cur = (int32_t)rd32(g_mem, self + F_STAGE);
     NlConf *c = conf_of(self);
-    const SeasonNlEdition *e = c ? edition(c, year_of(self)) : NULL;
-    if (e && cur < groups - 1 && groups >= 2 && e->groups[0] >= 2) {
+    const SeasonNlEdition *now = c ? edition(c, year_of(self)) : NULL;
+    SeasonNlEdition e;                                  /* edition() may give the static `repeat` */
+    if (now) {
+        e = *now;
+        old_layout(self, &e);
+    }
+    if (now && has_qf(self) && e.byes && cur < groups - 1) {
+        /* The quarter-finals could not be made (fewer than four nations with byes): the edition goes on with no slot for
+         * them, and the first two of each group play the finals. */
+        wr32(g_mem, self + F_STAGE_COUNT, (uint32_t)groups);
+        set_stage_bytes(self, groups, 0);
+        cur = groups - 2;
+    }
+    if (now && groups >= 2 && e.groups[0] >= 2 && cur < finals_stage(self)) {
         uint32_t w[4] = {0};
-        int a_groups = e->groups[0] < 4 ? e->groups[0] : 4;
-        for (int g = 0; g < a_groups; g++) {
-            uint32_t st = stage_at(self, g - 1), z[1] = {0};
-            if (!readable(st)) continue;
-            call_this(TABLE_SORT, st, 1, z);
-            if (rt_unwinding) return;
-            uint32_t table = rd32(g_mem, st + F_TABLE);
-            if (readable(table)) w[g] = rd32(g_mem, table);
-        }
-        uint32_t teams = game_malloc(16), out = game_malloc(8);
-        if (rt_unwinding || !teams || !out) return;
-        const uint32_t bracket[4] = {w[0], w[3], w[1], w[2]};
-        for (int k = 0; k < 4; k++) wr32(g_mem, teams + 4u * (uint32_t)k, bracket[k]);
-        uint32_t xa[4] = {(uint32_t)(groups - 1), out, out + 4u, 0};
-        uint32_t tmpl = vcall(self, 0x3cu, 4, xa);
-        if (rt_unwinding) return;
-        uint32_t na[1] = {0xb2};
-        uint32_t cup = call_cdecl(GAME_NEW, 1, na);
-        if (rt_unwinding) return;
-        if (readable(cup) && tmpl) {
-            uint32_t ca[15] = {self, 4, teams, (uint32_t)(int16_t)rd16(g_mem, out), rd32(g_mem, self + F_RECORD), tmpl,
-                               (uint32_t)year_of(self), (uint32_t)(groups - 1), 4,
-                               (uint32_t)(int16_t)rd16(g_mem, out + 4u), 0x14, 1, 0, 0, 0};
-            cup = call_this(CUP_STAGE_NEW, cup, 15, ca);
-            if (rt_unwinding) return;
+        if (has_qf(self) && e.byes) {
+            if (qf_winners(self, w)) make_finals(self, &e, w);
+            else fprintf(stderr, "recomp: season nl: %s: the quarter-finals give no four winners\n", label(&e));
+        } else if (march_stages(self) == 2 && cur < groups) {
+            make_march(self, &e);
+        } else if (march_stages(self) == 2) {
+            for (int k = 0; k < 4; k++) w[k] = tie_side(stage_at(self, groups - 1), k, 1);
+            if (w[0] && w[1] && w[2] && w[3]) make_finals(self, &e, w);
         } else {
-            cup = 0;
-        }
-        wr32(g_mem, rd32(g_mem, self + F_STAGES) + 4u * (uint32_t)(groups - 1), cup);
-        game_free(teams);
-        game_free(tmpl);
-        game_free(out);
-        if (rt_unwinding) return;
-        if (cup) {
-            uint32_t z[1] = {0};
-            call_this(CUP_START, cup, 1, z);
-            if (rt_unwinding) return;
-            wr32(g_mem, self + F_STAGE, (uint32_t)(groups - 1));
-        }
-        if (logging() && cup) {
-            /* Test log: the round records as the stage holds them (+0xa3, count +0x3c; class doc 12.1). */
-            uint32_t rr = rd32(g_mem, cup + 0xa3u);
-            int nr = (int16_t)rd16(g_mem, cup + 0x3cu);
-            for (int k = 0; readable(rr) && k < nr && k < 4; k++) {
-                uint32_t r = rr + (uint32_t)k * ROUND_SIZE;
-                fprintf(stderr, "recomp: season nl: finals round %d: draw day %d +%d, match day %d +%d, id 0x%x, flags 0x%x, "
-                        "teams %d, ties %d, entrants %d, legs %d\n", k, (int16_t)rd16(g_mem, r), (int8_t)rd8(g_mem, r + 2u),
-                        (int16_t)rd16(g_mem, r + 3u), (int8_t)rd8(g_mem, r + 5u), rd16(g_mem, r + 7u), rd16(g_mem, r + 0xdu),
-                        (int16_t)rd16(g_mem, r + 0x18u), (int16_t)rd16(g_mem, r + 0x1au), (int16_t)rd16(g_mem, r + 0x1cu),
-                        rd8(g_mem, r + 0x21u));
+            int a_groups = e.groups[0] < 4 ? e.groups[0] : 4;
+            for (int g = 0; g < a_groups; g++) {
+                uint32_t st = stage_at(self, g - 1), z[1] = {0};
+                if (!readable(st)) continue;
+                call_this(TABLE_SORT, st, 1, z);
+                if (rt_unwinding) return;
+                uint32_t table = rd32(g_mem, st + F_TABLE);
+                if (readable(table)) w[g] = rd32(g_mem, table);
+                if (readable(table) && e.byes && g < 2 && (int16_t)rd16(g_mem, st + F_TEAMS) > 1)
+                    w[2 + g] = rd32(g_mem, table + ROW_SIZE);       /* A1 v B2, B1 v A2 */
             }
-            fprintf(stderr, "recomp: season nl: finals stage: rounds %d, year %d, complete %d\n", nr,
-                    (int16_t)rd16(g_mem, cup + 0x40u), rd8(g_mem, cup + 0xb1u));
+            make_finals(self, &e, w);
         }
-        if (logging()) {
-            fprintf(stderr, "recomp: season nl: %s finals:", label(e));
-            for (int k = 0; k < 4; k++)
-                fprintf(stderr, " %s;", bracket[k] ? win_str(nation_at(season_nl_nation_of_club(bracket[k])) + NATION_NAME) : "none");
-            fputc('\n', stderr);
-        }
+        if (rt_unwinding) return;
     }
     rt_ret_stdcall(0, 0);
+}
+
+/* vtable +0x44, thiscall (team, status, stage as a byte, &code, fixture, arg), ret 0x18, from Cup::
+ * add_team_result_news 0x519690 (0x51970c): the League base 0x686940 for the groups and the finals, as before. A
+ * result of the two-leg stages (C31) is no title and no fate of the competition: -1 gives no news item and no record
+ * (0x519711..0x519716). */
+static void stage_result(void)
+{
+    uint32_t self = cpu.ecx, args[6];
+    for (int i = 0; i < 6; i++) args[i] = rt_arg(i);
+    int stage = (int8_t)args[2];
+    uint32_t r = 0xffffffffu;
+    if (!is_nl(self) || stage <= (int8_t)rd8(g_mem, self + F_LAST_GROUP) || stage == finals_stage(self))
+        r = call_this(LEAGUE_RESULT, self, 6, args);
+    if (rt_unwinding) return;
+    rt_ret_stdcall(r, 6);
 }
 
 /* vtable +0x30, thiscall () (the class's 0x90fbe0 takes no argument, ret at 0x90fbef): the history of the edition (the winner, runner-up and third), from the finals:
@@ -1103,9 +1739,9 @@ static void advance_stage(void)
 static void history(void)
 {
     uint32_t self = cpu.ecx;
-    int groups = held_groups(self);
-    uint32_t cup = groups >= 2 ? stage_at(self, groups - 1) : 0;
-    if (is_nl(self) && readable(cup) && (int32_t)rd32(g_mem, self + F_STAGE) == groups - 1) {
+    int fin = finals_stage(self);
+    uint32_t cup = is_nl(self) && (int32_t)rd32(g_mem, self + F_STAGE) >= fin ? stage_at(self, fin) : 0;
+    if (readable(cup)) {
         vcall(cup, 0x30u, 0, NULL);
         if (rt_unwinding) return;
     }
@@ -1150,6 +1786,7 @@ static uint32_t build_vtable(const SeasonCompDef *d)
     season_comps_set_slot(v, 10, "nl_advance_stage", advance_stage);
     season_comps_set_slot(v, 12, "nl_history", history);
     season_comps_set_slot(v, 15, "nl_round_template", round_template);
+    season_comps_set_slot(v, 17, "nl_stage_result", stage_result);
     season_comps_set_slot(v, 18, "nl_fate_text", fate_text);
     return v;
 }
@@ -1229,11 +1866,11 @@ static uint32_t nl_make(const SeasonCompDef *d, uint32_t rec, int year, int load
     wr32(g_mem, obj, v);
     if (c == &confs[0]) nl_record_to_europe(d, rec, loading);  /* the CONCACAF def has its own record (`like`) */
     if (loading) {
-        if (held_groups(obj) >= 2) set_stage_bytes(obj, held_groups(obj));
+        held_groups_at_load(obj, c == &confs[1]);
         return obj;
     }
     wr16(g_mem, obj + F_YEAR, (uint32_t)e->year);
-    make_stages(obj, group_count(e));
+    make_stages(obj, group_count(e), edition_stages(e));
     if (rt_unwinding) return 0;
     set_up(obj, e);
     if (rt_unwinding) return 0;

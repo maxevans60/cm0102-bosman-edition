@@ -65,4 +65,12 @@ int season_clubs_list_season(const char *division, int season);
  * clubs with no division. */
 int season_clubs_in_spare(uint32_t club);
 
+/* 1 when the club moves of the last new game placed clubs of a list whose division takes real clubs only
+ * (season_divisions_real_least; L28), and the name in that list of a club record, by the record's long name (a 3.9.68
+ * record can hold another name than the list), or NULL. */
+int season_clubs_real_lists(void);
+const char *season_clubs_list_name(const char *record);
+/* 1 when two club names have the same plain form (season_clubs.c plain_name). */
+int season_clubs_same_plain(const char *a, const char *b);
+
 #endif

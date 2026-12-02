@@ -32,7 +32,12 @@ int season_gre_prm_down(int group_ups, int row_down)
 
 int season_tie_played(int po_up, int po_down, int two_groups, int changing_rules)
 {
-    return po_up == 1 && po_down == 1 && !two_groups && changing_rules;
+    return season_ties_played(1, po_up, po_down, two_groups, changing_rules);
+}
+
+int season_ties_played(int ties, int po_up, int po_down, int two_groups, int changing_rules)
+{
+    return ties > 0 && po_up == ties && po_down == ties && !two_groups && changing_rules;
 }
 
 int season_tie_skip(int po_up_first, int direct_up)

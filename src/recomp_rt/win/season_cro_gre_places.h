@@ -15,6 +15,10 @@ int season_gre_prm_down(int group_ups, int row_down);
 /* 1 when a season plays one tie between two divisions: one play-off place in each, one group, changing rules on. */
 int season_tie_played(int po_up, int po_down, int two_groups, int changing_rules);
 
+/* 1 when a season plays `ties` ties between two divisions at once: that many play-off places in each, one group,
+ * changing rules on (0.7.4 slice 17: Russia, two ties). season_tie_played is ties 1. */
+int season_ties_played(int ties, int po_up, int po_down, int two_groups, int changing_rules);
+
 /* The clubs before the lower club of the tie: the places before the row's first play-off place, else the direct ones. */
 int season_tie_skip(int po_up_first, int direct_up);
 

@@ -21,7 +21,9 @@ const SeasonLadder season_ladder_rows[] = {
      * 7th at the higher place, semi-finals of two legs with the 3rd and the 4th (the second leg at the higher place), a
      * one-match final at Wembley. The semi-finals re-seed: the 3rd plays the lowest-placed club left, the 4th the other
      * (en.wikipedia "EFL Championship play-offs", a link of the rows). Level ties: extra time and penalties, as the 0.7.3
-     * semi-finals and final; the page gives no rule for the eliminators, so they take the same (inference). */
+     * semi-finals and final; the page gives no rule for the eliminators, so they take the same (inference). Audit A, S11, 2 December 2026: that page and
+     * "2026-27 EFL Championship" (bracket reseed=y) both give the re-seeding; the EFL regulations did not open. The
+     * level rule of the eliminators has no source. */
     {"eng_first", 2026, 0, "5v8 and 6v7 single-leg eliminators", 6, 3, 2, LADDER_NEUTRAL, PEN, PEN, PEN, 0, 0, 0, NULL,
      -1, 1, 0, 0, 0},
     /* P08 and the play-out of 2003/04 (P12). Serie B 2003/04 (row ita-37; Serie A row ita-36): 5 up directly, the 6th

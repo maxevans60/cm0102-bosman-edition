@@ -1384,7 +1384,6 @@ season	division	club	db_club_id	db_club	db_division	source
 2020/21	Belgian National Division 1	Dessel	3056	KFC Dessel Sport	Belgian Second Division	https://en.wikipedia.org/wiki/2020%E2%80%9321_Belgian_National_Division_1
 2020/21	Belgian National Division 1	Mandel United	5497	KFC Mandel United	Belgian Third Division B	https://en.wikipedia.org/wiki/2020%E2%80%9321_Belgian_National_Division_1
 2020/21	Belgian National Division 1	La Louvière Centre	5146	UR La Louvière Centre	Belgian Third Division A	https://en.wikipedia.org/wiki/2020%E2%80%9321_Belgian_National_Division_1
-2020/21	Belgian National Division 1	Roeselare	9906	KSV Roeselare	Belgian Second Division	https://en.wikipedia.org/wiki/2020%E2%80%9321_Belgian_National_Division_1
 2021/22	Belgian National Division 1	RFC Liège	9227	RFC Liège	Belgian Second Division	https://en.wikipedia.org/wiki/2021%E2%80%9322_Belgian_National_Division_1
 2021/22	Belgian National Division 1	Knokke	8081	FC Knokke	Belgian Second Division	https://en.wikipedia.org/wiki/2021%E2%80%9322_Belgian_National_Division_1
 2021/22	Belgian National Division 1	Dessel	3056	KFC Dessel Sport	Belgian Second Division	https://en.wikipedia.org/wiki/2021%E2%80%9322_Belgian_National_Division_1
@@ -1494,3 +1493,31 @@ season	division	club	db_club_id	db_club	db_division	source
 2025/26	Belgian Division 1 ACFF	Union Namur	5782	Union Namur	Belgian Third Division A	https://en.wikipedia.org/wiki/2025%E2%80%9326_Belgian_Division_1
 2025/26	Belgian Division 1 ACFF	Crossing Schaerbeek	3481	Crossing Schaerbeek	Belgian Third Division A	https://en.wikipedia.org/wiki/2025%E2%80%9326_Belgian_Division_1
 2025/26	Belgian Division 1 ACFF	SL16 FC	10438	Standard de Liège 16 FC	Belgian Third Division A	https://en.wikipedia.org/wiki/2025%E2%80%9326_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Belisia	4779	Belisia Bilzen	Belgian Second Division	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Dessel	3056	KFC Dessel Sport	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Harelbeke	5365	Racing Club Harelbeke	Belgian Fourth Division  A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Heist	4959	KSK Heist	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Hoogstraten	5141	Hoogstraten VV	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Houtvenne	3965	KFC Houtvenne	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Jong Cercle	10479	Cercle Brugge B	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Knokke	8081	R Knokke FC	Belgian Second Division	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Lyra-Lierse	6872	K. Lyra-Lierse	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Mandel United	5497	RFC Mandel United	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Merelbeke	3032	KFC Merelbeke	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	OH Leuven U-23	10379	Oud-Heverlee Leuven U23	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Roeselare	9906	SK Roeselare	Belgian Second Division	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Thes	4668	KVV Thes Sport	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Tienen	6368	KVK Tienen	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 VV	Zelzate	8679	KVV Zelzate	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Flénu	10844	FC Flénu	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Habay-la-Neuve	4955	RSC Habay-La-Neuve	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Meux	7331	RFC Meux	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Mons	7504	Renaissance AEC Mons	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Olympic Charleroi	8258	Olympic Charleroi	Belgian Third Division B	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Onhaye	327	RCS Onhaye	Belgian Fourth Division  A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Rochefort	6358	Union Rochefortoise	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	RWDM Brussels	8343	RWDM Brussels	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	SL16 FC	10438	Standard de Liège 16 FC	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Tubize-Braine	9299	Royal Union Tubize-Braine	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Union SG B	9450	Union Saint-Gilloise U23	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1
+2026/27	Belgian Division 1 ACFF	Zébra Élites	10426	RSC Charleroi B	Belgian Third Division A	https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Division_1

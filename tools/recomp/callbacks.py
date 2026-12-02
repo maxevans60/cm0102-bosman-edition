@@ -19,7 +19,8 @@ CALLBACK_FILES = ("picker.c", "assistant.c", "commentary.c", "holiday_next.c", "
                   "season_club_cups.c", "season_playoffs.c", "season_ned_playoff.c", "season_nl.c", "season_nl_euro.c", "season_nl_wc.c",
                   "season_gold_cup.c", "season_divisions.c", "season_tur_groups.c", "season_pol_first.c", "screen_sweep.c",
                   "season_national_fill.c", "news_text.c", "manager_options.c",
-                  "rule_loans.c", "real_players.c")
+                  "rule_loans.c", "real_players.c", "season_acl_groups.c",
+                  "season_club_chain_game.c", "season_con_champ.c", "season_ofc_champ.c", "season_nat_qual.c")
                                 # in src/recomp_rt/win
 
 # address: (bytes of the first eight, name)
@@ -215,8 +216,10 @@ CALLBACKS = {
     # season_bra_states.c (slice 20e): the state championships of Brazil
     0x687430: ("81ec080200005355", "League: add a club to the table row (row, club, 0, 0), thiscall"),
     0x435340: ("6aff683948950064", "BraRegNorth::BraRegNorth, thiscall (year, record), ret 8"),
+    0x68A850: ("81ec000200005355", "League::set_predicted_positions, thiscall, no argument"),
     # season_tur_groups.c (Summer 2002 slice 5): the Turkish Category B in three groups
     0x53FE50: ("81ec080200008b84", "the compare of the Turkish group deal 0x8fe580 (passed to qsort)"),
+    0x4A4850: ("6aff688867950064", "Comp_Stats: the entry of a club, thiscall (club), ret 4"),
     0x8FF7E0: ("8a44240481ec0802", "TurSecondB::create_schedule, thiscall (stage, &count, &code, &flag), ret 0x10"),
     # season_pol_first.c (GitHub issue 92): the Ekstraklasa in one table
     0x7C8DF0: ("8a44240481ec0002", "PolFirst::create_schedule, thiscall (stage, &count, &code, &flag), ret 0x10"),
@@ -224,10 +227,18 @@ CALLBACKS = {
     0x682F70: ("81ec000200005657", "League::calc_prize_fund, thiscall (share), ret 4"),
     0x683010: ("a1382aae0053568b", "League::pay_tv_rights, thiscall (amount, 0), ret 8"),
     0x7CA450: ("8b442404568b088b", "PolFirst final stage row compare (championship group first), set at stage +0xa3"),
+    0x7D2870: ("6aff680efb950064", "PorSecondB::create_zone_stage, thiscall (slot), ret 4 (the real series)"),
     0x7D2CD0: ("81ec04020000558b", "PorSecondB::set_predicted_positions (own table and slots 0, 1), thiscall"),
     0x4241B0: ("8b4424048b490856", "BelThird::set_club_progress (three groups), thiscall, ret 0x14"),
     0x684640: ("83ec0c5355568bf1", "League::record_season_honours, thiscall"),
     0x48C6D0: ("8b44241453565785", "Comp::build_fate_news_text, thiscall, ret 0x28"),
+    # 0.7.4 slice 27 (season_acl_groups.c): the Cup's staff records in a group season of the AFC Champions League.
+    0x519890: ("53568bf1578b4c24", "Cup::update_staff_records_for_status, thiscall, ret 0x18"),
+    0x519A90: ("83ec145355568bf1", "Cup::record_season_honours, thiscall"),
+    0x6847C0: ("6aff6821ca950064", "League::update_for_date, thiscall, ret 8"),
+    0x4A1C50: ("6aff680b67950064", "Comp_Stats archive, thiscall (1)"),     # season_nat_qual.c
+    0x4C11A0: ("81eca00900005355", "ConChamp::select_qualified_clubs, thiscall"),
+    0x40B950: ("b894150000e8b69c", "AsiaClubChamp::select_qualified_clubs, thiscall"),
     # Issue 161 (news_text.c, season_nl.c): the text of a match item, and the group news of the Nations League.
     0x4B0010: ("53558b6c2414568b", "comp_util_read_fixture_from_news_slots (item, fixture, &slot), cdecl"),
     # 0.8.0 slice 20 (picker.c): a player on loan, without a fixture.

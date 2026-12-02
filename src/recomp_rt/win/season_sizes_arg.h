@@ -75,6 +75,11 @@ void season_arg_step_order(uint32_t obj, uint32_t *club, int n);
  * original's empty records (0x406538..0x40654a); the block is the game's. */
 void season_arg_averages_fit(uint32_t self, int n, const char *file);
 void season_arg_averages_empty(uint32_t self, int n);
+/* A club of the second division that went up to the Primera keeps its record while it holds matches of the last three
+ * seasons, so a club that comes back after one season counts its season before (es.wikipedia Campeonato de Primera B
+ * Nacional 2007-08, 2009-10 and 2010-11, "se le contabilizaban los puntos obtenidos en su campana previa"; the tables of
+ * 2004-05 on). These records are put last (the averages screen leaves them out). Returns how many there are. */
+int season_arg_averages_absent(uint32_t self);
 
 /* tools/recomp/arg_prm.py: a constant of the class for 20 clubs plus (count - 20) in a season game. */
 uint32_t rt_arg_count(uint32_t original);
@@ -129,7 +134,7 @@ typedef struct { int fresh, ties, legs; } SeasonArgReducidoRound;
 typedef struct {
     int places;             /* the clubs that take part, from the 2nd place on */
     int rounds, stages;     /* the rounds, and the ties of all rounds */
-    int final_pens;         /* 1: a level final goes to penalties; 0: the better placed club goes through */
+    int final_pens;         /* a level final: 1 extra time and penalties, 2 penalties, 0 the better placed club goes through */
     int zone_last;          /* zone rows: the last zone place that enters (4 or 8); 0: one table */
     int loser_round;        /* zone rows: the round that the loser of the zone winners' final enters, else -1 */
     int final_one;          /* 1: the final is one match on neutral ground */
@@ -146,8 +151,20 @@ typedef struct {
 /* Pure: zone[i] (0 A, 1 B) of the i-th club of n sorted by club id: in turn until zone A holds a clubs. */
 void season_arg_second_zone_split(int n, int a, int *zone);
 /* Pure: both zones in home and away rounds (clubs 0 to a - 1, then a to a + b - 1). Each round holds (a + b) / 2 entries;
- * an entry of -1 is no match. Returns the rounds. */
-int season_arg_second_zone_plan(int a, int b, int round[][SEASON_ARG_ZONE_TIES][2]);
+ * an entry of -1 is no match. derbies (season_arg_second_derbies): club i of zone A meets club i of zone B at home and
+ * away, 1 in the rounds where both rest, 2 in the 7th round of each half. Returns the rounds. */
+int season_arg_second_zone_plan(int a, int b, int derbies, int round[][SEASON_ARG_ZONE_TIES][2]);
+/* A club of a zone of the second division (season_arg_second_table.c, docs/research/arg-zones-0.7.4): a row's zones, with
+ * the club's database id and long name. Two clubs of one derby number are a pair (0: none). */
+typedef struct {
+    int season;
+    char zone;
+    int derby;
+    int id;
+    const char *club;
+} SeasonArgSecondZone;
+extern const SeasonArgSecondZone season_arg_second_zone_table[];
+extern const int season_arg_second_zone_count;
 /* Pure: the Reducido of a rules row of the second division. Returns 0 for a row with none. */
 int season_arg_reducido_of(int row, SeasonArgReducido *out);
 /* Pure: the ties of n survivors (n even) sorted best place first: out[2i] the better, out[2i + 1] the worse place. */
@@ -160,10 +177,10 @@ void season_arg_reducido_rules(uint32_t obj);
 void season_arg_reducido_advance(uint32_t obj);
 /* A result of a tie of the edition: 1 when the class's handler takes it as the winner of its Reducido, 0 when it is done. */
 int season_arg_reducido_result(uint32_t obj, int stage, int result, uint32_t club);
-/* The edition plays two zones (n clubs): 1, with the sizes of the zones. */
-int season_arg_second_zones(uint32_t obj, int n, int *a, int *b);
+/* The edition plays two zones (n clubs): 1, with the sizes of the zones and the derbies (season_arg_second_derbies). */
+int season_arg_second_zones(uint32_t obj, int n, int *a, int *b, int *derbies);
 /* The same for the edition being played: its stages are the zone rows' (a count that a save holds). */
-int season_arg_second_zones_live(uint32_t obj, int n, int *a, int *b);
+int season_arg_second_zones_live(uint32_t obj, int n, int *a, int *b, int *derbies);
 /* The fixed list of two zones, or 0; the entries with no match are dropped by season_arg_second_drop_fixture. */
 uint32_t season_arg_second_zone_fixtures(uint32_t league);
 void season_arg_second_zone_fixtures_end(void);
@@ -174,7 +191,9 @@ int season_arg_second_drop_fixture(uint32_t fixture);
 /* The title stages of a season (season_arg_stages.c): none, two zone tables a half and a knockout of 16 after each
  * half (2025, 2026), two zone tables and a final of the zone winners with a match of the runners-up (2016), or a
  * knockout of the first 16 of each half's table (2027 on). */
-enum { SEASON_ARG_KO_NONE, SEASON_ARG_KO_ZONES, SEASON_ARG_KO_FINAL, SEASON_ARG_KO_TABLE, SEASON_ARG_KO_PROMO };
+/* 0.7.4 slice 20 (season_arg_po.h): the Superfinal (2012, 2013), the Liguillas (2014), or a tie-break match only (2022). */
+enum { SEASON_ARG_KO_NONE, SEASON_ARG_KO_ZONES, SEASON_ARG_KO_FINAL, SEASON_ARG_KO_TABLE, SEASON_ARG_KO_PROMO,
+       SEASON_ARG_KO_SUPER, SEASON_ARG_KO_LIGUILLA, SEASON_ARG_KO_TIEBREAK };
 /* The rows of the promoción that the Primera plays (2002/03 to 2011/12; row 2001 keeps the second division's own). */
 #define SEASON_ARG_PROMO_FIRST 2002
 #define SEASON_ARG_PROMO_LAST 2011
@@ -209,5 +228,15 @@ int season_arg_honours_swap(uint32_t league, uint32_t *saved);
 void season_arg_honours_restore(uint32_t league, const uint32_t *saved);
 /* The round name wrap (season_round_names_game.c): the names of the zone tables of the Primera, or NULL. */
 const char *season_arg_stage_name(uint32_t context, int id);
+
+/* 0.7.4 slice 22b, the transition of 2014 (season_arg_trans.c). _spec: 1 for that edition. _step_order: the 10 clubs that
+ * go up come first; 1 when it is that edition. _advance: the next tie-break matches, or the clubs up and the end. */
+int season_arg_trans_spec(uint32_t second);
+int season_arg_trans_step_order(uint32_t second, uint32_t *club, int n);
+void season_arg_trans_advance(uint32_t second);
+/* season_arg_stages.c: the zone (0 or 1) of each of n clubs of the edition's zones, 0 when it has none; and the clubs of
+ * a league in the order of the table. */
+int season_arg_tie_result(uint32_t stage, uint32_t *win, uint32_t *lose);
+int season_arg_second_zone_map(uint32_t second, const uint32_t *club, int n, int *zone);
 
 #endif

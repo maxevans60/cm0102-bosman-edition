@@ -10,10 +10,11 @@ int season_po_group_text(const char *playoffs_text)
 
 /* The start points of the Greek second tier's promotion play-off group, 2009/10 to 2012/13 (item P49). The season
  * page of 2009/10 gives the rule: the last club of the group starts at 0 and each other club with its league points
- * above it divided by 4 (en.wikipedia.org 2009-10 Beta Ethniki: OFI 3, Ethnikos Piraeus 1, Panserraikos 1, Pierikos 0);
- * 2010/11 gives the same steps (2010-11 Football League (Greece): OFI +4, Levadiakos +2, Doxa Drama +1, Diagoras 0).
- * The pages of 2011/12 and 2012/13 give no rule (2012/13 names a one-point lack of Niki Volos); those seasons keep the
- * rule of 2009/10 (lead decision of slice 4). */
+ * above it divided by 4, rounded (en.wikipedia.org 2009-10 Beta Ethniki: 62, 53, 52 and 50 points give OFI 3, Ethnikos
+ * Piraeus 1, Panserraikos 1, Pierikos 0). 2010/11 says "rounded to the nearest whole number" (2010-11 Football League
+ * (Greece): 69, 60, 56 and 52 points give OFI +4, Levadiakos +2, Doxa Drama +1, Diagoras 0). The pages of 2011/12 and
+ * 2012/13 give no rule, and their start points are those of the same rule (64, 61, 60, 57: 2, 1, 1, 0; 73, 73, 71, 68:
+ * 1, 1, 1, 0). Slice 14: rounded to the nearest (slice 4 rounded down). */
 static const struct { const char *file; int first, last, divisor; } divisors[] = {
     {"gre_second", 2009, 2012, 4},
 };
@@ -31,7 +32,7 @@ void season_po_group_start(const int *points, int n, int divisor, int *start)
     int low = 0;
     for (int i = 0; i < n; i++)
         if (i == 0 || points[i] < low) low = points[i];
-    for (int i = 0; i < n; i++) start[i] = divisor > 0 ? (points[i] - low) / divisor : 0;
+    for (int i = 0; i < n; i++) start[i] = divisor > 0 ? (2 * (points[i] - low) + divisor) / (2 * divisor) : 0;
 }
 
 int season_po_group_rounds(int n, int meetings)
@@ -92,3 +93,7 @@ int season_po_stage_four(const int *order, int n, int w1, int w2, int out[4])
     out[3] = first_better ? q[0] : q[1];
     return 4;
 }
+
+int season_po_group_meetings(const char *text) { return text && strstr(text, "single round robin") ? 1 : 2; }
+
+int season_po_group_neutral(const char *text) { return text && strstr(text, "neutral venue") != NULL; }

@@ -38,6 +38,12 @@
  *   losers then is the table's, an inference) and the Intertoto place stays with the tie's winner (ticket_prize). The
  *   Netherlands had one Intertoto place (Twente 2006, Utrecht 2007, NAC 2008); the original gives two (0x903ed0). In 2007/08 the final's loser, the winner of the semi-final losers' tie
  *   and the winner of the last tie took the UEFA Cup places and the last tie's loser the Intertoto place.
+ * - A fair play place that the original draws for the Netherlands does not go to the winner of the Intertoto tie
+ *   (season_europe_po_fair_play, item 306).
+ * - The final of each bracket: the better placed club has the second leg, or the one match, at home (en.wikipedia
+ *   "2020-21 Eredivisie": "The team with the best seed will get the home advantage"; nl.wikipedia "Play-offs Nederlands
+ *   voetbal 2007": Ajax 2nd v AZ 3rd, Groningen 8th v Utrecht 9th; en.wikipedia 2009-10 to 2018-19 and 2021-22). Away goals:
+ *   tie_rules.tsv, hol_prm.
  * - 2007/08: the cup winner plays the Champions League bracket when it finishes 2nd to 5th (the research names the skip
  *   for places 6 to 10 only). */
 #include "season_europe_po.h"

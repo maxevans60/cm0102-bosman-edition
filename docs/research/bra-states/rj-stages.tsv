@@ -1,0 +1,106 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	12	1	0	-	-	-	-	-	-	-	-	turno único, 66 matches
+2003	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate (pontos e saldo)
+2003	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	better	A	-	vantagem do empate: melhor campanha na Taça Guanabara
+2004	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	5 matches a club inside the group
+2004	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	usual	A	-	Vasco 0-2 Flamengo, Fluminense 2-1 Americano
+2004	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	lot	usual	A	-	Fluminense 2-3 Flamengo
+2004	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	6 matches a club, A v B
+2004	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	Vasco 1-1 Friburguense [pen 5-4], Fluminense 3-1 Americano
+2004	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	lot	usual	B	-	Vasco 2-1 Fluminense
+2004	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	lot	usual	*	GF.w1!=RF.w1	Flamengo 2-1 3-1 Vasco
+2005	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	5 matches a club inside the group
+2005	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	usual	A	-	Volta Redonda 2-0 Cabofriense, Americano 2-1 Botafogo
+2005	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	lot	pens	A	-	Volta Redonda 0-0 Americano [pen 3-2]
+2005	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	6 matches a club, A v B
+2005	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	Volta Redonda 0-1 Flamengo, Fluminense 1-1 Vasco [pen 8-7]
+2005	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	lot	usual	B	-	Fluminense 4-1 Flamengo
+2005	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	usual	*	GF.w1!=RF.w1	Volta Redonda 4-3 Fluminense, Fluminense 3-1 Volta Redonda
+2006	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	5 matches a club inside the group
+2006	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	pens	A	-	Americano 1-2 Botafogo, América 1-1 Cabofriense [pen 5-4]
+2006	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	lot	usual	A	-	América 1-3 Botafogo
+2006	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	6 matches a club, A v B
+2006	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	América 1-3 Americano, Cabofriense 1-1 Madureira [pen 3-4]
+2006	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	lot	usual	B	-	Madureira 1-0 Americano
+2006	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	usual	*	GF.w1!=RF.w1	Botafogo 2-0 Madureira, Madureira 1-3 Botafogo
+2007	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	5 matches a club inside the group
+2007	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	pens	A	-	Madureira 2-1 América, Vasco 1-1 Flamengo (pen. 1-3)
+2007	GF	ties	GS.w1,GS.w2	-	-	-	-	-	2	listed	second	usual	A	-	Madureira 1-0 Flamengo, Flamengo 4-1 Madureira
+2007	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	6 matches a club, A v B
+2007	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	Botafogo 4-4 Vasco (pen. 4-1), Volta Redonda 1-1 Cabofriense (pen. 5-6)
+2007	RF	ties	RS.w1,RS.w2	-	-	-	-	-	2	listed	second	usual	B	-	Botafogo 2-2 Cabofriense, Cabofriense 1-3 Botafogo
+2007	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	pens	*	GF.w1!=RF.w1	Flamengo 2-2 Botafogo, Botafogo 2-2 Flamengo [2-4pen]
+2008	A	table	all	8+8	1	0	-	-	-	-	-	-	-	-	7 matches a club inside the group
+2008	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	usual	A	-	Flamengo 2-1 Vasco, Botafogo 2-0 Fluminense
+2008	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	lot	usual	A	-	Botafogo 1-2 Flamengo
+2008	B	table	A.a1-8,A.b1-8	8+8	0	1	-	-	-	-	-	-	-	-	8 matches a club, A v B
+2008	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	Fluminense 1-1 Vasco (pen. 5-4), Botafogo 3-0 Flamengo
+2008	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	lot	usual	B	-	Botafogo 1-0 Fluminense
+2008	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	usual	*	GF.w1!=RF.w1	Flamengo 1-0 Botafogo, Botafogo 1-3 Flamengo
+2011	A	table	all	8+8	1	0	-	-	-	-	-	-	-	-	7 matches a club inside the group
+2011	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	pens	A	-	Fluminense 2-2 Boavista (pen. 2-4), Flamengo 1-1 Botafogo (pen. 3-1)
+2011	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	lot	usual	A	-	Boavista 0-1 Flamengo
+2011	B	table	A.a1-8,A.b1-8	8+8	0	1	-	-	-	-	-	-	-	-	8 matches a club, A v B
+2011	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	Vasco 1-0 Olaria, Fluminense 1-1 Flamengo (pen. 4-5)
+2011	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	lot	pens	B	-	Vasco 0-0 Flamengo (pen. 1-3)
+2011	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	usual	*	GF.w1!=RF.w1	dois jogos finais; not if one club wins both turns
+2013	A	table	all	8+8	0	1	-	-	-	-	-	-	-	-	8 matches a club, A v B
+2013	GS	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	better	A^	-	Vasco 3-2 Fluminense, Flamengo 0-2 Botafogo; jogaram pelo empate (melhor campanha)
+2013	GF	ties	GS.w1,GS.w2	-	-	-	-	-	1	listed	better	better	A^	-	Vasco 0-1 Botafogo; Vasco played for the draw
+2013	B	table	A.a1-8,A.b1-8	8+8	1	0	-	-	-	-	-	-	-	-	7 matches a club inside the group
+2013	RS	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	better	B^	-	Botafogo 5-0 Resende, Fluminense 4-1 Volta Redonda; the 1st for the draw
+2013	RF	ties	RS.w1,RS.w2	-	-	-	-	-	1	listed	better	better	B^	-	Botafogo 1-0 Fluminense; Botafogo played for the draw
+2013	F	ties	GF.w1,RF.w1	-	-	-	-	-	2	listed	second	usual	*	GF.w1!=RF.w1	Botafogo won both, não houve necessidade das partidas finais
+2014	A	table	all	16	1	0	-	-	-	-	-	-	-	-	turno único, 15 rodadas (Art. 3)
+2014	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	1º, 4º and 2º, 3º; ida e volta (Art. 4)
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	duas partidas, vencedora de A v vencedora de B (Art. 5)
+2015	A	table	all	16	1	0	-	-	-	-	-	-	-	-	turno único, 15 rodadas (Art. 3)
+2015	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	1º, 4º and 2º, 3º; ida e volta (Art. 4)
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	duas partidas, vencedora de A v vencedora de B (Art. 5)
+2016	A	table	all	8+8	0	1	-	-	-	-	-	-	-	-	64 matches: group A v group B
+2016	C	table	A.a1-4,A.b1-4	8	1	0	-	-	-	-	-	-	-	-	Group C: top 4 of each group, 28 matches
+2016	D	table	A.a5-8,A.b5-8	8	1	0	-	-	-	-	-	-	-	-	Group D: bottom 4 of each group, 28 matches
+2016	TS	ties	C.6,D.1,C.5,D.2	-	-	-	-	-	1	listed	first	usual	*	-	Boavista 1-4 Resende, Volta Redonda 2-1 Macaé
+2016	TF	ties	TS.w1,TS.w2	-	-	-	-	-	1	listed	lot	usual	*	-	Volta Redonda 3-0 Resende
+2016	S	ties	C.1,C.4,C.2,C.3	-	-	-	-	-	1	listed	better	better	C	-	Vasco 2-0 Flamengo, Fluminense 0-1 Botafogo; jogaram pelo empate (1º e 2º)
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	C	-	Botafogo 0-1 Vasco, Vasco 1-1 Botafogo
+2021	P	table	@.12-17	6	2	0	-	-	-	-	-	-	-	-	preliminary stage: top club qualifies, all others are relegated
+2021	A	table	@.1-11,P.1	12	1	0	-	-	-	-	-	-	-	-	11 rodadas, em turno único (Art. 3)
+2021	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate em pontos e saldo
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2021	T	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	better	A	-	5º x 8º, 6º x 7º; vantagem do empate em pontos e saldo
+2021	TF	ties	T.w1,T.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2022	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs, 11 rounds
+2022	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate em pontos e saldo
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2022	T	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	better	A	-	5º x 8º, 6º x 7º; vantagem do empate em pontos e saldo
+2022	TF	ties	T.w1,T.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2023	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs, 11 rounds
+2023	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate em pontos e saldo
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2023	T	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	better	A	-	5º x 8º, 6º x 7º; vantagem do empate em pontos e saldo
+2023	TF	ties	T.w1,T.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2024	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs, 11 rounds
+2024	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate em pontos e saldo
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2024	T	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	better	A	-	5º x 8º, 6º x 7º; vantagem do empate em pontos e saldo
+2024	TF	ties	T.w1,T.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2025	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs, 11 rounds
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1º x 4º, 2º x 3º; vantagem do empate em pontos e saldo
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2025	T	ties	A.5,A.8,A.6,A.7	-	-	-	-	-	2	listed	better	better	A	-	5º x 8º, 6º x 7º; vantagem do empate em pontos e saldo
+2025	TF	ties	T.w1,T.w2	-	-	-	-	-	2	listed	better	pens	A	-	sem vantagem; persistindo o empate, pênalti
+2026	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	36 matches, each club of A plays each club of B
+2026	Q	ties	A.a1,A.a4,A.b1,A.b4,A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	1	listed	first	pens	A	-	A1 x A4, A2 x A3, B1 x B4, B2 x B3; Vasco [Pen 5-3]
+2026	S	ties	Q.w1,Q.w3,Q.w2,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	Vasco v Fluminense, Flamengo v Madureira; penalties (goal.com)
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	lot	pens	A	-	Fluminense 0-0 Flamengo [Pen 4-5]; home side drawn
+2026	T	ties	Q.l1,Q.l3,Q.l2,Q.l4	-	-	-	-	-	2	listed	lot	usual	A	-	Bangu v Volta Redonda, Boavista v Botafogo; home side drawn
+2026	TF	ties	T.w1,T.w2	-	-	-	-	-	1	listed	lot	usual	A	-	Botafogo 3-1 Bangu; home side drawn
+2026	X	table	A.a5-6,A.b5-6	4	2	0	-	-	-	-	-	-	-	-	Group X: 12 matches, Maricá last
+2027	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	two groups, opponents of the other group, six rounds (Art. 3, 4)
+2027	Q	ties	A.a1,A.a4,A.b1,A.b4,A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	1	listed	first	pens	A	-	1A x 4A, 1B x 4B, 2A x 3A, 2B x 3B; penalties (Art. 5)
+2027	S	ties	Q.w1,Q.w3,Q.w2,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	Vencedor de C x Vencedor de E, Vencedor de D x Vencedor de F
+2027	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	better	pens	A^	-	Art. 7: one match, better placed is home, penalties
+2027	T	ties	Q.l1,Q.l3,Q.l2,Q.l4	-	-	-	-	-	2	listed	better	pens	A	-	Perdedor C x Perdedor de E, Perdedor D x Perdedor de F
+2027	TF	ties	T.w1,T.w2	-	-	-	-	-	1	listed	better	pens	A^	-	Art. 11: one match, better placed is home, penalties
+2027	X	table	A.a5-6,A.b5-6	4	2	0	-	-	-	-	-	-	-	-	Art. 14, 15: home and away, last is relegated

@@ -17,8 +17,7 @@ class takes 16 in every season (CLASS_SIZE of season_clubs.c). set_up_rules (vta
 places of the season after it. Evidence: docs/research/2026-10-18-league-sizes.md.
 
 The group classes (BelThird, FraLower, SpaLower, SpaSecondB, PorSecondB, SweSecond, TurSecondB, ItaSerC2a..c,
-BraNatThird, GerRegional), DenSecond (one division of 16, while the real 2nd Divisions
-are groups from 2005/06 with rows of 28 to 32 clubs and the places of the groups), FinFirst (the North and South groups are two objects of one class, 0x593a82, while
+BraNatThird, GerRegional), FinFirst (the North and South groups are two objects of one class, 0x593a82, while
 the table holds one division from 2002) and UsaMls (three groups of 4, season_mls.c) are not here: their sizes are groups.
 """
 
@@ -35,6 +34,7 @@ CLASSES = [
     ("CroA2b", "cro_a2b", 0x516F00, [(0x516DE2, "esi", 16)]),
     ("DenFirst", "den_first", 0x5523B0, [(0x5522A2, "esi", 16)]),
     ("DenPrm", "den_prm", 0x553A00, [(0x5538E2, "esi", 12)]),
+    ("DenSecond", "den_second", 0x554B60, [(0x554A52, "esi", 16)]),
     ("EngConf", "eng_conf", 0x56EDE0, [(0x56ECC2, "esi", 22)]),
     ("EngFirst", "eng_first", 0x572D90, [(0x572C01, "esi", 24)]),
     ("EngPrm", "eng_prm", 0x574B70, [(0x574A32, "esi", 20)]),
@@ -224,6 +224,18 @@ GROWN = {
     "bel_first": (18, 0x41E010, "sequential"),
     "bel_second": (19, 0x41F340, "sequential"),
     "den_prm": (14, 0x552900, "shuffled"),
+    # 0.7.4 slice j2 (X26): DenFirst, 16 clubs to 2010/11, 14 in 2011/12, 12 from 2012/13 (three meetings: the engine makes the
+    # real 33 dates, the class had 30), and from 2020/21 a split after 22 (6+6). The cap stays 16: create_table 0x552290 allocates 16 rows (push 0x3b0 at 0x55229b, the object in
+    # esi from 0x552299) and stores 16 at 0x5522a2; create_schedule 0x5519b0 makes 30 dates for stage -1 only (0x5519ba, D
+    # 0x1e at 0x5519ea, 0x79e bytes at 0x5519e5); set_up_rules 0x5523b0 sets 2 meetings (0x5523bc) and does not write
+    # +0xd9: shuffled.
+    "den_first": (16, 0x5519B0, "shuffled"),
+    # 0.7.4 slice 15b (issue 176): DenSecond, 16 clubs to 2004/05, the groups of 24 to 32 clubs to 2020/21 in one table
+    # (src/recomp_rt/win/season_den_groups.c), then 12 with a split after 22. create_table 0x554a40 allocates 16 rows (push
+    # 0x3b0 at 0x554a4b, the object in esi from 0x554a49) and stores 16 at 0x554a52; create_schedule 0x554170 makes 30
+    # dates for stage -1 (0x55417a, D 0x1e at 0x5541aa, 0x79e bytes at 0x5541a5); set_up_rules 0x554b60 sets 2 meetings
+    # (0x554b6a) and does not write +0xd9: shuffled.
+    "den_second": (32, 0x554170, "shuffled"),
     "fin_prm": (14, 0x5954B0, "shuffled"),
     # Slice 11: Croatia and Greece. The four classes set +0xd9 bit 0x40 in set_up_rules (sequential: 0x514958,
     # 0x515e5a, 0x5eaf04, 0x5ebe4d). CroA1 keeps the class's 16 (10 and 12 clubs in 3 and 4 meetings).

@@ -223,7 +223,7 @@ static int group_stages(uint32_t league, uint32_t out[GROUPS])
     int last = (int32_t)rd32(g_mem, league + LEAGUE_STAGE_NOW);     /* issue 106: two groups hold one stage */
     for (uint32_t k = 0; st_readable(stages) && k < 5 && (int)k <= last; k++) {
         uint32_t s = rd32(g_mem, stages + 4u * k);
-        if (st_readable(s)) out[n++] = s;
+        if (st_readable(s) && g_mem[s + 0x43u] == 2) out[n++] = s;      /* a League_Stage, not a tie of 0.7.4 */
     }
     return n;
 }

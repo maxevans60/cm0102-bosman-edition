@@ -30,4 +30,10 @@ void season_bra_states_reset(void);
  * known (not such a record, a region object that keeps its region, Q603, or a club with no state). */
 int season_bra_states_other_state(uint32_t rec, uint32_t club);
 
+/* 0.7.4 slice 26: the state of a club in the game (its name and its stadium's city). Writes the two letters and a 0
+ * to code and returns 1, or returns 0 with no state. */
+int season_bra_states_club(uint32_t club, char code[3]);
+/* The clubs of a region object's state in pick order, at most max (0: it keeps its region). */
+int season_bra_states_clubs(uint32_t obj, uint32_t *out, int max);
+
 #endif

@@ -26,6 +26,7 @@
 #include "../rt_host.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_fin_first.h"
 #include "season_sizes.h"
 
 #include <stdio.h>
@@ -66,8 +67,13 @@ void o_00593b80(void);
 RT_WRAP(00593b80, fin_first_rules)
 {
     uint32_t self = cpu.ecx;
+    /* 0.7.4 slice 16: an edition of one table has its own clubs, rules and stages (season_fin_first.c). */
+    season_fin_first_before_rules(self);
+    if (rt_unwinding) return;
+    cpu.ecx = self;
     o_00593b80();
-    if (rt_unwinding || !readable(self) || (int32_t)rd32(g_mem, self + COMP_STAGE_NOW) != -1) return;
+    if (rt_unwinding || season_fin_first_after_rules(self)) return;
+    if (!readable(self) || (int32_t)rd32(g_mem, self + COMP_STAGE_NOW) != -1) return;
     int32_t count = (int32_t)rd32(g_mem, self + COMP_STAGE_COUNT);
     int off = no_playoff(self);
     if (off && count == STAGES_PLAYOFF) {

@@ -169,15 +169,15 @@ static void groups(void)
     CHECK(g && g->groups == 8 && g->ko_clubs == 16 && g->byes == 1 && g->base_rounds == 0,
           "Scottish League Cup 2016/17");
     CHECK(season_cup_groups("sco_lge_cup", 2030) == g, "Scottish League Cup after the table");
-    g = season_cup_groups("tur_cup", 2005);
-    CHECK(g && g->base_rounds == 3 && g->groups == 4 && g->ko_clubs == 8, "Turkish Cup 2005/06");
+    /* 0.7.4 slice 23: the cup engine plays the Turkish Cup groups of 2005/06 to 2010/11 and 2024/25 to 2025/26. */
+    CHECK(!season_cup_groups("tur_cup", 2005) && !season_cup_groups("tur_cup", 2010), "Turkish Cup 2005/06 groups here");
     CHECK(!season_cup_groups("tur_cup", 2011), "Turkish Cup 2011/12 has no groups");
     g = season_cup_groups("tur_cup", 2012);
     CHECK(g && g->base_rounds == 4 && g->groups == 2 && g->meetings == 2 && g->ko_clubs == 4, "Turkish Cup 2012/13");
     g = season_cup_groups("tur_cup", 2014);
     CHECK(g && g->base_rounds == 2 && g->groups == 8 && g->ko_clubs == 16, "Turkish Cup 2014/15");
     CHECK(!season_cup_groups("tur_cup", 2017), "Turkish Cup 2017/18 has no groups");
-    CHECK(season_cup_groups("tur_cup", 2024) != NULL, "Turkish Cup 2024/25");
+    CHECK(!season_cup_groups("tur_cup", 2024), "Turkish Cup 2024/25 groups here");
     CHECK(!season_cup_groups("tur_cup", 2026), "Turkish Cup 2026/27 has no groups");
     g = season_cup_groups("eng_auto_cup", 2016);
     CHECK(g && g->groups == 16 && g->per_group == 2 && g->ko_clubs == 32, "EFL Trophy 2016/17");
@@ -363,6 +363,27 @@ static void super_cups(void)
     f = season_new_cup("new_ger_super", 2010);
     CHECK(f && !(f->extra & (NEW_CUP_DOUBLE_CUP_RU | NEW_CUP_DOUBLE_NOT_PLAYED)) && f->round[0].flags == CUP_PENALTIES,
           "DFL-Supercup 2010: league runner-up on a double, penalties after 90 minutes");
+    /* Slice 7b: the home sides, the golden goal of 2002 and the real dates. */
+    f = season_new_cup("new_ger_super", 2010);
+    CHECK(f && (f->extra & NEW_CUP_NEUTRAL), "DFL-Supercup 2010: at Augsburg");
+    f = season_new_cup("new_ger_super", 2023);
+    CHECK(f && (f->extra & NEW_CUP_HOME_FIRST), "DFL-Supercup 2023: at the champion");
+    f = season_new_cup("new_ger_super", 2025);
+    CHECK(f && (f->extra & NEW_CUP_HOME_SECOND), "DFL-Supercup 2025: at the cup winner");
+    for (int e = 2007; e <= 2015; e++) {
+        f = season_new_cup("new_swe_super", e);
+        CHECK(f && (f->extra & NEW_CUP_HOME_FIRST), "Svenska Supercupen %d: at the champion", e);
+    }
+    f = season_new_cup("new_cro_super", 2002);
+    CHECK(f && f->round[0].flags == 0x83, "Croatian Super Cup 2002: golden goal");
+    f = season_new_cup("new_cro_super", 2003);
+    CHECK(f && f->round[0].flags == 0x03, "Croatian Super Cup 2003: no golden goal");
+    f = season_new_cup("new_cro_super", 2014);
+    CHECK(f && (f->extra & NEW_CUP_HOME_SECOND), "Croatian Super Cup 2014: at the cup winner");
+    f = season_new_cup("new_bra_super", 2021);
+    CHECK(f && f->round[0].day == 11 && f->round[0].month == 3, "Supercopa do Brasil: 11 April 2021");
+    f = season_new_cup("new_ita_c2_super", 2012);
+    CHECK(f && f->round[0].day == 19 && f->round[0].month == 4 && f->round[0].gap == 6, "19 and 25 May 2013");
     f = season_new_cup("new_cro_super", 2023);
     CHECK(f && (f->extra & NEW_CUP_DOUBLE_NOT_PLAYED), "Croatian Super Cup 2023: not played on a double");
     const SeasonCupGroups *g = season_cup_groups("new_ita_c2_super", 2008);

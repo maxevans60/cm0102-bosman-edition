@@ -13,6 +13,23 @@ int ita_c_form(int year, const char *text)
     return ITA_C_NONE;
 }
 
+int ita_c_cup_dates(int year, ItaCCupDates *d)
+{
+    /* The semi-finals' first leg (day, month) and gap, the final's first leg and gap, from 2016/17. */
+    static const int dates[][6] = {
+        {22, 2, 14, 29, 3, 28}, {21, 2, 13, 11, 4, 14}, {27, 3, 14, 24, 4, 14}, {29, 1, 14, 8, 4, 14},
+        {29, 1, 14, 8, 4, 14},  {19, 1, 42, 9, 3, 28},  {18, 1, 28, 2, 3, 40},  {24, 1, 35, 19, 3, 14},
+        {22, 1, 21, 25, 3, 14}, {14, 1, 14, 18, 3, 14}};
+    static const int len[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (year < 2016) return 0;
+    const int *x = dates[year > 2025 ? 9 : year - 2016];
+    d->semi_day = x[0], d->semi_month = x[1], d->semi_gap = x[2];
+    d->day = x[3], d->month = x[4], d->gap = x[5];
+    d->draw_day = x[0] + x[2] + 3, d->draw_month = x[1];
+    while (d->draw_day > len[d->draw_month - 1]) d->draw_day -= len[d->draw_month - 1], d->draw_month++;
+    return 1;
+}
+
 int ita_c_better(const ItaCEntrant *a, const ItaCEntrant *b)
 {
     if (a->place != b->place) return a->place < b->place;
@@ -133,7 +150,8 @@ int ita_c_plan(int year, const char *text, const ItaCGroup *g, int groups, ItaCC
     if (cup_ok(g, groups, winner, low)) cup = winner;
     else if (cup_ok(g, groups, runner_up, low)) cup = runner_up;
     else if (nat16) cup.group = best_of_place(g, groups, 3), cup.place = 3;
-    else cup.group = winner.group >= 0 && winner.group < groups ? winner.group : best_of_place(g, groups, 4),
+    else cup.group = year != 2017 && winner.group >= 0 && winner.group < groups ? winner.group
+                                                                               : best_of_place(g, groups, 4),
          cup.place = 4;
     if (cup.group < 0) return 0;
     ItaCEntrant phase[ITA_C_GROUPS][8];
@@ -165,11 +183,11 @@ int ita_c_plan(int year, const char *text, const ItaCGroup *g, int groups, ItaCC
     for (int i = 0; i < groups; i++) p->e[p->n++] = entrant(g, i, 3, ITA_C_KIND_THIRD, 0);
     p->e[p->n++] = entrant(g, cup.group, cup.place, ITA_C_KIND_CUP, 0);
     for (int i = 0; i < groups; i++) p->e[p->n++] = entrant(g, i, 2, ITA_C_KIND_SECOND, 0);
-    int one = year == 2019, nat_legs = one ? 1 : 2;
+    int one = year == 2019, nat_legs = one ? 1 : 2, nat_level = year == 2018 ? ITA_C_LEVEL_RANK : ITA_C_LEVEL_HIGH;
     round_set(p, 0, ITA_C_PAIR_RANK, 1, ITA_C_LEVEL_HIGH, ITA_C_HOME_BETTER, 3 * 6, 10);
     round_set(p, 1, ITA_C_PAIR_RANK, 1, ITA_C_LEVEL_HIGH, ITA_C_HOME_BETTER, 3, 20);
-    round_set(p, 2, ITA_C_PAIR_SEEDED, nat_legs, ITA_C_LEVEL_HIGH, ITA_C_HOME_BETTER, 4, 30);
-    round_set(p, 3, ITA_C_PAIR_SEEDED, nat_legs, ITA_C_LEVEL_HIGH, ITA_C_HOME_BETTER, 3, 120);
+    round_set(p, 2, ITA_C_PAIR_SEEDED, nat_legs, nat_level, ITA_C_HOME_BETTER, 4, 30);
+    round_set(p, 3, ITA_C_PAIR_SEEDED, nat_legs, nat_level, ITA_C_HOME_BETTER, 3, 120);
     if (year == 2018) {
         /* The final four: two drawn ties of two legs, both winners up (one season). */
         p->rounds = 5, p->up = 2, p->intergroup = 1;
@@ -218,7 +236,8 @@ static void place_tie(const ItaCPlan *p, int r, const ItaCSide *s, const int *se
     if (x->home == ITA_C_HOME_DRAWN) pair[t][0] = a, pair[t][1] = b;
     else if (x->home == ITA_C_HOME_BETTER && x->legs == 2) pair[t][0] = worse, pair[t][1] = better;
     else pair[t][0] = better, pair[t][1] = worse;
-    through[t] = pair[t][0] == better ? 0 : 1;
+    int high = x->level == ITA_C_LEVEL_RANK && !side_better(p, s, NULL, better, worse) ? worse : better;
+    through[t] = pair[t][0] == high ? 0 : 1;
 }
 
 /* The 2016/17 second round (it.wikipedia "Lega Pro 2016-2017"): the winners of the first round's ties by group (A

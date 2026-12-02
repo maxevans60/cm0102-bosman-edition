@@ -17,7 +17,10 @@
  * - 2020: the restart after the suspension, 23 matches, nearly all in the conference (the real clubs played 18 to 23).
  * - 2021: the conference 2 or 3 times to 32, then 2 matches with the other conference (34).
  * - 2022: the conference twice (26) and 8 with the other (34). 2023 to 2026: the conference twice to 28 and 6 with
- *   the other (34); 2026 the same (mlssoccer.com, second-source check). */
+ *   the other (34); 2026 the same (mlssoccer.com, second-source check).
+ * - 2027, the sprint season: each club of the conference once, 14 matches, seven at home ("2027 Major League Soccer
+ *   season"; mlssoccer.com "2027 MLS Sprint Season: what to know"). The season 2027-28 and later (2028 on): no source
+ *   for the number of matches, the form of 2026 (Q248). */
 static const MlsSchedule SCHEDULES[] = {
     {2002, 4, 2, 26, 28, 2}, {2003, 4, 2, 26, 30, 2}, {2004, 4, 2, 26, 30, 2}, {2005, 4, 2, 32, 32, 1},
     {2006, 4, 2, 32, 32, 1}, {2007, 2, 2, 30, 30, 1}, {2008, 2, 2, 30, 30, 1}, {2009, 2, 2, 30, 30, 1},
@@ -25,7 +28,7 @@ static const MlsSchedule SCHEDULES[] = {
     {2014, 2, 1, 34, 34, 1}, {2015, 2, 1, 34, 34, 1}, {2016, 2, 1, 34, 34, 1}, {2017, 2, 1, 34, 34, 1},
     {2018, 2, 1, 34, 34, 1}, {2019, 2, 1, 34, 34, 1}, {2020, 1, 0, 23, 23, 1}, {2021, 2, 0, 32, 34, 1},
     {2022, 2, 0, 26, 34, 1}, {2023, 2, 0, 28, 34, 1}, {2024, 2, 0, 28, 34, 1}, {2025, 2, 0, 28, 34, 1},
-    {2026, 2, 0, 28, 34, 1},
+    {2026, 2, 0, 28, 34, 1}, {2027, 1, 0, 14, 14, 1},
 };
 
 /* The play-offs (season, east, west, wild, legs to 8, 4, 2, 1 clubs, final_neutral). legs 0: no such round.
@@ -133,7 +136,7 @@ void season_mls_form(const MlsPlayoff *p, char *out, int size)
 const MlsSchedule *season_mls_schedule(int season)
 {
     if (season < MLS_FIRST_SEASON) return NULL;
-    if (season > MLS_LAST_KNOWN) season = MLS_LAST_KNOWN;
+    if (season > MLS_LAST_KNOWN && season != 2027) season = MLS_LAST_KNOWN;
     for (size_t k = 0; k < sizeof SCHEDULES / sizeof SCHEDULES[0]; k++)
         if (SCHEDULES[k].season == season) return &SCHEDULES[k];
     return NULL;
@@ -408,8 +411,13 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     p->own = own;
     p->other = other;
     orient(p, ord);
+    /* One meeting a pair of a conference is the least (the sprint season of 2027): a conference of more clubs than the
+     * real one then plays as many games as its round robin has. */
+    int least = 0;
+    for (int c = 0; c < 2 && own <= 1 && other <= 0; c++)
+        if (count[c] - 1 > least) least = count[c] - 1;
     for (int i = 0; i < n; i++)
-        if (p->games[i] > s->games) {
+        if (p->games[i] > s->games && p->games[i] > least) {
             snprintf(why, (size_t)why_size, "club %d has %d games of %d", i, p->games[i], s->games);
             return 0;
         }

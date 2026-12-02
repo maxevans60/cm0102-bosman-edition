@@ -26,7 +26,8 @@
  *   10th, the 6th v the 9th, the 7th v the 8th, then the 4th v the lowest winner and the other two winners, one match at
  *   the higher place, the higher place through on a level score), the national phase (the six winners with the three 3rd
  *   and the cup's club, then the five winners with the three 2nd: seeds at home in the second leg and through on a level
- *   aggregate, the other clubs drawn against them, the seeds the new clubs and the best-ranked winner) and the final
+ *   aggregate, in 2018/19 the side of the better place, then points, "con l'unica eventuale eccezione della squadra
+ *   qualificata a questa fase tramite la Coppa Italia Serie C", it.wikipedia "Serie C 2018-2019"; the other clubs drawn against them, the seeds the new clubs and the best-ranked winner) and the final
  *   four (drawn ties of two legs, extra time and penalties). The final: 2017/18 one match at a neutral ground (Pescara);
  *   2018/19 none, the two winners of the final four both go up; 2019/20 every national round one match at the seed's
  *   ground, the semi-finals and the final one match at the better rank's ground (the form played after the 2020 stop);
@@ -35,8 +36,11 @@
  * The cup's club (NAT16, NAT): the Coppa Italia Serie C winner when it ended the season 4th or lower (2016/17: 3rd
  * or lower, the source names only the 1st, the last and the play-out places as excluded) and above the play-out
  * places (it then leaves its group's phase, and the next place joins it), else the runner-up the same way,
- * else (NAT) the 4th of the winner's group, whose 11th joins the group phase, or (NAT16) the best 3rd by points, whose
- * group phase takes the 4th to the 11th. With no cup result: the best 4th (NAT) or 3rd (NAT16) by points. A winner of
+ * else (NAT) the 4th of the winner's group, whose 11th joins the group phase (2017/18: the best 4th of the three groups,
+ * it.wikipedia "Serie C 2017-2018", "in subordine, dalla migliore delle quarte classificate dei tre gironi"; the winner's
+ * group from 2018/19, "Serie C 2018-2019"), or (NAT16) the best 3rd by points, whose group phase takes the 4th to the
+ * 11th. With no cup result: the best 4th (NAT) or 3rd (NAT16) by points (2020/21, the cup not held: it.wikipedia "Serie C
+ * 2020-2021", "la migliore squadra quarta classificata tra i tre gironi"). A winner of
  * the 2nd place in 2016/17 counts as excluded, as in the later rules (lead decision of slice 10). */
 #ifndef RECOMP_SEASON_ITA_C_PLAN_H
 #define RECOMP_SEASON_ITA_C_PLAN_H
@@ -56,8 +60,10 @@ enum { ITA_C_PAIR_RANK = 0, ITA_C_PAIR_BRACKET, ITA_C_PAIR_FIXED16, ITA_C_PAIR_S
 /* The ground. BETTER: one match at the better side, two legs with the better side at home in the second; the better
  * side of a SEEDED round is its seed. DRAWN: as drawn. NEUTRAL: one match at a neutral ground. */
 enum { ITA_C_HOME_BETTER = 0, ITA_C_HOME_DRAWN, ITA_C_HOME_NEUTRAL };
-/* A level tie. PEN: extra time and penalties, no away goals. HIGH: the better side through (no extra time). */
-enum { ITA_C_LEVEL_PEN = 0, ITA_C_LEVEL_HIGH };
+/* A level tie. PEN: extra time and penalties, no away goals. HIGH: the better side through (no extra time); the better
+ * side of a SEEDED round is its seed. RANK: the side of the better place, then points, through, also when it is not the
+ * seed (2018/19, the national phase). */
+enum { ITA_C_LEVEL_PEN = 0, ITA_C_LEVEL_HIGH, ITA_C_LEVEL_RANK };
 enum { ITA_C_KIND_GROUP = 0, ITA_C_KIND_SECOND, ITA_C_KIND_THIRD, ITA_C_KIND_FOURTH, ITA_C_KIND_CUP };
 
 typedef struct {
@@ -93,6 +99,18 @@ typedef struct { int group, place; } ItaCCupClub;
 
 /* The form of the rules row of season `year` (its start year) and playoffs text, and the plan's fixed parts. */
 int ita_c_form(int year, const char *playoffs_text);
+
+/* The Coppa Italia Serie C semi-finals and final of the season from `year`, in the spring of year + 1: the day and month
+ * (1 to 12) of the first legs, the days to the second legs, and the day of the final's draw (3 days after the semi-finals).
+ * The original's dates (semi-finals 11 and 25 April, final about 9 and 16 May) end after the groups, so the winner was not
+ * known when the play-off was drawn. Real dates, it.wikipedia "Coppa Italia Lega Pro 2016-2017", "Coppa Italia Serie C
+ * 2017-2018" to "2025-2026" (one date for both semi-finals; 2017/18 had 21 February and 6 March). The final of 2019/20 (one
+ * match on 27 June 2020, after the stop) takes 8 and 22 April, and 2026/27 on the dates of 2025/26 (inference). 0 before
+ * 2016. */
+typedef struct {
+    int semi_day, semi_month, semi_gap, draw_day, draw_month, day, month, gap;
+} ItaCCupDates;
+int ita_c_cup_dates(int year, ItaCCupDates *d);
 
 /* The plan of the season: GROUP8 takes groups 1 (the host group's table as g[0]), the others 3. Returns 0 when the play-off
  * is not held: no form, or a group too small for its places. */

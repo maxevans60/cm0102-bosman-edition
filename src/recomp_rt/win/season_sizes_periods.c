@@ -47,6 +47,7 @@
  * The base game and RECOMP_LEAGUE_SIZES=off: every function returns the original (season_sizes_on). */
 #include "win.h"
 #include "../rt_host.h"
+#include "season_bel_playoffs.h"
 #include "season_change.h"
 #include "season_league.h"
 #include "season_ned_playoff.h"
@@ -228,7 +229,8 @@ void season_periods_winners(uint32_t obj)
  * Division B" to "2019-20 ...": Antwerp v Roeselare 2017, Beerschot Wilrijk v Cercle Brugge 2018, Beerschot Wilrijk
  * v Mechelen 2019, Beerschot v OH Leuven 2020), so the final plays in each. Known limit (0.7.3): the class gives a
  * later period to the best club with no period title (0xfe in the later tables), so in a game a club never wins both;
- * the real rule sent such a club up with no final. */
+ * the real rule sent such a club up with no final. 0.7.4 slice 13: season_bel_second_po.c reads the period tables
+ * themselves, so there such a club goes up with no final. */
 uint32_t rt_bel_playoff_stage(uint32_t obj, uint32_t original)
 {
     if (!season_sizes_on()) return original;
@@ -320,7 +322,12 @@ void o_005f73d0(void);
 RT_WRAP(005f73d0, hol_first_stage_match) { with_handler(o_005f73d0); }
 
 void o_00420d40(void);
-RT_WRAP(00420d40, bel_second_stage_match) { with_handler(o_00420d40); }
+RT_WRAP(00420d40, bel_second_stage_match)
+{
+    int stage = (int8_t)g_mem[cpu.esp + 8];
+    if (stage >= 0 && season_bel_second_stage(cpu.ecx, stage)) rt_jump(0x0048e380u);    /* 0.7.4 slice 13 */
+    else with_handler(o_00420d40);
+}
 
 /* The last stage of a season: League::update_for_date 0x6849aa ends it when +0x30 reaches +0x2c - 1 (0x6849d1..
  * 0x6849da) and else calls advance_stage, which makes the same test (HolFirst 0x5f6659, BelSecond 0x4201a0), as does

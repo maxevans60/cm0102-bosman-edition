@@ -3,6 +3,7 @@
 #include "win.h"
 #include "season.h"
 #include "season_names.h"
+#include "season_calendar_move.h"
 #include "season_change.h"
 #include "season_rules.h"
 #include "season_comps.h"
@@ -347,7 +348,7 @@ int season_names_rename_object(uint32_t obj, int season, char *old, size_t room)
     int n = 0;
     uint32_t rec = rd32(g_mem, obj + 4);
     if (!season_game_changes() || !readable(rec) || !object_place(obj, &file, &n)) return 0;
-    const NameRow *r = row_of(file, season, n);
+    const NameRow *r = row_of(file, season_move_names_season(file, season), n);
     if (!r) return 0;
     if (old && room) snprintf(old, room, "%.*s", (int)LONG_SIZE - 1, win_str(rec + LONG_AT));
     return rename_record(rec, r);
@@ -369,7 +370,7 @@ int season_names_apply(int season)
         for (s = 0; s < nseen && strcmp(seen[s].file, file); s++) {}
         if (s < nseen) k = seen[s].count++;
         else if (nseen < 512) seen[nseen].file = file, seen[nseen++].count = 1;
-        const NameRow *r = row_of(file, season, k);
+        const NameRow *r = row_of(file, season_move_names_season(file, season), k);
         if (r) changed += rename_record(rec, r);
     }
     fprintf(stderr, "recomp: names of %d/%02d: %d competition records renamed\n", season, (season + 1) % 100,

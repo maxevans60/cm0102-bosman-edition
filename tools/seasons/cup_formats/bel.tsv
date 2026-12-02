@@ -1,10 +1,15 @@
-file	season	rounds	types	entry	sentence
-bel_fa_cup	2002	8	. . . . . L L E	-	The Belgian Cup quarter-finals and semi-finals are over two legs. The final is a single match.
-bel_fa_cup	2012	10	. . . . . . . L L E	32 16 16 16 16 16 0 0 0 0	The Belgian Cup now has ten rounds. The top flight enters in the sixth round, the last 32.
-bel_fa_cup	2015	10	P P P E E E E E L E	32 16 16 16 16 16 0 0 0 0	The Belgian Cup quarter-finals are single matches again. Ties in rounds 1 to 3 go straight to penalties after 90 minutes.
-bel_fa_cup	2020	11	P P P P E E E E E E E	32 16 16 0 8 24 16 0 0 0 0	The Belgian Cup has a preliminary round this season, and the semi-finals are single matches.
-bel_fa_cup	2021	11	P P P P E E E E E L E	32 16 16 0 8 24 16 0 0 0 0	The Belgian Cup semi-finals are over two legs again.
-bel_fa_cup	2022	10	P P P E E E E E L E	32 16 16 16 16 16 0 0 0 0	The Belgian Cup has ten rounds again, with no preliminary round.
-bel_fa_cup	2023	10	P P P P E E E E L E	32 16 16 16 16 16 0 0 0 0	Belgian Cup ties in rounds 1 to 4 now go straight to penalties after 90 minutes.
-bel_fa_cup	2025	10	P P P E E E E E L E	32 16 16 16 16 16 0 0 0 0	Belgian Cup ties in round 4 have extra time again.
-bel_fa_cup	2026	11	P P P E E E E E E L E	20 6 8 8 52 2 16 0 0 0 0	The Belgian Cup now has eleven rounds. Two Pro League clubs enter in round 6 and the other 16 in round 7, the last 32.
+file	season	rounds	types	entry	groups	sentence
+bel_fa_cup	2002	8	. . . . . L L E	-	-	The Belgian Cup quarter-finals and semi-finals are over two legs. The final is a single match.
+bel_fa_cup	2012	10	P P P . . . . L L E	220 2 36 18 0 16 0 0 0 0	-	The Belgian Cup now has ten rounds. The top flight enters in the sixth round, the last 32.
+bel_fa_cup	2013	10	P P P . . . . L L E	208 8 36 18 0 16 0 0 0 0	-	The Belgian Cup has 286 clubs this season, eight of them with a bye in the first round.
+bel_fa_cup	2014	10	P P P . . . . L L E	222 1 36 18 0 16 0 0 0 0	-	The Belgian Cup has 293 clubs this season.
+bel_fa_cup	2015	10	P P P E E E E E L E	224 0 36 18 0 16 0 0 0 0	-	The Belgian Cup quarter-finals are single matches again. Ties in rounds 1 to 3 go straight to penalties after 90 minutes.
+bel_fa_cup	2016	10	P P P E E E E E L E	224 48 16 0 8 16 0 0 0 0	-	The Belgian Cup now has 312 clubs. The second tier enters in the fifth round.
+bel_fa_cup	2019	10	P P P E E E E E L E	224 48 12 4 7 16 0 0 0 0	-	The Belgian Cup has 311 clubs this season.
+bel_fa_cup	2020	11	P P P P E E E E E E E	4 218 50 16 0 8 16 0 0 0 0	-	The Belgian Cup has a preliminary round this season, and the semi-finals are single matches.
+bel_fa_cup	2021	11	P P P P E E E E E L E	6 217 48 17 0 8 16 0 0 0 0	-	The Belgian Cup semi-finals are over two legs again.
+bel_fa_cup	2022	11	P P P P E E E E E L E	16 208 48 18 0 8 16 0 0 0 0	-	The Belgian Cup has 314 clubs, 16 of them in a preliminary round. Two top flight clubs enter in the fifth round.
+bel_fa_cup	2023	11	P P P P E E E E E L E	204 62 50 14 0 12 16 0 0 0 0	-	The Belgian Cup now has eleven rounds. The top flight enters in the seventh round, the last 32. Ties in rounds 1 to 4 go straight to penalties after 90 minutes.
+bel_fa_cup	2024	11	P P P P E E E E E L E	140 62 44 21 0 13 16 0 0 0 0	-	The Belgian Cup now has 296 clubs.
+bel_fa_cup	2025	12	P P P P E E E E E E L E	52 88 63 46 23 0 13 16 0 0 0 0	-	The Belgian Cup has a preliminary round again. Ties in round 4 have extra time again.
+bel_fa_cup	2026	11	P P P E E E E E E L E	116 64 45 23 0 13 16 0 0 0 0	-	The Belgian Cup now has 277 clubs and eleven rounds, with no preliminary round. Two Pro League clubs enter in round 6 and the other 16 in round 7.

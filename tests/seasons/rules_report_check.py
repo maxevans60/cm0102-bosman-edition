@@ -314,8 +314,8 @@ def two_winners_first(r):
 
 def finalists_up(r):
     """Gap row 57 and open item 249 (0.7.2): 1 for a row whose play-off of its top 8 sends its two finalists up and
-    has no direct place (Série B 2002 to 2005: up 2, play-off places 1 to 8), else 0. The game plays it with +0xbe 0
-    and +0xbf 8, and both finalists go up (season_playoffs_finalists_up, src/recomp_rt/win/season_sizes_bra.c)."""
+    has no direct place (Série B 2002 to 2005: up 2, play-off places 1 to 8; 2003 to 2005 the first two of a final
+    group, 0.7.4 slice 21), else 0. The game plays it with +0xbe 0 and +0xbf 8, and both go up (season_playoffs_finalists_up, src/recomp_rt/win/season_sizes_bra.c)."""
     e = league_playoffs().get(r["id"])
     if e is None or r["up"] != 2 or encode_leagues.count(e["po_up"]) != 8:
         return 0
@@ -331,6 +331,10 @@ def not_played(r):
     league_stalls: such a row counts as not held."""
     return NOT_PLAYED in (r.get("notes") or "")
 
+
+# 0.7.4 slice 22: the leagues of a short calendar move play two seasons of one edition (season_calendar_move.h): the
+# season of 2026 (row 2025/26) and the season 2026/27 of Japan are both edition 2026.
+REPEATED_EDITIONS = {("jap_j1", 2026), ("jap_j2", 2026)}
 
 # The calendar-year leagues whose start report (1 August) is not read by league_stalls: they hold the year before at
 # 1 August and move on by the end of the season (run 8b, 2019 start: arg_prm 2020 at the 2021/22 start, 2021 at its end).
@@ -606,8 +610,9 @@ def new_division_alias(division, season, rows):
         return "Spanish Second Division B"
     if division in ("Portuguese Second Division B North", "Portuguese Second Division B Central"):
         r = row("por_second_b")
-        if r and isinstance(r[0]["clubs"], int) and r[0]["clubs"] <= 30:
-            return "Portuguese Second Division B"
+        if r and isinstance(r[0]["clubs"], int) and (r[0]["clubs"] <= 30 or
+                                                     2005 <= season <= 2008 or 2013 <= season <= 2020):
+            return "Portuguese Second Division B"       # 0.7.4 slice 12c: the real series, one list in North
     return division
 
 
@@ -850,7 +855,8 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
     """The leagues that the game keeps in an old edition or leaves out (0.7.4 slice 1b: the K League stayed in 2005
     for a whole start and the row-by-row compare passed it, because it skips an object whose edition is outside
     the season's window). From the end format lines, for each league (a file of a format row of kind league) in a
-    season where the table holds it (a row that is not accepted, not not_held and not not_played):
+    season where the table holds it (a row that is not not_held and not not_played; an accepted row counts, because
+    it accepts only the play-off against a division outside the game):
     - an end line with an edition before season - 1: "<file>: no format line for season Y";
     - an end line that repeats the edition of the season before: "<file>: the format line of season Y repeats
       edition E of season Y-1";
@@ -874,7 +880,6 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
             nation_of.setdefault(file, r["nation"])
             t = table.get(r["id"])
             if (t and t["kind"] == "league" and t["shape"] not in FORMAT_SKIP
-                    and not t["status"].startswith("accepted")
                     and nation_in(r["nation"], nations) and "not_held" not in (r["clubs"], r["format"])
                     and not not_played(r) and season in held_seasons and file in row_files(r)):
                 held[file][season] = r
@@ -893,7 +898,7 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
                 if year < season - 1:
                     out.append(f"{file}: no format line for season {season} (slot {slot} holds edition {year}, the "
                                f"league did not move on; row {rows[season]['id']})")
-                elif editions.get(season - 1) == year:
+                elif editions.get(season - 1) == year and (file, year) not in REPEATED_EDITIONS:
                     out.append(f"{file}: the format line of season {season} repeats edition {year} of season "
                                f"{season - 1} (slot {slot}, row {rows[season]['id']})")
             elif real and real[0] < season and not any(1900 <= e.get(season, 0) <= 2200 for e in same):
@@ -916,7 +921,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
     phase whose edition plays that row (a calendar row: the line whose year is the real season). The game's key and
     the row's shape (tools/seasons/make_format_table.py) must be the same (make_format_table.same). A file with two
     or more objects that hold the season's edition plays "groups" (one object per group): their "table" counts as
-    groups. A row that differs fails, unless its status is open (listed) or accepted under L5. nations: the rows of
+    groups. A row that differs fails, unless its status is open (listed) or accepted under L5
+    (make_format_table.accepts: only the missing division's play-off may differ). nations: the rows of
     these nations only (the nation filter of a slice). edits: {row id: shape} for the test of a wrong row. release:
     an open row of the run fails too (L6: the release fails while any row is open). items: the items in place of the
     items file (the self-test)."""
@@ -1134,7 +1140,7 @@ def format_self_test():
     if not any("eng_prm: no format line for season 2012" in x for x in got):
         bad.append(f"eng_prm with no line in 2012: no 'no format line' failure: {got}")
     # A file with no end line at all (eng_first, in a run that holds England), a slot that held an edition and shows
-    # 0 or 2998 later, and the rows that must not fail: not held, not played, accepted, a dormant slot, a division
+    # 0 or 2998 later, and the rows that must not fail: not held, not played, a dormant slot, a division
     # that the rules report lists as not_in_game (fra_cfa).
     def second_slot(file, editions):
         for i, year in enumerate(editions):
@@ -1177,8 +1183,8 @@ def format_self_test():
     s, c = run_of("eng_first", 2026, [2026, 2026])
     if not any(x.startswith("eng_first:") for x in fc(s, c, rows)[0]):
         bad.append("a stuck eng_first (P01 done) does not fail")
-    if any(x.startswith("eng_first:") for x in fc(s, c, rows, items=accepted)[0]):
-        bad.append("a stuck eng_first whose rows are accepted fails")
+    if not any(x.startswith("eng_first:") for x in fc(s, c, rows, items=accepted)[0]):
+        bad.append("a stuck eng_first whose rows are accepted does not fail")
     held = next(r for r in rows if r["comp_file"] == "aus_nsl" and r["season"] == 2004)   # a row that says not_held
     s, c = run_of("aus_nsl", 2003, [2001, 2001, 2001, 2001])
     if any(x.startswith("aus_nsl:") and ("for season 2004" in x or "line of season 2004" in x)
@@ -1197,6 +1203,7 @@ def format_self_test():
             bad.append(f"same({want!r}, {game!r}) is not {ok}")
     x20 = "accepted: outside the game: clubs (2001 start: 11 clubs, 2005 start: 13 clubs)"
     p54 = "accepted: outside the game: K League 2"
+    p48 = "accepted: outside the game: 3. HNL and 2. NL"
     for st, want, game, start, ok in (
             (x20, "split:8+8", "split:7+6", 2005, True), (x20, "split:8+8", "split:7+6", 2010, False),
             (x20, "split:8+8", "split:5+5", 2001, False), (x20, "split:8+8", "split:6+5", 2001, True),
@@ -1205,7 +1212,32 @@ def format_self_test():
             (p54, "split:6+6 playout", "split:6+6", 2016, True),
             (p54 + "; " + x20, "split:7+7 playout", "split:7+6", 2005, True),
             (p54 + "; " + x20, "split:7+7 playout", "split:7+6 title:6", 2005, False),
-            (p54 + "; " + x20, "split:7+7 playout", "table", 2005, False)):
+            (p54 + "; " + x20, "split:7+7 playout", "table", 2005, False),
+            (p54 + "; " + x20, "split:7+7 playout:1", "split:7+6 playout:2", 2005, False),
+            (x20, "split:7+7 playout:1", "split:7+6", 2005, False),
+            # Audit H of 0.7.4: an accepted row hides no other piece (the old key of ire_first 2010 in the first run).
+            (p54, "table form:2v3.1a,1vW1.2a ladder:2 playout:1", "table ladder:2", 2010, False),
+            (p54, "table form:2v3.1a,1vW1.2a ladder:2 playout:1", "table form:2v3.1a,1vW1.2a ladder:2", 2010, True),
+            (p54, "table form:2v3.1a,1vW1.2a ladder:2 playout:1", "table form:2v3.2a,1vW1.2a ladder:2", 2010, False),
+            (p54, "split:6+6 ladder:1 playout:1", "split:6+6 ladder:2", 2021, False),
+            (p54, "split:6+6 ladder:1 playout:1", "split:6+6", 2021, False),
+            (p54, "split:6+6 ladder:1 playout:1", "split:6+6 ladder:1 playout:2", 2021, False),
+            (p54, "split:6+6 ladder:1 playout:1", "table ladder:1", 2021, False),
+            (p54, "table form:17v4.2b,18v3.2b ladder:2", "table ladder:2", 2010, False),
+            (p54, "table form:17v4.2b,18v3.2b ladder:2", "table form:17v3.2b,18v4.2b ladder:2", 2010, False),
+            (p54, "split:6+4+6 europe form:1of:1v2.1a|2v5.1a playout:1", "split:6+4+6 europe:4 form:2v5.1a", 2025, True),
+            (p54, "split:6+4+6 europe form:1of:1v2.1a|2v5.1a playout:1", "split:6+4+6 europe:4 form:1v2.2a", 2025, False),
+            (p54, "cup rounds:7", "cup rounds:6", 2010, False), (p54, "cup rounds:7", "cup", 2010, False),
+            (p54, "gap ladder:3 playout:1", "split:5+5 ladder:3", 2016, True),
+            (p54, "table", "table playout:1", 2016, False),
+            # Audit I of 0.7.4: a row of P48 does not hide the ties of P47 (cro_a2a 2001/02 and 2002/03).
+            (p48, "table form:N1vA11.2f,S1vA12.2f ladder:1 playout:1", "table form:N1vA11.2f,S1vA12.2f ladder:1", 2001, True),
+            (p48, "table form:N1vA11.2f,S1vA12.2f ladder:1 playout:1", "table form:S1vA11.2f,N1vA12.2f ladder:1", 2001, False),
+            (p48, "table form:N1vA11.2f,S1vA12.2f ladder:1 playout:1", "table ladder:1", 2001, False),
+            (p48, "split:6+6 form:N1vS1.2a,LvA11.2a ladder playout", "split:6+6 form:N1vS1.2f,LvA11.2a ladder:1", 2002, False),
+            (p48, "split:6+6 form:N1vS1.2a,LvA11.2a ladder playout", "split:6+6 form:N1vS1.2a,LvA11.2a", 2002, False),
+            (p48, "split:6+6 form:N1vS1.2a,LvA11.2a ladder playout", "split:6+6 form:N1vS1.2a,LvA11.2a ladder:1", 2002, True),
+            (p54, "table ladder:3 playout:1", "split:5+5 ladder:3", 2016, False)):
         if make_format_table.accepts(st, want, game, start) != ok:
             bad.append(f"accepts({st!r}, {want!r}, {game!r}, {start}) is not {ok}")
     for text in bad:

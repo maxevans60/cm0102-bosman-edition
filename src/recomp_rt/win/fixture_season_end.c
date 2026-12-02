@@ -78,12 +78,16 @@
 #include "win.h"
 #include "../rt.h"
 #include "../rt_host.h"
+#include "season_bra_champ.h"
 #include "season_subgroups.h"
+#include "season_jap_vision.h"
+#include "season_den_groups.h"
 #include "season_change.h"
 #include "season_names.h"
 #include "fixture_season_end.h"
 #include "duty_log.h"
 #include "season_ned_playoff.h"
+#include "season_arg_cal.h"
 #include "season_sizes_arg.h"
 
 #include <stdio.h>
@@ -170,7 +174,8 @@ static int update_day(uint32_t rec)
     for (int e = 0; e < ENTRY_COUNT; e++) {
         int n = season_change_entry_comps(e, comps, 128);
         for (int i = 0; i < n; i++)
-            if (comps[i] == obj) return (int16_t)rd16(g_mem, ENTRIES + ENTRY_SIZE * (uint32_t)e + ENTRY_UPDATE_DAY);
+            if (comps[i] == obj)
+                return season_arg_cal_change_day(obj, (int16_t)rd16(g_mem, ENTRIES + ENTRY_SIZE * (uint32_t)e + ENTRY_UPDATE_DAY));
     }
     return -1;
 }
@@ -790,7 +795,9 @@ static void nearby_today_test(void)
 void fixture_season_end_add_fixture(void)
 {
     /* 0.7.3 item 291 and 0.7.4 S14: a round of two zones or subgroups with no match here (one club twice) */
-    if (season_arg_second_drop_fixture(rt_arg(0)) || season_subgroups_drop_fixture(rt_arg(0))) {
+    if (season_arg_second_drop_fixture(rt_arg(0)) || season_subgroups_drop_fixture(rt_arg(0)) ||
+        season_jap_vision_drop_fixture(rt_arg(0)) || season_den2_drop_fixture(rt_arg(0)) ||
+        season_bra_champ_drop_fixture(rt_arg(0))) {
         rt_ret_stdcall(1, 2);
         return;
     }

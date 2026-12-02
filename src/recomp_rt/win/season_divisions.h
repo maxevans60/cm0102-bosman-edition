@@ -46,9 +46,29 @@ int season_divisions_group_form(uint32_t obj);
 /* Portugal's tier 3 in a season: 0 with no extra division (no flag), 1 the class's zones, 2 the two groups of the new
  * form (Liga 3). The Segunda Liga reads it at its set_up_rules, before the tier's object exists in a new game. */
 int season_divisions_por_tier(int season);
+/* Portugal's real series of a season (0.7.4 slice 12c): the count and the clubs of each, or 0 (the class's three zones,
+ * Liga 3, changing rules off or no extra division). And the count when an object plays that layout now. */
+int season_divisions_por_series(int season, int *sizes);
+int season_divisions_por_layout(uint32_t obj);
+/* The series that an object builds now: the real sizes less the clubs that the database lacks (L28). Only for the code
+ * that runs in its constructor or start_new_season. */
+int season_divisions_por_built(uint32_t obj, int *sizes);
+/* L28: the least clubs of a division that plays with the real clubs of its list alone at a new game (no stand-in for a
+ * club that the database lacks), or -1 for any other division. */
+int season_divisions_real_least(const char *division, int season);
+/* The real clubs that a new game's lists of such divisions found: with too few for one table (2; Liga 3: 4) the extra
+ * division of Portugal is not played. */
+void season_divisions_real_total(int season, int total);
+/* Around the reserve sides' season change of PorPrm (0x7d0320): 1 before, 0 after. */
+void season_divisions_por_swap(int begin);
 
 #include "season_change.h"
 extern const SeasonRuleKind season_kind_divisions;
+
+struct SeasonCompDef;
+/* 1 for the def of the second Greek group while its object waits for GrePrm's start_new_season of this pass (gre_make
+ * gave none; gre_swap makes it with the clubs of both groups, 0.7.4 slice 14). */
+int season_divisions_gre_waits(const struct SeasonCompDef *d);
 
 /* 1 when the new divisions play (season games, RECOMP_NEW_DIVISIONS not off). */
 int season_divisions_on(void);

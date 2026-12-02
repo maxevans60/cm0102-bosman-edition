@@ -92,6 +92,12 @@ never from November 2020 (2 to 3 percent). Measured on the test databases, 2026-
   and last league day.
 - **Q605 Moves.** The 12 new championships have no promotion or relegation. This slice writes no club +0x60, so the
   original's exchange 0x42b130 works on the original records as before.
+  0.7.4 slice 21c changes this for the seven championships of one state that play a real form (São Paulo, Rio, Minas,
+  Rio Grande do Sul, Paraná, Bahia, Pernambuco): at each new edition the clubs that play get the championship record and
+  the others the lower record (season_bra_champ.c). The readers of +0x60 also include `comp_util_is_league_division`
+  0x4b076a (the first row's club), `compare_club_honours` 0x4c03ca, `FIXTURE_MANAGER::add_fixture` 0x5aa746 (a home
+  club's weekday) and `match_day_is_fixture_of_human_interest` 0x6b6327. A save of 0.7.4 loaded in an older build shows
+  the box at 0x43cdf3 at the next change when a record holds fewer clubs than the class's count.
 - **Q606 Cups.** The Copa do Brasil and the Champions Cup keep the original's 12 objects and records. The places
   that come from the three composite objects now come from one state each. The clubs of the 12 new states keep their
   region record, so `BraCup::select_entrants` 0x427f00 still finds them by record.

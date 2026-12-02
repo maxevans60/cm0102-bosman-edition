@@ -34,8 +34,13 @@
  * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342). */
 #include "win.h"
 #include "season.h"
+#include "season_fin_first.h"
+#include "season_con_champ.h"
+#include "season_ofc_champ.h"
 #include "season_change.h"
 #include "season_cups.h"
+#include "season_cup_forms.h"
+#include "season_cup_forms_game.h"
 #include "season_pol_first.h"
 #include "season_intl.h"
 
@@ -262,6 +267,8 @@ static void merge_auto_halves(uint32_t cup)
 void season_cup_groups_table(uint32_t cup, uint32_t stage, uint32_t count_ptr)
 {
     if (stage != 0xffu || count_ptr != cup + CUP_ROUND_COUNT || !season_game() || !readable(cup)) return;
+    if (season_cup_form_is(format_file(cup))) return;   /* 0.7.4 slice 26: the form made its stages */
+    if (season_cup_phases_owns(cup)) return;    /* 0.7.4 slice 23: the cup engine plays this season's phases */
     const SeasonCupGroups *g = format_at(cup, cup_season(cup));
     int32_t had = (int32_t)rd32(g_mem, cup + CUP_STAGE_COUNT), class_count = is_auto_cup(cup) ? 2 : 0;
     Cpu saved = cpu;
@@ -731,6 +738,8 @@ static int before_draw(uint32_t cup, const SeasonCupGroups *g)
 
 int season_cup_groups_advance(uint32_t cup)
 {
+    if (season_cup_forms_advance(cup)) return 1;    /* 0.7.4 slice 26: the next step of a new cup's form */
+    if (season_cup_phases_advance(cup)) return 1;   /* 0.7.4 slice 23: the next phase of the cup engine */
     const SeasonCupGroups *g = layout(cup);
     if (!g) return 0;
     int32_t now = (int32_t)rd32(g_mem, cup + CUP_STAGE_NOW);
@@ -744,6 +753,9 @@ int season_cup_groups_advance(uint32_t cup)
 
 uint32_t season_cup_groups_ko(uint32_t cup)
 {
+    uint32_t final = season_cup_phases_ko(cup);     /* 0.7.4 slice 23: the final knockout of the cup engine */
+    if (!final) final = season_cup_forms_last(cup);     /* 0.7.4 slice 26 */
+    if (final) return final;
     /* 0.7.4 slice 25: one group and no knockout (draw_knockout): the group, once the cup ended with it (+0x2c 1, so
      * layout() no longer holds; the format of the season does). Slot 12 of the League_Stage vtable 0x96d0f0
      * (+0x30, at 0x96d120) is League::record_season_honours 0x684640: the group's first and second are the winner
@@ -766,6 +778,10 @@ uint32_t season_cup_groups_ko(uint32_t cup)
 void season_cup_groups_load(uint32_t cup)
 {
     if (!season_game() || !readable(cup) || readable(rd32(g_mem, cup + CUP_STAGES))) return;
+    season_cup_forms_load(cup);                     /* 0.7.4 slice 26 */
+    if (rt_unwinding || readable(rd32(g_mem, cup + CUP_STAGES))) return;
+    season_cup_phases_load(cup);                    /* 0.7.4 slice 23: a season of the cup engine's phases */
+    if (rt_unwinding || readable(rd32(g_mem, cup + CUP_STAGES))) return;
     int year = (int16_t)rd16(g_mem, cup + CUP_YEAR);
     if (!format_at(cup, season_changing_rules() ? year : season_start_year()) &&
         !format_at(cup, season_changing_rules() ? year - 1 : season_start_year()))
@@ -810,6 +826,7 @@ void season_cup_groups_mapped(uint32_t self)
     if (rt_unwinding || !readable(self)) return;
     uint32_t eax = cpu.eax;
     mark_later_slots(self);
+    season_cup_phases_mapped(self);                 /* 0.7.4 slice 23 */
     cpu.eax = eax;
 }
 
@@ -817,7 +834,8 @@ void season_cup_groups_mapped(uint32_t self)
 RT_WRAP(00519890, groups_staff_records)
 {
     uint32_t self = cpu.ecx;
-    if (!layout(self)) {
+    if (!layout(self) && !season_con_champ_playing(self) && !season_cup_phases_owns(self) &&
+        !season_cup_forms_owns(self)) {      /* 0.7.4 slice 23: the cup engine's phases too */
         o_00519890();
         return;
     }
@@ -863,7 +881,9 @@ RT_WRAP(00595160, groups_stage_honours)
 {
     if (season_intl_ofc_honours(cpu.ecx)) return;   /* the OFC Nations Cup of one group (season_intl_ofc.c) */
     if (season_pol_first_honours(cpu.ecx)) return;  /* the Ekstraklasa in one table (season_pol_first.c) */
+    if (season_fin_first_honours(cpu.ecx)) return;  /* the Ykkonen in one table (season_fin_first.c) */
     uint32_t self = cpu.ecx, ko = season_cup_groups_ko(self);
+    if (!ko) ko = season_ofc_champ_final(self);
     if (!ko) {
         o_00595160();
         return;

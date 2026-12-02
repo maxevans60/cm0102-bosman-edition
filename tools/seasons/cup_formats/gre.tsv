@@ -1,0 +1,24 @@
+file	season	rounds	types	entry	groups	sentence
+gre_cup	2002	6	L L L L L E	52 -6 0 0 0 0	-	The Greek Cup has no group stage now: 52 clubs play two-leg ties from the first round. The final is a single match.
+gre_cup	2004	7	L L L L L L E	64 -28 2 0 0 0 0	-	The Greek Cup now has 66 clubs and an extra round. The Super League clubs enter in the round of 32.
+gre_cup	2005	8	E E E E R L L E	2 31 16 16 0 0 0 0	-	Greek Cup ties are now single matches up to the round of 16, which has replays. The quarter-finals and semi-finals are over two legs.
+gre_cup	2006	8	E E E E R L L E	32 18 -13 17 0 0 0 0	-	The Greek Cup now has 67 clubs, with an additional round before the round of 32.
+gre_cup	2007	8	E E E E R L L E	34 19 -14 16 0 0 0 0	-	The Greek Cup now has 69 clubs.
+gre_cup	2008	8	E E E E R L L E	36 18 -14 16 0 0 0 0	-	The Greek Cup now has 70 clubs.
+gre_cup	2009	8	E E E E E R L E	36 18 -14 16 0 0 0 0	-	The Greek Cup round of 16 is a single match this season. The quarter-finals have replays.
+gre_cup	2010	8	E E E E R L L E	30 21 -14 16 0 0 0 0	-	The Greek Cup round of 16 has replays again, and the quarter-finals are over two legs.
+gre_cup	2011	8	E E E E E E L E	10 31 -14 16 0 0 0 0	-	The Greek Cup now has 57 clubs. Ties are single matches up to the quarter-finals.
+gre_cup	2012	7	E E L L L L E	46 -9 16 0 0 0 0	-	The Greek Cup ties from the round of 32 to the semi-finals are now over two legs.
+gre_cup	2013	6	E L L L L E	28 18 0 0 0 0	-	The Greek Cup now has 46 clubs and one single-match round.
+gre_cup	2014	6	L G L L L E	28 18 16 0 0 0	g=8 m=1 p=2	The Greek Cup now has a group stage: eight groups of four after a two-leg preliminary round. The top two go to the round of 16.
+gre_cup	2015	6	L G L L L E	4 30 16 0 0 0	g=8 m=1 p=2	The Greek Cup now has 34 clubs: four play a preliminary round before the eight groups.
+gre_cup	2017	6	L G L L L E	2 31 16 0 0 0	g=8 m=1 p=2	Two Greek Cup clubs play the preliminary round this season.
+gre_cup	2018	8	E E E G L L L E	20 20 17 16 16 0 0 0	g=8 m=1 p=2	The local cup winners now enter the Greek Cup: three single-match rounds come before the eight groups.
+gre_cup	2019	9	E E E E L L L L E	44 0 13 12 10 5 0 0 0	-	The Greek Cup has no group stage now: four single-match rounds, then two-leg ties from the fifth round.
+gre_cup	2020	4	L L L E	12 2 0 0	-	Only the Super League clubs play the Greek Cup this season. Two of them enter at the quarter-finals.
+gre_cup	2021	9	E E E E E L L L E	78 1 26 -5 10 4 0 0 0	-	The Greek Cup now has 119 clubs in nine rounds.
+gre_cup	2022	9	E E E E E L L L E	10 27 16 16 16 0 0 0 0	-	The Greek Cup now has 85 clubs.
+gre_cup	2023	9	E E E E E L L L E	40 2 17 6 6 8 0 0 0	-	The Greek Cup now has 79 clubs.
+gre_cup	2024	8	E E E E L L L E	20 46 0 10 4 0 0 0	-	The Greek Cup now has four single-match rounds before the round of 16.
+gre_cup	2025	6	P G P P L E	22 9 8 4 0 0	g=4 m=1 p=3	The Greek Cup now has a league phase: four groups of five after a qualifying round. The group winners go to the quarter-finals, the next two play-offs.
+gre_cup	2026	7	P P G P P L E	2 21 5 8 4 0 0	g=4 m=1 p=3	The Greek Cup now has two qualifying rounds and a league phase of 16 clubs. The European clubs enter at the league phase.

@@ -1,0 +1,77 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2006	A	table	all	10	2	0	-	-	-	-	-	-	-	-	18 matches each; bottom 2 are relegated
+2006	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Icasa 2-1 Ceará, Ferroviário 0-4 Fortaleza; second legs at 2nd, 1st
+2006	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Ceará 1-0 Fortaleza ; Fortaleza 0-1 Ceará
+2007	A	table	all	10	2	0	-	-	-	-	-	-	-	-	18 matches each; bottom 2 are relegated
+2007	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Itapipoca 0-0 Fortaleza, Ceará 2-3 Icasa; second legs at 1st, 2nd
+2007	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Fortaleza 2-2 Icasa ; Icasa 0-1 Fortaleza (41 points v 40)
+2009	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	somente em sistema de ida, 45 jogos
+2009	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Maranguape 0-0 Ferroviário, Fortaleza 1-1 Ceará; second legs at 2nd, 1st
+2009	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	listed	better	usual	T1+S1	-	Ferroviário 0-1 Ceará ; Ceará 1-0 Ferroviário
+2009	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	somente em sistema de volta, 45 jogos
+2009	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Boa Viagem 0-3 Fortaleza, Ferroviário 0-0 Guarany; second legs at 1st, 2nd
+2009	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	listed	better	usual	T2+S2	-	Guarany 1-4 Fortaleza ; Fortaleza 2-2 Guarany
+2009	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Ceará 1-2 Fortaleza ; Fortaleza 1-1 Ceará (45 points v 41)
+2010	T1	table	all	12	1	0	-	-	-	-	-	-	-	-	11 matches each; quatro primeiros às semifinais
+2010	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	pens	T1	-	uma única partida; Guarany/S 2-2 Horizonte (pen. 5-4)
+2010	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	better	pens	T1+S1	-	Fortaleza 4-4 Guarany/S (pen. 5-4)
+2010	T2	table	all	12	1	0	-	-	-	-	-	-	-	-	somente em sistema de volta, 11 matches each
+2010	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	pens	T2	-	semifinais e final da mesma maneira do 1° turno
+2010	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	better	pens	T2+S2	-	da mesma maneira do 1° turno; Ceará 1-0 Guarany/S
+2010	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	Fortaleza 1-0 Ceará, Ceará 2-1 Fortaleza [pen. 1-3]
+2012	A	table	all	12	2	0	-	-	-	-	-	-	-	-	22 matches each; 10º, 11º e 12º rebaixados
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	melhor campanha joga por dois empates, última partida em casa
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	0-0, 1-1 (Ceará won due to better campaign)
+2015	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	1ª fase em turno e returno, 3 primeiros dos grupos A1 e A2
+2015	R	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	Descenso, 6 matches each; Horizonte and São Benedito not in 2016
+2015	B	table	A.a1-3,A.b1-3	3+3	0	2	-	-	-	-	-	-	-	-	matches of B1 clubs against B2 clubs, twice (18)
+2015	S	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	best	better	usual	A+B	-	seeded by their performance in the whole championship (en.wikipedia)
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Fortaleza 2-1 Ceará, Ceará 2-2 Fortaleza; Ceará had more points overall
+2016	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	dois grupos de cinco, ida e volta; tables 8 matches each
+2016	R	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	Relegation Stage, 6 matches each; bottom 2 relegated
+2016	B	table	A.a1-3,A.b1-3	3+3	0	2	-	-	-	-	-	-	-	-	grupo B1 contra B2, ida e volta, seis partidas
+2016	S	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	best	better	usual	A+B	-	4º x 1º, 3º x 2º somando todas as fases; Uniclinic by better record
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	segunda partida: melhor classificado, pontos de todas as fases
+2018	A	table	all	10	1	0	-	-	-	-	-	-	-	-	partidas de ida, nove jogos; 9º e 10º descendem
+2018	B	table	A.1-6	6	1	0	-	-	-	-	-	-	-	-	jogam entre si em partidas de ida, cinco jogos; table 5 matches
+2018	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	better	B	-	empate em pontos e saldo: melhor classificação na Segunda Fase
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	better	S	-	melhor campanha, considerando apenas as partidas das semifinais
+2019	A	table	@.3-10	8	1	0	-	-	-	-	-	-	-	-	oito clubes em turno único; dois últimos são rebaixados
+2019	B	table	@.1-2,A.1-6	8	1	0	-	-	-	-	-	-	-	-	em turno único com Ceará e Fortaleza; quatro primeiros avançam
+2019	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	better	B	-	empate em pontos e saldo: melhor classificação na Segunda Fase
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	better	B+S	-	segundo jogo e desempate: melhor campanha, Segunda Fase e Semifinal
+2021	A	table	@.3-10	8	1	0	-	-	-	-	-	-	-	-	exceto Ceará e Fortaleza, partidas de ida, sete jogos; 7º e 8º descenderam
+2021	B	table	@.1-2,A.1-6	8	1	0	-	-	-	-	-	-	-	-	jogaram entre si em partidas de ida; table 7 matches each
+2021	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	1	listed	better	better	B	-	partida única, mando do melhor; empate: melhor colocação na Segunda Fase
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	better	better	B+S	-	0-0: Fortaleza champions due to better campaign (Segunda Fase e Semifinal)
+2022	A	table	@.3-10	8	2	0	-	-	-	-	-	-	-	-	oito clubes, ida e volta, 14 rodadas; 7º e 8º descenderão
+2022	G	ties	A.3,@.1,A.4,@.2	-	-	-	-	-	2	listed	lot	pens	A	-	3º x Fortaleza, 4º x Ceará; mandos por sorteio; saldo, pênaltis
+2022	S	ties	A.1,G.w2,A.2,G.w1	-	-	-	-	-	2	listed	lot	pens	A	-	1º x vencedor Quartas 2, 2º x Quartas 1; mandos por sorteio
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	S	-	volta: melhor pontuação na fase semifinal; saldo, pênaltis
+2023	A	table	all	5+5	0	1	-	-	-	-	-	-	-	-	Cada equipe irá enfrentar as demais do outro grupo em turno único
+2023	Q	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	turno e returno, 6 rodadas; dois últimos descenderão
+2023	G	ties	A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	2	listed	better	pens	A	-	2º x 3º, volta em casa do melhor da Primeira Fase; saldo, pênaltis
+2023	S	ties	A.a1,G.w1,A.b1,G.w2	-	-	-	-	-	2	listed	better	pens	A	-	1º do grupo x vencedor; volta em casa; saldo, pênaltis
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A+S	-	volta: melhor campanha na Primeira Fase e na Semifinal; saldo, pênaltis
+2024	A	table	all	5+5	0	1	-	-	-	-	-	-	-	-	Cada equipe irá enfrentar as demais do outro grupo em turno único
+2024	Q	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	turno e returno, 6 rodadas; dois últimos descenderão
+2024	G	ties	A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	2	listed	better	pens	A	-	2º x 3º, volta em casa do 2º; saldo, pênaltis
+2024	S	ties	A.a1,G.w1,A.b1,G.w2	-	-	-	-	-	2	listed	better	pens	A	-	1º do grupo x vencedor; volta em casa; saldo, pênaltis
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A+S	-	volta: melhor campanha na Primeira Fase e na Semifinal; saldo, pênaltis
+2025	A	table	all	5+5	0	1	-	-	-	-	-	-	-	-	Cada equipe irá enfrentar as demais do outro grupo em turno único
+2025	Q	table	A.a4-5,A.b4-5	4	1	0	-	-	-	-	-	-	-	-	todos contra todos em turno único, 3 rodadas; dois últimos descenderão
+2025	G	ties	A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	2	listed	better	pens	A	-	2º x 3º, volta em casa do 2º; saldo, pênaltis
+2025	S	ties	A.a1,G.w1,A.b1,G.w2	-	-	-	-	-	2	listed	better	pens	A	-	1º do grupo x vencedor; volta em casa; saldo, pênaltis
+2025	T	ties	S.l1,S.l2	-	-	-	-	-	1	listed	better	pens	A	-	jogo único, mando da melhor campanha na Primeira Fase; pênaltis
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A+S	-	volta: melhor campanha na Primeira Fase e na Semifinal; saldo, pênaltis
+2026	A	table	all	5+5	1	0	-	-	-	-	-	-	-	-	demais do mesmo grupo em turno único
+2026	B	table	A.a1-3,A.b1-3	3+3	0	1	-	-	-	-	-	-	-	-	cada grupo enfrentará os clubes do outro grupo em turno único; table 3 matches
+2026	Q	table	A.a4-5,A.b4-5	4	1	0	-	-	-	-	-	-	-	-	todos contra todos em turno único; dois últimos descenderão
+2026	V	ties	B.a3,B.b3	-	-	-	-	-	1	listed	better	pens	A+B	-	melhor campanha agregada nas duas primeiras fases; empate: pênaltis
+2026	S	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	listed	better	pens	B	-	mando na volta para os primeiros colocados; saldo, pênaltis
+2026	T	ties	S.l1,S.l2	-	-	-	-	-	1	listed	better	pens	A+B+S	-	campanha agregada nas duas primeiras fases e na Semifinal; pênaltis
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A+B+S	-	volta: melhor campanha nas fases anteriores; saldo, pênaltis (4-5)
+2027	A	table	all	10	1	0	-	-	-	-	-	-	-	-	Os 10 clubes se enfrentarão em turno único; dois últimos rebaixados
+2027	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	pens	*	-	jogo único, sem vantagem; mandos pela melhor campanha acumulada (O Povo)
+2027	T	ties	S.l1,S.l2	-	-	-	-	-	2	listed	better	pens	*	-	terceiros lugares em moldes idênticos aos da decisão; empate: pênaltis (O Povo)
+2027	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	dois jogos, 2º jogo do time de melhor campanha; empate agregado: pênaltis

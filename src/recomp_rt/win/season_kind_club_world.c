@@ -226,6 +226,10 @@ static void club_world_before(const SeasonChange *c)
      * class sets the edition of the next season there, which is a change only with changing rules on. */
     if (k->late && c->start && !season_changing_rules()) return;
     int s = c->season + k->late;                            /* the season of the edition that starts next */
+    /* 0.7.4 slice 27: an edition of the AFC Champions League starts on its own day (season_acl_groups.c), in January
+     * for the editions of a calendar year, so its row is the one after the edition that ended. */
+    if ((!strcmp(k->file, "asia_club_champ") || !strcmp(k->file, "oceania_club_champ")) && !c->start && season_changing_rules())
+        s = (int16_t)rd16(g_mem, c->comp + YEAR_AT) + 1;
     /* With changing rules off the start season's rule stays (Q232), whatever the date of the hook. */
     int year = season_changing_rules() ? next_edition(k->file, s) : start_edition(k->file, season_start_year());
     if (!year) return;

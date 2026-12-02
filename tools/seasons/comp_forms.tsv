@@ -1,0 +1,30 @@
+file	first	last	form	source
+new:UEFA Nations League	2018	2018	sf2|f1+third:ep	https://en.wikipedia.org/wiki/2021_UEFA_Nations_League_Finals (extra time in the third place play-off of 2019 only)
+new:UEFA Nations League	2020	2020	sf2|f1+third:p	https://en.wikipedia.org/wiki/2021_UEFA_Nations_League_Finals
+new:UEFA Nations League	2021	2021	late:C4#1-C4#4,C4#2-C4#3:2epn	https://en.wikipedia.org/wiki/2020–21_UEFA_Nations_League_C (Relegation play-outs)
+new:UEFA Nations League	2022	2022	sf2|f1+third:p	https://en.wikipedia.org/wiki/2023_UEFA_Nations_League_Finals
+new:UEFA Nations League	2023	2023	late:C4#3-C4#4:2epn	https://en.wikipedia.org/wiki/2022–23_UEFA_Nations_League_C (Relegation play-outs)
+new:UEFA Nations League	2024	2024	qf:A1#1-A2,A1#2-A2,A1#3-A2,A1#4-A2:2epn|po:A3#1-B2,A3#2-B2,A3#3-B2,A3#4-B2,B3#1-C2,B3#2-C2,B3#3-C2,B3#4-C2:2epn|sf2|f1+third:p	https://en.wikipedia.org/wiki/2024–25_UEFA_Nations_League and its promotion/relegation play-offs page
+new:UEFA Nations League	2025	2025	late:C4#1-D2,C4#2-D2:2epn	https://en.wikipedia.org/wiki/2024–25_UEFA_Nations_League_promotion/relegation_play-offs
+new:UEFA Nations League	2026	2026	qf:A1#1-A2,A1#2-A2,A1#3-A2,A1#4-A2:2epn|po:A3#3-B2,A3#4-B2,A4#1-B2,A4#2-B2,B4#1-C2,B4#2-C2,B4#3-C2,B4#4-C2:2epn|sf2|f1+third:p	https://en.wikipedia.org/wiki/2026–27_UEFA_Nations_League (Format)
+asia_nations	2004	2004	g4+4+4+4|1A2C,1B2D,1D2B,1C2A|k3+third|q:G6x3m1Ff&K1x2eabf;G7x4m2Fg1w0f:t2b0:n14	https://en.wikipedia.org/wiki/2004_AFC_Asian_Cup (knockout bracket); https://en.wikipedia.org/wiki/2004_AFC_Asian_Cup_qualification
+asia_nations	2007	2007	g4+4+4+4|1A2B,1C2D,1B2A,1D2C|k3+third|q:K1x2eabf;G6x4m2Fw0lf:t2b0:n12	https://en.wikipedia.org/wiki/2007_AFC_Asian_Cup (knockout bracket); https://en.wikipedia.org/wiki/2007_AFC_Asian_Cup_qualification
+asia_nations	2010	2010	g4+4+4+4|1A2B,1C2D,1B2A,1D2C|k3+third|q:K1x2eabf;G5x4m2z4,4,3,4,4Fw0f:t2b0:n10	https://en.wikipedia.org/wiki/2011_AFC_Asian_Cup (knockout bracket); https://en.wikipedia.org/wiki/2011_AFC_Asian_Cup_qualification
+asia_nations	2014	2014	g4+4+4+4|1A2B,1C2D,1B2A,1D2C|k3+third|q:G5x4m2Ff:t2b1:n11	https://en.wikipedia.org/wiki/2015_AFC_Asian_Cup (knockout bracket); https://en.wikipedia.org/wiki/2015_AFC_Asian_Cup_qualification
+goldcup	2019	2019	g6+6|d5|top4|1A4B,2A3B,2B3A,1B4A|k:p,ep,ep,ep	https://en.wikipedia.org/wiki/2021_Copa_América revision 944012462 and 2021_Copa_América_knockout_stage revision 943988557
+asia_nations	2018	2018	q:K5x2eabf;K3x2eabl0.1l0.4l0.2NAT1l0.3l0.0;G6x4m2Fw0w1f:t2b0:n12	https://en.wikipedia.org/wiki/2019_AFC_Asian_Cup_qualification (its play-off and third rounds)
+asia_nations	2022	2022	q:K2x2eabf;G6x4m1Fw0f:t1b5:n11	https://en.wikipedia.org/wiki/2023_AFC_Asian_Cup_qualification (its play-off and third rounds)
+asia_nations	2026	2026	q:K3x2ebf;G6x4m2Fw0f:t1b0:n6	https://en.wikipedia.org/wiki/2027_AFC_Asian_Cup_qualification (its play-off and third rounds)
+african_nations	2003	2003	q:G13x4m2z3,4,4,4,4,4,4,3,4,3,3,3,3Ff:t1b1:n14	https://en.wikipedia.org/wiki/2004_African_Cup_of_Nations_qualification
+african_nations	2005	2005	q:wc5x3:n15	https://en.wikipedia.org/wiki/2006_FIFA_World_Cup_qualification_(CAF)
+african_nations	2007	2007	q:G12x4m2z3,4,4,4,4,4,4,4,4,4,4,3Ff:t1b3:n15	https://en.wikipedia.org/wiki/2008_Africa_Cup_of_Nations_qualification
+african_nations	2009	2009	q:wc5x3:n15	https://en.wikipedia.org/wiki/2010_FIFA_World_Cup_qualification_(CAF)
+african_nations	2011	2011	q:G10x4m2z4,4,4,4,4,3,4,4,4,4Ff&G1x5m2Ff:t1b2:n14	https://en.wikipedia.org/wiki/2012_Africa_Cup_of_Nations_qualification
+african_nations	2012	2012	q:K2x2abf;K14x2abNAT12w0.1NAT5w0.0NAT9;K15x2aDNAT12w1.1w1.4w1.7NAT4w1.0w1.2w1.3w1.5w1.6w1.8w1.9w1.10w1.11w1.12w1.13:t0b0:n15	https://en.wikipedia.org/wiki/2013_Africa_Cup_of_Nations_qualification
+african_nations	2014	2014	q:K2x2abf;K14x2abNAT6w0.0NAT20w0.1;K7x2ab;G7x4m2Fw2f:t2b1:n15	https://en.wikipedia.org/wiki/2015_Africa_Cup_of_Nations_qualification
+african_nations	2016	2016	q:G13x4m2z4,4,4,4,4,4,4,4,3,4,4,4,4Ff:t1b2:n15	https://en.wikipedia.org/wiki/2017_Africa_Cup_of_Nations_qualification
+african_nations	2018	2018	q:K3x2abf;G12x4m2Fw0f:t2b0:n23	https://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_qualification
+african_nations	2020	2020	q:K4x2abf;G12x4m2Fw0f:t2b0:n23	https://en.wikipedia.org/wiki/2021_Africa_Cup_of_Nations_qualification
+african_nations	2022	2022	q:K6x2abf;G12x4m2z4,4,3,4,4,4,4,4,4,4,3,4Fw0f:t2b0:n23	https://en.wikipedia.org/wiki/2023_Africa_Cup_of_Nations_qualification
+african_nations	2025	2025	q:K4x2abf;G12x4m2Fw0f:t2b0:n23	https://en.wikipedia.org/wiki/2025_Africa_Cup_of_Nations_qualification
+african_nations	2026	2026	q:K6x2abf;G12x4m2Fw0f:t2b0:n21	https://en.wikipedia.org/wiki/2027_Africa_Cup_of_Nations_qualification

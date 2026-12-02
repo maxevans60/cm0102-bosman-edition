@@ -4,13 +4,18 @@ city	Afogados da Ingazeira	PE
 city	Alagoinhas	BA
 city	Alegre	ES
 city	Alfenas	MG
+city	Altos	PI
 city	Americana	SP
 city	Ananindeua	PA
 city	Andradas	MG
+city	Angra dos Reis	RJ
 city	Anápolis	GO
 city	Aparecida de Goiânia	GO
 city	Aperibé	RJ
+city	Apucarana	PR
+city	Aquidauana	MS
 city	Aracaju	SE
+city	Aracruz	ES
 city	Araguaia	MT
 city	Araguaína	TO
 city	Arapiraca	AL
@@ -25,7 +30,9 @@ city	Bacabal	MA
 city	Bagé	RS
 city	Bandeirantes	PR
 city	Barra Mansa	RJ
+city	Barra do Corda	MA
 city	Barra do Garças	MT
+city	Barra dos Coqueiros	SE
 city	Barreiras	BA
 city	Barueri	SP
 city	Bauru	SP
@@ -35,6 +42,7 @@ city	Belo Horizonte	MG
 city	Belo Jardim	PE
 city	Belém	PA
 city	Bento Gonçalves	RS
+city	Betim	MG
 city	Birigüi	SP
 city	Blumenau	SC
 city	Boa Viagem	CE
@@ -47,6 +55,7 @@ city	Cabo	PE
 city	Cabo Frio	RJ
 city	Cach. de Itapemirim	ES
 city	Cachoeira do Sul	RS
+city	Cachoeirinha	RS
 city	Cachoeiro	ES
 city	Cacoal	RO
 city	Caicó	RN
@@ -58,6 +67,7 @@ city	Cambará	PR
 city	Camboriú	SC
 city	Cambuci	RJ
 city	Cambé	PR
+city	Cametá	PA
 city	Campina Grande	PB
 city	Campinas	SP
 city	Campo Bom	RS
@@ -78,11 +88,16 @@ city	Catu	BA
 city	Caxias	MA
 city	Caxias do Sul	RS
 city	Caçador	SC
+city	Ceará-Mirim	RN
+city	Ceilândia	DF
 city	Chapecó	SC
 city	Cianorte	PR
 city	Colatina	ES
 city	Colorado	PR
+city	Concórdia	SC
 city	Coronel Fabriciano	MG
+city	Coruripe	AL
+city	Costa Rica	MS
 city	Criciúma	SC
 city	Cristalina	GO
 city	Cruz das Almas	BA
@@ -93,8 +108,10 @@ city	Cáceres	MT
 city	Divinópolis	MG
 city	Dourados	MS
 city	Duque de Caxias	RJ
+city	Engenheiro Beltrão	PR
 city	Erechim	RS
 city	Espigão d'Oeste	RO
+city	Estância	SE
 city	Farroupilha	RS
 city	Feira de Santana	BA
 city	Floriano	PI
@@ -104,6 +121,7 @@ city	Foz do Iguaçu	PR
 city	Fraiburgo	SC
 city	Franca	SP
 city	Francisco Beltrão	PR
+city	Frederico Westphalen	RS
 city	Garanhuns	PE
 city	Garça	SP
 city	Goiana	PE
@@ -123,10 +141,12 @@ city	Gurupi	TO
 city	Heliópolis	RJ
 city	Ibirama	SC
 city	Igaci	AL
+city	Iguatu	CE
 city	Ijuí	RS
 city	Ilhéus	BA
 city	Imbituba	SC
 city	Imperatriz	MA
+city	Indaiatuba	SP
 city	Inhaúma	RJ
 city	Inhumas	GO
 city	Ipameri	GO
@@ -136,6 +156,7 @@ city	Iraty	PR
 city	Itabaiana	SE
 city	Itabaianinha	SE
 city	Itabira	MG
+city	Itabirito	MG
 city	Itabuna	BA
 city	Itacoatira	AM
 city	Itajaí	SC
@@ -143,6 +164,7 @@ city	Itapajé	CE
 city	Itaperuna	RJ
 city	Itapipoca	CE
 city	Itaporanga	PB
+city	Itaporã	MS
 city	Itaúna	MG
 city	Itinga	MA
 city	Ituiutaba	MG
@@ -150,8 +172,11 @@ city	Itumbiara	GO
 city	Itápolis	SP
 city	Itú	SP
 city	Ivinhema	MS
+city	Jaboatão dos Guararapes	PE
 city	Jaboticabal	SP
 city	Jaciara	MT
+city	Jacobina	BA
+city	Jaguaré	ES
 city	Jaraguá do Sul	SC
 city	Jardim	MS
 city	Jardim de Piranhas	RN
@@ -169,25 +194,30 @@ city	Juiz de Fora	MG
 city	Jundiaí	SP
 city	Lagarto	SE
 city	Lages	SC
+city	Lajeado	RS
 city	Lauro de Freitas	BA
 city	Lavras	MG
+city	Leme	SP
 city	Limeira	SP
 city	Limoeiro	PE
 city	Limoeiro do Norte	CE
 city	Linhares	ES
 city	Lins	SP
 city	Londrina	PR
+city	Lucas do Rio Verde	MT
 city	Luziânia	GO
 city	Macapá	AP
 city	Macau	RN
 city	Macaé	RJ
 city	Maceió	AL
 city	Madre de Deus	BA
+city	Manacapuru	AM
 city	Manaus	AM
 city	Manhuaçu	MG
 city	Marabá	PA
 city	Maranguape	CE
 city	Maringá	PR
+city	Marmeleiro	PR
 city	Marília	SP
 city	Matão	SP
 city	Minaçú	GO
@@ -208,6 +238,7 @@ city	Nova Friburgo	RJ
 city	Nova Iguaçu	RJ
 city	Nova Lima	MG
 city	Nova Serrana	MG
+city	Nova Venécia	ES
 city	Novo Hamburgo	RS
 city	Novo Horizonte	BA
 city	Olinda	PE
@@ -215,6 +246,7 @@ city	Olímpia	SP
 city	Osasco	SP
 city	Osvaldo Cruz	SP
 city	Ouro Preto do Oeste	RO
+city	Pacajus	CE
 city	Palhoça	SC
 city	Palmas	TO
 city	Palmeira das Missões	RS
@@ -237,16 +269,19 @@ city	Pau de Ferros	RN
 city	Paulista	PE
 city	Pelotas	RS
 city	Penedo	AL
+city	Penápolis	SP
 city	Pesqueira	PE
 city	Petrolina	PE
 city	Petrópolis	RJ
 city	Piracicaba	SP
 city	Piraí	RJ
 city	Piripiri	PI
+city	Plácido de Castro	AC
 city	Ponta Grossa	PR
 city	Porto Alegre	RS
 city	Porto Nacional	TO
 city	Porto Velho	RO
+city	Pouso Alegre	MG
 city	Poços de Caldas	MG
 city	Poções	BA
 city	Primavera do Leste	MT
@@ -254,6 +289,8 @@ city	Propriá	SE
 city	Prudentópolis	PR
 city	Quissamã	RJ
 city	Recife	PE
+city	Resende	RJ
+city	Resende (BRA)	RJ
 city	Ribeirão Preto	SP
 city	Rio Bananal	ES
 city	Rio Branco	AC
@@ -273,12 +310,16 @@ city	Salgueiro	PE
 city	Salinópolis	PA
 city	Salvador	BA
 city	Santa Bárbara	SP
+city	Santa Cruz (BRA - RS)	RS
+city	Santa Cruz do Rio Pardo	SP
 city	Santa Helena	GO
 city	Santa Luzia	MG
 city	Santa Maria	RS
 city	Santana do Ipanema	AL
 city	Santarém	PA
 city	Santo André	SP
+city	Santo Antônio de Leverger	MT
+city	Santo Antônio de Pádua	RJ
 city	Santo Ângelo	RS
 city	Santos	SP
 city	Sapucaia	RS
@@ -286,6 +327,8 @@ city	Saquarema	RJ
 city	Senador Canedo	GO
 city	Serra	ES
 city	Serra Talhada	PE
+city	Sertãozinho	SP
+city	Sete Lagoas	MG
 city	Silva Jardim	RJ
 city	Sinop	MT
 city	Sobral	CE
@@ -294,6 +337,7 @@ city	Sorriso	MT
 city	Sousa	PB
 city	Souza	PB
 city	Surubim	PE
+city	São Bernardo do Campo	SP
 city	São Caetano	SP
 city	São Carlos	SP
 city	São Cristóvão	SE
@@ -302,6 +346,8 @@ city	São Gonçalo	RN
 city	São José do Calçado	ES
 city	São José dos Campos	SP
 city	São José dos Pinhais	PR
+city	São Leopoldo	RS
+city	São Lourenço da Mata	PE
 city	São Luís	MA
 city	São Luíz	MA
 city	São Mateus	ES
@@ -314,8 +360,10 @@ city	Taubaté	SP
 city	Teresina	PI
 city	Teresópolis	RJ
 city	Tijucas	SC
+city	Timbaúba	PE
 city	Tocantinópolis	TO
 city	Toledo	PR
+city	Tombos	MG
 city	Trindade	GO
 city	Três Corações	MG
 city	Três Lagoas	MS
@@ -327,13 +375,17 @@ city	Uberlândia	MG
 city	Umuarama	PR
 city	Unaí	MG
 city	Vacaria	RS
+city	Varginha	MG
 city	Venâncio Aires	RS
 city	Veranópolis	RS
 city	Viana	MA
 city	Vila Velha	ES
 city	Vilhena	RO
+city	Vitória (BRA - ES)	ES
 city	Vitória da Conquista	BA
 city	Volta Redonda	RJ
+city	Votuporanga	SP
+city	Águia Branca	ES
 club	1º de Maio Esporte Clube	PE
 club	4 de Julho Esporte Clube	PI
 club	AA Aparecidense (GO)	GO
@@ -375,6 +427,7 @@ club	América Futebol Clube (MG)	MG
 club	América Futebol Clube (PE)	PE
 club	América Futebol Clube (RN)	RN
 club	América Futebol Clube (SP)	SP
+club	América Futebol Clube (Teófilo Otoni)	MG
 club	América Futebol Clube de Alfenas	MG
 club	América Futebol Clube de Três Rios	RJ
 club	Andirá Esporte Clube	AC
@@ -382,6 +435,7 @@ club	Anápolis Futebol Clube	GO
 club	Anápolis Futebol Clube (GO)	GO
 club	Aparecida Esporte Clube	GO
 club	Aperibeense Futebol Clube	RJ
+club	Aquidauanense Futebol Clube	MS
 club	Araguaia Atlético Clube	MT
 club	Araguaína Futebol e Regatas	TO
 club	Arapongas Esporte Clube	PR
@@ -405,6 +459,7 @@ club	Associação Atlética Ponte Preta	SP
 club	Associação Atlética Portuguesa	SP
 club	Associação Atlética Portuguesa (RJ)	RJ
 club	Associação Atlética Rioverdense	GO
+club	Associação Atlética Santa Rita	AL
 club	Associação Atlética São Mateus	ES
 club	Associação Atlética Tiradentes	PA
 club	Associação Botafogo Futebol Clube	DF
@@ -420,6 +475,7 @@ club	Associação Desportiva Comunitária Astro	BA
 club	Associação Desportiva Confiança	SE
 club	Associação Desportiva Confiança (SE)	SE
 club	Associação Desportiva Ferroviária Vale do Rio Doce	ES
+club	Associação Desportiva Freipaulistano	SE
 club	Associação Desportiva Jequié	BA
 club	Associação Desportiva São Caetano	SP
 club	Associação Desportiva Vasco da Gama	AC
@@ -432,6 +488,7 @@ club	Associação Esportiva Jataiense	GO
 club	Associação Esportiva Social Riopardense	RS
 club	Associação Esportiva Tiradentes	CE
 club	Associação Esportiva Tiradentes (CE)	CE
+club	Associação Esportiva Velo Clube Rioclarense	SP
 club	Associação Ferroviária de Esportes	SP
 club	Associação Ferroviária de Esportes (SP)	SP
 club	Associação Garanhuense de Atletismo	PE
@@ -440,6 +497,7 @@ club	Associação Olímpica de Itabaiana (SE)	SE
 club	Associação Pinheiros Futebol Clube	RO
 club	Associação Portuguesa Londrinense	PR
 club	Associação Portuguesa de Desportos	SP
+club	Associação Sportiva Sociedade Unida	RN
 club	Assossiação Atlética Aparecidense	GO
 club	Astral Futebol Clube	PR
 club	Atlético Acreano (AC)	AC
@@ -452,6 +510,7 @@ club	Atlético Clube Lagartense	SE
 club	Atlético Clube Paranavaí	PR
 club	Atlético Clube de Três Corações	MG
 club	Atlético Clíper Clube	AM
+club	Atlético Monte Azul	SP
 club	Atlético Progresso Clube	RR
 club	Atlético Rio Negro Clube (AM)	AM
 club	Atlético Rio Negro Clube (RR)	RR
@@ -467,11 +526,13 @@ club	Bacabal Esporte Clube	MA
 club	Bandeirante Esporte Clube	SP
 club	Bangu Atlético Clube	RJ
 club	Bangu Atlético Clube (RJ)	RJ
+club	Barbalha Futebol Clube	CE
 club	Barra Mansa Futebol Clube	RJ
 club	Barra da Tijuca Futebol Clube	RJ
 club	Barra do Garças Futebol Clube	MT
 club	Barreiras Esporte Clube	BA
 club	Baré Esporte Clube	RR
+club	Batatais Futebol Clube	SP
 club	Belo Jardim Futebol Clube	PE
 club	Berga Esporte Clube	MT
 club	Boa Esporte Clube	MG
@@ -497,15 +558,18 @@ club	C 15 de Novembro	RS
 club	CA Juventus (SP)	SP
 club	CA Taboão da Serra	SP
 club	CAC Portuguesa Londrinense	PR
+club	CE Aimoré	RS
 club	CFZ Imbituba Futebol Clube	SC
 club	CSE Camboriuense	SC
 club	Cachoeiro Futebol Clube	ES
+club	Caiçara Esporte Clube	PI
 club	Caldas Esporte Clube	GO
 club	Caldas Novas Atlético Clube	GO
 club	Caldas Novas Esporte Clube	GO
 club	Camaçari Futebol Clube	BA
 club	Camboriú Futebol Clube	SC
 club	Camboriú Futebol Clube (SC)	SC
+club	Cambé Atlético Club	PR
 club	Campinas Futebol Clube	SP
 club	Campinense Clube	PB
 club	Campinense Clube (PB)	PB
@@ -514,7 +578,9 @@ club	Canoas Futebol Clube	RS
 club	Canoas Sport Club	RS
 club	Canto do Rio Futebol Clube	RJ
 club	Capela Esporte Clube	AL
+club	Capelense	AL
 club	Capital Clube de Futebol	GO
+club	Capivariano FC	SP
 club	Carajás Esporte Clube	PA
 club	Cardoso Moreira Futebol Clube	RJ
 club	Cascavel Atlético Clube	PR
@@ -577,7 +643,9 @@ club	Clube Atlético do Porto (PE)	PE
 club	Clube AtléticoTubarão	SC
 club	Clube AtléticoTubarão (SC)	SC
 club	Clube Desportivo 7 de Setembro	MS
+club	Clube Desportivo Canindé do São Francisco	SE
 club	Clube Desportivo Sete de Setembro	MS
+club	Clube Esportivo Aimoré	RS
 club	Clube Esportivo Bento Gonçalves	RS
 club	Clube Esportivo Dom Bosco (MT)	MT
 club	Clube Esportivo Flamengo	BA
@@ -620,6 +688,8 @@ club	Conquista Futebol Clube	BA
 club	Copacabana Sport Club	RJ
 club	Coritiba Esporte Clube	SE
 club	Coritiba Football Club	PR
+club	Corumbaense	MS
+club	Crateús Esporte Clube	CE
 club	Criciúma Esporte Clube	SC
 club	Cristal Atlético Clube	AP
 club	Cruzeiro EC	PB
@@ -631,6 +701,7 @@ club	Cuiabá Esporte Clube (MT)	MT
 club	Céres Futebol Clube	RJ
 club	Desportiva Capixaba	ES
 club	Desportiva Ferroviária (ES)	ES
+club	Desportivo Brasil Participações	SP
 club	Douradense	MS
 club	Duque de Caxias Futebol Clube	RJ
 club	Duque de Caxias Futebol Clube (RJ)	RJ
@@ -645,6 +716,7 @@ club	EC Passo Fundo (RS)	RS
 club	EC Pelotas (RS)	RS
 club	EC Primeiro Passo Vitória da Conquista	BA
 club	ECPP Vitória da Conquista	BA
+club	Elosport Capão Bonito	SP
 club	Entrerriense Futebol Clube	RJ
 club	Esporte Clube 14 de Julho	RS
 club	Esporte Clube 14 de Julho (RS)	RS
@@ -704,6 +776,7 @@ club	Estrela do Norte Futebol Clube	ES
 club	Estrela do Norte Futebol Clube (ES)	ES
 club	Everest Atlético Clube	RJ
 club	Fabril Esporte Clube	MG
+club	Farroupilha	RS
 club	Feirense Esporte Clube	BA
 club	Feirense Futebol Clube	BA
 club	Ferroviária Futebol	SP
@@ -717,6 +790,7 @@ club	Fluminense FC	RJ
 club	Fluminense Football Club	RJ
 club	Fluminense de Feira Futebol Clube	BA
 club	Fluminense de Feira Futebol Clube (BA)	BA
+club	Formiga Esporte Clube	MG
 club	Fortaleza Esporte Clube	CE
 club	Força Esporte Clube	SP
 club	Foz do Iguaçu FC	PR
@@ -741,8 +815,10 @@ club	Goytacaz Futebol Clube (RJ)	RJ
 club	Grande Rio Bréscia Clube	RJ
 club	Grémio Esportivo Bagé	RS
 club	Grémio Esportivo Osasco	SP
+club	Grêmio Atlético Farroupilha	RS
 club	Grêmio Atlético Sampaio	RR
 club	Grêmio Barueri Futebol Ltda.	SP
+club	Grêmio Catanduvense de Futebol	SP
 club	Grêmio E Anápolis	GO
 club	Grêmio Esportivo Anápolis	GO
 club	Grêmio Esportivo Anápolis (GO)	GO
@@ -754,6 +830,7 @@ club	Grêmio Esportivo Inhumense	GO
 club	Grêmio Esportivo Jaciarense	MT
 club	Grêmio Esportivo Juventus	SC
 club	Grêmio Esportivo Juventus (SC)	SC
+club	Grêmio Esportivo Mauaense	SP
 club	Grêmio Esportivo Osasco	SP
 club	Grêmio Esportivo Sapucaiense	RS
 club	Grêmio Esportivo São José	RS
@@ -775,6 +852,7 @@ club	Guarani Esporte Clube (MG)	MG
 club	Guarani Futebol Clube	SP
 club	Guarani Futebol Clube (SC)	SC
 club	Guarani de Juazeiro	CE
+club	Guarany Futebol Clube (Camaquã)	RS
 club	Guarany Sporting Club (CE)	CE
 club	Guarany Sporting Clube	CE
 club	Guarany de Bagé	RS
@@ -786,6 +864,8 @@ club	Heliópolis Atlético Clube	RJ
 club	Hercílio Luz	SC
 club	Hercílio Luz Futebol Clube (SC)	SC
 club	Holanda Esporte Clube	AM
+club	Horizonte FC	CE
+club	Horizonte Futebol Clube	CE
 club	Icasa Futebol Clube	CE
 club	Ideal Futebol Clube	MG
 club	Igaci Futebol Clube	AL
@@ -803,6 +883,7 @@ club	Ipatinga Futebol Clube	MG
 club	Ipiranga Football Club	MG
 club	Ipitanga da Bahia	BA
 club	Iporá EC	GO
+club	Iporá Esporte Clube	GO
 club	Iraty Sport Club	PR
 club	Itabuna Esporte Clube	BA
 club	Itapajé Futebol Clube	CE
@@ -844,6 +925,7 @@ club	Manaus Futebol Clube	AM
 club	Manchete FC do Recife	PE
 club	Manchete do Recife	PE
 club	Manhuaçu Esporte Clube	MG
+club	Maracanã Esporte Clube	CE
 club	Maranguape Futebol Clube	CE
 club	Maranhão Atlético Clube	MA
 club	Maranhão Atlético Clube (MA)	MA
@@ -888,6 +970,7 @@ club	Oeste Futebol Clube	SP
 club	Oeste Futebol Clube (SP)	SP
 club	Olaria Atlético Clube	RJ
 club	Olaria Atlético Clube (RJ)	RJ
+club	Olinda Futebol Clube	PE
 club	Olé Brasil Futebol Clube	SP
 club	Olímpia Futebol Clube	SP
 club	Olímpico Esporte Clube	SE
@@ -922,6 +1005,7 @@ club	Petrolina Social Futebol Clube	PE
 club	Piauí Esporte Clube	PI
 club	Ponta Grossa Esporte Clube	PR
 club	Porto Alegre	RS
+club	Porto Velho EC	RO
 club	Poços de Caldas Futebol Clube Ltda	MG
 club	Princesa do Sul Futebol Clube	PI
 club	Prudentópolis Esporte Clube	PR
@@ -963,6 +1047,7 @@ club	SE Decisão Futebol Clube	PE
 club	SE Ypiranga FC	PE
 club	SE Ypiranga Futebol Clube (PE)	PE
 club	SER Caxias do Sul	RS
+club	SER Chapadão	MS
 club	SER Panambi	RS
 club	SERC Guarani	SC
 club	SERC Guarani de Palhoça	SC
@@ -998,6 +1083,7 @@ club	Sociedade Desportiva Juazeirense	BA
 club	Sociedade Desportiva Juazeirense (BA)	BA
 club	Sociedade Esportiva Brazlândia	DF
 club	Sociedade Esportiva Caxias do Sul	RS
+club	Sociedade Esportiva Ceilandense	DF
 club	Sociedade Esportiva Decisão Futebol Clube	PE
 club	Sociedade Esportiva Guaxupé	MG
 club	Sociedade Esportiva Internacional	SC
@@ -1120,6 +1206,7 @@ club	Vitória Futebol Clube (ES)	ES
 club	Vitória da Conquista	BA
 club	Volta Redonda Futebol Clube	RJ
 club	Volta Redonda Futebol Clube (RJ)	RJ
+club	Votoraty Futebol Clube	SP
 club	Vênus Atlético Clube	PA
 club	XV de Piracicaba	SP
 club	Ypiranga	RS

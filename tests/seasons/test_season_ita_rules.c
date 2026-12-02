@@ -186,6 +186,9 @@ int main(void)
     check(f.legs * 100 + (int)f.venue * 10 + f.lower_home_first, 201, "2027/28 relegation: two legs, ahead second");
     check((int)f.decide, 5, "relegation: penalties, no extra time, no away goals");
 
+    check(ita_serie_a_tiebreak_split(2022), 0, "2022/23: one form for every tie");
+    check(ita_serie_a_tiebreak_split(2023) * 10 + ita_serie_a_tiebreak_split(2027), 11, "2023/24 on: two stages");
+
     /* From 2026/27 no tie-break when a club in it is a UEFA club competition finalist (FIGC C.U. 244/A of 27 May
      * 2026, point iv): when a finalist would play a tie-break, every row of its level block takes the zone of the
      * block's first row, so no pair of the block has two zones; a finalist that would not play waives nothing. */

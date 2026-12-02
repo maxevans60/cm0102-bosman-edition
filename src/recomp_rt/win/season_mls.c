@@ -20,6 +20,7 @@
  * The base game holds only the 12 known clubs, so it never reaches the new path. */
 #include "win.h"
 #include "season.h"
+#include "season_calendar_move.h"
 #include "season_change.h"
 #include "season_closed.h"
 #include "season_closed_step.h"
@@ -294,8 +295,11 @@ static void game_free(uint32_t p)
  * edition's (the edition Y of the MLS is the real season Y, season_mls_plan.h). */
 static int form_season(uint32_t obj)
 {
-    if (!season_changing_rules() || season_change_is_creating()) return season_start_year();
-    return (int16_t)rd16(g_mem, obj + COMP_YEAR);
+    int edition = !season_changing_rules() || season_change_is_creating() ? season_start_year()
+                                                                          : (int16_t)rd16(g_mem, obj + COMP_YEAR);
+    /* 0.7.4 slice 22: from the calendar move edition Y is the season Y-Y+1, the real season after the sprint season of
+     * 2027 for Y 2027 (season_calendar_move.h), so its form is that of the year it ends in. */
+    return edition + (season_move_state_of(obj, "usa_mls") == SEASON_MOVE_AFTER);
 }
 
 /* The play-off of the edition; a save of an earlier build keeps its own (season_mls_playoff_saved). */
@@ -512,6 +516,32 @@ static int make_season(uint32_t obj)
     if (rt_unwinding) return 0;
     int have = (int16_t)rd16(g_mem, outs);
     game_free(outs);
+    /* 0.7.4 slice 22: the weeks of the sprint season or of the season from July to May (season_calendar_move.h). */
+    if (readable(old) && have > 0 && have <= SEASON_TEMPLATE_MAX) {
+        int days[SEASON_TEMPLATE_MAX], moved[SEASON_TEMPLATE_MAX], from[SEASON_TEMPLATE_MAX], count = 0;
+        static SeasonTemplateDate none[SEASON_TEMPLATE_MAX];
+        for (int i = 0; i < have; i++) {
+            uint32_t r = old + (uint32_t)i * DATE_SIZE;
+            days[i] = season_template_day(year, (int16_t)rd16(g_mem, r + 2), (int16_t)rd16(g_mem, r));
+        }
+        if (season_move_template(obj, "usa_mls", year, days, have, rounds, 0, SEASON_TEMPLATE_SEQUENTIAL, 0, 0, moved,
+                                 from, &count, none) == 1 && count > 0) {
+            /* one more record: the builder reads readable(old + have) */
+            uint32_t weeks = game_malloc((uint32_t)(count + 1) * DATE_SIZE);
+            if (rt_unwinding || !weeks) return 0;
+            for (int i = 0; i < count; i++) {
+                uint32_t to = weeks + (uint32_t)i * DATE_SIZE;
+                int yoff, doy;
+                memcpy(g_mem + to, g_mem + old + (uint32_t)from[i] * DATE_SIZE, DATE_SIZE);
+                season_template_split(year, moved[i], &yoff, &doy);
+                wr16(g_mem, to, (uint16_t)doy);
+                wr16(g_mem, to + 2, (uint16_t)yoff);
+            }
+            game_free(old);
+            old = weeks;
+            have = count;
+        }
+    }
     uint32_t tmpl = season_sizes_build_template(obj, "usa_mls", old, have, rounds, SEASON_TEMPLATE_SEQUENTIAL);
     if (rt_unwinding) return 0;
     game_free(old);

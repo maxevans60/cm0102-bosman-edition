@@ -1,0 +1,86 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	8+8	0	1	-	-	-	-	-	-	-	-	"Group A play against teams in Group B", 64 matches; one table
+2003	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	1	listed	better	better	A	-	1 v 8 to 4 v 5; "qualified due to better first phase record"
+2003	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	better	*	-	"qualified due to better record on previous phases"
+2003	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Paranavaí 2-2, then Coritiba 2-0 at home
+2004	A	table	all	8+8	1	0	-	-	-	-	-	-	-	-	7 rounds in each group, 56 matches; six qualified
+2004	C	table	A.a1,A.a3,A.a5,A.b2,A.b4,A.b6,A.a2,A.a4,A.a6,A.b1,A.b3,A.b5	6+6	1	0	-	-	-	-	-	-	-	-	groups C and D, 30 matches, points from 0
+2004	R	table	A.a7-8,A.b7-8	4	2	0	-	-	-	-	-	-	-	-	Torneio da Morte, 12 matches, 3rd and 4th relegated
+2004	S	ties	C.a1,C.b2,C.b1,C.a2	-	-	-	-	-	2	listed	first	usual	C	-	Londrina v Atlético, Cianorte v Coritiba; group winners at home second
+2004	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Coritiba 2-1, then Atlético 3-3 at home (36 v 33 points)
+2005	A	table	all	8+8	2	0	-	-	-	-	-	-	-	-	14 rounds in each group, 112 matches; 8th relegated
+2005	Q	ties	A.a1,A.b4,A.b2,A.a3,A.b1,A.a4,A.a2,A.b3	-	-	-	-	-	1	listed	first	pens	A	-	Cianorte 2-2 Londrina [pen 2-4], Iraty 1-1 Adap [pen 5-4]
+2005	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	Iraty v Coritiba, Londrina v Atlético; better at home second
+2005	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Coritiba 1-0 0-1 Atlético [pen 2-4]; 38 points each, Atlético better goals
+2006	A	table	all	8+8	2	0	-	-	-	-	-	-	-	-	14 rounds in each group, 112 matches; "bottom 2 overall are relegated"
+2006	Q	ties	A.b4,A.a1,A.a3,A.b2,A.a4,A.b1,A.b3,A.a2	-	-	-	-	-	2	listed	second	usual	A	-	Adap v Atlético, J.Malucelli v Coritiba, Iraty v Paraná, Londrina v Rio Branco
+2006	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	Coritiba 1-0 2-3 Adap (pen. 2-4), second at Adap (29 v 28 points)
+2006	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Adap 0-3, then Paraná 1-1 at home
+2007	A	table	all	16	1	0	-	-	-	-	-	-	-	-	"todos contra todos em turno único", 120 matches
+2007	B	table	A.1,A.4,A.6,A.8,A.2,A.3,A.5,A.7	4+4	2	0	-	-	-	-	-	-	-	-	groups 1,4,6,8 and 2,3,5,7; 24 matches, points from 0
+2007	S	ties	B.b2,B.a1,B.a2,B.b1	-	-	-	-	-	2	listed	second	usual	*	-	Paranavaí v Coritiba, Paraná v Atlético; group winners at home second
+2007	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Paranavaí 1-0, then Paraná 0-0 at home (42 v 37 points)
+2013	A	table	all	12	1	0	-	-	-	-	-	-	-	-	"Round-robin; winners are finalists", 66 matches
+2013	B	table	all	12	1	0	-	-	-	-	-	-	-	-	second stage, 66 matches
+2013	F	ties	A.1,B.1	-	-	-	-	-	2	listed	better	better	A+B	A.1!=B.1	en.wiki: most points overall at home second; level: "advantage is for the best campaign"
+2014	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs
+2014	R	table	A.9-12	4	2	0	-	-	-	-	-	-	-	-	Torneio da Morte: 12 matches, points from 0, two relegated
+2014	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	usual	A	-	1v8, 4v5, 2v7, 3v6; higher at home second
+2014	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	Atlético v Londrina, Maringá v Coritiba; higher at home second
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	Londrina 2-2 1-1 Maringá [Pen 4-3]
+2015	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches; the 4 last go to the Grupo Descenso
+2015	R	table	A.9-12	4	2	0	-	-	-	-	-	-	-	-	"Grupo Descenso em 2 turnos. Os 2 últimos caem"; points from 0
+2015	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	usual	A	-	1 v 8 ... 4 v 5; Londrina 1-2 2-1 Maringá [Pen 4-3]
+2015	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	Londrina v Coritiba, Foz v Operário; higher at home second
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Operário 2-0, then Coritiba 0-3 at home
+2016	A	table	all	12	1	0	-	-	-	-	-	-	-	-	"top 8 go to the Quarterfinals, bottom two are relegated"
+2016	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1 v 8 ... 4 v 5; J.Malucelli 3-0 0-3 PSTC (pen. 3-4)
+2016	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	Atlético 2-1 0-1 Paraná (pen. 4-2); Paraná, Coritiba at home second
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Atlético 3-0, then Coritiba 0-2 at home
+2017	A	table	all	12	1	0	-	-	-	-	-	-	-	-	66 matches, 12 clubs
+2017	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	usual	A	-	Paraná 1 v Atlético 8, Coritiba 2 v 7, Cianorte 3 v 6
+2017	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	Atlético 2-1 1-2 Londrina [Pen 5-3]; Coritiba at home second
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Atlético 0-3, then Coritiba 0-0
+2018	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	first turn, 36 matches, only A v B
+2018	S1	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	1	listed	better	pens	A	-	1st v 2nd of one group, one match, first at home, penalties
+2018	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	better	pens	A	-	one match at the club with the better record
+2018	B	table	A.a1-6,A.b1-6	6+6	1	0	-	-	-	-	-	-	-	-	second turn, 30 matches inside the groups
+2018	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	better	pens	B	-	A1 v B2, B1 v A2, one match, first at home
+2018	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	better	pens	B	-	one match at the winner of group with more points
+2018	FN	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	wiki: goal difference, then penalties; best of the two turns at home second
+2019	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	first turn, 36 matches, only A v B
+2019	S1	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	1	listed	better	pens	A	-	1st v 2nd of one group, one match, first at home, penalties
+2019	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	better	pens	A	-	one match at the club with the better record
+2019	B	table	A.a1-6,A.b1-6	6+6	1	0	-	-	-	-	-	-	-	-	second turn, 30 matches inside the groups
+2019	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	better	pens	B	-	A1 v B2, B1 v A2, one match, first at home
+2019	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	better	pens	B	-	one match at the winner of group with more points
+2019	FN	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	wiki: goal difference, then penalties; best of the two turns at home second
+2020	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches
+2020	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	wiki: 1x8, 2x7, 3x6, 4x5; goal difference, then penalties
+2020	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	wiki: "melhor campanha na Primeira Fase" at home in the second leg
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	wiki: goal difference, then penalties; best of first phase at home second
+2021	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches
+2021	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	wiki: 1x8, 2x7, 3x6, 4x5; goal difference, then penalties
+2021	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	wiki: "melhor campanha na Primeira Fase" at home in the second leg
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	A	-	wiki: goal difference, then penalties; best of first phase at home second
+2022	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches; 11th and 12th relegated
+2022	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	wiki: 1x8, 2x7, 3x6, 4x5; "melhor campanha" at home; "tiros livres diretos"
+2022	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	wiki: A v D, B v C; "somadas as duas fases anteriores" at home second
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	wiki: best of the three phases at home; "tiros livres diretos"
+2023	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches; 11th and 12th relegated
+2023	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	wiki: 1x8, 2x7, 3x6, 4x5; "melhor campanha" at home; "tiros livres diretos"
+2023	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	wiki: A v D, B v C; "somadas as duas fases anteriores" at home second
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	wiki: best of the three phases at home; "tiros livres diretos"
+2024	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches; 11th and 12th relegated
+2024	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	wiki: 1x8, 2x7, 3x6, 4x5; "melhor campanha" at home; "tiros livres diretos"
+2024	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	wiki: A v D, B v C; "somadas as duas fases anteriores" at home second
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	wiki: best of the three phases at home; "tiros livres diretos"
+2025	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 rounds, each pair once: 66 matches
+2025	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1v8, 4v5, 2v7, 3v6; Operário 1-1 1-1, P.K. 6-5
+2025	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	*	-	wiki: "melhor campanha geral decidindo em casa"; Londrina 26 v Operário 24 points, penalties
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	pens	*	-	Maringá 2-2 1-1 Operário, P.K. 5-4
+2026	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	36 matches, only A v B; wiki: "enfrentariam exclusivamente as equipes do outro grupo"
+2026	Q	ties	A.a1,A.a4,A.a2,A.a3,A.b1,A.b4,A.b2,A.b3	-	-	-	-	-	2	listed	better	usual	A	-	1 v 4, 2 v 3 of a group; Londrina 1-1 1-1, P.K. 3-0
+2026	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	clubs of one group; Operário 2-2 2-2 Coritiba, penalties 6-5 (wiki)
+2026	R	ties	A.a5,A.b6,A.b5,A.a6	-	-	-	-	-	2	listed	better	usual	A	-	Maringá (a5) v Galo Maringá (b6), FC Cascavel (a6) v Andraus (b5)
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	*	-	Operário 0-0 0-0 Londrina, P.K. 4-3, second leg in Londrina

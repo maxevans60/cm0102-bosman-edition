@@ -14,7 +14,8 @@ the first stage of the long season; a second program loads that save and plays t
 RECOMP_SEASON_CHANGE_LOG and RECOMP_SIZE_LOG write the lines that the checks read:
     changes   entry 27 changes on 27 December 2010 (day 360, the edition of 2011) and on 20 June 2012 (the edition of
               2012/13), once each, and never on 27 December 2011 or in June 2011;
-    long      the 2011 templates of rus_prm and rus_first hold 44 and 52 dates, the last 14 from March to May 2012;
+    long      the 2011 templates of rus_prm and rus_first hold 44 and 52 dates, the second stage of 14 to May 2012 (rus_prm:
+              two in November 2011, 12 from March; rus_first: from March);
     split     each league splits once in 2011 (8+8 after 30, 8+12 after 38);
     played    edition 2011 of rus_prm ends with 44 matches a club, rus_first with 52;
     calendar  the 2012 template of rus_prm holds 30 dates from July 2012 to May 2013;
@@ -107,9 +108,11 @@ def faults(keep, start=2010):
             out.append(f"long: {f} 2011: {m.group(1) if m else 'no'} dates, want {n}")
             continue
         days = [tuple(int(x) for x in d.split("/")) for d in m.group(2).split()]
-        spring = days[-14:]
-        if any(y != 2012 or not 59 <= d <= 151 for d, y in spring):
-            out.append(f"long: {f} 2011: the last 14 dates {spring} are not from March to May 2012")
+        second, autumn = days[-14:], 2 if f == "rus_prm" else 0
+        if second[:autumn] != [(322, 2011), (329, 2011)][:autumn]:
+            out.append(f"long: {f} 2011: rounds 31 and 32 {second[:2]} are not on 19 and 26 November 2011")
+        if any(y != 2012 or not 59 <= d <= 151 for d, y in second[autumn:]):
+            out.append(f"long: {f} 2011: the spring dates {second[autumn:]} are not from March to May 2012")
         if any(y != 2011 for _d, y in days[:-14]):
             out.append(f"long: {f} 2011: a first-stage date outside 2011")
     for f, want in (("rus_prm", "after 30, sections 8+8"), ("rus_first", "after 38, sections 8+12")):

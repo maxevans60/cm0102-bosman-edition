@@ -144,7 +144,13 @@ SPLIT_FORM_BY_HAND = {
                                 "of their own (season_bel_playoffs.c) and places 7 to 16 play no more in this table"),
     # Pro League 2023/24 to 2025/26: champions', Europe and relegation play-offs of 6, 6 and 4, each a double round
     # robin of 10, 10 and 6 rounds, points halved (sizes-check-north line 214).
-    ("bel_first", 2023, 2025): ("after 30: 6+6+4, points halved", "2+2+2", "10, 10 and 6 rounds: two meetings each"),
+    ("bel_first", 2023, 2025): ("after 30: 6+6+4, points halved+halved+kept", "2+2+2",
+                                "10, 10 and 6 rounds: two meetings each; the relegation play-offs keep the points (0.7.4 "
+                                "slice 13: rsssf.org belg2024 to belg2026, start points 29, 24, 24, 23 in 2023/24)"),
+    # Pro League 2020/21 to 2022/23 (18 clubs): Play-off I of the top 4 and Play-off II of the 5th to 8th, 6 rounds each,
+    # points halved, rounded up; the 9th to 18th play no more (0.7.4 slice 13: rsssf.org belg2021 to belg2023).
+    ("bel_first", 2020, 2022): ("after 34: 4+4+10, points halved+halved+kept", "2+2+0",
+                                "6 rounds in each play-off of four; the 9th to 18th play no more"),
     # Superliga 2016/17 to 2019/20 (14 clubs): a championship round of 6 (a double round robin, 10 rounds) and two
     # qualification groups of 4, the 7th, 10th, 11th, 14th and the 8th, 9th, 12th, 13th, each a double round robin of
     # 6 rounds, points kept, with play-offs after them (gap 35; Wikipedia 2016-17 to 2019-20_Danish_Superliga). The
@@ -176,6 +182,12 @@ def split_by_hand(r):
 # The section meetings of split rows whose texts do not give them (0.7.2 league sizes, slice 11): {(comp_file, first
 # season, last season): (split_meet, evidence)}. Checked against the matches per club of the section tables.
 SPLIT_MEET_BY_HAND = {
+    # 0.7.4 slice 15b (S09): the 2nd Division from 2021/22.
+    ("den_second", 2021, 2027): ("2+2", "en.wikipedia.org 2021-22 Danish 2nd Division: 22 matches, then 32 in the "
+                                          "tables of the promotion group and the relegation group (10 more in sixes)"),
+    # 0.7.4 slice j2 (X26): the 1st Division from 2020/21.
+    ("den_first", 2020, 2027): ("2+2", "en.wikipedia.org 2020-21 to 2026-27 Danish 1st Division: 192 matches for 12 clubs, "
+                                       "132 before the split and 30 in each section of 6: two meetings"),
     ("cro_a1", 2003, 2005): ("2+2", "format cell: 22 rounds then split (32 matches), so 10 more in sections of 6, as "
                                     "the 2002/03 row (championship and relegation groups of 6, 10 more matches)"),
     ("gre_prm", 2019, 2021): ("2+1", "en.wikipedia.org 2019-20, 2020-21 and 2021-22 Super League Greece: top 6 meet "
@@ -198,6 +210,11 @@ SPLIT_MEET_BY_HAND = {
                                         "the 6th to 10th play 8 more matches"),
     ("gre_second", 2025, 2025): ("2+2", "en.wikipedia.org 2025-26 Super League Greece 2: in each group the top 4 play "
                                         "6 more matches, the 5th to 10th 10 more"),
+    # Item S10 (0.7.4 slice 17): the play-off groups of the Süper Lig 2011/12.
+    ("tur_first", 2011, 2011): ("2+2+0", "en.wikipedia.org 2011-12 Süper Lig, European play-offs: the 1st to 4th and "
+                                         "the 5th to 8th play 6 more matches each (a double round robin); every club "
+                                         "of the 9th to 18th ends on its 34 matches (the Spor Toto Cup of 8 of them "
+                                         "had no effect on places)"),
 }
 
 # Splits that the split text does not give in numbers: {(comp_file, first season, last season): (split, evidence)}.
@@ -216,6 +233,11 @@ SPLIT_BY_HAND = {
 
 # The points of each section where they differ: {(comp_file, first, last): (points of each section, evidence)}.
 SPLIT_POINTS_BY_HAND = {
+    # Item S10 (0.7.4 slice 17).
+    ("tur_first", 2011, 2011): ("halved+halved+kept",
+                                "en.wikipedia.org 2011-12 Süper Lig, European play-offs: the two groups start on half "
+                                "their points, rounded up (Galatasaray 77 to 39, Besiktas 55 to 28, Bursaspor 49 to "
+                                "25); the 9th to 18th play no more and keep their 34-match points"),
     # Gap row 39 (slice 11).
     ("gre_prm", 2024, 2026): ("kept+halved+kept",
                               "en.wikipedia.org 2024-25 and 2025-26 Super League Greece: the top 4 and the 9th to 14th "
@@ -247,16 +269,39 @@ ORD = r"(\d+)(?:st|nd|rd|th)"
 BY_HAND = {
     # A league of zones or groups: the play-off places are places of a group, not of the one table.
     "Final between Apertura and Clausura winners (winner up); loser v best overall club for 2nd place; "
-    "promoción v Primera 17th and 18th": ("-", "-", "-", "partial: a final of the tournament winners (stages)"),
-    "As 2002/03, plus a Torneo Reducido for a promoción place": ("-", "-", "-", "partial: a final of the tournament winners (stages)"),
-    "As 2003/04; Torneo Reducido of 4th to 7th": ("4-7", "-", "-", "partial: a final of the tournament winners (stages)"),
-    "As 2003/04; Torneo Reducido of 3rd to 6th": ("3-6", "-", "-", "partial: a final of the tournament winners (stages)"),
+    "promoción v Primera 17th and 18th": ("-", "-", "title", "partial: the play-off places are not given in the row"),
+    "As 2002/03, plus a Torneo Reducido for a promoción place":
+        ("-", "-", "title", "partial: the play-off places are not given in the row"),
+    "As 2003/04; Torneo Reducido of 4th to 7th": ("4-7", "-", "title", "partial: a final of the tournament winners (stages)"),
+    "As 2003/04; Torneo Reducido of 3rd to 6th": ("3-6", "-", "title", "partial: a final of the tournament winners (stages)"),
     "Torneo Reducido for the 2nd promotion (Clausura zone winners and next best overall); best two non-promoted "
     "clubs play promoción v Primera 17th and 18th": ("-", "-", "-", "partial: a final of the tournament winners (stages)"),
     "one-match tie-breaker for 3rd place": ("-", "-", "tiebreak", "ok"),
     "Torneo Reducido of 2nd to 13th": ("2-13", "-", "-", "ok"),
     "17th and 18th of the average table play two-leg promotion/relegation ties (promoción) against Primera B "
     "Nacional clubs": ("-", "17-18", "-", "partial: the places of the table of averages, not of the season table"),
+    "17th and 18th of the average table play two-leg promotion/relegation ties (promoción) against Primera B "
+    "Nacional clubs; a tie on the average at a relegation line goes to a one-match decider at a neutral ground":
+        ("-", "17-18", "tiebreak", "partial: the places of the table of averages, not of the season table"),
+    "Superfinal: one match at a neutral venue between the Inicial and Final winners (the promoción was abolished)":
+        ("-", "-", "title", "ok"),
+    "Superfinal: one match at a neutral venue between the Inicial and Final winners (the promoción was abolished)"
+    "; a tie on the average at a relegation line goes to a one-match decider at a neutral ground": ("-", "-", "title+tiebreak", "ok"),
+    "In each tournament: top 8 of each zone play single-leg knockouts from the round of 16; a one-match tie-breaker at a neutral venue when clubs tie for the aggregate-table relegation place":
+        ("-", "-", "title+tiebreak", "ok"),
+    "In each tournament: top 16 of the tournament table play single-leg knockouts from the round of 16; a one-match tie-breaker at a neutral venue when clubs tie for the aggregate-table relegation place":
+        ("-", "-", "title+tiebreak", "ok"),
+    "Liguilla Pre-Libertadores (3rd to 6th) and Liguilla Pre-Sudamericana for continental places; a tie on the average at a relegation line goes to a one-match decider at a neutral ground":
+        ("-", "-", "europe+tiebreak", "ok"),
+    "Final of the two zone winners at a neutral ground; Torneo Reducido of the final loser and 2nd to 4th of each zone":
+        ("-", "-", "title", "partial: the play-off places are not given in the row"),
+    "Final of the two zone winners at a neutral ground; Torneo Reducido of 2nd to 4th of each zone plus the final loser":
+        ("-", "-", "title", "partial: the play-off places are not given in the row"),
+    "Final of the two zone winners; Torneo Reducido of 2nd to 8th of each zone plus the final loser":
+        ("-", "-", "title", "partial: the play-off places are not given in the row"),
+    "Final of the two zone winners; Torneo Reducido of 2nd to 8th of each zone plus the final loser; a one-match "
+    "relegation play-off of the second-last clubs of the zones":
+        ("-", "-", "title", "partial: the play-off places are not given in the row"),
     "One-match tie-breaker at a neutral venue when clubs tie for the aggregate-table relegation place (extra time, "
     "then penalties)": ("-", "-", "tiebreak", "ok"),
     "In each tournament: top 8 of each zone play single-leg knockouts from the round of 16":
@@ -270,7 +315,9 @@ BY_HAND = {
     # Belgium: the final rounds of period winners (no places of the table).
     "17th plays the second division final round for one top-flight place": ("-", "17", "-", "ok"),
     "15th and 16th to relegation play-offs (league cut to 16 for 2009/10)": ("-", "15-16", "-", "ok"),
-    "top three of the aggregate table (not promoted) to the Europa League play-offs": ("-", "-", "europe", "ok"),
+    "promotion final of the two period winners, two legs; relegation play-off of the last four; top three of the "
+    "aggregate table (not promoted) to the Europa League play-offs":
+        ("-", "-", "europe", "partial: the period winners and the relegation play-off of the last four"),
     "promotion final second leg played August 2020": ("1-2", "-", "-",
                                                       "partial: the winners of the two stages, not table places"),
     "runner-up v top-flight 17th": ("2", "-", "-", "ok"),
@@ -278,6 +325,10 @@ BY_HAND = {
     "promotion play-off winner plays the top-flight last place": ("-", "-", "-",
                                                                   "partial: the play-off places are not given"),
     "promotion play-offs": ("-", "-", "-", "partial: the play-off places are not given"),
+    # Turkey, the third tier in first-stage groups, a promotion group and classification groups (2001/02, 2005/06 to
+    # 2009/10; 0.7.4 slice 17, item X09): clubs of several groups play one knockout for one more place.
+    "promotion group and classification group clubs play a knockout play-off for one more place, see format":
+        ("-", "-", "-", "partial: the play-off places are not given (places of several groups)"),
     "promotion rounds to the First Amateur Division": ("-", "-", "-", "partial: the play-off places are not given"),
     "top four promotion play-offs": ("1-4", "-", "-", "ok"),
     # Turkey 2005/06 to 2008/09: two ties between places of the one division, the winners play one match for one
@@ -438,6 +489,9 @@ BY_HAND = {
     "top 4 of each group: group winners play two-legged ties, the 2 winners go up and play for the title; the 2 "
     "losers join the other play-off rounds for the last 2 places": ("1-4", "-", "title",
                                                                     "partial: the places of each group"),
+    "top 4 of each group, single matches at neutral grounds with extra time and penalties: the group winners meet for 2 "
+    "places, and the 2 losers join the other play-off rounds for the last 2 places":
+        ("1-4", "-", "-", "partial: the places of each group"),
     # Sweden.
     "Group winners play promotion play-offs for Superettan; 10th of each group plays a relegation play-off "
     "against Division 3 clubs.": ("1", "10", "-", "partial: the places of each group"),
@@ -445,6 +499,8 @@ BY_HAND = {
         ("1", "-", "-", "partial: the places of each group (the 5th plays for a place in its own tier)"),
     "Runners-up play the Superettan 13th and 14th over two legs.": ("2", "-", "-",
                                                                     "partial: the runner-up of each group"),
+    "Runners-up play the Superettan 13th and 14th; the 13th of the two groups play each other in a relegation play-off.":
+        ("2", "13", "-", "partial: the places of each group"),
     "Runners-up play the Superettan 13th and 14th; 11th of each group plays a relegation play-off.":
         ("2", "11", "-", "partial: the places of each group"),
     "Runners-up play the Superettan 13th and 14th; 13th of each group plays a relegation play-off against "
@@ -467,7 +523,7 @@ BY_HAND = {
     "top 8 of the single round robin to two-legged quarter-finals, semi-finals and final; finalists promoted":
         ("1-8", "-", "-", "ok"),
     "top 8 of the single round robin to two groups of 4 (home and away), top 2 of each to a final group of 4 "
-    "(home and away); top 2 promoted": ("1-8", "-", "-", "ok"),
+    "(home and away); top 2 promoted": ("1-8", "-", "final:4+group:4", "ok"),
     "3rd to 6th: two-legged ties 3rd v 6th and 4th v 5th, the two winners go up": ("3-6", "-", "-", "ok"),
     "3rd to 6th: two-legged ties 3rd v 6th and 4th v 5th, the two winners go up (inference: copies 2026)":
         ("3-6", "-", "-", "ok"),
@@ -707,7 +763,14 @@ def encode_split_text(r):
     return "-"
 
 
+# The transition seasons of a short calendar move (0.7.4 slice 22, src/recomp_rt/win/season_calendar_move.h): the real
+# season is the year alone, as a calendar season's.
+SHORT_TRANSITIONS = {"aus-jap-kor-214", "aus-jap-kor-241", "arg-usa-242", "arg-usa-13b", "arg-usa-40b"}
+
+
 def encode_calendar(r):
+    if r["id"] in SHORT_TRANSITIONS:
+        return "transition"
     rs = r["real_season"]
     if re.fullmatch(r"\d{4}", rs):
         return "calendar"

@@ -18,6 +18,8 @@ season and its season change. The runs:
     y2016   2016/17: groups of six with three First Division B clubs, a final and a Europa match of one match; the
             winner of First Division B's final alone goes up
     y2018   2018/19: as 2016/17, the last season of the form
+    y2017, y2019 to y2026: the seasons of 0.7.4 slice 13 (the final and the relegation play-off of First Division B, the ties
+            with the First Division, the promotion play-off, the Europe match of one play-off group)
     save-group  2016/17: a save during the groups of Play-off II, loaded and played out
     save-tie    2010/11: a save during the Play-off II final, loaded and played out
 All runs end with code 0 and show no message box of the game.
@@ -37,7 +39,26 @@ TAG = "recomp: bel playoffs: "
 MOST_LATE = 14
 #        year: (final legs, Europa legs, First Division clubs in the final round, groups)
 WANT = {2005: (0, 0, 1, 0), 2007: (0, 0, 0, 0), 2008: (0, 0, 2, 0), 2009: (2, 2, 1, 0), 2010: (2, 2, 1, 0),
-        2014: (2, 2, 1, 0), 2015: (2, 2, 0, 0), 2016: (1, 1, 0, 2), 2018: (1, 1, 0, 2)}
+        2014: (2, 2, 1, 0), 2015: (2, 2, 0, 0), 2016: (1, 1, 0, 2), 2017: (1, 1, 0, 2), 2018: (1, 1, 0, 2),
+        2019: (0, 0, 0, 0), 2020: (0, 2, 0, 0), 2021: (0, 2, 0, 0), 2022: (0, 2, 0, 0), 2023: (0, 1, 0, 0),
+        2024: (0, 1, 0, 0), 2025: (0, 1, 0, 0), 2026: (0, 0, 0, 0)}
+# 0.7.4 slice 13: the lines of the second division's own stages: {season: {a part of the line: how many}}. A final of one club
+# that won both periods is not played (NO_FINAL).
+FINAL_B, NO_FINAL = "final of the period winners: ", "won both periods and goes up with no final"
+STAGES = {2008: {"qualifying tie: ": 2, ": final round: ": 1},
+          2016: {"relegation play-off: ": 1, "goes down from the relegation play-off": 1, "goes up as the winner": 1},
+          2017: {"relegation play-off: ": 1, "goes down from the relegation play-off": 1, "goes up as the winner": 1},
+          2018: {"relegation play-off: ": 1, "goes down from the relegation play-off": 1, "goes up as the winner": 1},
+          2019: {"relegation play-off: ": 0, "goes up as the winner": 1, "goes up too": 1},
+          2020: {"tie with the First Division: ": 1, "the tie with the First Division is won by": 1},
+          2021: {"tie with the First Division: ": 1, "the tie with the First Division is won by": 1},
+          2022: {"tie with the First Division": 0, "plays the final round": 0},
+          2023: {"semi-final: ": 2, "tie with the First Division: ": 1, "the tie with the First Division is won by": 1},
+          2024: {"semi-final: ": 2, "tie with the First Division: ": 1, "the tie with the First Division is won by": 1},
+          2025: {"semi-final: ": 2, "tie with the First Division: ": 1, "the tie with the First Division is won by": 1},
+          2026: {"semi-final: ": 2, "goes up from the promotion play-off": 1, "tie with the First Division": 0}}
+# The seasons in which the First Division changes its size, so the clubs up and down differ.
+RESIZED = (2008, 2019, 2022, 2025)
 EXCHANGE = re.compile(r"league sizes: bel_first \([^)]*\) down (\d+), bel_second \([^)]*\) up (\d+)")
 
 
@@ -50,20 +71,28 @@ def faults(year, log):
     if len(finals) != (1 if legs else 0) or (legs and f"{legs} leg(s)" not in finals[0]):
         out.append(f"{year}: Play-off II final lines {finals}, want {legs} leg(s)")
     matches = [x for x in lines if "Europa League play-off" in x]
-    dropped = any("the Play-off II winner has the cup winner's place" in x for x in lines)
+    dropped = any("the Play-off II winner has the cup winner's place" in x or
+                  "the cup winner's place is free for the Play-off II winner" in x for x in lines)
+    for part, n in STAGES.get(year, {}).items():
+        got = sum(part in x for x in lines)
+        if got != n:
+            out.append(f"{year}: {got} lines with '{part}', want {n}")
+    if year in range(2016, 2020) and sum(FINAL_B in x or NO_FINAL in x for x in lines) != 1:
+        out.append(f"{year}: no final of First Division B")
+    out += [f"{year}: {x}" for x in lines if "fault" in x and "(fault)" not in x]
     if europa and not dropped and (len(matches) != 1 or f"{europa} leg(s)" not in matches[0]):
         out.append(f"{year}: Europa match lines {matches}, want {europa} leg(s)")
     if not europa and matches:
         out.append(f"{year}: a Europa match in a season with none: {matches}")
     entered = [x for x in lines if "plays the final round" in x]
-    if len(entered) != top:
+    if len(entered) != top and year not in STAGES:
         out.append(f"{year}: {len(entered)} First Division clubs in the final round, want {top}")
     if top and not any("the final round is won by" in x for x in lines):
         out.append(f"{year}: no result of the final round")
     made = [x for x in lines if re.search(r": group [AB]: ", x)]
     if len(made) != groups or any(len(x.split(": ", 2)[2].split(", ")) != 6 for x in made):
         out.append(f"{year}: group lines {made}, want {groups} groups of six")
-    out += [f"{year}: {x}" for x in lines if "no more stages" in x and "cup winner's place" not in x]
+    out += [f"{year}: {x}" for x in lines if "no more stages" in x and "cup winner's place" not in x and "fault" not in x]
     if europa and not dropped and not any("European place" in x for x in lines):
         out.append(f"{year}: no line says who has the European place")
     moved = [x for x in lines if "the First Division next season" in x]
@@ -79,7 +108,7 @@ def faults(year, log):
     moved = EXCHANGE.search(log)
     if not moved:
         out.append(f"{year}: no line of the clubs that the First and Second Divisions exchange")
-    elif year != 2008 and moved.group(1) != moved.group(2):
+    elif year not in RESIZED and moved.group(1) != moved.group(2):
         out.append(f"{year}: {moved.group(1)} clubs go down and {moved.group(2)} go up")
     # The safety net of the season change must never act (season_playoffs.c entry_unfinished).
     out += [x for x in log.splitlines() if "recomp: season change net" in x]

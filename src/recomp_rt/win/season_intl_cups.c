@@ -26,6 +26,8 @@
 #include "win.h"
 #include "season.h"
 #include "season_intl.h"
+#include "season_nat_qual.h"
+#include "season_shape.h"
 #include "season_uefa_days.h"
 
 #include <stdio.h>
@@ -343,6 +345,54 @@ RT_WRAP(004022c0, acn_draw)
     o_004022c0();
 }
 
+/* 0.7.4 slice 29c (C36): the entrants of the finals of Africa and Asia. list holds `from` hosts and then, to `count`, the
+ * other teams of the continent; the class sorts the others by reputation and takes the first (0x402446, 0x40ffc8). The
+ * teams that qualified (season_nat_qual_finalists) come after the hosts. Returns the count that the class may choose from:
+ * just the places of the finals, so that no other team is chosen. A place that the data cannot fill (L28) goes to the best
+ * team that is left (the class needs its full count). No change when no rule gives the teams. */
+static int by_reputation(const void *a, const void *b)
+{
+    uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b;
+    return (int)(int16_t)rd16(g_mem, y + 0x80u) - (int)(int16_t)rd16(g_mem, x + 0x80u);
+}
+
+static int qualified_first(uint32_t self, int comp, uint32_t list, int from, int count)
+{
+    uint32_t won[NATQ_MAX], rest[128];
+    int places = (int16_t)rd16(g_mem, self + TEAM_COUNT);
+    if (comp == NATQ_C_ASIAN) places = count;                   /* its list has no hosts; the order is enough */
+    int m = season_nat_qual_finalists(comp, year_of(self), won, NATQ_MAX), n = from, r = 0;
+    if (rt_unwinding || !m || !readable(list) || count > 128) return count;
+    uint32_t host[8];
+    for (int i = 0; i < from && i < 8; i++) host[i] = rd32(g_mem, list + 4u * (uint32_t)i);
+    for (int i = from; i < count; i++) rest[r++] = rd32(g_mem, list + 4u * (uint32_t)i);
+    qsort(won, (size_t)m, sizeof won[0], by_reputation);
+    qsort(rest, (size_t)r, sizeof rest[0], by_reputation);
+    for (int i = 0; i < m && n < places && n < count; i++) {
+        int in = comp == NATQ_C_ASIAN;                      /* the hosts of the Asian Cup are not in its list */
+        for (int k = 0; k < r && comp == NATQ_C_ASIAN; k++) in &= rest[k] != won[i];
+        for (int k = 0; k < from && k < 8; k++) in |= host[k] == won[i];
+        if (!in) wr32(g_mem, list + 4u * (uint32_t)n++, won[i]);
+    }
+    int got = n;
+    for (int i = 0; i < r && n < places && n < count; i++) {
+        int in = 0;
+        for (int k = 0; k < m; k++) in |= won[k] == rest[i];
+        if (in) continue;
+        wr32(g_mem, list + 4u * (uint32_t)n++, rest[i]);
+        if (comp == NATQ_C_ACN)
+            fprintf(stderr, "recomp: season intl: %s %d: place %d has no qualified team, the best of the others plays (L28)\n",
+                    cups[ACN].file, year_of(self), n);
+    }
+    char q[300];
+    season_nat_qual_note(comp, year_of(self), q, sizeof q);
+    const SeasonIntlEdition *ed = season_intl_rule_edition(cups[comp == NATQ_C_ACN ? ACN : ASIAN].file, year_of(self));
+    if (ed && *q && !rt_unwinding) season_shape_form(self, ed->season, q);
+    if (logging()) fprintf(stderr, "recomp: season intl: %s %d: %d teams by the qualifying\n",
+                           cups[comp == NATQ_C_ACN ? ACN : ASIAN].file, year_of(self), got);
+    return n;
+}
+
 /* ACN entrants 0x4022c0 at 0x40242f: +0xee holds the hosts of find_hosts (dl of them, 0x402343) and then the
  * other African nations in nation order (count edi). The sort (0x402446) and the draw (0x4024c6) take the hosts
  * first and the best of the others. Each host after the second moves to the end of the hosts (added when it is
@@ -365,6 +415,7 @@ uint32_t rt_intl_cup_acn_hosts(uint32_t self, uint32_t count, uint32_t hosts)
         if (logging()) fprintf(stderr, "recomp: season intl: african_nations %d host %s plays\n", year_of(self),
                                win_str(nations[k] + 4u));
     }
+    c = qualified_first(self, NATQ_C_ACN, teams, h, c);
     return (uint32_t)c << 8 | (uint32_t)added;
 }
 
@@ -427,6 +478,8 @@ void rt_intl_cup_asian_pick(uint32_t self, uint32_t list, uint32_t count, uint32
         call_cdecl(GAME_QSORT, 4, q);
         if (rt_unwinding) return;
     }
+    if (readable(list) && p >= 1 && p <= c) qualified_first(self, NATQ_C_ASIAN, list, 0, c);
+    if (rt_unwinding) return;
     if (logging() && readable(list) && p >= 1 && p <= c) {
         fprintf(stderr, "recomp: season intl: asia_nations %d %s %d of %d:", year_of(self),
                 fix ? "takes the best" : "takes at random (original)", p, c);
@@ -1003,6 +1056,24 @@ static void knockout16(uint32_t self)
     call_this(CUP_START, cup, 1, zero);
     if (rt_unwinding) return;
     wr32(g_mem, self + 0x30u, KO16);
+    /* The form as it was built, for the format-row check (0.7.4 slice 29, item C34). */
+    const SeasonIntlEdition *ed = season_intl_rule_edition(cups[ASIAN].file, year_of(self));
+    char form[60];
+    int at = 0;
+    for (int i = 0; i < GROUPS16; i++)
+        at += snprintf(form + at, sizeof form - (size_t)at, "%s%d", i ? "+" : "g",
+                       readable(g[i]) ? (int16_t)rd16(g_mem, g[i] + 0x3eu) : 0);
+    snprintf(form + at, sizeof form - (size_t)at, "|%s", bracket == b2004 ? "1A2C,1B2D,1D2B,1C2A" : "1A2B,1C2D,1B2A,1D2C");
+    at = (int)strlen(form);
+    uint32_t rr = rd32(g_mem, cup + 0xa3u);
+    int rounds = (int16_t)rd16(g_mem, cup + 0x3cu), third = 0;
+    for (int k = 0; readable(rr) && k < rounds; k++) third |= rd16(g_mem, rr + (uint32_t)k * ROUND_SIZE + 7u) == 0x8cu;
+    snprintf(form + at, sizeof form - (size_t)at, "|k%d%s", rounds - third, third ? "+third" : "");
+    char q[300], both[400];                             /* 0.7.4 slice 29c (C36): and the qualifying */
+    season_nat_qual_note(NATQ_C_ASIAN, year_of(self), q, sizeof q);
+    if (rt_unwinding) return;
+    snprintf(both, sizeof both, "%s%s%s", form, *q ? "|" : "", q);
+    if (ed) season_shape_form(self, ed->season, both);
     if (logging()) fprintf(stderr, "recomp: season intl: asia_nations %d quarter-finals of 16 teams\n", year_of(self));
 }
 

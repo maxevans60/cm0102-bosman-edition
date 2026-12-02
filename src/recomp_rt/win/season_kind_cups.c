@@ -26,6 +26,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+void season_calendar_move_cup_dates(uint32_t self, uint32_t count_at);      /* season_calendar_move_game.c */
+
 #define CUP_ROUND_COUNT 0x3cu       /* s16 */
 #define CUP_YEAR 0x40u              /* s16 season year */
 #define CUP_ROUND_TABLE 0xa3u       /* pointer to the rounds */
@@ -91,6 +93,11 @@ static void table_made_stage(uint32_t self, uint32_t stage, uint32_t count_ptr, 
     const char *file = season_change_file(self);
     int season = cup_season(self);
     const SeasonCupRow *row = season_cups_row(file, season);
+    /* 0.7.4 slice 23: a season with no phases after one with phases (a Cup class) */
+    if (want == 0xffu && count_ptr == self + CUP_ROUND_COUNT && !season_cup_engine_groups_row(row)) {
+        season_cup_phases_end(self);
+        if (rt_unwinding) return;
+    }
     if (!row) return;
     /* 0.7.4 slice 5: an engine row holds the whole knockout of the season (season_cup_engine.c). A Cup class gets the
      * engine's table in place of this one; the knockout of ItaCup and HolCup is built when the class would make its
@@ -236,6 +243,35 @@ RT_WRAP(007e9530, cups_rus_cup)
     o_007e9530();
     if (!rt_unwinding) table_made(self, stage, count);
     if (!rt_unwinding) season_cup_groups_table(self, stage, count);     /* slice 21c: a group stage */
+}
+
+/* 0.7.4 slice 23: the Danish Cup, the Emperor's Cup and the J.League Cup (create_round_table, slot +0x3c, stage 0xff
+ * from set_up_rounds: DenCup 0x550c70 in vtable 0x969590, JapEmpCup 0x661ff0 in 0x96c9a0, JapJCup 0x665640 in
+ * 0x96cba8; each returns no table for another stage: 0x550c81, 0x662001, 0x665651). They are Cup classes: the same Cup code plays their
+ * rounds, so the same five fields hold the format, and an engine row builds the whole table (season_cup_engine.c). */
+void o_00550c70(void);
+RT_WRAP(00550c70, cups_den_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_00550c70();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_00661ff0(void);
+RT_WRAP(00661ff0, cups_jap_emp_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_00661ff0();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_00665640(void);
+RT_WRAP(00665640, cups_jap_j_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_00665640();
+    if (!rt_unwinding) table_made(self, stage, count);
+    if (!rt_unwinding) season_calendar_move_cup_dates(self, count);    /* 0.7.4 slice 22: the short season of 2026 */
 }
 
 void o_0063ec50(void);

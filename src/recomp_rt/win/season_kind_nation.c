@@ -507,6 +507,7 @@ RT_WRAP(008cf6b0, restriction_lookup)
     const SeasonNation *n = strcmp(file, "?") ? file_nation(file, season, &top) : NULL;
     SeasonNationState st;
     if (!n || !state_in(n->name, season, &st)) return;
+    top = season_nation_comp_squad(n->name, file, season, &st, top);
     uint8_t before[6];
     memcpy(before, g_mem + rec, 6);
     int changed = season_nation_squad_record(g_mem + rec, &st, top);
