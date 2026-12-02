@@ -67,5 +67,6 @@ int rules_write(const char *host);                     /* adds the part to a sav
 /* The data in memory was loaded with other values of the rule options that act at its load (0x524d50). */
 void rules_data_loaded(void);
 int rules_data_stale(void);
+void rules_data_forget(void);      /* a save replaces the data in memory (load_game_data 0x82a9c0) */
 
 #endif

@@ -202,3 +202,5 @@ int rules_data_stale(void)
         if (loaded_with[i] != rule_data_value(data_rules[i])) return 1;
     return 0;
 }
+
+void rules_data_forget(void) { memset(loaded_with, 0, sizeof loaded_with); }

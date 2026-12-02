@@ -133,6 +133,10 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # Load every player (0.8.0 slice 9): the copy order of the trim and the spare rows.
+    add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
+    target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)
+    add_test(NAME load_all COMMAND load_all_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)

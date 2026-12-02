@@ -17,4 +17,11 @@ INSNS = {
     0x529C19: ("mov dword ptr [esp + 0x30], eax", "W32(esp + 0x30u, eax + rt_load_all_rows(R8(esp + 0x23u)) * 0x46u);"),
     0x529BAC: ("push edx", "t0 = edx + rt_load_all_rows(R8(esp + 0x23u)) * 0x34u; esp -= 4; W32(esp, t0);"),
     0x52CBB0: ("push eax", "t0 = eax + rt_load_all_rows(0u) * 0x34u; esp -= 4; W32(esp, t0);"),
+    # The copy loop of the trim (0x525eb7..0x525f76) moves the player, non-player and preferences rows forward in place,
+    # in staff order. Staff rows that point back out of that order then lose their row. esi is the source row: with the
+    # option it comes from a copy of the table, made before its first move.
+    0x525EED: ("mov ecx, 0x11", "ecx = 0x11u; esi = rt_load_all_source(0u, esi);"),
+    0x525F1E: ("mov ecx, 0x11", "ecx = 0x11u; esi = rt_load_all_source(1u, esi);"),
+    0x525F45: ("mov ecx, 0xd", "ecx = 0xdu; esi = rt_load_all_source(2u, esi);"),
+    0x525F7C: ("mov dword ptr [esp + 0x50], ebx", "W32(esp + 0x50u, ebx); rt_load_all_copied();"),
 }

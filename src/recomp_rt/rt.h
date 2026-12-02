@@ -732,6 +732,8 @@ uint32_t rt_staff_reserve_size(void);
  * tools/recomp/load_all.py call them. */
 uint32_t rt_load_all_players(void);
 uint32_t rt_load_all_rows(uint32_t from_save);
+uint32_t rt_load_all_source(uint32_t table, uint32_t row);    /* 0 player, 1 non-player, 2 preferences */
+void rt_load_all_copied(void);
 
 /* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
  * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */

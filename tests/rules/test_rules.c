@@ -135,6 +135,10 @@ static void new_games(void)
     rules_new_game(1);
     CHECK(rule_on(RULE_LOAD_ALL_PLAYERS));
     rules_reset();
+    rules_data_forget();                /* a save was loaded: its data has no room for the option */
+    rules_new_game(1);
+    CHECK(!rule_on(RULE_LOAD_ALL_PLAYERS));
+    rules_reset();
     rules_data_loaded();
     CHECK(!rules_data_stale());
 }

@@ -18,9 +18,17 @@ Original: `clean-3968/cm0102.exe` 3.9.68, virtual addresses, read in the disasse
 - At a load of the database files (0x528540, stream 0) the player block gets 16,384 more rows (0x529c19) and the preferences block too (0x529bac for an index row 22, 0x52cbb0 for the old form of staff.dat). The reserve of blank staff rows gets 17,709 more (16,384 + 1,325), so that the test at 0x525fa2 passes also when the clubs of Select All use the whole reserve. 16,384 rows are 2 % of 819,200 staff. The largest of the 50 Update Team databases has 185,164.
 - The three databases that come with the game have 169,342 (3.9.68), 132,722 and 136,017 staff rows. In the 3.9.68 file 77 rows have no nation. The trim and the count test for that.
 
+## The order of the copy
+
+The copy loop 0x525eb7..0x525f76 goes over the staff table. It moves the staff row (0x525ecf) and then its player row (0x525ef2), non-player row (0x525f23) and preferences row (0x525f4a) forward in place, to the next free row of each table. A source row before the place it goes to, or a later source that an earlier move has overwritten, gives wrong data. When many rows drop out this is rare. With every row kept, one link out of order spreads. Staff ids equal the row index in all databases checked, so the staff table itself is safe.
+
+With the option on, the source comes from a copy of each of the three tables, made at its first move (0x525eed, 0x525f1e, 0x525f45) and freed after the loop (0x525f7c). The original with the option off keeps its order fault.
+
+A simulation of the loop with no row dropped, over 56 databases (the three of the game, 50 of the Update Team or made for tests, three Summer ones): people with wrong data in place, players then non-players. October 2003 139,868 and 30,951. September 2005 130,518 and 31,087. Summer 2004 111,901 and 31,072. March 2018 83 and 14,094. September 2010 ODB 2 and 7,816. November 2007 1 and 21,022. Summer 2006 1 and 786. Summer 2002 0 and 29,760. October 2016 0 and 15,622. April 2023 0 and 2,083. October 2014 0 and 16. The test database with 2 rows 1 and 0. The other 44 are clean, 3.9.68 and December 2025 among them. Preferences are clean in all. From the copies no row is wrong. Two databases have staff that share a player row (30 and 29) or non-player row (3 and 3): each gets its own copy, as in the original.
+
 ## The value of the game
 
-The data is loaded at Start New Game, before the game is made, and the option can change between the two. `rules_new_game` takes the value of the load for the options that act there, so the tables always have the room that the trim needs. The next Start New Game loads the data again.
+The data is loaded at Start New Game, before the game is made, and the option can change between the two. `rules_new_game` takes the value of the load for the options that act there, so the tables always have the room that the trim needs. The next Start New Game loads the data again. The load of a save clears the stored values (`rules_data_forget`).
 
 ## A saved game
 
