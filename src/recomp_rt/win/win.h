@@ -233,6 +233,10 @@ uint32_t columns_attribute_colour(int value);   /* 1 to 20: the attribute colour
 void views_widget_drawn(uint32_t widget);      /* after the game draws a widget: the pitch */
 /* Faster commentary (commentary.c): at each widget create, before the rect is scaled. */
 void commentary_widget_before(void);
+int bid_list_before(void);              /* bid_list.c */
+void bid_list_after(void);
+int open_jobs_before(void);             /* open_jobs.c */
+void open_jobs_after(void);
 void quick_result_widget_before(void);   /* quick_result.c */
 
 /* The wait step of the script (waits.c). */

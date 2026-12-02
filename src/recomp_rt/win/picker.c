@@ -388,6 +388,27 @@ int picker_shown_attribute(uint32_t viewer, uint32_t staff, uint32_t k)
     return (int)(v > 20 ? 20 : v);
 }
 
+/* The best XI rating of any player in his best position, 1 to 20, from the attributes that the viewer's screens
+ * show, or 0 when there is none (search_marks.c). It draws nothing and updates nothing. */
+int picker_best_rating(uint32_t viewer, uint32_t staff)
+{
+    static const uint16_t masks[] = {0x1, 0x104, 0x84, 0x804, 0x108, 0x110, 0x90, 0x810, 0x120, 0x140};
+    if (!staff || !rd32(g_mem, staff + PLAYER_DATA)) return 0;
+    if (rd32(g_mem, staff) >= rd32(g_mem, STAFF_COUNT)) return 0;     /* a virtual player */
+    Candidate c = {.staff = staff, .data = rd32(g_mem, staff + PLAYER_DATA)};
+    int was = picking, best = 0;
+    picking = 1;
+    for (uint32_t k = 1; k <= ATTRIBUTES; k++) c.attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
+    picking = was;
+    for (size_t i = 0; i < sizeof masks / sizeof masks[0]; i++) {
+        int v = value(&c, masks[i]);
+        if (v < 0) continue;
+        int shown = pick_shown(v);
+        if (shown > best) best = shown;
+    }
+    return best;
+}
+
 /* RECOMP_VIEWS_LOG=1: what the viewer sees of a player: the 31 values (0 hidden) and the game's own answer
  * of 0x543280 for each (1 hidden), for the check that no hidden value is shown (tests/smoke). */
 static void log_hidden(uint32_t viewer, uint32_t staff, const uint8_t *attr)
