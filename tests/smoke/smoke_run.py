@@ -637,8 +637,10 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
             raise SystemExit("--runs: fewer than two runs are left, so nothing is compared")
     if REF_BUILD:
         # ref_steps: the steps of the reference build when they differ from this build's (the match check, item 155)
-        ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
         ticket = any(name == TICKET_OFF for name, _ in runs)
+        if not ticket:                  # no run to compare with: this build and the reference play without the fix
+            runs = [(name, dict(o, _env=dict(o.get("_env", {}), **TICKET_ENV))) for name, o in runs]
+        ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
         if ticket:                      # the reference plays without the fix, whether or not it has it
             ref.update(_env=dict(ref.get("_env", {}), **TICKET_ENV), _against=TICKET_OFF)
         runs = list(runs) + [("ref-build", ref)]
