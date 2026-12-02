@@ -11,6 +11,7 @@
  * lowest, as the original does for the popup of a popup item. No popup of the original has a negative y there. */
 #include "win.h"
 #include "bid_list.h"
+#include "inflation.h"
 
 extern const uint32_t rt_site_bid_amount;
 
@@ -26,7 +27,8 @@ extern const uint32_t rt_site_bid_amount;
 #define ITEM_HIGHLIGHT 0xaebdecu
 #define ITEM_TEXT 0xaebdeau
 
-static void item(int32_t pounds, uint32_t id, uint32_t popup)
+/* Adds one amount and gives it. Not above `last` (two sums at the cap of the fees with inflation): no item. */
+static uint32_t item(int32_t pounds, uint32_t id, uint32_t popup, uint32_t last)
 {
     uint8_t old[8];
     memcpy(old, g_mem + SCRATCH, sizeof old);
@@ -35,7 +37,14 @@ static void item(int32_t pounds, uint32_t id, uint32_t popup)
     uint32_t a[3] = {0, SCRATCH + 4, 1}, five[1] = {5};
     cpu.ecx = SCRATCH;
     rt_callback(TO_CURRENCY, 3, a);
-    uint32_t amount = rd32(g_mem, SCRATCH);
+    /* The wrap of 0x43f720 knows the original's call by its return address, so this one scales here. */
+    uint32_t amount = infl_list_amount(rd32(g_mem, SCRATCH));
+    if (!bid_shown(amount, last)) {
+        cpu = saved;
+        memcpy(g_mem + SCRATCH, old, sizeof old);
+        return last;
+    }
+    wr32(g_mem, SCRATCH, amount);
     cpu.ecx = SCRATCH;
     uint64_t rounded = rt_callback64(ROUNDED, 1, five);     /* rt_callback gives edx back as it was before the call */
     uint32_t t[5] = {TEXT, 2000, (uint32_t)rounded, (uint32_t)(rounded >> 32), 5};
@@ -48,6 +57,7 @@ static void item(int32_t pounds, uint32_t id, uint32_t popup)
     cpu.ecx = rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
     rt_callback(WIDGET_CREATE, 18, w);
     cpu = saved;
+    return amount;
 }
 
 /* The widget create wrap (display.c): before the original for the item 0x8ec339, gives 1 and keeps the item's id,
@@ -66,8 +76,9 @@ void bid_list_after(void)
     if (rt_unwinding) return;
     uint32_t id = next.id, popup = next.popup;
     int index = next.index;
+    uint32_t last = 0;
     for (int i = 0; i < BID_EXTRA; i++)
-        if (bid_extra[i].after == index) item(bid_extra[i].pounds, id, popup);
+        if (bid_extra[i].after == index) last = item(bid_extra[i].pounds, id, popup, last);
 }
 
 void o_00403760(void);

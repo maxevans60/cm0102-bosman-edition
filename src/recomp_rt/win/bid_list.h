@@ -16,6 +16,10 @@ static const struct { int after; int32_t pounds; } bid_extra[BID_EXTRA] = {
     {3, 750000}, {4, 1500000}, {6, 7500000}, {7, 12500000}, {9, 25000000}, {9, 30000000}, {9, 40000000},
     {9, 50000000}, {9, 75000000}, {9, 100000000}};
 
+/* 1 when an added amount gets an item: it is above the added one before it (0 for none). With inflation two large
+ * amounts can both be the cap. */
+static inline int bid_shown(uint32_t amount, uint32_t last) { return amount > last; }
+
 /* The place of a popup beside its button when it fits neither below nor above it: the x for a popup of the
  * width w, to the right of the button x1..x2, else to the left; -1 when neither side has room. */
 static inline int popup_beside(int x1, int x2, int w, int screen_w)
