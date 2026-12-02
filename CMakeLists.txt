@@ -658,6 +658,10 @@ if(NOT WIN32)
     add_executable(savename_test tests/savename/test_cp1252.c)
     target_include_directories(savename_test PRIVATE src/recomp_rt/win)
     add_test(NAME savename COMMAND savename_test)
+    # The order of the load list and the Restore Last Saved Game button (0.8.0 slice 19).
+    add_executable(save_order_test tests/savename/test_save_order.c)
+    target_include_directories(save_order_test PRIVATE src/recomp_rt/win)
+    add_test(NAME save_order COMMAND save_order_test)
     # File name parts that are not UTF-8 (0.6.0 slice 15): win_host_path turns them into UTF-8.
     add_executable(path_utf8_test tests/pathutf8/test_path_utf8.c)
     target_include_directories(path_utf8_test PRIVATE src/recomp_rt/win)
