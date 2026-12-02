@@ -415,6 +415,9 @@ void rt_match_day_set_place(uint32_t list);
 /* Test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c, tools/recomp/market_weekly.py at
  * 0x5cdc4e): the Enable Computer Bids flag that the day loop reads, 0 on days that are not Mondays when it is on. */
 uint32_t rt_market_bids_flag(uint32_t flag);
+/* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
+ * the private bid of a computer club with the option on. */
+uint32_t rt_private_bid_hidden(uint32_t offer);
 /* The dates of a season database's player_setup.cfg (open item 229, win/player_setup.c, tools/recomp/player_setup.py
  * in player_setup_apply_line 0x7a3a10): a year of the file (low 16 bits) moved by the rule of the database's contract
  * ends in a season game; the high bits stay. */
@@ -727,6 +730,14 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
 
+/* Load every player (0.8.0 slice 9, src/recomp_rt/win/load_all.c): 1 when a new game keeps every staff row, and the
+ * rows that the player and preferences tables get more at a load of the database files. The sites of
+ * tools/recomp/load_all.py call them. */
+uint32_t rt_load_all_players(void);
+uint32_t rt_load_all_rows(uint32_t from_save);
+uint32_t rt_load_all_source(uint32_t table, uint32_t row);    /* 0 player, 1 non-player, 2 preferences */
+void rt_load_all_copied(void);
+
 /* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
  * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */
 uint32_t rt_game_list_names(void);
@@ -756,6 +767,15 @@ uint32_t rt_net_classic_y(uint32_t v, int far_edge);
 uint32_t rt_net_screen_x(uint32_t v, int far_edge);
 uint32_t rt_net_screen_y(uint32_t v, int far_edge);
 void rt_net_rect_in16(uint32_t x1_at, uint32_t y1_at, uint32_t x2_at, uint32_t y2_at);
+
+/* The rule option "Creativity and marking fixes" (win/creativity_marking.c, tools/recomp/creativity_marking.py): 1
+ * reads Creativity at 0x6eda39; the byte of a Positioning or Marking sum at 0x6ef644 and 0x6ef6d8. */
+uint32_t rt_creativity_fix(void);
+uint32_t rt_marking_byte(uint32_t sum);
+/* The rule options "More real fitness" and "Handling and reflexes less linked" (win/fitness_keepers.c,
+ * tools/recomp/fitness_keepers.py): 1 when the option is on. */
+uint32_t rt_fitness_fix(void);
+uint32_t rt_keepers_fix(void);
 
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }

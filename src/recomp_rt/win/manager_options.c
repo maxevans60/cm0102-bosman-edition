@@ -20,11 +20,17 @@
  * Manage any team (RULE_MANAGE_ANY_TEAM). club_can_be_managed 0x544820 says yes for a club whose division runs and whose
  * nation was chosen as a foreground league (nation +0x11c bit 2, 0x5448a4). The other tests hold for a background league
  * (bit 1) too. With the option on, the Apply for Job (0x482cac) and Take Control (0x482a6a) buttons and the Job
- * Information list (0x6b0fff) leave out that last test. No more is needed: appoint_manager_to_club 0x69ebc0 moves the
- * nation of a human's new club to the foreground (0x69f508..0x69f5ac), and the nation that he leaves to the background
- * when no other human manages there. Background leagues have all their fixtures (0x669180 makes the competitions of each
- * nation with +0x11c not 0), and the match of a human's club is never a quick one (match_day_can_quick_simulate
- * 0x6b66a0, 0x6b66fc..0x6b6797, before the league tests). */
+ * Information list (0x6b0fff) leave out that last test. A club whose division runs may have a nation that was not
+ * loaded (no bit). It opens too. Its nation never gets bit 2 (0x69f513), so 0x544820 also says yes for such a club at
+ * every call while a human manages it (the board, the sack), and at fix_missing_jobs (0x69d09b), which opens the
+ * vacancy that the original leaves out when the manager has gone (0x69ec44). Job Information lists clubs of loaded
+ * nations only.
+ * appoint_manager_to_club 0x69ebc0 moves the background nation of a human's new club to the foreground and the nation
+ * that he leaves to the background when no other human manages there (0x69f508..0x69f5ac; the demotion at 0x69f573).
+ * Background leagues have all their fixtures (0x669180 makes the competitions of each nation with +0x11c not 0), and the
+ * match of a human's club is never a quick one (0x6b66a0, 0x6b66fc..0x6b6797, before the league tests). 0x6b66a0 keeps
+ * the continents of the foreground nations at 0xb67a58, filled once when 0xa15704 is 1 (written at 0x81cff2 only). The
+ * wrap of 0x69ebc0 sets 0xa15704 after a human's appointment, so that the next test adds the new continent. */
 #include "win.h"
 #include "rules.h"
 #include "manager_options.h"
@@ -45,15 +51,17 @@
 #define NATION_FLAGS 0x11cu         /* bit 1 background, bit 2 foreground */
 #define FRIENDLY 0xae2c74u          /* g_friendly: +4 the friendly competition */
 #define COMP_COUNT 0xae2378u        /* the last 127 are friendly tournaments (0x5c6710) */
+#define QUICK_REFILL 0xa15704u       /* 1: 0x6b66a0 adds the continents of the foreground nations */
 #define JOB_MANAGER 5u
 #define START_ABILITY 10u
 #define GAME_RANDOM 0x0090cfc0u     /* cdecl (n): 0 to n - 1 */
 
 extern const uint32_t rt_site_job_apply, rt_site_job_pick, rt_site_job_rumour;   /* tools/recomp/callsites.py */
-extern const uint32_t rt_site_button_apply, rt_site_button_control, rt_site_job_list;
+extern const uint32_t rt_site_button_apply, rt_site_button_control, rt_site_job_list, rt_site_job_missing;
 
 void o_0069d1b0(void);
 void o_00544820(void);
+void o_0069ebc0(void);
 void o_00826f20(void);
 void o_00695240(void);
 
@@ -159,7 +167,8 @@ RT_WRAP(00826f20, manager_first_club)
     o_00826f20();
 }
 
-/* Reserve, 'B' international and under-21 matches (the ids of 0x7e6f20) and friendlies (0x5c6710) do not count. */
+/* Reserve, 'B' international and under-21 matches (three of the six ids of 0x7e6f20; the French and Spanish lower
+ * divisions do count), friendlies and friendly tournaments (0x5c6710) do not count. */
 static int competitive(uint32_t comp)
 {
     if (!comp) return 0;
@@ -202,20 +211,30 @@ RT_WRAP(00695240, manager_after_match)
 
 /* ---- Manage any team ---- */
 
-/* club_can_be_managed 0x544820, cdecl (club), al 0 or 1. The original runs with the nation in the foreground. */
+/* club_can_be_managed 0x544820, cdecl (club), al 0 or 1. The original runs with the nation in the foreground, so its
+ * other tests hold, the running division among them. */
 RT_WRAP(00544820, manager_club_open)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), club = rt_arg(0);
-    if ((ret == rt_site_button_apply || ret == rt_site_button_control || ret == rt_site_job_list) &&
-        rule_on(RULE_MANAGE_ANY_TEAM) && club && plain_club(club)) {
+    if (rule_on(RULE_MANAGE_ANY_TEAM) && club && plain_club(club)) {
         uint32_t nation = rd32(g_mem, club + CLUB_NATION);
-        if (nation && (g_mem[nation + NATION_FLAGS] & 3) == 1) {
-            uint8_t flags = g_mem[nation + NATION_FLAGS];
-            g_mem[nation + NATION_FLAGS] = flags | 2;
+        uint32_t flags = nation ? g_mem[nation + NATION_FLAGS] : 2;
+        int screen = ret == rt_site_button_apply || ret == rt_site_button_control || ret == rt_site_job_list;
+        int unloaded = !(flags & 3) && (ret == rt_site_job_missing || human(rd32(g_mem, club + CLUB_MANAGER)));
+        if (!(flags & 2) && (screen || unloaded)) {
+            g_mem[nation + NATION_FLAGS] = (uint8_t)(flags | 2);
             o_00544820();
-            g_mem[nation + NATION_FLAGS] = flags;
+            g_mem[nation + NATION_FLAGS] = (uint8_t)flags;
             return;
         }
     }
     o_00544820();
+}
+
+/* MANAGER_MANAGER::appoint_manager_to_club 0x69ebc0, thiscall (club, staff), ret 8. */
+RT_WRAP(0069ebc0, manager_appointed)
+{
+    int refill = rule_on(RULE_MANAGE_ANY_TEAM) && human_row(rt_arg(1));
+    o_0069ebc0();
+    if (refill && !rt_unwinding) wr32(g_mem, QUICK_REFILL, 1);
 }
