@@ -175,6 +175,12 @@ from league_sizes_ita import INSNS as ITA_SIZE_INSNS  # noqa: E402
 assert not set(ITA_SIZE_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(ITA_SIZE_INSNS)
 
+# Load every player (0.8.0 slice 9): the trim of the staff table and the spare rows of the load (load_all.py).
+from load_all import INSNS as LOAD_ALL_INSNS  # noqa: E402
+
+assert not set(LOAD_ALL_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(LOAD_ALL_INSNS)
+
 # New divisions (0.6.0 slice 20): the club count of the 3. Liga in the German Regional object (new_divisions.py).
 from new_divisions import INSNS as DIVISION_INSNS, PATCHES as DIVISION_PATCHES  # noqa: E402
 
