@@ -119,6 +119,18 @@ from game_list import PATCHES as GAME_LIST_PATCHES  # noqa: E402
 assert not set(GAME_LIST_PATCHES) & set(PATCHES)
 PATCHES.update(GAME_LIST_PATCHES)
 
+# Bigger text (0.8.0 slice 18, text_size.py): the font engine sizes, baselines and line heights.
+from text_size import PATCHES as TEXT_SIZE_PATCHES  # noqa: E402
+
+assert not set(TEXT_SIZE_PATCHES) & set(PATCHES)
+PATCHES.update(TEXT_SIZE_PATCHES)
+
+# The squad list in three columns (0.8.0 slice 18, squad_columns.py): the edge of the second half.
+from squad_columns import PATCHES as SQUAD_PATCHES  # noqa: E402
+
+assert not set(SQUAD_PATCHES) & set(PATCHES)
+PATCHES.update(SQUAD_PATCHES)
+
 # Not a screen size: a fix for an endless loop (0.4.0 slice 12, custom data sets). euro.cfg is read by 0x9059e0
 # (docs/research/2026-10-16-update-team-databases.md). When a line of it is not a "*" header (after a header
 # that names an unknown nation, or a file that does not match the database), the original tests the same line

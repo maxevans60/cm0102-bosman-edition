@@ -40,6 +40,7 @@ void win_read_settings(void)
         rt_screen_w = WIDE_W;
         rt_screen_h = WIDE_H;
     }
+    text_size_init();
 }
 
 /* A coordinate for 800x600 on the screen. A left or top edge maps to the first pixel of its part of
@@ -68,6 +69,12 @@ void columns_area_after(int area, int unwound);
 void groups_area_before(void);
 void columns_widget_before(void);
 void foreign_widget_before(void);
+void side_bar_widget_before(void);
+void squad_columns_area_before(void);
+void squad_columns_area_after(int area, int unwound);
+void table_gd_area_before(void);
+void table_gd_area_after(int area, int unwound);
+void table_gd_widget_before(void);
 void o_0055f990(void);
 void o_005e40d0(void);
 void o_00800890(void);
@@ -78,10 +85,14 @@ void o_005e5ad0(void);
 RT_WRAP(0055fba0, area_create)
 {
     columns_area_before();
+    squad_columns_area_before();
+    table_gd_area_before();
     scale_rect_args(0);
     groups_area_before();
     o_0055fba0();
     columns_area_after((int16_t)cpu.eax, rt_unwinding);
+    squad_columns_area_after((int16_t)cpu.eax, rt_unwinding);
+    table_gd_area_after((int16_t)cpu.eax, rt_unwinding);
 }
 
 /* The text with links 0x4aeaf0 (comp_text.cpp), thiscall: (y, x1, x2, first row, font, colour, flags, ...).
@@ -114,7 +125,9 @@ static int from_comp_text(void)
 RT_WRAP(0055f990, widget_create)
 {
     if (rd32(g_mem, cpu.esp) == 0x49d217u) screen_sweep_menu_item(rt_arg(13));   /* the item's text, pushed at 0x49d1e1 */
+    side_bar_widget_before();   /* the side bar font (side_bar.c) */
     columns_widget_before();
+    table_gd_widget_before();
     foreign_widget_before();    /* the tactics screen's names (foreign.c) */
     int holiday = holiday_widget_before();
     int options_item = options_screen_widget_before();

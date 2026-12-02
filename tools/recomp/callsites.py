@@ -69,6 +69,14 @@ CALL_SITES = {
     # the header of CM3_TEMP\<lang>.lng differ from the database (checks 0x533e6a..0x533ec5, the only
     # jumps to 0x53585d). The caller drops the return value (0x5358bc).
     "lng_count_box": (0x5358B7, 0x5E8290),
+    # Screen fixes (0.8.0 slice 18, docs/research/2026-12-02-screen-fixes-0.8.0.md): the league table of the
+    # competition screen 0x491380 (the area of 11 columns, the "Ag" heading, and the "For" and "Ag" cells of a
+    # row), and the area of the squad list 0x456900 in its Position(s) view.
+    "table_area": (0x491C27, 0x55FBA0),
+    "table_head_against": (0x491DFE, 0x804100),
+    "table_for": (0x4922AB, 0x804100),
+    "table_against": (0x4922E5, 0x804100),
+    "squad_area": (0x45AE41, 0x55FBA0),
     # Foreign player colour (#47): the name of each row, the cell button of the squad list 0x456900 and the
     # widget create of the tactics screen 0x899ea0 (docs/research/2026-10-16-foreign-and-tactics-positions.md).
     "squad_name": (0x45BA84, 0x8040A0),

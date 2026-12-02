@@ -47,6 +47,14 @@ typedef enum {
     OPT_KEY_ATTRIBUTES,        /* switch, off: the key attributes of a player's position stand out on his profile (position_views.c) */
     OPT_PLAN_INJURED,          /* switch, off: Best XI counts injured players as fit (picker.c planning) */
     OPT_HIDE_GREY,             /* switch, off: Best XI leaves out players who cannot play for a reason other than injury (picker.c planning) */
+    /* 0.8.0 slice 18 (screen fixes). Display only; each default is today's look. */
+    OPT_TEXT_SIZE,             /* enum: normal, large (widescreen only, read at start: text_size.c) */
+    OPT_SIDE_BAR_TEXT,         /* enum: normal, large (the side bar items: side_bar.c) */
+    OPT_RATING_COLOURS,        /* switch, off: colours match ratings (columns.c) */
+    OPT_CARD_ICONS,            /* enum: normal, small (the card boxes of Player Ratings: columns.c) */
+    OPT_ASSIST_ICONS,          /* switch, off: assists in Player Ratings (columns.c) */
+    OPT_GOAL_DIFFERENCE,       /* switch, off: the GD column of league tables (table_gd.c) */
+    OPT_SQUAD_COLUMNS,         /* enum: two, three (the squad list, widescreen only: squad_columns.c) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
     RULE_LIST(X)
@@ -57,6 +65,10 @@ typedef enum {
 /* Values of OPT_DISPLAY for options_enum. */
 enum { DISPLAY_WIDESCREEN = 0, DISPLAY_CLASSIC = 1 };
 
+/* Values of OPT_TEXT_SIZE, OPT_SIDE_BAR_TEXT, OPT_CARD_ICONS and OPT_SQUAD_COLUMNS: 0 is today's look. */
+enum { TEXT_NORMAL = 0, TEXT_LARGE = 1 };
+enum { CARDS_NORMAL = 0, CARDS_SMALL = 1 };
+enum { SQUAD_TWO_COLUMNS = 0, SQUAD_THREE_COLUMNS = 1 };
 /* Values of OPT_ATTRIBUTE_COLOURS for options_enum (attr_scheme.h has the same numbers). Before 0.8.0 the option
  * was a switch: on in an old settings.txt reads as Bosman, off as Off. */
 enum { ATTRIBUTE_COLOURS_OFF = 0, ATTRIBUTE_COLOURS_BOSMAN = 1, ATTRIBUTE_COLOURS_CLASSIC = 2 };
