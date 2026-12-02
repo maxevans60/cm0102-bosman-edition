@@ -2,6 +2,7 @@
 #include "win.h"
 #include "season_sizes_arg.h"
 #include "season_kor_stages.h"
+#include "season_spa_playoffs.h"
 #include "season_po_shapes.h"
 #include "season_shape.h"
 #include "season_sizes_arg_second.h"
@@ -726,6 +727,8 @@ RT_WRAP(00684640, league_record_honours)
     uint32_t rows[SEASON_ARG_HONOURS_ROWS];
     /* 0.7.4 slice 4: the K League's championship of 2004 to 2006 gives its champion and runner-up the same way. */
     int kor = season_kor_stages_honours(self, rows, SEASON_ARG_HONOURS_ROWS);
+    /* 0.7.4 slice 11: the title final of Spain's third tier gives its champion and runner-up. */
+    if (!kor && !rt_unwinding) kor = season_spa_po_honours(self, rows, SEASON_ARG_HONOURS_ROWS);
     if (rt_unwinding) return;
     if (kor) {
         o_00684640();

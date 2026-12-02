@@ -30,6 +30,7 @@
  * - a date moved into a year that is not a leap year from a 29 February keeps a valid day (28 February); no
  *   year goes below 1901, so no date becomes empty. */
 #include "win.h"
+#include "name_rows.h"
 #include "rules.h"
 #include "season.h"
 #include "season_dates.h"
@@ -691,7 +692,9 @@ void o_00524d50(void);
 RT_WRAP(00524d50, database_load_files)
 {
     season_records_before_load(win_data_set_dir(), season_start_year());   /* slice 15b: the merged files */
+    name_rows_load_files(1);               /* 0.8.0 slice 32: the name rows of real new players */
     o_00524d50();
+    name_rows_load_files(0);
     season_records_after_load();
     if (rt_unwinding) return;
     season_dates_forget();

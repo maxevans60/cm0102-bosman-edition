@@ -397,6 +397,21 @@ done:
     return missing > 0;
 }
 
+/* 1 when the load wrap below would refuse the save at this Windows path before the original runs (no season part
+ * and a lost key competition name, or a damaged part or a part that a newer version made unreadable). A refused
+ * load returns 0 to 0x81c53a, and with no error screen set that ends in the exit at 0x81c67d, so the button
+ * Restore Last Saved Game (save_last.c) takes a save that this test passes. It only reads the file. */
+int season_save_refused(const char *winpath)
+{
+    if (!season_code_on()) return 0;
+    char host[2048];
+    int year = SEASON_FIRST_YEAR, rules = 0;
+    if (!win_existing_file(winpath, host, sizeof host)) return 0;
+    int part = read_part(host, &year, &rules, 1);
+    season_change_reset();                      /* a read of the news fields leaves them set: the load sets them again */
+    return part < 0 || (part == 0 && lacks_key_comps(host));
+}
+
 void o_0082a9c0(void);
 
 /* The load of a saved game, cdecl (path): nonzero when the game is loaded. The season comes from the save

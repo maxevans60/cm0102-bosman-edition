@@ -602,6 +602,8 @@ def new_division_alias(division, season, rows):
         r = row("spa_second_b")
         if r and isinstance(r[0]["clubs"], int) and r[0]["clubs"] <= 48:
             return "Spanish Second Division B"
+    if division.startswith("Spanish Second Division B") and season == 2020:      # 0.7.4 S14: the five groups
+        return "Spanish Second Division B"
     if division in ("Portuguese Second Division B North", "Portuguese Second Division B Central"):
         r = row("por_second_b")
         if r and isinstance(r[0]["clubs"], int) and r[0]["clubs"] <= 30:

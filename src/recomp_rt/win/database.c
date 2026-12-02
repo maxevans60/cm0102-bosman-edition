@@ -11,12 +11,13 @@
  *   the "Changing rules" item of 0.6.0 slice 13;
  * - a grid of 2 columns and 5 rows: items 0 to 5 of the original (Start New Game to Game Settings), then
  *   "Bosman Edition Options" (options_screen.c, since 0.5.0), "Rules" (0.8.0 slice 5: the Options box on its Rules
- *   tab) and, alone in the last row, "Extras" in place of items 6 to 8;
+ *   tab), "Restore Last Saved Game" (0.8.0 slice 19, save_last.c) and "Extras" in place of items 6 to 8;
  * - Extras: a screen of the runtime with the original's items 6 to 8, Hall Of Fame, Game Credits and Web
  *   Sites. A click on one goes to the original input 0x81bd70 with the same ids (7, 8, 9), so each opens as
  *   it did from Setup Game.
  * The rows are 78 pixels high from y 145 (the original's grid ends at y 535): rows 0 to 2 still hold the click points of the original's rows of
- * 65 pixels (y 177, 242 and 307), so the test scripts of the start of a game do not change.
+ * 65 pixels (y 177, 242 and 307), and row 3 holds y 425, so the test scripts of the start of a game do not change.
+ * 0.8.0 slice 19 adds Restore Last Saved Game (save_last.c) in the first cell of the last row, so ten cells fill five rows.
  * Item layout: +0x00 s16 font (-1 = default), +0x02 s16 text colour (0 = default), +0x04 text,
  * +0xcc id, +0xd0 data (docs/research/2026-10-13-screen-stack-inventory.md section 6a).
  *
@@ -36,6 +37,7 @@
 #include "invite.h"
 #include "draw.h"
 #include "options.h"
+#include "save_last.h"
 
 #include "dbfolders.h"
 #include "season.h"
@@ -407,12 +409,13 @@ RT_WRAP(005ed300, menu_build)
             g_mem[extras_items + i] = g_mem[item + FIRST_EXTRA * ITEM_SIZE + i];
         fill_item(item + 6 * ITEM_SIZE, "Bosman Edition Options", OPTIONS_ID);
         fill_item(item + 7 * ITEM_SIZE, "Rules", RULES_TAB_ID);
-        fill_item(item + 8 * ITEM_SIZE, "Extras", EXTRAS_ID);
+        save_last_item(item + 8 * ITEM_SIZE);                    /* 0.8.0 slice 19: Restore Last Saved Game */
+        fill_item(item + 9 * ITEM_SIZE, "Extras", EXTRAS_ID);
         if (setup_menu_b()) make_strip();
         else make_top_row();
         wr32(g_mem, cpu.esp + 4 + 4 * 3, MENU_Y + 5 * ROW_H);   /* y2 */
         wr32(g_mem, cpu.esp + 4 + 4 * 5, 5);                     /* rows */
-        wr32(g_mem, cpu.esp + 4 + 4 * 7, 9);                     /* count, as the original */
+        wr32(g_mem, cpu.esp + 4 + 4 * 7, 10);                    /* count: 10 cells in 5 rows */
     }
     o_005ed300();
 }
@@ -507,6 +510,11 @@ RT_WRAP(0081bd70, setup_input)
         season_screen_set_rules(!season_screen_rules_on());
         season_set_new_game(season_start_year(), season_screen_rules_choice());
         fprintf(stderr, "recomp: changing rules of the next new game: %s\n", season_screen_rules_on() ? "on" : "off");
+        rt_ret_cdecl((uint32_t)-4);
+        return;
+    }
+    if (id == SAVE_LAST_ID) {                           /* 0.8.0 slice 19: the newest save, as from the load list */
+        if (save_last_click()) return;                  /* the original input ran for this call */
         rt_ret_cdecl((uint32_t)-4);
         return;
     }

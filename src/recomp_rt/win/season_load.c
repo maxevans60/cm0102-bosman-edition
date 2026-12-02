@@ -11,6 +11,7 @@
  * Only in a season game (a start after 2001/02 or changing rules on): the base game keeps the original's bytes
  * (Q152). RECOMP_LOAD_CLEAR=off turns it off (test switch). */
 #include "win.h"
+#include "season_subgroups.h"
 #include "season.h"
 #include "season_load.h"
 #include "season_divisions.h"
@@ -56,4 +57,5 @@ RT_WRAP(00687b10, league_load)
     if (!rt_unwinding && cpu.eax) season_divisions_loaded(obj);    /* the 3. Liga stage slot */
     if (!rt_unwinding && cpu.eax) season_club_world_loaded(obj);   /* the table of a Form K parent */
     if (!rt_unwinding && cpu.eax) season_split_loaded(obj);        /* the table order after a split (slice 7) */
+    if (!rt_unwinding && cpu.eax) season_subgroups_loaded(obj);    /* the table order of a subgroups season (S14) */
 }

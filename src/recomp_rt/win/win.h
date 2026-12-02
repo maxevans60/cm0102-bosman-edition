@@ -24,6 +24,7 @@ static inline void win_put_str(uint32_t dst, const char *s, uint32_t room)
 /* Settings of the run (main.c). */
 extern char win_game_dir[1024];        /* host folder of the original: cwd, registry Location */
 extern char win_user_dir[1024];        /* host folder of every write: ~/Library/Application Support/cm0102 */
+int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath));   /* files.c: the newest loadable save (0.8.0 slice 19) */
 const char *win_save_folder(void);   /* files.c: the folder of the saved games (save_folder or the user folder) */
 int win_game_date(int *year, int *month, int *day);   /* savename.c: the game date, month and day from 1; 0 when unknown */
 extern char win_exe_path[1024];        /* host path of the player's cm0102.exe: the CD drive D:\ */
@@ -232,6 +233,7 @@ uint32_t columns_attribute_colour(int value);   /* 1 to 20: the attribute colour
 void views_widget_drawn(uint32_t widget);      /* after the game draws a widget: the pitch */
 /* Faster commentary (commentary.c): at each widget create, before the rect is scaled. */
 void commentary_widget_before(void);
+void quick_result_widget_before(void);   /* quick_result.c */
 
 /* The wait step of the script (waits.c). */
 int waits_parse(const char *name, int *kind, uint32_t *value);   /* 0: no such state */

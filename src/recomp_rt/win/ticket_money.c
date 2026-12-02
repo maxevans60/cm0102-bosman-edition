@@ -18,6 +18,7 @@
  *
  * RECOMP_TICKET_MONEY=original keeps the original (the same-save run ticket-money-off). */
 #include "win.h"
+#include "inflation.h"
 #include "ticket_money.h"
 
 #include <stdlib.h>
@@ -48,5 +49,13 @@ RT_WRAP(00599a20, ticket_money_sell)
                                (int32_t)rd32(g_mem, fin + FIN_LAST_YEAR)))
             wr32(g_mem, cpu.esp + 4, 1);
     }
+    if (!infl_on()) {
+        o_00599a20();
+        return;
+    }
+    uint32_t fin = cpu.ecx;             /* 0.8.0 slice 13: the fixed price of a ticket at today's level */
+    int mark = infl_open();
+    infl_hold_finance(fin, INFL_INCOME);
     o_00599a20();
+    infl_close(mark);
 }

@@ -48,6 +48,7 @@
 #include "season_league.h"
 #include "season_sizes.h"
 #include "season_split.h"
+#include "season_subgroups.h"
 #include "season_template.h"
 #include "season_calendar_move.h"
 
@@ -295,12 +296,19 @@ static uint32_t order_fn(void)
  * split goes to the comparators' global [0xb67a00], as the other path does at 0x682884. */
 void rt_split_sort_order(uint32_t obj)
 {
+    if (season_subgroups_sort_order(obj)) {             /* 0.7.4 S14: the order of a subgroups season */
+        wr32(g_mem, ORDER_GLOBAL, rd32(g_mem, obj + COMP_ORDER));
+        return;
+    }
     if (!season_sizes_on() || !readable(obj) || !order_addr || rd32(g_mem, obj + COMP_ORDER) != order_addr) return;
     wr32(g_mem, ORDER_GLOBAL, order_addr);
 }
 
 uint32_t rt_league_played_target(uint32_t obj, uint32_t original)
 {
+    /* A group of a subgroups season (0.7.4 S14, season_subgroups.c): its clubs play different counts. */
+    uint32_t sub = season_subgroups_played_target(obj, original);
+    if (sub != original) return sub;
     /* The state of the league, not its order (+0xa3): a load whose order was not set yet still completes. */
     if (!season_sizes_on() || !readable(obj)) return original;
     /* A period stage of an odd count (slice 10, season_sizes_periods.c). */
@@ -751,6 +759,7 @@ RT_WRAP(006847c0, league_update_for_date)
     season_split_update(self);
     if (rt_unwinding) return;
     season_arg_update(self);                    /* 0.7.2 gap row 48: the Apertura's knockout */
+    if (!rt_unwinding) season_subgroups_update(self);   /* 0.7.4 S14: phase 2 of a subgroups season */
     if (!rt_unwinding) season_bel_po_update(self);  /* issue 150: the groups of Play-off II */
     if (!rt_unwinding) cpu = saved;
 }
