@@ -9,6 +9,8 @@ int rule_on(int id) { return id == on; }
 
 uint32_t rt_creativity_fix(void);
 uint32_t rt_marking_byte(uint32_t sum);
+uint32_t rt_fitness_fix(void);
+uint32_t rt_keepers_fix(void);
 
 int main(void)
 {
@@ -16,6 +18,8 @@ int main(void)
         on = rule;
         int fix = rule == RULE_CREATIVITY_MARKING;
         CHECK(rt_creativity_fix() == (uint32_t)fix);
+        CHECK(rt_fitness_fix() == (rule == RULE_FITNESS));
+        CHECK(rt_keepers_fix() == (rule == RULE_KEEPERS));
         for (int v = 2; v < 400; v++)
             CHECK(rt_marking_byte((uint32_t)v) == (uint32_t)(fix && v > 127 ? 127 : v & 0xff));
     }
