@@ -13,7 +13,7 @@
  * appearances show "-".
  *
  * Display: the Profile tab 0x870700 and the career history 0x885820 take the columns of a goalkeeper from a list of
- * field codes (0xa84a9c: 1 3 5 c d e f 10 11; 0xa84a90 is the second page). With the option on the five reads of that
+ * field codes (0xa84a90: 1 3 5 c d e f 10 11; 0xa84a9c is the second page, and stays). With the option on the five reads of that
  * list get 1 3 12 5 c d e f 11: CS after Con, and the percentage of shots on target (0x10) goes. The code 0x12 is not
  * one of the original, so only these screens send it: label 0x7c1b20, cell 0x7c25b0, history row 0x7c2750 and history
  * total 0x7c3060. A cell is formatted as Con (3), so it is blank or "-" when Con is, and its number is replaced. */
