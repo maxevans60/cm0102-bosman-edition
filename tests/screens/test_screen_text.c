@@ -142,6 +142,20 @@ static void check_squad(void)
     CHECK(!memcmp(out, want, 12));
 }
 
+static int fixed_width(int font, const char *s) { return (int)strlen(s) * (font == 3 ? 10 : font == 2 ? 7 : 6); }
+
+/* The side bar's font: the largest in which a text fits in two lines. */
+static void check_bar_font(void)
+{
+    CHECK(screen_bar_font("Find", 102, fixed_width) == 3);
+    CHECK(screen_bar_font("Continue Game", 102, fixed_width) == 3);          /* two lines */
+    CHECK(screen_bar_font("Competitions", 102, fixed_width) == 2);           /* 120 pixels in font 3: drew nothing */
+    CHECK(screen_bar_font("Competitionsxxxxxxxx", 102, fixed_width) == 1);   /* fits in no font */
+    CHECK(screen_bar_font("Saturday\n14.7.01 AM", 102, fixed_width) == 3);
+    CHECK(screen_bar_font("Saturday\n14.12.01 EVE", 102, fixed_width) == 2); /* three lines in font 3 */
+    CHECK(screen_bar_font("", 102, fixed_width) == 3);
+}
+
 int main(void)
 {
     check_scale();
@@ -151,6 +165,7 @@ int main(void)
     check_table();
     check_gd_life();
     check_squad();
+    check_bar_font();
     if (failures) {
         printf("%d failure(s)\n", failures);
         return 1;
