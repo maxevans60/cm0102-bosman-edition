@@ -727,6 +727,10 @@ uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 extern uint32_t rt_staff_reserve;
 uint32_t rt_staff_reserve_size(void);
 
+/* The blank name rows that a load adds to a name table (0.8.0 slice 32, src/recomp_rt/win/name_rows.c): 0 first, 1
+ * second, 2 common names. 0 rows in the original. The sites of tools/recomp/name_rows.py read it. */
+uint32_t rt_name_rows_extra(uint32_t table);
+
 /* The buffer of the game list's names (0.7.0 slice 4a, src/recomp_rt/win/game_list.c): 51 slots of 50 bytes and
  * 2 more, in place of the global 0xdd6cd0 of 10 slots. The sites of tools/recomp/game_list.py read it. */
 uint32_t rt_game_list_names(void);
