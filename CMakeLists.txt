@@ -137,6 +137,10 @@ if(NOT WIN32)
     add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
     target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME manager_options COMMAND manager_options_test)
+    # The sums of the transfer, contract and loan rule options (0.8.0 slices 26 and 27).
+    add_executable(rule_transfers_test tests/rules/test_transfers_loans.c src/recomp_rt/win/rule_loan_text.c)
+    target_include_directories(rule_transfers_test PRIVATE src/recomp_rt/win)
+    add_test(NAME rule_transfers COMMAND rule_transfers_test)
     # Load every player (0.8.0 slice 9): the copy order of the trim and the spare rows.
     add_executable(load_all_test tests/rules/test_load_all.c src/recomp_rt/win/load_all.c)
     target_include_directories(load_all_test PRIVATE src/recomp_rt/win src/recomp_rt src)

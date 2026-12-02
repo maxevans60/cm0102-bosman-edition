@@ -3,6 +3,7 @@
  * X(NAME, id, heading, key, values, first, label)
  *   NAME     RULE_<NAME> (rules.h) and OPT_RULE_<NAME> (options.h)
  *   id       the byte of the save part (rules.c), 0 to 127. Fixed for ever: never change or use an id again.
+ *            24 is reserved: the row of a loan protection, which the original does not have.
  *   heading  an index into the headings of rules.c
  *   key      the line of settings.txt, the default of a new game
  *   values   "off|on", or the words of a rule option with levels, the default (off) first
@@ -25,7 +26,6 @@
     X(NO_EU_LOAN_RULE,      21, 1, "no_eu_loan_rule",         "off|on", 1, "No EU-only rule for loans") \
     X(MORE_LOANS,           22, 1, "more_loans",              "off|2|3|4|5|6|7|8|9", 2, "More loans per club") \
     X(NO_LOAN_4_MONTHS,     23, 1, "no_loan_4_month_limit",   "off|on", 1, "No 4-month limit for loans") \
-    X(NO_LOAN_PROTECTION,   24, 1, "no_loan_protection",      "off|on", 1, "No loan protection") \
     X(LOANS_IN_EUROPE,      25, 1, "loans_in_europe",         "off|on", 1, "Loan players in European cups") \
     X(LOAD_ALL_PLAYERS,     30, 2, "load_all_players",        "off|on", 1, "Load every player") \
     X(REGEN_FIXES,          31, 2, "regen_fixes",             "off|on", 1, "Regen fixes") \
