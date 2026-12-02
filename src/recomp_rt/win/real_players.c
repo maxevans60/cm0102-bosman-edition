@@ -3,8 +3,8 @@
  *
  * A player of the list (Seasons/real_players.tsv) takes over a new player that PLAYER_REGEN::
  * regenerate_as_youth_player 0x7abac0 makes when an old player retired, so the world keeps its size. He is due in
- * the season of his entry only, and only when that season is later than the start season of the game. The best
- * potential goes first. A player whom the game holds at its start is left out.
+ * the season of his entry, and in the two seasons after it when he found no place, and only when his entry is later
+ * than the start season of the game. The best potential goes first, then the lower row of the list. A player whom the game holds at its start is left out.
  *
  * 0x7abac0 gets his nation through the pool entry (youth_pool.c), and the two picks of a club give none in the call.
  * After the call his own values replace those of the new player: names, birth date, nations, bytes, abilities and
@@ -242,7 +242,7 @@ RealNew real_players_pick(void)
     for (;;) {
         int best = -1;
         for (int i = 0; i < players; i++)
-            if (due(i, season) && (best < 0 || list[i].pa > list[best].pa)) best = i;
+            if (due(i, season) && (best < 0 || real_before(list, best, i))) best = i;
         if (best < 0) return n;
         const RealPlayer *r = &list[best];
         n.nation = nation_of(r->nation);

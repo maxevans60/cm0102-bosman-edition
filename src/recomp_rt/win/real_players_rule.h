@@ -45,8 +45,12 @@ int real_same_name(const char *a, const char *b);
 
 /* The season (start year) of a game date. A season starts on 1 July. */
 int real_season(int year, int day);
-/* 1 when the player joins now. His season must be the running one and later than the start season of the game. */
+/* 1 when the player can join now: in the season of his entry, which must be later than the start season of the game,
+ * and in the REAL_LATE seasons after it when he found no place. */
+#define REAL_LATE 2
 int real_due(const RealPlayer *r, int start, int season);
+/* 1 when row b of the list goes before row a: the higher potential, then the lower row. */
+int real_before(const RealPlayer *list, int a, int b);
 
 /* 1 when this person of the game is the player: the same names (first and second, or the common name) and the same
  * birth date. The databases count 29 February or not, so the day can differ by one. 1 January (day 0) stands for an

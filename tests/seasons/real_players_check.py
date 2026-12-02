@@ -6,7 +6,8 @@
 Each "joined" line of the log names a row of the list and a staff id. The staff of the save must have his names, his
 birth date and his nation, and his PA. Each player joined once. --all (the test aid RECOMP_REAL_PLAYERS_NOW=1): every
 listed player joined or was held; the birth year is then the year that gives him the age of his entry in --season.
---season Y alone: every player of entry Y joined or was held. Prints the clubs (his own, of his nation, none) and
+--season Y alone: every player of entry Y joined or was held (he can join up to two seasons late, so a save of Y + 2 is
+the final check). Prints the clubs (his own, of his nation, none) and
 faults an attribute out of range. Exit 1 on a fault.
 """
 import os

@@ -2,7 +2,7 @@
  * Usage: real_players_test <docs/research/real-players-0.8.0>
  *
  * 1. The list as it ships: it parses, no two keys are equal, every player has a position, every byte is made in range.
- * 2. Who is due: his season only, and never the start season or an earlier one.
+ * 2. Who is due: his season and the two after it, and never when he enters in the start season or earlier. The order.
  * 3. A person whom the game holds: names and date, accents, a day more or less, an unknown day.
  * 4. The club: the long name before the other names, with the nation. The club of his nation when there is none.
  * 5. The conversion by attr_ca, the positions, sides and feet.
@@ -98,7 +98,12 @@ static void due(void)
     CHECK(messi && messi->entry == 2004 && messi->born_year == 1987 && messi->born_day == 174);
     if (!messi) return;
     CHECK(real_season(2004, 180) == 2003 && real_season(2004, 181) == 2004 && real_season(2005, 0) == 2004);
-    CHECK(!real_due(messi, 2001, 2003) && real_due(messi, 2001, 2004) && !real_due(messi, 2001, 2005));
+    CHECK(!real_due(messi, 2001, 2003) && real_due(messi, 2001, 2004) && real_due(messi, 2001, 2005));
+    CHECK(real_due(messi, 2001, 2006) && !real_due(messi, 2001, 2007));
+    CHECK(!real_due(messi, 2004, 2005) && !real_due(messi, 2005, 2006));
+    RealPlayer o[3] = {{.pa = 150}, {.pa = 160}, {.pa = 160}};
+    CHECK(real_before(o, 0, 1) && !real_before(o, 1, 0) && real_before(o, 2, 1) && !real_before(o, 1, 2));
+    CHECK(!real_before(o, 1, 1));
     CHECK(real_due(messi, 2003, 2004) && !real_due(messi, 2004, 2004) && !real_due(messi, 2010, 2010));
 }
 

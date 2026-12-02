@@ -201,7 +201,15 @@ int real_same_name(const char *a, const char *b) { return same_span(a, strlen(a)
 
 int real_season(int year, int day) { return day >= 181 ? year : year - 1; }
 
-int real_due(const RealPlayer *r, int start, int season) { return r->entry > start && r->entry == season; }
+int real_due(const RealPlayer *r, int start, int season)
+{
+    return r->entry > start && season >= r->entry && season <= r->entry + REAL_LATE;
+}
+
+int real_before(const RealPlayer *list, int a, int b)
+{
+    return list[b].pa > list[a].pa || (list[b].pa == list[a].pa && b < a);
+}
 
 int real_same_person(const RealPlayer *r, const char *first, const char *second, const char *common, int year, int day)
 {

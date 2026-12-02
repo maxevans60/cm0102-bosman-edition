@@ -17,14 +17,14 @@ Original: `cm0102.exe` 3.9.68, virtual addresses, read in the code. Code: `src/r
 
 ## The change (only with `real_new_players` on)
 
-- Before 0x7abac0: the due player with the highest PA takes the new player. Due: his entry season is the running season (from 1 July) and later than the start season. A new player who keeps a nation from an empty youth pool is left alone. His nation goes into the pool entry, and nation +0x88 is raised for the call, so the nation does not change.
+- Before 0x7abac0: the due player with the highest PA (then the lower list row) takes the new player. Due: his entry season is later than the start season, and the running season (from 1 July) is his entry season or one of the two after it. A new player who keeps a nation from an empty youth pool is left alone. His nation goes into the pool entry, and nation +0x88 is raised for the call, so the nation does not change.
 - In the call both picks of a club give none.
 - After the call and the regen fixes: names, birth date, age, nations, mental bytes, player bytes as the load makes them with `attr_ca`, both normalisations with `attr_ca` in +5, then the entry CA (at most PA), PA and the reputations. Then 0x7a6f10.
 - Unknown attributes take the rule at 0x537b0f (rand(7) + CA / 10 - 3). The load first copies from a similar player of the database, but no person of a running game has database bytes.
 - The corrections of the reputations for single ages (0x7ac015 to 0x7ac1a0 and others) are left out.
 - Club: long name and nation, then the other names. Names compare without case and accents. With 50 players, or with no club found: a club of his nation with a place, a division first, then the reputation nearest to 50 x CA, no second team.
 - Before the first new player after a new game or a load, the list is compared with all persons of the game: same names (or common name) and birth date, a day more or less, and 1 January as unknown. A match is closed for good.
-- With the season of a player over, he does not join.
+- A player with no place in those three seasons is dropped. A start in his entry season or later gives no late entry.
 
 ## Save part `bosman_real_players.dat`, version 1
 
