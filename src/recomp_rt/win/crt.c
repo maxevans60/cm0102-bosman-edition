@@ -27,13 +27,17 @@ RT_REPLACE(0094f0f0, memmove)
 
 /* qsort 0x945333, cdecl (base, count, width, compare). For the compare of the player history lists
  * (0x7c6d40) the runtime sorts in host code with the same steps, the same stack writes and the same eax
- * (qsort6.c); every other compare keeps the recompiled qsort. RECOMP_QSORT=original turns the host sort
+ * (qsort6.c), and so for the compares of the shortlists and the clubs that qsort6_host_cmp knows (0.8.0 slice 2);
+ * every other compare keeps the recompiled qsort. RECOMP_QSORT=original turns the host sort
  * off; RECOMP_QSORT=check runs both on each call and stops the program at the first row, stack byte or
  * eax that differs. */
 #define QSORT 0x945333u
 #define HISTORY_CMP 0x7c6d40u
 
+#define BSEARCH 0x946464u
+
 void o_00945333(void);
+void o_00946464(void);
 
 static int qsort_mode = -1;        /* 0 host, 1 check, 2 original, 3 the self-test below */
 static unsigned long long qsort_checked;
@@ -107,9 +111,16 @@ static void keep_sorted_rows(const uint8_t *rows, uint32_t base, uint32_t num, u
 
 static int insert_off;             /* the self-test: 1 tests qsort6's own sorted path */
 
-static uint8_t *host_sort(uint8_t *rows, uint32_t base, uint32_t num, uint32_t width)
+static uint32_t host_regs[2];      /* ecx and edx: set to those at entry, then those that the host code leaves */
+
+static void regs_in(void) { host_regs[0] = cpu.ecx, host_regs[1] = cpu.edx; }
+static void regs_out(void) { cpu.ecx = host_regs[0], cpu.edx = host_regs[1]; }
+
+static uint8_t *host_sort(uint8_t *rows, uint32_t base, uint32_t num, uint32_t width, uint32_t cmp)
 {
-    qsort6_stack st = {g_mem, cpu.esp - 4, base, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi, HISTORY_CMP, 0};
+    qsort6_stack st = {g_mem, cpu.esp - 4, base, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi, cmp, 0, host_regs};
+    regs_in();
+    if (cmp != HISTORY_CMP) return qsort6(rows, num, width, &st);
     if (!sorted_path_on() || num < 2 || width < 5) return qsort6(rows, num, width, &st);
     int head = head_in_order(rows, base, num, width);
     if (head && insert_off) st.sorted = qsort6_strict(rows + (size_t)(num - 2) * width, 2, width);
@@ -141,7 +152,7 @@ static uint8_t *host_sort(uint8_t *rows, uint32_t base, uint32_t num, uint32_t w
 }
 
 /* Both sorts from the same rows and stack; the original's result stays. 0 when all is equal. */
-static int qsort_check(uint32_t base, uint32_t num, uint32_t width)
+static int qsort_check(uint32_t base, uint32_t num, uint32_t width, uint32_t cmp)
 {
     size_t bytes = (size_t)num * width;
     uint32_t low = cpu.esp - QSORT6_BELOW, span = QSORT6_BELOW + QSORT6_ABOVE;
@@ -150,18 +161,19 @@ static int qsort_check(uint32_t base, uint32_t num, uint32_t width)
     memcpy(copy, g_mem + base, bytes);
     memcpy(before, g_mem + low, span);
     uint32_t eax_in = cpu.eax;
-    uint8_t *eax = host_sort(copy, base, num, width);
+    uint8_t *eax = host_sort(copy, base, num, width, cmp);
     uint32_t want = eax ? base + (uint32_t)(eax - copy) : eax_in;
     memcpy(host, g_mem + low, span);
     memcpy(g_mem + low, before, span);
     uint32_t esp_in = cpu.esp;
     o_00945333();
-    int bad = memcmp(copy, g_mem + base, bytes) ? 1 : want != cpu.eax ? 2 : memcmp(host, g_mem + low, span) ? 3 : 0;
+    int bad = memcmp(copy, g_mem + base, bytes) ? 1 : want != cpu.eax ? 2 : memcmp(host, g_mem + low, span) ? 3
+              : host_regs[0] != cpu.ecx || host_regs[1] != cpu.edx ? 4 : 0;
     if (bad) {
         uint32_t at = 0;
         if (bad == 3) while (host[at] == g_mem[low + at]) at++;
         fprintf(stderr, "recomp: qsort check: %u rows of %u bytes at 0x%x differ: %s (eax 0x%x, host 0x%x, "
-                "stack byte esp%+d)\n", num, width, base, bad == 1 ? "rows" : bad == 2 ? "eax" : "stack", cpu.eax,
+                "stack byte esp%+d)\n", num, width, base, bad == 1 ? "rows" : bad == 2 ? "eax" : bad == 3 ? "stack" : "ecx or edx", cpu.eax,
                 want, bad == 3 ? (int)(low + at - esp_in) : 0);
     }
     free(copy);
@@ -170,26 +182,81 @@ static int qsort_check(uint32_t base, uint32_t num, uint32_t width)
     return bad;
 }
 
-RT_WRAP(00945333, qsort)
+static void qsort_mode_read(void)
 {
-    win_work_tick();
-    uint32_t base = rt_arg(0), num = rt_arg(1), width = rt_arg(2), cmp = rt_arg(3);
     if (qsort_mode < 0) {
         const char *v = getenv("RECOMP_QSORT");
         qsort_mode = !v ? 0 : !strcmp(v, "check") ? 1 : !strcmp(v, "original") ? 2 : 0;
     }
-    if (cmp != HISTORY_CMP || qsort_mode == 2) { o_00945333(); return; }
+}
+
+RT_WRAP(00945333, qsort)
+{
+    win_work_tick();
+    uint32_t base = rt_arg(0), num = rt_arg(1), width = rt_arg(2), cmp = rt_arg(3);
+    qsort_mode_read();
+    /* A list of other rows that wraps, or that lies in the stack words of the sort, runs the original. */
+    uint64_t end = (uint64_t)base + (uint64_t)num * width;
+    uint32_t low = cpu.esp - QSORT6_BELOW, top = cpu.esp + QSORT6_ABOVE + 4;
+    if (qsort_mode == 2 || !qsort6_host_cmp(cmp, width)
+        || (cmp != HISTORY_CMP && (!base || end > 0x100000000u || (base < top && end > low)))) {
+        o_00945333();
+        return;
+    }
     if (qsort_mode == 1) {
-        if (qsort_check(base, num, width)) abort();
+        if (qsort_check(base, num, width, cmp)) abort();
         if (!qsort_checked++) atexit(print_qsort_checked);
         return;
     }
     if (qsort_mode == 3) {
-        if (qsort_check(base, num, width)) test_fails++;
+        if (qsort_check(base, num, width, cmp)) test_fails++;
         return;
     }
-    uint8_t *eax = host_sort(g_mem + base, base, num, width);
+    uint8_t *eax = host_sort(g_mem + base, base, num, width, cmp);
+    regs_out();
     rt_ret_cdecl(eax ? (uint32_t)(eax - g_mem) : cpu.eax);
+}
+
+/* bsearch 0x946464, cdecl (key, base, count, width, compare): host code for the compares of the shortlists and the
+ * player histories (bsearch6.c), with the switch of qsort. */
+static unsigned long long bsearch_host_calls;      /* the self-test counts them */
+
+static int host_search(uint32_t *eax)
+{
+    bsearch6_call c = {g_mem, cpu.esp, cpu.ebp, cpu.ebx, cpu.esi, cpu.edi,
+                       rt_arg(0), rt_arg(1), rt_arg(2), rt_arg(3), rt_arg(4), host_regs};
+    regs_in();
+    return bsearch6(&c, eax);
+}
+
+/* Both searches from the same stack; the original's result stays. 0 when all is equal. */
+static int bsearch_check(void)
+{
+    uint8_t before[0x34], host[0x34];                /* from e - 0x20 to the last argument at e + 0x14 */
+    uint32_t low = cpu.esp - 0x20, want = 0;
+    memcpy(before, g_mem + low, sizeof before);
+    if (!host_search(&want)) { o_00946464(); return 0; }
+    bsearch_host_calls++;
+    memcpy(host, g_mem + low, sizeof host);
+    memcpy(g_mem + low, before, sizeof before);
+    o_00946464();
+    int bad = want != cpu.eax ? 1 : memcmp(host, g_mem + low, sizeof host) ? 2
+              : host_regs[0] != cpu.ecx || host_regs[1] != cpu.edx ? 3 : 0;
+    if (bad) fprintf(stderr, "recomp: bsearch check: %s differs (eax 0x%x, host 0x%x)\n", bad == 1 ? "eax" : bad == 2 ? "the stack"
+                     : "ecx or edx",
+                     cpu.eax, want);
+    return bad;
+}
+
+RT_WRAP(00946464, bsearch)
+{
+    uint32_t eax = 0;
+    qsort_mode_read();
+    if (qsort_mode == 1) { if (bsearch_check()) abort(); return; }
+    if (qsort_mode == 3) { test_fails += bsearch_check() != 0; return; }
+    if (qsort_mode == 2 || !host_search(&eax)) { o_00946464(); return; }
+    regs_out();
+    rt_ret_cdecl(eax);
 }
 
 /* RECOMP_QSORT_TEST: before the game starts, sorts rows made from a fixed seed with both sorts (the
@@ -227,6 +294,67 @@ static void test_one(uint32_t mem, uint8_t *rows, uint32_t num)
     cpu.eax = 0x5a5a5a5au;
     rt_callback(QSORT, 4, args);
     memcpy(rows, g_mem + mem, (size_t)num * 6);        /* the original's rows for the next sort */
+}
+
+/* The sorts and searches of the shortlists and the club sort (0.8.0 slice 2): rows with few values, the wildcard -1,
+ * values near the wrap of the difference, and all rows equal. Each list is sorted twice, and searched for the keys of
+ * its rows, for other keys and, with a compare that has a path for it, for a null key. Gives the count of sorts and
+ * searches. */
+static int shortlist_test(void)
+{
+    enum { MAX = 2000, CLUBS = 64 };
+    static const struct { uint32_t cmp, width; int search; } kinds[] = {
+        {0x757ea0u, 8, 1}, {0x757ea0u, 12, 1}, {0x844740u, 8, 1}, {0x83b670u, 12, 0}, {0x4b0810u, 4, 0},
+        {HISTORY_CMP, 6, 1},
+    };
+    uint32_t mem = rt_alloc(MAX * 12), key = rt_alloc(16), clubs = rt_alloc(CLUBS * 0x84);
+    int calls = 0;
+    for (uint32_t i = 0; i < CLUBS; i++) wr16(g_mem, clubs + i * 0x84 + 0x80, (uint16_t)(test_random() % 40 * 1800));
+    for (size_t k = 0; k < sizeof kinds / sizeof *kinds; k++) {
+        uint32_t cmp = kinds[k].cmp, w = kinds[k].width;
+        for (uint32_t round = 0; round < 400; round++) {
+            uint32_t num = round < 340 ? round / 5 : round < 390 ? 70 + test_random() % 400 : MAX - round % 7;
+            uint32_t values = round % 3 == 0 ? 3 : round % 3 == 1 ? num + 1 : num * 8 + 1, kind = test_random() % 8;
+            uint8_t *rows = g_mem + mem;
+            for (uint32_t i = 0; i < num; i++) {
+                if (cmp == HISTORY_CMP) { test_row(rows + i * 6, values); continue; }
+                for (uint32_t at = 0; at < w; at += 4) {
+                    uint32_t v = test_random() % values, r = test_random() % 32;
+                    if (cmp == 0x4b0810u) v = r == 0 ? 0 : clubs + test_random() % CLUBS * 0x84;
+                    else if (kind == 0) v = 7;
+                    else if (r == 0) v = 0xffffffffu;
+                    else if (r == 1) v += 0x7ffffff0u;
+                    wr32(g_mem, mem + i * w + at, v);
+                }
+            }
+            uint32_t args[5] = {mem, num, w, cmp, 0};
+            for (int twice = 0; twice < 2; twice++) {
+                if (twice && num && kind == 1) g_mem[mem + (num - 1) * w] ^= 1;     /* a sorted list, its last row changed */
+                cpu.eax = 0x5a5a5a5au;
+                rt_callback(QSORT, 4, args);
+                calls++;
+            }
+            for (int s = 0; kinds[k].search && s < 24; s++) {
+                uint32_t at = num ? mem + test_random() % num * w : mem;
+                memcpy(g_mem + key, g_mem + at, w);
+                uint32_t r = test_random() % 6;
+                if (r == 0) g_mem[key] ^= 3;
+                if (r == 1) g_mem[key + 4] ^= 5;
+                if (r == 2) memset(g_mem + key + 4, 0xff, w < 8 ? 1 : 4);
+                if (r == 3) memset(g_mem + key, 0xff, 4);
+                uint32_t find[5] = {s == 0 ? 0 : key, mem, s == 1 ? num / 2 : num, w, cmp};
+                rt_callback(BSEARCH, 5, find);
+                calls++;
+            }
+        }
+    }
+    if (!bsearch_host_calls) test_fails++;           /* the host search must have run */
+    fprintf(stderr, "qsort test: %d shortlist, club and history sorts and searches (%llu searches in host code)\n", calls,
+            bsearch_host_calls);
+    rt_free(mem);
+    rt_free(key);
+    rt_free(clubs);
+    return calls;
 }
 
 int qsort6_self_test(void)
@@ -330,8 +458,9 @@ int qsort6_self_test(void)
     if (insert_sorts == insert_before) test_fails++;     /* qsort6_insert must have run */
     fprintf(stderr, "qsort test: %llu sorts by qsort6_insert\n", (unsigned long long)(insert_sorts - insert_before));
     free(rows);
+    sorts += shortlist_test();
     qsort_mode = -1;
-    fprintf(stderr, "qsort test: %d sorts, %d differ\n", sorts, test_fails);
+    fprintf(stderr, "qsort test: %d sorts and searches, %d differ\n", sorts, test_fails);
     int hot = hot_loops_self_test();                 /* hot_loops.c */
     int ftol = ftol_self_test();                     /* below */
     int calls = rt_call_cache_self_test();           /* rt.c */
