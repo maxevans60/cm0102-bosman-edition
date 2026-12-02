@@ -43,3 +43,16 @@ void rt_profile_born(uint32_t staff)
     if (r->potential) snprintf(t + n, 64, " Scouted: %u/5 (potential %u/5).", r->ability, r->potential);
     else snprintf(t + n, 64, " Scouted: %u/5.", r->ability);
 }
+
+void o_005fb810(void);
+
+/* HUMAN_MANAGER::reset_human_record, thiscall (staff, 0 the one that has the turn), ret 4: a new human manager (Add
+ * Manager 0x820d40, the setup file 0x827110) takes the slot, and the old one's ratings go. The constructor 0x5fb430
+ * resets all the slots when a game is made or loaded: there the ratings of the save stay. */
+RT_WRAP(005fb810, reset_human_record)
+{
+    uint32_t ret = rd32(g_mem, cpu.esp), staff = rt_arg(0);
+    if (!staff) staff = rd32(g_mem, PLAYER_MANAGER + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
+    if (staff && (ret < 0x5fb430u || ret >= 0x5fb690u)) player_log_forget_manager(rd32(g_mem, staff));
+    o_005fb810();
+}

@@ -25,7 +25,7 @@ Attribute groups since 0.4.0 (groups.c, groups_layout.c): Technical, Mental, Phy
 | player_stats_get_field_label, format_player_stat, format_record_field, format_totals_field | 0x7c1b20, 0x7c25b0, 0x7c2750, 0x7c3060 | Label, cell, history row, history total. | Code 0x12 is formatted as Con, then its number is replaced. |
 | archive_player_stats, reset_player | 0x7c5fe0, 0x7c6650 | Records to the history; records of a retired player or of the new player in his place. | Our rows follow. |
 
-Cup shoot-outs are not in the score bytes. A row of the history finds its count by season, club, category, appearances and minutes (player_log.h).
+Cup shoot-outs are not in the score bytes. A row of the history finds its count by season, club, category, appearances and minutes (player_log.h). Every match of a goalkeeper marks his row as counted, so a row with 0 is stored too. A row with no stored row, and a total with one, show "-". reset_human_record 0x5fb810 drops the ratings of a manager slot, except from the constructor 0x5fb430, which runs at a load (0x82a9c0).
 
 ## Last scout rating (74)
 | Function | Address | What it does | What we change |

@@ -126,7 +126,8 @@ void o_00586fa0(void);
 /* comp_util_format_comp_stage_round_label, cdecl (record, stage, round, style, out, size) */
 RT_WRAP(004bfa30, label_round_name) { with_comp(rt_arg(0), o_004bfa30); }
 /* comp_screens_draw_league_table_tab, cdecl (comp, top, bottom) */
-RT_WRAP(00491380, table_tab_round_name) { with_comp(rt_arg(0), o_00491380); }
+void table_gd_end(void);
+RT_WRAP(00491380, table_tab_round_name) { with_comp(rt_arg(0), o_00491380); table_gd_end(); }   /* the GD column's area ends with the build (table_gd.c) */
 /* comp_screens_draw_cup_rounds_tab, cdecl (comp, top, bottom) */
 RT_WRAP(00492980, rounds_tab_round_name) { with_comp(rt_arg(0), o_00492980); }
 /* comp_screens_draw_fixtures_tab, cdecl (comp, top, bottom): calls 0x4bffc0 */

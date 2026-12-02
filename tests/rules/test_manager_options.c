@@ -51,7 +51,16 @@ void o_0069d1b0(void)           /* a home manager scores 900, a foreign one 100;
 }
 void o_00544820(void) { cpu.eax = (g_mem[rd32(g_mem, rt_arg(0) + 0x53) + 0x11c] & 2) != 0; }
 void o_00826f20(void) { }
-void o_0069ebc0(void) { cpu.esp += 12; }
+void o_0069ebc0(void)           /* the demotion of the old club's nation */
+{
+    uint32_t old = rd32(g_mem, rt_arg(1) + 0x39);
+    if (old) {
+        uint8_t *f = &g_mem[rd32(g_mem, old + 0x53) + 0x11c];
+        *f = (uint8_t)((*f & ~2) | 1);
+        wr32(g_mem, rt_arg(1) + 0x39, 0);
+    }
+    cpu.esp += 12;
+}
 void f_0069ebc0(void);
 void o_00695240(void) { cpu.esp += 0x14; if (unwinds) rt_unwinding = 1; }
 void f_0069d1b0(void);
@@ -216,6 +225,14 @@ int main(void)
     CHECK(rd32(g_mem, 0xa15704) == 0);
     call(f_0069ebc0, 0, CLUB, HUMAN, 0, 0);
     CHECK(rd32(g_mem, 0xa15704) == 1);
+    wr32(g_mem, HUMAN + 0x39, CLUB);
+    g_mem[SPA + 0x11c] = 4;                            /* the old nation was not loaded: its flags stay */
+    call(f_0069ebc0, 0, TEAM, HUMAN, 0, 0);
+    CHECK(g_mem[SPA + 0x11c] == 4);
+    wr32(g_mem, HUMAN + 0x39, CLUB);
+    g_mem[SPA + 0x11c] = 2;                            /* a foreground nation is demoted, as in the original */
+    call(f_0069ebc0, 0, TEAM, HUMAN, 0, 0);
+    CHECK(g_mem[SPA + 0x11c] == 1);
     wr32(g_mem, 0xa15704, 0);
     on[RULE_MANAGE_ANY_TEAM] = 0;
     call(f_0069ebc0, 0, CLUB, HUMAN, 0, 0);

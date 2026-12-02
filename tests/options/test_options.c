@@ -66,6 +66,8 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_CLICKABLE_NAMES) == 1);
     CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN);
     CHECK(options_bool(OPT_STAR_PLAYERS) == 1);
+    CHECK(options_bool(OPT_ANY_CLUB_FINANCES) == 1);
+    CHECK(options_bool(OPT_PAUSE_MINOR_INJURY) == 0);
     CHECK(options_bool(OPT_POSITION_COLOURS) == 0 && options_bool(OPT_KEY_ATTRIBUTES) == 0);   /* 0.8.0 slice 20: off */
     CHECK(options_bool(OPT_PLAN_INJURED) == 0 && options_bool(OPT_HIDE_GREY) == 0);
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
@@ -80,6 +82,11 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_CHANGING_RULES) == 1);
     CHECK(options_bool(OPT_ONLINE_PLAY) == 1);
     CHECK(options_bool(OPT_SQUAD_NUMBERS_99) == 0);
+    /* 0.8.0 slice 18: every screen option starts at today's look. */
+    CHECK(options_enum(OPT_TEXT_SIZE) == TEXT_NORMAL && options_enum(OPT_SIDE_BAR_TEXT) == TEXT_NORMAL);
+    CHECK(options_bool(OPT_RATING_COLOURS) == 0 && options_bool(OPT_ASSIST_ICONS) == 0);
+    CHECK(options_enum(OPT_CARD_ICONS) == CARDS_NORMAL && options_bool(OPT_GOAL_DIFFERENCE) == 0);
+    CHECK(options_enum(OPT_SQUAD_COLUMNS) == SQUAD_TWO_COLUMNS);
     for (int id = OPT_RULE_NO_UNPROTECTED; id <= OPT_RULE_INFLATION; id++)      /* 0.8.0 slice 5 */
         CHECK(options_enum((OptionId)id) == 0 && !strcmp(options_string((OptionId)id), "off"));
     CHECK(options_enum(OPT_DATABASE) == DATABASE_3960);
@@ -117,6 +124,10 @@ int main(void)
     CHECK(strstr(get(), "\ninflation = off\n") != NULL);
     CHECK(strstr(get(), "\nonline_play = on\n") != NULL);
     CHECK(strstr(get(), "\nsquad_numbers_99 = off\n") != NULL);
+    CHECK(strstr(get(), "\ntext_size = normal\n") != NULL && strstr(get(), "\nside_bar_text = normal\n") != NULL);
+    CHECK(strstr(get(), "\nrating_colours = off\n") != NULL && strstr(get(), "\ncard_icons = normal\n") != NULL);
+    CHECK(strstr(get(), "\nassist_icons = off\n") != NULL && strstr(get(), "\ngoal_difference = off\n") != NULL);
+    CHECK(strstr(get(), "\nsquad_columns = two\n") != NULL);
     CHECK(strstr(get(), "squad_numbers_99 = on lets a new game keep database squad numbers") != NULL);
     CHECK(strstr(get(), "online_play = on shows online games in the game list") != NULL);
     CHECK(strstr(get(), "\nseason = 2001/02\n") != NULL);
@@ -383,6 +394,13 @@ int main(void)
             CHECK(options_set(oid, "folder:Mixed Case") == 1 && options_enum(oid) == DATABASE_CUSTOM);
         } else if (!strcmp(options_name(oid), "season")) {
             CHECK(options_set(oid, "2026/27") == 1 && options_enum(oid) == 25);
+        } else if (!strcmp(options_name(oid), "text_size") || !strcmp(options_name(oid), "side_bar_text")) {
+            CHECK(options_set(oid, "large") == 1 && options_enum(oid) == TEXT_LARGE);
+            CHECK(options_set(oid, "huge") == 0 && options_enum(oid) == TEXT_LARGE);   /* a bad word changes nothing */
+        } else if (!strcmp(options_name(oid), "card_icons")) {
+            CHECK(options_set(oid, "small") == 1 && options_enum(oid) == CARDS_SMALL);
+        } else if (!strcmp(options_name(oid), "squad_columns")) {
+            CHECK(options_set(oid, "three") == 1 && options_enum(oid) == SQUAD_THREE_COLUMNS);
         } else {
             CHECK(options_set(oid, "off") == 1 && options_bool(oid) == 0);
         }

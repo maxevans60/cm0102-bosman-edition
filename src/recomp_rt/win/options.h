@@ -41,10 +41,20 @@ typedef enum {
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
     OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
+    OPT_ANY_CLUB_FINANCES,     /* switch, on: the finances of any club (club_finances.c) */
+    OPT_PAUSE_MINOR_INJURY,    /* switch, off: a minor injury pauses the match (injury_pause.c) */
     OPT_POSITION_COLOURS,      /* switch, off: positions of the first eleven and Best XI names coloured by fit (position_views.c, best_xi.c) */
     OPT_KEY_ATTRIBUTES,        /* switch, off: the key attributes of a player's position stand out on his profile (position_views.c) */
     OPT_PLAN_INJURED,          /* switch, off: Best XI counts injured players as fit (picker.c planning) */
     OPT_HIDE_GREY,             /* switch, off: Best XI leaves out players who cannot play for a reason other than injury (picker.c planning) */
+    /* 0.8.0 slice 18 (screen fixes). Display only; each default is today's look. */
+    OPT_TEXT_SIZE,             /* enum: normal, large (widescreen only, read at start: text_size.c) */
+    OPT_SIDE_BAR_TEXT,         /* enum: normal, large (the side bar items: side_bar.c) */
+    OPT_RATING_COLOURS,        /* switch, off: colours match ratings (columns.c) */
+    OPT_CARD_ICONS,            /* enum: normal, small (the card boxes of Player Ratings: columns.c) */
+    OPT_ASSIST_ICONS,          /* switch, off: assists in Player Ratings (columns.c) */
+    OPT_GOAL_DIFFERENCE,       /* switch, off: the GD column of league tables (table_gd.c) */
+    OPT_SQUAD_COLUMNS,         /* enum: two, three (the squad list, widescreen only: squad_columns.c) */
     OPT_HIDDEN_ATTRIBUTES,     /* switch, off: the hidden attributes of a player on his profile (groups.c) */
     OPT_CLEAN_SHEETS,          /* switch, off: clean sheets counted and shown for goalkeepers (clean_sheets.c) */
     OPT_SCOUT_RATING,          /* switch, off: the last scout rating kept and shown on the profile (scout_rating.c) */
@@ -58,6 +68,10 @@ typedef enum {
 /* Values of OPT_DISPLAY for options_enum. */
 enum { DISPLAY_WIDESCREEN = 0, DISPLAY_CLASSIC = 1 };
 
+/* Values of OPT_TEXT_SIZE, OPT_SIDE_BAR_TEXT, OPT_CARD_ICONS and OPT_SQUAD_COLUMNS: 0 is today's look. */
+enum { TEXT_NORMAL = 0, TEXT_LARGE = 1 };
+enum { CARDS_NORMAL = 0, CARDS_SMALL = 1 };
+enum { SQUAD_TWO_COLUMNS = 0, SQUAD_THREE_COLUMNS = 1 };
 /* Values of OPT_ATTRIBUTE_COLOURS for options_enum (attr_scheme.h has the same numbers). Before 0.8.0 the option
  * was a switch: on in an old settings.txt reads as Bosman, off as Off. */
 enum { ATTRIBUTE_COLOURS_OFF = 0, ATTRIBUTE_COLOURS_BOSMAN = 1, ATTRIBUTE_COLOURS_CLASSIC = 2 };

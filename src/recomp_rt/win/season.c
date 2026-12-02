@@ -323,6 +323,7 @@ RT_WRAP(0082e430, save_game)
     if (failed == 3) {                          /* only display data: the save is whole without it */
         fprintf(stderr, "cm0102_recomp: the clean sheets and scout ratings could not be added to the save %s.\n", path);
         season_box("Save Game", "The game is saved, but the clean sheets and scout ratings could not be written into it.");
+        if (!rt_unwinding) cpu.eax = 1;         /* the box went through rt_callback */
         return;
     }
     if (failed == 2) {                          /* the season part, if one is needed, is in the file */
@@ -407,19 +408,31 @@ done:
     return missing > 0;
 }
 
-/* 1 when the load wrap below would refuse the save at this Windows path before the original runs (no season part
- * and a lost key competition name, or a damaged part or a part that a newer version made unreadable). A refused
- * load returns 0 to 0x81c53a, and with no error screen set that ends in the exit at 0x81c67d, so the button
- * Restore Last Saved Game (save_last.c) takes a save that this test passes. It only reads the file. */
-int season_save_refused(const char *winpath)
+/* 1 when the load wrap below would refuse the save at this Windows path before the original runs: no season part and a
+ * lost key competition name, a damaged season part, a damaged rule options part, or (with full) news fields that a
+ * newer version made unreadable. A refused load returns 0 to 0x81c53a, and with no error screen set that ends in the
+ * exit at 0x81c67d, so the button Restore Last Saved Game (save_last.c) takes a save that this test passes.
+ *
+ * Without full the test only reads the file and changes no state (the build of Setup Game, which asks for each
+ * rebuild). The news fields can be read only by season_change_part_read, which sets the game's state (the news,
+ * renames, caps), so the test of them (full) runs at the click, where the load that follows sets the state again, and
+ * never while a game runs. It then puts the state back to that of a new game. */
+int season_save_refused(const char *winpath, int full)
 {
     if (!season_code_on()) return 0;
     char host[2048];
-    int year = SEASON_FIRST_YEAR, rules = 0;
+    int year = SEASON_FIRST_YEAR, rules = 0, news = full && !game_on;
     if (!win_existing_file(winpath, host, sizeof host)) return 0;
-    int part = read_part(host, &year, &rules, 1);
-    season_change_reset();                      /* a read of the news fields leaves them set: the load sets them again */
-    return part < 0 || (part == 0 && lacks_key_comps(host));
+    int part = read_part(host, &year, &rules, news);
+    if (news) {
+        season_change_reset();
+        caps_wide_reset();
+    }
+    if (part < 0 || (part == 0 && lacks_key_comps(host))) return 1;
+    RuleSet set;
+    int bad = rules_read(host, &set) < 0;       /* the third refusal of the load wrap */
+    free(set.tail);
+    return bad;
 }
 
 void o_0082a9c0(void);
@@ -479,7 +492,6 @@ RT_WRAP(0082a9c0, load_game)
     }
     rt_season_year = (uint32_t)year;
     rules_now = rules;
-    rules_data_forget();
     if (found) rules_take(&set);
     else rules_reset();
     /* Only display data: a damaged part is left out and the game loads. */

@@ -46,7 +46,8 @@ extern const uint32_t rt_site_profile_value;
 #define BUTTON_TEXT 0xae3184u
 #define PAGE_ID 0x60u            /* the button's id; no test of the profile's input 0x888260 has it */
 #define DISPLAYS 0xb74c4cu       /* the Display of a player slot, 0x300 bytes apart */
-#define PLAYER_SLOT 0xb77c7au
+#define PLAYER_SLOT 0xb77c7au    /* s16: the player slot that has the turn */
+#define PLAYER_SLOTS 32
 #define WIDGET_ID 0xba966u       /* Display + this + w * 0x18c: the id of widget w */
 #define REBUILD 0xfffffff5u      /* -0xb: the screen builds again, as the page buttons do (0x88b4a1) */
 #define MARK 1                   /* first byte of the name of a heading or blank cell */
@@ -56,12 +57,12 @@ extern const uint32_t rt_site_profile_value;
 
 static struct {
     int widened;                 /* the area of the last profile build got rows rows */
-    int page;                    /* the page of the option hidden_attributes: 1 the hidden ones */
+    int page[PLAYER_SLOTS];      /* per player slot, the page of the option hidden_attributes: 1 the hidden ones */
     uint32_t table;              /* the runtime's table, GROUP_COLUMNS * GROUP_ROWS cells */
     uint32_t first;              /* the value byte of the first cell of the table in use */
     uint32_t count;              /* the cells in use */
     int blank_value;             /* the next value label of the profile gets an empty text */
-} groups = {0, 0, 0, TABLE + VALUE, CELLS, 0};
+} groups = {0, {0}, 0, TABLE + VALUE, CELLS, 0};
 
 static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
 {
@@ -79,6 +80,12 @@ static int is_keeper(uint32_t data)
     signed char ratings[GROUP_RATINGS];
     for (int i = 0; i < GROUP_RATINGS; i++) ratings[i] = (signed char)rd8(g_mem, data + 0x0f + (uint32_t)i);
     return groups_is_keeper(ratings);
+}
+
+static int *page_of_slot(void)
+{
+    uint32_t slot = rd16(g_mem, PLAYER_SLOT);
+    return &groups.page[slot < PLAYER_SLOTS ? slot : 0];
 }
 
 /* The game's cell of attribute k (1 to 31) by its name, or 0. */
@@ -146,7 +153,7 @@ uint32_t rt_groups_cells(uint32_t esp)
     uint32_t staff = rd32(g_mem, esp + 0x20), viewer = rd32(g_mem, esp + 0x70);
     GroupLayout l;
     int keeper = staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0;
-    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, groups.page, &l);
+    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, *page_of_slot(), &l);
     else groups_layout(keeper, &l);
     uint32_t to = groups.table;
     for (int c = 0; c < GROUP_COLUMNS; c++)
@@ -235,7 +242,8 @@ RT_WRAP(0088b2f0, profile_tab_input)
     if (w >= 0 && options_bool(OPT_HIDDEN_ATTRIBUTES)) {
         uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
         if (rd16(g_mem, display + WIDGET_ID + (uint32_t)w * 0x18cu) == PAGE_ID) {
-            groups.page = !groups.page;
+            int *page = page_of_slot();
+            *page = !*page;
             rt_ret_cdecl(REBUILD);
             return;
         }

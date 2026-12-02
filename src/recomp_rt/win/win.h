@@ -94,6 +94,8 @@ int win_fixed_clock(void);
 
 /* The settings file of the user folder: the display mode sets rt_screen_w and rt_screen_h (display.c). */
 void win_read_settings(void);
+/* Screen fixes (0.8.0 slice 18): text_size.c reads text_size once at start, after the display mode. */
+void text_size_init(void);
 /* The option database changed: the next file open finds the data set folder again (files.c). */
 void win_data_set_changed(void);
 const char *win_data_set_dir(void);     /* the host folder of the data set, "" for the game's own Data */
@@ -233,6 +235,10 @@ uint32_t columns_attribute_colour(int value);   /* 1 to 20: the attribute colour
 void views_widget_drawn(uint32_t widget);      /* after the game draws a widget: the pitch */
 /* Faster commentary (commentary.c): at each widget create, before the rect is scaled. */
 void commentary_widget_before(void);
+int bid_list_before(void);              /* bid_list.c */
+void bid_list_after(void);
+int open_jobs_before(void);             /* open_jobs.c */
+void open_jobs_after(void);
 void quick_result_widget_before(void);   /* quick_result.c */
 
 /* The wait step of the script (waits.c). */

@@ -15,14 +15,14 @@
 typedef struct { uint32_t player, club; uint16_t season, minutes, count; uint8_t category, apps; } SheetRow;
 
 static struct {
-    uint16_t *now;                 /* PLAYER_LOG_CATEGORIES counts for each player id */
+    uint16_t *now;                 /* PLAYER_LOG_CATEGORIES counts for each player id, + 1: 0 not counted */
     uint32_t players;
     SheetRow *sheets;
     uint32_t sheet_n, sheet_room;
     ScoutRating *scouts;
     uint32_t scout_n, scout_room;
-    uint8_t *tail;                 /* the bytes of a later version */
-    uint32_t tail_size, version;
+    uint8_t *raw;                  /* the whole part of a later version */
+    uint32_t raw_size;
 } lg;
 
 void player_log_reset(void)
@@ -30,7 +30,7 @@ void player_log_reset(void)
     free(lg.now);
     free(lg.sheets);
     free(lg.scouts);
-    free(lg.tail);
+    free(lg.raw);
     memset(&lg, 0, sizeof lg);
 }
 
@@ -52,7 +52,7 @@ static uint16_t *slot(uint32_t player, int category)
     return lg.now + (size_t)player * PLAYER_LOG_CATEGORIES + (category - 1);
 }
 
-static int now_set(uint32_t player, int category, uint32_t count)
+static int now_set(uint32_t player, int category, uint32_t stored)
 {
     if (category < 1 || category > PLAYER_LOG_CATEGORIES || player >= PLAYER_MAX) return 0;
     if (player >= lg.players) {
@@ -64,7 +64,7 @@ static int now_set(uint32_t player, int category, uint32_t count)
         lg.now = p;
         lg.players = want;
     }
-    *slot(player, category) = (uint16_t)count;
+    *slot(player, category) = (uint16_t)stored;
     return 1;
 }
 
@@ -75,16 +75,18 @@ static int sheet_add(const SheetRow *r)
     return 1;
 }
 
-uint32_t clean_sheet_now(uint32_t player, int category)
+int32_t clean_sheet_now(uint32_t player, int category)
 {
     uint16_t *p = slot(player, category);
-    return p ? *p : 0;
+    return p ? (int32_t)*p - 1 : -1;
 }
 
-void clean_sheet_add(uint32_t player, int category)
+void clean_sheet_match(uint32_t player, int category, int clean)
 {
-    uint32_t n = clean_sheet_now(player, category);
-    if (n < 0xffff) now_set(player, category, n + 1);
+    int32_t n = clean_sheet_now(player, category);
+    if (lg.raw) return;
+    n = (n < 0 ? 0 : n) + (clean != 0);
+    if (n < 0xffff) now_set(player, category, (uint32_t)n + 1);
 }
 
 void clean_sheet_archive(uint32_t player, int category, uint32_t season, uint32_t club, uint32_t apps,
@@ -92,33 +94,34 @@ void clean_sheet_archive(uint32_t player, int category, uint32_t season, uint32_
 {
     uint16_t *p = slot(player, category);
     if (!p || !*p) return;
-    SheetRow r = {player, club, (uint16_t)season, (uint16_t)minutes, *p, (uint8_t)category, (uint8_t)apps};
+    SheetRow r = {player, club, (uint16_t)season, (uint16_t)minutes, (uint16_t)(*p - 1), (uint8_t)category, (uint8_t)apps};
     if (sheet_add(&r)) *p = 0;
 }
 
-uint32_t clean_sheet_history(uint32_t player, int category, uint32_t season, uint32_t club, uint32_t apps,
-                             uint32_t minutes)
+int32_t clean_sheet_history(uint32_t player, int category, uint32_t season, uint32_t club, uint32_t apps,
+                            uint32_t minutes, const CleanSheetLive *live)
 {
-    uint32_t sum = 0;
-    int joined = 0;
-    for (uint32_t i = 0; i < lg.sheet_n; i++) {
-        const SheetRow *r = &lg.sheets[i];
-        if (r->player != player || r->category != category || r->season != season || r->club != club) continue;
-        if (r->minutes == (uint16_t)minutes) {
-            if (r->apps == (uint8_t)apps) return r->count;
+    uint32_t sum = 0, all = 0;
+    int joined = 0, missing = 0;
+    for (uint32_t i = 0; i <= lg.sheet_n; i++) {
+        CleanSheetLive c;
+        if (i < lg.sheet_n) {
+            const SheetRow *r = &lg.sheets[i];
+            if (r->player != player || r->category != category || r->season != season || r->club != club) continue;
+            c = (CleanSheetLive){r->apps, r->minutes, r->count};
+        } else {
+            if (!live) continue;
+            c = *live;
+        }
+        if ((uint16_t)c.minutes == (uint16_t)minutes) {
+            if ((uint8_t)c.apps == (uint8_t)apps) return c.count;
             joined = 1;
         }
-        sum += r->count;
+        missing |= c.count < 0;
+        sum += c.count < 0 ? 0 : (uint32_t)c.count;
+        all += c.apps;
     }
-    return joined ? sum : 0;
-}
-
-uint32_t clean_sheet_total(uint32_t player, int category)
-{
-    uint32_t sum = clean_sheet_now(player, category);
-    for (uint32_t i = 0; i < lg.sheet_n; i++)
-        if (lg.sheets[i].player == player && lg.sheets[i].category == category) sum += lg.sheets[i].count;
-    return sum;
+    return joined && !missing && (uint8_t)all == (uint8_t)apps ? (int32_t)sum : -1;
 }
 
 const ScoutRating *scout_rating_get(uint32_t manager, uint32_t staff)
@@ -130,6 +133,7 @@ const ScoutRating *scout_rating_get(uint32_t manager, uint32_t staff)
 
 void scout_rating_set(const ScoutRating *r)
 {
+    if (lg.raw) return;
     ScoutRating *old = (ScoutRating *)scout_rating_get(r->manager, r->staff);
     if (old) *old = *r;
     else if (grow((void **)&lg.scouts, lg.scout_n, &lg.scout_room, sizeof *r)) lg.scouts[lg.scout_n++] = *r;
@@ -151,6 +155,14 @@ void player_log_forget(uint32_t player, uint32_t staff)
     lg.scout_n = n;
 }
 
+void player_log_forget_manager(uint32_t manager)
+{
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < lg.scout_n; i++)
+        if (lg.scouts[i].manager != manager) lg.scouts[n++] = lg.scouts[i];
+    lg.scout_n = n;
+}
+
 static uint32_t now_rows(void)
 {
     uint32_t n = 0;
@@ -158,7 +170,7 @@ static uint32_t now_rows(void)
     return n;
 }
 
-int player_log_needed(void) { return lg.sheet_n || lg.scout_n || lg.tail_size || now_rows(); }
+int player_log_needed(void) { return lg.sheet_n || lg.scout_n || lg.raw || now_rows(); }
 
 static uint32_t get16(const uint8_t *p) { return p[0] | (uint32_t)p[1] << 8; }
 static uint32_t get32(const uint8_t *p) { return get16(p) | get16(p + 2) << 16; }
@@ -179,12 +191,13 @@ static uint8_t *put_sheet(uint8_t *p, const SheetRow *r)
 
 int player_log_write(const char *host)
 {
+    if (lg.raw) return save_part_add(host, PART_NAME, lg.raw, lg.raw_size);
     uint32_t sheets = lg.sheet_n + now_rows();
-    uint64_t length = HEAD + (uint64_t)ROW * ((uint64_t)sheets + lg.scout_n) + lg.tail_size;
+    uint64_t length = HEAD + (uint64_t)ROW * ((uint64_t)sheets + lg.scout_n);
     if (length > PART_MAX) return 1;
     uint8_t *data = calloc(1, (size_t)length), *p = data;
     if (!data) return 1;
-    put32(p, lg.version > PART_VERSION ? lg.version : PART_VERSION);
+    put32(p, PART_VERSION);
     put32(p + 4, (uint32_t)length);
     put32(p + 8, sheets);
     put32(p + 12, lg.scout_n);
@@ -193,7 +206,7 @@ int player_log_write(const char *host)
     for (uint32_t i = 0; i < lg.players; i++)
         for (int c = 1; c <= PLAYER_LOG_CATEGORIES; c++) {
             SheetRow r = {i, 0, 0, 0, (uint16_t)clean_sheet_now(i, c), (uint8_t)c, 0};
-            if (r.count) p = put_sheet(p, &r);
+            if (clean_sheet_now(i, c) >= 0) p = put_sheet(p, &r);
         }
     for (uint32_t i = 0; i < lg.scout_n; i++, p += ROW) {
         const ScoutRating *r = &lg.scouts[i];
@@ -204,7 +217,6 @@ int player_log_write(const char *host)
         p[12] = r->ability;
         p[13] = r->potential;
     }
-    if (lg.tail_size) memcpy(p, lg.tail, lg.tail_size);
     int bad = save_part_add(host, PART_NAME, data, (uint32_t)length);
     free(data);
     return bad;
@@ -219,26 +231,26 @@ int player_log_read(const char *host)
     if (result != 1) return result;
     uint32_t length = get32(data + 4), sheets = get32(data + 8), scouts = get32(data + 12);
     uint64_t rows = HEAD + (uint64_t)ROW * ((uint64_t)sheets + scouts);
-    lg.version = get32(data);
-    if (lg.version < 1 || length > size || rows > length) goto damaged;
+    uint32_t version = get32(data);
+    if (version < 1 || length < HEAD || length > size) goto damaged;
+    if (version > PART_VERSION) {
+        lg.raw = data;
+        lg.raw_size = size;
+        return 1;
+    }
+    if (rows != length) goto damaged;
     const uint8_t *p = data + HEAD;
     for (uint32_t i = 0; i < sheets; i++, p += ROW) {
         SheetRow r = {get32(p), get32(p + 4), (uint16_t)get16(p + 8), (uint16_t)get16(p + 12),
                       (uint16_t)get16(p + 14), p[10], p[11]};
-        if (r.category < 1 || r.category > PLAYER_LOG_CATEGORIES || r.player >= PLAYER_MAX) goto damaged;
-        if (!(r.season ? sheet_add(&r) : now_set(r.player, r.category, r.count))) goto damaged;
+        if (r.category < 1 || r.category > PLAYER_LOG_CATEGORIES || r.player >= PLAYER_MAX || r.count == 0xffff) goto damaged;
+        if (!(r.season ? sheet_add(&r) : now_set(r.player, r.category, r.count + 1u))) goto damaged;
     }
     for (uint32_t i = 0; i < scouts; i++, p += ROW) {
         ScoutRating r = {get32(p), get32(p + 4), (uint16_t)get16(p + 8), (uint16_t)get16(p + 10), p[12], p[13]};
         if (r.ability > 5 || r.potential > 5) goto damaged;
         if (!grow((void **)&lg.scouts, lg.scout_n, &lg.scout_room, sizeof r)) goto damaged;
         lg.scouts[lg.scout_n++] = r;
-    }
-    lg.tail_size = (uint32_t)(length - rows);
-    if (lg.tail_size) {
-        lg.tail = malloc(lg.tail_size);
-        if (!lg.tail) goto damaged;
-        memcpy(lg.tail, p, lg.tail_size);
     }
     free(data);
     return 1;

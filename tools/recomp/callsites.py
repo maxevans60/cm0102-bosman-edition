@@ -69,6 +69,14 @@ CALL_SITES = {
     # the header of CM3_TEMP\<lang>.lng differ from the database (checks 0x533e6a..0x533ec5, the only
     # jumps to 0x53585d). The caller drops the return value (0x5358bc).
     "lng_count_box": (0x5358B7, 0x5E8290),
+    # Screen fixes (0.8.0 slice 18, docs/research/2026-12-02-screen-fixes-0.8.0.md): the league table of the
+    # competition screen 0x491380 (the area of 11 columns, the "Ag" heading, and the "For" and "Ag" cells of a
+    # row), and the area of the squad list 0x456900 in its Position(s) view.
+    "table_area": (0x491C27, 0x55FBA0),
+    "table_head_against": (0x491DFE, 0x804100),
+    "table_for": (0x4922AB, 0x804100),
+    "table_against": (0x4922E5, 0x804100),
+    "squad_area": (0x45AE41, 0x55FBA0),
     # Foreign player colour (#47): the name of each row, the cell button of the squad list 0x456900 and the
     # widget create of the tactics screen 0x899ea0 (docs/research/2026-10-16-foreign-and-tactics-positions.md).
     "squad_name": (0x45BA84, 0x8040A0),
@@ -93,6 +101,17 @@ CALL_SITES = {
     "permit_check_b": (0x8C7872, 0x8C7560),
     "permit_complete": (0x8C3902, 0x8C7560),
     "permit_decide": (0x8C391B, 0x8C7950),
+    # Screen extras (0.8.0 slice 30, docs/research/2026-12-02-screen-extras-0.8.0.md): an amount of the bid
+    # popups of 0x8e9760; the two own club tests of the club info tab 0x460590; the sub-heading and the
+    # International item of Job Information 0x6b0b10; the name of a row of the player search 0x808690; the commentary
+    # step of the match screen input 0x71a240.
+    "bid_amount": (0x8EC339, 0x55F990),
+    "finances_keep": (0x46066F, 0x600C90),
+    "finances_items": (0x4608EA, 0x600C90),
+    "jobs_heading": (0x6B0C30, 0x803F80),
+    "jobs_international": (0x6B0D70, 0x55F990),
+    "search_name": (0x80D9A4, 0x8040A0),
+    "match_line": (0x71A4FD, 0x6B55C0),
     # Manager options (0.8.0 slice 8, manager_options.c): the job scores of an application 0x69ca00 and of a vacancy
     # 0x69ba50, and the tests of club_can_be_managed 0x544820 for the two buttons of a club screen 0x482a40 and the
     # Job Information list 0x6b0b10 (docs/research/2026-12-02-manager-options-0.8.0.md).

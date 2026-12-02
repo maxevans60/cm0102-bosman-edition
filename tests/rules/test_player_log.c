@@ -7,6 +7,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define NAME "bosman_player_log.dat"
+
 static int bad;
 #define CHECK(c) do { if (!(c)) { printf("line %d: %s\n", __LINE__, #c); bad++; } } while (0)
 
@@ -27,23 +29,38 @@ int main(int argc, char **argv)
     const char *save = argv[1];
     make_save(save);
     CHECK(!player_log_needed() && player_log_read(save) == 0);
-    clean_sheet_add(70000, 2);
-    clean_sheet_add(70000, 2);
-    clean_sheet_add(70000, 6);
-    clean_sheet_add(5, 0);
-    clean_sheet_add(5, 7);
-    clean_sheet_add(0xffffffffu, 2);
-    CHECK(clean_sheet_now(70000, 2) == 2 && clean_sheet_now(70000, 6) == 1 && clean_sheet_now(5, 1) == 0);
-    CHECK(player_log_needed());
+    clean_sheet_match(70000, 2, 1);
+    clean_sheet_match(70000, 2, 1);
+    clean_sheet_match(70000, 6, 1);
+    clean_sheet_match(5, 0, 1);
+    clean_sheet_match(5, 7, 1);
+    clean_sheet_match(0xffffffffu, 2, 1);
+    CHECK(clean_sheet_now(70000, 2) == 2 && clean_sheet_now(70000, 6) == 1 && clean_sheet_now(5, 1) == -1);
+    clean_sheet_match(5, 1, 0);
+    CHECK(clean_sheet_now(5, 1) == 0 && player_log_needed());
     /* two stays at one club in one season, not joined, then joined by the history */
     clean_sheet_archive(70000, 2, 2001, 9, 10, 900);
-    CHECK(clean_sheet_now(70000, 2) == 0 && clean_sheet_now(70000, 6) == 1);
-    clean_sheet_add(70000, 2);
-    clean_sheet_archive(70000, 2, 2001, 9, 4, 360);
-    CHECK(clean_sheet_history(70000, 2, 2001, 9, 10, 900) == 2 && clean_sheet_history(70000, 2, 2001, 9, 4, 360) == 1);
-    CHECK(clean_sheet_history(70000, 2, 2001, 9, 14, 900) == 3 && clean_sheet_history(70000, 2, 2001, 9, 7, 500) == 0);
-    CHECK(clean_sheet_history(70000, 2, 2001, 8, 10, 900) == 0 && clean_sheet_history(70000, 2, 2002, 9, 10, 900) == 0);
-    CHECK(clean_sheet_total(70000, 2) == 3 && clean_sheet_total(70000, 6) == 1);
+    CHECK(clean_sheet_now(70000, 2) == -1 && clean_sheet_now(70000, 6) == 1);
+    clean_sheet_match(70000, 2, 0);
+    CleanSheetLive live = {4, 360, 0}, uncounted = {4, 360, -1};
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 4, 360, &live) == 0);
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 14, 900, &live) == 2);          /* joined with the running record */
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 14, 900, &uncounted) == -1);
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 14, 900, NULL) == -1);          /* appearances are missing */
+    clean_sheet_archive(70000, 2, 2001, 9, 4, 360);                              /* a row with 0 */
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 10, 900, NULL) == 2 && clean_sheet_history(70000, 2, 2001, 9, 4, 360, NULL) == 0);
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 14, 900, NULL) == 2 && clean_sheet_history(70000, 2, 2001, 9, 7, 500, NULL) == -1);
+    CHECK(clean_sheet_history(70000, 2, 2001, 8, 10, 900, NULL) == -1 && clean_sheet_history(70000, 2, 2002, 9, 10, 900, NULL) == -1);
+    /* a goalkeeper is archived in the season, retires, and a new player takes his id in the same season */
+    clean_sheet_match(800, 2, 1);
+    clean_sheet_archive(800, 2, 2001, 9, 10, 900);
+    clean_sheet_match(800, 2, 1);
+    player_log_forget(800, 7000);
+    CHECK(clean_sheet_now(800, 2) == -1 && clean_sheet_history(800, 2, 2001, 9, 10, 900, NULL) == -1);
+    clean_sheet_match(800, 2, 0);
+    clean_sheet_archive(800, 2, 2001, 9, 10, 900);
+    CHECK(clean_sheet_history(800, 2, 2001, 9, 10, 900, NULL) == 0 && clean_sheet_history(70000, 2, 2001, 9, 10, 900, NULL) == 2);
+    player_log_forget(800, 7000);
     ScoutRating a = {100, 200, 12, 2002, 3, 5}, b = {101, 200, 13, 2002, 1, 0};
     scout_rating_set(&a);
     scout_rating_set(&b);
@@ -53,31 +70,39 @@ int main(int argc, char **argv)
     CHECK(player_log_write(save) == 0);
     player_log_reset();
     CHECK(!player_log_needed() && player_log_read(save) == 1);
-    CHECK(clean_sheet_now(70000, 6) == 1 && clean_sheet_total(70000, 2) == 3 && clean_sheet_history(70000, 2, 2001, 9, 4, 360) == 1);
+    CHECK(clean_sheet_now(70000, 6) == 1 && clean_sheet_now(5, 1) == 0 && clean_sheet_now(5, 2) == -1);
+    CHECK(clean_sheet_history(70000, 2, 2001, 9, 4, 360, NULL) == 0);
     const ScoutRating *r = scout_rating_get(100, 200);
     CHECK(r && r->ability == 4 && r->potential == 5 && r->day == 12 && r->year == 2002);
+    player_log_forget_manager(100);
+    CHECK(!scout_rating_get(100, 200) && scout_rating_get(101, 200));
     player_log_forget(70000, 200);
+    player_log_forget(5, 0xffffffffu);
     CHECK(!player_log_needed() && !scout_rating_get(101, 200));
-    /* a later version with more bytes: kept; a damaged part: nothing taken */
-    uint8_t *data;
-    uint32_t size;
-    CHECK(save_part_read(save, "bosman_player_log.dat", 16, 1 << 20, &data, &size) == 1);
-    uint8_t *more = calloc(1, size + 8);
-    memcpy(more, data, size);
-    more[0] = 2;
-    uint32_t want = size + 8;
-    more[4] = (uint8_t)want;
-    more[5] = (uint8_t)(want >> 8);
-    more[size + 7] = 77;
-    CHECK(save_part_add(save, "bosman_player_log.dat", more, want) == 0 && player_log_read(save) == 1);
-    CHECK(player_log_write(save) == 0);
+    uint8_t *data, *again = NULL;
+    uint32_t size, size2 = 0;
+    CHECK(save_part_read(save, NAME, 16, 1 << 20, &data, &size) == 1);
+    /* a truncated part (in the header, in a row, its last row gone), version 0, more rows than bytes */
+    uint32_t cuts[] = {8, 20, size - 16, size - 1};
+    for (int i = 0; i < 4; i++) {
+        CHECK(save_part_add(save, NAME, data, cuts[i]) == 0 && player_log_read(save) == -1 && !player_log_needed());
+    }
+    data[0] = 0;
+    CHECK(save_part_add(save, NAME, data, size) == 0 && player_log_read(save) == -1 && !player_log_needed());
+    data[0] = 1, data[9] ^= 1;
+    CHECK(save_part_add(save, NAME, data, size) == 0 && player_log_read(save) == -1);
+    /* a later version with rows that this one cannot read: the bytes go back as they are */
+    data[0] = 2, data[26] = 99;
+    CHECK(save_part_add(save, NAME, data, size) == 0 && player_log_read(save) == 1 && player_log_needed());
+    clean_sheet_match(5, 1, 1);
+    CHECK(clean_sheet_now(5, 1) == -1);
+    make_save(save);
+    CHECK(player_log_write(save) == 0 && save_part_read(save, NAME, 16, 1 << 20, &again, &size2) == 1);
+    CHECK(size2 == size && !memcmp(data, again, size));
+    player_log_reset();
+    CHECK(!player_log_needed());
     free(data);
-    CHECK(save_part_read(save, "bosman_player_log.dat", 16, 1 << 20, &data, &size) == 1);
-    CHECK(size == want && data[0] == 2 && data[size - 1] == 77);
-    data[9] = 0xff;                                  /* more rows than the part holds */
-    CHECK(save_part_add(save, "bosman_player_log.dat", data, size) == 0 && player_log_read(save) == -1 && !player_log_needed());
-    free(data);
-    free(more);
+    free(again);
     remove(save);
     printf(bad ? "%d failures\n" : "player_log: all checks passed\n", bad);
     return bad != 0;
