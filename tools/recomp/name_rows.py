@@ -11,4 +11,6 @@ INSNS = {
     0x52997B: ("mov eax, dword ptr [esi]", "eax = R32(esi) + rt_name_rows_extra(0u);"),
     0x52999E: ("mov eax, dword ptr [esi]", "eax = R32(esi) + rt_name_rows_extra(1u);"),
     0x5299C1: ("mov eax, dword ptr [esi]", "eax = R32(esi) + rt_name_rows_extra(2u);"),
+    # 0x539c60 draws a row of the second name table with the count of first names (rt_name_rows_first_limit).
+    0x539DB1: ("mov esi, dword ptr [0xae2398]", "esi = rt_name_rows_first_limit(R32(0xae2398u));"),
 }

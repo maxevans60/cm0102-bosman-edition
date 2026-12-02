@@ -8,8 +8,8 @@
  * bytes a row), and its index.dat holds the row counts, so a loaded save gets the same rows. With the option off
  * the tables have their old size and nothing is written.
  *
- * The reserve is enough for the list of slice 31 in a database that holds none of its names (3,791 players: 1,962
- * first, 3,309 second and 485 common names), with room for a longer list. It is fixed when a game is made. */
+ * The reserve is enough for the list of slice 31 in a database that holds none of its names (3,756 players: 1,950
+ * first, 3,280 second and 482 common names), with room for a longer list. It is fixed when a game is made. */
 #include "win.h"
 #include "name_rows.h"
 #include "name_rows_rule.h"
@@ -69,8 +69,7 @@ int name_rows_free(int t)
     int rows;
     const unsigned char *table = table_of(t, &rows);
     if (!table) return 0;
-    NameRows r = name_rows_find(table, rows);
-    return r.end - r.free;
+    return name_rows_left(table, rows);
 }
 
 int name_rows_write(const char *first, const char *second, const char *common, uint32_t out[3])
@@ -80,7 +79,11 @@ int name_rows_write(const char *first, const char *second, const char *common, u
     for (int t = 0; t < TABLES; t++) {
         const unsigned char *table = table_of(t, &rows);
         row[t] = table ? name_rows_row(table, rows, names[t], &is_new[t]) : -1;
-        if (row[t] < 0) return 0;
+        if (row[t] < 0) {
+            fprintf(stderr, "recomp: name rows: no %s name row for \"%s\" (%d free)\n", tables[t].what, names[t],
+                    name_rows_free(t));
+            return 0;
+        }
     }
     for (int t = 0; t < TABLES; t++) {
         unsigned char *table = table_of(t, &rows);
@@ -95,11 +98,20 @@ int name_rows_write(const char *first, const char *second, const char *common, u
  * row in the virtual player 0x90e0a0. A table of a custom database can be shorter than that. In the call the
  * counts leave out the blank rows, so a pick gives a name. Nothing else reads the counts in these functions. A
  * table with no reserve keeps its count. */
+static uint32_t second_limit;   /* in a pick with a reserve: the count of second names that it may take */
+
+/* 0x539db1: for a nation with no language group 0x539c60 draws with the count of first names and takes the row of
+ * the second name table (0x539dd9). With a reserve the draw stays in the rows with a name of both tables. */
+uint32_t rt_name_rows_first_limit(uint32_t first)
+{
+    return second_limit && second_limit < first ? second_limit : first;
+}
+
 static void pick(void (*original)(void))
 {
     static int inside;      /* the virtual player calls two of the other picks */
     uint32_t old[2];
-    if (inside || !rule_data_value(RULE_REAL_PLAYERS)) {
+    if (inside) {
         original();
         return;
     }
@@ -107,12 +119,17 @@ static void pick(void (*original)(void))
         int rows;
         const unsigned char *table = table_of(t, &rows);
         old[t] = (uint32_t)rows;
-        if (table) wr32(g_mem, tables[t].count, (uint32_t)name_rows_pick_count(table, rows));
+        if (!table) continue;
+        uint32_t limit = (uint32_t)name_rows_pick_count(table, rows);
+        if (limit != old[t]) wr32(g_mem, tables[t].count, limit);
+        if (t == 1) second_limit = limit != old[t] ? limit : 0;
     }
     inside = 1;
     original();
     inside = 0;
-    for (int t = 0; t < 2; t++) wr32(g_mem, tables[t].count, old[t]);
+    second_limit = 0;
+    for (int t = 0; t < 2; t++)
+        if (rd32(g_mem, tables[t].count) != old[t]) wr32(g_mem, tables[t].count, old[t]);
 }
 
 void o_00539b90(void);

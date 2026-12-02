@@ -53,8 +53,7 @@ static int add(unsigned char *t, int rows, const char *name, int want_new)
 
 static int free_rows(const unsigned char *t, int rows)
 {
-    NameRows r = name_rows_find(t, rows);
-    return r.end - r.free;
+    return name_rows_left(t, rows);
 }
 
 int main(void)
@@ -101,9 +100,15 @@ int main(void)
     }
 
     t = make(0, 3);
+    expect(free_rows(t, ALL(3)), 2, "no blank row in the file: free rows");
+    expect(name_rows_pick_count(t, ALL(3)), FILE_ROWS, "no blank row in the file: pick count");
     expect(add(t, ALL(3), "", 0), FILE_ROWS, "no blank row in the file: the empty name");
     expect(add(t, ALL(3), "Zoe", 1), FILE_ROWS + 1, "no blank row in the file: first name");
+    expect(free_rows(t, ALL(3)), 1, "no blank row in the file: free rows after one");
+    expect(name_rows_pick_count(t, ALL(3)), FILE_ROWS, "no blank row in the file: pick count after one");
     expect(add(t, ALL(3), "Yan", 1), FILE_ROWS + 2, "no blank row in the file: second name");
+    expect(free_rows(t, ALL(3)), 0, "no blank row in the file: no free rows");
+    expect(name_rows_pick_count(t, ALL(3)), FILE_ROWS, "no blank row in the file: pick count when full");
     expect(add(t, ALL(3), "Xia", 0), -1, "no blank row in the file: full");
     expect(add(t, ALL(3), "", 0), FILE_ROWS, "no blank row in the file: the empty name stays");
     free(t);

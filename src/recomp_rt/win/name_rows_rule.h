@@ -25,10 +25,12 @@ NameRows name_rows_find(const unsigned char *table, int rows);     /* rows: all 
  * free row. *is_new is 1 for a free row. The first blank row of a table is its empty name (the original takes the
  * first blank common name, 0x53a5b0), so a name never takes that row. */
 int name_rows_row(const unsigned char *table, int rows, const char *name, int *is_new);
+int name_rows_left(const unsigned char *table, int rows);     /* the names that still fit */
 void name_rows_put(unsigned char *table, int row, const char *name);
 
 /* The count of rows that a random pick over the whole table may take: all rows with no reserve, else the rows
- * of the files and the written rows. */
+ * of the files and the written rows. When the first reserved row is the blank row of the table, the rows of the
+ * files only. */
 int name_rows_pick_count(const unsigned char *table, int rows);
 
 #endif

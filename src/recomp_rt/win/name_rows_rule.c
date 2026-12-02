@@ -77,8 +77,15 @@ void name_rows_put(unsigned char *table, int row, const char *name)
     memcpy(r, name, strlen(name));
 }
 
+int name_rows_left(const unsigned char *table, int rows)
+{
+    NameRows r = name_rows_find(table, rows);
+    return r.end - r.free - (r.free < r.end && r.free == empty_row(table, r.end));
+}
+
 int name_rows_pick_count(const unsigned char *table, int rows)
 {
     NameRows r = name_rows_find(table, rows);
-    return r.from == r.end ? rows : r.free;
+    if (r.from == r.end) return rows;
+    return row_at(table, r.from)[0] ? r.free : r.from;
 }

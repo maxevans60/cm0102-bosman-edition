@@ -22,6 +22,7 @@ const char *rt_data_dir = ".";
  * original has them. Without it the load program does not link (since b6926660, 17 October 2026). */
 uint32_t rt_staff_reserve_size(void) { return 0x59d8u; }
 uint32_t rt_name_rows_extra(uint32_t table) { (void)table; return 0; }   /* name_rows.c: none, as in the original */
+uint32_t rt_name_rows_first_limit(uint32_t first) { return first; }
 
 #define MAX_COUNTS 64
 static struct { const char *name; uint32_t n; } counts[MAX_COUNTS];
