@@ -49,6 +49,7 @@
  * it. The wrap takes the old player out of the counts before it decides. */
 #include "win.h"
 #include "youth_pool.h"
+#include "regen_rules_game.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -185,6 +186,8 @@ RT_WRAP(007abac0, youth_pool_new_player)
         young = 1;
         log_act(&t, "new player for", target);
     } else target = nation;
+    regen_new_player(pool);                         /* 0.8.0: the regen fixes */
+    if (rt_unwinding) return;
     uint32_t id = rd32(g_mem, pool), old_nation = rd32(g_mem, pool + 4), old_second = rd32(g_mem, pool + 8);
     uint32_t trec = t.nations + (uint32_t)target * NATION_SIZE, start_players = rd32(g_mem, trec + 0x88);
     if (target != nation) {

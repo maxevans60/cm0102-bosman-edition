@@ -721,6 +721,11 @@ uint32_t rt_nl_group_stages(uint32_t self, uint32_t original);
 uint32_t rt_copa_first_year(uint32_t self, uint32_t year);
 uint32_t rt_copa_next_year(uint32_t self, uint32_t year, uint32_t step);
 
+/* The regen fixes (0.8.0 slice 10, win/regen_rules.c, tools/recomp/regen_rules.py): the squad size from which a club
+ * gets no new player, and the count of players below which a nation that is not loaded gets the older ages. */
+uint32_t rt_regen_club_limit(void);
+uint32_t rt_regen_older_limit(void);
+
 /* The reserve of blank staff rows that a database load makes (0.6.0, src/recomp_rt/win/staff_reserve.c):
  * 23,000 in the original. The sites of tools/recomp/staff_reserve.py read it. rt_staff_reserve_size() sets
  * it for the load that runs (the first sizing site) and returns it. */

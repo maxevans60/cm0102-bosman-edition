@@ -526,6 +526,10 @@ if(NOT WIN32)
     add_executable(youth_pool_test tests/seasons/test_youth_pool.c src/recomp_rt/win/youth_pool_rule.c)
     target_include_directories(youth_pool_test PRIVATE src/recomp_rt/win)
     add_test(NAME youth_pool COMMAND youth_pool_test)
+    # 0.8.0 slices 10 and 28: the rule options for new players.
+    add_executable(regen_rules_test tests/seasons/test_regen_rules.c src/recomp_rt/win/regen_rules_rule.c)
+    target_include_directories(regen_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME regen_rules COMMAND regen_rules_test)
     # 0.7.4 slice 32 (issue 202): each nation takes the longest run of its rows in the name index.
     add_executable(name_index_test tests/seasons/test_name_index.c src/recomp_rt/win/name_index_rule.c)
     target_include_directories(name_index_test PRIVATE src/recomp_rt/win)
