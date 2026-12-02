@@ -82,6 +82,9 @@ static const OptionDef defs[OPT_COUNT] = {
         "plan_injured = on makes the Best XI screen count injured players as fit, for planning before a season. It changes no game decision and does not change Pick best team."},
     [OPT_HIDE_GREY] = {"hide_grey", KIND_SWITCH, "off", NULL,
         "hide_grey = on leaves out of the Best XI screen the players who cannot play the next match for a reason other than injury (away with a national team, a ban, a loan or the competition's rules)."},
+    /* 0.8.0 slice 21 (issue 122): read when a profile is built (groups.c). */
+    [OPT_HIDDEN_ATTRIBUTES] = {"hidden_attributes", KIND_SWITCH, "off", NULL,
+        "hidden_attributes = on shows the attributes that the original hides (injury proneness, adaptability, ambition, loyalty, consistency and others) in the profile's attribute table, in the free cells. It turns the attribute groups layout on for the profile. A player that your manager has not scouted still shows a dash when attribute masking is on. It changes no game decision. It makes the game easier to play, so it is off."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},

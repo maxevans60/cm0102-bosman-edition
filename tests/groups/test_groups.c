@@ -122,6 +122,46 @@ int main(void)
         }
     }
 
+    /* Hidden attributes (0.8.0 slice 21, issue 122): they take the free cells only; the others do not move. */
+    for (int keeper = 0; keeper < 2; keeper++)
+        for (int rows = GROUP_ROWS; rows <= GROUP_MAX_ROWS; rows++) {
+            GroupLayout base, h;
+            groups_layout(keeper, &base);
+            groups_layout_hidden(keeper, rows, &h);
+            int free_cells = 0, hidden = 0, heads = 0;
+            for (int c = 0; c < GROUP_COLUMNS; c++)
+                for (int r = 0; r < GROUP_MAX_ROWS; r++) {
+                    int b = r < rows ? base.cell[c][r] : -1, k = h.cell[c][r];
+                    if (r >= rows) CHECK(k == CELL_BLANK);
+                    else if (b != CELL_BLANK) CHECK(k == b);
+                    else {
+                        free_cells++;
+                        heads += k == CELL_HEAD_HIDDEN;
+                        hidden += k != CELL_BLANK && k != CELL_HEAD_HIDDEN;
+                        CHECK(k == CELL_BLANK || k == CELL_HEAD_HIDDEN || groups_hidden_name(k));
+                    }
+                }
+            CHECK(heads == 1 && hidden == (free_cells - 1 < 13 - keeper ? free_cells - 1 : 13 - keeper));
+            CHECK(!keeper || occurs(&h, CELL_CONSISTENCY) == 1);
+            for (int k = CELL_INJURY_PRONENESS; k <= CELL_DIRTINESS; k++) {
+                int n = 0, where, off;
+                for (int c = 0; c < GROUP_COLUMNS; c++)
+                    for (int r = 0; r < GROUP_MAX_ROWS; r++) n += h.cell[c][r] == k;
+                CHECK(n <= 1 && groups_hidden_name(k) && groups_hidden_source(k, &where, &off) && off > 0);
+            }
+        }
+    groups_layout_hidden(0, GROUP_ROWS, &l);
+    CHECK(l.cell[0][11] == CELL_HEAD_HIDDEN && l.cell[0][12] == CELL_INJURY_PRONENESS);   /* classic: one cell */
+    groups_layout_hidden(0, 99, &l);                  /* clamped to GROUP_MAX_ROWS */
+    CHECK(l.cell[1][15] != CELL_BLANK || l.cell[2][15] != CELL_BLANK || l.cell[0][15] != CELL_BLANK);
+    {
+        int w, o;
+        CHECK(groups_hidden_source(CELL_AMBITION, &w, &o) && w == 1 && o == 0x57);
+        CHECK(groups_hidden_source(CELL_INJURY_PRONENESS, &w, &o) && w == 0 && o == 0x2d);
+        CHECK(groups_hidden_source(CELL_ONE_ON_ONES, &w, &o) && w == 2 && o == 0x35);
+        CHECK(!groups_hidden_source(ATTR_PACE, &w, &o));
+    }
+
     if (failures) printf("%d failures\n", failures);
     else printf("groups: all checks passed\n");
     return failures != 0;

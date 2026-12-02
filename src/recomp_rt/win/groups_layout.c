@@ -30,6 +30,7 @@ const char *groups_heading(int cell)
     case CELL_HEAD_TECHNICAL: return "Technical";
     case CELL_HEAD_MENTAL: return "Mental";
     case CELL_HEAD_PHYSICAL: return "Physical";
+    case CELL_HEAD_HIDDEN: return "Hidden";
     default: return NULL;
     }
 }
@@ -39,8 +40,42 @@ const char *groups_hidden_name(int cell)
     switch (cell) {
     case CELL_ONE_ON_ONES: return "One On Ones";
     case CELL_CONSISTENCY: return "Consistency";
+    case CELL_INJURY_PRONENESS: return "Injury Proneness";
+    case CELL_ADAPTABILITY: return "Adaptability";
+    case CELL_AMBITION: return "Ambition";
+    case CELL_LOYALTY: return "Loyalty";
+    case CELL_IMPORTANT_MATCHES: return "Important Matches";
+    case CELL_NATURAL_FITNESS: return "Natural Fitness";
+    case CELL_PROFESSIONALISM: return "Professionalism";
+    case CELL_PRESSURE: return "Pressure";
+    case CELL_TEMPERAMENT: return "Temperament";
+    case CELL_SPORTSMANSHIP: return "Sportsmanship";
+    case CELL_VERSATILITY: return "Versatility";
+    case CELL_DIRTINESS: return "Dirtiness";
     default: return NULL;
     }
+}
+
+/* The bytes: the player data (record +0x61 of the staff) at the offsets of the editor's field order, and the staff
+ * record's eight personality bytes, which follow the order of the editor's fields (Adaptability +0x56, Ambition
+ * +0x57, Determination +0x58 as the getter 0x543540 reads it, Loyalty +0x59, Pressure +0x5a, Professionalism +0x5b,
+ * Sportsmanship +0x5c, Temperament +0x5d; the daily AWOL pass 0x4190d0 reads +0x5b and +0x57 as the training
+ * attitude). docs/research/2026-12-02-hidden-attributes-0.8.0.md. */
+int groups_hidden_source(int cell, int *where, int *offset)
+{
+    static const struct { int cell, where, offset; } t[] = {
+        {CELL_ONE_ON_ONES, 2, 0x35}, {CELL_CONSISTENCY, 0, 0x21}, {CELL_INJURY_PRONENESS, 0, 0x2d},
+        {CELL_IMPORTANT_MATCHES, 0, 0x2c}, {CELL_NATURAL_FITNESS, 0, 0x34}, {CELL_VERSATILITY, 0, 0x42},
+        {CELL_DIRTINESS, 0, 0x25}, {CELL_ADAPTABILITY, 1, 0x56}, {CELL_AMBITION, 1, 0x57}, {CELL_LOYALTY, 1, 0x59},
+        {CELL_PRESSURE, 1, 0x5a}, {CELL_PROFESSIONALISM, 1, 0x5b}, {CELL_SPORTSMANSHIP, 1, 0x5c},
+        {CELL_TEMPERAMENT, 1, 0x5d}};
+    for (size_t i = 0; i < sizeof t / sizeof t[0]; i++)
+        if (t[i].cell == cell) {
+            *where = t[i].where;
+            *offset = t[i].offset;
+            return 1;
+        }
+    return 0;
 }
 
 /* The positions text 0x53ee50 adds a position when its rating is at least a threshold. The threshold starts at
@@ -68,4 +103,28 @@ void groups_layout(int keeper, GroupLayout *out)
         const int *src = keeper && c == 0 ? keeper_first : outfield[c];
         for (int r = 0; src[r] >= 0; r++) out->cell[c][r] = src[r];
     }
+}
+
+void groups_layout_hidden(int keeper, int rows, GroupLayout *out)
+{
+    static const int order[] = {CELL_INJURY_PRONENESS, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY, CELL_CONSISTENCY,
+        CELL_IMPORTANT_MATCHES, CELL_NATURAL_FITNESS, CELL_PROFESSIONALISM, CELL_PRESSURE, CELL_TEMPERAMENT,
+        CELL_SPORTSMANSHIP, CELL_VERSATILITY, CELL_DIRTINESS};
+    const int n = (int)(sizeof order / sizeof order[0]);
+    groups_layout(keeper, out);
+    if (rows < GROUP_ROWS) rows = GROUP_ROWS;
+    if (rows > GROUP_MAX_ROWS) rows = GROUP_MAX_ROWS;
+    int next = 0, head = 1;
+    for (int c = 0; c < GROUP_COLUMNS; c++)
+        for (int r = 0; r < rows; r++) {
+            if (out->cell[c][r]) continue;
+            if (head) {
+                out->cell[c][r] = CELL_HEAD_HIDDEN;
+                head = 0;
+                continue;
+            }
+            if (keeper && order[next] == CELL_CONSISTENCY) next++;   /* shown already */
+            if (next >= n) return;
+            out->cell[c][r] = order[next++];
+        }
 }

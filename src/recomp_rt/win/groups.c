@@ -45,12 +45,13 @@ extern const uint32_t rt_site_profile_value;
 #define SCRATCH (0xde1f64u + 1400u)
 
 static struct {
-    int widened;                 /* the area of the last profile build got 13 rows */
+    int widened;                 /* the area of the last profile build got rows rows */
+    int rows;                    /* the rows of each column of that build: GROUP_ROWS to GROUP_MAX_ROWS */
     uint32_t table;              /* the runtime's table, GROUP_COLUMNS * GROUP_ROWS cells */
     uint32_t first;              /* the value byte of the first cell of the table in use */
     uint32_t count;              /* the cells in use */
     int blank_value;             /* the next value label of the profile gets an empty text */
-} groups = {0, 0, TABLE + VALUE, CELLS, 0};
+} groups = {0, GROUP_ROWS, 0, TABLE + VALUE, CELLS, 0};
 
 static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
 {
@@ -85,26 +86,36 @@ static uint32_t attribute_cell(int k)
     return 0;
 }
 
-/* The cell of a hidden attribute of the player data (CELL_ONE_ON_ONES or CELL_CONSISTENCY) at to, with its
- * value as the profile's getter 0x543440 gives the others: 0xf9 when the viewer does not know it.
+/* The cell of a hidden attribute (CELL_ONE_ON_ONES to CELL_DIRTINESS) at to, with its value as the profile's getter
+ * 0x543440 gives the others: 0xf9 when the viewer does not know it.
  * One On Ones (+0x35) is stored relative to current ability, as Handling and Passing: the game's own
- * conversion 0x544380 makes the rating. Consistency (+0x21) is stored as the rating. The knowledge
- * check 0x543280 takes the attribute number only for its pattern of known attributes, so the two cells
- * get the numbers 32 and 33 that follow the game's 31. */
+ * conversion 0x544380 makes the rating. The other bytes of the player data and the staff record's personality
+ * bytes (groups_hidden_source) are stored as the rating (Consistency is shown as it is by 0x543540). The knowledge
+ * check 0x543280 takes the attribute number only for its pattern of known attributes, so the cells get the
+ * numbers 32 and 33 that follow the game's 31: One On Ones the first, the others the second. With the rule option
+ * no attribute masking the check gives 1 (no_masking.c). */
 static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
 {
     uint32_t data = rd32(g_mem, staff + 0x61);
+    int where = 0, offset = 0;
+    groups_hidden_source(k, &where, &offset);
     memset(g_mem + to, 0, CELL);
     win_put_str(to, groups_hidden_name(k), VALUE - 1);
     uint32_t known[3] = {viewer, staff, k == CELL_ONE_ON_ONES ? 32u : 33u};
     uint8_t value;
     if (!data) value = 0;
     else if (!(call_cdecl(KNOWN, 3, known) & 0xff)) value = MASKED;
-    else if (k == CELL_ONE_ON_ONES) {
-        uint32_t a[2] = {data, (uint32_t)(int32_t)(int8_t)rd8(g_mem, data + 0x35)};
+    else if (where == 2) {
+        uint32_t a[2] = {data, (uint32_t)(int32_t)(int8_t)rd8(g_mem, data + (uint32_t)offset)};
         value = (uint8_t)call_cdecl(RATING, 2, a);
-    } else value = rd8(g_mem, data + 0x21);
+    } else value = rd8(g_mem, (where == 1 ? staff : data) + (uint32_t)offset);
     wr8(g_mem, to + VALUE, value);
+}
+
+/* 1 when the profile uses the runtime's table: the groups layout, or the hidden attributes, which need it. */
+static int own_table(void)
+{
+    return options_bool(OPT_ATTRIBUTE_GROUPS) || options_bool(OPT_HIDDEN_ATTRIBUTES);
 }
 
 /* Called by the build 0x87a510 at 0x87a81e, when the game's table is full. esp is the build's stack
@@ -115,19 +126,22 @@ uint32_t rt_groups_cells(uint32_t esp)
     groups.first = TABLE + VALUE;
     groups.count = CELLS;
     groups.blank_value = 0;
-    if (!options_bool(OPT_ATTRIBUTE_GROUPS) || !groups.widened) return groups.count;
+    if (!own_table() || !groups.widened) return groups.count;
     groups.widened = 0;
-    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS * GROUP_ROWS * CELL);
+    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS * GROUP_MAX_ROWS * CELL);
     /* The generated code keeps its registers in locals: the calls of the game's functions below push
      * below the build's own stack. */
     uint32_t keep_esp = cpu.esp;
     cpu.esp = esp - 64;
     uint32_t staff = rd32(g_mem, esp + 0x20), viewer = rd32(g_mem, esp + 0x70);
     GroupLayout l;
-    groups_layout(staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0, &l);
+    int keeper = staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0;
+    int rows = groups.rows;
+    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, rows, &l);
+    else groups_layout(keeper, &l);
     uint32_t to = groups.table;
     for (int c = 0; c < GROUP_COLUMNS; c++)
-        for (int r = 0; r < GROUP_ROWS; r++, to += CELL) {
+        for (int r = 0; r < rows; r++, to += CELL) {
             int k = l.cell[c][r];
             uint32_t from = k >= 1 && k <= 31 ? attribute_cell(k)
                 : k >= CELL_FOOT && k <= CELL_ON_LOAN ? TABLE + (uint32_t)(31 + k - CELL_FOOT) * CELL : 0;
@@ -146,7 +160,7 @@ uint32_t rt_groups_cells(uint32_t esp)
         }
     cpu.esp = keep_esp;
     groups.first = groups.table + VALUE;
-    groups.count = GROUP_COLUMNS * GROUP_ROWS;
+    groups.count = (uint32_t)(GROUP_COLUMNS * rows);
     return groups.count;
 }
 
@@ -154,12 +168,20 @@ uint32_t rt_groups_table(void) { return groups.first; }
 uint32_t rt_groups_count(void) { return groups.count; }
 
 /* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
- * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). */
+ * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). With the
+ * hidden attributes on, an area that is tall enough (rows of 18 pixels) gets more rows, up to GROUP_MAX_ROWS, for
+ * more free cells: classic 220 pixels keeps 13, widescreen about 290 pixels gets 16. Arguments of the area
+ * create: 0x6e, y1, 0x30c, y2, columns, weights, rows. */
 void groups_area_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_profile_area) return;
-    groups.widened = options_bool(OPT_ATTRIBUTE_GROUPS);
-    if (groups.widened && (rt_arg(6) & 0xff) < GROUP_ROWS) wr32(g_mem, cpu.esp + 4 + 4 * 6, GROUP_ROWS);
+    groups.widened = own_table();
+    groups.rows = GROUP_ROWS;
+    if (groups.widened && options_bool(OPT_HIDDEN_ATTRIBUTES)) {
+        int h = (int)rt_arg(3) - (int)rt_arg(1), n = h / 18;
+        groups.rows = n < GROUP_ROWS ? GROUP_ROWS : n > GROUP_MAX_ROWS ? GROUP_MAX_ROWS : n;
+    }
+    if (groups.widened && (int)(rt_arg(6) & 0xff) < groups.rows) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)groups.rows);
 }
 
 /* From the label create wrap (columns.c), before the colours: the name and value labels of a heading
