@@ -24,6 +24,8 @@ sales without money. It gets none for the rest of them. A club with no sale yet 
 The step of 3 and the flag suggest that the original's starting balance stands in for this money. That is inference: no
 code says so. Issue 131 takes the missing money as a bug.
 
-Planned difference: `finance.dat` from the first Sunday with sales, in a game that starts before a season start. The
-same-save run is `ticket-money-off` (test switch `RECOMP_TICKET_MONEY=original`). Club money feeds transfers and
-finance events, so over more days other parts can follow it.
+Planned difference: `finance.dat` from the first Sunday with sales, in a game that starts before a season start. Club
+money feeds the decisions of the clubs, so from then on normal and `ticket-money-off` (test switch
+`RECOMP_TICKET_MONEY=original`) play two different games, and any part can differ. The same-save set prints that pair
+as information only. The pair that must be equal is a build from before the fix (`--ref-build`) and
+`ticket-money-off`.

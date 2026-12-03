@@ -122,13 +122,15 @@ static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *arg
 }
 
 /* Test only: RECOMP_SETUP_TEXT names an older Setup Game. "0.5.0" and "0.6.0-preview" have the original's title
- * and sub-heading; "menu-b" is the season strip of batch S (a96c282), with this build's title. */
+ * and sub-heading; "menu-b" is the season strip of batch S (a96c282), with this build's title; "0.7.3" is the grid of
+ * 8 items in 4 rows of 80 pixels, as it was until 0.8.0 slices 5 and 19 added Rules and Restore Last Saved Game. */
 static const char *setup_text(void) { const char *v = getenv("RECOMP_SETUP_TEXT"); return v && *v ? v : NULL; }
 static int setup_legacy(void)
 {
     const char *v = setup_text();
     return v && (!strcmp(v, "0.5.0") || !strcmp(v, "0.6.0-preview"));
 }
+static int setup_073(void) { return setup_text() && !strcmp(setup_text(), "0.7.3"); }
 static int setup_menu_b(void) { return setup_text() && !strcmp(setup_text(), "menu-b"); }
 
 static uint32_t display(void)
@@ -411,6 +413,19 @@ RT_WRAP(005ed300, menu_build)
         for (uint32_t i = 0; i < EXTRAS * ITEM_SIZE; i++)
             g_mem[extras_items + i] = g_mem[item + FIRST_EXTRA * ITEM_SIZE + i];
         fill_item(item + 6 * ITEM_SIZE, "Bosman Edition Options", OPTIONS_ID);
+        if (setup_073()) {
+            /* Test only: a run with it shows whether only Setup Game moves memory against a 0.7.3 build. The builder
+             * copies the items to a block of 4 + 0xd4 * count bytes from operator new (0x5ed351, freed at 0x5ed6f0)
+             * and adds one widget an item (0x5ed66e), so the count and the texts move the heap. It draws no random
+             * number and writes nothing of a game. */
+            fill_item(item + 7 * ITEM_SIZE, "Extras", EXTRAS_ID);
+            make_top_row();
+            wr32(g_mem, cpu.esp + 4 + 4 * 3, MENU_Y + 4 * 80);
+            wr32(g_mem, cpu.esp + 4 + 4 * 5, 4);
+            wr32(g_mem, cpu.esp + 4 + 4 * 7, 8);
+            o_005ed300();
+            return;
+        }
         fill_item(item + 7 * ITEM_SIZE, "Rules", RULES_TAB_ID);
         save_last_item(item + 8 * ITEM_SIZE);                    /* 0.8.0 slice 19: Restore Last Saved Game */
         fill_item(item + 9 * ITEM_SIZE, "Extras", EXTRAS_ID);
