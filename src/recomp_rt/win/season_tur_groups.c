@@ -640,7 +640,12 @@ static int group_size(int k)
 /* create_table 0x9002c0: the count store 0x9002d2 and the table's bytes 0x9002cd (tools/recomp/tur_groups.py). */
 uint32_t rt_tur_table_clubs(uint32_t obj, uint32_t original)
 {
-    if (!other_form(obj)) return original;
+    if (!other_form(obj)) {
+        /* The class's own form after a form with other groups: 2006/07 kept the 20 matches of the 11 clubs of 2005/06, so its
+         * own group of 10 was never complete, no later stage came and no club went up or down. 0x687453 counts it again. */
+        if (rules_on()) wr16(g_mem, obj + OBJ_MATCHES, 0xffffu);
+        return original;
+    }
     uint32_t n = (uint32_t)group_size(0);
     /* The class never writes +0xa7 (no store in 0x8ff4c0..0x901c70); a class that changes its count resets it, as
      * GerRegional::create_table at 0x5dd815, so the new count resets it here. */

@@ -33,6 +33,7 @@
  * (rt_club_world_annual, 0x9291b0). */
 #include "win.h"
 #include "season.h"
+#include "season_club_chain_game.h"
 #include "season_change.h"
 #include "season_club_editions.h"
 #include "season_liber_guest.h"
@@ -228,8 +229,12 @@ static void club_world_before(const SeasonChange *c)
     int s = c->season + k->late;                            /* the season of the edition that starts next */
     /* 0.7.4 slice 27: an edition of the AFC Champions League starts on its own day (season_acl_groups.c), in January
      * for the editions of a calendar year, so its row is the one after the edition that ended. */
-    if ((!strcmp(k->file, "asia_club_champ") || !strcmp(k->file, "oceania_club_champ")) && !c->start && season_changing_rules())
+    if ((!strcmp(k->file, "asia_club_champ") || !strcmp(k->file, "oceania_club_champ")) && !c->start && season_changing_rules()) {
+        /* A pass that the next edition's own day holds back starts nothing: the edition stays (the OFC Champions League of
+         * 2020 moved on to 2020, which is not held, and the edition of 2021 never started). */
+        if (season_chain_on() && season_chain_waits(c->comp, k->file)) return;
         s = (int16_t)rd16(g_mem, c->comp + YEAR_AT) + 1;
+    }
     /* With changing rules off the start season's rule stays (Q232), whatever the date of the hook. */
     int year = season_changing_rules() ? next_edition(k->file, s) : start_edition(k->file, season_start_year());
     if (!year) return;
