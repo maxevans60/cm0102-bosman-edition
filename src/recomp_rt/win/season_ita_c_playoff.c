@@ -66,6 +66,7 @@
 #include "season_ita_c_playoff.h"
 #include "season_ladder.h"
 #include "season_playoffs.h"
+#include "season_po_shapes.h"
 #include "season_rules.h"
 #include "season_shape.h"
 #include "season_sizes.h"
@@ -105,6 +106,7 @@ static const uint32_t GROUP_KEY[ITA_C_GROUPS] = {0x009cf578u, 0x009cf57cu, 0x009
 #define COMP_STAGE_NOW 0x30u
 #define COMP_CLUBS 0x3eu
 #define COMP_YEAR 0x40u
+#define COMP_TYPE 0x43u                 /* 1 a Cup_Stage (0x522e87), 2 a League_Stage */
 #define COMP_SECTION 0xadu              /* the table section that sort_table reads (0x683264..0x683275) */
 #define COMP_TABLE 0xb1u
 #define COMP_FINAL 0xddu                /* s32 1 once the table is final (0x684997) */
@@ -654,6 +656,10 @@ int season_ita_c_build(uint32_t obj)
     if (form != ITA_C_GROUP8 && g == 0 &&
         (!table_final(group_obj(1)) || !table_final(group_obj(2)) ||
          ((form == ITA_C_NAT16 || form == ITA_C_NAT) && cup_pending((int)y)))) {
+        /* Slot 0 can hold the pointer of the stage that start_new_season deleted (0x64b866..0x64b87c). */
+        uint32_t first = stage_array(obj, 1);
+        if (rt_unwinding) return 1;
+        if (first) wr32(g_mem, first, 0);
         wr32(g_mem, obj + COMP_STAGE_NOW, 0xffffffffu);
         wr32(g_mem, obj + COMP_STAGE_COUNT, 1);
         return 1;
@@ -865,6 +871,29 @@ int season_ita_c_draw_round(uint32_t cup, int round)
 }
 
 /* ---- The season change ---- */
+
+/* ItaSerC1a and ItaSerC1b record_final_positions 0x650050 (slot +0xa4, thiscall () ret 0): each row's place, as
+ * League::record_final_positions 0x68aa30 (0x650062..0x6500a3), then the clubs of stage 0 (0x65005b) by their result in
+ * it, with no test of the stage: the winner gets place 2, the runner-up 3, the others 4 and on (0x6500a7..0x6500ef). That
+ * is right for the group's own play-off (the class's, and the complete one of 2013/14, whose eight clubs are places 2 to
+ * 9). In the other forms stage 0 is not made, is the play-out or holds clubs of three groups: there the table gives the
+ * places. */
+void o_00650050(void);
+RT_WRAP(00650050, ita_c1_final_places)
+{
+    uint32_t obj = cpu.ecx;
+    if (on()) {
+        int form = form_of(obj, NULL), table = form != ITA_C_NONE;
+        uint32_t stage = season_po_stage_at(obj, 0), win, second;
+        if (form == ITA_C_GROUP8) table = !season_po_knockout_winners(stage, &win, &second);
+        else if (!table) table = !stage || g_mem[stage + COMP_TYPE] != 1;
+        if (table) {
+            rt_jump(0x0068aa30u);
+            return;
+        }
+    }
+    o_00650050();
+}
 
 int season_ita_c_all_up(uint32_t obj)
 {

@@ -189,7 +189,7 @@ RT_WRAP(00663db0, j1_result)
     if (season_jap_vision_status(self, rt_arg(2) & 0xff, (int8_t)(rt_arg(1) & 0xff), rt_arg(0))) {  /* 0.7.4 slice 22 */
         uint32_t changed = rt_arg(3);
         if (!rt_unwinding && (rt_arg(1) & 0xff) == 1 && readable(changed) &&
-            (int)(rt_arg(2) & 0xff) == (int32_t)rd32(g_mem, self + COMP_STAGE_COUNT) - 1)
+            season_jap_vision_news(self, (int)(rt_arg(2) & 0xff)) == 2)
             g_mem[changed] = 1;                                         /* as the class's own final, 0x66406a */
         if (!rt_unwinding) rt_ret_stdcall(0, 6);
         return;

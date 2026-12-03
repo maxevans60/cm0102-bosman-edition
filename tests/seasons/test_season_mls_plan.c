@@ -150,6 +150,9 @@ static void check_plan(const MlsSchedule *s, int n, const int *conf, int season,
     for (int c = 0; c < 2 && p.own == 1 && p.other == 0 && !exact; c++)
         if (in[c] - 1 > high) high = in[c] - 1;
     if (exact) CHECK(p.own == s->own && p.other == s->other, "%d: the real season keeps its base meetings", season);
+    int most = season_mls_row_games(s, n, conf);        /* the length of the rows' lists */
+    CHECK(most >= s->games && (!exact || most == s->games), "%d: %d clubs: lists of %d", season, n, most);
+    for (int i = 0; i < n; i++) CHECK(played[i] <= most, "%d: %d clubs: %d games, a list of %d", season, n, played[i], most);
     for (int i = 0; i < n; i++) {
         CHECK(played[i] >= low && played[i] <= high, "%d: %d clubs: club %d plays %d of %d", season, n, i, played[i],
               s->games);
@@ -187,6 +190,18 @@ static void test_other_counts(void)
             }
 }
 
+static void test_row_games(void)
+{
+    int conf[MLS_MAX_CLUBS];
+    for (int i = 0; i < 32; i++) conf[i] = i < 17 ? MLS_EAST : MLS_WEST;
+    conf[16] = -1;                          /* not known: to the smaller conference, 16 and 16 */
+    CHECK(season_mls_row_games(season_mls_schedule(2027), 32, conf) == 15, "2027: 16 and 16 clubs, lists of 15");
+    conf[16] = MLS_EAST;
+    CHECK(season_mls_row_games(season_mls_schedule(2027), 32, conf) == 16, "2027: 17 clubs in the East, lists of 16");
+    check_plan(season_mls_schedule(2027), 32, conf, 2027, 0);
+    CHECK(season_mls_row_games(season_mls_schedule(2026), 32, conf) == 34, "2026: lists of 34");
+}
+
 static void test_playoff_shape(void)
 {
     int b[2], t[4], pairs[32];
@@ -216,6 +231,7 @@ int main(void)
 {
     test_table();
     test_playoff_shape();
+    test_row_games();
     test_names();
     test_real_seasons();
     test_other_counts();

@@ -195,6 +195,19 @@ uint32_t season_ofc_champ_final(uint32_t obj)
     return c ? season_chain_last(obj, c) : 0;
 }
 
+/* A chain whose draw failed ends with the stages it made (season_club_chain_game.c failed), and slot 1, which 0x595160
+ * jumps through, is empty or a step of the chain. An edition of the class in a game with chains (an older save) has its
+ * clubs in the object's own table (+0x3e; the table of a chain edition has none) and its knockout in slot 1 (0x798050,
+ * called at 0x797e72). */
+int season_ofc_champ_no_winner(uint32_t obj)
+{
+    if (!chain(obj) || season_ofc_champ_final(obj)) return 0;
+    uint32_t arr = rd32(g_mem, obj + STAGES), st = 0;
+    if ((int16_t)rd16(g_mem, obj + TEAMS) > 0 && readable(arr) && (int32_t)rd32(g_mem, obj + STAGE_NOW) >= 1)
+        st = rd32(g_mem, arr + 4);
+    return !readable(st) || rd32(g_mem, st) != CUP_STAGE_VTABLE;
+}
+
 /* update_staff_records_for_status, slot 17, thiscall (club, outcome, stage, ...) ret 0x18: the final is stage 1. */
 RT_WRAP(00797a90, ofc_champ_staff)
 {

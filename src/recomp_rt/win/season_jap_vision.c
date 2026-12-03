@@ -70,6 +70,7 @@
 #define COMP_PLACES 0xbeu               /* four bytes: up, up play-off, down play-off, down */
 #define RULE_FLAGS 0xd9u
 #define FLAG_CHAMPION 0x1u
+#define MATCH_FLAGS 0x1u                /* +0xab in this form: penalties with no extra time */
 #define SORTED_LEAGUE 0x00b679fcu
 #define ORDER_GLOBAL 0x00b67a00u
 #define ROW_SIZE 0x3bu
@@ -130,15 +131,28 @@ static int now(uint32_t obj)
     return f && season_sizes_on() && season_move_state_of(obj, f) == SEASON_MOVE_LONG;
 }
 
-/* A league made as the transition season: the edition of the move, with the ties' stage count. The date does not count,
- * so a season that runs over its change day keeps its form. */
-int season_jap_vision_live(uint32_t obj)
+static int edition_of_form(uint32_t obj)
 {
     const char *f = file_of(obj);
     const SeasonMove *m = f ? season_move_of(f) : NULL;
-    if (!m || !season_sizes_on() || !season_changing_rules() || edition(obj) != season_move_long_edition(m) ||
-        season_start_year() >= edition(obj))
-        return 0;
+    return m && season_sizes_on() && season_changing_rules() && edition(obj) == season_move_long_edition(m) &&
+           season_start_year() < edition(obj);
+}
+
+/* The ties stopped (stop_ties): the form's match flags with the champion row that the form's rules took away. Both are in
+ * the save (0x6895bc, 0x68959a), and the match flags change with set_up_rules of the next edition (0x663644, 0x665162). */
+static int stopped(uint32_t obj)
+{
+    return edition_of_form(obj) && rd16(g_mem, obj + COMP_MATCH_FLAGS) == MATCH_FLAGS &&
+           (rd16(g_mem, obj + RULE_FLAGS) & FLAG_CHAMPION);
+}
+
+/* A league made as the transition season: the edition of the move, with the ties' stage count. The date does not count,
+ * so a season that runs over its change day keeps its form. A season whose ties stopped too. */
+int season_jap_vision_live(uint32_t obj)
+{
+    if (!edition_of_form(obj)) return 0;
+    if (stopped(obj)) return 1;             /* the count is that of the ties made */
     int ties = (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT);
     return is_j1(obj) ? ties >= LEAST_TIES && ties <= JAP_VISION_CLUBS / 2
                       : ties >= 4 * JAP_VISION_GROUPS && ties <= JAP_VISION_CLUBS && ties % JAP_VISION_GROUPS == 0;
@@ -383,7 +397,7 @@ int season_jap_vision_rules(uint32_t obj)
     wr32(g_mem, obj + COMP_STAGE_COUNT, (uint32_t)ties);
     wr32(g_mem, obj + COMP_STAGE_LAST, 0xffffffffu);
     wr16(g_mem, obj + RULE_FLAGS, (uint16_t)(rd16(g_mem, obj + RULE_FLAGS) & ~(FLAG_CHAMPION | 0x8u)));
-    wr16(g_mem, obj + COMP_MATCH_FLAGS, 0x1);
+    wr16(g_mem, obj + COMP_MATCH_FLAGS, MATCH_FLAGS);
     wr32(g_mem, obj + COMP_PLACES, 0);
     season_shape_structure(obj, season, "zones");
     season_shape_title(obj, season, n);
@@ -467,11 +481,64 @@ void season_jap_vision_result(uint32_t league, uint32_t match)
 
 /* ---- The ties ---- */
 
-/* No further ties: the season closes on its table, with its champion. */
+/* The regional record of a club: the table's (the ties do not add to it). */
+static void record_of(uint32_t obj, uint32_t club, int rec[3])
+{
+    int at = season_po_row_of(obj, club);
+    uint32_t row = row_at(obj, at < 0 ? 0 : at);
+    int gf = (int16_t)rd16(g_mem, row + ROW_GOALS), ga = (int16_t)rd16(g_mem, row + ROW_GOALS + 2);
+    rec[0] = (int16_t)rd16(g_mem, row + ROW_POINTS);
+    rec[1] = gf - ga;
+    rec[2] = gf;
+}
+
+/* The two best regional records of the whole table (level records: the upper row). 0 with fewer than two clubs. */
+static int best_two(uint32_t obj, uint32_t *win, uint32_t *second)
+{
+    uint32_t table = rd32(g_mem, obj + COMP_TABLE);
+    int n = readable(table) ? (int16_t)rd16(g_mem, obj + COMP_CLUBS) : 0, top[2][3];
+    *win = *second = 0;
+    for (int i = 0; i < n && i < JAP_VISION_CLUBS; i++) {
+        uint32_t c = rd32(g_mem, row_at(obj, i));
+        int rec[3];
+        if (!readable(c)) continue;
+        record_of(obj, c, rec);
+        if (!*win || jap_vision_better(top[0], rec)) {
+            *second = *win;
+            memcpy(top[1], top[0], sizeof rec);
+            *win = c;
+            memcpy(top[0], rec, sizeof rec);
+        } else if (!*second || jap_vision_better(top[1], rec)) {
+            *second = c;
+            memcpy(top[1], rec, sizeof rec);
+        }
+    }
+    return *win && *second;
+}
+
+/* The champion's status and record. J1 only has the status: league_promote_and_relegate 0x689c80 moves a row of status 5
+ * of a lower division up (0x689d1a..0x689e2c), and this season has no promotion. */
+static void champion(uint32_t obj, uint32_t club)
+{
+    int at = is_j1(obj) ? season_po_row_of(obj, club) : -1;
+    if (at >= 0) g_mem[row_at(obj, at) + ROW_STATUS] = ST_CHAMPION;
+    uint32_t a[2] = {club, rd32(g_mem, obj + COMP_RECORD)};
+    call_this(F_CHAMPIONS_RECORD, rd32(g_mem, STAFF_RECORDS), 2, a);
+}
+
+/* No further ties: the season closes on its table. The club with the best regional record is the champion (the table's
+ * statuses came before the ties, once: check_complete 0x689ba4). */
 static void stop_ties(uint32_t obj)
 {
+    if (stopped(obj)) return;
+    uint32_t win, second;
     wr32(g_mem, obj + COMP_STAGE_COUNT, (uint32_t)((int32_t)rd32(g_mem, obj + COMP_STAGE_LAST) + 1));
     wr16(g_mem, obj + RULE_FLAGS, (uint16_t)(rd16(g_mem, obj + RULE_FLAGS) | FLAG_CHAMPION));
+    if (!best_two(obj, &win, &second)) return;
+    champion(obj, win);
+    if (!rt_unwinding)
+        fprintf(stderr, "recomp: jap vision: %s %d: no final; %.40s, the best regional record, is the champion\n",
+                file_of(obj), edition(obj), club_name(win));
 }
 
 /* The tie of two clubs at a stage (the stages go up by one). 0 when it was not made. */
@@ -502,17 +569,6 @@ static int group_order(uint32_t obj, uint32_t *club, int groups)
     fprintf(stderr, "recomp: jap vision: %s %d: FAULT: the table does not hold %d groups\n", file_of(obj), edition(obj),
             groups);
     return 0;
-}
-
-/* The regional record of a club: the table's (the ties do not add to it). */
-static void record_of(uint32_t obj, uint32_t club, int rec[3])
-{
-    int at = season_po_row_of(obj, club);
-    uint32_t row = row_at(obj, at < 0 ? 0 : at);
-    int gf = (int16_t)rd16(g_mem, row + ROW_GOALS), ga = (int16_t)rd16(g_mem, row + ROW_GOALS + 2);
-    rec[0] = (int16_t)rd16(g_mem, row + ROW_POINTS);
-    rec[1] = gf - ga;
-    rec[2] = gf;
 }
 
 /* J2 and J3: 2 k first ties, then 2 k second ties. advance_stage comes only when the table and every stage made are
@@ -562,6 +618,7 @@ static int advance_groups(uint32_t obj, int last)
 int season_jap_vision_advance(uint32_t obj)
 {
     if (!season_jap_vision_live(obj)) return 0;
+    if (stopped(obj)) return 1;
     int ties = (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT), last = (int32_t)rd32(g_mem, obj + COMP_STAGE_LAST);
     if (!is_j1(obj)) return advance_groups(obj, last);
     if (last >= 0) return 1;
@@ -579,17 +636,18 @@ int season_jap_vision_advance(uint32_t obj)
     return 1;
 }
 
+/* The final is the last stage, and a season that stopped its ties has none. */
+static int final_stage(uint32_t obj, int stage)
+{
+    return !stopped(obj) && stage == (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) - 1;
+}
+
 int season_jap_vision_status(uint32_t obj, int stage, int code, uint32_t club)
 {
     if (stage < 0 || stage == 0xff || !season_jap_vision_live(obj)) return 0;
-    if (stage != (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) - 1 || !readable(club)) return 1;
+    if (!final_stage(obj, stage) || !readable(club)) return 1;
     if (code == 1) {
-        /* J1 only: league_promote_and_relegate 0x689c80 moves a row of status 5 of a lower division up (0x689d1a..
-         * 0x689e2c), and this season has no promotion. */
-        int at = is_j1(obj) ? season_po_row_of(obj, club) : -1;
-        if (at >= 0) g_mem[row_at(obj, at) + ROW_STATUS] = ST_CHAMPION;
-        uint32_t a[2] = {club, rd32(g_mem, obj + COMP_RECORD)};
-        call_this(F_CHAMPIONS_RECORD, rd32(g_mem, STAFF_RECORDS), 2, a);
+        champion(obj, club);
         if (!rt_unwinding)
             fprintf(stderr, "recomp: jap vision: %s %d: %.40s win the final\n", file_of(obj), edition(obj), club_name(club));
     } else if (code == 2) {
@@ -602,13 +660,13 @@ int season_jap_vision_status(uint32_t obj, int stage, int code, uint32_t club)
 int season_jap_vision_news(uint32_t obj, int stage)
 {
     if (stage < 0 || !season_jap_vision_live(obj)) return -1;
-    return stage == (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) - 1 ? 2 : 3;
+    return final_stage(obj, stage) ? 2 : 3;
 }
 
 static uint32_t final_of(uint32_t obj, uint32_t *win, uint32_t *second)
 {
     *win = *second = 0;
-    if (!season_jap_vision_live(obj)) return 0;
+    if (!season_jap_vision_live(obj) || stopped(obj)) return 0;
     uint32_t st = season_po_stage_at(obj, (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT) - 1);
     return st && season_po_knockout_winners(st, win, second) ? st : 0;
 }
@@ -624,6 +682,7 @@ int season_jap_vision_honours(uint32_t obj)
 int season_jap_vision_rows(uint32_t obj, uint32_t *saved, int max)
 {
     uint32_t w, s;
+    if (stopped(obj)) return best_two(obj, &w, &s) ? season_po_rows_swap(obj, w, s, saved, max) : 0;
     if (is_j1(obj) || !final_of(obj, &w, &s)) return 0;
     return season_po_rows_swap(obj, w, s, saved, max);
 }
@@ -631,6 +690,11 @@ int season_jap_vision_rows(uint32_t obj, uint32_t *saved, int max)
 void season_jap_vision_places(uint32_t obj)
 {
     if (!season_jap_vision_live(obj)) return;
+    if (stopped(obj)) {                     /* the champion and the runner-up of the honours, then the table */
+        uint32_t w, s;
+        if (best_two(obj, &w, &s)) season_po_final_places(obj, w, s);
+        return;
+    }
     int ties = (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT);
     uint32_t rec = rd32(g_mem, obj + COMP_RECORD);
     int j1 = is_j1(obj);

@@ -1148,6 +1148,10 @@ RT_WRAP(00595160, groups_stage_honours)
     if (season_cup_engine_kor_honours(o_00595160)) return;  /* 0.7.4 slice 24: the Korean League Cup */
     uint32_t self = cpu.ecx, ko = season_cup_groups_ko(self);
     if (!ko) ko = season_ofc_champ_final(self);
+    if (!ko && season_ofc_champ_no_winner(self)) {          /* a chain that stopped: no winner */
+        rt_ret_cdecl(0);
+        return;
+    }
     if (!ko) {
         o_00595160();
         return;

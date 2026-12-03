@@ -361,6 +361,30 @@ static void orient(MlsPlan *p, const int *ord)
             if (p->first[i][j] < 0) p->first[i][j] = p->first[j][i] = ((i + j) & 1) ? i : j;
 }
 
+/* The conference of each club (a club of no known one goes to the smaller) and their counts. */
+static void conferences(int n, const int *conf, int *out, int count[2])
+{
+    count[0] = count[1] = 0;
+    for (int i = 0; i < n; i++)
+        if (conf[i] == MLS_EAST || conf[i] == MLS_WEST) count[conf[i]]++;
+    for (int i = 0; i < n; i++) {
+        int c = conf[i];
+        if (c != MLS_EAST && c != MLS_WEST) c = count[MLS_WEST] < count[MLS_EAST] ? MLS_WEST : MLS_EAST;
+        if (conf[i] != c) count[c]++;
+        out[i] = c;
+    }
+}
+
+int season_mls_row_games(const MlsSchedule *s, int n, const int *conf)
+{
+    int out[MLS_MAX_CLUBS], count[2], most = s->games;
+    if (n < 2 || n > MLS_MAX_CLUBS) return most;
+    conferences(n, conf, out, count);
+    for (int c = 0; c < 2; c++)
+        if (count[c] - 1 > most) most = count[c] - 1;
+    return most;
+}
+
 int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsPlan *p, char *why, int why_size)
 {
     if (why_size > 0) why[0] = 0;
@@ -370,15 +394,8 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     }
     memset(p, 0, sizeof *p);
     p->n = n;
-    int count[2] = {0, 0};
-    for (int i = 0; i < n; i++)
-        if (conf[i] == MLS_EAST || conf[i] == MLS_WEST) count[conf[i]]++;
-    for (int i = 0; i < n; i++) {
-        int c = conf[i];
-        if (c != MLS_EAST && c != MLS_WEST) c = count[MLS_WEST] < count[MLS_EAST] ? MLS_WEST : MLS_EAST;
-        if (conf[i] != c) count[c]++;
-        p->conf[i] = c;
-    }
+    int count[2];
+    conferences(n, conf, p->conf, count);
     int ord[MLS_MAX_CLUBS];
     int t = turn % n;
     if (t < 0) t += n;

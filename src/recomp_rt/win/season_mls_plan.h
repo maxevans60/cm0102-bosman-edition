@@ -120,4 +120,8 @@ typedef struct {
  * a round: no club plays twice in a round. Returns the number of rounds, or 0 (why holds the reason). */
 int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsPlan *out, char *why, int why_size);
 
+/* The most games of a club in the plan of these clubs (conf as season_mls_plan's), for the rows' lists: the schedule's,
+ * or the round robin of a conference that has more clubs than that. */
+int season_mls_row_games(const MlsSchedule *s, int n, const int *conf);
+
 #endif

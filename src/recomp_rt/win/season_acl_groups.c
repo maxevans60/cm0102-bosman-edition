@@ -32,6 +32,7 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
+#include "season_mls.h"
 #include "season_rules.h"
 #include "season_club_editions.h"
 #include "season_comps.h"
@@ -245,6 +246,12 @@ RT_WRAP(0040c070, acl_advance)
  * last stage's. */
 RT_WRAP(00401b90, acl_honours)
 {
+    int mls = season_mls_honours(cpu.ecx);                  /* the MLS of the new form */
+    if (rt_unwinding) return;
+    if (mls) {
+        rt_ret_cdecl(0);
+        return;
+    }
     const SeasonChain *c = playing(cpu.ecx);
     uint32_t ko = c ? season_chain_last(cpu.ecx, c) : 0;
     uint32_t stages = rd32(g_mem, cpu.ecx + 0xcu), fourth = 0;

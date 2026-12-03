@@ -29,6 +29,7 @@
 #include "season_mls.h"
 #include "season_mls_plan.h"
 #include "season_names.h"
+#include "season_po_shapes.h"
 #include "season_rules.h"
 #include "season_sizes.h"
 #include "season_template.h"
@@ -418,7 +419,15 @@ RT_WRAP(00908560, mls_create_table)
     /* +0xa7, the matches of a club, before the rows: a row keeps one byte a match in a block of +0xa7 bytes (the
      * load sizes it so, League::load_from_temp_file 0x688c59..0x688c61); set_up_rules wrote 32 (0x908660). */
     const MlsSchedule *sched = season_mls_schedule(form_season(obj));
-    if (sched) wr16(g_mem, obj + COMP_MATCHES, (uint16_t)sched->games);
+    if (sched) {
+        /* sort_table writes the block at the match that a club played (0x682b0f): the most that the plan can give. */
+        int conf[MLS_MAX_CLUBS], c = 0;
+        for (int i = 0; i < count && c < n; i++) {
+            uint32_t club = table + (uint32_t)i * CLUB_SIZE;
+            if (rd32(g_mem, club + CLUB_DIVISION) == rec) conf[c++] = club_conference(club, form_season(obj));
+        }
+        wr16(g_mem, obj + COMP_MATCHES, (uint16_t)season_mls_row_games(sched, n, conf));
+    }
     uint32_t rows = game_malloc((uint32_t)(n > 0 ? n : 1) * ROW_SIZE);
     wr32(g_mem, obj + COMP_TABLE, rows);
     if (!rows) {
@@ -1290,6 +1299,37 @@ RT_WRAP(009094c0, mls_playoff)
     build_playoff(obj, 2);
     if (rt_unwinding) return;
     rt_ret_stdcall(0, 0);
+}
+
+/* Slot +0x30, 0x401b90: a jump to slot +0x30 of stage 3 (the class's final, 0x909923). In the new form the final is the
+ * last stage, a Cup_Stage of two clubs with +0x51 0x14 (as the class's, 0x9098ef; the rounds and the games of a series
+ * have 0x12; constructor 0x522e74, in the save at 0x521277). When the play-off ended before its final (mls_advance), the
+ * League's honours (0x684640, which reads rows 0 to 2) in the order of the regular season: the main table holds the
+ * play-off results too. */
+int season_mls_honours(uint32_t obj)
+{
+    if (!new_form(obj)) return 0;
+    int count = (int32_t)rd32(g_mem, obj + COMP_STAGE_COUNT);
+    uint32_t st = count >= 3 ? stage_at(obj, count - 1) : 0, win, second;
+    if (season_po_knockout_winners(st, &win, &second) && (int16_t)rd16(g_mem, st + COMP_CLUBS) == 2 &&
+        g_mem[st + 0x51] == 0x14) {
+        call_this(rd32(g_mem, rd32(g_mem, st) + 0x30), st, 0, NULL);
+        return 1;
+    }
+    uint32_t order[MLS_MAX_CLUBS], kept[MLS_MAX_CLUBS], table = rd32(g_mem, obj + COMP_TABLE);
+    int n = (int16_t)rd16(g_mem, obj + COMP_CLUBS);
+    if (!readable(table) || n < 2 || n > MLS_MAX_CLUBS) return 1;
+    int swap = regular_order(obj, order) == n;
+    for (int i = 0; i < n; i++) {
+        kept[i] = rd32(g_mem, table + (uint32_t)i * ROW_SIZE);
+        if (swap) wr32(g_mem, table + (uint32_t)i * ROW_SIZE, order[i]);
+    }
+    call_this(0x00684640u, obj, 0, NULL);
+    for (int i = 0; i < n; i++) wr32(g_mem, table + (uint32_t)i * ROW_SIZE, kept[i]);
+    if (!rt_unwinding)
+        fprintf(stderr, "recomp: mls: %d: no final, the honours by the regular season\n",
+                (int16_t)rd16(g_mem, obj + COMP_YEAR));
+    return 1;
 }
 
 /* The functions that read a stage number take 2 for the play-off and 3 or more for the final (0x908206, 0x908277,
