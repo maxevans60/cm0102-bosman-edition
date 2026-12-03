@@ -1120,6 +1120,16 @@ RT_WRAP(0041ef70, bel_third_deal)
     else o_0041ef70();
 }
 
+/* record_season_honours (vtable +0x30 of BelThird, 0x637750: a jump to slot +0x30 of stage 7, the title decider; IreLgeCup
+ * and ItaCup use it too and keep it). A structure of its own has no stage 7: the base League's honours by the table
+ * (League 0x684640), with the rows of season_bel_third_honours below. */
+void o_00637750(void);
+RT_WRAP(00637750, bel_third_record_honours)
+{
+    if (own(cpu.ecx, NULL)) rt_jump(0x00684640u);
+    else o_00637750();
+}
+
 int season_bel_third_honours(uint32_t obj, uint32_t *saved, int max)
 {
     SeasonBelThird f;
