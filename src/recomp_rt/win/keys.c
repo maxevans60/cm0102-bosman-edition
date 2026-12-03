@@ -158,6 +158,9 @@ int keys_news(int *x, int *y)
     static NewsKeyWidget list[NEWS_KEY_MAX_WIDGETS];
     uint32_t d = screen_manager();
     if (!d || rd32(g_mem, d) != 0 || keys_typing() || waits_box_open()) return 0;
+    /* The yes/no screens 0x58f7c0 and 0x591b70 answer on N (0x590240, 0x591e0d). The same poll check for both
+     * buttons. A joiner of a network game: 0, its stack may lack the host's node. */
+    if (!news_key_allowed(waits_polled_build(), net_session_joined())) return 0;
     int n = widget_count(d);
     if (n < 0 || n > NEWS_KEY_MAX_WIDGETS) return 0;
     for (int i = 0; i < n; i++) {
@@ -169,5 +172,5 @@ int keys_news(int *x, int *y)
         list[i].x2 = (int32_t)rd32(g_mem, w + 0x18);
         list[i].y2 = (int32_t)rd32(g_mem, w + 0x1c);
     }
-    return news_key_pick(waits_news_screen_up(), (int32_t)(90u * rt_screen_w / 800u), list, n, x, y);
+    return news_key_pick(waits_polled_build() == NEWS_KEY_NEWS_BUILD, (int32_t)(90u * rt_screen_w / 800u), list, n, x, y);
 }

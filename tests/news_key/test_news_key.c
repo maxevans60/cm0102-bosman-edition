@@ -62,6 +62,11 @@ int main(void)
     NewsKeyWidget two[] = {{NEWS_KEY_NEXT_UNREAD, 0, 655, 480, 780, 500}, {NEWS_KEY_NEXT_UNREAD, 1, 655, 510, 780, 530}};
     CHECK(news_key_pick(1, EDGE, two, 2, &x, &y) == 1 && y == 520);
 
+    /* Yes/no screens, no polled screen and a joiner give no key. */
+    CHECK(news_key_allowed(NEWS_KEY_NEWS_BUILD, 0) == 1 && news_key_allowed(0x6b2d80, 0) == 1);
+    CHECK(news_key_allowed(0x58f7c0, 0) == 0 && news_key_allowed(0x591b70, 0) == 0);
+    CHECK(news_key_allowed(0, 0) == 0 && news_key_allowed(NEWS_KEY_NEWS_BUILD, 1) == 0);
+
     if (failures) { printf("%d failures\n", failures); return 1; }
     printf("news key: all checks passed\n");
     return 0;

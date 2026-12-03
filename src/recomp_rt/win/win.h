@@ -162,6 +162,7 @@ int keys_typing(void);                         /* 1 while a text entry takes key
 int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar */
 int keys_back(int *x, int *y);                 /* the Back arrow in the left bar */
 int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
+uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_news_screen_up(void);                /* the news screen is on top and took input (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
 int keys_outside_popup(int *x, int *y);        /* a place outside the open popup */

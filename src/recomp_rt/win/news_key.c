@@ -15,3 +15,8 @@ int news_key_pick(int on_news_screen, int32_t left_edge, const NewsKeyWidget *w,
     }
     return 0;
 }
+
+int news_key_allowed(uint32_t top_build, int joined)
+{
+    return top_build && !joined && top_build != NEWS_KEY_ASK_BUILD_A && top_build != NEWS_KEY_ASK_BUILD_B;
+}

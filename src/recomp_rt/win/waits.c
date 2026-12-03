@@ -123,6 +123,8 @@ static int screen_up(uint32_t build)
 }
 
 int waits_news_screen_up(void) { return screen_up(NEWS_BUILD); }
+/* The build of the top screen, 0 until an input poll ran on it (the keys must not act on a stale screen manager). */
+uint32_t waits_polled_build(void) { return polled_node && polled_node == top_node() ? top_build() : 0; }
 int waits_box_open(void) { return in_box > 0; }
 
 /* 1 when the state is reached. since: the poll count when the wait started. */
