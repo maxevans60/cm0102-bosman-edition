@@ -2,7 +2,7 @@
  * can test them (columns.c). Option attribute_colours: Off, Bosman, Classic.
  *
  * Bosman is the scheme of 0.2.0 to 0.7.x in four bands: 1 to 5 red, 6 to 10 amber, 11 to 15 light green,
- * 16 to 20 bright green. Classic is the scheme that older patchers used: dark red for 20, through red,
+ * 16 to 20 bright green. Classic is the scheme of dark red for 20, through red,
  * orange, yellow and green to grey for 1. Both are light enough for the dark backgrounds of the game. A
  * colour is RGB565. */
 #ifndef RECOMP_ATTR_SCHEME_H

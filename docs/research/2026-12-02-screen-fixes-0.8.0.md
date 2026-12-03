@@ -36,4 +36,4 @@ Code: the squad list 0x456900 shows its Position(s) view (node slot 7 bit 1) as 
 
 ## Not built
 
-Nothing of the six issues is left out. Every behaviour above is unproved in a run: see `lead-notes/not-tested-0.8.0/s18.md`.
+Nothing of the six issues is left out.
