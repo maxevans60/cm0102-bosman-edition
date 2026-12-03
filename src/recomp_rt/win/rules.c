@@ -97,10 +97,20 @@ static int rule_log(void)
     return on;
 }
 
+/* Hot (no_work_permits: 3.8 bn calls in a season), so the byte of the game is read first, and the answer of a byte
+ * is kept: the row and its words never change. */
 int rule_value(int id)
 {
-    const RuleRow *r = row_of(id);
-    int value = r ? value_of(r, rule_game_word(r)) : 0;
+    static uint8_t seen_byte[RULE_IDS], answer[RULE_IDS];
+    if ((unsigned)id >= RULE_IDS) return 0;
+    uint8_t byte = now.value[id];
+    if (!byte) return 0;
+    if (seen_byte[id] != byte) {
+        const RuleRow *r = row_of(id);
+        answer[id] = (uint8_t)(r ? value_of(r, word_of(r, byte)) : 0);
+        seen_byte[id] = byte;
+    }
+    int value = answer[id];
     if (value && rule_log()) reached[id]++;
     return value;
 }
