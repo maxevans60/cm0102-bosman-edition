@@ -81,6 +81,7 @@
 #define COMP_CLUBS 0x3eu
 #define COMP_YEAR 0x40u
 #define STAGE_TYPE 0x43u                /* 1 Cup_Stage, 2 League_Stage */
+#define COMP_MATCHES 0xa7u          /* s16 of a League: matches per club, -1 to count */
 #define CUP_LIST 0xa7u
 #define COMP_TABLE 0xb1u
 #define UP 0xbeu
@@ -360,6 +361,7 @@ RT_WRAP(00593a70, fin_first_table)
         return;
     }
     wr16(g_mem, self + COMP_CLUBS, (uint16_t)n);
+    wr16(g_mem, self + COMP_MATCHES, 0xffffu);      /* 0x687453 counts it again: the last season had another count */
     wr32(g_mem, self + COMP_TABLE, rows);
     for (int i = 0; i < clubs_total() && k < n && !rt_unwinding; i++) {
         uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;

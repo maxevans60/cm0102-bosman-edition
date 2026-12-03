@@ -588,14 +588,14 @@ static void split(uint32_t obj, const SeasonSplit *sp)
     /* A split made after its first section date: a table match put back past that date delays the split (the Super
      * League 2025/26 of a 2025 start: a match moved by clashes from day 66 to day 90, the sections began on day 67),
      * and a section fixture of a date already past was never played, so the table was never complete and the
-     * nation's season change waited for ever. The dates of the block (+0 s16 day of the year, +2 s16 year,
-     * DATE_SIZE bytes each) then move on together so that the first is tomorrow, in the same year; their order and
+     * nation's season change waited for ever. The dates of the block (+0 s16 day of the year, +2 s16 year
+     * offset from the edition, as in the template, DATE_SIZE bytes each) then move on together so that the first is tomorrow, in the same year; their order and
      * gaps stay. */
     {
         int today = (int16_t)rd16(g_mem, TODAY), this_year = (int16_t)rd16(g_mem, TODAY + 2u);
-        int first = (int16_t)rd16(g_mem, dates), first_year = (int16_t)rd16(g_mem, dates + 2u);
+        int first = (int16_t)rd16(g_mem, dates), first_year = year + (int16_t)rd16(g_mem, dates + 2u);
         int last = (int16_t)rd16(g_mem, dates + (uint32_t)(days - 1) * DATE_SIZE);
-        int last_year = (int16_t)rd16(g_mem, dates + (uint32_t)(days - 1) * DATE_SIZE + 2u);
+        int last_year = year + (int16_t)rd16(g_mem, dates + (uint32_t)(days - 1) * DATE_SIZE + 2u);
         int shift = first_year == this_year && last_year == this_year && first <= today ? today + 1 - first : 0;
         if (shift > 0 && last + shift < 365) {
             for (int k = 0; k < days; k++) {
@@ -611,14 +611,14 @@ static void split(uint32_t obj, const SeasonSplit *sp)
             int at = season_template_day(first_year, this_year - first_year, today) - 2, moved = 0;
             for (int k = 0; k < days; k++) {
                 uint32_t d = dates + (uint32_t)k * DATE_SIZE;
-                int day = season_template_day(first_year, (int16_t)rd16(g_mem, d + 2u) - first_year,
+                int day = season_template_day(first_year, year + (int16_t)rd16(g_mem, d + 2u) - first_year,
                                               (int16_t)rd16(g_mem, d));
                 if (moved ? day > at : day > at + 2) break;
                 int yoff, doy;
                 at += 3;
                 season_template_split(first_year, at, &yoff, &doy);
                 wr16(g_mem, d, (uint16_t)doy);
-                wr16(g_mem, d + 2u, (uint16_t)(first_year + yoff));
+                wr16(g_mem, d + 2u, (uint16_t)(first_year - year + yoff));
                 moved++;
             }
             fprintf(stderr, "recomp: league sizes: %s split %d: made on day %d of %d, after its first section date (day "

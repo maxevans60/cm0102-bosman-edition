@@ -233,12 +233,14 @@ static void close_change(void)
     change.on = 0;
 }
 
-/* all_stages_complete (vtable +0xc, 0x5d5ccb). */
+/* The stages of a league are complete: check_complete (vtable +0x10, (1, 1)), as all_stages_complete 0x48ce10 asks at
+ * 0x48ce25. That function itself is no test of ArgSecond: it is false for a league with a division above (+0x1c, 0x48ce13). */
 static int complete(uint32_t obj)
 {
     Cpu saved = cpu;
+    uint32_t a[2] = {1, 1};
     cpu.ecx = obj;
-    uint32_t r = rt_callback(rd32(g_mem, rd32(g_mem, obj) + 0xcu), 0, NULL);
+    uint32_t r = rt_callback(rd32(g_mem, rd32(g_mem, obj) + 0x10u), 2, a);
     if (!rt_unwinding) cpu = saved;
     return !rt_unwinding && (r & 0xffu);
 }

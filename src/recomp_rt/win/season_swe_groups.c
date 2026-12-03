@@ -73,6 +73,7 @@ static const uint32_t SOUTH_KEYS[3] = {0x9cf600u, 0x9cf608u, 0x9cf5f4u};     /* 
 #define DOWN 0xc1u
 #define VT_FINISH 0xa4u             /* vtable +0xa4: 0x68aa30, called on each division before the chain (0x890803) */
 
+#define COMP_MATCHES 0xa7u          /* s16 of a League: matches per club, -1 to count */
 #define F_ADD_ROW 0x00687430u       /* League: fills table row, thiscall (row, club, 0, 0), as called at 0x89229b */
 #define F_CHAIN 0x00689c80u         /* league_promote_and_relegate, thiscall (upper, lower, 1, 1, -1, -1) */
 #define F_UP 0x006830b0u            /* thiscall (club, record, 1): a club goes up (0x890c51) */
@@ -270,6 +271,7 @@ RT_WRAP(008921b0, swe_groups_table)
     season_swe_po_table(self, rule->season, rule->playoffs_text);
     if (rt_unwinding) return;
     wr16(g_mem, self + COMP_CLUBS, (uint16_t)n);
+    wr16(g_mem, self + COMP_MATCHES, 0xffffu);      /* 0x687453 counts it again: the last season can have another count */
     wr32(g_mem, self + COMP_TABLE, rows);
     g_mem[self + UP] = (uint8_t)p.up;
     g_mem[self + DOWN] = (uint8_t)p.down;
