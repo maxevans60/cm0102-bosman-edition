@@ -274,6 +274,18 @@ static void frames(void)
     int64_t sale = llround(20000000 * inc);
     CHECK((int64_t)rd64(g_mem, FIN) == 900000000 - sale && (int64_t)rd64(g_mem, FIN + 0x167u) == 5 + sale, "the sale");
 
+    /* A frame inside a frame that holds the same record, and a site inside a frame: each sum at today's level once. */
+    wr64(g_mem, FIN, 900000000), wr64(g_mem, FIN + 0x167u, 5), wr32(g_mem, FIN + 0x12cu, 228782);
+    g_mem[CLUB + 0x6du] = 0;
+    int outer = infl_open();
+    infl_hold_finance(FIN, INFL_INCOME);
+    f_0059cfa0();
+    add64(FIN, -(int32_t)rt_infl_income(1000u));
+    infl_close(outer);
+    CHECK((int64_t)rd64(g_mem, FIN) == 900000000 - llround(20001000 * inc) && infl_depth() == 0, "nested: the balance once");
+    CHECK((int32_t)rd32(g_mem, FIN + 0x12cu) == 228782 + sale, "nested: the ground slot of the year once");
+    CHECK((int64_t)rd64(g_mem, FIN + 0x167u) == 5 + sale, "nested: the other club once");
+
     /* Prizes and their news. */
     arg(0, 1200000);
     f_005999a0();
