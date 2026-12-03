@@ -673,15 +673,20 @@ static int league_before(uint32_t a, uint32_t b)
     return pa < pb;
 }
 
-/* The club of the highest reputation of a nation that is not in skip[0..n), or 0. */
+/* The club of the highest reputation of a nation that is not in skip[0..n), or 0. In a nation whose leagues are in the game
+ * (+0x11c) a club with a division (+0x57) comes first: Real Salt Lake had the American place of the 2005 Sudamericana
+ * before it joined the MLS. */
 static uint32_t nation_club(uint32_t nation, const uint32_t *skip, int n)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), best = 0;
     int32_t count = (int32_t)rd32(g_mem, CLUB_TABLE_COUNT) - 2 * (int32_t)rd32(g_mem, 0xae2350u);
+    int best_in = 0;
     for (int32_t i = 0; clubs && nation && i < count; i++) {
         uint32_t c = clubs + (uint32_t)i * CLUB_ROW;
         if (rd32(g_mem, c + 0x53) != nation || listed(skip, n, c)) continue;
-        if (!best || (int16_t)rd16(g_mem, c + 0x80) > (int16_t)rd16(g_mem, best + 0x80)) best = c;
+        int in = !g_mem[nation + 0x11cu] || rd32(g_mem, c + 0x57u);
+        if (in < best_in) continue;
+        if (!best || in > best_in || (int16_t)rd16(g_mem, c + 0x80) > (int16_t)rd16(g_mem, best + 0x80)) best = c, best_in = in;
     }
     return best;
 }
@@ -1639,6 +1644,19 @@ static int chain_places(const SeasonChain *c, uint32_t id)
     return n;
 }
 
+/* The qualifying of this year that was made before the seeding (the first edition of a game: its list is picked again 12
+ * days before its first match, on 10 January 2019 before the seeding of that day) takes the clubs that the seeding marked.
+ * Not once it can have drawn its first phase (10 days before its first match, season_chain_advance). */
+static void liber_qual_again(int y)
+{
+    uint32_t q = season_comps_object(LIBER_QUAL->def);
+    if (!q || (int16_t)rd16(g_mem, q + YEAR_AT) != y || !season_chain_playing(q, LIBER_QUAL->def->file)) return;
+    int yy, m, d;
+    season_from_abs_day(season_chain_first_day(LIBER_QUAL->def->file, y) - 11, &yy, &m, &d);
+    if (yy != y || (int16_t)rd16(g_mem, GAME_DAY) > day_of_year(d, m, yy)) return;
+    fill_clubs(LIBER_QUAL, q, 1);
+}
+
 RT_WRAP(004c6430, assign_libertadores_places)
 {
     uint32_t seeding = cpu.ecx, list = rt_arg(0), count = rt_arg(1);
@@ -1649,6 +1667,8 @@ RT_WRAP(004c6430, assign_libertadores_places)
     {
         Cpu saved = cpu;
         libertadores_top_up(seeding, list, count, y);
+        if (rt_unwinding) return;
+        liber_qual_again(y);
         if (rt_unwinding) return;
         cpu = saved;
     }
