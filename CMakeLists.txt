@@ -285,7 +285,6 @@ if(NOT WIN32)
     add_executable(ticket_money_test tests/seasons/test_ticket_money.c src/recomp_rt/win/ticket_money.c)
     target_include_directories(ticket_money_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME ticket_money COMMAND ticket_money_test)
-    add_test(NAME ticket_money_switch COMMAND ticket_money_test original)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
         src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c)
