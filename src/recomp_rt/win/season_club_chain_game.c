@@ -11,6 +11,7 @@
 #include "season_afc_clubs.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
+#include "season_comps.h"
 #include "season_rules.h"
 #include "season_con_champ.h"
 #include "season_cups.h"
@@ -1287,4 +1288,60 @@ void season_chain_advance(uint32_t cup, const SeasonChain *c)
         }
     }
     if (!rt_unwinding) cpu = saved;
+}
+
+/* ---- The history of a cup with empty places ---- */
+
+/* The knockouts of a Cup or Cup_Stage: the tie slots (+0xad, 0x35 bytes a tie, words +0 and +2: an index of the list +0xa7,
+ * -1 none) whose place of the list holds no club. A place stays empty when its nation has no club (L28), and the cup's own
+ * round of a chain is never played, so nothing takes it out of the tie there (Cup::map_fixture_tree 0x518790 deals every
+ * place). */
+static int drop_empty(uint32_t cup)
+{
+    uint32_t ties = rd32(g_mem, cup + 0xadu), list = rd32(g_mem, cup + CUP_TEAM_LIST), table = rd32(g_mem, cup + 0xa3u);
+    int rounds = (int16_t)rd16(g_mem, cup + 0x3cu), clubs = (int16_t)rd16(g_mem, cup + CUP_TEAMS), n = 0;
+    if (!readable(ties) || !readable(list) || !readable(table)) return 0;
+    for (int r = 0; r < rounds; r++) {
+        uint32_t tie = rd32(g_mem, ties + 4u * (uint32_t)r);
+        int count = (int16_t)rd16(g_mem, table + ROUND_SIZE * (uint32_t)r + 0x1au);
+        for (int i = 0; readable(tie) && i < count; i++, tie += 0x35u)
+            for (int side = 0; side < 2; side++) {
+                int at = (int16_t)rd16(g_mem, tie + 2u * (uint32_t)side);
+                if (at < 0 || at >= clubs || readable(rd32(g_mem, list + 6u * (uint32_t)at))) continue;
+                wr16(g_mem, tie + 2u * (uint32_t)side, 0xffffu);
+                n++;
+            }
+    }
+    return n;
+}
+
+/* Club_History::record_comp_season 0x442e80 (thiscall, the competition; ret 4): for a Cup it writes a row for each club of
+ * the ties of the stages from the last to -1, the cup itself, and reads the club's id with no test (0x443243, 0x4432b4): a
+ * place with no club gave the row of a club by the word at address 0. The season of the cup is over here. */
+void o_00442e80(void);
+RT_WRAP(00442e80, chain_record_comp_season)
+{
+    uint32_t comp = rt_arg(0);
+    uint32_t rec = readable(comp) ? rd32(g_mem, comp + 4u) : 0;
+    int league = 1;
+    if (readable(rec) && g_mem[comp + 0x44u] == 0xff && season_comps_on()) {
+        uint32_t a[1] = {rd32(g_mem, rec)};
+        Cpu saved = cpu;
+        /* The original's own tests: a friendly (0x442f44; the last 0x7f records, 0x5c6710) and a league (0x442f62). */
+        league = (int32_t)a[0] >= (int32_t)rd32(g_mem, 0xae2378u) - 0x7f || rt_callback(0x4b0700u, 1, a) != 0;
+        if (rt_unwinding) return;
+        cpu = saved;
+    }
+    if (!league) {
+        uint32_t stages = rd32(g_mem, comp + CUP_STAGES);
+        int last = (int32_t)rd32(g_mem, comp + CUP_STAGE_NOW), n = 0;
+        for (int i = -1; i <= last && i < 64; i++) {
+            uint32_t s = i < 0 ? comp : readable(stages) ? rd32(g_mem, stages + 4u * (uint32_t)i) : 0;
+            if (readable(s) && g_mem[s + 0x43u] != 2) n += drop_empty(s);   /* the test of 0x443142 */
+        }
+        if (n)
+            fprintf(stderr, "recomp: club chain: %s %d: %d empty places have no history row\n",
+                    win_str(rd32(g_mem, comp + 4u) + 4u), object_year(comp), n);
+    }
+    o_00442e80();
 }
