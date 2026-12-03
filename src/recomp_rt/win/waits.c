@@ -122,6 +122,10 @@ static int screen_up(uint32_t build)
     return build && polled_node && polled_node == top_node() && top_build() == build;
 }
 
+/* The build of the top screen, 0 until an input poll ran on it (the keys must not act on a stale screen manager). */
+uint32_t waits_polled_build(void) { return polled_node && polled_node == top_node() ? top_build() : 0; }
+int waits_box_open(void) { return in_box > 0; }
+
 /* 1 when the state is reached. since: the poll count when the wait started. */
 int waits_reached(int kind, uint32_t value, uint32_t since)
 {

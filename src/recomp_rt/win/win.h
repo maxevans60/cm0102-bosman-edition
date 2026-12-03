@@ -161,6 +161,9 @@ extern uint32_t keys_display;                  /* the screen manager of the last
 int keys_typing(void);                         /* 1 while a text entry takes keys */
 int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar */
 int keys_back(int *x, int *y);                 /* the Back arrow in the left bar */
+int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
+uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
+int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
 int keys_outside_popup(int *x, int *y);        /* a place outside the open popup */
 int keys_left_bar_label(const char *prefix);   /* a left bar button with this text (waits.c) */
 void keys_left_bar_labels(char *out, size_t size); /* the texts of the left bar buttons, for the log */
