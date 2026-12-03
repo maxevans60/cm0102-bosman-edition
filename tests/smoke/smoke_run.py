@@ -1131,6 +1131,8 @@ def new_game_runs(runs):
 
 def same_save(program, game, mode, days, save_name=None, search=False, options=False, tickets=False):
     # No click ends the intro (without_intro_click).
+    if tickets and save_name is not None:
+        raise SystemExit("smoke_run.py: --tickets plays a new game, so it takes no --save")
     if save_name is None:
         steps = [s for s in STEPS if "5-holiday" not in s and "quit" not in s]
         if tickets:
