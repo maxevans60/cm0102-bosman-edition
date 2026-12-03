@@ -6,6 +6,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 This release holds league, play-off and cup formats that were planned for 0.7.4, and the features that were planned for 0.8.0: a Rules tab with rule options, inflation, real new players, a Quick result button on match day, a Faster commentary step, new attribute colours and many screen options. It adds 37 rule options and 17 other lines to `settings.txt`. Every rule option is off by default.
 
+This release had much less testing than the earlier ones, so there will be bugs. The Windows and Linux versions were not run on real machines. Make a copy of your saves before you update. If something goes wrong, please report it with the save that shows it.
+
 Saves from 0.7.2 and 0.7.3 load in 0.8.0 (one save of each was loaded, saved and loaded again). Do not open a saved game of 0.8.0 in an older version. A season game saved by 0.8.0 can show an error box in an older build (box at 0x43cdf3). With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3 (see Tests).
 
 ### Rules tab and rule options
