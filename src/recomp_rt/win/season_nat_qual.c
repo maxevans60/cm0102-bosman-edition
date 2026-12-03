@@ -905,5 +905,6 @@ const SeasonCompDef season_ofc_qual_comp = {"ofc_nations_qualifying", NATQ_OFC, 
                                             "World Cup Oceania Qualifying Section", "OFC Nations Cup Qualifying", 12, 0, held};
 const SeasonCompDef season_acn_qual_comp = {"acn_qualifying", NATQ_ACN, "Africa Cup of Nations Qualifying", ENTRY, make,
                                             "World Cup African Qualifying Section", "ACN Qualifying", 12, 0, held};
-const SeasonCompDef season_asian_qual_comp = {"asian_cup_qualifying", NATQ_ASIAN, "Asian Cup Qualifying", ENTRY, make,
+/* Its own record: the original's spare record "Asian Cup Qualifying" is the UEFA Nations League's (season_nl.c). */
+const SeasonCompDef season_asian_qual_comp = {"asian_cup_qualifying", NATQ_ASIAN, "AFC Asian Cup Qualifying", ENTRY, make,
                                               "World Cup Asian Qualifying Section", "Asian Cup Qualifying", 12, 0, held};
