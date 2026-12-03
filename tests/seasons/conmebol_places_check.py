@@ -8,7 +8,8 @@ Usage:
 The log is the stderr of a game with RECOMP_RULES_REPORT, with the lines of season_club_cups.c place_log:
     recomp: conmebol place: <cup> <year> [<nation of the place>] <club> [<nation of the club>]
 Fails on a club of another nation, on a place that a net filled ("none") and on a log with no line of one of the two cups.
-An empty place ("empty") and a place of no nation ("any": a holder) pass.
+It fails too on a club with no division in a nation whose leagues are in the game ("conmebol no division": the league
+order is wrong there). An empty place ("empty") and a place of no nation ("any": a holder) pass.
 """
 import re
 import sys
@@ -21,6 +22,9 @@ def check(lines):
     bad, seen, empty, loose = [], {}, 0, 0
     for n, line in enumerate(lines, 1):
         line = line.rstrip("\r\n")
+        if line.startswith("recomp: conmebol no division:"):
+            bad.append(f"line {n}: {line[30:]}: in no division of its nation, whose leagues are in the game")
+            continue
         if not line.startswith("recomp: conmebol place:"):
             continue
         m = LINE.match(line)
@@ -46,7 +50,8 @@ def self_test():
             p + "libertadores 2026 [any] Lan\xfas [Argentina]\n"]
     assert check(good)[0] == [] and check(good)[2:] == (1, 1)
     for wrong in (p + "new_sudamericana 2026 [Venezuela] Red Bull Bragantino [Brazil]\n",
-                  p + "libertadores 2026 [none] Flamengo [Brazil]\n", p + "libertadores 2026 broken\n"):
+                  p + "libertadores 2026 [none] Flamengo [Brazil]\n", p + "libertadores 2026 broken\n",
+                  "recomp: conmebol no division: libertadores 2018 Nacional Futebol Clube (AM)\n"):
         assert len(check(good + [wrong])[0]) == 1, wrong
     assert len(check(good[1:4])[0]) == 1 and len(check([])[0]) == 2
     print("conmebol_places_check: self-test ok")

@@ -42,6 +42,7 @@
 #include "season_ofc_champ.h"
 #include "season_nat_qual.h"
 #include "season_liber_guest.h"
+#include "season_names.h"
 #include "season_comps.h"
 #include "season_rules.h"
 #include "season_club_chain_game.h"
@@ -842,6 +843,9 @@ static void place_log(const char *cup, int year, uint32_t nation, const char *ot
     uint32_t of = club_nation(club);
     fprintf(stderr, "recomp: conmebol place: %s %d [%.50s] %.50s [%.50s]\n", cup, year, nation ? win_str(nation + 4) : other,
             club ? win_str(club + 4) : "empty", of ? win_str(of + 4) : "-");
+    /* A club outside the leagues of a nation that is in the game (+0x11c) has no place by them. */
+    if (nation && of == nation && g_mem[nation + 0x11cu] && !rd32(g_mem, club + 0x57u))
+        fprintf(stderr, "recomp: conmebol no division: %s %d %.50s\n", cup, year, win_str(club + 4));
 }
 
 /* The nation record of a nation id. */
@@ -1867,6 +1871,45 @@ static uint32_t nation_of_key(uint32_t key)
     return id >= 0 && base ? base + (uint32_t)id * NATION_SIZE : 0;
 }
 
+/* The final places of a league that is over and has not changed its season yet. League::record_season_honours 0x684640
+ * clears the last division (+0x5b) of its clubs when the league ends (0x684670..0x6846ab), and record_final_positions
+ * (+0xa4, 0x68aa30) writes it again only at the league's season change. A seeding between the two finds the clubs with no
+ * last division, below every club that left the league system with one: Brazil's leagues end in December and change after
+ * 10 January, the day of the CONMEBOL seeding, and the K League ends in autumn and changes after the AFC picker. */
+static void closed_places(const uint32_t *keys, int n)
+{
+    if (!season_game_changes()) return;
+    uint32_t objects = rd32(g_mem, 0xadadfcu);                  /* the competition object of each record id */
+    for (int i = 0; objects && i < n; i++) {
+        int32_t id = (int32_t)rd32(g_mem, keys[i]);
+        uint32_t obj = id >= 0 ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
+        int ends = obj ? (int16_t)rd16(g_mem, obj + YEAR_AT) : 0, year = (int16_t)rd16(g_mem, GAME_DAY + 2);
+        /* This year's season only in the autumn (an AFC edition that begins in January is picked in December): a season
+         * that has changed and not begun is never over, whatever check_complete says of a table with no match. */
+        if (!obj || ends > year || (ends == year && (int16_t)rd16(g_mem, GAME_DAY) < 270)) continue;
+        uint32_t args[2] = {1, 1};                              /* check_complete, vtable +0x10 */
+        uint32_t over = call_this(rd32(g_mem, rd32(g_mem, obj) + 0x10u), obj, 2, args);
+        if (rt_unwinding) return;
+        if (!(over & 0xff)) continue;
+        call_this(rd32(g_mem, rd32(g_mem, obj) + 0xa4u), obj, 0, NULL);
+        if (rt_unwinding) return;
+        fprintf(stderr, "recomp: the final places of %.50s %d come before the continental places\n",
+                win_str(rd32(g_mem, obj + 4u) + 4), (int16_t)rd16(g_mem, obj + YEAR_AT));
+    }
+}
+
+/* Conmebol_Seeding::collect 0x4c6280 (thiscall (list out) ret 4) reads +0x5b, its level and +0x5f (0x4c63a0..0x4c63bd). */
+void o_004c6280(void);
+RT_WRAP(004c6280, conmebol_collect)
+{
+    static const uint32_t brazil[2] = {KEY_BRAZIL_PLACES_2, 0x9cf9e0u};       /* Série A, Série B */
+    Cpu saved = cpu;
+    closed_places(brazil, 2);
+    if (rt_unwinding) return;
+    cpu = saved;
+    o_004c6280();
+}
+
 /* The club of nation that is not in skip[0..n) and comes first in the league order, or 0. */
 static uint32_t next_league_club(uint32_t nation, const uint32_t *skip, int n)
 {
@@ -1895,6 +1938,11 @@ void o_0040b950(void);
 RT_WRAP(0040b950, asia_club_champ_entrants)
 {
     uint32_t obj = cpu.ecx;
+    static const uint32_t asia[2] = {KEY_J_LEAGUE, KEY_K_LEAGUE};
+    Cpu saved = cpu;
+    closed_places(asia, 2);
+    if (rt_unwinding) return;
+    cpu = saved;
     o_0040b950();
     if (rt_unwinding || !season_comps_on()) return;
     uint32_t list = rd32(g_mem, obj + AFC_ENTRANTS);
