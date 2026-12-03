@@ -179,6 +179,7 @@ In a season game with Changing rules on, the game plays more of the real play-of
 
 ### Known limits
 
+- A 2003 start gives the American place of the 2005 Copa Sudamericana to Real Salt Lake, which is wrong.
 - Brazil: only the eight state championships above play forms by season, and of their 208 rows 125 are not exact (see above).
 - A play-off against a division that the game does not hold is not played, and the place goes to a club with no division. This covers Scottish League Two, the Segunda Divisão B tie with the Açores champion, Polish third-tier play-offs, the K League 1 relegation play-off, the J2 22nd against the JFL runner-up in 2012, and others (rows P02, P25, P38, P45, P46, P48, P52, P54, P56, P58, P60, P61, P69, X13 and X18).
 - K League splits play one table where the database holds too few Korean clubs.
