@@ -38,7 +38,10 @@ days (default 14) after the first news screen (RECOMP_SAVE_AFTER_DAYS) and stops
                hook changes nothing in the base game, because the base game calls no kind
 Each run prints its count of idle sleeps (RECOMP_IDLE_COUNT=1). The check fails when the normal run
 has none, here and in the match check.
-Each save must be byte for byte the same as the save of "normal". A failed check names the parts of
+    ticket-money-off  RECOMP_TICKET_MONEY=original: the first season with no season ticket money (issue 131). Its
+               difference from normal is information only. With --ref-build (a build from before 0.8.0) the save of
+               ref-build must be the same as its save.
+Each other save must be byte for byte the same as the save of "normal". A failed check names the parts of
 the save file that differ. The runs play at the same time, about two minutes in all. A later option
 that must not change the game adds a run to SAME_SAVE_RUNS.
 
@@ -325,13 +328,15 @@ SAME_SAVE_RUNS = [
     # switch on the original's pick the save is that of normal.
     ("asian-pick-off", {"faster_days": "off", "_env": {"RECOMP_ASIAN_PICK": "original"}}),
     # GitHub issue 131 (0.8.0 slice 16, ticket_money.c): the first season books its season ticket money, in every
-    # game. The planned difference is club money, so this run (the original's first season) may differ from normal in
-    # TICKET_PARTS only. An older --ref-build has no fix, so ref-build is compared with this run (compare_runs).
+    # game. Club money feeds the decisions of the clubs, so after the first Sunday with sales this run (the original's
+    # first season) plays another game than normal: any part may differ, and the pair proves nothing. It is
+    # information only (INFO_RUNS). The proof is the pair ref-build and this run: an older --ref-build has no fix, so
+    # ref-build must be equal to this run (compare_runs).
     ("ticket-money-off", {"faster_days": "off", "_env": {"RECOMP_TICKET_MONEY": "original"}}),
 ]
 TICKET_OFF = "ticket-money-off"
 TICKET_ENV = {"RECOMP_TICKET_MONEY": "original"}
-TICKET_PARTS = ("finance.dat",)
+INFO_RUNS = (TICKET_OFF,)           # compared with normal for information only: neither a pass nor a failure
 
 # --ref-050 <0.5.0 program> (Q342): the run ref-0.5.0 plays the 0.5.0 build, and the run text-0.5.0 plays this
 # build with the Setup Game text of 0.5.0 (test variable RECOMP_SETUP_TEXT=0.5.0) and the season code off. Its
@@ -339,8 +344,12 @@ TICKET_PARTS = ("finance.dat",)
 # ref-0.5.0 itself is not compared with normal. --ref-build stays free for the main build.
 REF_050 = None
 # --ref-setup <name> (with --ref-build): the run setup-<name> plays this build with RECOMP_SETUP_TEXT=<name>, the
-# Setup Game of the reference build (0.6.0-preview, or menu-b for the strip of batch S; database.c), and is compared
-# with ref-build.
+# Setup Game of the reference build (0.6.0-preview, menu-b for the strip of batch S, or 0.7.3; database.c), and is
+# compared with ref-build. ref-build is then no check of its own, and rules-on-q48 plays with the same Setup Game.
+# 0.7.3 (3 December 2026): the items Rules and Restore Last Saved Game of 0.8.0 move the heap. With the grid of 0.7.3
+# the saves are equal in every byte: prematch.sav and start.sav against the 0.7.3 build, and a new game, base and rules-on-q48 (with
+# the rules table), against 65b89fcf. Without it the original's use of stale memory gives the game other values: up to
+# 19 parts of prematch.sav, and other decisions in a new game.
 REF_SETUP = None
 TEXT_050_RUN = ("text-0.5.0", {"faster_days": "off", "_against": "ref-0.5.0",
                                "_env": {"RECOMP_SETUP_TEXT": "0.5.0", "RECOMP_SEASON_CODE": "off", **TICKET_ENV}})
@@ -652,7 +661,12 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
             # This build with the Setup Game of the reference build (test variable RECOMP_SETUP_TEXT): its save
             # must equal the save of ref-build, so Setup Game is the only thing that moves memory.
             env = dict(ref.get("_env", {}), RECOMP_SETUP_TEXT=REF_SETUP)
-            runs = list(runs) + [("setup-" + REF_SETUP, dict(runs[0][1], _env=env, _against="ref-build"))]
+            # ref-build itself is then no check: the Setup Game of this build moves its memory. The pair rules-on-q48
+            # of a new game gets the same Setup Game.
+            runs[-1][1]["_against"] = ""
+            runs = [(n, dict(o, _env=dict(o.get("_env", {}), RECOMP_SETUP_TEXT=REF_SETUP)))
+                    if n == "rules-on-q48" else (n, o) for n, o in runs]
+            runs.append(("setup-" + REF_SETUP, dict(runs[0][1], _env=env, _against="ref-build")))
     if REF_050 and text_050:
         runs = list(runs) + [("ref-0.5.0", dict(runs[0][1], _program=REF_050, _against="")),
                              (TEXT_050_RUN[0], dict(runs[0][1], **TEXT_050_RUN[1]))]
@@ -821,8 +835,12 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
         if why:
             print(f"n/a   {name}: {why}")
             continue
-        compared += 1
         base = against.get(name) or first
+        if name in INFO_RUNS:
+            same = open(saves[name], "rb").read() == open(saves[base], "rb").read()
+            print(f"info  {name}: the save {'is the same as' if same else 'differs from'} {base} (not a check)")
+            continue
+        compared += 1
         if open(saves[name], "rb").read() == open(saves[base], "rb").read():
             print(f"ok    {name}: the save is the same as {base}")
             continue
@@ -1123,7 +1141,7 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,
-                                     "foreign-off": NEW_GAME_LAYOUT_PARTS, TICKET_OFF: TICKET_PARTS},
+                                     "foreign-off": NEW_GAME_LAYOUT_PARTS},
                             required={"rules-on": RULES_PART}, rows={"rules-on": HOST_ROWS, "rules-on-q48": HOST_ROWS},
                             text_050=True)
     # --save: load the saved test game, then the same Go on Holiday steps as the new game.
@@ -1148,7 +1166,7 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
     steps = without_intro_click(load) + holiday + ["400000 quit"]
     q48 = {Q48_REFERENCE: Q48_SAVE_PARTS} if save_name in Q48_SAVE_ROWS else {}
     return compare_runs(program, game, mode, q48_runs(keep_runs(SAME_SAVE_RUNS + [SQUAD_ON_RUN], save_name), False), steps, days, save,
-                        allowed=dict(q48, **{TICKET_OFF: TICKET_PARTS}), rows={Q48_REFERENCE: Q48_SAVE_ROWS[save_name]} if q48 else None,
+                        allowed=q48, rows={Q48_REFERENCE: Q48_SAVE_ROWS[save_name]} if q48 else None,
                         text_050=True)
 
 
