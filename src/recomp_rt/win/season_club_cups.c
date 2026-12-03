@@ -674,8 +674,7 @@ static int league_before(uint32_t a, uint32_t b)
 }
 
 /* The club of the highest reputation of a nation that is not in skip[0..n), or 0. In a nation whose leagues are in the game
- * (+0x11c) a club with a division (+0x57) comes first: Real Salt Lake had the American place of the 2005 Sudamericana
- * before it joined the MLS. */
+ * (+0x11c) a club with a division (+0x57) comes first. */
 static uint32_t nation_club(uint32_t nation, const uint32_t *skip, int n)
 {
     uint32_t clubs = rd32(g_mem, CLUBS), best = 0;
