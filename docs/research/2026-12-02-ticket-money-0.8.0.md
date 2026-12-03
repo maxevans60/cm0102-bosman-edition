@@ -11,21 +11,18 @@ Read in the disassembly of cm0102.exe 3.9.68.
 | 0x5961d0 `Finance::init_for_club` | New game: holders 0, all Season Tickets slots 0, step 3. |
 | 0x59cdd0 | Season end: the year slots (+0x110) move to last year (+0xc0) and become 0. |
 
-The change (`ticket_money.c`): 0x599a20 gets the flag 1 in the first season. The original books each sale once, week by
-week, as in later seasons. It is 1 in later seasons already, so nothing is paid twice.
+The change (`ticket_money.c`, rule option `first_season_tickets`, id 71, off by default): with the option on, 0x599a20
+gets the flag 1 in the first season. The original books each sale once, week by week, as in later seasons. It is 1 in
+later seasons already, so nothing is paid twice. With the option off the flag is the original's.
 
 A nation whose season is under way at the start has no sales then. It gets nothing in year Y, as its sales came before
 the game. Its next sales come in year Y + 1, with the flag 1 in the original. The step starts at 3, so a game that
-starts in the middle of the sales sells half of the target on its first Sunday. The fix leaves this.
+starts in the middle of the sales sells half of the target on its first Sunday. The option leaves this.
 
-A save of an older build: a club with holders and no Season Tickets money (this year and last year) is in the middle of
-sales without money. It gets none for the rest of them. A club with no sale yet gets the whole sum.
+A game has the option from its start, so a save of an older build never has it on.
 
 The step of 3 and the flag suggest that the original's starting balance stands in for this money. That is inference: no
-code says so. Issue 131 takes the missing money as a bug.
+code says so. So the option is off by default (Max, 3 December 2026).
 
-Planned difference: `finance.dat` from the first Sunday with sales, in a game that starts before a season start. Club
-money feeds the decisions of the clubs, so from then on normal and `ticket-money-off` (test switch
-`RECOMP_TICKET_MONEY=original`) play two different games, and any part can differ. The same-save set prints that pair
-as information only. The pair that must be equal is a build from before the fix (`--ref-build`) and
-`ticket-money-off`.
+Check: the pair `smoke_run.py --same-save --tickets` plays a new game with the option off and on. `finance.dat` must
+differ from the first Sunday with sales. Club money feeds the decisions of the clubs, so any other part can differ.

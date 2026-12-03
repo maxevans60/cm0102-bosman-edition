@@ -45,4 +45,5 @@
     X(CREATIVITY_MARKING,   60, 4, "creativity_marking_fix",  "off|on", 1, "Creativity and marking fixes") \
     X(FITNESS,              61, 4, "fitness_fix",             "off|on", 1, "More real fitness") \
     X(KEEPERS,              62, 4, "goalkeeper_fix",          "off|on", 1, "Handling and reflexes less linked") \
-    X(INFLATION,            70, 5, "inflation",               "off|on", 1, "Inflation")
+    X(INFLATION,            70, 5, "inflation",               "off|on", 1, "Inflation") \
+    X(FIRST_SEASON_TICKETS, 71, 5, "first_season_tickets",    "off|on", 1, "Season ticket money in the first season")

@@ -7,7 +7,7 @@
  * fees. Each of them is, but for rounding, a formula of which every term is money. So a frame runs the original's own
  * code in 2001 pounds. It divides the game's sums that the routine reads by the factor, calls the original, and
  * multiplies the result and what the routine wrote. Every fixed sum counts at today's level in that way. A sum that
- * the routine did not change comes back exactly as it was, so a database sum and an agreed sum never scale. A change
+ * the routine did not change comes back exactly as it was, so an agreed sum never scales. A change
  * of a held sum comes back as that change at today's level.
  * Frames nest: a wrapped routine inside a frame works in 2001 pounds too, and gives its result in them.
  * With the option off, or in 2001/02, no frame opens and the constants are the original's. */
@@ -41,6 +41,8 @@ static double factor(int kind)
 int infl_on(void) { return factor(INFL_FEE) != 1.0; }
 
 double infl_income_now(void) { return factor(INFL_INCOME); }
+
+double infl_wage_now(void) { return factor(INFL_WAGE); }
 
 /* A sum that a frame holds. adds: a balance or total, which the code adds to; else a sum that it sets.
  * fills: the code always sets it. */

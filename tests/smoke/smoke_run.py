@@ -38,15 +38,15 @@ days (default 14) after the first news screen (RECOMP_SAVE_AFTER_DAYS) and stops
                hook changes nothing in the base game, because the base game calls no kind
 Each run prints its count of idle sleeps (RECOMP_IDLE_COUNT=1). The check fails when the normal run
 has none, here and in the match check.
-    ticket-money-off  RECOMP_TICKET_MONEY=original: the first season with no season ticket money (issue 131). Its
-               difference from normal is information only. With --ref-build (a build from before 0.8.0) the save of
-               ref-build must be the same as its save.
 Each other save must be byte for byte the same as the save of "normal". A failed check names the parts of
 the save file that differ. The runs play at the same time, about two minutes in all. A later option
 that must not change the game adds a run to SAME_SAVE_RUNS.
 
 With --save, each run loads that saved test game (tests/fixtures/fixtures.py) instead of a new game, then
 takes the same Go on Holiday steps. The game is saved n game days after the load.
+
+Ticket check (--same-save --tickets): a new game with the rule option first_season_tickets off and on. The check fails
+when both runs have the same finance.dat.
 
 Search check (--same-save --save <name> --search): the runs open the player search and close it before
 the holiday: search-off, search-on and search-on-again (full_player_search). Each save is compared with
@@ -327,16 +327,13 @@ SAME_SAVE_RUNS = [
     # edition, outside the 14 days of each saved game. The fix keeps the original's random numbers, so with its test
     # switch on the original's pick the save is that of normal.
     ("asian-pick-off", {"faster_days": "off", "_env": {"RECOMP_ASIAN_PICK": "original"}}),
-    # GitHub issue 131 (0.8.0 slice 16, ticket_money.c): the first season books its season ticket money, in every
-    # game. Club money feeds the decisions of the clubs, so after the first Sunday with sales this run (the original's
-    # first season) plays another game than normal: any part may differ, and the pair proves nothing. It is
-    # information only (INFO_RUNS). The proof is the pair ref-build and this run: an older --ref-build has no fix, so
-    # ref-build must be equal to this run (compare_runs).
-    ("ticket-money-off", {"faster_days": "off", "_env": {"RECOMP_TICKET_MONEY": "original"}}),
 ]
-TICKET_OFF = "ticket-money-off"
-TICKET_ENV = {"RECOMP_TICKET_MONEY": "original"}
-INFO_RUNS = (TICKET_OFF,)           # compared with normal for information only: neither a pass nor a failure
+# --tickets: the effect check of the rule option first_season_tickets (0.8.0 slice 16, GitHub issue 131). With it on the
+# clubs have season ticket money from the first Sunday with sales, so the run must differ from tickets-off in the part
+# named here. Club money feeds the decisions of the clubs, so any other part may differ too.
+TICKET_RUNS = [("tickets-off", {"changing_rules": "off", "faster_days": "off"}),
+               ("tickets-on", {"changing_rules": "off", "faster_days": "off", "first_season_tickets": "on"})]
+EFFECT_RUNS = {"tickets-on": "finance.dat"}     # the run must differ from its reference in this part
 
 # --ref-050 <0.5.0 program> (Q342): the run ref-0.5.0 plays the 0.5.0 build, and the run text-0.5.0 plays this
 # build with the Setup Game text of 0.5.0 (test variable RECOMP_SETUP_TEXT=0.5.0) and the season code off. Its
@@ -352,7 +349,7 @@ REF_050 = None
 # 19 parts of prematch.sav, and other decisions in a new game.
 REF_SETUP = None
 TEXT_050_RUN = ("text-0.5.0", {"faster_days": "off", "_against": "ref-0.5.0",
-                               "_env": {"RECOMP_SETUP_TEXT": "0.5.0", "RECOMP_SEASON_CODE": "off", **TICKET_ENV}})
+                               "_env": {"RECOMP_SETUP_TEXT": "0.5.0", "RECOMP_SEASON_CODE": "off"}})
 
 # The parts of a saved game that depend on where the game's memory blocks sit (Q152): any change of memory
 # layout, even opening one of the original's own screens, changes them after a few days. Research of slices 3
@@ -643,19 +640,12 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
         if unknown:
             raise SystemExit(f"--runs: no run named {', '.join(unknown)} in this check")
         keep = set(ONLY_RUNS) | {r[1].get("_against") for r in runs if r[0] in ONLY_RUNS}     # and their references
-        if REF_BUILD:
-            keep.add(TICKET_OFF)
         runs = [r for i, r in enumerate(runs) if i == 0 or r[0] in keep]
         if len(runs) + bool(REF_BUILD) + bool(REF_050 and text_050) < 2:
             raise SystemExit("--runs: fewer than two runs are left, so nothing is compared")
     if REF_BUILD:
         # ref_steps: the steps of the reference build when they differ from this build's (the match check, item 155)
-        ticket = any(name == TICKET_OFF for name, _ in runs)
-        if not ticket:                  # no run to compare with: this build and the reference play without the fix
-            runs = [(name, dict(o, _env=dict(o.get("_env", {}), **TICKET_ENV))) for name, o in runs]
         ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
-        if ticket:                      # the reference plays without the fix, whether or not it has it
-            ref.update(_env=dict(ref.get("_env", {}), **TICKET_ENV), _against=TICKET_OFF)
         runs = list(runs) + [("ref-build", ref)]
         if REF_SETUP:
             # This build with the Setup Game of the reference build (test variable RECOMP_SETUP_TEXT): its save
@@ -836,9 +826,15 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
             print(f"n/a   {name}: {why}")
             continue
         base = against.get(name) or first
-        if name in INFO_RUNS:
-            same = open(saves[name], "rb").read() == open(saves[base], "rb").read()
-            print(f"info  {name}: the save {'is the same as' if same else 'differs from'} {base} (not a check)")
+        if name in EFFECT_RUNS:
+            compared += 1
+            part = EFFECT_RUNS[name]
+            got, want_part = (save_files(saves[n]).get(part) for n in (name, base))
+            if got is None or want_part is None or got == want_part:
+                failed += 1
+                print(f"FAIL  {name}: {part} {'is missing' if got is None or want_part is None else 'is that of ' + base}")
+            else:
+                print(f"ok    {name}: {part} differs from {base}, as it must")
             continue
         compared += 1
         if open(saves[name], "rb").read() == open(saves[base], "rb").read():
@@ -1016,7 +1012,7 @@ def q48_runs(runs, new_game):
             if new_game:                          # compared with history-q48-off, so with the same groups
                 o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP))
         elif name == "rules-on" and new_game:
-            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF, **TICKET_ENV))
+            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF))
             out.append(("rules-on-q48", dict(q, _against="rules-on-q48-ref" if REF_BUILD else "")))
             if REF_BUILD:
                 out.append(("rules-on-q48-ref", dict(q, _program=REF_BUILD, _against="")))
@@ -1133,10 +1129,12 @@ def new_game_runs(runs):
     return [(name, dict({"changing_rules": "off"}, **options)) for name, options in runs]
 
 
-def same_save(program, game, mode, days, save_name=None, search=False, options=False):
+def same_save(program, game, mode, days, save_name=None, search=False, options=False, tickets=False):
     # No click ends the intro (without_intro_click).
     if save_name is None:
         steps = [s for s in STEPS if "5-holiday" not in s and "quit" not in s]
+        if tickets:
+            return compare_runs(program, game, mode, TICKET_RUNS, without_intro_click(steps) + ["400000 quit"], days)
         return compare_runs(program, game, mode, q48_runs(new_game_runs(SAME_SAVE_RUNS), True),
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
@@ -1290,7 +1288,7 @@ def main(argv):
         days = int(argv[argv.index("--days") + 1]) if "--days" in argv[3:] else 14
         save_name = argv[argv.index("--save") + 1] if "--save" in argv[3:] else None
         return same_save(os.path.abspath(argv[1]), os.path.abspath(argv[2]), mode, days, save_name, "--search" in argv[3:],
-                         "--options" in argv[3:])
+                         "--options" in argv[3:], "--tickets" in argv[3:])
     program, game, ref = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3])
     record = "--record" in argv[4:]
     tol = int(argv[argv.index("--tolerance") + 1]) if "--tolerance" in argv[4:] else 0
