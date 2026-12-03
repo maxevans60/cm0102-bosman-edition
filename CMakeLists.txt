@@ -132,6 +132,10 @@ if(NOT WIN32)
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME screen_text COMMAND screen_text_test)
+    # The N key of issue 209: which button of the screen it presses (0.8.0).
+    add_executable(news_key_test tests/news_key/test_news_key.c src/recomp_rt/win/news_key.c)
+    target_include_directories(news_key_test PRIVATE src/recomp_rt/win)
+    add_test(NAME news_key COMMAND news_key_test)
     # The rule options and their save part (0.8.0 slice 5).
     add_executable(rules_test tests/rules/test_rules.c src/recomp_rt/win/rules.c src/recomp_rt/win/save_part.c
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)

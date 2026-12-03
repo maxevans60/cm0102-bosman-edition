@@ -19,6 +19,7 @@
  * - The Back arrow: a button with action id -2 in the arrow row (0x75e1f4..0x75e254; the start screen
  *   0x75dd31..0x75ddaa). The left bar input 0x7615d0 decides what -2 does (0x762c97). */
 #include "win.h"
+#include "news_key.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -145,4 +146,28 @@ int keys_outside_popup(int *x, int *y)
         if (!inside) { *x = cx[k]; *y = cy[k]; return 1; }
     }
     return 0;
+}
+
+/* The N key (issue 209). On the news screen (build 0x7881e0) it presses "Next Unread", the button the screen makes
+ * with action id 5 when News::count_unread 0x786fe0 is above 0 (0x788e6f). On another screen it presses the cell
+ * "You Have News" of the left bar (action id 0x3e9, made by menubar_build when count_unread is above 0), which
+ * opens the news screen (0x7615d0, call 0x788010). Both are the clicks of the mouse. Nothing when no text entry
+ * or popup or message box takes keys and no such button is on the screen. */
+int keys_news(int *x, int *y)
+{
+    static NewsKeyWidget list[NEWS_KEY_MAX_WIDGETS];
+    uint32_t d = screen_manager();
+    if (!d || rd32(g_mem, d) != 0 || keys_typing() || waits_box_open()) return 0;
+    int n = widget_count(d);
+    if (n < 0 || n > NEWS_KEY_MAX_WIDGETS) return 0;
+    for (int i = 0; i < n; i++) {
+        uint32_t w = widget_at(d, i);
+        list[i].id = (int32_t)rd32(g_mem, w + 0x08);
+        list[i].clickable = clickable(d, w);
+        list[i].x1 = (int32_t)rd32(g_mem, w + 0x10);
+        list[i].y1 = (int32_t)rd32(g_mem, w + 0x14);
+        list[i].x2 = (int32_t)rd32(g_mem, w + 0x18);
+        list[i].y2 = (int32_t)rd32(g_mem, w + 0x1c);
+    }
+    return news_key_pick(waits_news_screen_up(), (int32_t)(90u * rt_screen_w / 800u), list, n, x, y);
 }

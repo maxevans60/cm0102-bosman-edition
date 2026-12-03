@@ -122,6 +122,9 @@ static int screen_up(uint32_t build)
     return build && polled_node && polled_node == top_node() && top_build() == build;
 }
 
+int waits_news_screen_up(void) { return screen_up(NEWS_BUILD); }
+int waits_box_open(void) { return in_box > 0; }
+
 /* 1 when the state is reached. since: the poll count when the wait started. */
 int waits_reached(int kind, uint32_t value, uint32_t since)
 {

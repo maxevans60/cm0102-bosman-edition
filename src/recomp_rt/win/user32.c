@@ -13,7 +13,8 @@
  *
  * The keys of the options (options.h): Space presses Continue Game (space_to_continue). Cmd+[ on a
  * Mac, Ctrl+[ on Windows and the back button of a mouse press the Back arrow, Escape closes an open
- * popup, and Cmd+F on a Mac or F11 on Windows switch full screen on and off (shortcuts). A key
+ * popup, and Cmd+F on a Mac or F11 on Windows switch full screen on and off (shortcuts). N presses
+ * "Next Unread" on the news screen and "You Have News" on another screen (shortcuts, issue 209). A key
  * that presses something on the screen of the game becomes a click of the left button there
  * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
 #include "win.h"
@@ -647,6 +648,8 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
     if (full) { fprintf(stderr, "recomp: key full screen\n"); toggle_full_screen(); return 1; }
     if (back) { fprintf(stderr, "recomp: key back\n"); if (keys_back(&x, &y)) click_for_key(x, y); return 1; }
     if (k == SDLK_ESCAPE && plain) return keys_outside_popup(&x, &y) && click_for_key(x, y);
+    /* N: the news button, or Next Unread on the news screen (issue 209). A key with no button goes to the game. */
+    if (k == SDLK_n && plain) return keys_news(&x, &y) && (fprintf(stderr, "recomp: key news\n"), click_for_key(x, y));
     return 0;
 }
 
@@ -946,6 +949,7 @@ static void handle_event(SDL_Event *e)
     case SDL_TEXTINPUT: {
         const unsigned char *t = (const unsigned char *)e->text.text;
         if (swallow_key == SDLK_SPACE && !strcmp(e->text.text, " ")) break;
+        if (swallow_key == SDLK_n && (!strcmp(e->text.text, "n") || !strcmp(e->text.text, "N"))) break;
         /* UTF-8 to code page 1252 for the Latin-1 range. */
         for (; *t; t++) {
             uint32_t c = *t;
