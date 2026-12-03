@@ -18,3 +18,5 @@ Addresses of 3.9.68, read in the disassembly. Every site is listed in `tools/rec
 | No 4-month limit for loans | England 0x579c70, Scotland 0x7f6530 | 4 months up to 19 May or from age 24, 4 months from age 22 | To the end of the season. Northern Ireland 0x793870 and Russia 0x7ec8e0: + 3 is the least length, no limit |
 | No loan protection | none | 3.9.68 has no such rule. Bids (0x8ce990), interest (0x846920) and the profile's actions (0x870650) have no test for a player on loan elsewhere. Id 24 stays reserved, with no row | Nothing |
 | Loan players in European cups | 0x475520, 0x85aae0, `end_loan` 0x4d07e0 | Players on loan are left out of the European squad | 0x4758e4, 0x85ab9f: they can be registered, by AI clubs only with the cup clause. 0x8c2689: a mark 4 becomes 16 and 1 becomes 0. 0x4d0b33: a mark 2 becomes 8 (not for the parent club this season), 1 and 4 become 0. The cup clause of the loan contract (+0x1c, code 10) stays |
+
+Fewer rejected offers, limit: the second budget stop stays. 0x8cfe84 refuses a fee above 1.1 times the transfer budget (code 3, 0x8cfea3) after the board veto is lifted at 0x8cdc55.

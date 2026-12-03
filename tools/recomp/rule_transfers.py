@@ -4,7 +4,7 @@ docs/research/2026-12-02-transfer-loan-rules-0.8.0.md). Each site is the origina
 YOUNG_ACCEPT: Shortlist_Manager::staff_interest_in_joining_club 0x846920 refuses (0x846c70) a player under 18 (0x847ef2)
     of another nation than the club's continent record when his pull is low. 0x847ef8 goes on as for 18 and over.
 FEWER_REJECTIONS: MANAGER_MANAGER::check_board_transfer_veto 0x696b10. The board's judgement of the fee against the
-    player's value and against the transfer budget (0x800) does not stop the offer: check_board_veto 0x8cdb80 gives 0
+    player's value and against the transfer budget (0x800) does not stop the offer (the test of a fee above 1.1 times the budget at 0x8cfe84 stays): check_board_veto 0x8cdb80 gives 0
     at 0x8cdc55. The cut of the board's confidence, the physios' veto (0x2000) and the squad size veto (0x200) stay.
     staff_interest_in_joining_club 0x846920: a player who joined his club less than (+0x59 + 8) * 15 days ago
     refuses (0x8486eb). He now goes on to the days' part of his pull. Both for human and AI clubs.
