@@ -190,6 +190,12 @@ const char *season_sizes_row_playoffs(uint32_t obj, const char *file)
     return real_starts(r, year) ? r->playoffs : NULL;
 }
 
+/* The same row's play-off words (season_sizes_row_playoffs gives their code: "none", "text", ...). */
+const char *season_sizes_row_playoffs_text(uint32_t obj, const char *file)
+{
+    return season_sizes_row_playoffs(obj, file) ? row_now(obj, file)->playoffs_text : NULL;
+}
+
 int season_sizes_row_up(uint32_t obj, const char *file)
 {
     if (!readable(obj) || !sizes_on()) return -1;

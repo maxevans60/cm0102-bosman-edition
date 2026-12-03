@@ -86,7 +86,7 @@ int season_sizes_in_nation_lower(uint32_t record)
  * European play-off). */
 static int no_playoff(uint32_t obj)
 {
-    const char *p = season_sizes_row_playoffs(obj, "nir_prm");
+    const char *p = season_sizes_row_playoffs_text(obj, "nir_prm");
     return p && uk_prm_no_tie(p);
 }
 

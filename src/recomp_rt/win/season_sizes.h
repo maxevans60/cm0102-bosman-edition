@@ -153,6 +153,7 @@ int season_sizes_row_up(uint32_t obj, const char *file);
  * edition's year; NULL with the sizes off, no row, or a row of another real season (edition 2003 plays row 2003,
  * whose real season is 2004). */
 const char *season_sizes_row_playoffs(uint32_t obj, const char *file);
+const char *season_sizes_row_playoffs_text(uint32_t obj, const char *file);
 
 /* Item 251 (season_sizes_irl.c): in the set_up_rules wrap of IrePrm and IreFirst, the season's play-off between the
  * divisions; and 1 when the create_table of an Irish class takes n clubs. */
