@@ -2,6 +2,221 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.0 (pre-release)
+
+This release holds league, play-off and cup formats that were planned for 0.7.4, and the features that were planned for 0.8.0: a Rules tab with rule options, inflation, real new players, a Quick result button on match day, a Faster commentary step, new attribute colours and many screen options. It adds 37 rule options and 17 other lines to `settings.txt`. Every rule option is off by default.
+
+Saves from 0.7.2 and 0.7.3 load in 0.8.0 (one save of each was loaded, saved and loaded again). Do not open a saved game of 0.8.0 in an older version. A season game saved by 0.8.0 can show an error box in an older build (box at 0x43cdf3). With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3 (see Tests).
+
+### Rules tab and rule options
+
+- The Bosman Edition Options box has a new Rules tab, and Setup Game has a Rules button that opens it for the new game. The tab holds 37 rows under six headings: Contracts and transfers, Loans, Players and regens, Manager, Match engine and Money. It scrolls.
+- A rule option is off by default. It is set when a new game starts and is saved with the game, so one save keeps one set of rules for its whole life. In a running game its row is grey and shows the value of that game. A click on the buttons beside it changes the default of the next new game.
+- A save from 0.7.3 or earlier loads with every rule option off. A save with all rule options off holds no rules part. A damaged rules part stops the load with a message, and a rules part from a later version goes back into the next save unchanged.
+- In a network game the host's rule options apply. A player who joins sees the rules as text only.
+- Every option of the game has a row in the Options box, so `settings.txt` is never the only place to change one. The new display options sit on the Graphics tab (attribute colours, text size, side bar text, rating colours, card icons, assist icons), the Squads tab (stars, squad numbers, position colours, key and hidden attributes, clean sheets, scout rating, Best XI planning, squad columns, goal difference) and the Game tab (any club finances, pause on injury).
+
+Contracts and transfers
+
+- `no_unprotected_contracts` ("No unprotected contracts"): no contract becomes unprotected, for every club, human or computer. Wages, contract lengths and transfer windows stay as the regulations set them, and the news about the regulations keeps its text (issue 107).
+- `hide_private_bids` ("Hide private bids"): a bid by a computer club for a player on your shortlist stays private, so the club can sign him with no news item to you. News of big completed deals stays (issue 124).
+- `no_foreign_limits` ("No foreign player limits"): takes away the squad, match-day and non-EU limits in every nation and in the European cups. Work permits, age rules, the Basque club rules and the loan rules stay (issue 73).
+- `no_work_permits` ("No work permits"): no player needs a work permit. The list of permits is still kept, and the news of the post-Brexit rule is not sent (issue 212).
+- `young_players_accept` ("Under-18s consider offers"): a player under 18 weighs an offer from a club on another continent as a player of 18 or over does (issue 213).
+- `fewer_rejections` ("Fewer rejected offers"): the board no longer stops a purchase far above the player's value or a sale far below it, and a player who joined a short time ago does not refuse a move at once. The refusal of a fee above 1.1 times the transfer budget stays (see Known limits).
+- `players_ask_wanted_wage` ("Players ask for the wage they want"): the contract screen always names the wage a player wants, except for contract type 1. The original names it only when the player is interested and the wage is under 175,000.
+- `half_signing_fees` ("Half signing-on fees"): the signing-on fee that a player asks for is halved. Offers of computer clubs and the contract judgement use the same value.
+- `no_budget_nation_bias` ("No nation bias in transfer budgets"): transfer budgets lose the extra reserve for Germany, the caps for nine nations and the cuts for 16 nations. The forecast of income by nation stays.
+- `far_future_transfers` ("Future transfers further ahead"): a `FUTURE_TRANSFER` line of `player_setup.cfg` takes a year after 2010.
+- `january_transfers_cl` ("January signings in Champions League"): a player who joined in January of the year counts as registered in the Champions League.
+- `short_fa_appeals` ("Shorter time limit for FA appeals"): a hearing of an appeal comes 2 days ahead and not 2 to 21 days.
+
+Loans
+
+- `non_eu_loans` ("Loans of non-EU players"): the Loan action accepts a player who needs a work permit, and he gets the permit when he needs one. Computer clubs loan such players too.
+- `no_eu_loan_rule` ("No EU-only rule for loans"): a player on loan at your club needs no permit to play. Computer clubs take such loans too.
+- `more_loans` ("More loans per club", off, 2 to 9): England, Ireland and Italy allow at least that number of loans. The English message names the new number.
+- `no_loan_4_month_limit` ("No 4-month limit for loans"): a loan in England or Scotland can run to the end of the season.
+- `loans_in_europe` ("Loan players in European cups"): a player on loan can be registered for a European cup. A computer club does it only when the loan contract has the cup clause.
+- The original game has no loan protection, so this release has no option for it (issue 214).
+
+Players and regens
+
+- `load_all_players` ("Load every player"): a new game loads every player of the database, also when you choose few nations. The new game takes longer and the saves are bigger (see Tests for the one measured start).
+- `regen_fixes` ("Regen fixes"): a new player no longer joins a club that has 45 players or more. Older new players of a nation that is not loaded get the young ages. The Positioning of a new player is rolled again from the 2001 spread of his position, so it no longer grows with every career (issue 129).
+- `no_attribute_masking` ("No attribute masking"): your screens show the attributes that the original hides from your manager. No computer decision changes.
+- `players_of_any_age` ("Very young and older players"): players aged 10 to 60 and other staff aged 16 to 90 keep their birth dates at a new game. A player of 46 to 60 is not put on the retirement list.
+- `retirements` ("Retirements", off, fewer or none): fewer means no retirement before 34, and 37 for goalkeepers. None means no player retires. Almost no new players come through, because a new player takes the data of a retired one. Retirements by injury stay.
+- `managers_retire_later` ("Managers retire later"): staff who do not play retire at 65 plus a random 0 to 9 years without a club and 70 plus a random 0 to 4 with one. It covers coaches too.
+- `regens_strong_nations` ("Older regens in stronger nations"): an older new player with a potential of 120 or more goes to a random nation of reputation 7,500 or more. The nation of the retired player no longer decides.
+- `more_regens` ("More regens at a new game", off, 1.3, 1.5 or 1.9): the number of made-up players at a new game is 1.3, 1.5 or 1.9 times the original's, as far as the tables have room.
+- `brazil_common_names` ("Common names for Brazilian regens"): a new Brazilian player gets a common name from the 3,330 Brazilian rows of the name table.
+- `b_team_clubs_50` ("Clubs with B teams load 50 players"): a club with a B team loads 50 players at a new game.
+- `no_position_complaints` ("No complaints about a new position"): a player does not complain when you train him in a new position.
+- `real_new_players` ("Real new players"): see Real new players below.
+
+Manager
+
+- `easier_jobs_abroad` ("Easier jobs abroad"): a human manager gets, for a club of another nation, the higher of his score and his score as a manager of that nation. It covers clubs only, not national teams, and not the sack test.
+- `manager_potential_grows` ("Manager potential grows"): your manager starts with ability 10 and potential 10 at his first club. After a win in a competitive match each of them rises by 1 with a chance of 1 in 3, and after a draw or defeat with a chance of 1 in 10, up to 200.
+- `manage_any_team` ("Manage any team"): Apply for Job, Take Control and Job Information cover every club of every league the game loaded, also a background league, so the club plays its matches. Clubs of nations that were not loaded stay closed. A club must still be vacant, and no computer club offers you a job unasked.
+
+Match engine
+
+- `creativity_marking_fix` ("Creativity and marking fixes"): a player with a CA of 125 or more has his Creativity used as it is, where the original read a stale Reflexes value. A sum for Positioning or Marking above 127 is stored as 127, where the original wrapped it to a negative number (issue 130).
+- `fitness_fix` ("More real fitness"): players do not lose condition in the close season, and players of clubs in nations that are not selected do not lose it in their own spring. Contracts, transfers and injuries keep the original's seasons.
+- `goalkeeper_fix` ("Handling and reflexes less linked"): a goalkeeper keeps the Handling and Reflexes he has. The original takes half of the two from both, which ties them together.
+
+Money
+
+- `inflation` ("Inflation"): see Inflation below.
+- `first_season_tickets` ("First-season ticket money"): clubs get season ticket money in the first season, week by week as in every later season. In the original the holders take their seats in the first season and the money does not come. With the option off the first season is the original's (issue 131). A nation whose season is under way at the start gets nothing in that season, and a save from the middle of the first sales gets nothing for those sales.
+
+### Inflation
+
+- New option `inflation`, off by default. With it on, wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. The table has three series (wages, transfer fees, club income), the same for every nation, with 2001/02 at 1.00. No series falls, and after 2026/27 the last level stays.
+- It covers the values and asking prices of players, wage demands, board budgets, gate money, TV and prize money, merchandising, season tickets, fines and fixed costs. Club income follows the higher of the income level and the wage level. A weekly wage stops at 2,000,000 and a fee, value or prize at 500,000,000.
+- A game that starts in 2026/27 starts with 2026 money. At a new game the database wages of players and staff get the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database keeps its value. No sum gets a factor twice. A load of a save does not scale again.
+- The level follows from the game date and the start season, works with Changing rules on or off, and is not saved.
+- Not scaled: the thresholds for news of record fees, the steps of appearance money, the wage floor of 55, the cap of 5,000 on an amateur regen, the rounding steps of fees, and private treatment costs (issue 65).
+
+### Real new players
+
+- New option `real_new_players`, off by default. A real player takes over a new player that the game makes when an old player retires, and joins his real first club. If that club has 50 players, he joins a club of his nation. The world keeps its size.
+- The list holds 3,734 players. They are newcomers after 2001 who later reach a current ability of 140, and players first seen from 2022 with a potential of 170 or more by the age of 21. Players born before 1980 are not on it. He joins in the season of his real entry or in the two seasons after it, with the highest potential first. In an old save, a player whose time has passed does not join late.
+- Each player has his own attributes, a real birth date, nation and potential from the season databases. His game potential is the highest current ability he reached at 24 or older, else his latest potential from 22, else his highest potential.
+- The name tables get blank rows (2,560 first names, 4,096 second names and 1,024 common names) that real players use. The rows are fixed for each save.
+- Start New Game loads the database again when `real_new_players` or `load_all_players` has changed since the last load.
+
+### Match day
+
+- Quick result: a button in the left bar of the match screen, before kick off. The engine plays the whole match with no commentary, and the result counts as a normal match. It makes substitutions, injury and red card changes and picks the shoot-out takers, as it does for a manager on holiday. Your tactic and set piece takers stay. It is not offered in a network game or when two human managers watch the match. Background matches are not played by the click.
+- Faster: a new commentary speed between Very Fast and Fastest, at 15 percent of the normal pause. Space cycles from Faster to Very Slow, as it does from Fastest.
+- New option `pause_minor_injury`, off by default ("Pause on injury" on the Game tab): the match pauses and opens your tactics after a minor injury of one of your players.
+
+### Display options
+
+- `attribute_colours` has three values: `off`, `bosman` (the colours of earlier versions) and `classic` (dark red for 20 down to grey for 1). An old `on` means `bosman` and an old `off` stays `off`. The default is `bosman`.
+- `star_players` (on by default): a star beside the three best players of a squad list, by the best XI rating, which uses only the attributes your manager can see. An injured player can be a star. It changes no decision.
+- `text_size` (`normal` or `large`): large text is 1.2 times bigger in widescreen. It is read at start.
+- `side_bar_text` (`normal` or `large`): the items of the side bar in a bigger font, in widescreen. An item that does not fit keeps the normal font.
+- `rating_colours` (off): match ratings in red below 5, amber at 5 and 6, light green at 7 and bright green from 8.
+- `card_icons` (`normal` or `small`): narrower card boxes in Player Ratings.
+- `assist_icons` (off): a column in Player Ratings with an A for each assist, up to three, then "Ax4" and so on.
+- `goal_difference` (off): a GD column before Pts in league tables, also Home and Away tables and group tables.
+- `squad_columns` (`two` or `three`): three columns for the Position(s) squad view, in widescreen only.
+- `position_colours` (off): the positions of your first eleven in the squad list, and the names on the Best XI cards, in green for 15 or more, amber for 10 to 14 and red below 10.
+- `key_attributes` (off): the key attributes of a player's main position in light cyan on his profile. It shows no value that the game hides.
+- `plan_injured` (off): Best XI counts injured players as fit, for planning. It does not change Pick best team.
+- `hide_grey` (off): Best XI leaves out players who cannot play the next match for a reason other than injury, such as national duty, a ban, a loan or the competition's rules.
+- `hidden_attributes` (off): a button on the attribute table of the profile opens a second page with the attributes that the original hides, such as injury proneness, consistency, ambition and loyalty (issue 122).
+- `clean_sheets` (off): clean sheets of goalkeepers, counted from now on and shown in a CS column in place of the shots on target percentage. A keeper who is substituted, sent off or comes on gets none for that match. A career from before the option shows "-" in the total (issue 104).
+- `scout_rating` (off): the stars of the last scout report on each player, kept from now on and shown at the end of the Born line of the profile (issue 74).
+- `any_club_finances` (on): the Finances & Info page of any club shows its finances, as your own club's page does. The club of another human manager stays private.
+- The bid screen holds ten more amounts in each amount list (issue 217).
+- A list of all open jobs in one view, with the text "There are no open jobs." when it is empty (issue 219).
+- Search results mark good players in white (15 or more) and weak players in grey (8 or less) in the name, when attribute colours are on (issue 220).
+- A new manager with a first name only is accepted and kept as the second name (issue 221).
+- Squad numbers from 1 to 99 (`squad_numbers_99`) stays as in 0.7.3, off by default.
+- New key N: it opens the news screen when the red You Have News alert shows, and on the news screen it shows the next unread item (issue 209). It works with the shortcuts option.
+
+### Saves and screens
+
+- Setup Game, the front screen and the Load list: a Restore Last Saved Game button loads the newest save. The Restore and Delete lists show the newest save first (issues 77 and 78).
+- The window answers clicks, moves and Quit while the game works, within 50 ms. Key repeats during work are dropped and pointer moves are merged (issue 84).
+- The Options box scrolls when a tab holds more than nine rows, and keeps its place after a click.
+
+### Speed
+
+- The sort of the shortlist rows and the search of a shortlist run as code of the host with the same results, in the routines at 0x757ea0, 0x844740, 0x83b670, 0x4b0810 and 0x7c6d40. `RECOMP_QSORT=original` turns this off and `RECOMP_QSORT=check` compares each call.
+- This is the sort and search part of issue 76 only. The work on several processor cores is not in this release, and issue 76 stays open for it. No file buffers and no date helpers: the date routines were already fast, and a second buffer would move the report of a full disk to a later call.
+- No before and after figure of a new game or a holiday was measured for this release. A benchmark script is in `tests/seasons/speed_bench.py`.
+
+### Real formats of leagues, play-offs and cups (from the planned 0.7.4)
+
+In a season game with Changing rules on, the game plays more of the real play-offs, play-outs, splits, stages and cups in their real seasons, and 14 cups that it did not hold. Of 193 items on the list, 127 are done, 16 are accepted as they are and 50 are open. Open items are listed under Known limits. A new check compares the format rows of the rules table with what the game plays.
+
+- Play-offs and play-outs: a play-off of 3 to 8 clubs with byes, one-leg rounds and a final at home, away or on neutral ground, and a play-out of two clubs, with a points-gap rule. A play-off whose winner takes a continental place. Groups after the season, and finals between stage winners. England (the Championship play-off of six from 2026/27), Scotland, Germany, France, Italy (the Serie B promotion play-off and play-out, and the 28 clubs of the Serie C play-offs), Spain, Portugal, the Netherlands, Belgium, Greece, Croatia, Denmark, Norway, Sweden, Finland, Russia, Turkey, Poland, Northern Ireland, Ireland, Wales, Japan, South Korea, MLS, the A-League and Argentina play the forms of their rows where they are built. Argentina plays the Reducido and the promoción of 2004 to 2006.
+- Brazil: the state championships of São Paulo, Rio de Janeiro, Minas Gerais, Rio Grande do Sul, Paraná, Bahia, Pernambuco and Ceará play forms by season. Of 208 rows in those states, 83 are exact, 57 use a level rule that no source proves and 68 are open. The other 16 states keep the 0.7.3 form. The 57 rows are listed in `docs/research/bra-states/not-exact-rows.txt`.
+- Cups: one cup engine takes the entrants, rounds, byes and groups of each cup by season. A cup keeps its real size, and a missing club place goes to a club of the same nation, from the divisions nearest to the real entry level. In the eight cups that this applies to, 3,123 of 15,990 places over 179 editions are filled that way (the Emperor's Cup 669, the Danish Cup 653, the Belgian Cup 577, the Russian Cup 425, the KNVB Cup 370, the Greek Cup 229, the Turkish Cup 194 and the J.League Cup 6). Counts per edition are in `docs/research/2026-12-02-cup-fields.md`.
+- Cups and super cups that the game did not hold now play: among them the DFL-Supercup, the Taça da Liga, the Liigacup, the Svenska Supercupen, the Croatian and Danish Super Cups, the Supercopa do Brasil, the Supercopa Argentina and Trofeo de Campeones, the Copa de la Liga Profesional, the regional Brazilian cups, and the Copa Argentina and the Australia Cup (with a part open, see Known limits).
+- Calendar moves take place at the season change of the real year: Russia moves to an autumn-to-spring season through one long 2011/12 season, and Ireland, Argentina, Japan and MLS move in their real years.
+- Tie rules come from a table by competition and season: golden goal, away goals, replays and penalties. The Champions League final no longer uses the golden goal after UEFA ended it in 2004, and away goals end at their real end date in the Belgian Cup and elsewhere (issue 223). A silver goal plays as full extra time, because the engine has none. The bench and the substitutes of each cup follow the season too (issue 224).
+- Asian, South American, North American and Oceanian club competitions, the Nations League play-offs, the Asian Cup of 16 teams and the qualifying of the international finals follow the real shapes by season (issue 193).
+- Foreign player limits: Poland's "no limit" rows lifted only the match limit, so the signing caps of 5 stayed and a Polish club with no foreign player could not sign one. Fixed at the cause, which also stops "no limit" values of 255 from reading as -1 in Turkey in 2011 and 2012, Japan from 2018, South Korea from 2025 and Russia 2001 to 2003. The Turkish limits of 2026/27 follow the statements of the Turkish federation (issues 200 and 205). The Turkish rule that 4 of 14 are born 2003 or later is not in the game.
+- Country protection: two clubs of one nation never meet in a UEFA qualifying or play-off round. The original draws such pairs, so this acts in season games only. The Intertoto Cup is left out, because no source gives a rule for its draws (issue 68).
+- Polish regens get Polish names. The original builds its name index with one run of rows for each nation and keeps the last, so a database that adds rows of a nation at the end of a table gives that nation a short run. Each nation with rows in two places now uses its longest run. In a test from the 2006/07 database, 98.9 percent of 714 new Polish players had Polish surnames and first names, against 0.0 percent of the surnames in 0.7.3. This acts in season games only (issue 202).
+- The Regionalliga of 2001/02 to 2007/08 is called Regionalliga in a season game (issue 206).
+- International draws: a final that an old build left at the year 2200 is moved to its real year at load, unless 2200 is its real edition. Before, a long game could draw the 2034 World Cup in 2199 and leave all internationals as friendlies (issue 207). The fix was proved on a forum save of January 2041. We do not have the save of the reporter.
+- The cause of the box "index.cpp 5809" is the key id check at the start of a season. It came after a save made by 0.6.0 that was incomplete, which 0.6.1 refuses to load (issue 134).
+- The Russian schedule block holds 31 match days in every game, with Changing rules on or off. Only the allocation grows, and the same-save set shows that no result changes.
+
+### Faults found by test games and fixed
+
+- The Japanese tables of 2026 (the J3 clubs raised the J2 table from 20 to 40 rows, and the J1 form played as the J2 form).
+- The Asian Cup qualifying used the record of the UEFA Nations League, so a load gave its file to the Nations League (heap full at a load of July 2003). It has its own record now.
+- The Belgian third tier jumped through a stage that its own form does not have (May 2017 in a 2016 game, and day 122 of 2026 in a 2025 game). Its honours of a structure of its own come from the table now, which also fixes a crash at the season end.
+- The Northern Irish league of 2020/21 tested the play-off code and not its words, and stopped in April 2021 with the box "nir_first.cpp 610".
+- The Turkish third tier of 2006/07 did not count the matches of a class again when its form followed another form.
+- The OFC Champions League of 2022 never started, because a day that its own rules hold back stopped the edition at the season change.
+- AFC Champions League Two with empty places stopped a 2025 and a 2026 game.
+- The Argentine, Finnish and Russian leagues stood still in some starts.
+- Willem II counted as a reserve side in the shared test (also in 0.7.3).
+- A fault of the original: the last run of each name table gets no index entry (item 305, open).
+
+### Crash hunt
+
+- Argentine Second Division and Primera average points (0x409c20): the stage index was reused by the club search, so the loop could read a cup stage as a zone. The loop now stops at a stage that is not a league stage (issue 132).
+- `virtual_staff.cpp` error 195: no path in a base game. The 0.5.0 guard stays and now writes a line to the log.
+- `transfer_manager` with no player record: reachable. A null means the offer's player has no selling club, so there is no list to clear. The 0.5.0 exit is the right result and now writes a line to the log.
+- The Dutch top league function that returns 0 (0x5f73d0): no path found, cause unknown. Both lookups write a line to the log.
+- Match engine error 1225: the cause was fixed in 0.6.2 and no log has shown the box since.
+- A human "terminate contract" (0x4e5610) leaves part-exchange offers open. Closing them would be a rule change, so it stays.
+- The original sums a random subset of the three Argentine zones in the average points. Summing all three would be a rule change, so it stays.
+
+### Known limits
+
+- Brazil: only the eight state championships above play forms by season, and of their 208 rows 125 are not exact (see above).
+- A play-off against a division that the game does not hold is not played, and the place goes to a club with no division. This covers Scottish League Two, the Segunda Divisão B tie with the Açores champion, Polish third-tier play-offs, the K League 1 relegation play-off, the J2 22nd against the JFL runner-up in 2012, and others (rows P02, P25, P38, P45, P46, P48, P52, P54, P56, P58, P60, P61, P69, X13 and X18).
+- K League splits play one table where the database holds too few Korean clubs.
+- Seasons of 2019/20 that were cut short play in full, then take the real end rules.
+- Leagues hold fewer clubs than in real life only where the missing clubs are absent from the database by name: the K League, the Portuguese third tier, Série C, the Danish 2nd Divisions and the Turkish third tier. In the Portuguese 2007/08 season 21 of 60 clubs go down, against 20 of 55 in real life.
+- Cups keep their real size and fill missing places with other clubs of the nation, as above. Clubs with no nation in their record stay out of the new fields (nine Turkish clubs, the Danish KB, Odder, Dalum and others).
+- Forms not built: Copa del Rey 2005/06, the Finnish Cup 2018 and the Irish Cup 2002/03 and 2003/04 (the engine has no bye in a round with new clubs). The Turkish Cup 2024/25 and 2025/26 league phase, the Greek Cup league phase from 2025/26, and the Russian Cup bonus point and two-path bracket from 2020/21. The Dutch best of three in the European play-offs of 2008/09 and the promotion play-offs of 2005/06 to 2008/09. Belgium: third tier groups of 15, 18 and 19 clubs, the third place match, the 2023/24 play-off and the second tier final round of 2009/10. The Swedish Division 2 groups of 2005 and the Finnish zones of 2002. The J2 and J3 of 2026 where the database lacks clubs. The March 2026 qualifying ties, the Nations League C/D play-offs in a 2025 start and the Asian Cup qualifying joint with the World Cup. The Danish 1st Division split from 2020/21. The cups of 2001/02 keep the class form, and so do the Danish Cup to 2005/06, the Belgian Cup to 2011/12 and the Turkish Cup from 2012/13 to 2016/17.
+- Built with a part open: cup fields matched by a program, so a wrong match is possible (the Welsh League Cup wildcards, the EFL Trophy and National League Cup invited clubs, the Scottish Challenge Cup with ten lower clubs, the AFC cups' brackets and home sides, the Sudamericana bracket of 2002 to 2008, the Copa Argentina draw pots and the Australia Cup federation quotas).
+- The Belgian third tier of 2019/20 sends two clubs up, where four went up in real life. From the second edition of a game, the game's own state champions take the places of the Brazilian regional cups. The AFC Champions League Elite of 2027/28 gives Saudi Arabia and Japan 4 places plus 1.
+- The Russian second tier of 2020/21 plays 18 clubs of the real 22. A start in 2025 gives the Finnish second tier no relegation tie in its first edition. A start in August of an Argentine calendar year plays the rest of that year only. When no club of the Libertadores qualifying is left, a club of no cup can enter, and the other way can show an error box.
+- A game that starts in 2014 in Argentina keeps the old calendar until August 2016. With Changing rules off the calendar change does not run in starts 2015 and 2020 to 2026, and a 2020 start has no league until January 2021.
+- MLS 2027/28, the Dutch and Belgian leagues 2027/28 and some other rows after the last known season keep the form of the year before. The cups table of 0.7.3 still acts with no rules table.
+- Details with no source, played by inference: away goals in many two-leg ties (Croatia, Greece, Denmark, Norway, Russia, the K League, the A-League), the hosts and dates of some matches, the sections of the Scottish Challenge Cup and the Welsh cup, and penalties after 90 minutes in the Challenge Cup.
+- The Serie B level-points rule has unit tests only. The Recopa (C28) was read in the code and no game ran it.
+- Fewer rejected offers: the second budget stop of the original (a fee above 1.1 times the transfer budget) stays.
+- Rule options that the tests could not see take effect: `no_unprotected_contracts`, `hide_private_bids`, `players_ask_wanted_wage`, `half_signing_fees`, `no_budget_nation_bias`, `january_transfers_cl`, `short_fa_appeals`, `no_position_complaints`, `no_attribute_masking`, `manage_any_team` and the permit part of `non_eu_loans` and `no_eu_loan_rule`. They run and are set, and the code was read against the original's functions. Their effect in play was not seen.
+- `short_fa_appeals` and `no_position_complaints` act only when a human fines a player, gives a press talk or trains a player in a new position.
+- `retirements = none` empties under-21 squads over time. With `players_of_any_age` a player over 45 may play on until 61.
+- `more_regens` takes the literal factors 1.3, 1.5 and 1.9.
+- `b_team_clubs_50` showed its effect in a 2001 game only. In a 2010 game no pair stood over 48 players.
+- Real new players: one row of the list (Eliseu) has a wrong first club, a Portuguese player at Atletico Mineiro. The list leaves out the October 2003 and September 2005 databases as sources, so some players enter late. Two players whose names match a 3.9.68 player with no birth date are kept (Curtis Davies and Filip Djordjevic), and about 600 players have a game potential below the current ability they had when younger.
+- Inflation: in a game from 2026/27 a few clubs go further below zero than without it, and the ground upgrade at promotion counts seats twice in the original (0x599e9d), also with every option off, so a promoted small club pays more than its new ground needs. With inflation the cost scales with the rest.
+- The newest save with unreadable news loads an older save at Restore Last Saved Game.
+- A club that joins MLS in a running game can start with a thin squad (item 294), and a new game that starts in the season of a July finals tournament plays that edition again in its first year (item 303). Both are from 0.7.3.
+- A 0.7.4 item is not yet proved in play: the 2006/07 game past 21 June 2008 (issue 151 is not reproduced and its reporter's save is not here).
+- Windows and Linux: the Windows version was tested under Wine (start, new game, save, load, a two-game network run), and the Linux AppImage was started in a container (new game, four days, save). Neither was tested on a real machine of that system.
+
+### Tests
+
+- 215 of 215 ctests pass on the Mac at head fd6731f1. Fixes merged after that head (Turkish third tier 2006/07, OFC Champions League 2022, the N key, the ticket option label) were not rerun in the joint tests.
+- The same-save set against the 0.7.3 build, with Changing rules off, every rule option off and display options at default, run on fd6731f1: start.sav 32 checks, prematch.sav 32 checks, new games 30 checks, all equal. With Changing rules on the one difference is the planned one in a 2001 game: the third qualifying round of the Champions League draws with country protection, and the Asian club records are new.
+- Loads: a 0.7.3 save plays 3 days and saves, a 0.7.2 save and a 0.7.3 all-nations mid-season save load and save at day 0, and all rule options on saved, loaded and saved again give equal parts. A rules part that is too short, longer than the file or version 0 gives a box and no load. A rules part of version 2 with an unknown id loads and is written back equal.
+- Season games with every rule option off ran from the 2001, 2010, 2016 and 2025 starts for two to three seasons each, with a save and load each July. All passed.
+- Option block A (17 rule options) from the 2010 database for three seasons and block B (32 options, with `load_all_players`, `more_regens` 1.5 and `more_loans` 5) from the 2016 database to July 2019 passed with no box and no stuck league. A new game of block B with England only took 109 seconds to the first news, and 3 days took 10 seconds. A block A start took 17.3 seconds. No figure with `load_all_players` off on the same database exists.
+- Inflation and real new players together, from 2001/02 to July 2005: no box. 571 real players joined by July 2005, 3 of 150 due were missing, and the all-off control passed. A 2026/27 game with inflation on ran one season with no box. Clubs in debt 3,037 (off 3,087), one club above 250 million (off none), the English top division median balance 69.2 million (off 26.2 million), the lowest balance Chelsea at -36.9 million, clubs below -5 million 99 (off 3), and a weekly wage sum of 591 million (off 87 million).
+- Real new players, compressed entry (2001/02, all nations, 31 days): 3,137 of 3,734 joined, 1 was held, and 596 did not join because the test ran out of free agents to take over (250 a day, then 1 a day). No wrong birth date, potential or attribute range, and no club over 50. The attributes of the 596 and of the famous names were not checked against the database.
+- Quick Result: 12 of 12 matches in a row from one save (friendlies, the Charity Shield, a Premier League home and away match, a Champions Cup group match). No box, and the saved tactic, captain and set pieces equal after each. No extra time, shoot-out or two-leg tie came up.
+- Screens: the Rules tab and its scroll, Setup Game, stars, the three attribute colour values, rating colours, small cards, the assist mark, the GD column, three squad columns, large text, position colours, key attributes, the hidden page, any club's finances, open jobs, Restore Last Saved Game and the newest-first lists, Faster and Quick Result were looked at in classic and widescreen. Four faults of the first round (clean sheets on the wrong page, garbage in the bid amounts, a missing side bar label, cut labels in classic) were fixed and passed again.
+- Not run: the pause on a minor injury (the match stops and no injury line was shown), the wheel in the Options box, a cup tie table with GD, the second yellow card, a Quick Result with extra time or a shoot-out, search marks on a hidden-attribute player, reserve team stars, a job list over 100 rows, a window check while a holiday runs, a network game with rule options on, the speed figures, the 2025 soak beyond July 2028, and the long effect of the regen and goalkeeper options over ten seasons.
+- Effects per rule option were checked in games of one seed.
+
 ## 0.7.3 (pre-release)
 
 Leagues play their real promotion and relegation places in more nations, and closed leagues such as MLS and the A-League take and lose clubs in their real seasons. This release also adds squad numbers from 1 to 99 and fixes faults in the news, Save Game, history and competition screens. One new line in `settings.txt`: `squad_numbers_99`.
@@ -275,7 +490,7 @@ A save made by 0.7.0 does not load in 0.6.0 or 0.6.1: they stop with the box "Cu
 
 Fixes for 0.6.0: crashes at save and start, wrong names, and faster new games.
 
-- Saving a season game no longer crashes. The crash came most often at the first save of a 2002/03 game with several nations, and at an autosave on Linux. The save it left gave the box "index..cpp 5809" at its load. The season data now goes into the save before the old save is replaced. A save that a crash left without its season data now gives the box "This save is incomplete. Load an earlier save." in place of 5809.
+- Saving a season game no longer crashes. The crash came most often at the first save of a 2002/03 game with several nations, and at an autosave on Linux. The save it left gave the box "index.cpp 5809" at its load. The season data now goes into the save before the old save is replaced. A save that a crash left without its season data now gives the box "This save is incomplete. Load an earlier save." in place of 5809.
 - Linux: the AppImage no longer crashes after its window opens on Arch, CachyOS and other current systems. It now carries SDL 2.32.10.
 - Bosman Edition Options: the Save folder row shows the full path of the folder and has an Open folder button, which opens it in Finder, Explorer or your file manager. The Load Game screen has the same button.
 - Select Team and other screens show the division short names of the season, for example PL, CH, L1 and L2 for England from 2004/05, in place of the 2001 names PRM, D1, D2 and D3.
