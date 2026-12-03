@@ -72,6 +72,7 @@ static void note_text(uint32_t comp, int season, const char *word, const char *p
 void season_shape_form(uint32_t comp, int season, const char *form)
 {
     if (form && strlen(form) + sizeof "form:" > PIECE_MAX) {
+        fprintf(stderr, "recomp: format: a form of %zu characters is not kept: season %d, %.60s\n", strlen(form), season, form);
         lost++;
         return;
     }
