@@ -76,10 +76,33 @@ static int value_of(const RuleRow *r, int word) { return word > 0 ? r->first + w
 int rule_next_word(const RuleRow *r) { return season_code_on() ? options_enum(r->option) : 0; }
 int rule_game_word(const RuleRow *r) { return word_of(r, now.value[r->id]); }
 
+/* RECOMP_RULE_LOG=1 (a test aid): at exit, one line for each rule option with the number of times that the code of its
+ * sites got an answer that is not 0. A plain count: only the game's thread asks. */
+static unsigned long long reached[RULE_IDS];
+
+static void rule_log_end(void)
+{
+    for (int i = 0; i < rule_row_count; i++)
+        fprintf(stderr, "recomp: rule log: %s reached %llu\n", rule_rows[i].key, reached[rule_rows[i].id]);
+}
+
+static int rule_log(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char *v = getenv("RECOMP_RULE_LOG");
+        on = v && !strcmp(v, "1");
+        if (on) atexit(rule_log_end);
+    }
+    return on;
+}
+
 int rule_value(int id)
 {
     const RuleRow *r = row_of(id);
-    return r ? value_of(r, rule_game_word(r)) : 0;
+    int value = r ? value_of(r, rule_game_word(r)) : 0;
+    if (value && rule_log()) reached[id]++;
+    return value;
 }
 
 int rule_on(int id) { return rule_value(id) != 0; }
