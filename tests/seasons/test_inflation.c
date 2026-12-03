@@ -10,6 +10,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 Cpu cpu;
 Fpu fpu;
@@ -34,6 +35,8 @@ void rt_fatal(const char *fmt, ...) { printf("%s\n", fmt); exit(1); }
 #define MANAGER 0x4300u
 #define CONTRACTS 0x4400u
 #define NEWC 0x4800u
+#define PEOPLE 0xa000u
+#define STATES 0xa400u
 #define RECORD 0x5000u
 #define MATCH 0x5100u
 
@@ -44,6 +47,7 @@ static void add64(uint32_t a, int64_t v) { wr64(g_mem, a, rd64(g_mem, a) + (uint
 /* The stubs of the original. */
 static int64_t seen;
 static int clause_case, nested;
+static uint32_t person = STAFF;
 void f_004d0c60(void);
 void f_005968d0(void);
 void o_004d0c60(void)
@@ -53,7 +57,7 @@ void o_004d0c60(void)
 }
 void o_0085e960(void)
 {
-    uint32_t c = cpu.ecx, wage = rd32(g_mem, STAFF + 0x4eu);
+    uint32_t c = cpu.ecx, wage = rd32(g_mem, person + 0x4eu);
     seen = rt_arg(1);
     if (wage == 0 || wage > 15u * 1000u) wage = 2000;       /* as 0x85eb84 and 0x864550 */
     wr32(g_mem, c + 0x0cu, wage);
@@ -101,6 +105,20 @@ STUB(43f720)
 void o_004c0720(void) { seen = (int64_t)rd64(g_mem, FIN); }
 
 void f_0085e960(void);
+void f_004c7560(void);
+/* As 0x4c78a2: the contract of each person. */
+void o_004c7560(void)
+{
+    for (uint32_t i = 0; i < rd32(g_mem, 0xae2364u); i++) {
+        Cpu s = cpu;
+        cpu.esp = STACK, cpu.ecx = NEWC + i * 0x50u;
+        arg(0, PEOPLE + i * 0x6eu), arg(1, 8000000);
+        person = PEOPLE + i * 0x6eu;
+        f_0085e960();
+        cpu = s;
+    }
+    person = STAFF;
+}
 void f_00864550(void);
 void f_0059a5d0(void);
 void f_005999a0(void);
@@ -223,11 +241,11 @@ static void frames(void)
     CHECK(rd32(g_mem, CONTRACTS + 0x21u) == 33333333, "the clause stays");
     clause_case = 0;
 
-    /* The database sums never scale. */
+    /* 0x85e960 alone scales no wage: the field is at today's level (0x4c7560). */
     for (int32_t wage = 1; wage <= 100000; wage += 37) {
         contract(wage);
         if ((int32_t)rd32(g_mem, NEWC + 0x0cu) != wage || (int32_t)rd32(g_mem, STAFF + 0x4eu) != wage) {
-            CHECK(0, "a database wage comes out as it is");
+            CHECK(0, "a wage at today's level comes out as it is");
             break;
         }
     }
@@ -334,6 +352,70 @@ static void frames(void)
     option_on = 1;
 }
 
+/* A new game: the database wages go to the level of the start season, once. Person 0 is a player, 1 is staff with a
+ * kept wage of 1, 2 has no wage, 3 a wage above 15 x the rating, 4 the highest one that the test keeps. */
+static const int32_t db_wage[5] = { 700, 1, 0, 15001, 15000 };
+
+static void new_game(int season, int loaded)
+{
+    start_year = season;
+    date(170, season);
+    if (loaded) {
+        infl_data_forget();
+        for (uint32_t i = 0; i < 5; i++) wr32(g_mem, PEOPLE + i * 0x6eu + 0x4eu, (uint32_t)db_wage[i]);
+    }
+    f_004c7560();
+}
+
+static int wages_are(double w)
+{
+    int ok = 1;
+    for (uint32_t i = 0; i < 5; i++) {
+        uint32_t field = rd32(g_mem, PEOPLE + i * 0x6eu + 0x4eu), paid = rd32(g_mem, NEWC + i * 0x50u + 0x0cu);
+        int kept = db_wage[i] && db_wage[i] <= 15000;
+        ok &= (int32_t)field == llround(db_wage[i] * w) && (int32_t)paid == llround((kept ? db_wage[i] : 2000) * w);
+    }
+    return ok;
+}
+
+static void first_wages(void)
+{
+    double w = infl_factor(INFL_WAGE, 2026);
+    memset(g_mem + PEOPLE, 0, 5 * 0x6eu);
+    wr32(g_mem, 0xae23bcu, PEOPLE);
+    wr32(g_mem, 0xae2364u, 5);
+    wr32(g_mem, 0xae2d0cu, STATES);
+    for (uint32_t i = 0; i < 5; i++) {
+        wr32(g_mem, PEOPLE + i * 0x6eu, i);
+        wr32(g_mem, PEOPLE + i * 0x6eu + 0x39u, CLUB);
+        wr32(g_mem, STATES + i * 0x4fu, 0xffffffffu), wr32(g_mem, STATES + i * 0x4fu + 4u, 0xffffffffu);
+        for (uint32_t k = 0; k < 0x50u; k += 4) wr32(g_mem, NEWC + i * 0x50u + k, 0);
+    }
+    new_game(2001, 1);
+    CHECK(wages_are(1.0), "2001/02: the database wages");
+    new_game(2026, 1);
+    CHECK(wages_are(w) && near(w, 7.08, 0.005), "2026/27: the wage factor once");
+    new_game(2026, 0);
+    CHECK(wages_are(w), "a second new game on the same data: once");
+    new_game(2010, 0);
+    CHECK(wages_are(infl_factor(INFL_WAGE, 2010)), "the same data in another season: its factor once");
+    option_on = 0;
+    new_game(2026, 0);
+    CHECK(wages_are(1.0), "the same data with the option off: the database wages");
+    new_game(2026, 1);
+    CHECK(wages_are(1.0), "the option off: the database wages");
+    option_on = 1;
+    new_game(2026, 1);
+    /* A wage in a running game: the wage that sign_contract wrote does not scale. */
+    wr32(g_mem, PEOPLE + 0x4eu, 40000);
+    person = PEOPLE;
+    cpu.esp = STACK, cpu.ecx = NEWC;
+    arg(0, PEOPLE), arg(1, 8000000);
+    date(200, 2028);
+    f_0085e960();
+    CHECK(rd32(g_mem, NEWC + 0x0cu) == 40000 && rd32(g_mem, PEOPLE + 0x4eu) == 40000, "a later contract: no second factor");
+}
+
 int main(void)
 {
     g_mem = calloc(1, 0xb00000);
@@ -341,6 +423,7 @@ int main(void)
     table();
     limits();
     frames();
+    first_wages();
     if (!failed) printf("inflation: ok\n");
     return failed != 0;
 }

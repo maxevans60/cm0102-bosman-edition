@@ -14,7 +14,10 @@
 #define FINANCE_SIZE 0x167u
 #define STAFF_PLAYER 0x61u              /* the player record of a person, 0 for none */
 #define STAFF_CLUB 0x39u
-#define STAFF_WAGE 0x4eu                /* the database wage */
+#define STAFF_WAGE 0x4eu                /* the database wage; sign_contract 0x4cf720 sets it to the new wage (0x4d002f) */
+#define STAFF_TABLE 0xae23bcu
+#define STAFF_COUNT 0xae2364u
+#define STAFF_SIZE 0x6eu
 #define STAFF_VALUE 0x52u
 #define CLUB_STADIUM 0x69u
 #define CLUB_OWNS 0x6du                 /* byte: the club owns its stadium */
@@ -175,8 +178,9 @@ RT_WRAP(0085fc50, infl_desired_contract)
 
 void o_0085e960(void);
 
-/* STAFF_CONTRACT::generate_initial_contract 0x85e960, (this, staff, value), ret 8. A database wage that it keeps
- * (0x85eb75) comes out unchanged, or with the original's caps of some nations at today's level. */
+/* STAFF_CONTRACT::generate_initial_contract 0x85e960, (this, staff, value), ret 8. The wage at +0x4e is at today's
+ * level (0x4c7560 below), and the test against 15 x the rating (0x85eb84) sees it in 2001 pounds. A wage that it keeps
+ * comes out unchanged, or with the original's caps of some nations at today's level. */
 RT_WRAP(0085e960, infl_initial_contract)
 {
     if (!infl_on() || !rt_arg(0) || !rd32(g_mem, rt_arg(0) + STAFF_CLUB)) {     /* no club: no sum (0x85eaa4) */
@@ -190,6 +194,35 @@ RT_WRAP(0085e960, infl_initial_contract)
     infl_hold32(value, INFL_FEE);       /* the argument: 0x4c7560 gives the value at today's level */
     o_0085e960();
     infl_close(mark);
+}
+
+void o_004c7560(void);
+
+/* The wage factor that the wages of the staff table hold. */
+static double wages_at = 1.0;
+
+void infl_data_forget(void) { wages_at = 1.0; }
+
+/* CONTRACT_MANAGER::initialise_all_staff_contracts 0x4c7560: the first contract of each person of a new game, its one
+ * caller is create_game (0x829809). The database wages of every season are near the level of 2001, so they first go to
+ * the level of the start season, each person's once, players and staff. Every reader of +0x4e in the game is
+ * 0x85e960, and sign_contract writes today's wages there, so the field has one level. A new game that fails later (no
+ * disk space, 0x82981a) keeps the tables, so the next one sees which level they hold. */
+RT_WRAP(004c7560, infl_first_contracts)
+{
+    double now = infl_wage_now();
+    if (now != wages_at) {
+        uint32_t staff = rd32(g_mem, STAFF_TABLE);
+        int32_t n = (int32_t)rd32(g_mem, STAFF_COUNT);
+        for (int32_t i = 0; staff && i < n; i++, staff += STAFF_SIZE) {
+            int32_t wage = (int32_t)rd32(g_mem, staff + STAFF_WAGE);
+            if (wage <= 0) continue;                            /* 0: no wage */
+            wage = infl_sum(INFL_WAGE, (int32_t)infl_div(wage, wages_at), now);
+            wr32(g_mem, staff + STAFF_WAGE, (uint32_t)wage);
+        }
+        wages_at = now;
+    }
+    o_004c7560();
 }
 
 void o_005968d0(void);
