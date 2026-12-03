@@ -77,8 +77,10 @@ def main(argv):
         if struct.unpack_from("<hH", s, 0x10) != (DAYS[mo - 1] + d - 1, y):
             faults.append(f"{i}: born {struct.unpack_from('<hH', s, 0x10)}")
         want_nation = want["nation"] if want["nation"] in nations.values() else other.get(want["nation"], want["nation"])
-        if nations.get(struct.unpack_from("<i", s, 0x1a)[0]) != want_nation:
-            faults.append(f"{i}: nation {nations.get(struct.unpack_from('<i', s, 0x1a)[0])}, not {want_nation}")
+        got_nation = nations.get(struct.unpack_from("<i", s, 0x1a)[0])
+        # The game can move a player with two nations to the second one, when he plays for it.
+        if got_nation != want_nation and got_nation != want["nation2"]:
+            faults.append(f"{i}: nation {got_nation}, not {want_nation}")
         p = players[struct.unpack_from("<i", s, 0x61)[0]]
         if struct.unpack_from("<h", p, 7)[0] != int(want["pa"]):
             faults.append(f"{i}: PA {struct.unpack_from('<h', p, 7)[0]}, not {want['pa']}")
