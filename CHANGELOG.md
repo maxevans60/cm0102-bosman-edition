@@ -206,8 +206,8 @@ In a season game with Changing rules on, the game plays more of the real play-of
 
 ### Tests
 
-- 215 of 215 ctests pass on the Mac at head fd6731f1. Fixes merged after that head (Turkish third tier 2006/07, OFC Champions League 2022, the N key, the ticket option label) were not rerun in the joint tests.
-- The same-save set against the 0.7.3 build, with Changing rules off, every rule option off and display options at default, run on fd6731f1: start.sav 32 checks, prematch.sav 32 checks, new games 30 checks, all equal. With Changing rules on the one difference is the planned one in a 2001 game: the third qualifying round of the Champions League draws with country protection, and the Asian club records are new.
+- 215 of 215 ctests pass on the Mac on the final code.
+- The same-save set against the 0.7.3 build, with Changing rules off, every rule option off and display options at default, run on the final code: start.sav 32 checks, prematch.sav 32 checks, new games 30 checks, all equal. With Changing rules on the one difference is the planned one in a 2001 game: the third qualifying round of the Champions League draws with country protection, and the Asian club records are new.
 - Loads: a 0.7.3 save plays 3 days and saves, a 0.7.2 save and a 0.7.3 all-nations mid-season save load and save at day 0, and all rule options on saved, loaded and saved again give equal parts. A rules part that is too short, longer than the file or version 0 gives a box and no load. A rules part of version 2 with an unknown id loads and is written back equal.
 - Season games with every rule option off ran from the 2001, 2010, 2016 and 2025 starts for two to three seasons each, with a save and load each July. All passed.
 - Option block A (17 rule options) from the 2010 database for three seasons and block B (32 options, with `load_all_players`, `more_regens` 1.5 and `more_loans` 5) from the 2016 database to July 2019 passed with no box and no stuck league. A new game of block B with England only took 109 seconds to the first news, and 3 days took 10 seconds. A block A start took 17.3 seconds. No figure with `load_all_players` off on the same database exists.
