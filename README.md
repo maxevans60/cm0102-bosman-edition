@@ -37,15 +37,18 @@ Each download is ready to play. It includes the game files from the free release
 - Widescreen at 1280 × 800 in a resizable window with sharp scaling, or the original 800 × 600 layout.
 - Any season from 2001/02 to 2026/27, each with its own database, leagues, cups, European and international competitions, substitute rules, foreign player rules and transfer windows.
 - In a long game the rules change each July as they did in real life, with a news item that lists the changes. You can switch this off.
+- Real club counts, play-offs, play-outs, splits and cups by season in many nations. The changelog lists the formats that are not exact.
 - The 2001/02 tile has three versions of the official data: 3.9.60 (the default), 3.9.65 and 3.9.68.
 - A Custom database tile for your own database folder.
+- Network games with friends, online or on your own network, with no patch, VPN or router setting. Mac, Windows and Linux players play in one game.
+- A Rules tab with 37 rule options, for example inflation, real new players and no foreign player limits. Each rule option is off by default, and a game keeps its rules for its whole life.
 - Best XI and squad depth on one screen, and an Assistant that picks the best, fittest or under-21 team.
-- Clickable player and club names, coloured attributes, condition and morale.
-- Holiday until the next match, faster holiday days and a Fastest commentary speed.
-- Save names with your club or national team and the date, with the last three copies of each save kept as backups.
+- Clickable player and club names, three styles of attribute colours, rating colours, larger text, condition and morale.
+- Quick result on match day, holiday until the next match, faster holiday days and Faster and Fastest commentary speeds.
+- Save names with your club or national team and the date, the last three copies of each save kept as backups, and Restore Last Saved Game on the front screen.
 - Keyboard shortcuts, and a window that reopens where you left it.
 
-Every feature is a line in `settings.txt` in the save folder and can be switched off. In the base game (2001/02, 3.9.68, changing rules off) no feature changes a match result. The [site](https://maxevans60.github.io/cm0102-bosman-edition/#questions) lists every setting and its default.
+Every option has a row in Bosman Edition Options and a line in `settings.txt` in the save folder. In the base game (2001/02, 3.9.68, Changing rules off and every rule option off) no feature changes a match result. The [site](https://maxevans60.github.io/cm0102-bosman-edition/#questions) lists every setting and its default.
 
 ## Install
 
