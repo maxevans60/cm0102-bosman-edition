@@ -1,6 +1,8 @@
 /* The monkey manager (speed track H5): test runs only. Without RECOMP_MONKEY every function here returns at once and
  * changes nothing.
  *
+ * RECOMP_MONKEY_ONLY=<kind>,...: only these kinds of action. RECOMP_MONKEY_DEBUG=1: each click and detail at once.
+ *
  * RECOMP_MONKEY=<seed>: at the first human turn of each game day (testrun.c, before the original turn 0x5cde40) the
  * human manager does RECOMP_MONKEY_ACTIONS (default 3) random actions through the game's own screens. He is on
  * holiday only for the turn itself, so the days still pass with no input, and off holiday between turns, so the
@@ -43,7 +45,8 @@
  *                    id 2 (Yes) of its input 0x8f8450
  *   contract         0x4dd0f0 contract_screens_offer_contract_to_staff (own player, 0, 1, 0), as the profile
  *                    screen calls it, then random clicks on the role screen 0x4ddf20 and the screens after it
- *   apply            0x6b19d0 open_apply_for_job_screen (club), then id 2 of its input 0x6b1c30, which calls
+ *   apply            the club screen 0x453d60 and its Apply for Job button (0x65), which opens
+ *                    0x6b19d0 open_apply_for_job_screen (club), then id 2 of its input 0x6b1c30, which calls
  *                    MANAGER_MANAGER 0x69ca00 (club, manager). Only for a club with no manager
  *                    (database_get_club_manager 0x53ca90 is 0) that club_can_be_managed 0x544820 allows, as the
  *                    club screen's Apply button (0x482a40)
@@ -108,7 +111,6 @@
 #define OPEN_BID 0x008e9350u
 #define OPEN_LIST 0x008f8120u
 #define OPEN_CONTRACT 0x004dd0f0u
-#define OPEN_APPLY 0x006b19d0u
 #define CLUB_MANAGER 0x0053ca90u
 #define CLUB_CAN_MANAGE 0x00544820u
 #define SWAP_SLOTS 0x008973e0u
@@ -130,7 +132,7 @@ enum { A_SQUAD, A_FINANCES, A_PLAYER, A_CLUB, A_NEWS, A_TACTICS, A_TRAINING, A_J
        A_CONTRACT, A_APPLY, A_SWAP, A_TRAIN, A_KINDS };
 static const char *const NAMES[A_KINDS] = {"squad", "finances", "player", "club", "news", "tactics", "training",
                                            "jobs", "bid", "answer", "list", "contract", "apply", "swap", "train"};
-static const int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4};
+static int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4};
 
 static int debug, on = -1, per_day = 3, last_day = -1, count;
 static uint64_t rng;
@@ -575,8 +577,13 @@ static int act(int kind, uint32_t manager, uint32_t club)
     case A_APPLY:
         if (!(c = vacancy(club))) return 0;
         add(" club %d", club_id(c));
-        { uint32_t a[1] = {c}; call(OPEN_APPLY, 1, a); }
+        /* Through the club screen, as a person does: its build 0x454900 shows Apply for Job (id 0x65) by
+         * add_club_screen_action_button 0x482a40, and handle_club_screen_action 0x482d10 opens 0x6b19d0. */
+        { uint32_t a[5] = {c, 0, 0, 0, 0}; call(OPEN_CLUB, 5, a); }
         if (rt_unwinding || !build()) return 1;
+        { static const int APPLY_BUTTON[] = {0x65};
+          if (!shown_id(APPLY_BUTTON, 1)) { add(" no button"); return 0; }
+          press(0x65); }
         follow();
         return 1;
     case A_SWAP: {
@@ -615,6 +622,17 @@ static int monkey_on(void)
             const char *a = getenv("RECOMP_MONKEY_ACTIONS");
             if (a && *a) per_day = atoi(a);
             debug = getenv("RECOMP_MONKEY_DEBUG") != NULL;
+            /* RECOMP_MONKEY_ONLY=<kind>,<kind>...: only these kinds, with their weights (to replay one flow). */
+            const char *only = getenv("RECOMP_MONKEY_ONLY");
+            if (only && *only)
+                for (int k = 0; k < A_KINDS; k++) {
+                    const char *p = strstr(only, NAMES[k]);
+                    size_t n = strlen(NAMES[k]);
+                    int hit = 0;
+                    for (; p; p = strstr(p + 1, NAMES[k]))
+                        if ((p == only || p[-1] == ',') && (p[n] == 0 || p[n] == ',')) hit = 1;
+                    if (!hit) WEIGHTS[k] = 0;
+                }
             fprintf(stderr, "recomp: monkey: seed %llu, %d actions a day\n", (unsigned long long)rng, per_day);
         }
     }
