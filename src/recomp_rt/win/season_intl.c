@@ -2178,11 +2178,24 @@ static void repair_ofc_club(void)
     }
 }
 
+/* The OFC Nations Cup whose one group of 4 was drawn on the original's set-up (season_intl_ofc_loaded). */
+static void repair_ofc_one_group(void)
+{
+    uint32_t table = rd32(g_mem, COMP_TABLE);
+    int slots = (int)rd32(g_mem, COMP_SLOTS);
+    if (!readable(table) || slots <= 0 || slots > 100000) return;
+    for (int i = 0; i < slots && !rt_unwinding; i++) {
+        uint32_t obj = rd32(g_mem, table + 4u * (uint32_t)i);
+        if (readable(obj)) season_intl_ofc_loaded(obj);
+    }
+}
+
 static void intl_loaded(int start_year)
 {
     intl_sides(start_year);
     if (!rt_unwinding) repair_idle();
     if (!rt_unwinding) repair_ofc_club();
+    if (!rt_unwinding) repair_ofc_one_group();
     for (int i = 0; i < season_intl_marks_count() && !rt_unwinding; i++) {
         uint32_t obj = season_intl_mark_object(i);
         if (obj && rd32(g_mem, obj) == EUROQ_VTABLE) rt_euroq_rules(obj);
