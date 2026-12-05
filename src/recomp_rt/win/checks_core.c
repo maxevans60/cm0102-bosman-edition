@@ -45,7 +45,7 @@ const char *const checks_names[] = {
     "ban_nation",           /* 7  F019: a ban index entry under neither of the player's nations (discipline 1149) */
     "table_club",           /* 8  F024 F058 F092: a filled table with an empty row, or a row that is not a club */
     "table_twice",          /* 9  F042 F037: one club in two rows of a table */
-    "table_count",          /* 10 F024..F028 F031 F050: a division holds fewer clubs than its table's rows */
+    "table_count",          /* 10 F024..F028 F031 F050: a division holds fewer clubs than its table's rows (not a joint table) */
     "league_one_club",      /* 11 F047: a league or group of one club, 0 matches a club (league_stage 533) */
     "stage_index",          /* 12 F045: the current stage outside the stage array, or no stage object */
     "fixture_no_club",      /* 13 F067 F068: an unplayed fixture of the next 7 days with no home or away club */
@@ -328,8 +328,15 @@ static void check_comps(uint32_t mask)
             readable(rec) && r32(rec) == (uint32_t)id) {
             /* Fewer only: a division of groups or zones (Brazilian Serie C, Belgian Third Division, Ykkonen, Russian
              * Second League B in the calibration run) holds more clubs than the one table of its object. */
+            /* A joint table holds clubs of another division by design (the J2/J3 100 Year Vision League of 2026: 40
+             * rows, 20 clubs of J2 and 20 of J3, fan-out leg 2025): left out. */
             uint32_t first = r32(rows);
-            if (club_row(first) >= 0 && r32(first + 0x57) == rec && records[id] < n)
+            int joint = 0;
+            for (int i = 0; i < n && !joint; i++) {
+                uint32_t c = r32(rows + 0x3bu * (uint32_t)i), d = club_row(c) >= 0 ? r32(c + 0x57) : 0;
+                joint = readable(d) && d != rec && r32(d) != r32(CHK_KEY_LOWER);
+            }
+            if (!joint && club_row(first) >= 0 && r32(first + 0x57) == rec && records[id] < n)
                 fail("table_count", key2((uint32_t)id, (uint32_t)records[id]), "%s record %d: table of %d clubs, the "
                      "division holds %d", name_at(rec + 4, nm), id, n, records[id]);
         }

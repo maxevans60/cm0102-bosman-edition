@@ -32,7 +32,7 @@ static void good(void)
     heap = HEAP;
     w16(CHK_GAME_DATE, 10);
     w16(CHK_GAME_DATE + 2, 2002);
-    /* One nation: its senior and under-21 sides are clubs 2 and 3. */
+    /* One nation: its senior and under-21 sides are clubs 3 and 4. */
     NAT = alloc(0x200);
     w32(NAT, 7);
     m[NAT + 0x11c] = 1;
@@ -41,10 +41,10 @@ static void good(void)
     for (uint32_t i = 0; i < 4; i++) w32(REC_ID(i), i);
     strcpy((char *)m + REC_ID(1) + 4, "Test League");
     strcpy((char *)m + REC_ID(2) + 4, "Test Cup");
-    CL = alloc(4 * CHK_CLUB_SIZE);
+    CL = alloc(5 * CHK_CLUB_SIZE);
     w32(CHK_CLUBS, CL);
-    w32(CHK_CLUB_COUNT, 4);
-    for (uint32_t i = 0; i < 4; i++) {
+    w32(CHK_CLUB_COUNT, 5);
+    for (uint32_t i = 0; i < 5; i++) {
         w32(CLUB(i), i);
         sprintf((char *)m + CLUB(i) + 4, "Club %u", i);
         w32(CLUB(i) + 0x53, NAT);
@@ -175,7 +175,7 @@ static void bad(int i)
     case 13: w32(FX + 0x20, 0); break;                            /* no away club */
     case 14: m[FX + 0x42] = 1; break;                             /* stage 1, current stage 0 */
     case 15: w32(LIST + 4, CLUB(0)); break;                       /* club 0 twice in the entrant list */
-    case 16: w32(CHK_KEYS2_FIRST, 4); break;                      /* row 4 of 4 clubs */
+    case 16: w32(CHK_KEYS2_FIRST, 9); break;                      /* row 9 of 5 clubs */
     case 17: w16(LEAGUE + 0x40, 2000); break;                     /* edition 2000 in season 2002 */
     }
 }
@@ -206,7 +206,7 @@ int main(void)
         failed++;
     }
     /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division, and a player with no club in the squad of a club with no division, and a virtual player of a human's club, are not faults. */
+     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, and a joint table of two divisions, are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -216,11 +216,14 @@ int main(void)
     w32(CLUB(2) + 0x57, REC_ID(3));
     w32(CLUB(2) + 0x53, 0);
     w32(CHK_NATION_COUNT, 0);                  /* so club 2 is not a national side */
+    w16(LEAGUE + 0x3e, 3);                     /* a joint table: club 4 of another division (record 0) in row 2 */
+    w32(ROWS + 2 * 0x3b, CLUB(4));
+    w32(CLUB(4) + 0x57, REC_ID(0));
     w32(CLUB(3) + 0xd7, STAFF(5));             /* club 3 (no division, an All-Star side) holds staff 5, no club */
     w32(STAFF(29) + 0x39, CLUB(0));            /* staff 29 (a human, one of the last 16 ids) manages club 0 */
     w32(CLUB(0) + 0xd7 + 40, VIRT);            /* the club a human views holds a virtual player */
     if (checks_run(&c, all)) {
-        printf("FAIL  an empty stage table or a ranking stage fails: %s\n", last);
+        printf("FAIL  a normal state fails: %s\n", last);
         failed++;
     }
     for (int i = 0; i < checks_count; i++) {
