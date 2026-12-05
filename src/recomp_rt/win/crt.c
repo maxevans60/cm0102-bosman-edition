@@ -265,6 +265,7 @@ RT_WRAP(00946464, bsearch)
  * lists that grow by one row and are sorted again each time, as 0x7c6a30 does. Gives the exit code: 0
  * when all are equal. */
 int hot_loops_self_test(void);
+int turbo_self_test(void);
 int ftol_self_test(void);
 int rt_call_cache_self_test(void);
 
@@ -464,7 +465,8 @@ int qsort6_self_test(void)
     int hot = hot_loops_self_test();                 /* hot_loops.c */
     int ftol = ftol_self_test();                     /* below */
     int calls = rt_call_cache_self_test();           /* rt.c */
-    return test_fails || hot || ftol || calls ? 1 : 0;
+    int turbo = turbo_self_test();                   /* turbo.c */
+    return test_fails || hot || ftol || calls || turbo ? 1 : 0;
 }
 
 /* _ftol 0x945640, the MSVC 6 float to integer call (0.6.2 item 110). It takes ST(0), pops it and gives the

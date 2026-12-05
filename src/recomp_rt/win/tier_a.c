@@ -64,6 +64,7 @@
  * 0x90cfc0, so the instant result itself takes no draw of the game. */
 #include "win.h"
 #include "tier_a.h"
+#include "turbo.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -261,11 +262,13 @@ RT_WRAP(008c5880, tier_a_transfer_daily_update)
     o_008c5880();
 }
 
-/* update_club_shortlist and make_club_bids, thiscall (club), ret 4: only for a short club (short_club). */
+/* update_club_shortlist and make_club_bids, thiscall (club), ret 4: only for a short club (short_club). The test
+ * turbo (turbo.c) may skip a call of the day loop when Tier A is off. */
 RT_WRAP(0083a730, tier_a_update_club_shortlist)
 {
     int run = tier_a_in_play() && short_club(rt_arg(0));
     if (rt_unwinding) return;
+    if (!run && turbo_skip_update(rt_arg(0))) { rt_ret_stdcall(0, 1); return; }   /* the test turbo, turbo.c */
     if (run || !skip(1, 0)) o_0083a730();
 }
 
@@ -273,6 +276,7 @@ RT_WRAP(0084a020, tier_a_make_club_bids)
 {
     int run = tier_a_in_play() && short_club(rt_arg(0));
     if (rt_unwinding) return;
+    if (!run && turbo_skip_bids(rt_arg(0))) { rt_ret_stdcall(0, 1); return; }     /* the test turbo, turbo.c */
     if (run || !skip(1, 0)) o_0084a020();
 }
 

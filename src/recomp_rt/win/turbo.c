@@ -1,0 +1,302 @@
+/* The test turbo RECOMP_TURBO=<level> (test only, never a game option). Read once, off by default. Off, every hook
+ * below runs the original at once, so the game is the same (Q152). On, the AI transfer market of the day loop does
+ * less work, so a long test run reaches its years sooner. The game is not the same: the market keeps moving, but
+ * each club looks for players on fewer days. A test aid like RECOMP_TIER_A (tier_a.c).
+ *
+ * Why the market. A profile of 60 game days from July 2002 with all nations (run-logs/speed-bench) gave
+ * Shortlist_Manager::fill_shortlist_slot 0x83f3a0 72% of the main thread. The day loop's calls of
+ * update_club_shortlist 0x83a730 (at 0x5cdd15) and make_club_bids 0x84a020 (at 0x5cdd6d) held 51% and 23%; they
+ * reach 0x83f3a0 through allocate_transfer_budget 0x83b6e0 and update_staff_status 0x843e10.
+ *
+ * The club loop of the day loop, 0x5cdc4e..0x5cdd83 (only when the flag 0x9cd1f8 is set and 0xae2c88 is clear). For
+ * each club in the random order of [0xae2d1c] with a nation (+0x53, 0x5cdcb4), with ebx the Shortlist_Manager
+ * ([[0xde1f54] + 0x856], 0x5cdc70) and ebp the club's 9-byte row of [ebx + 0xdc] (index the club id +0, 0x5cdcc3):
+ * - the counter byte row+8 goes up by one to at most 200 (0x5cdcce..0x5cdcd7);
+ * - count_slots_with_bids 0x844540 (club, -1) at 0x5cdcdf. update_club_shortlist runs at once when it gives 0 and
+ *   the state byte row+4 is 2 (0x5cdce4..0x5cdcec), else when the counter is above 30 + random(70) and random(5)
+ *   is 0 (0x5cdcee..0x5cdd10);
+ * - make_club_bids runs every day for a club of a nation with no loaded leagues (nation +0x11c clear, 0x5cdd1d)
+ *   and a reputation (+0x80) above 0x186a (0x5cdd27), and for a club of a loaded nation whose division (+0x57) is
+ *   not the one of [0x9cf764] (0x5cdd46..0x5cdd56). Every other club bids on one day in 7, when the day's
+ *   random(2) [esp+0x34] (0x5cdc76) plus the club's index is a multiple of 7 (0x5cdd32..0x5cdd42).
+ *
+ * Level 1: each club runs its market work on one day in TURBO_EVERY, its own turbo day, when the club id plus the
+ * game day is a multiple of TURBO_EVERY. The ids spread the clubs over the days, so the market moves every day.
+ * - make_club_bids from 0x5cdd6d runs only on the club's turbo day for a club that bids every day. A club that
+ *   bids on one day in 7 already keeps the original's days.
+ * - update_club_shortlist from 0x5cdd15 on another day is skipped, and the club is marked. On its turbo day a
+ *   marked club runs it once, from the hook of 0x844540 at 0x5cdcdf, before the original's count. So a club runs
+ *   it at most once in TURBO_EVERY days, and only after a day on which the original would have run it.
+ * The marks live in this program only: a load starts with none.
+ *
+ * Level 2: level 1 plus a cap of TURBO_CAP rows on each position list that fill_shortlist_slot reads for one slot
+ * (see the cap below).
+ *
+ * Measured (run-logs/speed-turbo, 60 game days from the save of July 2002 with all nations, four games at once, the
+ * same program with the turbo off as the reference): level 1 took 0.76 of the time with 77% of the transfers
+ * (finalise_transfer 0x8c9390), level 2 0.62 with 55%. Variants not kept: level 1 with no marks (a skipped update is
+ * lost) 0.60 with 54%; a cap that shows the 48 most valuable rows the budget pays for 0.55 with 38%, and 256 of them
+ * 0.52 with 47%; a random window of 256 rows 0.59 with 45%. After level 2 with the cap of 48 the market was a quarter of
+ * a day: matches (0x6b4360) 21%, background matches (0x84be20) 15% and the daily staff pass (0x5ce2d0) 15%. */
+#include "win.h"
+#include "tier_a.h"
+#include "turbo.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define GAME_MADE 0xdd711cu   /* not 0 when the game is made (tier_a.c cites the writes) */
+#define TURBO_EVERY 7
+#define MAX_CLUBS 65536
+
+int turbo_level(void)
+{
+    static int level = -1;
+    if (level < 0) {
+        const char *v = getenv("RECOMP_TURBO");
+        level = v ? atoi(v) : 0;
+        if (level < 0) level = 0;
+        if (level > 2) level = 2;
+        if (level) fprintf(stderr, "recomp: test turbo level %d: each club runs its market on one day in %d\n", level,
+                           TURBO_EVERY);
+    }
+    return level;
+}
+
+static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
+
+static int game_day(void)
+{
+    return (int16_t)rd16(g_mem, 0xae2c92u) * 366 + (int16_t)rd16(g_mem, 0xae2c90u);   /* year and day of the year */
+}
+
+static uint8_t marked[MAX_CLUBS];
+static int ran_on[MAX_CLUBS];             /* the game day + 1 of the last update run by the turbo, 0 none */
+
+static int club_id(uint32_t club)
+{
+    uint32_t id = rd32(g_mem, club);      /* the club id +0, as 0x83a738 and 0x844567 index the rows with it */
+    return id < MAX_CLUBS ? (int)id : -1;
+}
+
+static int turbo_day(int id) { return (id + game_day()) % TURBO_EVERY == 0; }
+
+/* Counts for the log, written each game day of a new month. */
+static long n_win, n_rows, n_shown;
+static long n_upd_run, n_upd_skip, n_upd_late, n_bid_run, n_bid_skip;
+static int last_month_day = -1;
+
+static void log_counts(void)
+{
+    int day = game_day();
+    if (last_month_day >= 0 && day - last_month_day < 30) return;
+    if (last_month_day >= 0)
+        fprintf(stderr, "recomp: turbo %d..%d: updates %ld run, %ld put off, %ld late; bids %ld run, %ld skipped; "
+                "lists %ld, rows %ld, shown %ld\n", last_month_day, day, n_upd_run, n_upd_skip, n_upd_late,
+                n_bid_run, n_bid_skip, n_win, n_rows, n_shown);
+    last_month_day = day;
+    n_upd_run = n_upd_skip = n_upd_late = n_bid_run = n_bid_skip = n_win = n_rows = n_shown = 0;
+}
+
+int turbo_skip_update(uint32_t club)
+{
+    if (!in_play() || rd32(g_mem, cpu.esp) != 0x5cdd1au) return 0;
+    int id = club_id(club);
+    if (id < 0) return 0;
+    log_counts();
+    if (!turbo_day(id)) {
+        marked[id] = 1;
+        n_upd_skip++;
+        return 1;
+    }
+    if (ran_on[id] == game_day() + 1) return 1;          /* run today already, from the hook of 0x844540 */
+    marked[id] = 0;
+    n_upd_run++;
+    return 0;
+}
+
+/* 1 when the day loop's club makes bids every day (0x5cdd1a..0x5cdd56, cited at the top). */
+static int bids_daily(uint32_t club)
+{
+    uint32_t nation = rd32(g_mem, club + 0x53);
+    if (!g_mem[nation + 0x11c]) return (int16_t)rd16(g_mem, club + 0x80) > 0x186a;
+    uint32_t div = rd32(g_mem, club + 0x57);
+    return div && rd32(g_mem, div) != rd32(g_mem, 0x9cf764u);
+}
+
+int turbo_skip_bids(uint32_t club)
+{
+    if (!in_play() || rd32(g_mem, cpu.esp) != 0x5cdd72u) return 0;
+    int id = club_id(club);
+    if (id < 0 || !bids_daily(club)) return 0;
+    if (turbo_day(id)) { n_bid_run++; return 0; }
+    n_bid_skip++;
+    return 1;
+}
+
+/* count_slots_with_bids 0x844540, thiscall (club, slot kind), ret 8. From the club loop (0x5cdcdf) on the club's
+ * turbo day, a marked club first runs update_club_shortlist (thiscall (club), ret 4, ecx the same Shortlist_Manager
+ * as at 0x5cdd13). */
+void o_00844540(void);
+
+RT_WRAP(00844540, turbo_count_slots_with_bids)
+{
+    if (in_play() && rd32(g_mem, cpu.esp) == 0x5cdce4u) {
+        uint32_t club = rt_arg(0);
+        int id = club_id(club);
+        if (id >= 0 && marked[id] && turbo_day(id)) {
+            Cpu saved = cpu;
+            uint32_t a[1] = {club};
+            marked[id] = 0;
+            ran_on[id] = game_day() + 1;
+            n_upd_late++;
+            rt_callback(0x83a730u, 1, a);
+            if (rt_unwinding) return;
+            cpu = saved;
+        }
+    }
+    o_00844540();
+}
+
+/* Level 2: the cap. fill_shortlist_slot 0x83f3a0 (thiscall (slot, club, excluded), ret 0xc) looks at every row of
+ * the position lists of the slot's positions, from bl to [esp+0xe] (0x83f9da..0x840aad), and keeps the best
+ * candidate; it never stops early. The lists of the Shortlist_Manager (this, ecx): 16 positions, list pointers
+ * +0x18 (rows for a transfer) and +0x58 (rows for a loan), one row count for both at +0x98 (read at 0x83f9e4,
+ * 0x83f9fc). The transfer or loan choice is [esp+0x33]: the slot's bit 0 of +0x24 for a player slot (type +0 0xb,
+ * 0x83f8f7..0x83f90c). A row is 12 bytes: the staff index +0, +4, a key +8. sort_position_lists 0x83a780 sorts each
+ * list by +8, then +4 (the compare 0x83b670, sorts at 0x83a994 and 0x83a9ad); in a transfer list +8 is the value of
+ * the player (his asking price +0x52, 0x83a819, or 0 with no contract, 0x83a886). A transfer row whose value times
+ * [0x968de8] is above the slot's budget +7 is passed over (0x83fb97..0x83fbad), so in a sorted list all rows past the
+ * last one the club can pay for are passed over. In August 2002 a list held about 10,600 rows.
+ * The cap shows fill_shortlist_slot a window of each list for one slot: for a transfer TURBO_CAP rows in a row,
+ * from a random start, of the rows that the budget pays for (the rows past them it passes over in any case), for a
+ * loan the first TURBO_CAP rows
+ * (the lowest keys: -1000 for a player listed for loan, 0x83a920). The window is set when the slot's position index
+ * is known, at the call of shortlist_position_mask_to_index 0x83bd00 at 0x83f8c2, which is made only for a player
+ * slot. Every call of fill_shortlist_slot comes from allocate_transfer_budget 0x83b6e0 (the one call 0x83bab7) or
+ * from itself (0x840d46, the retry for a loan), so the wrap of 0x83b6e0 keeps the 48 words at its start and puts them
+ * back at its end. The lists are then the same as before for every other reader (the build 0x839e60, the sort
+ * 0x83a780 and the save, 0x83ad83). */
+#define TURBO_CAP 1024
+#define LIST_WORDS 48                       /* +0x18..+0xd4: 16 transfer lists, 16 loan lists, 16 counts */
+
+/* splitmix64 of the host, as in tier_a.c: the window takes no random number of the game. */
+static uint64_t rng_state = 0x7475726230ull;
+
+static uint64_t rng_next(void)
+{
+    uint64_t z = (rng_state += 0x9e3779b97f4a7c15ull);
+    z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;
+    z = (z ^ (z >> 27)) * 0x94d049bb133111ebull;
+    return z ^ (z >> 31);
+}
+
+/* The window of one list of n rows (12 bytes each, the key +8 sorted from low to high): its first row, and in *hi
+ * the row after its last. A transfer list: the rows whose key times k is not above the budget, the rows from 0 to
+ * the first one above (0x83fb97..0x83fbad passes over the rest), and of these TURBO_CAP in a row from a random
+ * start r. A loan list: its first TURBO_CAP rows. */
+uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, double budget, uint64_t r, uint32_t *hi)
+{
+    uint32_t lo = 0, end = n;
+    if (!loan) {
+        uint32_t a = 0, b = n;
+        while (a < b) {
+            uint32_t m = a + (b - a) / 2;
+            int32_t key;
+            memcpy(&key, rows + 12 * (size_t)m + 8, 4);
+            if ((double)key * k > budget) b = m; else a = m + 1;
+        }
+        end = a;
+        if (end > TURBO_CAP) {
+            lo = (uint32_t)(r % (end - TURBO_CAP + 1));
+            end = lo + TURBO_CAP;
+        }
+    } else if (end > TURBO_CAP)
+        end = TURBO_CAP;
+    *hi = end;
+    return lo;
+}
+
+static int depth;                           /* the calls of 0x83b6e0 open now */
+static uint32_t whole[LIST_WORDS];          /* the 48 words at the start of the outermost one: the whole lists. A
+                                               window is cut from these, as an inner call (0x843e10 at 0x83f968,
+                                               the retry at 0x840d46) starts with the window of the outer slot */
+
+void o_0083b6e0(void);
+
+RT_WRAP(0083b6e0, turbo_allocate_transfer_budget)
+{
+    if (turbo_level() < 2 || !in_play()) { o_0083b6e0(); return; }
+    uint32_t mgr = cpu.ecx, keep[LIST_WORDS];
+    for (int i = 0; i < LIST_WORDS; i++) keep[i] = rd32(g_mem, mgr + 0x18 + 4u * (uint32_t)i);
+    if (!depth++) memcpy(whole, keep, sizeof whole);
+    o_0083b6e0();
+    depth--;
+    for (int i = 0; i < LIST_WORDS; i++) wr32(g_mem, mgr + 0x18 + 4u * (uint32_t)i, keep[i]);
+}
+
+void o_0083bd00(void);
+
+RT_WRAP(0083bd00, turbo_position_index)
+{
+    if (depth && turbo_level() >= 2 && in_play() && rd32(g_mem, cpu.esp) == 0x83f8c7u) {
+        uint32_t mgr = cpu.ecx;                  /* [esp+0x10] of 0x83f3a0, loaded at 0x83f8bd */
+        uint32_t slot = rd32(g_mem, cpu.ebp + 8);
+        int loan = g_mem[slot + 0x24] & 1;
+        double k, budget = (double)(int32_t)rd32(g_mem, slot + 7);
+        memcpy(&k, g_mem + 0x968de8u, 8);
+        for (uint32_t p = 0; p < 16; p++) {
+            uint32_t list = whole[p + (loan ? 16 : 0)], n = whole[32 + p];
+            if ((int32_t)n <= 0) continue;
+            uint32_t lo, hi = lo = 0;
+            if (list < 0x10000u || (uint64_t)list + 12ull * n > 0xfff00000ull) continue;     /* as transfer_log.c readable */
+            lo = turbo_window(g_mem + list, n, loan, k, budget, rng_next(), &hi);
+            n_win++, n_rows += n, n_shown += hi - lo;
+            wr32(g_mem, mgr + (loan ? 0x58 : 0x18) + 4 * p, list + 12 * lo);
+            wr32(g_mem, mgr + 0x98 + 4 * p, hi - lo);
+        }
+    }
+    o_0083bd00();
+}
+
+/* The self-test of turbo_window (RECOMP_QSORT_TEST, crt.c, the ctest qsort6): sorted lists of 0 to 3,000 rows with
+ * equal, negative and zero keys and budgets equal to a key, against a count of the rows one by one. Returns 1 when one differs. */
+int turbo_self_test(void)
+{
+    static uint8_t rows[3000 * 12];
+    uint64_t seed = 12345;
+    int lists = 0, fails = 0;
+    for (int t = 0; t < 4000; t++) {
+        seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+        uint32_t n = (uint32_t)(seed >> 33) % (t < 2000 ? 3000u : 40u);
+        if (t % 11 == 0) n = TURBO_CAP - 2 + (uint32_t)(t / 11) % 4;  /* the edge of the cap */
+        int32_t key = (int32_t)((seed >> 20) % 2000) - 1000;
+        for (uint32_t i = 0; i < n; i++) {
+            seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+            if ((seed >> 60) < 6) key += (int32_t)((seed >> 33) % 50000);    /* else an equal key */
+            memcpy(rows + 12 * (size_t)i + 8, &key, 4);
+        }
+        int loan = t % 5 == 0;
+        double k = 1.0 + (double)(t % 7) / 4, budget = (double)((int64_t)(seed >> 34) % 3000000) - 1000;
+        if (t % 11 == 0) budget = 1e18;                             /* the budget pays for every row */
+        else if (n && t % 3 == 0) {                                      /* a budget equal to a row's key times k */
+            int32_t v;
+            memcpy(&v, rows + 12 * (size_t)((seed >> 40) % n) + 8, 4);
+            budget = (double)v * k;
+        }
+        uint32_t hi, lo = turbo_window(rows, n, loan, k, budget, seed, &hi);
+        uint32_t pay = 0;                                           /* the rows the budget pays for, one by one */
+        for (uint32_t i = 0; i < n; i++) {
+            int32_t v;
+            memcpy(&v, rows + 12 * (size_t)i + 8, 4);
+            if ((double)v * k <= budget) pay = i + 1;
+        }
+        uint32_t end = loan ? n : pay, want = end < TURBO_CAP ? end : TURBO_CAP;
+        int ok = hi - lo == want && hi <= end && (loan ? lo == 0 : 1);
+        fails += !ok;
+        lists++;
+    }
+    fprintf(stderr, "turbo test: %d windows, %d differ\n", lists, fails);
+    return fails != 0;
+}

@@ -128,6 +128,10 @@ _Avoid_: emulation test, golden test
 A test run to a far year that plays only the competitions: calendar, draws, entrants, league tables, season changes, history, finances, retirements, new players and contracts. Results come at once from club and nation reputation. It skips the transfer market, background matches, new injuries and AI manager moves. A full AI club lets its weakest players over 21 go, because Tier A has no sales, and an AI club of a played league with fewer than 15 players runs its own market, because Tier A has no signings. The Tier A switch `RECOMP_TIER_A=1` turns it on.
 _Avoid_: fast mode, fast-forward mode, competition-only run
 
+**Test turbo**:
+A test switch `RECOMP_TURBO=1` or `2` that makes the AI transfer market of each game day do less work, so a long test run is faster. Level 1: each club looks for players and makes bids on one day in 7. Level 2 also shows the shortlist search a part of each position list. The game is not the same and clubs sign fewer players. It is never a game option.
+_Avoid_: fast mode, turbo mode
+
 **Tier B run**:
 A test run to a far year with the full game world, to check player pools, managers, money, save size and speed over many decades.
 _Avoid_: world run, full run
