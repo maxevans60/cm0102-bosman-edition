@@ -2,7 +2,7 @@
  *
  * The player copies the files of a database (for example an Update Team zip) into a folder such as
  * Databases/May 2026. The Database choice on Setup Game lists each such folder, in season order (Q174). A folder
- * counts when it holds all 20 database files that the game loads (the .dat files of the clean Data folder). The
+ * counts when it, or a folder one or two levels below it, holds all 20 database files that the game loads (the .dat files of the clean Data folder). The
  * check ignores the case of file names. That all 20 are needed is an inference: the Update Team
  * databases that were read replace the 20 files of the plain 3.9.68 data. */
 #ifndef RECOMP_DBFOLDERS_H
@@ -15,6 +15,14 @@
 
 /* 1 when the folder holds every database file. */
 int dbfolders_valid(const char *dir);
+
+/* The folder that holds the files: dir itself, else one or two levels below it (a zip often unpacks to
+ * Name/Name or Name/Data; a folder called Data is preferred). Writes its path in out. Returns 0 when none. */
+int dbfolders_find(const char *dir, char *out, size_t room);
+
+/* A folder of Databases that dbfolders_find rejects, for the screen: the folder with the most database files,
+ * as text ("Feb 08 holds 17 of the 20 database files."). Returns how many folders are rejected. */
+int dbfolders_problem(const char *save_dir, char *out, size_t room);
 
 /* Lists the usable folders of <save_dir>/Databases in the order of dbfolders_sort. Returns the count, at
  * most max. When more folders exist, the first max in that order stay. A missing Databases folder gives 0. */

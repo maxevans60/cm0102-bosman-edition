@@ -34,6 +34,81 @@ int dbfolders_valid(const char *dir)
     return count == FILE_COUNT;
 }
 
+/* How many data files of the list dir holds. */
+static int file_count(const char *dir)
+{
+    int seen[FILE_COUNT] = {0}, count = 0;
+    HostDir *d = host_opendir(dir);
+    if (!d) return 0;
+    const char *e;
+    while ((e = host_readdir(d)))
+        for (int i = 0; i < FILE_COUNT; i++)
+            if (!seen[i] && !strcasecmp(e, data_files[i])) { seen[i] = 1; count++; break; }
+    host_closedir(d);
+    return count;
+}
+
+/* The folder that holds the data files: dir, else the folder below it, down to DEPTH levels (a zip often
+ * unpacks to Name/Name/ or Name/Data/). A folder called Data wins, else the first name. */
+enum { DEPTH = 2 };
+static int find_inner(const char *dir, int depth, char *out, size_t room)
+{
+    if (dbfolders_valid(dir)) return (size_t)snprintf(out, room, "%s", dir) < room;
+    if (depth >= DEPTH) return 0;
+    HostDir *d = host_opendir(dir);
+    if (!d) return 0;
+    char best[DBFOLDER_NAME] = "";
+    const char *e;
+    while ((e = host_readdir(d))) {
+        if (e[0] == '.' || !strcasecmp(e, "__MACOSX") || strlen(e) >= DBFOLDER_NAME) continue;
+        char sub[2400], tmp[2400];
+        snprintf(sub, sizeof sub, "%s/%s", dir, e);
+        HostStat st;
+        if (host_stat(sub, &st) != 0 || !st.is_dir || !find_inner(sub, depth + 1, tmp, sizeof tmp)) continue;
+        int better = !best[0] || (!strcasecmp(e, "data") && strcasecmp(best, "data")) ||
+                     (!!strcasecmp(e, "data") == !!strcasecmp(best, "data") && strcmp(e, best) < 0);
+        if (better) snprintf(best, sizeof best, "%s", e);
+    }
+    host_closedir(d);
+    if (!best[0]) return 0;
+    char sub[2400];
+    snprintf(sub, sizeof sub, "%s/%s", dir, best);
+    return find_inner(sub, depth + 1, out, room);
+}
+
+int dbfolders_find(const char *dir, char *out, size_t room) { return find_inner(dir, 0, out, room); }
+
+int dbfolders_problem(const char *save_dir, char *out, size_t room)
+{
+    char dbs[2048];
+    snprintf(dbs, sizeof dbs, "%s/Databases", save_dir);
+    HostDir *d = host_opendir(dbs);
+    if (!d) return 0;
+    const char *e;
+    char bad[DBFOLDER_NAME] = "";
+    int bad_count = 0, bad_files = -1;
+    while ((e = host_readdir(d))) {
+        if (e[0] == '.' || strlen(e) >= DBFOLDER_NAME) continue;
+        char path[2400], inner[2400];
+        snprintf(path, sizeof path, "%s/%s", dbs, e);
+        HostStat st;
+        if (host_stat(path, &st) != 0 || !st.is_dir || dbfolders_find(path, inner, sizeof inner)) continue;
+        int n = file_count(path);
+        if (n > bad_files || (n == bad_files && strcmp(e, bad) < 0)) { bad_files = n; snprintf(bad, sizeof bad, "%s", e); }
+        bad_count++;
+    }
+    host_closedir(d);
+    if (!bad_count) return 0;
+    char label[DBFOLDER_NAME], path[2400];
+    dbfolders_label(bad, label, sizeof label);
+    snprintf(path, sizeof path, "%s/%s", dbs, bad);
+    if (bad_files <= 0)
+        snprintf(out, room, "%s holds no database files (.dat).", label);
+    else
+        snprintf(out, room, "%s holds %d of the %d database files.", label, bad_files, FILE_COUNT);
+    return bad_count;
+}
+
 static const char *const months[] = {"january", "february", "march", "april", "may", "june", "july",
                                      "august", "september", "october", "november", "december"};
 
@@ -112,7 +187,8 @@ int dbfolders_list(const char *save_dir, char names[][DBFOLDER_NAME], int max)
         if (e[0] == '.' || strlen(e) >= DBFOLDER_NAME) continue;
         snprintf(path, sizeof path, "%s/%s", dbs, e);
         HostStat st;
-        if (host_stat(path, &st) != 0 || !st.is_dir || !dbfolders_valid(path)) continue;
+        char inner[2400];
+        if (host_stat(path, &st) != 0 || !st.is_dir || !dbfolders_find(path, inner, sizeof inner)) continue;
         if (n < max) {
             snprintf(names[n++], DBFOLDER_NAME, "%s", e);
             continue;
@@ -135,9 +211,10 @@ int dbfolders_path(const char *save_dir, const char *name, char *out, size_t roo
     char path[2400];
     snprintf(path, sizeof path, "%s/Databases/%s", save_dir, name);
     HostStat st;
-    if (host_stat(path, &st) != 0 || !st.is_dir || !dbfolders_valid(path)) return 0;
-    if (strlen(path) >= room) return 0;
-    snprintf(out, room, "%s", path);
+    char inner[2400];
+    if (host_stat(path, &st) != 0 || !st.is_dir || !dbfolders_find(path, inner, sizeof inner)) return 0;
+    if (strlen(inner) >= room) return 0;
+    snprintf(out, room, "%s", inner);
     return 1;
 }
 
