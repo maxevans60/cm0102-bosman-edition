@@ -15,8 +15,8 @@ A row records the bad data state behind the box, the fix, the test that guards i
 - `cause`: the bad data state in one or two sentences, with the field offsets.
 - `fix`: the commit or branch, if known, and one line on what the fix does.
 - `guard_test`: the ctest or test script that guards the fix. Empty when no source names one.
-- `daily_check`: the name of the daily check that finds the bad state. Empty when no check applies. Two names are separated by a comma.
-- `status`: `fixed`, `open` or `turbo only`. A fault that is not reproduced, not fully fixed or has no known cause is `open`. No row uses `turbo only` yet.
+- `daily_check`: the name of the daily check (RECOMP_CHECKS, `src/recomp_rt/win/checks_core.c`, docs/research/2026-12-05-daily-checks.md) that finds the bad state. Empty when no check applies. Two names are separated by a comma.
+- `status`: `fixed`, `open` or `turbo only`. A fault that is not reproduced, not fully fixed or has no known cause is `open`. `turbo only` is a box that came in a run with the test turbo (RECOMP_TURBO) and not again when the same leg was played with the turbo off. No row uses it yet.
 
 ## How to add a row
 
@@ -24,7 +24,7 @@ A row records the bad data state behind the box, the fix, the test that guards i
 2. Copy the box text from the log line as it stands. Do not shorten it or change its case.
 3. Write the run folder and the seed or start year in `how_found`.
 4. Fill the other columns from the evidence. Leave a column empty when you do not know the value.
-5. If a daily check finds the bad state, write its name in `daily_check`.
+5. If a daily check finds the bad state, write its name in `daily_check`. A line `recomp: check failed: <name>: ...` in a run log names it.
 6. Run a check that every row has 11 fields and that no id appears twice.
 
 `tests/seasons/box_report.py` matches `box_text` and `box_address` against the boxes of a new run. A box that matches a row is a known fault. A box that matches no row needs a new row.
