@@ -207,8 +207,14 @@ static void check_staff(uint32_t mask)
             fail("contract_loan_only", key2(id, 0), "staff %u has loan contract %d and no main contract (club %d)", id,
                  loan, club_row(r32(row + 0x39)));
         if (main < 0) continue;
-        if (on(mask, 5) && !r32(row + 0x39))
-            fail("contract_no_club", key2(id, 0), "staff %u has main contract %d and no club", id, main);
+        if (on(mask, 5) && !r32(row + 0x39)) {
+            int32_t cid = readable(table) ? (int32_t)r32(table + (uint32_t)main * CHK_CONTRACT_SIZE + 4) : -1;
+            int slots = 0;
+            if (cid >= 0 && (uint32_t)cid < club_count)
+                for (uint32_t k = 0; k < SQUAD; k++) slots += r32(club_base + (uint32_t)cid * CHK_CLUB_SIZE + 0xd7 + 4 * k) == row;
+            fail("contract_no_club", key2(id, 0), "staff %u has main contract %d with club %d, in %d of its squad slots, "
+                 "and no club", id, main, cid, slots);
+        }
         if (on(mask, 6) && readable(table)) {
             int32_t cid = (int32_t)r32(table + (uint32_t)main * CHK_CONTRACT_SIZE + 4);
             if (cid < 0 || (uint32_t)cid >= club_count)
