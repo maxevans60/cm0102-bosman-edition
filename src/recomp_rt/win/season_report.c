@@ -25,7 +25,8 @@
  *     fixtures (+0x45 1, Comp::Comp 0x48c5bb) while the rules table gives its season clubs, with no club in its
  *     table (+0x3e 0) or an empty row (table +0xb1, rows of 0x3b bytes, the club at +0, 0x6826d0).
  * It only reads memory.
- * RECOMP_SEASON_JUMP=<year>: the game plays on with no match engine, and the program ends with code 0 after
+ * RECOMP_SEASON_JUMP=<year>: the game plays on with no match engine (RECOMP_FULL_PLAY keeps it, fullplay.c), and
+ * the program ends with code 0 after
  * the end report of the season that starts in that year. The test steps put the manager on holiday
  * (tests/seasons/rules_report_check.py), so the days pass with no input. A value that is not a year from 2001
  * to SEASON_YEAR_MAX stops the program at the start (season_report_init).
@@ -80,6 +81,7 @@
 #include "season_shape.h"
 #include "season_sizes_arg.h"
 #include "season_comps.h"
+#include "fullplay.h"
 #include "../host.h"
 #include "../rt_host.h"
 
@@ -397,7 +399,10 @@ void season_report_turn(void)
     if (jump_to < 0 && !report) return;
     if (!started) {
         started = 1;
-        if (jump_to >= 0) {
+        if (jump_to >= 0 && fullplay_on()) {        /* RECOMP_FULL_PLAY (fullplay.c): the engine stays on */
+            fprintf(stderr, "recomp: season jump to the end of %d/%02d with the match engine\n", jump_to,
+                    (jump_to + 1) % 100);
+        } else if (jump_to >= 0) {
             g_mem[MATCH_ENGINE_ON] = 0;
             fprintf(stderr, "recomp: season jump to the end of %d/%02d with no match engine\n", jump_to,
                     (jump_to + 1) % 100);
