@@ -296,8 +296,9 @@ int hot_dates_self_test(void)
  * fields up to +0x69), the contract link [[0xae2d0c] + id * 0x4f] (0x83fb44..0x83fb53, and get_contract 0x4cf5a0 at
  * 0x4cf5bc..0x4cf5c9) and the contract [[0xae1050]] + link * 0x50 (0x4cf5d5..0x4cf5dd). The rows end at
  * [esp + 0x8c] (0x83f9fc..0x83fa07). These reads miss the cache: a probe of 60 days found 181 s of the loop's own
- * code for 749 million passes. The prefetch loads the link of the row 8 on and the records of the row 4 on: 60 game
- * days took 29 % fewer cycles, with the same end save.
+ * code for 749 million passes. The prefetch loads the link and the staff record of the row 8 on, and for the row
+ * 4 on the contract and the records that the staff record points to (+0x61, +0x39, +0x1a). 60 game days took 29 %
+ * fewer cycles with the first version (link 8 on, staff record and contract 4 on), with the same end save.
  * RECOMP_PREFETCH=off turns it off (for a measure in the same program); RECOMP_PREFETCH=<near>,<far> sets the two
  * distances in rows (a test aid). */
 static int prefetch_mode = -1;
@@ -316,15 +317,21 @@ void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp)
     }
     uint32_t n = rd32(g_mem, esp + 0x8cu), staff = rd32(g_mem, 0xae23bcu), links = rd32(g_mem, 0xae2d0cu);
     if (row + pf_far < n) {
-        uint32_t id = rd32(g_mem, rows + (row + pf_far) * 12u);
+        uint32_t id = rd32(g_mem, rows + (row + pf_far) * 12u), rec = staff + id * 0x6eu;
         __builtin_prefetch(g_mem + (uint32_t)(links + id * 0x4fu));
-        __builtin_prefetch(g_mem + (uint32_t)(staff + id * 0x6eu));
-    }
-    if (row + pf_near < n) {
-        uint32_t id = rd32(g_mem, rows + (row + pf_near) * 12u), rec = staff + id * 0x6eu;
         __builtin_prefetch(g_mem + rec);
         __builtin_prefetch(g_mem + (uint32_t)(rec + 0x40u));
         __builtin_prefetch(g_mem + (uint32_t)(rec + 0x6du));
+    }
+    if (row + pf_near < n) {
+        /* The record is in the cache by now: prefetch what its pointers point to. */
+        uint32_t id = rd32(g_mem, rows + (row + pf_near) * 12u), rec = staff + id * 0x6eu, p;
+        if ((p = rd32(g_mem, rec + 0x61u)) != 0) __builtin_prefetch(g_mem + p);                /* 0x83fb39, 0x83ff42 */
+        if ((p = rd32(g_mem, rec + 0x39u)) != 0) {                                            /* 0x83fbb8, 0x83fc56 */
+            __builtin_prefetch(g_mem + p);
+            __builtin_prefetch(g_mem + (uint32_t)(p + 0x80u));
+        }
+        if ((p = rd32(g_mem, rec + 0x1au)) != 0) __builtin_prefetch(g_mem + (uint32_t)(p + 0x75u));  /* 0x83fb63, 0x83ff66 */
         if (id < rd32(g_mem, 0xae2364u)) {
             int32_t link = (int32_t)rd32(g_mem, (uint32_t)(links + id * 0x4fu));
             uint32_t contracts = rd32(g_mem, rd32(g_mem, 0xae1050u));
