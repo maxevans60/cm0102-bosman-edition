@@ -117,7 +117,9 @@ IDENT = re.compile(r"[A-Za-z_]\w*")
 HOOK = re.compile(r"\b(RT_WRAP|RT_REPLACE)\(\s*([0-9a-fA-F]{8})\s*,")
 IMPORT = re.compile(r"\bRT_IMPORT\(\s*(\w+)\s*\)")
 NOT_NAMES = {"__attribute__", "__declspec", "__asm", "__asm__", "sizeof", "if", "while", "for", "switch", "return",
-             "defined", "_Alignas", "alignas", "__typeof__", "typeof"}
+             "defined", "_Alignas", "alignas", "__typeof__", "typeof", "enum", "struct", "union", "typedef", "static",
+             "const", "volatile", "extern", "inline", "register", "void", "char", "short", "int", "long", "float",
+             "double", "signed", "unsigned", "_Bool", "bool", "auto", "restrict", "_Thread_local", "__thread"}
 
 
 def strip_c(text):
@@ -294,7 +296,7 @@ def data_names(chunk):
             names.append(pids[-1])
     if not names and ids:
         names.append(ids[-1])
-    return list(dict.fromkeys(names))
+    return list(dict.fromkeys(x for x in names if x not in NOT_NAMES))
 
 
 class CIndex:
@@ -364,6 +366,8 @@ def py_regions(text):
             if isinstance(d, ast.Expr) and isinstance(d.value, ast.Constant) and isinstance(d.value.value, str):
                 ignore.update(range(d.lineno, d.end_lineno + 1))
     for node in tree.body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Dict):
+            ignore.update((node.lineno, node.end_lineno))     # "NAME = {" and "}": the entries are what counts
         if isinstance(node, (ast.Import, ast.ImportFrom, ast.Assert)) or (
                 isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
                 and isinstance(node.value.func, ast.Attribute) and node.value.func.attr == "update"):
@@ -574,6 +578,12 @@ def runtime_change(plan, path, old, new, old_path, new_path, idx_new, idx_old, r
             plan.add("h:%x" % nd.hook, why + f" reaches hook {nd.name}")
         elif nd.kind == "import":
             plan.all(why + f" reaches the import {nd.name}")
+        gc = fmap.get("gen_calls", {})
+        if nd.name in fmap.get("gen_everywhere", ()):
+            plan.all(why + f" reaches {nd.name}, which the translator writes into most functions")
+        if nd.name in gc:
+            for f in gc[nd.name]:
+                plan.add("f:" + f.lstrip("0"), why + f" reaches {nd.name}, called by the generated {f}")
         if nd.name in refs:
             for a in refs[nd.name]:
                 fs = functions_at(fmap, a)
@@ -581,9 +591,10 @@ def runtime_change(plan, path, old, new, old_path, new_path, idx_new, idx_old, r
                     plan.all(why + f" reaches the patch at {a:#x}, which is in no mapped function")
                 for f in fs:
                     plan.add("f:%x" % f, why + f" reaches {nd.name}, patched at {a:#x}")
-        elif nd.name in loose:
-            plan.all(why + f" reaches {nd.name}, which the translator writes into every function")
+        elif nd.name in loose and nd.name not in gc:
+            plan.all(why + f" reaches {nd.name}, which tools/recomp writes into code that the map does not hold")
         if nd.kind in ("func", "data", "macro") and not idx_new.users.get(id(nd)) and nd.name not in refs \
+                and nd.name not in gc \
                 and nd.kind != "hook":
             if is_constructor(nd, new if nd.path == new_path else None):
                 plan.add("any", why + f" reaches {nd.name}, which runs at every start")
@@ -608,9 +619,9 @@ def patch_change(plan, path, old, new, fmap):
             plan.all(f"{path}: not parsed")
             return
         for n in sorted(lines):
-            if n in ignore:
-                continue
             hit = [a for a0, b0, a in entries if a0 <= n <= b0]
+            if not hit and n in ignore:
+                continue
             if not hit:
                 plan.all(f"{path}:{n}: a line of the recompiler outside a patch table")
                 return
@@ -780,6 +791,35 @@ def gen_ranges(gen):
     return {"%x" % k: v for k, v in out.items()}
 
 
+GEN_SKIP = re.compile(r"^(f_|o_|imp_|L_)")
+
+
+def gen_calls(gen, everywhere=0.25):
+    """{name: [function entries]} of the runtime names that the generated C calls (patch code of tools/recomp), and
+    the names that more than a quarter of all functions call (the translator's own helpers: those run everywhere)."""
+    calls, total = {}, 0
+    head = re.compile(r"^void [fo]_([0-9a-f]{8})\(void\)$")
+    call = re.compile(r"\b([A-Za-z_]\w*)\s*\(")
+    for name in sorted(os.listdir(gen)):
+        if not (name.startswith("fn_") and name.endswith(".c")):
+            continue
+        cur = None
+        with open(os.path.join(gen, name), errors="replace") as f:
+            for ln in f:
+                m = head.match(ln)
+                if m:
+                    cur = m.group(1)
+                    total += 1
+                    continue
+                if cur is None or ln.lstrip().startswith("/*"):
+                    continue
+                for x in call.findall(ln):
+                    if not GEN_SKIP.match(x) and x not in NOT_NAMES:
+                        calls.setdefault(x, set()).add(cur)
+    wide = sorted(x for x, fs in calls.items() if len(fs) > everywhere * max(total, 1))
+    return {x: sorted(fs) for x, fs in calls.items() if x not in wide}, wide
+
+
 def to_ranges(addrs, gap=16):
     rs = []
     for a in sorted(set(addrs)):
@@ -867,7 +907,9 @@ def make_map(argv):
         saves = run.get("type") == "fanout" or bool(run.get("saves"))
         rows.append(dict(name=name, folder=folder, run=run, seconds=round(secs, 1), seasons=seasons, saves=saves,
                          nations=nations, comps=comps, f=f, h=h))
-    fmap = dict(version=1, legs=rows, functions=gen_ranges(gen) if gen else {})
+    calls, wide = gen_calls(gen) if gen else ({}, [])
+    fmap = dict(version=1, legs=rows, functions=gen_ranges(gen) if gen else {}, gen_calls=calls, gen_everywhere=wide,
+                env={"RECOMP_TURBO": "3"})
     with open(out, "w") as fh:
         json.dump(fmap, fh)
     print(f"map: {len(rows)} legs, {len(fmap['functions'])} functions, {os.path.getsize(out) / 1e6:.1f} MB")
