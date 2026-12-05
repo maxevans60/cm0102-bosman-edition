@@ -1144,6 +1144,25 @@ if(EXISTS "${CM0102_EXE}")
             target_link_options(cm0102_recomp PRIVATE -flto=thin "LINKER:-cache_path_lto,${CMAKE_BINARY_DIR}/lto-cache")
         endif()
     endif()
+    # Profile-guided build (speed track H11). tools/pgo/make_profile.sh makes the profile and the order file.
+    # RECOMP_PGO_GEN=ON: a counting build that writes LLVM_PROFILE_FILE at exit (for the profile runs only).
+    # RECOMP_PGO=<file.profdata>: build with that profile. RECOMP_ORDER_FILE=<file>: link the functions in that order.
+    option(RECOMP_PGO_GEN "Counting build for the profile of a profile-guided build" OFF)
+    set(RECOMP_PGO "" CACHE FILEPATH "Merged clang profile (.profdata) for a profile-guided build")
+    set(RECOMP_ORDER_FILE "" CACHE FILEPATH "Linker order file of the hot functions (Mac)")
+    if(RECOMP_PGO_GEN)
+        target_compile_options(cm0102_recomp PRIVATE -fprofile-instr-generate)
+        target_link_options(cm0102_recomp PRIVATE -fprofile-instr-generate)
+    elseif(RECOMP_PGO)
+        target_compile_options(cm0102_recomp PRIVATE "-fprofile-instr-use=${RECOMP_PGO}"
+            -Wno-profile-instr-unprofiled -Wno-profile-instr-out-of-date)
+        target_link_options(cm0102_recomp PRIVATE "-fprofile-instr-use=${RECOMP_PGO}")
+        set_property(TARGET cm0102_recomp APPEND PROPERTY LINK_DEPENDS "${RECOMP_PGO}")
+    endif()
+    if(APPLE AND RECOMP_ORDER_FILE)
+        target_link_options(cm0102_recomp PRIVATE "LINKER:-order_file,${RECOMP_ORDER_FILE}")
+        set_property(TARGET cm0102_recomp APPEND PROPERTY LINK_DEPENDS "${RECOMP_ORDER_FILE}")
+    endif()
     # Every call of the original is a host call: give the main thread a deep stack.
     if(WIN32)
         include(packaging/windows/windows.cmake)
