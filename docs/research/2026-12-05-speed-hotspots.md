@@ -95,7 +95,8 @@ almost all calls of 0x53d980. Both only read game memory.
 | `RECOMP_HOT=original` | 621.2 | 2,554.2 x 10^9 | 1,533.4 x 10^9 | 244cbd02... |
 | `RECOMP_HOT=check` | 734.7 | 3,869.1 x 10^9 | 1,844.3 x 10^9 | 244cbd02... |
 
-The step saves 5.8% of the cycles and 5.0% of the instructions. The check run compared 607,214,613 calls with no
+The step saves 5.8% of the cycles and 5.0% of the instructions. A second pair of runs gave 5.7% and 4.9% (525.3 s
+against 556.7 s). The check run compared 607,214,613 calls with no
 difference, and 27,960,125 calls ran the original. The end save equals the recompiled code and the -O1 run of
 `run-logs/speed-bench`. A first version kept the stack writes in a list until it knew it could finish: it saved only
 2.2% of the cycles and ran 3% more instructions.
@@ -108,8 +109,10 @@ at 3 to 5% inclusive, because it also removes the calls of 0x53d980.
 - try_add_player_to_club_shortlist 0x842e10: the early ends cost 2.6% (doubling probe). To skip them, a host loop of
   0x842c00 must still give the stack bytes of the last call, which depend on the path of
   `human_manager_is_human_club` 0x600a50. The rest of 0x842e10 is 795 instructions with 20 callees.
-- is_compensation_deal 0x84b6f0 (2 to 3%): with its callees 0x8d0780, 0x868210, 0x867d30, 0x8d0a70 and 0x544670 it
-  is about 900 instructions and calls CRT code (0x944c9f, 0x944cff). Its likely gain is 1 to 2%.
+- is_compensation_deal 0x84b6f0: the doubling probe gives it 3.0% of the cycles of 5 days of January. With its
+  callees 0x8d0780, 0x868210, 0x867d30, 0x8d0a70 and 0x544670 it is about 900 instructions. Two of them carry rule
+  wrappers (0x868210 in `no_unprotected.c`, 0x4d0c60 in `inflation.c`), and 0x8d0780 and 0x8d0a70 can show an
+  error box (0x5e8290). A copy can save less than the 3.0%.
 - Match play: 0x6e2f20 and 0x6c0c60 are too long for a copy with a short proof.
 - Small functions (0x4cf5a0, 0x54a110, 0x417c10, 0x456740): their own code is a few instructions. A host copy keeps
   the cost of the call, which is the cost.
