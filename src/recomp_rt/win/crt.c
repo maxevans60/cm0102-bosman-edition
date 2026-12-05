@@ -266,6 +266,7 @@ RT_WRAP(00946464, bsearch)
  * when all are equal. */
 int hot_loops_self_test(void);
 int turbo_self_test(void);
+int hot_dates_self_test(void);
 int ftol_self_test(void);
 int rt_call_cache_self_test(void);
 
@@ -463,6 +464,7 @@ int qsort6_self_test(void)
     qsort_mode = -1;
     fprintf(stderr, "qsort test: %d sorts and searches, %d differ\n", sorts, test_fails);
     int hot = hot_loops_self_test();                 /* hot_loops.c */
+    hot |= hot_dates_self_test();                    /* hot_dates.c */
     int ftol = ftol_self_test();                     /* below */
     int calls = rt_call_cache_self_test();           /* rt.c */
     int turbo = turbo_self_test();                   /* turbo.c */
