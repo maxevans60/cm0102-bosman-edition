@@ -22,3 +22,11 @@ int season_date_rules_birth_field(int y, int s)
     if (!s || y <= 1900) return y;
     return y + s < 1901 ? 1901 : y + s;
 }
+
+/* The fixed years of 0x535a80 suit a 2001 start: 1967 and 1980 for a new date of birth (0x536877, 0x53687e), the
+ * bound 1967 and the range 1940 to 1965 of the non-player pass (0x537c83, 0x537c9f), the contract end window 1999 to
+ * 2010 (0x535d81, 0x535d87, 0x535df0, 0x535df6). */
+int season_date_rules_setup_year(int year, int start_year)
+{
+    return start_year > 2001 ? year + start_year - 2001 : year;
+}

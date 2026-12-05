@@ -763,6 +763,11 @@ uint32_t rt_regen_older_limit(void);
  * new game, and the complaints about a new training position. */
 uint32_t rt_regen_age_nation(uint32_t nation);
 uint32_t rt_any_age(uint32_t original, uint32_t wide);
+/* The fixed years of the new game's player set-up 0x535a80 in a later season (state audit H6b, win/season_dates.c,
+ * tools/recomp/setup_years.py): a year moved by the start year less 2001, and a date joined year moved by the shift
+ * of the data's dates joined. Both give the original's year in a 2001 start. */
+uint32_t rt_setup_year(uint32_t year);
+uint32_t rt_setup_joined_year(uint32_t year);
 uint32_t rt_manager_retires(uint32_t original, uint32_t later);
 uint32_t rt_b_team_squad(void);
 uint32_t rt_new_game_regens(uint32_t original, uint32_t kept, uint32_t players_kept, uint32_t preferences_kept);

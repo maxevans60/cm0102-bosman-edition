@@ -38,6 +38,13 @@ int main(void)
     eq("birth field 1905 -9 (not empty)", season_date_rules_birth_field(1905, -9), 1901);
     eq("birth field 1970 +0", season_date_rules_birth_field(1970, 0), 1970);
 
+    /* The fixed years of the player set-up 0x535a80: the same in a 2001 start, moved by the years after 2001. */
+    eq("setup 1980 in 2001", season_date_rules_setup_year(1980, 2001), 1980);
+    eq("setup 1967 in 2025", season_date_rules_setup_year(1967, 2025), 1991);
+    eq("setup 1940 in 2015", season_date_rules_setup_year(1940, 2015), 1954);
+    eq("setup 2010 in 2025", season_date_rules_setup_year(2010, 2025), 2034);
+    eq("setup 1999 in 2002", season_date_rules_setup_year(1999, 2002), 2000);
+
     if (fails) return 1;
     printf("season date rules: all checks pass\n");
     return 0;

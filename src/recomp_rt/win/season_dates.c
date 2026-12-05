@@ -158,6 +158,7 @@ static int loaded;                  /* 1 from a database load to the end of the 
 static char loaded_dir[1100];       /* the folder of that load ("" for the game's own Data) */
 static int applied_year;            /* the start year whose shift the data holds (0: none) */
 static int loaded_year;             /* the start year at that load */
+static int applied_joined;          /* the dates joined shift of the applied plan (0: none) */
 
 typedef struct {
     const char *name;
@@ -621,12 +622,14 @@ static void shift_for(int N)
     season_history_undo();          /* slice 11c: its rows first, then the shift that they follow */
     restore();
     applied_year = 0;
+    applied_joined = 0;
     if (!season_code_on()) return;
     Plan p;
     int plan = N != SEASON_FIRST_YEAR && plan_for(N, &p);
     if (plan) {
         apply(&p);
         applied_year = N;
+        applied_joined = p.joined;
         log_stats();
     }
     /* slice 11c: the history between 2001 and the start; open item 74: with or without a plan (a 2001 game with
@@ -644,6 +647,7 @@ void season_dates_forget(void)
     journal_ch_base = journal_ch_end = 0;
     loaded = 0;
     applied_year = 0;
+    applied_joined = 0;
     journal_n = 0;
 }
 
@@ -676,6 +680,23 @@ static int official_version(void)
 {
     const SeasonKnownDb *k = loaded_db();
     return k && k->role == SEASONS_ROLE_OFFICIAL_VERSION;
+}
+
+/* The fixed years of the player set-up 0x535a80 (tools/recomp/setup_years.py, state audit H6b). The set-up runs after
+ * season_dates_at_create, so the start year and the plan are those of the game. The original's years suit a 2001
+ * start: 1967 and 1980 for a new date of birth, 1940 to 1965 and the bound 1967 of the non-player pass, the contract
+ * end window 1999 to 2010. They move by the start year less 2001, so a person gets the age and a contract the time
+ * left that a 2001 start gives (December 2025 in 2025: before, the window cleared every data contract end, and the
+ * fallback years made staff of 60 to 85). The marker years of the dates joined (before 1970, 1 January 1996) are data
+ * years and move with the data's dates joined. Nothing moves in a 2001 start or with the season code off. */
+uint32_t rt_setup_year(uint32_t year)
+{
+    return season_code_on() ? (uint32_t)season_date_rules_setup_year((int)year, season_start_year()) : year;
+}
+
+uint32_t rt_setup_joined_year(uint32_t year)
+{
+    return season_code_on() && applied_year == season_start_year() ? (uint32_t)((int)year + applied_joined) : year;
 }
 
 void season_dates_at_create(void)

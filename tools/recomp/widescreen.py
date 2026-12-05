@@ -360,3 +360,9 @@ from scout_rating import INSNS as SCOUT_RATING_INSNS  # noqa: E402
 
 assert not set(SCOUT_RATING_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(SCOUT_RATING_INSNS)
+
+# The fixed years of the new game's player set-up 0x535a80 in a later season (state audit H6b).
+from setup_years import PATCHES as SETUP_YEAR_PATCHES  # noqa: E402
+
+assert not set(SETUP_YEAR_PATCHES) & (set(INSNS) | set(PATCHES))
+PATCHES.update(SETUP_YEAR_PATCHES)
