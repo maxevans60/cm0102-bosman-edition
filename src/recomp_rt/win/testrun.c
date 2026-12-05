@@ -150,3 +150,16 @@ RT_WRAP(009326e0, save_open)
         }
     }
 }
+
+void o_00591f80(void);
+
+/* build_save_game_summary 0x591f80, cdecl (buffer): the save 0x82e430 writes 0xf74 bytes of this stack buffer to
+ * general.dat (0x82e7ab..0x82e7cb), but the summary writes only its strings at +0 and +1000; the other bytes are left
+ * over from earlier code. In a same-save run (RECOMP_SAVE_AFTER_DAYS) the buffer gets zeros first, as index_pad
+ * above: two monkey runs with the same actions (tests/seasons/monkey_run.py --replay) gave saves that differed in one
+ * such byte of general.dat. */
+RT_WRAP(00591f80, save_summary)
+{
+    if (save_after >= 0) memset(g_mem + rt_arg(0), 0, 0xf74);
+    o_00591f80();
+}
