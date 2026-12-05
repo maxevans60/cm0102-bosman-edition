@@ -10,7 +10,9 @@
 #   remote_fanout.sh fetch  <host> <label> --into <local folder> [--dest <folder>]
 #   remote_fanout.sh stop   <host> <label> [--dest <folder>]
 #
-# push    copies the runner (unpacked on the server), the clean game files, the test scripts of this checkout (tests/, tools/, docs/, files of git, tracked or new) and the checkpoint saves. rsync copies only what
+# push    copies the runner (unpacked on the server), the clean game files, the test scripts of this checkout (files of
+#         git, tracked or new, of tests, tools and docs: the scripts read tables from docs/research) and the checkpoint
+#         saves. rsync copies only what
 #         changed, so a repeat push after a new build or a new checkpoint is short.
 # start   runs fanout_server.py on the server in the background (setsid, nohup). The options after "--" are those of
 #         fanout_run.py, for example:  -- --checkpoints checkpoints --keep runs/<label> --first 2016 --last 2027
