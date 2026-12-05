@@ -25,7 +25,8 @@
  *     fixtures (+0x45 1, Comp::Comp 0x48c5bb) while the rules table gives its season clubs, with no club in its
  *     table (+0x3e 0) or an empty row (table +0xb1, rows of 0x3b bytes, the club at +0, 0x6826d0).
  * It only reads memory.
- * RECOMP_SEASON_JUMP=<year>: the game plays on with no match engine (with RECOMP_FULL_PLAY=1 it keeps it, fullplay.c), and the program ends with code 0 after
+ * RECOMP_SEASON_JUMP=<year>: the game plays on with no match engine (RECOMP_FULL_PLAY keeps it, fullplay.c), and
+ * the program ends with code 0 after
  * the end report of the season that starts in that year. The test steps put the manager on holiday
  * (tests/seasons/rules_report_check.py), so the days pass with no input. A value that is not a year from 2001
  * to SEASON_YEAR_MAX stops the program at the start (season_report_init).

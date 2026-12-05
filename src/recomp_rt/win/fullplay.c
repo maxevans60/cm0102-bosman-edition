@@ -20,8 +20,9 @@
  * starts them again.
  *
  * At the end the program writes, for each competition record (fixture +0x14: 0x48dd70 reads its id +0 at 0x48ddb6
- * and compares fixture +0 with the same key ids at 0x6b679f; the long name at record +4), how many of its matches the full engine and the quick engine played: lines
- * "recomp: full play: <full> <quick> <name>", and one total line. */
+ * and compares fixture +0 with the same key ids at 0x6b679f; the long name at record +4), how many of its matches
+ * the full engine and the quick engine played: lines "recomp: full play: <full> <quick> <name>", and a total line.
+ * Research: docs/research/2026-12-05-full-play.md. */
 #include "win.h"
 #include "fullplay.h"
 #include "season_rules.h"
