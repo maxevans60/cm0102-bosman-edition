@@ -305,6 +305,9 @@ uint32_t rt_squad_edge(void);
  * 0x83fa25): prefetches the staff and contract records of later rows. It reads and writes nothing of the game. */
 void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp);
 void rt_club_loop_prefetch(uint32_t next, uint32_t esp);
+/* The flag byte of get_future_transfer 0x8cca10 for later rows of the same loop (win/hot_memory.c,
+ * tools/recomp/memory_prefetch.py at 0x83fa28). It reads and writes nothing of the game. */
+void rt_future_flag_prefetch(uint32_t rows, uint32_t row, uint32_t esp);
 
 /* The start year of the game (0.6.0 slice 11, src/recomp_rt/win/season.c): 2001 in the base game. The year
  * sites of tools/recomp/seasons.py read it in place of the constants 2001, 2002 and 2003. */

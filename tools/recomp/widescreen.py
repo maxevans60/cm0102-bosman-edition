@@ -310,6 +310,11 @@ from shortlist_prefetch import INSNS as PREFETCH_INSNS  # noqa: E402
 
 assert not set(PREFETCH_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(PREFETCH_INSNS)
+# A prefetch site found by L1D miss samples (issue 76, speed track H9, memory_prefetch.py).
+from memory_prefetch import INSNS as MEMORY_PREFETCH_INSNS  # noqa: E402
+
+assert not set(MEMORY_PREFETCH_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(MEMORY_PREFETCH_INSNS)
 
 # Blank name rows for real new players (0.8.0 slice 32).
 from name_rows import INSNS as NAME_ROWS_INSNS  # noqa: E402
