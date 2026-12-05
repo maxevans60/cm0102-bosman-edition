@@ -128,6 +128,64 @@ int main(void)
         snprintf(root, sizeof root, "%s", saved);
     }
 
+    /* Shapes of a downloaded zip (the folder in Databases holds the files one or two levels down). */
+    {
+        char sd[] = "/tmp/dbfolders_shape_XXXXXX";
+        if (!mkdtemp(sd)) return 2;
+        char sdb[1100], sub[2000], saved[1024];
+        snprintf(sdb, sizeof sdb, "%s/Databases", sd);
+        mkdir(sdb, 0755);
+        snprintf(saved, sizeof saved, "%s", root);
+        snprintf(root, sizeof root, "%s", sdb);
+        make_set("Flat", NULL, 0);
+        snprintf(sub, sizeof sub, "%s/Twice", sdb);       /* Twice/Twice/files */
+        mkdir(sub, 0755);
+        snprintf(root, sizeof root, "%s", sub);
+        make_set("Twice", NULL, 0);
+        snprintf(root, sizeof root, "%s", sdb);
+        make_set("Bare", NULL, 0);                        /* Bare/Data/files too: the loose files win */
+        snprintf(sub, sizeof sub, "%s/Bare", sdb);
+        snprintf(root, sizeof root, "%s", sub);
+        make_set("Data", NULL, 1);                        /* capitals in the files */
+        snprintf(root, sizeof root, "%s", sdb);
+        /* Deep/A/B/files: three levels, not found */
+        {
+            char p1[1200], p2[1300];
+            snprintf(p1, sizeof p1, "%s/Deep", sdb); mkdir(p1, 0755);
+            snprintf(p2, sizeof p2, "%s/A", p1); mkdir(p2, 0755);
+            snprintf(p1, sizeof p1, "%s/B", p2); mkdir(p1, 0755);
+            snprintf(root, sizeof root, "%s", p1);
+            make_set("Deepest", NULL, 0);
+            snprintf(root, sizeof root, "%s", sdb);
+        }
+        make_set("Partial", "officials.dat", 0);
+        /* "Bare" holds files itself and a Data folder: its own files win. */
+        char got2[DBFOLDER_MAX][DBFOLDER_NAME], path[2400];
+        int c = dbfolders_list(sd, got2, DBFOLDER_MAX);
+        CHECK(c == 3 && has(got2, c, "Flat") && has(got2, c, "Twice") && has(got2, c, "Bare"));
+        CHECK(!has(got2, c, "Deep") && !has(got2, c, "Partial"));
+        CHECK(dbfolders_path(sd, "Twice", path, sizeof path) && strstr(path, "Databases/Twice/Twice") &&
+              !strcmp(strrchr(path, '/'), "/Twice"));
+        CHECK(dbfolders_path(sd, "Flat", path, sizeof path) && !strcmp(strrchr(path, '/'), "/Flat"));
+        /* The folder with only a Data folder below it: remove the loose files of Bare to test that. */
+        char bd[1300];
+        snprintf(bd, sizeof bd, "%s/Bare", sdb);
+        for (size_t f = 0; f < sizeof files / sizeof *files; f++) {
+            char fp[1500];
+            snprintf(fp, sizeof fp, "%s/%s", bd, files[f]);
+            unlink(fp);
+        }
+        CHECK(dbfolders_path(sd, "Bare", path, sizeof path) && !strcmp(strrchr(path, '/'), "/Data"));
+        CHECK(dbfolders_valid(path) == 1);
+        char text[200];
+        CHECK(dbfolders_problem(sd, text, sizeof text) == 2);          /* Deep and Partial */
+        CHECK(strstr(text, "Partial holds 19 of the 20") != NULL);
+        char cmd[1300];
+        snprintf(cmd, sizeof cmd, "rm -rf \"%s\"", sd);
+        CHECK(system(cmd) == 0);
+        snprintf(root, sizeof root, "%s", saved);
+    }
+
     /* No Databases folder: an empty list. */
     char none[] = "/tmp/dbfolders_none_XXXXXX";
     if (!mkdtemp(none)) return 2;

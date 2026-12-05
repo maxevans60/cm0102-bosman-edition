@@ -698,8 +698,12 @@ static void details_of(int sel, Details *d)
         } else {
             d->ok = 0;
             snprintf(d->db, sizeof d->db, "No folder found");
-            snprintf(d->credit, sizeof d->credit,
-                     "Copy a database folder into Databases in the save folder, then open this screen again.");
+            char problem[100];
+            if (dbfolders_problem(win_databases_root(), problem, sizeof problem))
+                snprintf(d->credit, sizeof d->credit, "%s Every .dat file must be there.", problem);
+            else
+                snprintf(d->credit, sizeof d->credit,
+                         "Copy a database folder into Databases in the save folder, then open this screen again.");
         }
     } else {
         const SeasonsEntry *s = &list.season[sel];

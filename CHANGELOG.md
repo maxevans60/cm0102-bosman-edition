@@ -177,6 +177,8 @@ In a season game with Changing rules on, the game plays more of the real play-of
 - A human "terminate contract" (0x4e5610) leaves part-exchange offers open. Closing them would be a rule change, so it stays.
 - The original sums a random subset of the three Argentine zones in the average points. Summing all three would be a rule change, so it stays.
 
+- A database folder in `Databases` is found when its files sit in a folder one or two levels below it, for example `Databases/Feb 08/Feb 08` or `Databases/Feb 08/Data`, as a zip often unpacks. When a folder lacks some database files, the Custom database tile names the folder and says how many of the 20 files it holds.
+
 ### Known limits
 
 - A 2003 start gives the American place of the 2005 Copa Sudamericana to Real Salt Lake, which is wrong.
