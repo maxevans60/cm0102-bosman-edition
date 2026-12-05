@@ -36,7 +36,7 @@ from pe import Image  # noqa: E402
 from callsites import CALL_SITES, SITES  # noqa: E402
 import callbacks  # noqa: E402
 from translate import GUARDS_SEEN, PATCHED, SITES_SEEN, FunctionWriter  # noqa: E402
-from crashguards import GUARDS  # noqa: E402
+from translate import GUARDS  # noqa: E402  (the crash guards and the test turbo tests, translate.py)
 from widescreen import INSNS, PATCHES, TRUE_WIDTH  # noqa: E402
 from league_sizes import table_insns  # noqa: E402
 
@@ -307,7 +307,7 @@ def main(argv):
             raise SystemExit("widescreen.py: no translated instruction at " + ", ".join("%#x" % a for a in lost))
         lost = sorted(set(GUARDS) - GUARDS_SEEN)
         if lost:
-            raise SystemExit("crashguards.py: no translated instruction at " + ", ".join("%#x" % a for a in lost))
+            raise SystemExit("crashguards.py or turbo_steps.py: no translated instruction at " + ", ".join("%#x" % a for a in lost))
         lost = sorted(set(SITES) - SITES_SEEN)
         if lost:
             raise SystemExit("callsites.py: no translated instruction at " + ", ".join("%#x" % a for a in lost))

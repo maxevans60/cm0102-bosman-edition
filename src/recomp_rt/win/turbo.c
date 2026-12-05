@@ -78,7 +78,7 @@ int turbo_level(void)
         const char *v = getenv("RECOMP_TURBO");
         level = v ? atoi(v) : 0;
         if (level < 0) level = 0;
-        if (level > 4) level = 4;
+        if (level > 5) level = 5;
         if (level) fprintf(stderr, "recomp: test turbo level %d: each club runs its market on one day in %d\n", level,
                            TURBO_EVERY);
     }
@@ -87,7 +87,7 @@ int turbo_level(void)
 
 /* The steps of levels 3 (bits below 0x10) and 4. Each step was measured on its own with a mask while it was built
  * (run-logs/speed-turbo and speed-turbo4). */
-static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : 4); }
+static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : bit < 0x400 ? 4 : 5); }
 
 static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
 
@@ -295,6 +295,8 @@ RT_WRAP(0083bd00, turbo_position_index)
 /* The self-test of turbo_window (RECOMP_QSORT_TEST, crt.c, the ctest qsort6): sorted lists of 0 to 3,000 rows with
  * equal, negative and zero keys and budgets equal to a key, against a count of the rows one by one; the staff
  * window with no cut by value; and the turbo days of the clubs over 70 days. Returns 1 when one differs. */
+int rt_turbo_skip_staff_block(uint32_t id);
+
 int turbo_self_test(void)
 {
     static uint8_t rows[3000 * 12];
@@ -359,6 +361,7 @@ int turbo_self_test(void)
         fails += !(hi - lo == (n < TURBO_CAP4 ? n : TURBO_CAP4) && hi <= n && ((t & 1) ? lo == 0 : 1));
         lists++;
     }
+    for (uint32_t id = 0; id < 1000; id++) fails += rt_turbo_skip_staff_block(id) != 0;   /* off: the body runs */
     fprintf(stderr, "turbo test: %d windows and %d clubs' days, %d differ\n", lists, days, fails);
     return fails != 0;
 }
@@ -429,4 +432,34 @@ RT_WRAP(00669340, turbo_staff_slot_window)
 int turbo_instant_result(void)
 {
     return step_on(0x200) && in_play();
+}
+
+/* Level 5 (level 4b): level 4 plus three blocks of the daily staff pass body on the staff member's turbo day only.
+ * The body (0x5ce4b6..0x5d5864, per staff row) was split by the addresses that every path from its start to its end
+ * passes (a script over its control flow, run-logs/speed-turbo4/analysis/sections.py), and timed with marks before
+ * instructions (analysis/marks.py): over 20 days at level 4 the body took about 3 s of 35 s of play, in four parts:
+ * 0x5ce4b6..0x5cf584 1.0 s (block A), the player part 0x5d377a..0x5d5864 0.8 s (blocks D and E), 0x5cfa64..0x5cfd65
+ * 0.7 s (the offer of a player to the clubs, 0x842c00 at 0x5cfaf6, on a roll of 1 in 20 at 0x5cfac6: market work, not
+ * skipped) and the rest of 0x5cf584..0x5d377a 0.5 s, which holds the AI contract offers (0x4cda70 at 0x5d19d7,
+ * 0x5d1a1f, 0x5d1cc8, 0x5d1cfa, 0x5d1dc5, 0x5d1e03) and is not skipped. No call of the body is a discipline or ban
+ * function. Each skip uses a branch of the original that skips the same block (turbo_steps.py), so the state after
+ * it is one the original makes:
+ * - A, 0x5ce4e7..0x5cf391, run when the byte +0xa of the staff's static row is below 50 (jae 0x5cf391 at 0x5ce4e1):
+ *   rolls of utils_random 0x90cfc0 (95 calls) for form and morale moods, a training report (news_post_training_report),
+ *   a disliked team mate (staff_add_disliked_staff). Random daily moods: on one day in seven they come less often.
+ * - D, 0x5d379e..0x5d38f9, a player with a club (je 0x5d38f9 at 0x5d3798 when edi is 0): a roll (0x5d3816) for an
+ *   injury in training (0x62c510, 0x62bd10) when he is fit and not on national duty (0x7757d0). Fewer such injuries.
+ * - E, 0x5d578d..0x5d5864, the end of a player's row: a roll (0x5d5792, 0x5d581a, 0x5d5826) to offer him to the clubs
+ *   (0x842c00 at 0x5d585f). The original ends the row at 0x5d5864 from 0x5d5838, 0x5d583f and 0x5d584d, with ebp the
+ *   staff row from [esp+0x6c].
+ * The player part's training (0x5d393e..0x5d578d) runs only on a player's three days of the year (0x5d38f9..0x5d3938)
+ * and is not changed. Measured against level 4 at the same time: 60 days 0.98; a season from July 2002 308 s against
+ * 314 s (0.98) with 5,398 transfers against 5,315, no box; the soak 2025 to 2026/27 passed. */
+static long n_block_skip;
+
+int rt_turbo_skip_staff_block(uint32_t id)
+{
+    if (!step_on(0x400) || !in_play() || turbo_day_of((int)(id % 0x7fffffffu), game_day())) return 0;
+    n_block_skip++;
+    return 1;
 }

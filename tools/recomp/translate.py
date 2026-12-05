@@ -9,7 +9,10 @@ import re
 from capstone import x86_const as X
 
 from callsites import SITES
-from crashguards import GUARDS
+from crashguards import GUARDS as CRASH_GUARDS
+from turbo_steps import GUARDS as TURBO_GUARDS
+
+GUARDS = {**CRASH_GUARDS, **TURBO_GUARDS}   # the crash guards and the tests of the test turbo (turbo_steps.py)
 from widescreen import INSNS, PATCHES, TRUE_WIDTH
 
 PATCHED = set()     # the addresses of PATCHES that a translation used

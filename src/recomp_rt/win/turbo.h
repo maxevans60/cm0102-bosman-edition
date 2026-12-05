@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* The test turbo RECOMP_TURBO=<level> (test only, turbo.c): 0 off (the default), 1 to 4. Read once. */
+/* The test turbo RECOMP_TURBO=<level> (test only, turbo.c): 0 off (the default), 1 to 5. Read once. */
 int turbo_level(void);
 
 /* 1 when the turbo skips this call of update_club_shortlist 0x83a730 or make_club_bids 0x84a020 (both thiscall

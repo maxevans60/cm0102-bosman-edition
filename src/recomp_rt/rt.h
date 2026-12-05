@@ -427,6 +427,9 @@ void rt_match_day_set_place(uint32_t list);
 /* Test switch RECOMP_TEST_MARKET_WEEKLY (open item 193, win/market_weekly.c, tools/recomp/market_weekly.py at
  * 0x5cdc4e): the Enable Computer Bids flag that the day loop reads, 0 on days that are not Mondays when it is on. */
 uint32_t rt_market_bids_flag(uint32_t flag);
+/* The test turbo, level 4 (win/turbo.c, tools/recomp/turbo_steps.py): 1 when the staff pass skips a block for
+ * this staff id today. */
+int rt_turbo_skip_staff_block(uint32_t id);
 /* Inflation (0.8.0 slice 13, win/inflation_frame.c, tools/recomp/inflation.py): a money constant at today's level. */
 uint32_t rt_infl_fee(uint32_t v);
 uint32_t rt_infl_wage(uint32_t v);
