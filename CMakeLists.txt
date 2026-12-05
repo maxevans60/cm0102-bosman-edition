@@ -834,6 +834,8 @@ if(NOT WIN32)
     add_test(NAME fanout_run COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/fanout_run_test.py")
     # The box report and the turbo triage (speed track H1), without a game: tests/seasons/box_report_test.py.
     add_test(NAME box_report COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/box_report_test.py")
+    # The state audit (track H6b, layer L4) on planted faults, without a game: tests/audit/state_audit_test.py.
+    add_test(NAME state_audit COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/state_audit_test.py")
     # The network scripts watch the address their games meet on (item 216): tests/smoke/address_watch_test.py.
     add_test(NAME address_watch COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/smoke/address_watch_test.py")
     # A rules report run with --year and no --database plays the season database of its expected files (item 129).

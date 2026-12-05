@@ -34,6 +34,7 @@
 #include "rules.h"
 #include "season.h"
 #include "season_dates.h"
+#include "state_dump.h"
 #include "season_comps.h"
 #include "season_history.h"
 #include "season_coeffs.h"
@@ -704,6 +705,7 @@ RT_WRAP(00524d50, database_load_files)
     loaded_year = season_start_year();
     rules_data_loaded();
     snprintf(loaded_dir, sizeof loaded_dir, "%s", win_data_set_dir());
+    state_dump_loaded();                   /* RECOMP_STATE_DUMP: the data as loaded, before the shifts (state_dump.c) */
     const char *known = loaded_db_name();      /* open item 230: the known database, or Custom */
     fprintf(stderr, "recomp: season dates: data loaded from %s (%s) in %d\n", loaded_dir[0] ? "a database folder"
             : "the game's Data", known ? known : "Custom", season_start_year());

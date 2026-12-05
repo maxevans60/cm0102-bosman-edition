@@ -20,6 +20,7 @@
  * (+0x108 of the row), after the name of each row and in the unused rows, which the open of a part 0x9326e0 leaves as they were in
  * the heap (docs/research/2026-10-15-attribute-groups.md). */
 #include "win.h"
+#include "state_dump.h"
 #include "season.h"
 #include "season_dates.h"
 #include "season_history.h"
@@ -83,6 +84,7 @@ RT_WRAP(005cde40, human_turn)
     season_log_turn();
     season_dates_log_turn();
     season_history_log_turn();
+    state_dump_turn();             /* RECOMP_STATE_DUMP (state_dump.c): before the report, which may end the run */
     season_report_turn();
     screen_sweep_turn();           /* RECOMP_SCREEN_SWEEP (screen_sweep.c, slice 30a) */
     nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
