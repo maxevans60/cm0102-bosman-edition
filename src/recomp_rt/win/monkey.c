@@ -120,6 +120,8 @@
 #define BID_CONFIRM 0x008ef9f0u
 #define LIST_INPUT 0x008f8450u
 #define APPLY_INPUT 0x006b1c30u
+#define CHANGED_INPUT 0x008f2800u   /* transfer_screens_handle_offer_changed_action: 3 is Ok (-10) */
+#define BACK_INPUT 0x008f16c0u      /* transfer_screens_handle_back_dialog_action: 1 is Ok (-9) */
 
 enum { A_SQUAD, A_FINANCES, A_PLAYER, A_CLUB, A_NEWS, A_TACTICS, A_TRAINING, A_JOBS, A_BID, A_ANSWER, A_LIST,
        A_CONTRACT, A_APPLY, A_SWAP, A_TRAIN, A_KINDS };
@@ -262,6 +264,10 @@ static void follow(void)
             r = press(monkey_below(&rng, 5) ? 3 : 2);      /* Yes, now and then No */
         } else if (input == LIST_INPUT || input == APPLY_INPUT) {
             r = press(2);
+        } else if (input == CHANGED_INPUT) {
+            r = press(3);
+        } else if (input == BACK_INPUT) {
+            r = press(1);
         } else return;
         if (r < 0) return;
     }
@@ -362,11 +368,22 @@ static int act(int kind, uint32_t manager, uint32_t club)
         uint32_t a[2] = {manager, 0};
         call(OPEN_NEWS, 2, a);
         if (kind == A_NEWS || rt_unwinding || !build()) break;
-        int n = widget_count(), k = 0, ws[MAX_WIDGETS];
-        for (int w = 0; w < n; w++)
-            if (widget_id(w) == 3 && readable(widget_data(w))) ws[k++] = w;
+        /* The inbox lists the items (id 2, the item in the widget's data: news_screens_news_input 0x7892b0 at
+         * 0x789467); a click shows one, and an item that wants an answer shows Respond (id 3). */
+        int k = 0, ws[MAX_WIDGETS];
+        for (int tries = 0; tries < 6 && !rt_unwinding; tries++) {
+            int n = widget_count(), items[MAX_WIDGETS], m = 0;
+            k = 0;
+            for (int w = 0; w < n; w++) {
+                if (widget_id(w) == 3 && readable(widget_data(w))) ws[k++] = w;
+                else if (widget_id(w) == 2) items[m++] = w;
+            }
+            if (k || !m) break;
+            int w = items[monkey_below(&rng, m)];
+            if (click(w, 2) < 0 && !(input_now() && widget_count())) break;
+        }
         add(" respond %d", k);
-        if (!k) return 0;
+        if (!k || rt_unwinding) return 0;
         int w = ws[monkey_below(&rng, k)];
         add(" handler %#x", widget_data(w));
         click(w, 3);
@@ -500,6 +517,7 @@ static void act_day(uint32_t manager)
         if (!readable(club)) club = 0;
         int kind = monkey_choose(&rng, WEIGHTS, A_KINDS);
         line[0] = 0;
+        fprintf(stderr, "recomp: monkey: %d start %s\n", count + 1, NAMES[kind]);
         int done = act(kind, manager, club);
         if (!rt_unwinding) close_all();
         fprintf(stderr, "recomp: monkey: %d %02d.%02d.%04d %s%s -> %s\n", ++count, d, m, y, NAMES[kind], line,
@@ -533,19 +551,28 @@ void monkey_turn(void)
     holiday_on(rec);
 }
 
+void o_006b42a0(void);
 void o_006b4360(void);
 
-/* MATCH_DAY::play_matches 0x6b4360, cdecl. For a manager off holiday it shows the day's fixtures and waits for a
- * click (build_day_fixtures_screen 0x717db0, through the screen loop at 0x6b433e, 0x6b481a and 0x6b49c7). The monkey
- * plays the day's matches on holiday, as the soaks do, and is off holiday again after them. */
+/* The match day of a manager off holiday shows the day's fixtures and waits for a click: MATCH_DAY::
+ * show_match_day_screen 0x6b42a0 (open_day_fixtures_screen 0x717cc0, then the screen loop 0x7fc7e0), called by
+ * game_main_day_loop 0x5cccd0, and MATCH_DAY::play_matches 0x6b4360 (the screen loop at 0x6b433e, 0x6b481a and
+ * 0x6b49c7). The monkey goes on holiday for both, as the soaks are, and the next turn's end takes him off again
+ * (monkey_turn_end). */
+static void holiday_for_matches(void)
+{
+    uint32_t rec = 0;
+    if (monkey_on() && human(&rec)) holiday_on(rec);
+}
+
+RT_WRAP(006b42a0, monkey_match_day_screen)
+{
+    holiday_for_matches();
+    o_006b42a0();
+}
+
 RT_WRAP(006b4360, monkey_play_matches)
 {
-    uint32_t rec = 0, manager = 0;
-    int was_off = 0;
-    if (monkey_on() && (manager = human(&rec)) && !rd32(g_mem, rec + ON_HOLIDAY)) {
-        holiday_on(rec);
-        was_off = 1;
-    }
+    holiday_for_matches();
     o_006b4360();
-    if (was_off && !rt_unwinding) holiday_off(manager, rec);
 }

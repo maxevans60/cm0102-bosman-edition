@@ -8,7 +8,7 @@ Usage:
 
 Each run loads the save (a July checkpoint of a season game, made on holiday) as soak_run.py's load_leg does, plays
 --days game days with RECOMP_MONKEY=<seed> and RECOMP_MONKEY_ACTIONS=<actions>, saves and ends. It stops at the
-first message box of the game, as the soaks do. The run folder holds stderr.txt, the action log actions.txt (the
+first message box of the game, as the soaks do, and at a stall: no new action line for 10 minutes. The run folder holds stderr.txt, the action log actions.txt (the
 "recomp: monkey:" lines) and result.txt.
 
 --replay plays the same days twice with the same seed (folders run1 and run2) and passes when the two action logs
@@ -16,7 +16,9 @@ and the two end saves are the same. A box then replays from its seed.
 """
 import hashlib
 import os
+import subprocess
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,6 +28,32 @@ import soak_run as sr  # noqa: E402
 import smoke_run  # noqa: E402
 
 PREFIX = "recomp: monkey:"
+STALL = 600         # seconds with no new action line: the game waits for input it will not get
+
+
+def play(args, env, log, timeout):
+    """soak_run.play with a stall check: the monkey acts every game day, so a log with no new action line for
+    STALL seconds after the first one is a game that waits on a screen. Returns (code, seconds, box)."""
+    start = time.time()
+    seen, last = 0, time.time()
+    with open(log, "w") as out:
+        p = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL, stderr=out)
+        box = None
+        while p.poll() is None:
+            time.sleep(5)
+            box = sr.first_box(log)
+            n = len(actions(log))
+            if n != seen:
+                seen, last = n, time.time()
+            stalled = seen and time.time() - last > STALL
+            if box or stalled or time.time() - start > timeout:
+                p.kill()
+                p.wait()
+                if stalled and not box:
+                    return "stall", time.time() - start, None
+                break
+    code = p.returncode if not box and time.time() - start <= timeout else ("box" if box else "timeout")
+    return code, time.time() - start, box or sr.first_box(log)
 
 
 def actions(log):
@@ -57,9 +85,11 @@ def md5(path):
 
 def one_run(o, work):
     os.makedirs(work, exist_ok=False)
+    sr.play = play
     sr.LEG_ENV.update(o["env"])
     sr.LEG_ENV["RECOMP_MONKEY"] = str(o["seed"])
     sr.LEG_ENV["RECOMP_MONKEY_ACTIONS"] = str(o["actions"])
+    sr.LEG_ENV.setdefault("RECOMP_TEST_NO_PDF_BOX", "1")   # a Print click: the runtime's "PDF is saved" box (print_pdf.c) is no fault
     leg = dict(program=o["program"], game=o["game"], last=o["last"], seed=1, nations=["all"], database=None,
                rules="on", timeout=o["timeout"], extra=[])
     code, took, box = sr.load_leg(leg, work, o["save"], o["days"])
