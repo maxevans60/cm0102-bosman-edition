@@ -276,6 +276,21 @@ int hot_dates_self_test(void)
         memcpy(snap, g_mem + staffb, 64 * 0x6e);
         for (uint32_t i = 0; i < 40; i++) rt_shortlist_prefetch(rows, i, frame);
         if (memcmp(snap, g_mem + staffb, 64 * 0x6e) || rd32(g_mem, frame + 0x8c) != 40) dates_test_fails++;
+        /* The club loop: 40 club ids, club records of 0x245 bytes with a manager pointer at +0xcf. */
+        uint32_t ids = rt_alloc(40 * 4), clubb = rt_alloc(64 * 0x245), kc[2] = {rd32(g_mem, 0xae235cu), rd32(g_mem, 0xae23b4u)};
+        for (uint32_t i = 0; i < 40; i++) wr32(g_mem, ids + i * 4, (i * 5u) % 64u);
+        for (uint32_t i = 0; i < 64; i++) wr32(g_mem, clubb + i * 0x245 + 0xcf, i % 2 ? staffb + i * 0x6e : 0);
+        wr32(g_mem, 0xae235cu, 40);
+        wr32(g_mem, 0xae23b4u, clubb);
+        static uint8_t csnap[64 * 0x245];
+        memcpy(csnap, g_mem + clubb, sizeof csnap);
+        for (uint32_t i = 0; i < 40; i++) {
+            wr32(g_mem, frame + 0x10, i);
+            rt_club_loop_prefetch(ids + i * 4, frame);
+        }
+        if (memcmp(csnap, g_mem + clubb, sizeof csnap) || memcmp(snap, g_mem + staffb, 64 * 0x6e)) dates_test_fails++;
+        wr32(g_mem, 0xae235cu, kc[0]);
+        wr32(g_mem, 0xae23b4u, kc[1]);
         wr32(g_mem, 0xae23bcu, keep[0]);
         wr32(g_mem, 0xae2d0cu, keep[1]);
         wr32(g_mem, 0xae2364u, keep[2]);
@@ -304,15 +319,20 @@ int hot_dates_self_test(void)
 static int prefetch_mode = -1;
 static uint32_t pf_near = 4, pf_far = 8;
 
+static void prefetch_mode_read(void)
+{
+    if (prefetch_mode < 0) {
+        const char *v = getenv("RECOMP_PREFETCH");
+        prefetch_mode = v && !strcmp(v, "off") ? 0 : 1;
+        unsigned a, b;
+        if (v && sscanf(v, "%u,%u", &a, &b) == 2 && a && b && a < 1000 && b < 1000) pf_near = a, pf_far = b;
+    }
+}
+
 void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp)
 {
     if (__builtin_expect(prefetch_mode != 1, 0)) {
-        if (prefetch_mode < 0) {
-            const char *v = getenv("RECOMP_PREFETCH");
-            prefetch_mode = v && !strcmp(v, "off") ? 0 : 1;
-            unsigned a, b;
-            if (v && sscanf(v, "%u,%u", &a, &b) == 2 && a && b && a < 1000 && b < 1000) pf_near = a, pf_far = b;
-        }
+        prefetch_mode_read();
         if (!prefetch_mode) return;
     }
     uint32_t n = rd32(g_mem, esp + 0x8cu), staff = rd32(g_mem, 0xae23bcu), links = rd32(g_mem, 0xae2d0cu);
@@ -341,5 +361,28 @@ void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp)
                 __builtin_prefetch(g_mem + (uint32_t)(c + 0x4fu));
             }
         }
+    }
+}
+
+/* add_player_to_club_shortlists 0x842c00: the loop over all clubs (0x842d97..0x842df5). ebp walks the club ids at
+ * [0xae2d1c], [esp + 0x10] counts to [0xae235c]. Each pass takes the club record [0xae23b4] + id * 0x245
+ * (0x842d9a..0x842db0) and try_add_player_to_club_shortlist 0x842e10 reads its manager at +0xcf (through
+ * human_manager_is_human_club 0x600a50). The prefetch loads the club record of the club 8 on (the four lines up to
+ * +0xcf) and the manager record of the club 4 on. */
+void rt_club_loop_prefetch(uint32_t next, uint32_t esp)
+{
+    if (__builtin_expect(prefetch_mode != 1, 0)) {
+        prefetch_mode_read();
+        if (!prefetch_mode) return;
+    }
+    uint32_t i = rd32(g_mem, esp + 0x10u), n = rd32(g_mem, 0xae235cu), clubs = rd32(g_mem, 0xae23b4u);
+    if (i + pf_far < n) {
+        uint32_t c = clubs + rd32(g_mem, next + pf_far * 4u) * 0x245u;
+        for (uint32_t o = 0; o <= 0xc0u; o += 0x40u) __builtin_prefetch(g_mem + (uint32_t)(c + o));
+        __builtin_prefetch(g_mem + (uint32_t)(c + 0xd2u));
+    }
+    if (i + pf_near < n) {
+        uint32_t c = clubs + rd32(g_mem, next + pf_near * 4u) * 0x245u, m = rd32(g_mem, c + 0xcfu);
+        if (m) __builtin_prefetch(g_mem + m);
     }
 }
