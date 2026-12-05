@@ -1,0 +1,389 @@
+season	nation	reference_clubs	rules_clubs	list_clubs	database	database_clubs	start_source	missing_at_start	extra_at_start
+2001	England	20	20	0	Original 3.9.68	20	database	Ipswich Town; Derby County; Leicester City	West Bromwich Albion; Birmingham City; Manchester City
+2002	England	20	20	0	Summer 2002	20	database		
+2003	England	20	20	0	October 2003	20	database		
+2004	England	20	20	0	Summer 2004	20	database		
+2005	England	20	20	0	September 2005	20	database		
+2006	England	20	20	0	Summer 2006	20	database		
+2007	England	20	20	0	November 2007	20	database		
+2008	England	20	20	0	September 2008	20	database		
+2009	England	20	20	0	September 2009	20	database		
+2010	England	20	20	0	September 2010 ODB	20	database		
+2011	England	20	20	0	September 2011 ODB	20	database		
+2012	England	20	20	0	September 2012	20	database		
+2013	England	20	20	0	Autumn 2013	20	database		
+2014	England	20	20	0	October 2014	20	database		
+2015	England	20	20	0	October 2015	20	database		
+2016	England	20	20	0	October 2016	20	database		
+2017	England	20	20	0	October 2017	20	database		
+2018	England	20	20	0	October 2018	20	database		
+2019	England	20	20	0	October 2019	20	database		
+2020	England	20	20	0	November 2020	20	database		
+2021	England	20	20	0	October 2021	20	database		
+2022	England	20	20	0	October 2022	20	database		
+2023	England	20	20	0	October 2023	20	database		
+2024	England	20	20	0	October 2024	20	database		
+2025	England	20	20	0	December 2025	20	database		
+2026	England	20	20	0	October 2026	20	database		
+2001	Italy	18	18	0	Original 3.9.68	18	database	Hellas Verona; Lecce; Fiorentina; Venezia	Como; Empoli; Modena; Reggina
+2002	Italy	18	18	0	Summer 2002	18	database		
+2003	Italy	18	18	0	October 2003	18	database		
+2004	Italy	20	20	20	Summer 2004	18	research list		
+2005	Italy	20	20	20	September 2005	18	research list		
+2006	Italy	20	20	20	Summer 2006	18	research list		
+2007	Italy	20	20	20	November 2007	18	research list		
+2008	Italy	20	20	20	September 2008	18	research list		
+2009	Italy	20	20	20	September 2009	18	research list		
+2010	Italy	20	20	20	September 2010 ODB	18	research list		
+2011	Italy	20	20	20	September 2011 ODB	18	research list		
+2012	Italy	20	20	20	September 2012	18	research list		
+2013	Italy	20	20	20	Autumn 2013	18	research list		
+2014	Italy	20	20	20	October 2014	18	research list		
+2015	Italy	20	20	20	October 2015	18	research list		
+2016	Italy	20	20	20	October 2016	18	research list		
+2017	Italy	20	20	20	October 2017	18	research list		
+2018	Italy	20	20	20	October 2018	18	research list		
+2019	Italy	20	20	20	October 2019	18	research list		
+2020	Italy	20	20	20	November 2020	18	research list		
+2021	Italy	20	20	20	October 2021	18	research list		
+2022	Italy	20	20	20	October 2022	18	research list		
+2023	Italy	20	20	20	October 2023	18	research list		
+2024	Italy	20	20	20	October 2024	18	research list		
+2025	Italy	20	20	20	December 2025	18	research list		
+2026	Italy	20	20	0	October 2026	18	database	Monza; Venezia	
+2001	Spain	20	20	0	Original 3.9.68	20	database	Las Palmas; Tenerife; Zaragoza	Atlético de Madrid; Racing Club de Santander; Recreativo de Huelva
+2002	Spain	20	20	0	Summer 2002	20	database		
+2003	Spain	20	20	0	October 2003	20	database	Málaga	Real Oviedo C.F.
+2004	Spain	20	20	20	Summer 2004	20	research list		
+2005	Spain	20	20	0	September 2005	20	database		
+2006	Spain	20	20	20	Summer 2006	20	research list		
+2007	Spain	20	20	0	November 2007	20	database		
+2008	Spain	20	20	0	September 2008	20	database		
+2009	Spain	20	20	0	September 2009	20	database		
+2010	Spain	20	20	0	September 2010 ODB	20	database		
+2011	Spain	20	20	0	September 2011 ODB	20	database		
+2012	Spain	20	20	0	September 2012	20	database		
+2013	Spain	20	20	0	Autumn 2013	20	database		
+2014	Spain	20	20	0	October 2014	20	database		
+2015	Spain	20	20	0	October 2015	20	database		
+2016	Spain	20	20	0	October 2016	20	database		
+2017	Spain	20	20	0	October 2017	20	database		
+2018	Spain	20	20	0	October 2018	20	database		
+2019	Spain	20	20	0	October 2019	20	database		
+2020	Spain	20	20	0	November 2020	20	database		
+2021	Spain	20	20	0	October 2021	20	database		
+2022	Spain	20	20	0	October 2022	20	database		
+2023	Spain	20	20	0	October 2023	20	database		
+2024	Spain	20	20	0	October 2024	20	database		
+2025	Spain	20	20	0	December 2025	20	database		
+2026	Spain	20	20	0	October 2026	20	database		
+2001	Germany	18	18	0	Original 3.9.68	18	database	SC Freiburg; 1. FC Köln; FC St. Pauli	Arminia Bielefeld; VfL Bochum; Hannover 96
+2002	Germany	18	18	0	Summer 2002	18	database		
+2003	Germany	18	18	0	October 2003	18	database		
+2004	Germany	18	18	18	Summer 2004	18	research list		
+2005	Germany	18	18	0	September 2005	18	database		
+2006	Germany	18	18	18	Summer 2006	18	research list		
+2007	Germany	18	18	0	November 2007	18	database		
+2008	Germany	18	18	0	September 2008	18	database		
+2009	Germany	18	18	0	September 2009	18	database		
+2010	Germany	18	18	0	September 2010 ODB	18	database		
+2011	Germany	18	18	0	September 2011 ODB	18	database		
+2012	Germany	18	18	0	September 2012	18	database		
+2013	Germany	18	18	0	Autumn 2013	18	database		
+2014	Germany	18	18	0	October 2014	18	database		
+2015	Germany	18	18	0	October 2015	18	database		
+2016	Germany	18	18	0	October 2016	18	database		
+2017	Germany	18	18	0	October 2017	18	database		
+2018	Germany	18	18	0	October 2018	18	database		
+2019	Germany	18	18	0	October 2019	18	database		
+2020	Germany	18	18	0	November 2020	18	database		
+2021	Germany	18	18	0	October 2021	18	database		
+2022	Germany	18	18	0	October 2022	18	database		
+2023	Germany	18	18	0	October 2023	18	database		
+2024	Germany	18	18	0	October 2024	18	database		
+2025	Germany	18	18	0	December 2025	18	database		
+2026	Germany	18	18	0	October 2026	18	database		
+2001	France	18	18	0	Original 3.9.68	18	database		
+2002	France	20	20	20	Summer 2002	18	research list		
+2003	France	20	20	20	October 2003	18	research list		
+2004	France	20	20	20	Summer 2004	18	research list		
+2005	France	20	20	20	September 2005	18	research list		
+2006	France	20	20	20	Summer 2006	18	research list		
+2007	France	20	20	20	November 2007	18	research list		
+2008	France	20	20	20	September 2008	18	research list		
+2009	France	20	20	20	September 2009	18	research list		
+2010	France	20	20	20	September 2010 ODB	18	research list		
+2011	France	20	20	20	September 2011 ODB	18	research list		
+2012	France	20	20	20	September 2012	18	research list		
+2013	France	20	20	20	Autumn 2013	18	research list		
+2014	France	20	20	20	October 2014	18	research list		
+2015	France	20	20	20	October 2015	18	research list		
+2016	France	20	20	20	October 2016	18	research list		
+2017	France	20	20	20	October 2017	18	research list		
+2018	France	20	20	20	October 2018	18	research list		
+2019	France	20	20	20	October 2019	18	research list		
+2020	France	20	20	20	November 2020	18	research list		
+2021	France	20	20	20	October 2021	18	research list		
+2022	France	20	20	20	October 2022	18	research list		
+2023	France	18	18	18	October 2023	18	research list		
+2024	France	18	18	18	October 2024	18	research list		
+2025	France	18	18	18	December 2025	18	research list		
+2026	France	18	18	0	October 2026	18	database		
+2001	Holland	18	18	0	Original 3.9.68	18	database	FC Den Bosch; Sparta; Fortuna Sittard	FC Zwolle; Excelsior; RBC Roosendaal
+2002	Holland	18	18	0	Summer 2002	18	database		
+2003	Holland	18	18	18	October 2003	18	research list		
+2004	Holland	18	18	18	Summer 2004	18	research list		
+2005	Holland	18	18	0	September 2005	18	database		
+2006	Holland	18	18	18	Summer 2006	18	research list		
+2007	Holland	18	18	0	November 2007	18	database		
+2008	Holland	18	18	0	September 2008	18	database		
+2009	Holland	18	18	0	September 2009	18	database		
+2010	Holland	18	18	0	September 2010 ODB	18	database		
+2011	Holland	18	18	0	September 2011 ODB	18	database		
+2012	Holland	18	18	0	September 2012	18	database		
+2013	Holland	18	18	0	Autumn 2013	18	database		
+2014	Holland	18	18	0	October 2014	18	database		
+2015	Holland	18	18	0	October 2015	18	database		
+2016	Holland	18	18	0	October 2016	18	database		
+2017	Holland	18	18	0	October 2017	18	database		
+2018	Holland	18	18	0	October 2018	18	database		
+2019	Holland	18	18	0	October 2019	18	database		
+2020	Holland	18	18	0	November 2020	18	database		
+2021	Holland	18	18	0	October 2021	18	database		
+2022	Holland	18	18	0	October 2022	18	database		
+2023	Holland	18	18	0	October 2023	18	database		
+2024	Holland	18	18	0	October 2024	18	database		
+2025	Holland	18	18	0	December 2025	18	database		
+2026	Holland	18	18	0	October 2026	18	database		
+2001	Portugal	18	18	0	Original 3.9.68	18	database	Benfica; Salgueiros; Farense; Alverca	Sport Lisboa e Benfica; Associação Académica de Coimbra; Moreirense Futebol Clube; Clube Desportivo Nacional
+2002	Portugal	18	18	0	Summer 2002	18	database	Benfica	Sport Lisboa e Benfica
+2003	Portugal	18	18	0	October 2003	18	database	Benfica	Sport Lisboa e Benfica
+2004	Portugal	18	18	18	Summer 2004	18	research list		
+2005	Portugal	18	18	0	September 2005	18	database	Benfica	Sport Lisboa e Benfica
+2006	Portugal	16	16	16	Summer 2006	18	research list		
+2007	Portugal	16	16	16	November 2007	18	research list		
+2008	Portugal	16	16	16	September 2008	18	research list		
+2009	Portugal	16	16	16	September 2009	18	research list		
+2010	Portugal	16	16	16	September 2010 ODB	18	research list		
+2011	Portugal	16	16	16	September 2011 ODB	18	research list		
+2012	Portugal	16	16	16	September 2012	18	research list		
+2013	Portugal	16	16	16	Autumn 2013	18	research list		
+2014	Portugal	18	18	0	October 2014	18	database	Benfica	Sport Lisboa e Benfica
+2015	Portugal	18	18	0	October 2015	18	database	Benfica	Sport Lisboa e Benfica
+2016	Portugal	18	18	0	October 2016	18	database	Benfica	Sport Lisboa e Benfica
+2017	Portugal	18	18	0	October 2017	18	database	Benfica	Sport Lisboa e Benfica
+2018	Portugal	18	18	0	October 2018	18	database	Benfica	Sport Lisboa e Benfica
+2019	Portugal	18	18	0	October 2019	18	database	Benfica	Sport Lisboa e Benfica
+2020	Portugal	18	18	0	November 2020	18	database	Benfica	Sport Lisboa e Benfica
+2021	Portugal	18	18	0	October 2021	18	database		
+2022	Portugal	18	18	0	October 2022	18	database		
+2023	Portugal	18	18	0	October 2023	18	database		
+2024	Portugal	18	18	0	October 2024	18	database		
+2025	Portugal	18	18	0	December 2025	18	database		
+2026	Portugal	18	18	0	October 2026	18	database		
+2001	Scotland	12	12	0	Original 3.9.68	12	database	St Johnstone	Partick Thistle
+2002	Scotland	12	12	0	Summer 2002	12	database		
+2003	Scotland	12	12	0	October 2003	12	database		
+2004	Scotland	12	12	12	Summer 2004	12	research list		
+2005	Scotland	12	12	0	September 2005	12	database		
+2006	Scotland	12	12	12	Summer 2006	12	research list		
+2007	Scotland	12	12	0	November 2007	12	database		
+2008	Scotland	12	12	0	September 2008	12	database		
+2009	Scotland	12	12	0	September 2009	12	database		
+2010	Scotland	12	12	0	September 2010 ODB	12	database		
+2011	Scotland	12	12	0	September 2011 ODB	12	database		
+2012	Scotland	12	12	0	September 2012	12	database		
+2013	Scotland	12	12	0	Autumn 2013	12	database		
+2014	Scotland	12	12	0	October 2014	12	database		
+2015	Scotland	12	12	0	October 2015	12	database		
+2016	Scotland	12	12	0	October 2016	12	database		
+2017	Scotland	12	12	0	October 2017	12	database		
+2018	Scotland	12	12	0	October 2018	12	database		
+2019	Scotland	12	12	0	October 2019	12	database		
+2020	Scotland	12	12	0	November 2020	12	database		
+2021	Scotland	12	12	0	October 2021	12	database		
+2022	Scotland	12	12	0	October 2022	12	database		
+2023	Scotland	12	12	0	October 2023	12	database		
+2024	Scotland	12	12	0	October 2024	12	database		
+2025	Scotland	12	12	0	December 2025	12	database		
+2026	Scotland	12	12	0	October 2026	12	database		
+2001	Sweden	14	14	0	Original 3.9.68	14	database		
+2002	Sweden	14	14	0	Summer 2002	14	database	Östers IF; Enköpings SK	Kalmar FF; IFK Norrköping
+2003	Sweden	14	14	0	October 2003	14	database	Kalmar FF; Trelleborgs FF	Enköpings SK; Östers IF
+2004	Sweden	14	14	14	Summer 2004	14	research list		
+2005	Sweden	14	14	14	September 2005	14	research list		
+2006	Sweden	14	14	14	Summer 2006	14	research list		
+2007	Sweden	16	16	16	November 2007	14	research list		
+2008	Sweden	16	16	16	September 2008	14	research list		
+2009	Sweden	16	16	16	September 2009	14	research list		
+2010	Sweden	16	16	16	September 2010 ODB	14	research list		
+2011	Sweden	16	16	16	September 2011 ODB	14	research list		
+2012	Sweden	16	16	16	September 2012	14	research list		
+2013	Sweden	16	16	16	Autumn 2013	14	research list		
+2014	Sweden	16	16	16	October 2014	14	research list		
+2015	Sweden	16	16	16	October 2015	14	research list		
+2016	Sweden	16	16	16	October 2016	14	research list		
+2017	Sweden	16	16	16	October 2017	14	research list		
+2018	Sweden	16	16	16	October 2018	14	research list		
+2019	Sweden	16	16	16	October 2019	14	research list		
+2020	Sweden	16	16	16	November 2020	14	research list		
+2021	Sweden	16	16	16	October 2021	14	research list		
+2022	Sweden	16	16	16	October 2022	14	research list		
+2023	Sweden	16	16	16	October 2023	14	research list		
+2024	Sweden	16	16	16	October 2024	14	research list		
+2025	Sweden	16	16	16	December 2025	14	research list		
+2001	Norway	14	14	0	Original 3.9.68	14	database		
+2002	Norway	14	14	0	Summer 2002	14	database	Tromsø; Aalesund	IK Start; Moss FK
+2003	Norway	14	14	0	October 2003	14	database	Ham-Kam; Fredrikstad	Aalesund FK; Bryne FK
+2004	Norway	14	14	14	Summer 2004	14	research list		
+2005	Norway	14	14	0	September 2005	14	database	Stabæk; Sandefjord	FK Bodø/Glimt; Aalesund FK
+2006	Norway	14	14	14	Summer 2006	14	research list		
+2007	Norway	14	14	0	November 2007	14	database	Bodø/Glimt	Odd Grenland
+2008	Norway	16	16	16	September 2008	14	research list		
+2009	Norway	16	16	16	September 2009	14	research list		
+2010	Norway	16	16	16	September 2010 ODB	14	research list		
+2011	Norway	16	16	16	September 2011 ODB	14	research list		
+2012	Norway	16	16	16	September 2012	14	research list		
+2013	Norway	16	16	16	Autumn 2013	14	research list		
+2014	Norway	16	16	16	October 2014	14	research list		
+2015	Norway	16	16	16	October 2015	14	research list		
+2016	Norway	16	16	16	October 2016	14	research list		
+2017	Norway	16	16	16	October 2017	14	research list		
+2018	Norway	16	16	16	October 2018	14	research list		
+2019	Norway	16	16	16	October 2019	14	research list		
+2020	Norway	16	16	16	November 2020	14	research list		
+2021	Norway	16	16	16	October 2021	14	research list		
+2022	Norway	16	16	16	October 2022	14	research list		
+2023	Norway	16	16	16	October 2023	14	research list		
+2024	Norway	16	16	16	October 2024	14	research list		
+2025	Norway	16	16	16	December 2025	14	research list		
+2001	Denmark	12	12	0	Original 3.9.68	12	database	Vejle BK; Lyngby BK	Farum Boldklub; Køge Boldklub
+2002	Denmark	12	12	0	Summer 2002	12	database		
+2003	Denmark	12	12	0	October 2003	12	database		
+2004	Denmark	12	12	12	Summer 2004	12	research list		
+2005	Denmark	12	12	0	September 2005	12	database		
+2006	Denmark	12	12	12	Summer 2006	12	research list		
+2007	Denmark	12	12	0	November 2007	12	database		
+2008	Denmark	12	12	0	September 2008	12	database		
+2009	Denmark	12	12	0	September 2009	12	database		
+2010	Denmark	12	12	0	September 2010 ODB	12	database		
+2011	Denmark	12	12	0	September 2011 ODB	12	database		
+2012	Denmark	12	12	0	September 2012	12	database		
+2013	Denmark	12	12	0	Autumn 2013	12	database		
+2014	Denmark	12	12	0	October 2014	12	database		
+2015	Denmark	12	12	0	October 2015	12	database		
+2016	Denmark	14	14	14	October 2016	12	research list		
+2017	Denmark	14	14	14	October 2017	12	research list		
+2018	Denmark	14	14	14	October 2018	12	research list		
+2019	Denmark	14	14	14	October 2019	12	research list		
+2020	Denmark	12	12	0	November 2020	12	database		
+2021	Denmark	12	12	0	October 2021	12	database		
+2022	Denmark	12	12	0	October 2022	12	database		
+2023	Denmark	12	12	0	October 2023	12	database		
+2024	Denmark	12	12	0	October 2024	12	database		
+2025	Denmark	12	12	0	December 2025	12	database		
+2026	Denmark	12	12	0	October 2026	12	database		
+2001	Belgium	18	18	0	Original 3.9.68	18	database	Molenbeek [no record]; Eendracht Aalst [no record]	KV Mechelen; RAEC Mons
+2002	Belgium	18	18	0	Summer 2002	18	database		
+2003	Belgium	18	18	0	October 2003	18	database		
+2004	Belgium	18	18	18	Summer 2004	18	research list		
+2005	Belgium	18	18	0	September 2005	18	database		
+2006	Belgium	18	18	18	Summer 2006	18	research list		
+2007	Belgium	18	18	0	November 2007	18	database		
+2008	Belgium	18	18	0	September 2008	18	database		
+2009	Belgium	16	16	16	September 2009	18	research list		
+2010	Belgium	16	16	16	September 2010 ODB	18	research list		
+2011	Belgium	16	16	16	September 2011 ODB	18	research list		
+2012	Belgium	16	16	16	September 2012	18	research list		
+2013	Belgium	16	16	16	Autumn 2013	18	research list		
+2014	Belgium	16	16	16	October 2014	18	research list		
+2015	Belgium	16	16	16	October 2015	18	research list		
+2016	Belgium	16	16	16	October 2016	18	research list		
+2017	Belgium	16	16	16	October 2017	18	research list		
+2018	Belgium	16	16	16	October 2018	18	research list		
+2019	Belgium	16	16	16	October 2019	18	research list		
+2020	Belgium	18	18	0	November 2020	18	database		
+2021	Belgium	18	18	0	October 2021	18	database		
+2022	Belgium	18	18	0	October 2022	18	database		
+2023	Belgium	16	16	16	October 2023	18	research list		
+2024	Belgium	16	16	16	October 2024	18	research list		
+2025	Belgium	16	16	16	December 2025	18	research list		
+2026	Belgium	18	18	0	October 2026	18	database		
+2001	Brazil	26	26	26	Original 3.9.68	28	research list		
+2002	Brazil	24	24	24	Summer 2002	28	research list		
+2003	Brazil	24	24	24	October 2003	28	research list		
+2004	Brazil	22	22	22	Summer 2004	28	research list		
+2005	Brazil	20	20	20	September 2005	28	research list		
+2006	Brazil	20	20	20	Summer 2006	28	research list		
+2007	Brazil	20	20	20	November 2007	28	research list		
+2008	Brazil	20	20	20	September 2008	28	research list		
+2009	Brazil	20	20	20	September 2009	28	research list		
+2010	Brazil	20	20	20	September 2010 ODB	28	research list		
+2011	Brazil	20	20	20	September 2011 ODB	28	research list		
+2012	Brazil	20	20	20	September 2012	28	research list		
+2013	Brazil	20	20	20	Autumn 2013	28	research list		
+2014	Brazil	20	20	20	October 2014	28	research list		
+2015	Brazil	20	20	20	October 2015	28	research list		
+2016	Brazil	20	20	20	October 2016	28	research list		
+2017	Brazil	20	20	20	October 2017	28	research list		
+2018	Brazil	20	20	20	October 2018	28	research list		
+2019	Brazil	20	20	20	October 2019	28	research list		
+2020	Brazil	20	20	20	November 2020	28	research list		
+2021	Brazil	20	20	20	October 2021	28	research list		
+2022	Brazil	20	20	20	October 2022	28	research list		
+2023	Brazil	20	20	20	October 2023	28	research list		
+2024	Brazil	20	20	20	October 2024	28	research list		
+2025	Brazil	20	20	20	December 2025	28	research list		
+2026	Brazil	20	20	0	October 2026	28	database	Vila Nova	Botafogo de Futebol e Regatas; Clube de Regatas Brasil (AL); Ceará Sporting Club; Associação Chapecoense de Futebol; Criciúma EC; Goiás Esporte Clube; Sport Club Internacional; Sport Club do Recife; Clube do Remo (PA)
+2001	Argentina	20	20	0	Original 3.9.68	20	database		
+2002	Argentina	20	20	20	Summer 2002	20	research list		
+2003	Argentina	20	20	20	October 2003	20	research list		
+2004	Argentina	20	20	0	Summer 2004	20	database	Banfield; Arsenal; Quilmes; Olimpo; Instituto; Huracán (TA)	Talleres de Córdoba; Unión de Santa Fé; Belgrano de Córdoba; Chacarita Juniors; Huracán; Los Andes
+2005	Argentina	20	20	20	September 2005	20	research list		
+2006	Argentina	20	20	20	Summer 2006	20	research list		
+2007	Argentina	20	20	0	November 2007	20	database		
+2008	Argentina	20	20	0	September 2008	20	database		
+2009	Argentina	20	20	0	September 2009	20	database		
+2010	Argentina	20	20	0	September 2010 ODB	20	database		
+2011	Argentina	20	20	0	September 2011 ODB	20	database		
+2012	Argentina	20	20	0	September 2012	20	database		
+2013	Argentina	20	20	0	Autumn 2013	20	database		
+2014	Argentina	30	30	30	October 2014	20	research list		
+2015	Argentina	30	30	30	October 2015	20	research list		
+2016	Argentina	30	30	30	October 2016	20	research list		
+2017	Argentina	28	28	28	October 2017	20	research list		
+2018	Argentina	26	26	26	October 2018	20	research list		
+2019	Argentina	24	24	24	October 2019	20	research list		
+2020	Argentina	26	26	26	November 2020	20	research list		
+2021	Argentina	28	28	28	October 2021	20	research list		
+2022	Argentina	28	28	28	October 2022	20	research list		
+2023	Argentina	28	28	28	October 2023	20	research list		
+2024	Argentina	30	30	30	October 2024	20	research list		
+2025	Argentina	30	30	30	December 2025	20	research list		
+2001	United States	10	10	10	Original 3.9.68	12	research list		
+2002	United States	10	10	10	Summer 2002	12	research list		
+2003	United States	10	10	10	October 2003	12	research list		
+2004	United States	12	12	0	Summer 2004	12	database	Real Salt Lake [no record]; Chivas USA [no record]	Tampa Bay Mutiny; Miami Fusion FC
+2005	United States	12	12	12	September 2005	12	research list	Houston Dynamo [no record]; Chivas USA [no record]; Real Salt Lake [no record]	
+2006	United States	13	13	0	Summer 2006	12	database	Toronto FC [no record]; Chivas USA [no record]; Houston Dynamo [no record]; Real Salt Lake [no record]	San Jose Earthquakes; Tampa Bay Mutiny; Miami Fusion FC
+2007	United States	14	14	14	November 2007	12	research list	Toronto FC [no record]; Houston Dynamo [no record]; Chivas USA [no record]; Real Salt Lake [no record]	
+2008	United States	15	15	15	September 2008	12	research list	Houston Dynamo [no record]; Chivas USA [no record]	
+2009	United States	16	16	16	September 2009	12	research list	Philadelphia Union [no record]; Houston Dynamo [no record]; Chivas USA [no record]	
+2010	United States	18	18	18	September 2010 ODB	12	research list	Houston Dynamo [no record]; Philadelphia Union [no record]	
+2011	United States	19	19	19	September 2011 ODB	12	research list	Philadelphia Union [no record]; Real Salt Lake [no record]	
+2012	United States	19	19	19	September 2012	12	research list	Houston Dynamo [no record]; Real Salt Lake [no record]	
+2013	United States	19	19	19	Autumn 2013	12	research list	Houston Dynamo [no record]; Seattle Sounders FC [no record]	
+2014	United States	20	20	20	October 2014	12	research list	Seattle Sounders FC [no record]; Real Salt Lake [no record]	
+2015	United States	20	20	20	October 2015	12	research list	New York City FC [no record]; Seattle Sounders FC [no record]	
+2016	United States	22	22	22	October 2016	12	research list	New York City FC [no record]; Portland Timbers [no record]	
+2017	United States	23	23	23	October 2017	12	research list	Toronto FC [no record]; Seattle Sounders FC [no record]; Los Angeles FC [no record]	
+2018	United States	24	24	24	October 2018	12	research list	Toronto FC [no record]; Seattle Sounders FC [no record]	
+2019	United States	26	26	26	October 2019	12	research list	Inter Miami CF [no record]; Atlanta United FC [no record]; Portland Timbers [no record]	
+2020	United States	27	27	27	November 2020	12	research list	Toronto FC [no record]; Seattle Sounders FC [no record]	
+2021	United States	28	28	28	October 2021	12	research list	Inter Miami CF [no record]; Seattle Sounders FC [no record]	
+2022	United States	29	29	29	October 2022	12	research list	New York City FC [no record]; Portland Timbers [no record]	
+2023	United States	29	29	29	October 2023	12	research list	Inter Miami CF [no record]; Los Angeles FC [no record]	
+2024	United States	30	30	30	October 2024	12	research list	Inter Miami CF [no record]; Los Angeles FC [no record]	
+2025	United States	30	30	30	December 2025	12	research list	Inter Miami CF [no record]; Los Angeles FC [no record]	
+2026	United States	30	30	0	October 2026	12	database	Atlanta United FC; FC Cincinnati; Charlotte FC; Inter Miami CF [no record]; CF Montréal; Nashville SC; New York City FC; Orlando City SC; Philadelphia Union; Toronto FC; Austin FC; Houston Dynamo FC; Los Angeles FC [no record]; Minnesota United FC; Portland Timbers; Real Salt Lake; San Diego FC; Seattle Sounders FC; St. Louis City SC; Vancouver Whitecaps FC	Tampa Bay Mutiny; Miami Fusion FC
+2026	Sweden	16	16	0	October 2026	14	database	IFK Norrköping; Falkenbergs FF; Örgryte IS or Varbergs BoIS (play-off second leg 6 December 2026) [no record]	Degerfors IF
