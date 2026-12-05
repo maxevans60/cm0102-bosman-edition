@@ -1126,8 +1126,10 @@ if(EXISTS "${CM0102_EXE}")
     target_compile_definitions(cm0102_recomp PRIVATE CM0102_DEFAULT_EXE="${CM0102_EXE}"
         CM0102_VERSION="${PROJECT_VERSION}")
     # The generated C: exact integer wrap, no strict aliasing, no warnings (it is not read by people).
-    set_source_files_properties(${RECOMP_GEN} PROPERTIES GENERATED TRUE COMPILE_OPTIONS "-O1;-w")
-    target_compile_options(cm0102_recomp PRIVATE -fno-strict-aliasing -fwrapv -O1)
+    # RECOMP_OPT: the optimisation flags of the game code (speed tests).
+    set(RECOMP_OPT "-O1" CACHE STRING "Optimisation flags of the recompiled game")
+    set_source_files_properties(${RECOMP_GEN} PROPERTIES GENERATED TRUE COMPILE_OPTIONS "${RECOMP_OPT};-w")
+    target_compile_options(cm0102_recomp PRIVATE -fno-strict-aliasing -fwrapv ${RECOMP_OPT})
     # ThinLTO on the Mac (0.6.2 item 110): the linker can inline small functions of the original into their
     # callers across the generated files (the CRT float to integer call, the random function, getters), which
     # made a game day about 9 % faster. The game stays the same (same-save set). The cache keeps a relink short.
