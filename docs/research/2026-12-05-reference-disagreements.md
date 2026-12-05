@@ -37,7 +37,7 @@ Seasons with no research list for the top division, where the season database di
 
 The Norwegian rows have the cause of the Swedish ones: a calendar-year league, and a database that holds the year before the game season. The Argentine database of Summer 2004 holds the clubs of 2003-04.
 
-The United States also has no MLS list for 2004 and 2006. The databases hold 12 MLS clubs, and the real league had 12 and 13. In the seasons with a list, 2 to 4 MLS clubs a season have no record in the season database (54 rows). These are in `docs/research/club-moves-0.6.0/missing.tsv` already, except the seasons with no list (2004, 2006, 2026).
+The United States also has no MLS list for 2004 and 2006. The databases hold 12 MLS clubs, and the real league had 12 and 13. In the seasons with a list, 2 to 4 MLS clubs a season have no record in the season database (54 rows). These are in `docs/research/club-moves-0.6.0/missing.tsv` already, except the seasons with no list (2004, 2006). The two of 2026 (Inter Miami CF, Los Angeles FC) are in it from 5 December.
 
 ## Base game (2001/02)
 
@@ -67,3 +67,4 @@ The starts of "Other start faults" and Serie A 2026/27 now have a top-division l
 - Sweden 2026/27: the list holds the 15 known clubs. The 16th place is the winner of Örgryte IS against Varbergs BoIS (6 December 2026). Add that club after the match.
 - Brazil 2026/27 is not a fault. A start in 2026 plays the Brazilian edition of the real 2026 and takes the list of row 2025/26 (`season_clubs_list_season`, 0.7.4 slice 21b). A 2026 start holds the 20 clubs of that list. The reference row 2026 holds the real 2027.
 - Portugal: the rows of Benfica in 2001 to 2003, 2005 and 2014 to 2020 named record 4232 (Clube Futebol Benfica, a Lisbon club of the third division). They now name 1497 (Sport Lisboa e Benfica), and the start check rows of those seasons agree. The cause was in `map_db.py`: of two research names with one key, it took the first and not the one in the top division.
+- The fill of open places (`move_clubs` in `season_clubs.c`, `fill_takes`) took Italian youth sides that the name rule did not catch: a 2026/27 start with no Italian list put Cosenza Primavera and Genoa Primavera in Serie A (state audit H6b). The October 2026 database keeps 282 such sides in its division "Reserve", and the club moves see them with no division. `season_clubs_reserve_name` now also takes the word Primavera after a club name, a last "(R)", and "Sub-23" or "Under 23" at the end, and the last-resort groups 5 and 6 take no reserve side into a top division. `tests/seasons/reserve_fill_run.py` checks it.

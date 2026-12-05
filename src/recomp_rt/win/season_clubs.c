@@ -562,7 +562,11 @@ static int word_prefix(const char *a, const char *b)
 }
 
 /* 1 for the name of a reserve or B side: a last word B, II, 2 or Reserves, a word such as U21, Jong at the
- * start, or "(reserve team)" (the research form). */
+ * start, or "(reserve team)" (the research form). 0.8.0 (H6b): also an Italian youth side, the word Primavera after
+ * the club's name ("Cosenza Primavera", "Genoa Primavera Two"; "EC Primavera" is a first team), a last "(R)"
+ * ("Norwich City (R)") and "Sub-23" or "Under 23" at the end. The October 2026 database keeps such sides in its
+ * division "Reserve", and the club moves find them with no division (RECOMP_CLUB_LOG "no division 2"): a 2026/27
+ * start with no Italian list put Cosenza Primavera and Genoa Primavera in Serie A. */
 int season_clubs_reserve_name(const char *name)
 {
     char plain[128];
@@ -573,6 +577,9 @@ int season_clubs_reserve_name(const char *name)
     if (!strcmp(last, "b") || !strcmp(last, "ii") || !strcmp(last, "2") || !strcmp(last, "reserves") ||
         !strcmp(last, "reserve") || !strncmp(plain, "jong ", 5) || strstr(name, "(reserve team)"))
         return 1;
+    if (strstr(plain, " primavera") || (!strcmp(last, "r") && strstr(name, "(R)"))) return 1;
+    size_t n = strlen(plain);
+    if ((n > 7 && !strcmp(plain + n - 7, " sub 23")) || (n > 9 && !strcmp(plain + n - 9, " under 23"))) return 1;
     for (const char *p = plain; *p; p++)
         if ((p == plain || p[-1] == ' ') && p[0] == 'u' && p[1] >= '1' && p[1] <= '2' && p[2] >= '0' && p[2] <= '9')
             return 1;
@@ -625,8 +632,9 @@ static int fill_takes(const Club *c, const Division *div, int ncomps, uint32_t c
     int t = c->db_div >= comps ? (int)((c->db_div - comps) / COMP_SIZE) : -1;
     int reserve_ok = !season_clubs_reserve_name(win_str(c->at + CLUB_NAME)) || d->missing_reserve;
     /* 0.7.2 slice 3 (D12): groups 2 and 3 take no reserve or B side either. Groups 5 and 6 are groups 2 and 3 with
-     * them, the last resort of a class that cannot play with fewer clubs (move_clubs). */
-    if (group == 5 || group == 6) group -= 3, reserve_ok = 1;
+     * them, the last resort of a class that cannot play with fewer clubs (move_clubs). 0.8.0: never in a top
+     * division (tier 1). */
+    if (group == 5 || group == 6) group -= 3, reserve_ok = reserve_ok || d->tier != 1;
     if (group == 0)                     /* a club that left a division of a higher rank */
         return !c->div && t >= 0 && t < ncomps && div[t].rank > d->rank && reserve_ok;
     if (group == 4)                     /* a club that left a lower division with a list */
