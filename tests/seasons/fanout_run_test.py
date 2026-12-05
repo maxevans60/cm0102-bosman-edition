@@ -72,6 +72,9 @@ def main():
     check("schedule 20", max(fr.schedule([100] * 12, 20)[1]), 100)
     check("schedule uneven", fr.schedule([300, 100, 100, 100], 2)[1], [300, 100, 200, 300])
     check("schedule empty", fr.schedule([], 4), ([], []))
+    # Games at each leg's start: 3 at once, then a leg that starts when the first ends.
+    check("overlap", fr.overlap([(0, 100), (0, 120), (0, 90), (100, 200)]), [3, 3, 3, 2])
+    check("overlap one", fr.overlap([(0, 10), (10, 20)]), [1, 1])
     # The checkpoint folder reader.
     with tempfile.TemporaryDirectory() as d:
         for n in ("cp-2018.sav", "cp-2016.sav", "cp-x.sav", "made-with.txt", "cp-2017.tmp"):

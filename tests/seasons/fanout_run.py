@@ -10,6 +10,8 @@ Usage:
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
         [--first 2016] [--last 2027] [--games 3] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
         [--report <file.md>] [--label <text>] [--available]
+    python3 tests/seasons/fanout_run.py --report-from <keep folder> --report <file.md> [--program ..] [--games N]
+        [--label ..]      (writes the report of a finished run from its fanout.tsv)
     python3 tests/seasons/fanout_run.py --import-checkpoints <run folder>... --checkpoints <folder>
         [--first 2016] [--last 2027] [--all-options]
 
@@ -34,7 +36,7 @@ a line of sources.tsv in the checkpoint folder: year, source, the options that w
 the report which checkpoints came from older builds: the script cannot know the build of a save, only its folder.
 
 The fan-out mode plays one season from each checkpoint cp-<first>.sav to cp-<last>.sav, all at the same time up to
---games games (3 at most on a shared Mac). The leg of year Y loads cp-Y.sav, plays to July of Y+1 and saves, and
+--games games (6 at most on a shared Mac, 3 by default). The leg of year Y loads cp-Y.sav, plays to July of Y+1 and saves, and
 the leg of --last has no save: the season jump ends the program after the end report of --last. Every leg gets the
 checks of soak_run.py: no message box, no line of the season change net (O288), exit code 0, a save when the leg
 must save. Over the reports of all legs, every division's edition moves on from one season to the next
@@ -77,7 +79,8 @@ import soak_run as sr  # noqa: E402
 
 DISK_FLOOR_GB = 100
 LEG_DAYS = 365
-MAX_GAMES = 3       # the speed brief, 5 December 2026 11:40: at most 3 games at once for each agent
+MAX_GAMES = 6       # the speed brief, 5 December 2026: at most 6 games at once for each agent (3 until tracks C and E ended)
+DEFAULT_GAMES = 3
 START_DAYS = 1      # the first checkpoint: a day after the first human turn, when the manager is on holiday
 
 
@@ -508,6 +511,40 @@ def fanout(o):
     return 1 if fails else 0
 
 
+def overlap(rows):
+    """For each leg (start, end) in rows: how many legs, itself included, run at its start. The games of one round
+    start together, so the number says how many games ran in that round."""
+    return [sum(1 for (b, e) in rows if b <= start < e or (b == start)) for (start, _) in rows]
+
+
+def report_from_tsv(keep, report, program, games, label, seed=1, env=""):
+    """Writes the Markdown report of a finished run from its fanout.tsv (a run that the old code of this file
+    started, or any run): wall time, leg times, the games at each leg's start, the speed-up."""
+    rows = [line.rstrip("\n").split("\t") for line in open(os.path.join(keep, "fanout.tsv"))][1:]
+    rows.sort(key=lambda r: int(r[0]))
+    secs = [float(r[3]) for r in rows]
+    spans = [(float(r[4]), float(r[5])) for r in rows]
+    wall = max(e for _, e in spans)
+    run = overlap(spans)
+    peak = max(run)
+    bad = [r for r in rows if r[2] != "ok"]
+    lines = [f"# Fan-out run {rows[0][0]} to {int(rows[-1][0])}/{(int(rows[-1][0]) + 1) % 100:02d}" + (f" ({label})" if label else ""), "",
+             f"Program: `{program}`. Limit of games at once: {games}. Most games of the run at one leg start: {peak}. Seed {seed}. "
+             f"Switches: {env or 'none'}.", "",
+             f"Wall time: {wall:.0f} s ({wall / 3600:.2f} h) from the first start to the last end. Sum of the legs: "
+             f"{sum(secs):.0f} s ({sum(secs) / 3600:.2f} h). One game at a time would take about the sum, so the "
+             f"speed-up is {sum(secs) / wall:.2f} times.",
+             f"Result: {'PASS' if not bad else 'FAILED'}.", "",
+             "| Leg | Season | Result | Seconds | Minutes | Started at (s) | Ended at (s) | Games at its start | Save equals next checkpoint |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for r, n in zip(rows, run):
+        lines.append(f"| {r[0]} | {r[1]} | {r[2]} | {r[3]} | {float(r[3]) / 60:.1f} | {r[4]} | {r[5]} | {n} | {r[8]} |")
+    lines += ["", "Wall time of the same leg times by the number of games at once (from the schedule function):", ""]
+    for n in (1, 2, 3, 6):
+        lines.append(f"- {n} at once: {max(schedule(secs, n)[1]) / 3600:.2f} h")
+    open(report, "w").write("\n".join(lines) + "\n")
+
+
 def write_report(o, legs, results, wall, fails):
     """The Markdown report: wall time, leg times, speed-up."""
     secs = [results[leg.year]["seconds"] for leg in legs if leg.year in results]
@@ -544,6 +581,11 @@ def write_report(o, legs, results, wall, fails):
 
 
 def main(argv):
+    if "--report-from" in argv:
+        report_from_tsv(os.path.abspath(sr.arg(argv, "--report-from")), os.path.abspath(sr.arg(argv, "--report")),
+                        sr.arg(argv, "--program", ""), int(sr.arg(argv, "--games", DEFAULT_GAMES)),
+                        sr.arg(argv, "--label"), env=sr.arg(argv, "--env-text", ""))
+        return 0
     if "--import-checkpoints" in argv:
         i = argv.index("--import-checkpoints") + 1
         folders = []
@@ -566,7 +608,7 @@ def main(argv):
     o = {"program": os.path.abspath(argv[1]), "game": os.path.abspath(argv[2]),
          "keep": os.path.abspath(sr.arg(argv, "--keep")), "checkpoints": os.path.abspath(sr.arg(argv, "--checkpoints")),
          "first": int(sr.arg(argv, "--first", 2001 if "--make-checkpoints" in argv else 2016)),
-         "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", MAX_GAMES)),
+         "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", DEFAULT_GAMES)),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
          "report": sr.arg(argv, "--report"), "available": "--available" in argv, "handoff": "--handoff" in argv, "label": sr.arg(argv, "--label")}
     for i, a in enumerate(argv):
