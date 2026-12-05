@@ -85,6 +85,7 @@ RT_WRAP(005cde40, human_turn)
     season_history_log_turn();
     season_report_turn();
     screen_sweep_turn();           /* RECOMP_SCREEN_SWEEP (screen_sweep.c, slice 30a) */
+    monkey_turn();                 /* RECOMP_MONKEY (monkey.c, speed track H5) */
     nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
     squad_numbers_test_turn();     /* RECOMP_TEST_SQUAD_NUMBERS (squad_numbers.c, issue 140) */
     if (picker_check_turn()) {     /* RECOMP_PICK_CHECK: the dump is written */
@@ -113,6 +114,7 @@ RT_WRAP(005cde40, human_turn)
         }
     }
     o_005cde40();
+    monkey_turn_end();             /* RECOMP_MONKEY (monkey.c): off holiday until the next turn */
 }
 
 void o_00932e10(void);
