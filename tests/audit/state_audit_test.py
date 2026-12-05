@@ -144,9 +144,9 @@ def main():
     try:
         ref = make(root)
         load = [STAFF_HEAD] + [person(i, f"P{i}", "X", 1975, 100, 26, True, 2027) for i in range(25)] + \
-            [person(30, "Adriano", "Galliani", 1920, 211, 81, False, 0, job=3)]
+            [person(30, "Adriano", "Galliani", 1920, 211, 81, True, 2027, job=3, player=0)]
         start = [STAFF_HEAD] + [person(i, f"P{i}", "X", 1999, 100, 26, True, 2027) for i in range(25)] + \
-            [person(30, "Adriano", "Galliani", 1920, 211, 104, False, 0, job=3, player=0)]
+            [person(30, "Adriano", "Galliani", 1920, 211, 104, True, 2027, job=3, player=0)]
         for name, rows in (("load", load), ("start-2025", start)):
             with open(os.path.join(root, name, "staff.tsv"), "w", encoding="cp1252") as fh:
                 fh.write("\n".join(rows) + "\n")

@@ -55,9 +55,10 @@ csv.field_size_limit(1 << 24)
 
 # ---- reading ----
 
-def read_tsv(path, skip_hash=True):
-    """Rows of a TSV file with a header line; lines that start with # before the header are left out."""
-    with open(path, encoding=ENC, errors="replace", newline="") as f:
+def read_tsv(path, skip_hash=True, enc=ENC):
+    """Rows of a TSV file with a header line; lines that start with # before the header are left out. The game's
+    files are Windows-1252, the reference tables of tests/reference UTF-8."""
+    with open(path, encoding=enc, errors="replace", newline="") as f:
         lines = [ln.rstrip("\r\n") for ln in f]
     while skip_hash and lines and lines[0].startswith("#"):
         lines.pop(0)
@@ -148,17 +149,37 @@ class Findings:
 
 # ---- references ----
 
+_cache = {}
+
+
+def cached_tsv(path, enc=ENC):
+    if path not in _cache:
+        _cache[path] = read_tsv(path, enc=enc)
+    return _cache[path]
+
+
 def reference_lists(reference, clubs_tsv, season):
-    """{division: [(club id or None, club name)]} of season, and the name of the source."""
+    """{division: [(club id or None, club name)]} of season, and the name of the source. The division is a name of
+    the game's data (clubs.tsv, fixtures) or, for track H6a's top_divisions.tsv, the name of the rules table with its
+    comp_file from league_sizes.tsv: "<comp_file>|<name>". A club id is the record id of the season's database."""
     out = collections.defaultdict(list)
     top = os.path.join(reference, "top_divisions.tsv") if reference else None
     if top and os.path.exists(top):
-        for r in read_tsv(top):
-            if num(r.get("season")) == season:
-                out[r["division"]].append((num(r.get("club_id")), r.get("club", "")))
+        files = {}
+        sizes = os.path.join(reference, "league_sizes.tsv")
+        if os.path.exists(sizes):
+            for r in cached_tsv(sizes, "utf-8"):
+                files[(r["season"], r.get("nation", ""), r["division"])] = r.get("comp_file", "")
+        for r in cached_tsv(top, "utf-8"):
+            if num(r.get("season")) != season:
+                continue
+            cid = num(r.get("db_club_id", r.get("club_id")))
+            name = r.get("db_club") or r.get("club", "")
+            f = files.get((r["season"], r.get("nation", ""), r["division"]), "")
+            out[f"{f}|{r['division']}" if f else r["division"]].append((cid, name))
         return out, "top_divisions.tsv"
     if clubs_tsv and os.path.exists(clubs_tsv):
-        for r in read_tsv(clubs_tsv):
+        for r in cached_tsv(clubs_tsv):
             if num(r.get("season")) == season:
                 cid = num(r.get("club_id"))
                 out[r["division"]].append((cid if cid is not None and cid >= 0 else None, r.get("club", "")))
@@ -167,17 +188,17 @@ def reference_lists(reference, clubs_tsv, season):
 
 
 def reference_sizes(reference, rules, report_names, season):
-    """{division: clubs} of season from league_sizes.tsv, else from the rules table with the division names of the
-    run's rules report ({comp_file: division name})."""
+    """{division: clubs} of season from league_sizes.tsv (division "<comp_file>|<name>"), else from the rules table
+    ({comp_file: division name} of the run's rules report gives the game's name)."""
     out = {}
     sizes = os.path.join(reference, "league_sizes.tsv") if reference else None
     if sizes and os.path.exists(sizes):
-        for r in read_tsv(sizes):
+        for r in cached_tsv(sizes, "utf-8"):
             if num(r.get("season")) == season and num(r.get("clubs")):
-                out[r["division"]] = num(r["clubs"])
+                out[f"{r['comp_file']}|{r['division']}" if r.get("comp_file") else r["division"]] = num(r["clubs"])
         return out
     if rules and os.path.exists(rules) and report_names:
-        for r in read_tsv(rules):
+        for r in cached_tsv(rules, "utf-8"):
             if num(r.get("season")) == season and r.get("comp") == "league" and num(r.get("clubs")):
                 name = report_names.get(r.get("comp_file"))
                 if name:
@@ -255,7 +276,12 @@ def members(ph):
     return out
 
 
+REPORT_NAMES = {}       # {comp_file: the game's division name at the start}, set per run (audit_dump)
+
+
 def division_id(name, *phases_):
+    if "|" in name:
+        name = REPORT_NAMES.get(name.split("|")[0], name.split("|")[1])
     for ph in phases_:
         if ph:
             for c in ph.clubs:
@@ -285,7 +311,13 @@ def audit_start(ph, load, refs, sizes, source, f):
         return key in cl or (key[1] is None and any(k[0] == key[0] for k in cl))
     checked = 0
     for div, want in sorted(refs.items()):
-        did = division_id(div, load, ph)
+        # the division that holds most of the reference clubs at the start, when it holds half of them or more (a
+        # name can belong to two divisions: zones, stages); else the division of the name
+        ks = [ref_key(cid, n, load_keys) for cid, n in want]
+        ds = collections.Counter(w for w in (where(k, have_all) for k in ks) if w is not None)
+        did = ds.most_common(1)[0][0] if ds and ds.most_common(1)[0][1] * 2 >= len(want) else None
+        if did is None:
+            did = division_id(div, ph, load)
         if did is None:
             f.add("start", "no-division", ph.name, div, f"no club of the game is in a division of this name "
                   f"({source})", "code")
@@ -310,7 +342,7 @@ def audit_start(ph, load, refs, sizes, source, f):
             f.add("start", "extra-club", ph.name, label, f"{name} is here, the reference ({source}) has it elsewhere "
                   f"or not at all", origin)
     for div, n in sorted(sizes.items()):
-        did = division_id(div, load, ph)
+        did = division_id(div, ph, load)
         if did is None:
             continue
         have = len(have_all.get(did, {}))
@@ -334,6 +366,12 @@ def cycle_of(name):
     if re.search(r"\beuropean championships?\b", n) and "club" not in n and "qualif" not in n:
         return 4, 0
     return None
+
+
+# Tournaments whose cycle changed in the years the game holds (Africa Cup of Nations to odd years in 2013, Copa
+# America and the Confederations Cup with irregular editions, Asian and Oceania cups moved by a year): no own cycle.
+IRREGULAR = re.compile(r"copa america|confederations cup|africa cup|african nations|asian cup|ofc nations|"
+                       r"oceania nations")
 
 
 def history_groups(history):
@@ -376,7 +414,7 @@ def history_checks(ph, f, audit, relative, load_rows=None):
         if fixed and relative:      # the load: the step of the competition, the residue of most of its rows
             fixed = (fixed[0], majority(years, fixed[0]))
         recent = [y for y in years if y >= max(years) - 40]    # early editions of many cups kept no cycle
-        cyc = fixed or own_cycle(recent)
+        cyc = fixed or (None if IRREGULAR.search(plain(comp)) else own_cycle(recent))
         lrows = load_groups.get((kind, comp), [])
         lyears = [num(r["year"]) for r in lrows]
         lcyc = (cycle_of(comp)[0], majority(lyears, cycle_of(comp)[0])) if lrows and cycle_of(comp) else \
@@ -523,8 +561,10 @@ def shift_outliers(ph, load, f):
     (matched by competition, first and second, unique in both) whose year moved otherwise than the mode of its
     competition. The data was the same at the load, so such a row is the game's (code)."""
     def pkey(s):
-        k = (plain(s["first"]), plain(s["second"]), plain(s["common"]))
-        return k if any(k) and num(s["born_year"], 0) > 1900 else None
+        # names, club and the player flag: the game makes new people at the creation (youth players, staff), some
+        # with the names of people of the data, so names alone match other people
+        k = (plain(s["first"]), plain(s["second"]), plain(s["common"]), plain(s["club"]), s["player"])
+        return k if (k[0] or k[1]) and k[3] and num(s["born_year"], 0) > 1900 else None
     a, b = unique_by(load.staff, pkey), unique_by(ph.staff, pkey)
     diffs = {k: num(b[k]["born_year"]) - num(a[k]["born_year"]) for k in a.keys() & b.keys()}
     if len(diffs) >= 20:
@@ -559,13 +599,17 @@ def shift_outliers(ph, load, f):
                   f"for example {ex[0][0]} {ex[0][1]} shown in {ex[0][0] + d}", "code")
 
 
-def database_checks(load, refs_db, source, base, real, f):
+def database_checks(load, refs_db, source, base, real, f, start=None):
     """The load phase: club lists of the database's own season, relative year checks, birth year offset."""
     if refs_db:
         keys, _ = club_keys(load)
         groups = members(load)
         for div, want in sorted(refs_db.items()):
-            did = division_id(div, load)
+            did = division_id(div, start, load)
+            if did is None:
+                ks = [ref_key(cid, n, keys) for cid, n in want]
+                ds = collections.Counter(d for d, cl in groups.items() for k in ks if k in cl)
+                did = ds.most_common(1)[0][0] if ds else None
             have = groups.get(did, {})
             wk = {ref_key(cid, n, keys): n for cid, n in want}
             miss = [n for k, n in wk.items() if k not in have and not (k[1] is None and any(h[0] == k[0] for h in have))]
@@ -623,13 +667,17 @@ def audit_dump(dump, o, base_phase=None):
     start_year = rest[0].start_year if rest else (load.start_year if load else -1)
     if load:
         refs_db, src = reference_lists(o.get("reference"), o.get("clubs"), start_year)
-        births = database_checks(load, refs_db, src, base, real, f)
+        REPORT_NAMES.clear()
+        REPORT_NAMES.update(report_division_names(o.get("report"), start_year))
+        births = database_checks(load, refs_db, src, base, real, f, rest[0] if rest else None)
         for label, (mode, m, n, _) in births.items():
             notes.append(f"load: birth years {mode:+d} against the {label} ({m} of {n} matched), before the shifts")
     for p in rest:
         if p.kind == "start":
             refs, src = reference_lists(o.get("reference"), o.get("clubs"), p.season)
             names = report_division_names(o.get("report"), p.season)
+            REPORT_NAMES.clear()
+            REPORT_NAMES.update(names)
             sizes = reference_sizes(o.get("reference"), o.get("rules"), names, p.season)
             n = audit_start(p, load, refs, sizes, src, f)
             notes.append(f"{p.name}: {n} division lists from {src or 'no reference'}, {len(sizes)} sizes; game date "
@@ -640,6 +688,8 @@ def audit_dump(dump, o, base_phase=None):
 
 
 def default_paths(o):
+    if not o.get("reference") and os.path.isfile(os.path.join(HERE, "..", "reference", "top_divisions.tsv")):
+        o["reference"] = os.path.normpath(os.path.join(HERE, "..", "reference"))
     if o.get("rules") and not o.get("clubs"):
         c = os.path.join(os.path.dirname(o["rules"]), "clubs.tsv")
         if os.path.exists(c):
