@@ -68,6 +68,27 @@ now writes `sound = off` for its legs, so every leg of a soak or fan-out starts 
 The other 13 s are the fixed waits of the load steps (`tests/fixtures/fixtures.py` LOAD_STEPS: 8.2 s and 8.5 s
 after the settings screen, then 1, 4 and 5 s). They are not changed here.
 
+## Files and clocks during the game days
+
+Track F found about 9% of the cycles of a 60-day run in system calls (`stat`, `open`, `gettimeofday`,
+`mach_absolute_time`). A trace of the file calls (`RECOMP_TRACE`, 2 days of October) and the profiles give:
+
+- The game opens about 750 files a game day, all part files of the user folder: "player stats history.tmp",
+  injury_history.tmp, match_stats_matches.tmp, "computer events1.tmp", "staff history.tmp" and ban_history.tmp.
+  The save write opens temp_save_file.sav 265 times.
+- Most of these opens are FILE_LLIST::add_node 0x58e340. It opens the file ("ab" at 0x58e36f, "r+b" at 0x58e4c4 and
+  0x58e5bf), appends a node and closes it. One caller is the injury query: Injury::get_player_injury 0x62ed70 calls
+  Injury::update_player_fitness 0x62c680 (0x62edfc). When an injury is over, that calls Injury::end_player_injury
+  0x62e700, which appends the injury to injury_history.tmp (0x62e7bd). So the file work is a write of game data.
+- In 12 days of January with sound off, CreateFileA is 0.54% of the main thread and the close 0.13%. ReadFile and
+  WriteFile are 0.34% and 0.22%. The path lookup (folder_names.c) already keeps the names of each folder. A file
+  kept open between the opens of a day, as `files.c` does at the season change, would save at most the 0.7% of the
+  opens and closes. That is under the 5% rule, so it is not built.
+- `gettimeofday` and `mach_absolute_time` come from the waits of the intro, not from the days. The game waits in
+  loops that call pump_messages 0x68d520 (PeekMessageA reads SDL_GetTicks) and `time` 0x947299: for its sounds
+  (0x5cce15) and for its logos, 1.5 s (0x5ccfcc) and 2.5 s (0x5cd056). With sound on they were 6 to 10% of the
+  profiles of 12 days. Sound off (`soak_run.py`) removes the 15 s of the sounds. The 5.5 s of the logos stay.
+
 ## Step 1: database_get_reputation_scope 0x5408c0 (`src/recomp_rt/win/hot_spots.c`)
 
 `database_get_reputation_scope` 0x5408c0, cdecl (viewer, person), gives 0 to 4. It calls `database_is_staff_foreign`
