@@ -1429,9 +1429,19 @@ def rules_table(program, game):
     """The rules table for RECOMP_RULES_TABLE (the names and club tables lie next to it): the build's
     seasons/rules.tsv next to the program, else the game folder's Seasons/rules.tsv. A download, the AppImage
     and a wrapper script (the Windows build under wine) have no seasons folder next to the program; without
-    the fall-back their runs had no table at all."""
+    the fall-back their runs had no table at all.
+
+    With neither table the run stops here. A game with no table plays the original's formats, so a save of a
+    season game loaded without one plays the season code's stages with the original's slots: the July 2018
+    saves of 5 December stopped at "call to 0 (from 0x51f968)" when AsiaClubChamp::advance_stage 0x40c070
+    moved +0x30 to a stage it never builds (0x40c0eb). A program copied without its seasons folder did that."""
     table = os.path.join(os.path.dirname(os.path.abspath(program)), "seasons", "rules.tsv")
-    return table if os.path.exists(table) else os.path.join(os.path.abspath(game), "Seasons", "rules.tsv")
+    if not os.path.exists(table):
+        table = os.path.join(os.path.abspath(game), "Seasons", "rules.tsv")
+    if not os.path.exists(table):
+        raise SystemExit(f"no rules table: neither {os.path.dirname(os.path.abspath(program))}/seasons/rules.tsv "
+                         f"nor {table} exists (copy the build's seasons folder next to the program)")
+    return table
 
 
 def run(program, game, last, year, database, nations, extra, keep, timeout, options_more=None, env_more=None,
