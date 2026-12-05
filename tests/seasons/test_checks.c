@@ -207,7 +207,7 @@ int main(void)
         failed++;
     }
     /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, a joint table of two divisions, and a complete edition that the rules table skips, are not faults. */
+     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, a joint table of two divisions, a club with no nation in a division with no league object, and a complete edition that the rules table skips, are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -220,6 +220,7 @@ int main(void)
     w16(LEAGUE + 0x3e, 3);                     /* a joint table: club 4 of another division (record 0) in row 2 */
     w32(ROWS + 2 * 0x3b, CLUB(4));
     w32(CLUB(4) + 0x57, REC_ID(0));
+    w32(CLUB(4) + 0x53, 0);                    /* club 4 has no nation, its division (record 0) no league object */
     w32(ARR + 4, CUP);                         /* entry 0 also holds a skipped edition: complete, 2 seasons behind */
     w32(CHK_ENTRIES + 0xc, 2);
     m[CUP + 0x43] = 2;

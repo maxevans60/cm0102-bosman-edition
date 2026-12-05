@@ -38,7 +38,7 @@ const char *const checks_names[] = {
     "squad_twice",          /* 0  F001 F002 F022 F023: one player in two squad slots (match_man 1225, news 7797) */
     "squad_virtual",        /* 1  F004: a virtual player left in an AI club's squad between matches */
     "squad_no_club",        /* 2  F001: a squad of a club in a division holds a player whose club (+0x39) is empty */
-    "division_no_nation",   /* 3  F084 F085: a club in a division with no nation (virtual_staff 195) */
+    "division_no_nation",   /* 3  F084 F085: a club in a division that plays (a league object) with no nation (virtual_staff 195) */
     "contract_loan_only",   /* 4  F017: a loan contract with no main contract (contract_manager 5941) */
     "contract_no_club",     /* 5  F018: a main contract and no club (Database 17353) */
     "contract_club_id",     /* 6  F018: a main contract whose club id is not a club */
@@ -127,6 +127,8 @@ static const char *name_at(uint32_t a, char *out)
 
 static int on(uint32_t mask, int bit) { return (mask >> bit) & 1u; }
 
+static uint32_t comp_of(uint32_t rec_id);
+
 /* The contract clubs of a staff member, for the detail: main and loan contract club ids, -1 for none. */
 static void contract_clubs(uint32_t id, int32_t *main_club, int32_t *loan_club)
 {
@@ -159,7 +161,10 @@ static void check_clubs(uint32_t mask)
             if (id < MAX_RECORDS) records[id]++;
             /* A Lower Division (key [0x9cf764], the turbo's test at 0x5cdd46) holds the clubs with no league: it plays
              * no fixture, so a club there needs no nation (38 such clubs in the 2016 to 2026 checkpoints). */
-            if (on(mask, 3) && !r32(club + 0x53) && i < national_from && id != r32(CHK_KEY_LOWER))
+            /* Only a division that plays: one with a league object. Record 433 of the 2024 and 2025 games holds 370
+             * clubs of many nations and has none (fan-out 2, AD Esposende and Oriental Dragon). */
+            if (on(mask, 3) && !r32(club + 0x53) && i < national_from && id != r32(CHK_KEY_LOWER) && id < MAX_RECORDS &&
+                comp_of(id) && r8(comp_of(id) + 0x43) == 2)
                 fail("division_no_nation", key2(i, 0), "club %u '%s' is in division record %u and has no nation", i,
                      name_at(club + 4, nm), id);
         }
