@@ -65,6 +65,7 @@
 #include "win.h"
 #include "tier_a.h"
 #include "turbo.h"
+#include "fullplay.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -331,8 +332,10 @@ RT_WRAP(0069aba0, tier_a_consider_sacking)
 
 RT_WRAP(006b66a0, tier_a_can_quick_simulate)
 {
+    uint32_t fixture = rd32(g_mem, cpu.esp + 4);
     o_006b66a0();
     if (tier_a_in_play()) cpu.eax = 1;
+    else cpu.eax = fullplay_quick(fixture, cpu.eax);                            /* RECOMP_FULL_PLAY, fullplay.c */
 }
 
 /* The random numbers of the instant result: splitmix64, the same sequence in each program. The state is not in the
