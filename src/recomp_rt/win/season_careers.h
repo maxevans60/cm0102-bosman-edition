@@ -3,8 +3,10 @@
  *
  * The November 2007 database (2007/08) holds many careers as the 2006 data wrote them: they end with 2005/06, and the
  * year shift of season_dates.c (+6) shows them a year late with no 2006/07 row (Ballack: "2006 FC Bayern München",
- * which is 2005/06; his 2006/07 at Chelsea is missing). The September 2008 database of the Update Team holds those
- * careers with 2006/07. season_careers_table.c gives the career of each such person, in real start years.
+ * which is 2005/06; his 2006/07 at Chelsea is missing). September 2008 (2008/09) does the same with 2007/08. The
+ * later Update Team databases (September 2008 to September 2012) hold most of those careers with the missing season.
+ * season_careers_table.c gives the career of each such person per database, in real start years, never past the
+ * season before the database's season (tools/seasons/career_rows.py).
  *
  * The Update Team databases from November 2007 on hold day 200 or 201 of 2000 as the joined date of almost every
  * person, so after the shift nearly every player joined his club in the season before the start. The joined year
