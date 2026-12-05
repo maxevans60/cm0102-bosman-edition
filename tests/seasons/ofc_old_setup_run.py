@@ -17,8 +17,8 @@ The legs (soak_run.py's leg functions, Tier A, seed 1, changing rules on):
     2. save (with --save, first): the save of the fault (made off holiday: the steps wait for Continue and go on
        holiday), loaded and played 75 game days, to early September 2008. The load must turn the class into the
        edition of one group (its log line).
-The checks of each leg: the program ends with code 0, shows no message box, leaves its save and reaches a human turn
-on or after day 244 of 2008 (1 September).
+The checks of each leg: the program ends with code 0, shows no message box and no call to a missing function, and
+saves on or after day 244 of 2008 (1 September).
 """
 import os
 import re
@@ -32,15 +32,17 @@ NEW_DAYS = 781
 SAVE_DAYS = 75
 PASS_DAY = 244               # 1 September 2008 (day 0 is 1 January; 2008 is a leap year)
 TURN = re.compile(r"recomp: game date (\d+)/(\d+) at a human turn")
+SAVED = re.compile(r"recomp: saved .* after (\d+) game days")
 SWITCH = "the OFC Nations Cup of one group is set up as before 0.7.0"
 ONE_GROUP = "oceania_nations 2008: one group of 4"
 REPAIR = "oceania_nations 2008: a group of 4 drawn on the set-up of two groups of 3"
 CRASH = "which is not a recompiled function"
+HOLIDAY_CLICK = "1000 click 150 406"
 
 
 def save_leg(o, work, save, days):
     """soak_run.load_leg for a save made off holiday: the load waits for the Continue button, then the smoke run's
-    Go on Holiday steps (smoke_run.STEPS after its first news)."""
+    Go on Holiday steps (smoke_run.STEPS after its first news) with the click of this save's menu."""
     import fixtures
     smoke = soak_run.smoke_run
     user, home, shots = soak_run.folders(work)
@@ -50,6 +52,9 @@ def save_leg(o, work, save, days):
     load = [s if s != "wait first-news" else "wait continue" for s in fixtures.LOAD_STEPS]
     holiday = smoke.STEPS[smoke.STEPS.index("wait first-news") + 1:]
     holiday = [s for s in holiday if "dump" not in s and "quit" not in s]
+    # The menu of this save has a second squad row (Werder Bremen (A) Squad), so Go on Holiday is one row higher
+    # (150 406) and the smoke run's 150 427 is Holiday until next match, which ends before the first friendly.
+    holiday = [HOLIDAY_CLICK if s.startswith("1000 click 150 427") else s for s in holiday]
     steps = smoke.without_intro_click(load) + holiday + [f"{o['timeout'] * 1000} quit"]
     env = soak_run.leg_env(o["program"], o["game"], user, home, shots, steps, o["last"], os.path.join(work, "report.tsv"),
                            {"RECOMP_SAVE_AFTER_DAYS": str(days)})
@@ -71,9 +76,13 @@ def check(work, result, need=(), refuse=()):
     for line in log.splitlines():
         if CRASH in line:
             fails.append(line.strip())
+    # The save day: the first turn plus the days of the "saved" line, in testrun.c's count (year * 366 + day). The
+    # log holds one turn in 7 days, so the last logged turn can come before the save.
     turns = [(int(y), int(d)) for d, y in TURN.findall(log)]
-    if not any(t >= (2008, PASS_DAY) for t in turns):
-        fails.append(f"no human turn on or after day {PASS_DAY} of 2008 (last {turns[-1] if turns else None})")
+    saved = SAVED.search(log)
+    at = turns[0][0] * 366 + turns[0][1] + int(saved.group(1)) if turns and saved else None
+    if at is None or at < 2008 * 366 + PASS_DAY:
+        fails.append(f"no save on or after day {PASS_DAY} of 2008 (saved on {divmod(at, 366) if at else None})")
     fails += [f"no line \"{n}\"" for n in need if n not in log]
     fails += [f"a line \"{r}\"" for r in refuse if r in log]
     return fails
