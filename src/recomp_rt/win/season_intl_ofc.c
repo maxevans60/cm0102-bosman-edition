@@ -210,6 +210,24 @@ static int one_group(uint32_t self)
     return e && e->teams == ONE_GROUP;
 }
 
+/* Test switch RECOMP_TEST_OFC_OLD_SETUP=1: the set-up of the edition of one group (season_intl_ofc_rules and
+ * one_group_template) keeps the original's two groups of 3, as a build before 0.7.0 did (one_group came with
+ * a784c812). tests/seasons/ofc_old_setup_run.py makes such a game new: a 2006 start whose 2008 edition is set up
+ * so and drawn by this build (the forum save of 19 June 2008). */
+static int test_old_setup(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char *v = getenv("RECOMP_TEST_OFC_OLD_SETUP");
+        on = v && *v == '1';
+        if (on) fprintf(stderr, "recomp: season intl: test: the OFC Nations Cup of one group is set up as before 0.7.0\n");
+    }
+    return on;
+}
+
+/* 1 when set_up_rules sets up the edition of one group (the table's 2008 in a season game). */
+static int one_group_setup(uint32_t self) { return one_group(self) && !test_old_setup(); }
+
 /* 1 for the edition of one group of 6 and a final of two legs, in a season game (the table's 2004). */
 static int six_group(uint32_t self)
 {
@@ -609,7 +627,7 @@ void season_intl_ofc_rules(uint32_t self)
         wr16(g_mem, self + DRAW_DAY, (uint16_t)season_day_of_year(qy, qm, qd));
         wr16(g_mem, self + DRAW_OFFSET, 0);
     }
-    if (one_group(self)) {
+    if (one_group_setup(self)) {
         int year = year_of(self);
         wr32(g_mem, self + STAGE_COUNT, 0);
         if ((int16_t)rd16(g_mem, self + ROUNDS) == ONE_GROUP_DAYS) wr16(g_mem, self + MEETINGS, 2);
@@ -649,7 +667,7 @@ static int one_group_template(uint32_t self)
 {
     uint32_t sp = cpu.esp;
     int stage = (int8_t)rd8(g_mem, sp + 4u);
-    if (stage != -1 || !one_group(self)) return 0;
+    if (stage != -1 || !one_group_setup(self)) return 0;
     int year = year_of(self), ty = (int16_t)rd16(g_mem, GAME_DATE + 2), td = (int16_t)rd16(g_mem, GAME_DATE);
     long from = season_intl_abs_day(year - 1, season_day_of_year(year - 1, 10, 1));
     if (ty >= 1900 && season_intl_abs_day(ty, td) > from) from = season_intl_abs_day(ty, td);
