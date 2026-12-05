@@ -178,6 +178,7 @@ void screen_sweep_menu_item(uint32_t text);    /* RECOMP_COMP_MENU_TEST: an item
 void squad_numbers_test_poll(void);            /* RECOMP_TEST_SQUAD_NUMBERS=screen, at each input poll (squad_numbers.c) */
 void squad_numbers_test_turn(void);            /* RECOMP_TEST_SQUAD_NUMBERS, at each human turn (squad_numbers.c) */
 void nation_job_turn(void);                    /* RECOMP_TEST_NATION_JOB, at each human turn (nation_job.c, Q15) */
+void checks_turn(void);                        /* RECOMP_CHECKS, at each human turn (checks.c) */
 void holiday_next_turn(void);                  /* at each human turn, before the original */
 /* The Bosman Edition Options box (options_screen.c). */
 uint32_t options_screen_build_fn(void);        /* the build function of the box, for the wait state "options" */
