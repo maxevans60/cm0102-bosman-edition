@@ -5,8 +5,9 @@
  * own folder (RECOMP_COVERAGE=@/coverage.txt). tests/seasons/test_plan.py reads the files.
  *
  * The marks: the first line of every translated function and of every hook stores 1 in the hit byte of its own
- * site in the section rt_cov (RT_COV in rt.h). The store is always on, so the switch only writes the file; it
- * touches no memory of the game, so the game is the same with and without it. Off on Windows (no section). */
+ * site in the section rt_cov (RT_COV in rt.h). The marks exist only in a coverage build (CMake
+ * RECOMP_COVERAGE_BUILD=ON, its own build folder); in other builds this file is empty and RECOMP_COVERAGE does nothing.
+ * The store touches no memory of the game, so the game is the same with and without it. None on Windows. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

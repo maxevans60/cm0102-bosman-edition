@@ -7,6 +7,9 @@ Usage:
     python3 tests/seasons/test_plan.py plan <base>..<head> --map <map.json> [--repo <git folder>] [--games 3]
         [--json <file>]
 
+The coverage build (CMake RECOMP_COVERAGE_BUILD=ON) and how to make the map again after a merge:
+tests/seasons/test_plan.md.
+
 The map. Every leg of a coverage run (RECOMP_COVERAGE=@/coverage.txt, src/recomp_rt/win/coverage.c) leaves
 coverage.txt next to its report.tsv: the translated functions ("f <address>") and the runtime hooks ("h <address>",
 RT_WRAP and RT_REPLACE) that ran. "map" reads the legs (each fan-out leg of a keep folder, as leg<year>, and the

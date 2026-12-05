@@ -18,6 +18,7 @@ from widescreen import INSNS, PATCHES, TRUE_WIDTH
 PATCHED = set()     # the addresses of PATCHES that a translation used
 GUARDS_SEEN = set()  # the addresses of crashguards.py GUARDS that a translation used
 SITES_SEEN = set()  # the addresses of callsites.py SITES that a translation checked
+COVERAGE = [False]  # recomp.py --coverage (CMake RECOMP_COVERAGE_BUILD): each function marks its coverage site
 
 REG32 = ["eax", "ecx", "edx", "ebx", "esp", "ebp", "esi", "edi"]
 LOW16 = {"ax": "eax", "cx": "ecx", "dx": "edx", "bx": "ebx", "sp": "esp", "bp": "ebp", "si": "esi", "di": "edi"}
@@ -229,8 +230,9 @@ class FunctionWriter:
             "    uint32_t ad = 0, t0 = 0, t1 = 0, t2 = 0, t3 = 0; uint64_t q0 = 0; double d0 = 0;",
             "    Flags F = {K_RAW | SZ4, 0, 0, 2, 0};",
             "    (void)esp0; (void)ad; (void)t0; (void)t1; (void)t2; (void)t3; (void)q0; (void)d0; (void)M;",
-            f"    RT_COV({h(f.entry)}, RT_COV_FUNC);",
         ]
+        if COVERAGE[0]:
+            head.append(f"    RT_COV({h(f.entry)}, RT_COV_FUNC);")
         if f.entry != addrs[0]:
             head.append(f"    goto L_{f.entry:x};")
         return "\n".join(head + lines + ["}"]) + "\n"

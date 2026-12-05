@@ -945,6 +945,12 @@ if(EXISTS "${CM0102_EXE}")
     file(GLOB RECOMP_WIN CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/src/recomp_rt/win/*.c")
     file(GLOB RECOMP_TOOL CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tools/recomp/*.py")
     set(RECOMP_RUNTIME_ARGS "")
+    # Coverage build (speed track H10, tests/seasons/test_plan.py): marks in every function and hook, written with
+    # RECOMP_COVERAGE=<file>. Off by default: releases and normal test builds have no marks. Use a build folder of its own.
+    option(RECOMP_COVERAGE_BUILD "Coverage marks in the game (test aid, its own build folder)" OFF)
+    if(RECOMP_COVERAGE_BUILD)
+        list(APPEND RECOMP_RUNTIME_ARGS --coverage)
+    endif()
     foreach(f ${RECOMP_WIN})
         list(APPEND RECOMP_RUNTIME_ARGS --runtime "${f}")
     endforeach()
@@ -1129,6 +1135,9 @@ if(EXISTS "${CM0102_EXE}")
         --exe "${CM0102_EXE}")
     target_include_directories(cm0102_recomp PRIVATE src/recomp_rt src/recomp_rt/win "${RECOMP_OUT}/gen"
         ${SDL2_INCLUDE_DIRS})
+    if(RECOMP_COVERAGE_BUILD)
+        target_compile_definitions(cm0102_recomp PRIVATE RECOMP_COVERAGE_BUILD=1)
+    endif()
     target_compile_definitions(cm0102_recomp PRIVATE CM0102_DEFAULT_EXE="${CM0102_EXE}"
         CM0102_VERSION="${PROJECT_VERSION}")
     # The generated C: exact integer wrap, no strict aliasing, no warnings (it is not read by people).
