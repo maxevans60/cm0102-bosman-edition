@@ -36,7 +36,7 @@
 
 const char *const checks_names[] = {
     "squad_twice",          /* 0  F001 F002 F022 F023: one player in two squad slots (match_man 1225, news 7797) */
-    "squad_virtual",        /* 1  F004: a virtual player left in a squad between matches */
+    "squad_virtual",        /* 1  F004: a virtual player left in an AI club's squad between matches */
     "squad_no_club",        /* 2  F001: a squad of a club in a division holds a player whose club (+0x39) is empty */
     "division_no_nation",   /* 3  F084 F085: a club in a division with no nation (virtual_staff 195) */
     "contract_loan_only",   /* 4  F017: a loan contract with no main contract (contract_manager 5941) */
@@ -136,6 +136,14 @@ static void contract_clubs(uint32_t id, int32_t *main_club, int32_t *loan_club)
     if (c[1] >= 0) *loan_club = (int32_t)r32(table + (uint32_t)c[1] * CHK_CONTRACT_SIZE + 4);
 }
 
+/* 1 when a human manages the club: the humans are the last 16 staff ids (holiday_next.c), +0x39 their club. */
+static int human_club(uint32_t club)
+{
+    for (uint32_t id = staff_count > 16 ? staff_count - 16 : 0; id < staff_count; id++)
+        if (r32(staff_base + id * CHK_STAFF_SIZE + 0x39) == club) return 1;
+    return 0;
+}
+
 /* Clubs: squads, nations, division counts. */
 static void check_clubs(uint32_t mask)
 {
@@ -170,12 +178,17 @@ static void check_clubs(uint32_t mask)
                     }
             if (!readable(p)) continue;
             uint32_t id = r32(p);
-            if (on(mask, 1) && id >= staff_count)
-                fail("squad_virtual", key2(i, id), "club %u '%s' slot %d holds virtual player %u (staff count %u)",
-                     i, name_at(club + 4, nm), k, id, staff_count);
+            /* VIRTUAL_STAFF tops up the squad of the club a human views (0x90d4f0, picker.c): Arsenal, the soak's
+             * club, holds two on the first day of each new game. Only an AI club's virtual player is the fault. */
+            if (id >= staff_count) {
+                if (on(mask, 1) && !human_club(club))
+                    fail("squad_virtual", key2(i, id), "club %u '%s' slot %d holds virtual player %u (staff count %u)",
+                         i, name_at(club + 4, nm), k, id, staff_count);
+                continue;
+            }
             /* Clubs in a division only: the MLS All-Star sides (no division) keep last summer's picks, some of
              * them released since (fan-out leg 2017), and national sides take players with no club. */
-            else if (on(mask, 2) && i < national_from && readable(div) && !r32(p + 0x39))
+            if (on(mask, 2) && i < national_from && readable(div) && !r32(p + 0x39))
                 fail("squad_no_club", key2(i, id), "club %u '%s' slot %d holds staff %u, whose club is empty", i,
                      name_at(club + 4, nm), k, id);
         }

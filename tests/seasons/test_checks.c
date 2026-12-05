@@ -51,10 +51,10 @@ static void good(void)
     }
     w32(CLUB(0) + 0x57, REC_ID(1));
     w32(CLUB(1) + 0x57, REC_ID(1));
-    ST = alloc(10 * CHK_STAFF_SIZE);
+    ST = alloc(30 * CHK_STAFF_SIZE);
     w32(CHK_STAFF, ST);
-    w32(CHK_STAFF_COUNT, 10);
-    for (uint32_t i = 0; i < 10; i++) {
+    w32(CHK_STAFF_COUNT, 30);
+    for (uint32_t i = 0; i < 30; i++) {
         w32(STAFF(i), i);
         w32(STAFF(i) + 0x1a, NAT);
     }
@@ -67,9 +67,9 @@ static void good(void)
     VIRT = alloc(CHK_STAFF_SIZE);
     w32(VIRT, 50);
     /* Contracts: staff 0 has contract 0 with club 0; the rest none. */
-    LINKS = alloc(10 * CHK_LINK_SIZE);
+    LINKS = alloc(30 * CHK_LINK_SIZE);
     w32(CHK_LINKS, LINKS);
-    memset(m + LINKS, 0xff, 10 * CHK_LINK_SIZE);
+    memset(m + LINKS, 0xff, 30 * CHK_LINK_SIZE);
     w32(LINKS, 0);
     CONTR = alloc(0x100);
     uint32_t mgr = alloc(16);
@@ -160,7 +160,7 @@ static void bad(int i)
 {
     switch (i) {
     case 0: w32(CLUB(0) + 0xd7 + 8, STAFF(0)); break;             /* staff 0 in slots 0 and 2 */
-    case 1: w32(CLUB(1) + 0xd7 + 4, VIRT); break;                 /* a virtual player, id 50 of 10 */
+    case 1: w32(CLUB(1) + 0xd7 + 4, VIRT); break;                 /* a virtual player, id 50 of 30 */
     case 2: w32(STAFF(2) + 0x39, 0); break;                       /* in club 1's squad, no club */
     case 3: w32(CLUB(1) + 0x53, 0); break;                        /* in a division, no nation */
     case 4: w32(LINKS + 3 * CHK_LINK_SIZE + 4, 0); break;         /* staff 3: loan contract, no main contract */
@@ -206,7 +206,7 @@ int main(void)
         failed++;
     }
     /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division, and a player with no club in the squad of a club with no division, are not faults. */
+     * in A Lower Division, and a player with no club in the squad of a club with no division, and a virtual player of a human's club, are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -217,6 +217,8 @@ int main(void)
     w32(CLUB(2) + 0x53, 0);
     w32(CHK_NATION_COUNT, 0);                  /* so club 2 is not a national side */
     w32(CLUB(3) + 0xd7, STAFF(5));             /* club 3 (no division, an All-Star side) holds staff 5, no club */
+    w32(STAFF(29) + 0x39, CLUB(0));            /* staff 29 (a human, one of the last 16 ids) manages club 0 */
+    w32(CLUB(0) + 0xd7 + 40, VIRT);            /* the club a human views holds a virtual player */
     if (checks_run(&c, all)) {
         printf("FAIL  an empty stage table or a ranking stage fails: %s\n", last);
         failed++;
