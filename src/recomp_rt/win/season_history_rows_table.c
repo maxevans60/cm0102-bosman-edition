@@ -52,6 +52,8 @@ const SeasonHistRowFix season_history_row_fixes[] = {
     {"African Cup of Nations", 2012, 3, "Zambia", "Equatorial Guinea|Gabon", "Equatorial Guinea"},
     {"Oceania Nations Cup", 2012, 3, "Tahiti", "Solomon Islands", "Solomon Islands"},
     {"Oceania Nations Cup", 2012, 2, "Tahiti", "New Zealand", "New Zealand"},
+    {"African Cup of Nations", 2025, 1, "Morocco", "Morocco", "Morocco"},
+    {"African Cup of Nations", 2025, 0, "Morocco", "Senegal", "Senegal"},
 };
 const int season_history_row_fixes_count = (int)(sizeof season_history_row_fixes / sizeof season_history_row_fixes[0]);
 

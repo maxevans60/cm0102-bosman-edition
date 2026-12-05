@@ -18,6 +18,7 @@ The game applies these rows at the database load of every season game, in `seaso
 | Euro 2024 third France | The data names a third, and the tournament had no third-place match | No third. Euro 2000, 2004 and 2008 hold the same fault in some databases |
 | Conference League history | December 2025, May 2026 and October 2026 hold its winners under the Cup Winners' Cup, which ended in 1999 | The rows move to the Conference League record |
 | Nations League history | No database holds it | Four editions on the record that the game plays the competition on |
+| Africa Cup of Nations 2025 winner Morocco | The October 2026 data follows the CAF Appeal Board's forfeit of 17 March 2026. The Court of Arbitration for Sport gave the title back to Senegal on 24 November 2026 | Senegal first, Morocco second, on rows that name Morocco as winner |
 | Greek Super Cup empty | The 3.9.68 data holds no rows, and other databases hold rows in wrong years | The 11 official editions |
 
 Some databases point the host of other national team tournaments at a club (Olot, Östertelge BoIS, Vittoriosa Stars). The World Cups from 2002 and the Euros from 2000 take the real host from `corrections.tsv`. On any older edition the host becomes empty, because a club never hosts a national team tournament.

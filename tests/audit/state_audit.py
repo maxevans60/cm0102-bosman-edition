@@ -105,7 +105,7 @@ def phases(dump):
     """The phase folders of a dump folder: (load or None, [start and end phases in season order])."""
     names = sorted(n for n in os.listdir(dump) if os.path.isfile(os.path.join(dump, n, "meta.tsv")))
     load = Phase(os.path.join(dump, "load")) if "load" in names else None
-    rest = [Phase(os.path.join(dump, n)) for n in names if n != "load"]
+    rest = [Phase(os.path.join(dump, n)) for n in names if n not in ("load", "create")]   # create: cross_season.py
     rest.sort(key=lambda p: (p.season, p.kind != "start"))
     return load, rest
 

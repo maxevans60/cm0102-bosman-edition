@@ -6,6 +6,9 @@
  *   load          right after the load of the database files 0x524d50 (season_dates.c), before the year shifts of
  *                 season_dates.c and the history fill of season_history.c: the data as the files hold it, after the
  *                 id pass (resolve_database_indexes 0x5315a0) has made the ids into pointers;
+ *   create        at the creation of the game (season_history_log_create, after season_dates.c and the history
+ *                 rows): the shifted data. careers.tsv is right here only: from the first turn the staff history
+ *                 rows no longer point at the staff rows (season_dates.c log_careers);
  *   start-<Y>     at the first human turn of the game (Y the start year), before the rules report of that turn;
  *   end-<Y>       at the first human turn on or after 1 June of Y + 1, the day of the rules report's end report
  *                 (season_report.c), so one dump for each season that ends in a soak.
@@ -27,7 +30,15 @@
  *                 kind, the competition (+4, a club_comp record: id +0, long name +4), the label year +8 (u16), the
  *                 first +0xa, second +0xe, third +0x12 and host +0x16 (club pointers: id +0, name +4). A row with no
  *                 competition is a free row (0x4afce0 reuses it) and is left out.
+ *   careers.tsv   every used row of the staff history [0xae23cc] ([0xae2374] rows of 0x11 bytes, include/database.h): row,
+ *                 the staff row and id (+4, a staff pointer after the id pass), the year +8 (u16, the season the row
+ *                 ends in, as season_dates.c shifts it), the club +0xa (id, name), and the bytes +0xe, +0xf, +0x10
+ *                 (on loan, appearances, goals in the known file layout). A row with no staff is left out.
  *   done.txt      written last, so a dump cut short by a crash shows.
+ *
+ * staff.tsv also holds "positions": the 11 position and side ratings of the player data +0x0f to +0x19 (goalkeeper,
+ * sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker, wing-back, right, left,
+ * centre; position_keys.h), joined by '.', empty for a staff member with no player data.
  *
  * The age that the game shows: database_get_staff_age 0x53ab90 (cdecl: staff, date) returns the date's year +2 less
  * the birth year +0x12, less one more when the birth day of the year +0x10 is after the date's day +0 (0x53ac12 to
@@ -57,6 +68,10 @@
 #define HISTORY_COUNT 0xae237cu
 #define HISTORY_NATION_COUNT 0xae2384u
 #define HISTORY_SIZE 0x1au
+#define CAREER_TABLE 0xae23ccu
+#define CAREER_COUNT 0xae2374u
+#define CAREER_SIZE 0x11u
+#define POSITIONS 0x0fu             /* player data: 11 position and side ratings (position_keys.h) */
 #define TODAY 0xae2c90u             /* s16 day of the year from 0, u16 year */
 #define STAFF_ROWS 0xae2d0cu        /* 79-byte rows: +0 main contract index */
 #define CONTRACT_MANAGER 0xae1050u  /* [this] is the contract table, 80-byte contracts */
@@ -133,7 +148,7 @@ static int write_staff(const char *dir)
     if (!f) return 0;
     fprintf(f, "row\tid\tfirst\tsecond\tcommon\tborn_year\tborn_day\tage_field\tage\tnation_id\tnation\tclub_id\tclub"
                "\tjob\tjoined_year\tjoined_day\tdata_end_year\tdata_end_day\tplayer\tkind\tcontract_club_id"
-               "\tcontract_end_year\tcontract_end_day\n");
+               "\tcontract_end_year\tcontract_end_day\tpositions\n");
     uint32_t table = rd32(g_mem, STAFF_TABLE), rows = rd32(g_mem, STAFF_ROWS);
     uint32_t cm = rd32(g_mem, CONTRACT_MANAGER), contracts = readable(cm) ? rd32(g_mem, cm) : 0;
     int32_t n = (int32_t)rd32(g_mem, STAFF_COUNT), out = 0;
@@ -158,9 +173,13 @@ static int write_staff(const char *dir)
         if (readable(rows) && readable(contracts) && id < (uint32_t)n) k = (int32_t)rd32(g_mem, rows + id * 79u);
         if (k >= 0 && k < 4000000) {
             uint32_t ct = contracts + (uint32_t)k * 80u;
-            fprintf(f, "\t%d\t%d\t%d\n", (int32_t)rd32(g_mem, ct + 4), (int16_t)rd16(g_mem, ct + 0x2f),
+            fprintf(f, "\t%d\t%d\t%d", (int32_t)rd32(g_mem, ct + 4), (int16_t)rd16(g_mem, ct + 0x2f),
                     (int16_t)rd16(g_mem, ct + 0x2d));
-        } else fprintf(f, "\t\t\t\n");
+        } else fprintf(f, "\t\t\t");
+        uint32_t pl = rd32(g_mem, s + 0x61);
+        fprintf(f, "\t");
+        for (uint32_t k = 0; readable(pl) && k < 11; k++) fprintf(f, k ? ".%d" : "%d", g_mem[pl + POSITIONS + k]);
+        fprintf(f, "\n");
         out++;
     }
     fclose(f);
@@ -188,6 +207,29 @@ static int write_history(const char *dir)
     return out;
 }
 
+static int write_careers(const char *dir)
+{
+    FILE *f = open_in(dir, "careers.tsv");
+    if (!f) return 0;
+    fprintf(f, "row\tstaff_row\tstaff_id\tyear\tclub_id\tclub\tloan\tapps\tgoals\n");
+    uint32_t table = rd32(g_mem, CAREER_TABLE), staff = rd32(g_mem, STAFF_TABLE);
+    int32_t n = (int32_t)rd32(g_mem, CAREER_COUNT), out = 0;
+    uint32_t n_staff = rd32(g_mem, STAFF_COUNT);
+    char name[64];
+    for (int32_t i = 0; readable(table) && readable(staff) && i < n && i < 4000000; i++) {
+        uint32_t r = table + (uint32_t)i * CAREER_SIZE, who = rd32(g_mem, r + 4);
+        if (who < staff || (who - staff) % STAFF_SIZE || (who - staff) / STAFF_SIZE >= n_staff) continue;
+        uint32_t club = rd32(g_mem, r + 0xa);
+        fprintf(f, "%d\t%u\t%d\t%d", i, (who - staff) / STAFF_SIZE, (int32_t)rd32(g_mem, who), rd16(g_mem, r + 8));
+        if (readable(club)) fprintf(f, "\t%d\t%s", (int32_t)rd32(g_mem, club), text(club + 4, name, sizeof name));
+        else fprintf(f, "\t\t");
+        fprintf(f, "\t%d\t%d\t%d\n", g_mem[r + 0xe], g_mem[r + 0xf], g_mem[r + 0x10]);
+        out++;
+    }
+    fclose(f);
+    return out;
+}
+
 static void dump(const char *phase, int season)
 {
     char dir[1100], name[64];
@@ -199,12 +241,13 @@ static void dump(const char *phase, int season)
     int y = 0, m = 0, d = 0;
     win_game_date(&y, &m, &d);
     int clubs = write_clubs(dir), staff = write_staff(dir), history = write_history(dir);
+    int careers = write_careers(dir);
     FILE *f = open_in(dir, "meta.tsv");
     if (f) {
         fprintf(f, "key\tvalue\nphase\t%s\nseason\t%d\nstart_year\t%d\ngame_date\t%04d-%02d-%02d\ngame_day\t%d\n"
-                   "game_year\t%d\nchanging_rules\t%s\nclubs\t%d\nstaff\t%d\nhistory\t%d\n",
+                   "game_year\t%d\nchanging_rules\t%s\nclubs\t%d\nstaff\t%d\nhistory\t%d\ncareers\t%d\n",
                 phase, season, season_start_year(), y, m, d, (int16_t)rd16(g_mem, TODAY), rd16(g_mem, TODAY + 2),
-                season_changing_rules() ? "on" : "off", clubs, staff, history);
+                season_changing_rules() ? "on" : "off", clubs, staff, history, careers);
         fclose(f);
     }
     f = open_in(dir, "done.txt");
@@ -229,6 +272,11 @@ static int on(void)
 void state_dump_loaded(void)
 {
     if (on() && !rt_unwinding) dump("load", -1);
+}
+
+void state_dump_created(void)
+{
+    if (on() && !rt_unwinding) dump("create", -1);
 }
 
 void state_dump_turn(void)

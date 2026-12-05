@@ -22,6 +22,7 @@
 #include "season_bra_states.h"
 #include "season_history_start.h"
 #include "season_nl.h"
+#include "state_dump.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -858,6 +859,7 @@ static void log_rows(const char *when)
 void season_history_log_create(void)
 {
     log_rows("create");
+    state_dump_created();      /* RECOMP_STATE_DUMP: the shifted data with its careers, at the creation (state_dump.c) */
 }
 
 void season_history_log_turn(void)

@@ -31,6 +31,7 @@ WC, EURO, LIB, CWC, GREEK = ("FIFA World Cup", "European Football Championship",
 EURO_NAMES = (EURO, "UEFA European Championship")      # the season names rename the record
 ECL = ("UEFA Europa Conference League", "UEFA Conference League", "Conference League")
 NL = ("Asian Cup Qualifying", "UEFA Nations League")
+AFCON = ("African Cup of Nations", "Africa Cup of Nations")   # the season names rename the record
 GREEK_OLD = {1980: ("Olymp", "Kastori"), 1987: ("Olymp", "OFI"), 1988: ("Panathinaikos", "Laris"),
              1989: ("AEK", "Panathinaikos"), 1992: ("Olymp", "AEK"), 1993: ("Panathinaikos", "AEK"),
              1994: ("Panathinaikos", "AEK"), 1996: ("AEK", "Panathinaikos")}
@@ -63,6 +64,7 @@ RUNS = {
         "third": {(EURO, 2024): "", (EURO, 2020): "", (WC, 2026): "England"},
         "second": {(LIB, 2022): "Paranaense", (LIB, 2021): "Flamengo", (LIB, 2025): "Palmeiras"},
         "ecl": ECL_ROWS, "nl": NL_ROWS, "greek": greek(2026), "no_cwc_from": 2000, "no_club_hosts": True,
+        "rows": {(AFCON, 2025): ("Senegal", "Morocco", "Nigeria", "Morocco")},
         "log": "Conference League holder Crystal Palace"}),
     "dec2025": ("December 2025", 2025, "on", {
         "hosts": {(EURO, 2024): "Germany", (EURO, 2020): "England"}, "third": {(EURO, 2024): ""},
@@ -136,7 +138,7 @@ def check(save, want):
         return game.club(cid)[0]
 
     def one(comp, year):
-        got = [r for r in rows_of((comp,)) if r[1] == year]
+        got = [r for r in rows_of(comp if isinstance(comp, tuple) else (comp,)) if r[1] == year]
         if len(got) != 1:
             fails.append(f"{comp} {year}: {len(got)} rows")
         return got[0] if len(got) == 1 else None
