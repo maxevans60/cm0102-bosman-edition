@@ -289,6 +289,10 @@ if(NOT WIN32)
     add_executable(ticket_money_test tests/seasons/test_ticket_money.c src/recomp_rt/win/ticket_money.c)
     target_include_directories(ticket_money_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME ticket_money COMMAND ticket_money_test)
+    # The action chooser of the monkey manager (speed track H5).
+    add_executable(monkey_pick_test tests/seasons/test_monkey_pick.c src/recomp_rt/win/monkey_pick.c)
+    target_include_directories(monkey_pick_test PRIVATE src/recomp_rt/win src/recomp_rt include)
+    add_test(NAME monkey_pick COMMAND monkey_pick_test)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
         src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c)

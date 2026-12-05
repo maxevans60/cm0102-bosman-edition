@@ -88,6 +88,7 @@ RT_WRAP(005cde40, human_turn)
     state_dump_turn();             /* RECOMP_STATE_DUMP (state_dump.c): before the report, which may end the run */
     season_report_turn();
     screen_sweep_turn();           /* RECOMP_SCREEN_SWEEP (screen_sweep.c, slice 30a) */
+    monkey_turn();                 /* RECOMP_MONKEY (monkey.c, speed track H5) */
     nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
     squad_numbers_test_turn();     /* RECOMP_TEST_SQUAD_NUMBERS (squad_numbers.c, issue 140) */
     if (picker_check_turn()) {     /* RECOMP_PICK_CHECK: the dump is written */
@@ -116,6 +117,7 @@ RT_WRAP(005cde40, human_turn)
         }
     }
     o_005cde40();
+    monkey_turn_end();             /* RECOMP_MONKEY (monkey.c): off holiday until the next turn */
 }
 
 void o_00932e10(void);
@@ -150,4 +152,17 @@ RT_WRAP(009326e0, save_open)
             memset(g_mem + r, 0, 0x10c);
         }
     }
+}
+
+void o_00591f80(void);
+
+/* build_save_game_summary 0x591f80, cdecl (buffer): the save 0x82e430 writes 0xf74 bytes of this stack buffer to
+ * general.dat (0x82e7ab..0x82e7cb), but the summary writes only its strings at +0 and +1000; the other bytes are left
+ * over from earlier code. In a same-save run (RECOMP_SAVE_AFTER_DAYS) the buffer gets zeros first, as index_pad
+ * above: two monkey runs with the same actions (tests/seasons/monkey_run.py --replay) gave saves that differed in one
+ * such byte of general.dat. */
+RT_WRAP(00591f80, save_summary)
+{
+    if (save_after >= 0) memset(g_mem + rt_arg(0), 0, 0xf74);
+    o_00591f80();
 }
