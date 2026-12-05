@@ -72,6 +72,30 @@ def main():
     check("schedule 20", max(fr.schedule([100] * 12, 20)[1]), 100)
     check("schedule uneven", fr.schedule([300, 100, 100, 100], 2)[1], [300, 100, 200, 300])
     check("schedule empty", fr.schedule([], 4), ([], []))
+    # Track H12: longest legs first, --games auto, the QoS split and the times of an earlier run.
+    L = [fr.Leg(y, "load", f"/ck/cp-{y}.sav", 365 if y < 2027 else None, None) for y in range(2016, 2028)]
+    t5, off = {"RECOMP_TURBO": "5"}, {}
+    check("longest first years", [l.year for l in fr.longest_first(L, allcp, t5)], list(range(2027, 2015, -1)))
+    check("longest first handoff", [l.year for l in fr.longest_first(L, allcp - {"cp-2020.sav", "cp-2021.sav"}, t5)],
+          [y for y in range(2027, 2015, -1) if y not in (2020, 2021)] + [2020, 2021])
+    check("longest first times", [l.year for l in fr.longest_first(L[:3], allcp, t5, {2016: 900, 2017: 100})],
+          [2016, 2018, 2017])
+    check("turbo off longer", fr.leg_seconds(L[0], off) > 4 * fr.leg_seconds(L[0], t5), True)
+    check("turbo 0 is off", fr.leg_seconds(L[0], {"RECOMP_TURBO": "0"}), fr.leg_seconds(L[0], off))
+    check("later longer", fr.leg_seconds(L[-1], t5) > fr.leg_seconds(L[0], t5), True)
+    check("auto best", fr.auto_games(25, 0, 99, best=12), 12)
+    check("auto others", fr.auto_games(25, 5, 99, best=12), 7)
+    check("auto cap", fr.auto_games(25, 0, 6, best=12), 6)
+    check("auto legs", fr.auto_games(3, 0, 99, best=12), 3)
+    check("auto floor", fr.auto_games(25, 20, 99, best=12), 1)
+    check("qos off", fr.qos_prefix("off", 10), ([], True))
+    check("qos split long", fr.qos_prefix("split", 5, 6), ([], True))
+    check("qos split short", fr.qos_prefix("split", 6, 6), (["taskpolicy", "-c", "utility"], False))
+    check("games arg", (fr.games_arg("auto"), fr.games_arg("4")), ("auto", 4))
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, "fanout.tsv"), "w") as f:
+            f.write("leg\tseason\tresult\tseconds\n2016\t2016/17\tok\t381\n2017\t2017/18\tbox\t20\n")
+        check("read times", fr.read_times(os.path.join(d, "fanout.tsv")), {2016: 381.0})
     # Games at each leg's start: 3 at once, then a leg that starts when the first ends.
     check("overlap", fr.overlap([(0, 100), (0, 120), (0, 90), (100, 200)]), [3, 3, 3, 2])
     check("overlap one", fr.overlap([(0, 10), (10, 20)]), [1, 1])
