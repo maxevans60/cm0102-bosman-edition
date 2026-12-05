@@ -129,7 +129,7 @@ static const char *const NAMES[A_KINDS] = {"squad", "finances", "player", "club"
                                            "jobs", "bid", "answer", "list", "contract", "apply", "swap", "train"};
 static const int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4};
 
-static int on = -1, per_day = 3, last_day = -1, count;
+static int debug, on = -1, per_day = 3, last_day = -1, count;
 static uint64_t rng;
 static char line[512];
 
@@ -198,20 +198,147 @@ static int build(void)
     return !rt_unwinding;
 }
 
-/* Clicks widget w (or, with w -1, passes id in the command word) on the current screen and builds the screen that
- * is then current. The result of the input, or 1 when nothing ran. */
+#define REC_LAST 0x7deu
+#define REC_FLAGGED 0x7e6u          /* s16: nodes with the flag */
+#define REC_COUNT 0x7e8u            /* s16: nodes */
+#define NODE_FLAG 0x10u
+#define NODE_SLOTS 0x14u            /* 60 slots {value, owned} */
+#define NODE_PREV 0x1f4u
+#define AFTER_POP 0x3834u           /* S + this: 1 while the loop calls an input with -1 after a pop */
+#define FREE 0x00944c94u            /* the C runtime free, cdecl */
+
+static void leave_now(void)
+{
+    uint32_t n = node_now(), leave = readable(n) ? rd32(g_mem, n + NODE_LEAVE) : 0;
+    if (readable(leave)) call(leave, 0, NULL);
+}
+
+/* Frees a node as the loop does: its owned slot values, then the node; the node count goes down. */
+static void free_node(uint32_t rec, uint32_t n)
+{
+    for (uint32_t i = 0; i < 60 && !rt_unwinding; i++) {
+        uint32_t v = rd32(g_mem, n + NODE_SLOTS + 8 * i);
+        if (v && rd32(g_mem, n + NODE_SLOTS + 8 * i + 4)) { uint32_t a[1] = {v}; call(FREE, 1, a); }
+    }
+    uint32_t a[1] = {n};
+    call(FREE, 1, a);
+    wr16(g_mem, rec + REC_COUNT, (uint16_t)((int16_t)rd16(g_mem, rec + REC_COUNT) - 1));
+}
+
+static void flagged_less(uint32_t rec, int value_zero)
+{
+    wr16(g_mem, rec + REC_FLAGGED, value_zero ? 0 : (uint16_t)((int16_t)rd16(g_mem, rec + REC_FLAGGED) - 1));
+}
+
+/* After a pop the loop calls the input of the new current node with -1, S+0x3834 set (0x7fd124, 0x7fd0a8..). */
+static int input_after_pop(void)
+{
+    uint32_t input = input_now();
+    if (!readable(input)) return -5;
+    wr32(g_mem, SCREENS + AFTER_POP, 1);
+    uint32_t a[1] = {0xffffffffu};
+    int r = (int)call(input, 1, a);
+    wr32(g_mem, SCREENS + AFTER_POP, 0);
+    return r;
+}
+
+/* Pop, result -9 of an input (ScreenManager::monitor 0x7fc7e0 at 0x7fce46..0x7fcfa4): leave(), then free nodes
+ * from the last one back until a flagged node is freed. -5 when the first node would go. */
+static int pop(void)
+{
+    uint32_t rec = record();
+    leave_now();
+    if (rt_unwinding) return -100;
+    uint32_t last = rd32(g_mem, rec + REC_LAST);
+    int found = 0;
+    while (readable(last) && !found && !rt_unwinding) {
+        found = rd32(g_mem, last + NODE_FLAG) != 0;
+        if (found) flagged_less(rec, 0);
+        uint32_t prev = rd32(g_mem, last + NODE_PREV);
+        if (!prev) { flagged_less(rec, 1); return -5; }
+        wr32(g_mem, rec + REC_NODE, prev);
+        wr32(g_mem, rec + REC_LAST, prev);
+        wr32(g_mem, prev + NODE_NEXT, 0);
+        free_node(rec, last);
+        last = rd32(g_mem, rec + REC_LAST);
+    }
+    return rt_unwinding ? -100 : input_after_pop();
+}
+
+/* Pop the chain, result -10 (0x7fcfc9..0x7fd15f): leave(), then from the last node back the first flagged node whose
+ * previous node is missing or not flagged; it and all after it are freed. -5 when that is the first node. */
+static int pop_chain(void)
+{
+    uint32_t rec = record();
+    leave_now();
+    if (rt_unwinding) return -100;
+    uint32_t n = rd32(g_mem, rec + REC_LAST);
+    while (readable(n)) {
+        uint32_t prev = rd32(g_mem, n + NODE_PREV);
+        if (rd32(g_mem, n + NODE_FLAG) && !(prev && rd32(g_mem, prev + NODE_FLAG))) break;
+        n = prev;
+    }
+    if (readable(n)) {
+        if (n == rd32(g_mem, rec + REC_FIRST)) { flagged_less(rec, 1); return -5; }
+        uint32_t prev = rd32(g_mem, n + NODE_PREV);
+        wr32(g_mem, rec + REC_LAST, prev);
+        wr32(g_mem, prev + NODE_NEXT, 0);
+        while (readable(n) && !rt_unwinding) {
+            if (rd32(g_mem, n + NODE_FLAG)) flagged_less(rec, 0);
+            uint32_t next = rd32(g_mem, n + NODE_NEXT);
+            free_node(rec, n);
+            n = next;
+        }
+        wr32(g_mem, rec + REC_NODE, prev);
+    }
+    return rt_unwinding ? -100 : input_after_pop();
+}
+
+/* Acts on the result of an input as the loop does for the results a screen of a day gives: a pop or a pop of the
+ * chain frees nodes and calls the input of the screen below; a rebuild (-4, -11) or a normal result builds the
+ * current screen; back (-2) and forward (-3) move the current node after leave(); the others (-5 and below: the
+ * continue and the end of the loop) end the flow. 1 while the flow can go on. */
+static int flow_over;               /* the flow reached a result that ends the loop's day (continue): no more clicks */
+
+static int act_on(int r)
+{
+    for (int depth = 0; depth < 8 && !rt_unwinding; depth++) {
+        if (r == -9) r = pop();
+        else if (r == -10) r = pop_chain();
+        else if (r == -2 || r == -3) {
+            uint32_t n = node_now(), to = readable(n) ? rd32(g_mem, n + (r == -2 ? NODE_PREV : NODE_NEXT)) : 0;
+            if (!readable(to) || (r == -2 && rd32(g_mem, n + NODE_FLAG))) return 1;
+            leave_now();
+            wr32(g_mem, record() + REC_NODE, to);
+            return build();
+        } else if (r == -1) {
+            uint32_t first = rd32(g_mem, record() + REC_FIRST);
+            if (!readable(first)) { flow_over = 1; return 0; }
+            leave_now();
+            wr32(g_mem, record() + REC_NODE, first);
+            return build();
+        } else if (r >= 0 || r == -4 || r == -11) return build();
+        else { flow_over = 1; return 0; }
+        if (r != -9 && r != -10 && r >= -100) add("/%d", r);
+    }
+    return 0;
+}
+
+/* Clicks widget w (or, with w -1, passes id in the command word) on the current screen, and acts on the result as
+ * the screen loop does (act_on). The result of the input, or 1 when nothing ran. */
 static int click(int w, int id)
 {
     uint32_t input = input_now();
     if (!readable(input)) return 1;
     add(" click %#x", id);
+    if (debug) fprintf(stderr, "recomp: monkey debug: click widget %d id %#x on input %#x\n", w, id, input);
     if (w < 0) wr16(g_mem, COMMAND, (uint16_t)id);
     uint32_t a[1] = {w < 0 ? 0xffffffffu : (uint32_t)w};
     int r = (int)call(input, 1, a);
     wr16(g_mem, COMMAND, 0);
     if (rt_unwinding) return -100;
     if (r < 0) add("=%d", r);
-    if (r >= 0 || r == -4 || r == -11) build();
+    act_on(r);
     return r;
 }
 
@@ -243,9 +370,9 @@ static void random_clicks(int clicks)
             int id = widget_id(w);
             if (id >= 1 && id <= 999) ws[k++] = w;
         }
-        if (!k) return;
+        if (!k || flow_over) return;
         int w = ws[monkey_below(&rng, k)];
-        if (click(w, widget_id(w)) < 0) return;
+        click(w, widget_id(w));
     }
 }
 
@@ -253,7 +380,7 @@ static void random_clicks(int clicks)
 static void follow(void)
 {
     static const int BID_IDS[] = {1, 2, 0x1d, 0x23};
-    for (int step = 0; step < 4 && !rt_unwinding; step++) {
+    for (int step = 0; step < 4 && !rt_unwinding && !flow_over; step++) {
         uint32_t input = input_now();
         int r;
         if (input == BID_INPUT) {
@@ -269,7 +396,7 @@ static void follow(void)
         } else if (input == BACK_INPUT) {
             r = press(1);
         } else return;
-        if (r < 0) return;
+        (void)r;
     }
 }
 
@@ -348,6 +475,14 @@ static int club_id(uint32_t c) { return c ? (int)rd32(g_mem, c) : -1; }
 static int act(int kind, uint32_t manager, uint32_t club)
 {
     uint32_t s, c;
+    flow_over = 0;
+    if (kind != A_NEWS && kind != A_ANSWER && kind != A_SWAP && kind != A_TRAIN) {
+        /* A person reaches each screen from another one: the inbox is the screen under the flow, so a pop of the
+         * flow's chain comes back to it (as the turn's own news screen 0x788010 is under the screens a person opens). */
+        uint32_t a[2] = {manager, 0};
+        call(OPEN_NEWS, 2, a);
+        if (rt_unwinding || !build()) return 0;
+    }
     switch (kind) {
     case A_SQUAD: case A_FINANCES: {
         uint32_t a[5] = {manager, 0, 0, kind == A_FINANCES, 0};
@@ -469,6 +604,7 @@ static int monkey_on(void)
             rng = strtoull(v, NULL, 0);
             const char *a = getenv("RECOMP_MONKEY_ACTIONS");
             if (a && *a) per_day = atoi(a);
+            debug = getenv("RECOMP_MONKEY_DEBUG") != NULL;
             fprintf(stderr, "recomp: monkey: seed %llu, %d actions a day\n", (unsigned long long)rng, per_day);
         }
     }
