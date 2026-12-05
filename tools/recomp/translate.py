@@ -229,6 +229,7 @@ class FunctionWriter:
             "    uint32_t ad = 0, t0 = 0, t1 = 0, t2 = 0, t3 = 0; uint64_t q0 = 0; double d0 = 0;",
             "    Flags F = {K_RAW | SZ4, 0, 0, 2, 0};",
             "    (void)esp0; (void)ad; (void)t0; (void)t1; (void)t2; (void)t3; (void)q0; (void)d0; (void)M;",
+            f"    RT_COV({h(f.entry)}, RT_COV_FUNC);",
         ]
         if f.entry != addrs[0]:
             head.append(f"    goto L_{f.entry:x};")
