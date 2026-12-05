@@ -59,3 +59,11 @@ Seasons with no top-division list: see the tables above. The other seasons with 
 ## Second source
 
 Wikipedia and RSSSF agree on every season both cover, except Belgium 2002/03 (Lommel withdrew during the season) and 2009/10 (Mouscron was excluded during the season). The RSSSF final table leaves those clubs out. They started the season, so they stay in the reference.
+
+## Fixes of 5 December 2026 (0.8.0)
+
+The starts of "Other start faults" and Serie A 2026/27 now have a top-division list in the research clubs files, made from `top_divisions.tsv`: Italy 2026/27, Spain 2003/04, Norway 2002/03, 2003/04, 2005/06 and 2007/08, Sweden 2002/03, 2003/04 and 2026/27, Argentina 2004/05, United States 2026/27. `make_clubs.py` now maps the Spanish label "La Liga" to the Spanish First Division, so the La Liga lists of 2004/05 and 2006/07 are in the table too (they agree with their databases). The club moves (`season_clubs.c`) put the listed clubs in the top division at a new game, and the clubs that leave it fill the second division. `tests/reference/start_lists_check.py` (ctest `reference_start_lists`) checks every top-division list against the reference, and that each start that its database gets wrong has a list.
+
+- Sweden 2026/27: the list holds the 15 known clubs. The 16th place is the winner of Örgryte IS against Varbergs BoIS (6 December 2026). Add that club after the match.
+- Brazil 2026/27 is not a fault. A start in 2026 plays the Brazilian edition of the real 2026 and takes the list of row 2025/26 (`season_clubs_list_season`, 0.7.4 slice 21b). A 2026 start holds the 20 clubs of that list. The reference row 2026 holds the real 2027.
+- Portugal: the rows of Benfica in 2001 to 2003, 2005 and 2014 to 2020 named record 4232 (Clube Futebol Benfica, a Lisbon club of the third division). They now name 1497 (Sport Lisboa e Benfica), and the start check rows of those seasons agree. The cause was in `map_db.py`: of two research names with one key, it took the first and not the one in the top division.

@@ -109,6 +109,26 @@ season	division	club	db_club_id	db_club	db_division	source
 2003/04	Primera División	San Lorenzo	10056	San Lorenzo de Almagro	Argentine Premier Division	https://en.wikipedia.org/wiki/2003–04_Argentine_Primera_División
 2003/04	Primera División	Talleres de Córdoba	11344	Talleres de Córdoba	Argentine Premier Division	https://en.wikipedia.org/wiki/2003–04_Argentine_Primera_División
 2003/04	Primera División	Vélez Sarsfield	12334	Vélez Sarsfield	Argentine Premier Division	https://en.wikipedia.org/wiki/2003–04_Argentine_Primera_División
+2004/05	Primera División	Newell's Old Boys	7909	Newell's Old Boys	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Vélez Sársfield	12334	Vélez Sarsfield	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	River Plate	9589	River Plate	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Estudiantes (LP)	3683	Estudiantes de La Plata	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	San Lorenzo	10056	San Lorenzo de Almagro	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Rosario Central	2336	Rosario Central	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Colón	2649	Colón de Santa Fé	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Boca Juniors	1693	Boca Juniors	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Banfield	1298	Banfield	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Racing	9259	Racing Club	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Lanús	6372	Lanús	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Gimnasia y Esgrima (LP)	4395	Gimnasia y Esgrima de La Plata	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Arsenal	873	Arsenal de Sarandí	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Quilmes	9191	Quilmes	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Independiente	5345	Independiente	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Argentinos Juniors	825	Argentinos Juniors	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Almagro	596	Almagro	Argentine Premier Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Olimpo	8236	Olimpo de Bahía Blanca	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Instituto	5375	Instituto de Córdoba	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
+2004/05	Primera División	Huracán (TA)	5215	Huracán de Tres Arroyos	Argentine Second Division	https://en.wikipedia.org/wiki/2004%E2%80%9305_Argentine_Primera_Divisi%C3%B3n
 2005/06	Primera B Nacional	Aldosivi	558	Aldosivi	Argentine Third Division	https://en.wikipedia.org/wiki/2005–06_Primera_B_Nacional
 2005/06	Primera B Nacional	Club Almagro	596	Almagro	Argentine Second Division	https://en.wikipedia.org/wiki/2005–06_Primera_B_Nacional
 2005/06	Primera B Nacional	Atlético de Rafaela	9308	Atlético Rafaela	Argentine Premier Division	https://en.wikipedia.org/wiki/2005–06_Primera_B_Nacional
@@ -1507,3 +1527,33 @@ season	division	club	db_club_id	db_club	db_division	source
 2026/27	Primera División	Club Atlético Tigre	6003	Tigre	Argentine Premier Division	https://en.wikipedia.org/wiki/2026_AFA_Liga_Profesional_de_Fútbol
 2026/27	Primera División	Unión de Santa Fe	8719	Unión de Santa Fé	Argentine Premier Division	https://en.wikipedia.org/wiki/2026_AFA_Liga_Profesional_de_Fútbol
 2026/27	Primera División	Club Atlético Vélez Sarsfield	8913	Vélez Sarsfield	Argentine Premier Division	https://en.wikipedia.org/wiki/2026_AFA_Liga_Profesional_de_Fútbol
+2026/27	Major League Soccer	Atlanta United FC	8982	Atlanta United FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Chicago Fire FC	2485	Chicago Fire	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	FC Cincinnati	2245	FC Cincinnati	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Columbus Crew	2669	Columbus Crew	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Charlotte FC	5006	Charlotte FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	D.C. United	2876	Washington DC United	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Inter Miami CF				https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	CF Montréal	7533	CF Montréal	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Nashville SC	10037	Nashville SC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	New England Revolution	7885	New England Revolution	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	New York City FC	3885	New York City FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	New York Red Bulls	7323	NY/NJ Metrostars	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Orlando City SC	1072	Orlando City SC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Philadelphia Union	9768	Philadelphia Union	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Toronto FC	6987	Toronto FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Austin FC	8218	Austin FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Colorado Rapids	2664	Colorado Rapids	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	FC Dallas	2922	Dallas Burn	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Houston Dynamo FC	8313	Houston Dynamo FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	LA Galaxy	6743	Los Angeles Galaxy	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Los Angeles FC				https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Minnesota United FC	7401	Minnesota United FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Portland Timbers	4973	Portland Timbers	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Real Salt Lake	3103	Real Salt Lake City	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	San Diego FC	1982	San Diego FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	San Jose Earthquakes	10053	San Jose Earthquakes	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Seattle Sounders FC	1900	Seattle Sounders FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Sporting Kansas City	5809	Kansas City Wizards	American Major League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	St. Louis City SC	3540	St. Louis City SC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
+2026/27	Major League Soccer	Vancouver Whitecaps FC	1674	Vancouver Whitecaps FC	American A-League	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season

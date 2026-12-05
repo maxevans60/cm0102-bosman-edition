@@ -145,12 +145,12 @@ def main(repo, dbdir, raw, out_path):
             cands = []
         for part in ([] if hit else PART[nat]):
             for cnd in cands:
-                for dbn in research.get((part, key(cnd)), ()):
-                    for c in cl:
-                        if c['club'] == dbn and (hit is None or c['division'] == TOPDB.get(nat)):
-                            hit, how = c, 'research list name'
-                    if hit:
-                        break
+                # Several research names can share a key ("Benfica": Sport Lisboa e Benfica and Clube Futebol
+                # Benfica). Take the one in the top division of the database, else the first.
+                hits = [c for dbn in research.get((part, key(cnd)), ()) for c in cl if c['club'] == dbn]
+                top = [c for c in hits if c['division'] == TOPDB.get(nat)]
+                if hits:
+                    hit, how = (top or hits)[0], 'research list name'
                 if hit:
                     break
         if not hit:

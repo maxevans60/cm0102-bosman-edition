@@ -45,6 +45,20 @@ season	division	club	db_club_id	db_club	db_division	source
 2002/03	Ykkönen	FC Kuusankoski	3812	FC Kuusankoski	Finnish First Division South	https://en.wikipedia.org/wiki/2003_Ykkönen
 2002/03	Ykkönen	OLS Oulu	8116	Oulun Luistinseura	Finnish First Division North	https://en.wikipedia.org/wiki/2003_Ykkönen
 2002/03	Ykkönen	FC Korsholm Mustasaari	3808	FC Korsholm	Finnish First Division North	https://en.wikipedia.org/wiki/2003_Ykkönen
+2002/03	Tippeligaen	Rosenborg	9665	Rosenborg BK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Bodø/Glimt	1703	FK Bodø/Glimt	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Odd Grenland	8153	Odd Grenland	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Viking	12458	Viking FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Brann	1835	SK Brann	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Lillestrøm	6578	Lillestrøm SK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Sogndal	10724	Sogndal IL	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Molde	7479	Molde FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Lyn	6864	Lyn Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Tromsø	11818	Tromsø IL	Norwegian First Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Vålerenga	12216	Vålerenga Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Aalesund	181	Aalesund FK	Norwegian First Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
+2002/03	Tippeligaen	Bryne	1955	Bryne FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2003_Tippeligaen
 2003/04	Veikkausliiga	Haka	3791	FC Haka Valkeakoski	Finnish Premier Division	https://en.wikipedia.org/wiki/2004_Veikkausliiga
 2003/04	Veikkausliiga	AC Allianssi	57	AC Vantaan Allianssi	Finnish Premier Division	https://en.wikipedia.org/wiki/2004_Veikkausliiga
 2003/04	Veikkausliiga	Tampere United	11356	Tampere United	Finnish Premier Division	https://en.wikipedia.org/wiki/2004_Veikkausliiga
@@ -73,6 +87,20 @@ season	division	club	db_club_id	db_club	db_division	source
 2003/04	Ykkönen	Närpes Kraft	7766	IF Kraft	Finnish First Division North	https://en.wikipedia.org/wiki/2004_Ykkönen
 2003/04	Ykkönen	FC Kuusankoski	3812	FC Kuusankoski	Finnish First Division South	https://en.wikipedia.org/wiki/2004_Ykkönen
 2003/04	Ykkönen	GBK	4248	Gamlakarleby Bollklubb	Finnish First Division North	https://en.wikipedia.org/wiki/2004_Ykkönen
+2003/04	Tippeligaen	Rosenborg	9665	Rosenborg BK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Vålerenga	12216	Vålerenga Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Brann	1835	SK Brann	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Tromsø	11818	Tromsø IL	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Ham-Kam	4823	Hamarkameratene Toppfotball	Norwegian First Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Lyn	6864	Lyn Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Lillestrøm	6578	Lillestrøm SK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Odd Grenland	8153	Odd Grenland	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Viking	12458	Viking FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Fredrikstad	4176	Fredrikstad FK	Norwegian First Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Molde	7479	Molde FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Bodø/Glimt	1703	FK Bodø/Glimt	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
+2003/04	Tippeligaen	Sogndal	10724	Sogndal IL	Norwegian Premier Division	https://en.wikipedia.org/wiki/2004_Tippeligaen
 2004/05	Tippeligaen	Vålerenga	12216	Vålerenga Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2005_Tippeligaen
 2004/05	Tippeligaen	Start	11061	IK Start	Norwegian Premier Division	https://en.wikipedia.org/wiki/2005_Tippeligaen
 2004/05	Tippeligaen	Lyn	6864	FC Lyn Oslo	Norwegian Premier Division	https://en.wikipedia.org/wiki/2005_Tippeligaen
@@ -128,6 +156,20 @@ season	division	club	db_club_id	db_club	db_division	source
 2005/06	Ykkönen	PP-70	8463	Tampereen Peli-Pojat-70	Finnish First Division South	https://en.wikipedia.org/wiki/2006_Ykkönen
 2005/06	Ykkönen	MP	6914	Mikkelin Palloilijat	Finnish First Division North	https://en.wikipedia.org/wiki/2006_Ykkönen
 2005/06	Ykkönen	Rakuunat	9335	Jalkapalloseura Rakuunat	Finnish First Division South	https://en.wikipedia.org/wiki/2006_Ykkönen
+2005/06	Tippeligaen	Rosenborg	9665	Rosenborg BK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Brann	1835	SK Brann	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Vålerenga	12216	Vålerenga Fotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Lillestrøm	6578	Lillestrøm SK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian First Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Start	11061	IK Start	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Lyn	6864	FC Lyn Oslo	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Fredrikstad	4176	Fredrikstad FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Sandefjord	10089	Sandefjord Fotball	Norwegian First Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Tromsø	11818	Tromsø IL	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Viking	12458	Viking FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Odd Grenland	8153	Odd Grenland	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Ham-Kam	4823	Hamarkameratene Toppfotball	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
+2005/06	Tippeligaen	Molde	7479	Molde FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2006_Tippeligaen
 2006/07	Tippeligaen	Brann	1835	SK Brann	Norwegian Premier Division	https://en.wikipedia.org/wiki/2007_Tippeligaen
 2006/07	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2007_Tippeligaen
 2006/07	Tippeligaen	Viking	12458	Viking FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2007_Tippeligaen
@@ -200,6 +242,20 @@ season	division	club	db_club_id	db_club	db_division	source
 2007/08	Ykkönen	VIFK	12158	Vasa IFK	Finnish Second Division North	https://en.wikipedia.org/wiki/2008_Ykkönen
 2007/08	Ykkönen	GrIFK	4525	IFK Grankulla	Finnish First Division South	https://en.wikipedia.org/wiki/2008_Ykkönen
 2007/08	Ykkönen	KäPa	5753	Käpylän Pallo	Finnish Second Division South	https://en.wikipedia.org/wiki/2008_Ykkönen
+2007/08	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Fredrikstad	4176	Fredrikstad FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Tromsø	11818	Tromsø IL	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Bodø/Glimt	1703	FK Bodø/Glimt	Norwegian First Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Rosenborg	9665	Rosenborg BK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Viking	12458	Viking FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Lyn	6864	FC Lyn Oslo	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Brann	1835	SK Brann	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Molde	7479	Molde FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Vålerenga	12216	Vålerenga IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Strømsgodset	11158	Strømsgodset IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Lillestrøm	6578	Lillestrøm SK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	Aalesund	181	Aalesunds FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
+2007/08	Tippeligaen	HamKam	4823	Hamarkameratene	Norwegian Premier Division	https://en.wikipedia.org/wiki/2008_Tippeligaen
 2008/09	Tippeligaen	Rosenborg	9665	Rosenborg BK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2009_Tippeligaen
 2008/09	Tippeligaen	Molde	7479	Molde FK	Norwegian Premier Division	https://en.wikipedia.org/wiki/2009_Tippeligaen
 2008/09	Tippeligaen	Stabæk	11013	Stabæk IF	Norwegian Premier Division	https://en.wikipedia.org/wiki/2009_Tippeligaen

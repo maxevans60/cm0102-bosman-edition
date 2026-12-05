@@ -1,4 +1,32 @@
 season	division	club	db_club_id	db_club	db_division	source
+2002/03	Allsvenskan	Djurgårdens IF	3176	Djurgårdens IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Hammarby IF	4833	Hammarby IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Malmö FF	7008	Malmö FF	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Örgryte IS	8115	Örgryte IS	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	AIK	95	AIK	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Helsingborgs IF	4969	Helsingborgs IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	IFK Göteborg	5262	IFK Göteborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Örebro SK	8325	Örebro SK	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Halmstads BK	4814	Halmstad BK	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	IF Elfsborg	3534	IF Elfsborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Landskrona BoIS	6356	Landskrona BOIS	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	GIF Sundsvall	4255	GIF Sundsvall	Swedish Premier Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Östers IF	8385	Östers IF	Swedish First Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2002/03	Allsvenskan	Enköpings SK	3592	Enköpings SK	Swedish First Division	https://en.wikipedia.org/wiki/2003_Allsvenskan
+2003/04	Allsvenskan	Malmö FF	7008	Malmö FF	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Halmstads BK	4814	Halmstad BK	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	IFK Göteborg	5262	IFK Göteborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Djurgårdens IF	3176	Djurgårdens IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Kalmar FF	5793	Kalmar FF	Swedish First Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Hammarby IF	4833	Hammarby IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	GIF Sundsvall	4255	GIF Sundsvall	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Örebro SK	8325	Örebro SK	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	IF Elfsborg	3534	IF Elfsborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Helsingborgs IF	4969	Helsingborgs IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Landskrona BoIS	6356	Landskrona BOIS	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Örgryte IS	8115	Örgryte IS	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	AIK	95	AIK	Swedish Premier Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
+2003/04	Allsvenskan	Trelleborgs FF	11781	Trelleborgs FF	Swedish First Division	https://en.wikipedia.org/wiki/2004_Allsvenskan
 2004/05	Danish Superliga	Brøndby	1920	Brøndbyernes Idræts Forening	Danish Premier Division	https://en.wikipedia.org/wiki/2004–05_Danish_Superliga
 2004/05	Danish Superliga	Football Club København	3806	Football Club København	Danish Premier Division	https://en.wikipedia.org/wiki/2004–05_Danish_Superliga
 2004/05	Danish Superliga	Midtjylland	3826	Football Club Midtjylland 1999	Danish Premier Division	https://en.wikipedia.org/wiki/2004–05_Danish_Superliga
@@ -2075,3 +2103,18 @@ season	division	club	db_club_id	db_club	db_division	source
 2006/07	Danish 2nd Division group 2	Holstebro BK	5109	Holstebro Boldklub	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
 2006/07	Danish 2nd Division group 2	BK Skjold	10612	Boldklubben Skjold	Danish Second Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
 2006/07	Danish 2nd Division group 2	BK Søllerød-Vedbæk	12311	Vedbæk Boldklub	A Lower Division	https://en.wikipedia.org/wiki/2006%E2%80%9307_Danish_2nd_Divisions
+2026/27	Allsvenskan	IK Sirius	1577	IK Sirius	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Hammarby IF	4833	Hammarby IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Djurgårdens IF	3176	Djurgårdens IF	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	BK Häcken	4764	BK Häcken	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Västerås SK	987	Västerås SK	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	IF Elfsborg	3534	IF Elfsborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	GAIS	4241	GAIS Göteborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Malmö FF	7008	Malmö FF	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	AIK	95	AIK Solna	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	IFK Göteborg	5262	IFK Göteborg	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	IF Brommapojkarna	1915	IF Brommapojkarna	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Mjällby AIF	7421	Mjällby AIF	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Kalmar FF	5793	Kalmar FF	Swedish Premier Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	IFK Norrköping	8001	IFK Norrköping	Swedish First Division	https://en.wikipedia.org/wiki/2026_Allsvenskan
+2026/27	Allsvenskan	Falkenbergs FF	3918	Falkenbergs FF	Swedish First Division	https://en.wikipedia.org/wiki/2026_Allsvenskan

@@ -606,6 +606,9 @@ if(NOT WIN32)
     add_test(NAME season_future_history_check COMMAND python3 -I
         "${CMAKE_SOURCE_DIR}/tests/seasons/future/history_check_test.py")
     add_test(NAME season_clubs_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_clubs.py" --check)
+    # 0.8.0 H6a: the top-division lists of the clubs table against tests/reference, and a list for each start that
+    # the season database gets wrong.
+    add_test(NAME reference_start_lists COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/reference/start_lists_check.py")
     # The club ids of the clubs files (O151): each row names a club record of its season's database. The check reads
     # the databases of test-fixtures and skips (code 77) where they are missing.
     add_test(NAME season_club_ids COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/club_ids_check.py")
