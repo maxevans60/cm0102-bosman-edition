@@ -37,7 +37,7 @@
 const char *const checks_names[] = {
     "squad_twice",          /* 0  F001 F002 F022 F023: one player in two squad slots (match_man 1225, news 7797) */
     "squad_virtual",        /* 1  F004: a virtual player left in a squad between matches */
-    "squad_no_club",        /* 2  F001: a club squad holds a player whose club (+0x39) is empty */
+    "squad_no_club",        /* 2  F001: a squad of a club in a division holds a player whose club (+0x39) is empty */
     "division_no_nation",   /* 3  F084 F085: a club in a division with no nation (virtual_staff 195) */
     "contract_loan_only",   /* 4  F017: a loan contract with no main contract (contract_manager 5941) */
     "contract_no_club",     /* 5  F018: a main contract and no club (Database 17353) */
@@ -125,6 +125,17 @@ static const char *name_at(uint32_t a, char *out)
 
 static int on(uint32_t mask, int bit) { return (mask >> bit) & 1u; }
 
+/* The contract clubs of a staff member, for the detail: main and loan contract club ids, -1 for none. */
+static void contract_clubs(uint32_t id, int32_t *main_club, int32_t *loan_club)
+{
+    uint32_t links = r32(CHK_LINKS), mgr = r32(CHK_CONTRACTS), table = readable(mgr) ? r32(mgr) : 0;
+    *main_club = *loan_club = -1;
+    if (!readable(links) || !readable(table) || id >= staff_count) return;
+    int32_t c[2] = {(int32_t)r32(links + id * CHK_LINK_SIZE), (int32_t)r32(links + id * CHK_LINK_SIZE + 4)};
+    if (c[0] >= 0) *main_club = (int32_t)r32(table + (uint32_t)c[0] * CHK_CONTRACT_SIZE + 4);
+    if (c[1] >= 0) *loan_club = (int32_t)r32(table + (uint32_t)c[1] * CHK_CONTRACT_SIZE + 4);
+}
+
 /* Clubs: squads, nations, division counts. */
 static void check_clubs(uint32_t mask)
 {
@@ -150,8 +161,11 @@ static void check_clubs(uint32_t mask)
             if (on(mask, 0))
                 for (int j = k + 1; j < SQUAD; j++)
                     if (slot[j] == p) {
-                        fail("squad_twice", key2(i, r32(p)), "club %u '%s' holds staff %u in slots %d and %d", i,
-                             name_at(club + 4, nm), r32(p), k, j);
+                        int32_t mc, lc;
+                        contract_clubs(r32(p), &mc, &lc);
+                        fail("squad_twice", key2(i, r32(p)), "club %u '%s' holds staff %u in slots %d and %d (his club "
+                             "%d, main contract club %d, loan contract club %d)", i, name_at(club + 4, nm), r32(p), k,
+                             j, club_row(r32(p + 0x39)), mc, lc);
                         break;
                     }
             if (!readable(p)) continue;
@@ -159,7 +173,9 @@ static void check_clubs(uint32_t mask)
             if (on(mask, 1) && id >= staff_count)
                 fail("squad_virtual", key2(i, id), "club %u '%s' slot %d holds virtual player %u (staff count %u)",
                      i, name_at(club + 4, nm), k, id, staff_count);
-            else if (on(mask, 2) && i < national_from && !r32(p + 0x39))
+            /* Clubs in a division only: the MLS All-Star sides (no division) keep last summer's picks, some of
+             * them released since (fan-out leg 2017), and national sides take players with no club. */
+            else if (on(mask, 2) && i < national_from && readable(div) && !r32(p + 0x39))
                 fail("squad_no_club", key2(i, id), "club %u '%s' slot %d holds staff %u, whose club is empty", i,
                      name_at(club + 4, nm), k, id);
         }

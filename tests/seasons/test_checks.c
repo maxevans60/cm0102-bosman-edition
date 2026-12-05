@@ -206,7 +206,7 @@ int main(void)
         failed++;
     }
     /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division are not faults. */
+     * in A Lower Division, and a player with no club in the squad of a club with no division, are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -216,6 +216,7 @@ int main(void)
     w32(CLUB(2) + 0x57, REC_ID(3));
     w32(CLUB(2) + 0x53, 0);
     w32(CHK_NATION_COUNT, 0);                  /* so club 2 is not a national side */
+    w32(CLUB(3) + 0xd7, STAFF(5));             /* club 3 (no division, an All-Star side) holds staff 5, no club */
     if (checks_run(&c, all)) {
         printf("FAIL  an empty stage table or a ranking stage fails: %s\n", last);
         failed++;
