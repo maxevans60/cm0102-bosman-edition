@@ -876,7 +876,7 @@ def make_map(argv):
         with open(os.path.join(kf, "fanout.tsv")) as fh:
             for row in csv.reader(fh, delimiter="\t"):
                 if row and row[0].isdigit():
-                    times[os.path.join(kf, "leg" + row[0])] = float(row[2])
+                    times[os.path.join(kf, "leg" + row[0])] = float(row[3])
         for name in sorted(os.listdir(kf)):
             if re.match(r"leg\d{4}$", name):
                 legs.append(("fan%s" % name[3:], os.path.join(kf, name), dict(type="fanout", year=int(name[3:]),
@@ -937,8 +937,10 @@ def fanout_commands(chosen, games, env):
         return []
     cps = " ".join(f"cp-{y}.sav" for y in years)
     envs = " ".join(f"--env {k}={v}" for k, v in env.items())
-    return [f"mkdir -p plan-ckpt && (cd <ckpt> && cp {cps} <keep>/../plan-ckpt/)",
-            f"python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints plan-ckpt --keep <keep> "
+    # Only the planned checkpoints in a folder, and --last one year on with --available: every planned leg saves, so
+    # each plays its season change as in the map run.
+    return [f"mkdir -p <plan-ckpt> && (cd <ckpt> && cp {cps} <plan-ckpt>/)",
+            f"python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <plan-ckpt> --keep <keep> "
             f"--first {years[0]} --last {years[-1] + 1} --available --games {games} {envs}".rstrip()]
 
 
