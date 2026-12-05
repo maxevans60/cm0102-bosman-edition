@@ -205,12 +205,17 @@ int main(void)
         printf("FAIL  the good image fails: %s\n", last);
         failed++;
     }
-    /* A table of empty rows (a stage before its draw) and a ranking stage of 2 clubs with 0 matches are not faults. */
+    /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
+     * in A Lower Division are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
     w16(LEAGUE + 0xa7, 0);
     w16(STAGE + 0xa7, 0);
+    w32(CHK_KEY_LOWER, 3);                     /* club 2 in A Lower Division (record 3) with no nation */
+    w32(CLUB(2) + 0x57, REC_ID(3));
+    w32(CLUB(2) + 0x53, 0);
+    w32(CHK_NATION_COUNT, 0);                  /* so club 2 is not a national side */
     if (checks_run(&c, all)) {
         printf("FAIL  an empty stage table or a ranking stage fails: %s\n", last);
         failed++;

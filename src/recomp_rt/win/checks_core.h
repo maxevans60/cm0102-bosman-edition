@@ -48,6 +48,7 @@ int checks_run(const ChecksMem *c, uint32_t mask);
 #define CHK_ENTRY_SIZE 0x48u
 #define CHK_FIXTURES 0xae2a58u       /* FIXTURE_MANAGER: year blocks, +0x112c next, +0x1130 s16 year */
 #define CHK_FIX_TYPES 0xb64738u      /* s8: the fixture types of a day */
+#define CHK_KEY_LOWER 0x9cf764u     /* the record id of A Lower Division (key id) */
 #define CHK_KEYS_FIRST 0x9d00a4u     /* club key ids (rows), the chain of remap_club_key_id 0x60ba80 */
 #define CHK_KEYS_LAST 0x9d0524u
 #define CHK_KEYS2_FIRST 0xb63c9cu

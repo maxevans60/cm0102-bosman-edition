@@ -136,7 +136,9 @@ static void check_clubs(uint32_t mask)
         if (readable(div)) {
             uint32_t id = r32(div);
             if (id < MAX_RECORDS) records[id]++;
-            if (on(mask, 3) && !r32(club + 0x53) && i < national_from)
+            /* A Lower Division (key [0x9cf764], the turbo's test at 0x5cdd46) holds the clubs with no league: it plays
+             * no fixture, so a club there needs no nation (38 such clubs in the 2016 to 2026 checkpoints). */
+            if (on(mask, 3) && !r32(club + 0x53) && i < national_from && id != r32(CHK_KEY_LOWER))
                 fail("division_no_nation", key2(i, 0), "club %u '%s' is in division record %u and has no nation", i,
                      name_at(club + 4, nm), id);
         }
