@@ -320,6 +320,7 @@ RT_WRAP(00842c00, tier_a_add_to_shortlists)
 
 RT_WRAP(0084be20, tier_a_background_matches)
 {
+    if (turbo_skip_background()) { rt_ret_stdcall(0, 0); return; }               /* the test turbo, turbo.c */
     if (!skip(0, 0)) o_0084be20();
 }
 

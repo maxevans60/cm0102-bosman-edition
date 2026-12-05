@@ -32,6 +32,16 @@
  * Level 2: level 1 plus a cap of TURBO_CAP rows on each position list that fill_shortlist_slot reads for one slot
  * (see the cap below).
  *
+ * Level 3: level 2 plus three steps on the next hot spots of a level 2 profile (three samples of 30 s in August 2002):
+ * the offers of an available player go only to the clubs whose turbo day it is (0x842e10 from 0x842c00), the
+ * background matches 0x84be20 run on one day in TURBO_EVERY, and a staff slot sees TURBO_CAP rows of its list
+ * (0x669340 at 0x83f40a). Each step is cited where its code is. 60 days, each against a turbo-off game at the same
+ * time (a loaded machine): level 2 0.48 of the time with 56% of the transfers, the offers step 0.43, with the
+ * background matches 0.35, with the staff window 0.29 with 51% of the transfers. A season from July 2002: level 3
+ * took 832 s against 3,344 s (0.25) with 5,494 transfers against 10,021 (55%), no box. Team selection (MATCH_MAN::pick_team
+ * 0x6dbc50, 14% of a level 2 day) has no turbo step: its scoring 0x6e2f20 takes 14 arguments, and a reused selection
+ * would need the checks of season_pick_rotation.c again.
+ *
  * Measured (run-logs/speed-turbo, 60 game days from the save of July 2002 with all nations, four games at once, the
  * same program with the turbo off as the reference): level 1 took 0.76 of the time with 77% of the transfers
  * (finalise_transfer 0x8c9390), level 2 0.62 with 55%. Variants not kept: level 1 with no marks (a skipped update is
@@ -57,12 +67,15 @@ int turbo_level(void)
         const char *v = getenv("RECOMP_TURBO");
         level = v ? atoi(v) : 0;
         if (level < 0) level = 0;
-        if (level > 2) level = 2;
+        if (level > 3) level = 3;
         if (level) fprintf(stderr, "recomp: test turbo level %d: each club runs its market on one day in %d\n", level,
                            TURBO_EVERY);
     }
     return level;
 }
+
+/* The steps of level 3 (each measured with a mask of them while it was built, run-logs/speed-turbo). */
+static int step_on(int bit) { (void)bit; return turbo_level() >= 3; }
 
 static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
 
@@ -80,10 +93,12 @@ static int club_id(uint32_t club)
     return id < MAX_CLUBS ? (int)id : -1;
 }
 
-static int turbo_day(int id) { return (id + game_day()) % TURBO_EVERY == 0; }
+static int turbo_day_of(int id, int day) { return (id + day) % TURBO_EVERY == 0; }
+
+static int turbo_day(int id) { return turbo_day_of(id, game_day()); }
 
 /* Counts for the log, written each game day of a new month. */
-static long n_win, n_rows, n_shown;
+static long n_win, n_rows, n_shown, n_offer_skip;
 static long n_upd_run, n_upd_skip, n_upd_late, n_bid_run, n_bid_skip;
 static int last_month_day = -1;
 
@@ -93,10 +108,10 @@ static void log_counts(void)
     if (last_month_day >= 0 && day - last_month_day < 30) return;
     if (last_month_day >= 0)
         fprintf(stderr, "recomp: turbo %d..%d: updates %ld run, %ld put off, %ld late; bids %ld run, %ld skipped; "
-                "lists %ld, rows %ld, shown %ld\n", last_month_day, day, n_upd_run, n_upd_skip, n_upd_late,
-                n_bid_run, n_bid_skip, n_win, n_rows, n_shown);
+                "lists %ld, rows %ld, shown %ld; offers skipped %ld\n", last_month_day, day, n_upd_run, n_upd_skip,
+                n_upd_late, n_bid_run, n_bid_skip, n_win, n_rows, n_shown, n_offer_skip);
     last_month_day = day;
-    n_upd_run = n_upd_skip = n_upd_late = n_bid_run = n_bid_skip = n_win = n_rows = n_shown = 0;
+    n_upd_run = n_upd_skip = n_upd_late = n_bid_run = n_bid_skip = n_win = n_rows = n_shown = n_offer_skip = 0;
 }
 
 int turbo_skip_update(uint32_t club)
@@ -261,7 +276,8 @@ RT_WRAP(0083bd00, turbo_position_index)
 }
 
 /* The self-test of turbo_window (RECOMP_QSORT_TEST, crt.c, the ctest qsort6): sorted lists of 0 to 3,000 rows with
- * equal, negative and zero keys and budgets equal to a key, against a count of the rows one by one. Returns 1 when one differs. */
+ * equal, negative and zero keys and budgets equal to a key, against a count of the rows one by one; the staff
+ * window with no cut by value; and the turbo days of the clubs over 70 days. Returns 1 when one differs. */
 int turbo_self_test(void)
 {
     static uint8_t rows[3000 * 12];
@@ -297,6 +313,82 @@ int turbo_self_test(void)
         fails += !ok;
         lists++;
     }
-    fprintf(stderr, "turbo test: %d windows, %d differ\n", lists, fails);
+    for (int t = 0; t < 500; t++) {                                 /* the staff window: no cut by value */
+        seed = seed * 6364136223846793005ull + 1442695040888963407ull;
+        uint32_t n = t % 4 == 0 ? TURBO_CAP - 2 + (uint32_t)(t / 4) % 4 : (uint32_t)(seed >> 33) % 3000u;
+        for (uint32_t i = 0; i < n; i++) {
+            int32_t key = (int32_t)i * 7 - 500;
+            memcpy(rows + 12 * (size_t)i + 8, &key, 4);
+        }
+        uint32_t hi, lo = turbo_window(rows, n, 0, 0.0, 1e300, seed, &hi);
+        uint32_t want = n < TURBO_CAP ? n : TURBO_CAP;
+        fails += !(hi - lo == want && hi <= n);
+        lists++;
+    }
+    int days = 0;                                                   /* each club: one turbo day in TURBO_EVERY */
+    for (int id = 0; id < 20000; id += 7) {
+        int k = 0;
+        for (int d = 730000; d < 730000 + 70; d++) k += turbo_day_of(id, d);
+        fails += k != 70 / TURBO_EVERY;
+        days++;
+    }
+    fprintf(stderr, "turbo test: %d windows and %d clubs' days, %d differ\n", lists, days, fails);
     return fails != 0;
+}
+
+/* Level 3, step 1: the offers of an available player to the clubs. add_player_to_club_shortlists 0x842c00
+ * (thiscall (player, flag), ret 8) goes through every club in the random order of [0xae2d1c] (0x842d84..0x842df5)
+ * and calls try_add_player_to_club_shortlist 0x842e10 (thiscall (player, club, position mask), ret 0xc, at 0x842dd4)
+ * for each club that is not a national side (0x53b900) and is not his own (+0x39), until 5 clubs took him (the count
+ * [esp+0x28] goes up when eax is not 0, 0x842ddd; it stops at 5, 0x842dae). In the profile of level 2 these calls
+ * were about a fifth of a game day (the daily staff pass 0x5ce2d0 calls 0x842c00 at 0x5cfaf6 and 0x5d585f). At
+ * level 3 only the clubs whose turbo day it is look at him: a skipped call gives 0, "not taken". */
+void o_00842e10(void);
+
+RT_WRAP(00842e10, turbo_try_add_to_shortlist)
+{
+    if (step_on(1) && in_play() && rd32(g_mem, cpu.esp) == 0x842dd9u) {
+        int id = club_id(rt_arg(1));
+        if (id >= 0 && !turbo_day(id)) {
+            n_offer_skip++;
+            rt_ret_stdcall(0, 3);
+            return;
+        }
+    }
+    o_00842e10();
+}
+
+/* Level 3, step 2: background matches. SimulatedStats::play_daily_matches 0x84be20 (thiscall, no arguments, called
+ * at 0x5cdac9) draws random pairs of its clubs (0x84be93..0x84bf31) and writes player stats of clubs with no loaded
+ * league; it writes no fixture, table or history row (tier_a.c, which skips it in a Tier A run). It keeps no date of
+ * its last run, so a skipped day is not played later. At level 3 it runs on one game day in TURBO_EVERY. The wrap is
+ * in tier_a.c. */
+int turbo_skip_background(void)
+{
+    return step_on(2) && in_play() && game_day() % TURBO_EVERY != 0;
+}
+
+/* Level 3, step 3: the cap for a staff slot (not a player, type +0 not 0xb). fill_shortlist_slot reads only list 15
+ * for it ([esp+0xf] = 0xf at 0x83f8cf, the end the same at 0x83f9b6) with the transfer pointer (+0x18, [esp+0x33]
+ * clear, 0x83f90c), and for each row it calls get_contract 0x4cf5a0 and days_to_end_date 0x85fa00 (0x83fbdf..
+ * 0x83fc34); it has no cut by value. In the profile of level 2, days_to_end_date was 27% of fill_shortlist_slot.
+ * The window: TURBO_CAP rows in a row from a random start. It is set at the slot's first call,
+ * key_nation_index_of_nation 0x669340 at 0x83f40a (cdecl, every slot with a nation), with the this of 0x83f3a0
+ * from its [esp+0x10] (0x83f3c4), as the level 2 window, and the wrap of 0x83b6e0 puts the lists back. */
+void o_00669340(void);
+
+RT_WRAP(00669340, turbo_staff_slot_window)
+{
+    if (depth && step_on(4) && in_play() && rd32(g_mem, cpu.esp) == 0x83f40fu) {
+        uint32_t slot = rd32(g_mem, cpu.ebp + 8);
+        uint32_t mgr = rd32(g_mem, cpu.esp + 8 + 0x10);   /* the return address and the pushed nation */
+        uint32_t list = whole[15], n = whole[32 + 15];
+        if (g_mem[slot] != 0xb && (int32_t)n > 0 && list >= 0x10000u && (uint64_t)list + 12ull * n <= 0xfff00000ull) {
+            uint32_t hi, lo = turbo_window(g_mem + list, n, 0, 0.0, 1e300, rng_next(), &hi);
+            n_win++, n_rows += n, n_shown += hi - lo;
+            wr32(g_mem, mgr + 0x18 + 4 * 15, list + 12 * lo);
+            wr32(g_mem, mgr + 0x98 + 4 * 15, hi - lo);
+        }
+    }
+    o_00669340();
 }
