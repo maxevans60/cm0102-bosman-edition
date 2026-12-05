@@ -57,6 +57,10 @@ The script starts no game while /Users/max/Projects/cm0102/run-logs/HOLD exists,
 this Mac, while the load of the last minute is 24 or more, or while less than 100 GB of disk are free. The PID of
 every game is in <leg folder>/game.pid; stop a run by those PIDs, never by name.
 
+run-info.json in the keep folder names the program, the switches, the seed and the checkpoint folder of the run.
+tests/seasons/box_triage.py reads it to replay a leg that showed a fault with the turbo off (box_report.py lists
+the faults of any run folders).
+
 The ctest fanout_run plays no game: tests/seasons/fanout_run_test.py runs the planning functions of this file.
 """
 import hashlib
@@ -363,6 +367,7 @@ def drop_user(work):
 
 
 def make_checkpoints(o):
+    write_run_info(o)
     folder = o["checkpoints"]
     os.makedirs(folder, exist_ok=True)
     have = set(os.listdir(folder))
@@ -438,7 +443,18 @@ def new_checkpoints(o, years):
     return 1 if bad else 0
 
 
+def write_run_info(o):
+    """run-info.json in the keep folder: what box_triage.py needs to replay a leg (the program, the switches, the
+    seed, the start year of the database and the checkpoint folder)."""
+    import json
+    os.makedirs(o["keep"], exist_ok=True)
+    with open(os.path.join(o["keep"], "run-info.json"), "w") as f:
+        json.dump(dict(program=o["program"], game=o["game"], env=dict(sr.LEG_ENV), seed=o["seed"], first=o["first"],
+                       last=o["last"], checkpoints=o["checkpoints"]), f, indent=1)
+
+
 def fanout(o):
+    write_run_info(o)
     folder = o["checkpoints"]
     legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set(),
                        o["available"], o["handoff"])
