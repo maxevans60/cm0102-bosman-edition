@@ -144,6 +144,7 @@ TARGETS = [
     ("rus-tur", r"Turkish Premier Division \(real: .*\)", "Turkish Premier Division"),
     ("rus-tur", r"Turkish 2\. Division Category A \(real: .*\)", "Turkish 2. Division Category A"),
     ("rus-tur", r"Turkish 2\. Division Category B \(real: .*\)", None, SKIP_GROUPS),
+    ("spa", r"La Liga", "Spanish First Division"),     # 0.8.0 H6a: the 2003/04 start (the database has Real Oviedo)
     ("spa", r"Segunda División B Group I", "Spanish Second Division B1"),
     ("spa", r"Segunda División B Group II", "Spanish Second Division B2"),
     ("spa", r"Segunda División B Group III", "Spanish Second Division B3"),

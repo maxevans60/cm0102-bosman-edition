@@ -156,10 +156,10 @@ season	nation	reference_clubs	rules_clubs	list_clubs	database	database_clubs	sta
 2025	Holland	18	18	0	December 2025	18	database		
 2026	Holland	18	18	0	October 2026	18	database		
 2001	Portugal	18	18	0	Original 3.9.68	18	database	Benfica; Salgueiros; Farense; Alverca	Sport Lisboa e Benfica; Associação Académica de Coimbra; Moreirense Futebol Clube; Clube Desportivo Nacional
-2002	Portugal	18	18	0	Summer 2002	18	database	Benfica	Sport Lisboa e Benfica
-2003	Portugal	18	18	0	October 2003	18	database	Benfica	Sport Lisboa e Benfica
+2002	Portugal	18	18	0	Summer 2002	18	database		
+2003	Portugal	18	18	0	October 2003	18	database		
 2004	Portugal	18	18	18	Summer 2004	18	research list		
-2005	Portugal	18	18	0	September 2005	18	database	Benfica	Sport Lisboa e Benfica
+2005	Portugal	18	18	0	September 2005	18	database		
 2006	Portugal	16	16	16	Summer 2006	18	research list		
 2007	Portugal	16	16	16	November 2007	18	research list		
 2008	Portugal	16	16	16	September 2008	18	research list		
@@ -168,13 +168,13 @@ season	nation	reference_clubs	rules_clubs	list_clubs	database	database_clubs	sta
 2011	Portugal	16	16	16	September 2011 ODB	18	research list		
 2012	Portugal	16	16	16	September 2012	18	research list		
 2013	Portugal	16	16	16	Autumn 2013	18	research list		
-2014	Portugal	18	18	0	October 2014	18	database	Benfica	Sport Lisboa e Benfica
-2015	Portugal	18	18	0	October 2015	18	database	Benfica	Sport Lisboa e Benfica
-2016	Portugal	18	18	0	October 2016	18	database	Benfica	Sport Lisboa e Benfica
-2017	Portugal	18	18	0	October 2017	18	database	Benfica	Sport Lisboa e Benfica
-2018	Portugal	18	18	0	October 2018	18	database	Benfica	Sport Lisboa e Benfica
-2019	Portugal	18	18	0	October 2019	18	database	Benfica	Sport Lisboa e Benfica
-2020	Portugal	18	18	0	November 2020	18	database	Benfica	Sport Lisboa e Benfica
+2014	Portugal	18	18	0	October 2014	18	database		
+2015	Portugal	18	18	0	October 2015	18	database		
+2016	Portugal	18	18	0	October 2016	18	database		
+2017	Portugal	18	18	0	October 2017	18	database		
+2018	Portugal	18	18	0	October 2018	18	database		
+2019	Portugal	18	18	0	October 2019	18	database		
+2020	Portugal	18	18	0	November 2020	18	database		
 2021	Portugal	18	18	0	October 2021	18	database		
 2022	Portugal	18	18	0	October 2022	18	database		
 2023	Portugal	18	18	0	October 2023	18	database		
