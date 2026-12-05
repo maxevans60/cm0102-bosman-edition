@@ -4,8 +4,10 @@
 Usage:
     python3 tests/seasons/careers_run.py <cm0102_recomp> <game folder> --keep <folder> [--timeout 1200]
 
-Two new games of the 2007/08 start with all nations, the November 2007 database and changing rules on (the steps of
-tests/audit/state_run.py): "on" as built, "off" with RECOMP_SEASON_CAREERS=off. Each writes the state dump
+Three new games with all nations and changing rules on (the steps of tests/audit/state_run.py): the 2007/08 start
+with the November 2007 database as built ("on") and with RECOMP_SEASON_CAREERS=off ("off"), and the 2008/09 start
+with the September 2008 database ("on2008": Raúl 2007 Real Madrid 37/18 and Xavi 2007 Barcelona 35/7, the 2007/08
+rows that September 2009 gives). Each writes the state dump
 (RECOMP_STATE_DUMP); the test reads the careers and joined dates of the create phase and the start phase.
 
 The checks, from the September 2008 Update Team rows (docs/research/careers-2007/careers.tsv):
@@ -29,7 +31,8 @@ sys.path.insert(0, os.path.join(HERE, "..", "fixtures"))
 import rules_report_check as rrc  # noqa: E402
 from state_audit import read_tsv  # noqa: E402
 
-YEAR = 2007
+WANT_2008 = {("Raúl", "González Blanco"): [(2007, "Real Madrid C.F.", 37, 18)],
+             ("Xavier", "Hernández Creus"): [(2007, "F.C. Barcelona", 35, 7)]}
 WANT_ON = {
     ("Michael", "Ballack"): [(2005, "FC Bayern M", 26, 14), (2006, "Chelsea", 26, 4)],
     ("Andriy", "Shevchenko"): [(2005, "AC Milan", 28, 19), (2006, "Chelsea", 30, 4)],
@@ -39,7 +42,7 @@ WANT_ON = {
 JOINED_ON = {("Frank", "Lampard"): 2001, ("Michael", "Ballack"): 2006, ("Wayne", "Rooney"): 2004}
 
 
-def careers_of(dump):
+def careers_of(dump, year):
     create = os.path.join(dump, "create")
     staff = read_tsv(os.path.join(create, "staff.tsv"))
     rows = collections.defaultdict(list)
@@ -50,7 +53,7 @@ def careers_of(dump):
         if s.get("player") == "1":
             out.setdefault((s["first"], s["second"]), sorted(rows.get(s["row"], [])))
     start = {(s["first"], s["second"]): int(s["joined_year"]) for s in
-             read_tsv(os.path.join(dump, f"start-{YEAR}", "staff.tsv")) if s.get("player") == "1" and s["club"]}
+             read_tsv(os.path.join(dump, f"start-{year}", "staff.tsv")) if s.get("player") == "1" and s["club"]}
     return out, start, rows
 
 
@@ -59,9 +62,15 @@ def has(career, want):
     return any(r[0] == y and club in r[1] and r[2] == ap and r[3] == gl for r in career)
 
 
-def check(dump, on):
+def check(dump, on, year):
     fails = []
-    careers, joined, rows = careers_of(dump)
+    careers, joined, rows = careers_of(dump, year)
+    if year == 2008:
+        for who, wants in WANT_2008.items():
+            for w in wants:
+                if not has(careers.get(who, []), w):
+                    fails.append(f"{' '.join(who)}: no row {w}; rows {careers.get(who, [])[-4:]}")
+        return fails
     if on:
         for who, wants in WANT_ON.items():
             for w in wants:
@@ -83,12 +92,12 @@ def check(dump, on):
     return fails
 
 
-def play(program, game, keep, name, env, timeout):
+def play(program, game, keep, name, env, timeout, year):
     work = os.path.join(keep, name)
     shutil.rmtree(work, ignore_errors=True)
-    database = rrc.run_database([], YEAR, os.path.join(keep, f"db-{name}"))
+    database = rrc.run_database([], year, os.path.join(keep, f"db-{name}"))
     env = dict(env, RECOMP_STATE_DUMP=os.path.join(work, "dump"))
-    code, _ = rrc.run(program, game, YEAR, YEAR, database, ["all"], [], work, timeout,
+    code, _ = rrc.run(program, game, year, year, database, ["all"], [], work, timeout,
                       options_more={"changing_rules": "on", "sound": "off"}, env_more=env, start_only=True,
                       stop_on_box=True)
     shutil.rmtree(os.path.join(work, "user"), ignore_errors=True)
@@ -104,12 +113,13 @@ def main(argv):
     timeout = int(rrc.arg(argv, "--timeout", 1200))
     os.makedirs(keep, exist_ok=True)
     fails = []
-    for name, env, on in (("on", {}, True), ("off", {"RECOMP_SEASON_CAREERS": "off"}, False)):
-        code, dump = play(program, game, keep, name, env, timeout)
-        if code != 0 or not os.path.isfile(os.path.join(dump, f"start-{YEAR}", "done.txt")):
+    for name, env, on, year in (("on", {}, True, 2007), ("off", {"RECOMP_SEASON_CAREERS": "off"}, False, 2007),
+                                ("on2008", {}, True, 2008)):
+        code, dump = play(program, game, keep, name, env, timeout, year)
+        if code != 0 or not os.path.isfile(os.path.join(dump, f"start-{year}", "done.txt")):
             fails.append(f"{name}: the game ended with code {code} or wrote no start dump")
             continue
-        fails += [f"{name}: {f}" for f in check(dump, on)]
+        fails += [f"{name}: {f}" for f in check(dump, on, year)]
     for f in fails:
         print("FAIL", f)
     print("PASS" if not fails else f"FAILED: {len(fails)}")
