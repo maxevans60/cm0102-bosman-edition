@@ -840,6 +840,8 @@ if(NOT WIN32)
     add_test(NAME box_report COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/box_report_test.py")
     # The state audit (track H6b, layer L4) on planted faults, without a game: tests/audit/state_audit_test.py.
     add_test(NAME state_audit COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/state_audit_test.py")
+    # The cross-season audit of the players on planted faults, without a game: tests/audit/cross_season_test.py.
+    add_test(NAME cross_season COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/cross_season_test.py")
     # The network scripts watch the address their games meet on (item 216): tests/smoke/address_watch_test.py.
     add_test(NAME address_watch COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/smoke/address_watch_test.py")
     # A rules report run with --year and no --database plays the season database of its expected files (item 129).
@@ -925,6 +927,8 @@ set(RECOMP_PYTHON "${RECOMP_PYTHON_DEFAULT}" CACHE FILEPATH "A Python with capst
 enable_testing()
 add_test(NAME season_history_table COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_history_table.py" --check)
 add_test(NAME season_history_rows_table COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_history_rows_table.py" --check)
+# The November 2007 careers from the September 2008 rows (season_careers.h): the C table is the one of the research.
+add_test(NAME season_careers_table COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_careers_table.py" --check)
 # 0.6.2 open item 106: the C table of the real UEFA season coefficients matches its TSV and the researched values.
 add_test(NAME season_coeffs_table COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_coeff_table.py" --check)
 # The .dmg window background shows the logo art alone, with no drawn BOSMAN EDITION line under it (0.6.1
