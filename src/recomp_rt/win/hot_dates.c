@@ -260,6 +260,27 @@ int hot_dates_self_test(void)
         rt_callback(DAYS_SINCE, 2, args);
         calls++;
     }
+    /* The prefetch writes nothing: a list of 40 rows, the staff and link tables of the game addresses set to test
+     * blocks, every row; the memory of the blocks and the tables' words stay as they were. */
+    {
+        uint32_t rows = rt_alloc(40 * 12), staffb = rt_alloc(64 * 0x6e), linkb = rt_alloc(64 * 0x4f), frame = rt_alloc(0x100);
+        uint32_t keep[4] = {rd32(g_mem, 0xae23bcu), rd32(g_mem, 0xae2d0cu), rd32(g_mem, 0xae2364u), rd32(g_mem, 0xae1050u)};
+        wr32(g_mem, 0xae23bcu, staffb);
+        wr32(g_mem, 0xae2d0cu, linkb);
+        wr32(g_mem, 0xae2364u, 64);
+        wr32(g_mem, 0xae1050u, frame);
+        for (uint32_t i = 0; i < 40; i++) wr32(g_mem, rows + i * 12, (i * 7u) % 70u);
+        for (uint32_t i = 0; i < 64; i++) wr32(g_mem, linkb + i * 0x4f, i % 3 ? i : 0xffffffffu);
+        wr32(g_mem, frame + 0x8c, 40);
+        static uint8_t snap[64 * 0x6e + 64 * 0x4f + 40 * 12];
+        memcpy(snap, g_mem + staffb, 64 * 0x6e);
+        for (uint32_t i = 0; i < 40; i++) rt_shortlist_prefetch(rows, i, frame);
+        if (memcmp(snap, g_mem + staffb, 64 * 0x6e) || rd32(g_mem, frame + 0x8c) != 40) dates_test_fails++;
+        wr32(g_mem, 0xae23bcu, keep[0]);
+        wr32(g_mem, 0xae2d0cu, keep[1]);
+        wr32(g_mem, 0xae2364u, keep[2]);
+        wr32(g_mem, 0xae1050u, keep[3]);
+    }
     if (hot_dates_taken == taken0) dates_test_fails++;   /* the copies must have taken their cases */
     g_mem[STATIC_FLAG] = flag;
     memcpy(g_mem + STATIC_DATE, sdate, 8);
@@ -268,4 +289,50 @@ int hot_dates_self_test(void)
     fprintf(stderr, "hot dates test: %d calls, %llu by the host copies, %d differ\n", calls,
             (unsigned long long)(hot_dates_taken - taken0), dates_test_fails);
     return dates_test_fails;
+}
+
+/* The candidate loop of fill_shortlist_slot 0x83f3a0 (tools/recomp/shortlist_prefetch.py at 0x83fa25). Each pass
+ * reads the row [rows + row * 12] (0x83fa30), the staff record [0xae23bc] + id * 0x6e (0x83fa37..0x83fa47, 110 bytes,
+ * fields up to +0x69), the contract link [[0xae2d0c] + id * 0x4f] (0x83fb44..0x83fb53, and get_contract 0x4cf5a0 at
+ * 0x4cf5bc..0x4cf5c9) and the contract [[0xae1050]] + link * 0x50 (0x4cf5d5..0x4cf5dd). The rows end at
+ * [esp + 0x8c] (0x83f9fc..0x83fa07). These reads miss the cache: a probe of 60 days found 181 s of the loop's own
+ * code for 749 million passes. The prefetch loads the link of the row 8 on and the records of the row 4 on: 60 game
+ * days took 29 % fewer cycles, with the same end save.
+ * RECOMP_PREFETCH=off turns it off (for a measure in the same program); RECOMP_PREFETCH=<near>,<far> sets the two
+ * distances in rows (a test aid). */
+static int prefetch_mode = -1;
+static uint32_t pf_near = 4, pf_far = 8;
+
+void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp)
+{
+    if (__builtin_expect(prefetch_mode != 1, 0)) {
+        if (prefetch_mode < 0) {
+            const char *v = getenv("RECOMP_PREFETCH");
+            prefetch_mode = v && !strcmp(v, "off") ? 0 : 1;
+            unsigned a, b;
+            if (v && sscanf(v, "%u,%u", &a, &b) == 2 && a && b && a < 1000 && b < 1000) pf_near = a, pf_far = b;
+        }
+        if (!prefetch_mode) return;
+    }
+    uint32_t n = rd32(g_mem, esp + 0x8cu), staff = rd32(g_mem, 0xae23bcu), links = rd32(g_mem, 0xae2d0cu);
+    if (row + pf_far < n) {
+        uint32_t id = rd32(g_mem, rows + (row + pf_far) * 12u);
+        __builtin_prefetch(g_mem + (uint32_t)(links + id * 0x4fu));
+        __builtin_prefetch(g_mem + (uint32_t)(staff + id * 0x6eu));
+    }
+    if (row + pf_near < n) {
+        uint32_t id = rd32(g_mem, rows + (row + pf_near) * 12u), rec = staff + id * 0x6eu;
+        __builtin_prefetch(g_mem + rec);
+        __builtin_prefetch(g_mem + (uint32_t)(rec + 0x40u));
+        __builtin_prefetch(g_mem + (uint32_t)(rec + 0x6du));
+        if (id < rd32(g_mem, 0xae2364u)) {
+            int32_t link = (int32_t)rd32(g_mem, (uint32_t)(links + id * 0x4fu));
+            uint32_t contracts = rd32(g_mem, rd32(g_mem, 0xae1050u));
+            if (link >= 0) {
+                uint32_t c = contracts + (uint32_t)link * 0x50u;
+                __builtin_prefetch(g_mem + c);
+                __builtin_prefetch(g_mem + (uint32_t)(c + 0x4fu));
+            }
+        }
+    }
 }

@@ -305,6 +305,12 @@ from inflation import INSNS as INFLATION_INSNS  # noqa: E402
 assert not set(INFLATION_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(INFLATION_INSNS)
 
+# Prefetch in the candidate loop of the shortlist search (issue 76, shortlist_prefetch.py).
+from shortlist_prefetch import INSNS as PREFETCH_INSNS  # noqa: E402
+
+assert not set(PREFETCH_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(PREFETCH_INSNS)
+
 # Blank name rows for real new players (0.8.0 slice 32).
 from name_rows import INSNS as NAME_ROWS_INSNS  # noqa: E402
 
