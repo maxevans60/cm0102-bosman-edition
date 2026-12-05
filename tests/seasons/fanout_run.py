@@ -98,8 +98,8 @@ START_DAYS = 1      # the first checkpoint: a day after the first human turn, wh
 # "Super", 16 MB L2): lead-notes and run-logs/speed-cores/measurements.md. AUTO_GAMES is the number of games at
 # once that gave the most game days an hour in total; --games auto takes it, less the games of others that run.
 # Not yet measured on a quiet Mac (5 December, 23:55): AUTO_GAMES 12 is the Performance core count. Under full load
-# macOS takes most Super cores out of use (kern.sched_recommended_cores showed 1 or 2 of 6 Super cores in 104 of
-# 116 samples) and a taskpolicy -c utility process got 2.4 s of CPU in 10 s against 6 s for the default class, so
+# macOS takes most Super cores out of use (kern.sched_recommended_cores showed 1 or 2 of 6 Super cores in 694 of
+# 924 samples, 22:35 to 23:58) and a taskpolicy -c utility process got 2.4 s of CPU in 10 s against 6 s for the default class, so
 # --qos split stays off until the quiet measurement shows a gain.
 SUPER_CORES = 6
 AUTO_GAMES = 12
