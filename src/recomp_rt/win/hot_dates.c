@@ -1,6 +1,6 @@
 /* Host copies of the date helpers of the shortlist search (issue 76, docs/research/2026-12-05-native-shortlist.md).
- * Shortlist_Manager::fill_shortlist_slot 0x83f3a0 was 72 % of a game day with all nations in August 2002, and
- * Date::days_since 0x54cdb0 alone was 13.8 % of the main thread (most of it through days_to_end_date 0x85fa00).
+ * The shortlist search calls them some 5 million times a game day with all nations. The copies save 2 to 3 % of the
+ * cycles of 60 game days from July 2002 (a profile of a 60 s window had put days_since at 13.8 %; it was wrong).
  * Each copy gives the same registers, stack bytes and static memory as the recompiled code. RECOMP_HOT=original
  * runs the recompiled code; RECOMP_HOT=check runs both on each call and stops at the first difference. The
  * self-test (RECOMP_QSORT_TEST, crt.c) calls hot_dates_self_test.
@@ -17,7 +17,8 @@
  * edi += the days of year si. A year y has 366 days when y is even, y % 4 == 0 and (y % 100 != 0 or y % 400 == 0);
  * ecx ends as the last y, or 0x190 when the last y reached the % 400 test. The static year [0xae2472] ends as
  * arg.year (0x54cf3a). The loop is long: a contract with no end date has year 0, so the original counts some 2000
- * years one by one for each of those calls. The copy adds them in one step, from the count of leap years. The end (0x54cf41..0x54cf57): edx = this.day - arg.day (signed words), eax = edi + edx.
+ * years one by one for each of those calls. The copy adds them in one step, from the count of leap years. The end
+ * (0x54cf41..0x54cf57): edx = this.day - arg.day (signed words), eax = edi + edx.
  *
  * 0x85fa00 STAFF_CONTRACT::days_to_end_date, thiscall: pushes [0xae2c94] and [0xae2c90] (today) and calls
  * 0x54cdb0 with ecx = this + 0x2d (the contract end), return address 0x85fa15. */
