@@ -9,7 +9,9 @@ Usage:
         --make-checkpoints [--first 2016] [--last 2027] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
         [--first 2016] [--last 2027] [--games 3] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
-        [--report <file.md>] [--label <text>]
+        [--report <file.md>] [--label <text>] [--available]
+    python3 tests/seasons/fanout_run.py --import-checkpoints <run folder>... --checkpoints <folder>
+        [--first 2016] [--last 2027] [--all-options]
 
 --make-checkpoints plays one sequential run (one game at a time) and keeps the July save of every year in the
 checkpoint folder as cp-<year>.sav. The first checkpoint, cp-<first>.sav, comes from a new game with all nations
@@ -19,12 +21,22 @@ holiday starts, and a game loaded from it waits for a click on Continue game). E
 makes from the one before. A checkpoint that exists is not made again, so a run that stopped goes on from there.
 made-with.txt in the checkpoint folder names the program and its md5.
 
+--import-checkpoints <run folder>... fills the checkpoint folder from the finished legs of older runs, so that a
+fan-out need not wait for the chain. It looks in each folder for <leg>/user/samesave.sav whose <leg>/stderr.txt
+says that the save came after 365 game days (350 to 370) and that the last rules report line was the end of
+a season Y/Y+1 (1 June): the save is July of Y+1, so it becomes cp-<Y+1>.sav. It takes only years from --first to
+--last that have no checkpoint yet, and only games whose settings.txt starts with no rule option besides
+database, changing_rules and display (that is, the default options), unless --all-options is given. Every copy is
+a line of sources.tsv in the checkpoint folder: year, source, the options that were on, the date of the file. Say in
+the report which checkpoints came from older builds: the script cannot know the build of a save, only its folder.
+
 The fan-out mode plays one season from each checkpoint cp-<first>.sav to cp-<last>.sav, all at the same time up to
 --games games (3 at most on a shared Mac). The leg of year Y loads cp-Y.sav, plays to July of Y+1 and saves, and
 the leg of --last has no save: the season jump ends the program after the end report of --last. Every leg gets the
 checks of soak_run.py: no message box, no line of the season change net (O288), exit code 0, a save when the leg
 must save. Over the reports of all legs, every division's edition moves on from one season to the next
-(rules_report_check.league_stalls), and the report of --last ends with the end of --last. After a failed leg no
+(rules_report_check.league_stalls), and the report of --last ends with the end of --last. --available plays only the years
+that have a checkpoint (a partial run, while the chain still makes the others). After a failed leg no
 new leg starts; the legs that run already finish. Each leg's save is compared with the checkpoint of the next year
 (md5): the same program with the same switches plays the same game, so they match; with --env RECOMP_TURBO=1 or
 another switch that changes play they need not, and the column only says so.
@@ -43,6 +55,7 @@ The ctest fanout_run plays no game: tests/seasons/fanout_run_test.py runs the pl
 """
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -105,12 +118,18 @@ def plan_make(first, last, folder, have=()):
     return legs
 
 
-def plan_fanout(first, last, folder, have):
+def plan_fanout(first, last, folder, have, available=False):
     """The legs of the fan-out: one for each year first .. last, each loading its own checkpoint. Every leg but
     the last saves after LEG_DAYS; the last has no save. Stops (ValueError) and names every checkpoint that
-    is missing."""
+    is missing. With available, only the years that have a checkpoint play (a partial run while the chain still
+    makes the rest); the leg of year `last` has no save only when it is among them."""
     if last < first:
         raise ValueError("--last is before --first")
+    if available:
+        years = [y for y in range(first, last + 1) if cp_name(y) in have]
+        if not years:
+            raise ValueError("no checkpoint from %d to %d in %s" % (first, last, folder))
+        return [Leg(y, "load", os.path.join(folder, cp_name(y)), LEG_DAYS if y < last else None, None) for y in years]
     missing = [cp_name(y) for y in range(first, last + 1) if cp_name(y) not in have]
     if missing:
         raise ValueError("missing checkpoints in %s: %s (make them with --make-checkpoints)" % (folder, ", ".join(missing)))
@@ -140,6 +159,77 @@ def checkpoint_years(folder):
         if name.startswith("cp-") and name.endswith(".sav") and name[3:-4].isdigit():
             out.append(int(name[3:-4]))
     return sorted(out)
+
+
+# ---- import of checkpoints from older runs (tested without a game) ----
+
+BASE_KEYS = ("display", "changing_rules", "faster_days", "database")
+SAVED = re.compile(r"^recomp: saved .* after (\d+) game days")
+REPORT = re.compile(r"^recomp: rules report: season (\d+)/\d+ (start|end) on (\d+)\.(\d+)\.(\d+)")
+
+
+def saved_checkpoint_year(lines):
+    """The year of the July checkpoint that a leg's save is, from the lines of the leg's stderr: Y+1 when the leg
+    saved after 350 to 370 game days and its last rules report line is the end of season Y/Y+1 in May to July.
+    None for any other save (a short leg, or one that stopped in the autumn)."""
+    days, report = None, None
+    for line in lines:
+        m = SAVED.match(line)
+        if m:
+            days = int(m.group(1))
+        m = REPORT.match(line)
+        if m:
+            report = (int(m.group(1)), m.group(2), int(m.group(4)))
+    if days is None or report is None or not 350 <= days <= 370:
+        return None
+    year, phase, month = report
+    return year + 1 if phase == "end" and 5 <= month <= 7 else None
+
+
+def extra_options(settings_text):
+    """The lines (key = value) of the first block of a settings.txt, before its first comment line, whose key is not one
+    of BASE_KEYS: the rule options that the run switched on. The game writes the rest of the file after them."""
+    out = []
+    for line in settings_text.splitlines():
+        if line.startswith("#"):
+            break
+        key = line.split("=", 1)[0].strip()
+        if line.strip() and key not in BASE_KEYS:
+            out.append(line.strip())
+    return out
+
+
+def import_checkpoints(folders, ckpt, first, last, all_options=False):
+    """Copies the July saves of finished legs in folders (searched below each) into ckpt as cp-<year>.sav, for the
+    years first .. last that have none. Returns the list of (year, source, options) copied."""
+    os.makedirs(ckpt, exist_ok=True)
+    have = set(os.listdir(ckpt))
+    found = []
+    for folder in folders:
+        for root, _, files in sorted(os.walk(folder)):
+            if smoke_run.SAVE_NAME not in files or os.path.basename(root) != "user":
+                continue
+            leg = os.path.dirname(root)
+            try:
+                with open(os.path.join(leg, "stderr.txt"), encoding="latin-1") as f:
+                    year = saved_checkpoint_year(f)
+                with open(os.path.join(root, "settings.txt"), encoding="latin-1") as f:
+                    opts = extra_options(f.read())
+            except OSError:
+                continue
+            if year is not None and first <= year <= last:
+                found.append((year, os.path.join(root, smoke_run.SAVE_NAME), opts))
+    copied = []
+    for year, src, opts in sorted(found, key=lambda x: x[0]):
+        if cp_name(year) in have or (opts and not all_options):
+            continue
+        shutil.copyfile(src, os.path.join(ckpt, cp_name(year)))
+        have.add(cp_name(year))
+        with open(os.path.join(ckpt, "sources.tsv"), "a") as f:
+            f.write(f"{year}\t{src}\t{';'.join(opts) or 'default options'}\t"
+                    f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(os.path.getmtime(src)))}\n")
+        copied.append((year, src, opts))
+    return copied
 
 
 # ---- running ----
@@ -301,7 +391,8 @@ def make_checkpoints(o):
 
 def fanout(o):
     folder = o["checkpoints"]
-    legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set())
+    legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set(),
+                       o["available"])
     os.makedirs(o["keep"], exist_ok=True)
     summary = os.path.join(o["keep"], "fanout.tsv")
     new_summary(summary)
@@ -345,7 +436,8 @@ def fanout(o):
     not_run = [leg.year for leg in legs if leg.year not in results]
     fails += [f"leg {y}: not started after a failed leg" for y in not_run]
     if not fails:
-        fails += final_checks(o["keep"], [leg.year for leg in legs], o["last"])
+        fails += final_checks(o["keep"], [leg.year for leg in legs],
+                              o["last"] if legs[-1].year == o["last"] else None)
     for f in fails:
         print(f"FAIL  {f}")
     print(f"wall time {wall:.0f} s; sum of legs {sum(r['seconds'] for r in results.values()):.0f} s")
@@ -391,6 +483,22 @@ def write_report(o, legs, results, wall, fails):
 
 
 def main(argv):
+    if "--import-checkpoints" in argv:
+        i = argv.index("--import-checkpoints") + 1
+        folders = []
+        while i < len(argv) and not argv[i].startswith("--"):
+            folders.append(os.path.abspath(argv[i]))
+            i += 1
+        if not folders or "--checkpoints" not in argv:
+            print(__doc__)
+            return 2
+        copied = import_checkpoints(folders, os.path.abspath(sr.arg(argv, "--checkpoints")),
+                                    int(sr.arg(argv, "--first", 2016)), int(sr.arg(argv, "--last", 2027)),
+                                    "--all-options" in argv)
+        for year, src, opts in copied:
+            print(f"cp-{year}.sav from {src}" + (f" (options: {'; '.join(opts)})" if opts else ""))
+        print(f"{len(copied)} checkpoints imported")
+        return 0
     if len(argv) < 3 or "--keep" not in argv or "--checkpoints" not in argv:
         print(__doc__)
         return 2
@@ -399,7 +507,7 @@ def main(argv):
          "first": int(sr.arg(argv, "--first", 2001 if "--make-checkpoints" in argv else 2016)),
          "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", MAX_GAMES)),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
-         "report": sr.arg(argv, "--report"), "label": sr.arg(argv, "--label")}
+         "report": sr.arg(argv, "--report"), "available": "--available" in argv, "label": sr.arg(argv, "--label")}
     for i, a in enumerate(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)

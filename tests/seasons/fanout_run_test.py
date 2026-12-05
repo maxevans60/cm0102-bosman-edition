@@ -44,6 +44,11 @@ def main():
     msg = raises("fanout missing", lambda: fr.plan_fanout(2016, 2027, F, allcp - {"cp-2020.sav", "cp-2027.sav"}))
     check("fanout missing names", ("cp-2020.sav" in msg, "cp-2027.sav" in msg, "cp-2021.sav" in msg), (True, True, False))
     raises("fanout order", lambda: fr.plan_fanout(2027, 2016, F, allcp))
+    part = fr.plan_fanout(2016, 2027, F, allcp - {"cp-2019.sav", "cp-2023.sav"}, available=True)
+    check("available years", [l.year for l in part], [y for y in range(2016, 2028) if y not in (2019, 2023)])
+    check("available last", part[-1].save_days, None)
+    check("available no last", fr.plan_fanout(2016, 2027, F, allcp - {"cp-2027.sav"}, True)[-1].save_days, 365)
+    raises("available none", lambda: fr.plan_fanout(2016, 2027, F, set(), True))
     # Make: a new game for the first checkpoint, then one leg of 365 days for each later one.
     legs = fr.plan_make(2016, 2027, F)
     check("make count", len(legs), 12)
@@ -69,6 +74,47 @@ def main():
             open(os.path.join(d, n), "w").close()
         check("years", fr.checkpoint_years(d), [2016, 2018])
         check("years none", fr.checkpoint_years(d + "/no"), [])
+    # The import of checkpoints: the year of a save, the options, and a folder tree of made-up legs.
+    ok = ["recomp: rules report: season 2019/20 start on 01.08.2019",
+          "recomp: rules report: season 2019/20 end on 01.06.2020",
+          "recomp: saved /x/samesave.sav after 365 game days (result 1)"]
+    check("year ok", fr.saved_checkpoint_year(ok), 2020)
+    check("year short leg", fr.saved_checkpoint_year(ok[:2] + ["recomp: saved /x after 60 game days (result 1)"]), None)
+    check("year start report", fr.saved_checkpoint_year([ok[0], ok[2]]), None)
+    check("year no save", fr.saved_checkpoint_year(ok[:2]), None)
+    check("year autumn", fr.saved_checkpoint_year(["recomp: rules report: season 2019/20 end on 01.11.2020", ok[2]]), None)
+    check("options none", fr.extra_options("display = classic\nchanging_rules = on\ndatabase = x\n# c\na = on\n"), [])
+    check("options some", fr.extra_options("display = classic\ndatabase = x\nmore_loans = 5\nclean_sheets = on\n# c\na = on\n"),
+          ["more_loans = 5", "clean_sheets = on"])
+    with tempfile.TemporaryDirectory() as d:
+        def leg(path, lines, settings):
+            os.makedirs(os.path.join(d, path, "user"))
+            with open(os.path.join(d, path, "stderr.txt"), "w") as f:
+                f.write("\n".join(lines) + "\n")
+            with open(os.path.join(d, path, "user", "settings.txt"), "w") as f:
+                f.write(settings)
+            with open(os.path.join(d, path, "user", "samesave.sav"), "w") as f:
+                f.write(path)
+        plain = "display = classic\nchanging_rules = on\ndatabase = x\n# c\n"
+        leg("run1/leg00", ok, plain)
+        leg("run1/leg01", [l.replace("2019/20", "2020/21").replace("2019", "2020") for l in ok], plain)
+        leg("run1/leg02", [l.replace("2019/20", "2021/22").replace("2019", "2021") for l in ok], plain + "")
+        leg("run2/leg00", ok, plain)                                   # the same year again: the first stays
+        leg("run3/leg00", [l.replace("2019/20", "2025/26").replace("2019", "2025") for l in ok],
+            "display = classic\ndatabase = x\nmore_loans = 5\n# c\n")   # an option on
+        leg("run3/leg01", ok[:2] + ["recomp: saved /x after 30 game days (result 1)"], plain)
+        ck = os.path.join(d, "ck")
+        os.makedirs(ck)
+        open(os.path.join(ck, "cp-2021.sav"), "w").close()               # exists: not copied
+        got = fr.import_checkpoints([d + "/run1", d + "/run2", d + "/run3"], ck, 2016, 2027)
+        check("import years", [g[0] for g in got], [2020, 2022])
+        check("import source", got[0][1].endswith("run1/leg00/user/samesave.sav"), True)
+        check("import content", open(os.path.join(ck, "cp-2020.sav")).read(), "run1/leg00")
+        check("import sources.tsv", open(os.path.join(ck, "sources.tsv")).read().count("\n"), 2)
+        check("import files", sorted(os.listdir(ck)), ["cp-2020.sav", "cp-2021.sav", "cp-2022.sav", "sources.tsv"])
+        got = fr.import_checkpoints([d + "/run3"], ck, 2016, 2027, all_options=True)
+        check("import all options", [g[0] for g in got], [2026])
+        check("import range", fr.import_checkpoints([d + "/run3"], ck, 2030, 2040, True), [])
     for b in bad:
         print("FAIL", b)
     print("PASS" if not bad else f"FAILED: {len(bad)}")
