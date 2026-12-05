@@ -207,7 +207,7 @@ int main(void)
         failed++;
     }
     /* A table of empty rows (a stage before its draw), a ranking stage of 2 clubs with 0 matches and a club with no nation
-     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, and a joint table of two divisions, are not faults. */
+     * in A Lower Division, and a player with no club in the squad of a club with no division, a virtual player of a human's club, a joint table of two divisions, and a complete edition that the rules table skips, are not faults. */
     good();
     w32(ROWS2, 0);
     w32(ROWS2 + 0x3b, 0);
@@ -220,6 +220,12 @@ int main(void)
     w16(LEAGUE + 0x3e, 3);                     /* a joint table: club 4 of another division (record 0) in row 2 */
     w32(ROWS + 2 * 0x3b, CLUB(4));
     w32(CLUB(4) + 0x57, REC_ID(0));
+    w32(ARR + 4, CUP);                         /* entry 0 also holds a skipped edition: complete, 2 seasons behind */
+    w32(CHK_ENTRIES + 0xc, 2);
+    m[CUP + 0x43] = 2;
+    w32(CUP + 0x45, 1);
+    w32(CUP + 0xdd, 1);
+    w16(CUP + 0x40, 2000);
     w32(CLUB(3) + 0xd7, STAFF(5));             /* club 3 (no division, an All-Star side) holds staff 5, no club */
     w32(STAFF(29) + 0x39, CLUB(0));            /* staff 29 (a human, one of the last 16 ids) manages club 0 */
     w32(CLUB(0) + 0xd7 + 40, VIRT);            /* the club a human views holds a virtual player */

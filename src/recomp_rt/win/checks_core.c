@@ -52,7 +52,7 @@ const char *const checks_names[] = {
     "fixture_stage",        /* 14 F044: a fixture's stage above the league's current stage (league 3214) */
     "cup_entrant_twice",    /* 15 F053 F054: one club twice in a cup's entrant list (Cup 1187) */
     "key_club_row",         /* 16 F083: a club key id past the club table (Database 13126) */
-    "edition_behind",       /* 17 F036 F040 F041 F042: a league of a selected nation 2 or more seasons behind */
+    "edition_behind",       /* 17 F036 F040 F041 F042: an open league edition of a selected nation 2 or more seasons behind */
     "loan_own_club",        /* 18 F002: a loan contract with the club of the main contract (the player sits in its
                              *    squad twice: new games of 2017, 2018, 2019 and 2025 in the H4 fan-out) */
 };
@@ -430,7 +430,9 @@ static void check_editions(void)
         int32_t n = (int32_t)r32(entry + 0xc);
         for (int32_t k = 0; readable(arr) && k < n && k < 256; k++) {
             uint32_t o = r32(arr + 4u * (uint32_t)k);
-            if (!readable(o) || r8(o + 0x43) != 2 || !r32(o + 0x45)) continue;
+            /* A complete edition (+0xdd) waits by design: the rules table skips a cup in the seasons it is not held
+             * (season_kind_cup_breaks.c; the FAI Super Cup stays at 2001 in the soak). A stall is an open edition. */
+            if (!readable(o) || r8(o + 0x43) != 2 || !r32(o + 0x45) || r32(o + 0xdd)) continue;
             int y = r16(o + 0x40);
             if (y < season - 1)
                 fail("edition_behind", key2(o, (uint32_t)y), "%s (entry %d): edition %d, the entry's season %d",
