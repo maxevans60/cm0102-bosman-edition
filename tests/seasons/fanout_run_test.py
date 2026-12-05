@@ -49,6 +49,10 @@ def main():
     check("available last", part[-1].save_days, None)
     check("available no last", fr.plan_fanout(2016, 2027, F, allcp - {"cp-2027.sav"}, True)[-1].save_days, 365)
     raises("available none", lambda: fr.plan_fanout(2016, 2027, F, set(), True))
+    ho = fr.plan_fanout(2016, 2027, F, allcp - {"cp-2027.sav", "cp-2023.sav"}, handoff=True)
+    check("handoff order", [l.year for l in ho], [y for y in range(2016, 2027) if y != 2023] + [2023, 2027])
+    check("handoff last", ho[-1].save_days, None)
+    raises("handoff first", lambda: fr.plan_fanout(2016, 2027, F, allcp - {"cp-2016.sav"}, handoff=True))
     # Make: a new game for the first checkpoint, then one leg of 365 days for each later one.
     legs = fr.plan_make(2016, 2027, F)
     check("make count", len(legs), 12)

@@ -38,7 +38,8 @@ The fan-out mode plays one season from each checkpoint cp-<first>.sav to cp-<las
 the leg of --last has no save: the season jump ends the program after the end report of --last. Every leg gets the
 checks of soak_run.py: no message box, no line of the season change net (O288), exit code 0, a save when the leg
 must save. Over the reports of all legs, every division's edition moves on from one season to the next
-(rules_report_check.league_stalls), and the report of --last ends with the end of --last. --available plays only the years
+(rules_report_check.league_stalls), and the report of --last ends with the end of --last. --handoff lets a checkpoint be missing when the leg of the year before is in the run: that leg's save becomes the
+checkpoint and the leg that needs it waits (and starts after all the others). --available plays only the years
 that have a checkpoint (a partial run, while the chain still makes the others). After a failed leg no
 new leg starts; the legs that run already finish. Each leg's save is compared with the checkpoint of the next year
 (md5): the same program with the same switches plays the same game, so they match; with --env RECOMP_TURBO=1 or
@@ -121,11 +122,13 @@ def plan_make(first, last, folder, have=()):
     return legs
 
 
-def plan_fanout(first, last, folder, have, available=False):
+def plan_fanout(first, last, folder, have, available=False, handoff=False):
     """The legs of the fan-out: one for each year first .. last, each loading its own checkpoint. Every leg but
     the last saves after LEG_DAYS; the last has no save. Stops (ValueError) and names every checkpoint that
     is missing. With available, only the years that have a checkpoint play (a partial run while the chain still
-    makes the rest); the leg of year `last` has no save only when it is among them."""
+    makes the rest); the leg of year `last` has no save only when it is among them. With handoff, a checkpoint may
+    be missing when the leg of the year before is in the plan: that leg's save becomes the checkpoint (the leg of the
+    next year waits for it), and such legs come last in the list."""
     if last < first:
         raise ValueError("--last is before --first")
     if available:
@@ -133,11 +136,13 @@ def plan_fanout(first, last, folder, have, available=False):
         if not years:
             raise ValueError("no checkpoint from %d to %d in %s" % (first, last, folder))
         return [Leg(y, "load", os.path.join(folder, cp_name(y)), LEG_DAYS if y < last else None, None) for y in years]
-    missing = [cp_name(y) for y in range(first, last + 1) if cp_name(y) not in have]
+    missing = [cp_name(y) for y in range(first, last + 1) if cp_name(y) not in have
+               and not (handoff and y > first)]
     if missing:
         raise ValueError("missing checkpoints in %s: %s (make them with --make-checkpoints)" % (folder, ", ".join(missing)))
-    return [Leg(y, "load", os.path.join(folder, cp_name(y)), LEG_DAYS if y < last else None, None)
+    legs = [Leg(y, "load", os.path.join(folder, cp_name(y)), LEG_DAYS if y < last else None, None)
             for y in range(first, last + 1)]
+    return [l for l in legs if cp_name(l.year) in have] + [l for l in legs if cp_name(l.year) not in have]
 
 
 def schedule(durations, games):
@@ -433,7 +438,7 @@ def new_checkpoints(o, years):
 def fanout(o):
     folder = o["checkpoints"]
     legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set(),
-                       o["available"])
+                       o["available"], o["handoff"])
     os.makedirs(o["keep"], exist_ok=True)
     summary = os.path.join(o["keep"], "fanout.tsv")
     new_summary(summary)
@@ -442,15 +447,23 @@ def fanout(o):
         if os.path.exists(os.path.join(o["keep"], f"leg{leg.year}")):
             print(f"fanout_run.py: leg{leg.year} exists in {o['keep']}; use a new --keep folder")
             return 2
-    begins = {}
+    begins, ready, handed = {}, {}, set()
 
     def job(leg):
         if stop.is_set():
+            ready.setdefault(leg.year + 1, threading.Event()).set()
             return
         work = os.path.join(o["keep"], f"leg{leg.year}")
         gate(o["keep"])
         if stop.is_set():
+            ready.setdefault(leg.year + 1, threading.Event()).set()
             return
+        if cp_name(leg.year) not in os.listdir(folder):          # --handoff: the leg of the year before makes it
+            ready.setdefault(leg.year, threading.Event()).wait()
+            if cp_name(leg.year) not in os.listdir(folder):
+                results[leg.year] = dict(result="no checkpoint", seconds=0, box="", md5=None, begin=0, end=0, match="")
+                stop.set()
+                return
         begins[leg.year] = time.time()
         print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: start", flush=True)
         r = run_leg(o, leg, work)
@@ -458,11 +471,18 @@ def fanout(o):
         nxt = os.path.join(folder, cp_name(leg.year + 1))
         match = "no save" if leg.save_days is None else (
             "yes" if r["md5"] and os.path.exists(nxt) and md5_of(nxt) == r["md5"] else
-            ("no next checkpoint" if not os.path.exists(nxt) else "no"))
+            (("handed on" if o["handoff"] else "no next checkpoint") if not os.path.exists(nxt) else "no"))
         add_summary(summary, lock, leg, r, t0, begins[leg.year], end, match)
         results[leg.year] = dict(r, begin=begins[leg.year] - t0, end=end - t0, match=match)
         print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: {r['result']} after {r['seconds']:.0f} s"
               f"{': ' + r['box'] if r['box'] else ''} (save matches next checkpoint: {match})", flush=True)
+        if r["result"] == "ok" and cp_name(leg.year + 1) not in os.listdir(folder) and leg.save_days is not None:
+            shutil.copyfile(r["save"], nxt)                       # --handoff: this save is the next checkpoint
+            with open(os.path.join(folder, "sources.tsv"), "a") as f:
+                f.write(f"{leg.year + 1}\tsave of the fan-out leg {leg.year} ({os.path.basename(o['program'])})\t"
+                        f"default options\t{time.strftime('%Y-%m-%d %H:%M')}\n")
+            handed.add(leg.year + 1)
+        ready.setdefault(leg.year + 1, threading.Event()).set()
         if r["result"] == "ok":
             drop_user(work)
         else:
@@ -548,7 +568,7 @@ def main(argv):
          "first": int(sr.arg(argv, "--first", 2001 if "--make-checkpoints" in argv else 2016)),
          "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", MAX_GAMES)),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
-         "report": sr.arg(argv, "--report"), "available": "--available" in argv, "label": sr.arg(argv, "--label")}
+         "report": sr.arg(argv, "--report"), "available": "--available" in argv, "handoff": "--handoff" in argv, "label": sr.arg(argv, "--label")}
     for i, a in enumerate(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)
