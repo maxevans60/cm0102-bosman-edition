@@ -79,6 +79,7 @@ RT_WRAP(005cde40, human_turn)
 {
     progress_log_end();            /* RECOMP_PROGRESS_LOG (display.c): the time of the last progress text */
     date_log_turn();
+    checks_turn();                 /* RECOMP_CHECKS (checks.c, track H4): read only */
     holiday_next_turn();
     net_session_turn();
     season_log_turn();

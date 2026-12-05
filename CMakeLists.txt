@@ -636,6 +636,10 @@ if(NOT WIN32)
     target_include_directories(season_fifa_days_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_fifa_days COMMAND season_fifa_days_test)
     # The day rule of the test switch RECOMP_TEST_MARKET_WEEKLY (open item 193).
+    # Track H4: the daily invariant checks (RECOMP_CHECKS), each on a good and a bad memory image.
+    add_executable(checks_test tests/seasons/test_checks.c src/recomp_rt/win/checks_core.c)
+    target_include_directories(checks_test PRIVATE src/recomp_rt/win)
+    add_test(NAME checks COMMAND checks_test)
     add_executable(market_weekly_test tests/seasons/test_market_weekly.c src/recomp_rt/win/market_weekly_day.c)
     target_include_directories(market_weekly_test PRIVATE src/recomp_rt/win)
     add_test(NAME market_weekly COMMAND market_weekly_test)
