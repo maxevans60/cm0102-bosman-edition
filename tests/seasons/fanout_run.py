@@ -300,7 +300,17 @@ def options(o):
     """The dict of soak_run.new_game_leg and load_leg for a run: all nations, changing rules on."""
     return dict(program=o["program"], game=o["game"], start=o["first"], last=o["last"], seed=o["seed"],
                 nations=["all"], rules="on", timeout=o["timeout"], extra=[],
-                database=None if o["first"] == 2001 else rrc.season_database(o["first"]))
+                database=start_database(o["first"], o))
+
+
+def start_database(year, o):
+    """The database of a new game that starts in year: none for 2001 (the base data), our own Summer database for the
+    years of rrc.OWN_DATABASES (unpacked once into the keep folder), else the season database."""
+    if year == 2001:
+        return None
+    if year in rrc.OWN_DATABASES:
+        return rrc.own_database(year, rrc.OWN_DBS, os.path.join(o.get("keep") or o.get("checkpoints"), "own-dbs"))
+    return rrc.season_database(year)
 
 
 def run_leg(o, leg, work):
