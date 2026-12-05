@@ -119,3 +119,40 @@ With the prefetch, the loop's own code is 65 s of the 446 s probe run, and part 
 reads. That is under the 15 % that the lead set for a host copy of the filters, so the copy was not built. Such a
 copy would still have to call about 15 recompiled callees, among them utils_random 0x90cfc0 (0x83fff4, 0x840049)
 in the same order.
+
+## Other loops (second probe)
+
+A third probe (not committed: `run-logs/speed-native/loops/probe_funcs.c` and `probe_funcs_edit.py`) timed seven
+functions, their loop heads (labels that a jump from a higher address reaches) and their call sites, over 60 game
+days with the prefetch of 0x83fa25 on (368 s run, 5.7 billion clock reads). The time from a loop head to the next
+head or return counts for that head.
+
+| Loop (head) | Passes | Own code | Callees | Share of the run | Step |
+|---|---|---|---|---|---|
+| add_player_to_club_shortlists 0x842c00, clubs (0x842d97) | 107,192,880 | 2.9 s | 61.5 s | 17 % | prefetch, kept |
+| value_player_for_club 0x840d80, club staff (0x841030) | 186,365,354 | 6.4 s | 24.8 s | 8 % | none |
+| value_player_for_club 0x840d80, club staff (0x841103) | 127,875,146 | 4.0 s | 12.3 s | 4 % | none |
+| score_staff_for_job 0x69d1b0, no hot loop (body) | 44,042,173 calls | 13.3 s | 23.4 s | 10 % | none |
+| update_staff_status 0x843e10 (head at 4) | 601,280 | 0.0 s | 66.9 s | (fill_shortlist_slot) | none |
+| daily staff pass 0x5ce2d0, staff (0x5ce33c, counted at 0x5ce3f6) | 6,539,913 | 1.3 s | 27.4 s | 8 % | prefetch, 0.2 %, not kept |
+| CONTRACT_MANAGER::daily_update 0x4c7ac0, staff (0x4c7de0) | 6,587,460 | 0.4 s | 24.2 s | 7 % | prefetch, 0.2 %, not kept |
+| SimulatedStats::play_daily_matches 0x84be20 (head 9) | 12,803 | 0.0 s | 21.7 s | 6 % | none |
+
+- 0x842c00 walks all clubs ([0xae2d1c], counted to [0xae235c]) for one player and calls
+  try_add_player_to_club_shortlist 0x842e10 with the club record [0xae23b4] + id * 0x245. 0x842e10 reads the
+  manager at club + 0xcf through human_manager_is_human_club 0x600a50. At 0x842d97 `rt_club_loop_prefetch` loads
+  the club record of the club 8 on (up to +0xd2) and the manager record of the club 4 on.
+- The loops of 0x840d80 read the 7 staff pointers of one club at club + 0x1b3 (0x84102a, 0x8410fd). The callers ask
+  for one club many times in a row, so these records stay in the cache. The time is call cost and code.
+- The staff loops of 0x4c7ac0 (ebx += 0x6e at 0x4c9d31) and 0x5ce2d0 (ebp += 0x6e at 0x5d586b) take about 4 µs a
+  staff member, nearly all in callees. A prefetch of the contract and of the records at +0x61, +0x39 and +0x1a
+  four and eight members on gave 0.2 % fewer cycles.
+- 0x84be20 spends its time in the match engine (1.7 ms a pass). It does not wait on memory.
+
+| 60 game days, at the same time | Cycles | Seconds | End save | Check run |
+|---|---|---|---|---|
+| club loop prefetch against the head before | 0.951 / 1.002 x 10^12 (-5.1 %) | 417.4 / 433.6 | equal | no difference |
+| staff loop prefetch against the club loop prefetch | 0.947 / 0.949 x 10^12 (-0.2 %) | 366.2 / 366.2 | equal | no difference |
+
+The branch head (date copies, the prefetch of 0x83fa25 and of 0x842d97) against the recompiled code, at the same time:
+0.892 against 1.436 x 10^12 cycles (-38 %), 267.1 s against 423.8 s, the same end save (7d9536e2...).
