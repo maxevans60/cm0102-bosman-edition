@@ -728,6 +728,10 @@ if(NOT WIN32)
         src/recomp_rt/win/season_bra_names.c src/recomp_rt/win/season_bra_states_table.c)
     target_include_directories(season_bra_states_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_bra_states COMMAND season_bra_states_test)
+    # The year rules of the date shifts (state audit H6b): history years up to 1900 move, the year of birth +0x18 moves.
+    add_executable(season_date_rules_test tests/seasons/test_season_date_rules.c src/recomp_rt/win/season_date_rules.c)
+    target_include_directories(season_date_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_date_rules COMMAND season_date_rules_test)
     add_executable(season_history_start_test tests/seasons/test_season_history_start.c
         src/recomp_rt/win/season_history_start.c)
     target_include_directories(season_history_start_test PRIVATE src/recomp_rt/win)

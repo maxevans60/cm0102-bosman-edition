@@ -11,7 +11,10 @@
  *                  competition rows ([0xae23dc] points at the first of those); +0x04 the competition (a pointer
  *                  into the competitions at [0xae23d0], 0x6b bytes, club then nation competitions), +0x08 year
  * A date is 8 bytes: s16 day of the year, u16 year, u32 leap flag (Date.cpp, include/date.h). The year 1900
- * marks an empty date in the data; it stays. Only the rows of the files change, never the reserve rows.
+ * marks an empty date in the data; it stays. A history year (careers, competitions) is a plain year: every year
+ * moves, the years up to 1900 too, and only year 0 (no year) stays (season_date_rules.c). The year of birth +0x18
+ * moves with the date of birth (season_date_rules.c: the player set-up 0x535a80 makes new dates of birth from it).
+ * Only the rows of the files change, never the reserve rows.
  *
  * The rules for a game in season N (start year) with data of season D:
  * - a known Update Team database in its own season (N = D): the measured shifts of the table;
@@ -34,6 +37,7 @@
 #include "rules.h"
 #include "season.h"
 #include "season_dates.h"
+#include "season_date_rules.h"
 #include "state_dump.h"
 #include "season_comps.h"
 #include "season_history.h"
@@ -197,11 +201,19 @@ static void shift_date(uint32_t a, int s)
     }
 }
 
+/* A history year (a career or a competition history row): season_date_rules_history. */
 static void shift_year(uint32_t a, int s)
 {
-    int y = (int)rd16(g_mem, a);
-    if (!s || y <= (int)EMPTY_YEAR) return;
-    int ny = y + s < FIRST_REAL_YEAR ? FIRST_REAL_YEAR : y + s;
+    int y = (int)rd16(g_mem, a), ny = season_date_rules_history(y, s);
+    if (ny == y) return;
+    keep(a, 2);
+    wr16(g_mem, a, (uint32_t)ny);
+}
+
+/* The year of birth +0x18 of a staff row (s16): season_date_rules_birth_field. */
+static void shift_birth_field(uint32_t a, int s)
+{
+    int y = (int16_t)rd16(g_mem, a), ny = season_date_rules_birth_field(y, s);
     if (ny == y) return;
     keep(a, 2);
     wr16(g_mem, a, (uint32_t)ny);
@@ -288,6 +300,7 @@ static void apply(const Plan *p)
     for (uint32_t i = 0; staff && i < n_staff; i++) {
         uint32_t r = staff + i * STAFF_SIZE;
         shift_date(r + 0x10, p->birth);
+        shift_birth_field(r + 0x18, p->birth);
         shift_contract(r + 0x29, p);
         shift_contract(r + 0x31, p);
         shift_date(r + 0x3e, p->joined);
