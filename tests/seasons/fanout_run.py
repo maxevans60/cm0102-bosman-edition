@@ -1,25 +1,26 @@
 #!/usr/bin/env python3
 """Fan-out season run (speed track A, issue 76): a long test plays its seasons at the same time, one game for each
 season, each from a July save (a checkpoint) of its year, instead of one game after the other. A season with all
-nations takes about 35 minutes on one core, so 12 seasons in a row take 7 hours; four at the same time take about
+nations takes about 35 minutes on one core, so 12 seasons in a row take 7 hours; three at the same time take about
 two. The checks are those of soak_run.py (tests/seasons/soak_run.py).
 
 Usage:
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
         --make-checkpoints [--first 2016] [--last 2027] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
-        [--first 2016] [--last 2027] [--games 4] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
+        [--first 2016] [--last 2027] [--games 3] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
         [--report <file.md>] [--label <text>]
 
 --make-checkpoints plays one sequential run (one game at a time) and keeps the July save of every year in the
 checkpoint folder as cp-<year>.sav. The first checkpoint, cp-<first>.sav, comes from a new game with all nations
 that starts in <first> (the season database of that year, as the soak runs of the 0.8.0 joint check) and saves at
-its first human turn (RECOMP_SAVE_AFTER_DAYS=0). Each later checkpoint is the save that a leg of 365 game days
+its first human turn one game day after the first (RECOMP_SAVE_AFTER_DAYS=1: a save at day 0 is made before the
+holiday starts, and a game loaded from it waits for a click on Continue game). Each later checkpoint is the save that a leg of 365 game days
 makes from the one before. A checkpoint that exists is not made again, so a run that stopped goes on from there.
 made-with.txt in the checkpoint folder names the program and its md5.
 
 The fan-out mode plays one season from each checkpoint cp-<first>.sav to cp-<last>.sav, all at the same time up to
---games games (4 at most on a shared Mac). The leg of year Y loads cp-Y.sav, plays to July of Y+1 and saves, and
+--games games (3 at most on a shared Mac). The leg of year Y loads cp-Y.sav, plays to July of Y+1 and saves, and
 the leg of --last has no save: the season jump ends the program after the end report of --last. Every leg gets the
 checks of soak_run.py: no message box, no line of the season change net (O288), exit code 0, a save when the leg
 must save. Over the reports of all legs, every division's edition moves on from one season to the next
@@ -59,6 +60,8 @@ import soak_run as sr  # noqa: E402
 
 DISK_FLOOR_GB = 100
 LEG_DAYS = 365
+MAX_GAMES = 3       # the speed brief, 5 December 2026 11:40: at most 3 games at once for each agent
+START_DAYS = 1      # the first checkpoint: a day after the first human turn, when the manager is on holiday
 
 
 # ---- planning (tested without a game: fanout_run_test.py) ----
@@ -70,7 +73,7 @@ def cp_name(year):
 
 class Leg:
     """One game. kind is "new" (a new game that starts in year) or "load" (loads src, the checkpoint of year).
-    save_days is the number of game days after which the game saves and ends (LEG_DAYS, or 0 for the checkpoint of
+    save_days is the number of game days after which the game saves and ends (LEG_DAYS, or START_DAYS for the checkpoint of
     a new game), or None for the leg that plays to the end of the last season. out is the checkpoint file that
     the save becomes in --make-checkpoints, or None."""
 
@@ -93,7 +96,7 @@ def plan_make(first, last, folder, have=()):
         raise ValueError("--last must be after --first")
     legs = []
     if cp_name(first) not in have:
-        legs.append(Leg(first, "new", None, 0, os.path.join(folder, cp_name(first))))
+        legs.append(Leg(first, "new", None, START_DAYS, os.path.join(folder, cp_name(first))))
     for year in range(first, last):
         out = os.path.join(folder, cp_name(year + 1))
         if cp_name(year + 1) in have:
@@ -200,7 +203,7 @@ def run_leg(o, leg, work):
     the md5 of the save (or None)."""
     oo = options(o)
     save = os.path.join(work, "user", smoke_run.SAVE_NAME)
-    # save_days "0" (a string) is true for soak_run's `if save_days`, and the game reads RECOMP_SAVE_AFTER_DAYS=0.
+    # soak_run tests `if save_days`, so the days go in as a string ("0" is true).
     days = None if leg.save_days is None else str(leg.save_days)
     if leg.kind == "new":
         code, took, box = sr.new_game_leg(oo, work, days)
@@ -394,15 +397,15 @@ def main(argv):
     o = {"program": os.path.abspath(argv[1]), "game": os.path.abspath(argv[2]),
          "keep": os.path.abspath(sr.arg(argv, "--keep")), "checkpoints": os.path.abspath(sr.arg(argv, "--checkpoints")),
          "first": int(sr.arg(argv, "--first", 2001 if "--make-checkpoints" in argv else 2016)),
-         "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", 4)),
+         "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", MAX_GAMES)),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
          "report": sr.arg(argv, "--report"), "label": sr.arg(argv, "--label")}
     for i, a in enumerate(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)
             sr.LEG_ENV[name] = value
-    if o["games"] > 4:
-        print("fanout_run.py: --games above 4 is not allowed on this Mac (the speed brief of 5 December 2026)")
+    if o["games"] > MAX_GAMES:
+        print("fanout_run.py: --games above %d is not allowed on this Mac (the speed brief of 5 December 2026, 11:40)" % MAX_GAMES)
         return 2
     sr.play = play_pid
     os.makedirs(o["keep"], exist_ok=True)

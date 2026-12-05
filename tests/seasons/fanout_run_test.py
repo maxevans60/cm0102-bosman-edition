@@ -47,7 +47,7 @@ def main():
     # Make: a new game for the first checkpoint, then one leg of 365 days for each later one.
     legs = fr.plan_make(2016, 2027, F)
     check("make count", len(legs), 12)
-    check("make first", legs[0].key(), (2016, "new", None, 0, "/ck/cp-2016.sav"))
+    check("make first", legs[0].key(), (2016, "new", None, fr.START_DAYS, "/ck/cp-2016.sav"))
     check("make second", legs[1].key(), (2016, "load", "/ck/cp-2016.sav", 365, "/ck/cp-2017.sav"))
     check("make last", legs[-1].key(), (2026, "load", "/ck/cp-2026.sav", 365, "/ck/cp-2027.sav"))
     check("make outs", [os.path.basename(l.out) for l in legs], [fr.cp_name(y) for y in range(2016, 2028)])
