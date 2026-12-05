@@ -129,7 +129,7 @@ A test run to a far year that plays only the competitions: calendar, draws, entr
 _Avoid_: fast mode, fast-forward mode, competition-only run
 
 **Test turbo**:
-A test switch `RECOMP_TURBO=1`, `2` or `3` that makes the AI transfer market of each game day do less work, so a long test run is faster. Level 1: each club looks for players and makes bids on one day in 7. Level 2 also shows the shortlist search a part of each position list. Level 3 also offers an available player only to the clubs whose day it is, plays the background matches on one day in 7 and shows a staff search a part of its list. The game is not the same and clubs sign fewer players. It is never a game option.
+A test switch `RECOMP_TURBO=1`, `2`, `3` or `4` that makes the AI transfer market of each game day do less work, so a long test run is faster. Level 1: each club looks for players and makes bids on one day in 7. Level 2 also shows the shortlist search a part of each position list. Level 3 also offers an available player only to the clubs whose day it is, plays the background matches on one day in 7 and shows a staff search a part of its list. Level 4 also plays no background matches, shows a smaller part of each list and gives each simulated match an instant result from the two sides' reputations. The game is not the same and clubs sign fewer players. It is never a game option.
 _Avoid_: fast mode, turbo mode
 
 **Tier B run**:

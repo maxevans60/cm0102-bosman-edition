@@ -42,6 +42,17 @@
  * 0x6dbc50, 14% of a level 2 day) has no turbo step: its scoring 0x6e2f20 takes 14 arguments, and a reused selection
  * would need the checks of season_pick_rotation.c again.
  *
+ * Level 4 (on claude/speed-all): level 3 plus no background matches, a cap of TURBO_CAP4 rows, and the Tier A
+ * instant result for a simulated match. 60 days against level 3 at the same time: no background matches 0.95; the
+ * instant result 0.94 of the run without it; all three 0.87 with 45% of the transfers of turbo-off (the cap of 256
+ * took them to 38%, under the floor of 40%). Not kept: a sort of the position lists on one day in 7 (no gain); the favoured
+ * team mate 0x548da0 of the daily staff pass 0x5ce2d0 on one day in 7 (no gain); and a skip of the rest of the staff
+ * pass body (0x5ce4b6 to the next row at 0x5d5864) on six days in seven, which gained 13% but broke the game: an MLS
+ * All-Star game with too few players (usa_mls_all_stars.cpp 476) and a ban (discipline.cpp 608) in the next season.
+ * The body holds the AI contract offers (0x4cda70 at 0x5d19d7 and five more) and daily discipline work.
+ * A season from July 2002: level 4 took 414 s against 484 s for level 3 (0.86), with 5,315 transfers (53% of
+ * turbo-off), no box. A sort of the position lists on one day in 7 gained nothing and is not kept.
+ *
  * Measured (run-logs/speed-turbo, 60 game days from the save of July 2002 with all nations, four games at once, the
  * same program with the turbo off as the reference): level 1 took 0.76 of the time with 77% of the transfers
  * (finalise_transfer 0x8c9390), level 2 0.62 with 55%. Variants not kept: level 1 with no marks (a skipped update is
@@ -67,15 +78,16 @@ int turbo_level(void)
         const char *v = getenv("RECOMP_TURBO");
         level = v ? atoi(v) : 0;
         if (level < 0) level = 0;
-        if (level > 3) level = 3;
+        if (level > 4) level = 4;
         if (level) fprintf(stderr, "recomp: test turbo level %d: each club runs its market on one day in %d\n", level,
                            TURBO_EVERY);
     }
     return level;
 }
 
-/* The steps of level 3 (each measured with a mask of them while it was built, run-logs/speed-turbo). */
-static int step_on(int bit) { (void)bit; return turbo_level() >= 3; }
+/* The steps of levels 3 (bits below 0x10) and 4. Each step was measured on its own with a mask while it was built
+ * (run-logs/speed-turbo and speed-turbo4). */
+static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : 4); }
 
 static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
 
@@ -108,8 +120,8 @@ static void log_counts(void)
     if (last_month_day >= 0 && day - last_month_day < 30) return;
     if (last_month_day >= 0)
         fprintf(stderr, "recomp: turbo %d..%d: updates %ld run, %ld put off, %ld late; bids %ld run, %ld skipped; "
-                "lists %ld, rows %ld, shown %ld; offers skipped %ld\n", last_month_day, day, n_upd_run, n_upd_skip,
-                n_upd_late, n_bid_run, n_bid_skip, n_win, n_rows, n_shown, n_offer_skip);
+                "lists %ld, rows %ld, shown %ld; offers skipped %ld\n", last_month_day, day,
+                n_upd_run, n_upd_skip, n_upd_late, n_bid_run, n_bid_skip, n_win, n_rows, n_shown, n_offer_skip);
     last_month_day = day;
     n_upd_run = n_upd_skip = n_upd_late = n_bid_run = n_bid_skip = n_win = n_rows = n_shown = n_offer_skip = 0;
 }
@@ -194,6 +206,7 @@ RT_WRAP(00844540, turbo_count_slots_with_bids)
  * back at its end. The lists are then the same as before for every other reader (the build 0x839e60, the sort
  * 0x83a780 and the save, 0x83ad83). */
 #define TURBO_CAP 1024
+#define TURBO_CAP4 512                      /* level 4 */
 #define LIST_WORDS 48                       /* +0x18..+0xd4: 16 transfer lists, 16 loan lists, 16 counts */
 
 /* splitmix64 of the host, as in tier_a.c: the window takes no random number of the game. */
@@ -211,7 +224,8 @@ static uint64_t rng_next(void)
  * the row after its last. A transfer list: the rows whose key times k is not above the budget, the rows from 0 to
  * the first one above (0x83fb97..0x83fbad passes over the rest), and of these TURBO_CAP in a row from a random
  * start r. A loan list: its first TURBO_CAP rows. */
-uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, double budget, uint64_t r, uint32_t *hi)
+uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, double budget, uint64_t r, uint32_t cap,
+                      uint32_t *hi)
 {
     uint32_t lo = 0, end = n;
     if (!loan) {
@@ -223,15 +237,18 @@ uint32_t turbo_window(const uint8_t *rows, uint32_t n, int loan, double k, doubl
             if ((double)key * k > budget) b = m; else a = m + 1;
         }
         end = a;
-        if (end > TURBO_CAP) {
-            lo = (uint32_t)(r % (end - TURBO_CAP + 1));
-            end = lo + TURBO_CAP;
+        if (end > cap) {
+            lo = (uint32_t)(r % (end - cap + 1));
+            end = lo + cap;
         }
-    } else if (end > TURBO_CAP)
-        end = TURBO_CAP;
+    } else if (end > cap)
+        end = cap;
     *hi = end;
     return lo;
 }
+
+
+static uint32_t cap_now(void) { return step_on(0x80) ? TURBO_CAP4 : TURBO_CAP; }
 
 static int depth;                           /* the calls of 0x83b6e0 open now */
 static uint32_t whole[LIST_WORDS];          /* the 48 words at the start of the outermost one: the whole lists. A
@@ -266,7 +283,7 @@ RT_WRAP(0083bd00, turbo_position_index)
             if ((int32_t)n <= 0) continue;
             uint32_t lo, hi = lo = 0;
             if (list < 0x10000u || (uint64_t)list + 12ull * n > 0xfff00000ull) continue;     /* as transfer_log.c readable */
-            lo = turbo_window(g_mem + list, n, loan, k, budget, rng_next(), &hi);
+            lo = turbo_window(g_mem + list, n, loan, k, budget, rng_next(), cap_now(), &hi);
             n_win++, n_rows += n, n_shown += hi - lo;
             wr32(g_mem, mgr + (loan ? 0x58 : 0x18) + 4 * p, list + 12 * lo);
             wr32(g_mem, mgr + 0x98 + 4 * p, hi - lo);
@@ -301,7 +318,7 @@ int turbo_self_test(void)
             memcpy(&v, rows + 12 * (size_t)((seed >> 40) % n) + 8, 4);
             budget = (double)v * k;
         }
-        uint32_t hi, lo = turbo_window(rows, n, loan, k, budget, seed, &hi);
+        uint32_t hi, lo = turbo_window(rows, n, loan, k, budget, seed, TURBO_CAP, &hi);
         uint32_t pay = 0;                                           /* the rows the budget pays for, one by one */
         for (uint32_t i = 0; i < n; i++) {
             int32_t v;
@@ -320,7 +337,7 @@ int turbo_self_test(void)
             int32_t key = (int32_t)i * 7 - 500;
             memcpy(rows + 12 * (size_t)i + 8, &key, 4);
         }
-        uint32_t hi, lo = turbo_window(rows, n, 0, 0.0, 1e300, seed, &hi);
+        uint32_t hi, lo = turbo_window(rows, n, 0, 0.0, 1e300, seed, TURBO_CAP, &hi);
         uint32_t want = n < TURBO_CAP ? n : TURBO_CAP;
         fails += !(hi - lo == want && hi <= n);
         lists++;
@@ -331,6 +348,16 @@ int turbo_self_test(void)
         for (int d = 730000; d < 730000 + 70; d++) k += turbo_day_of(id, d);
         fails += k != 70 / TURBO_EVERY;
         days++;
+    }
+    for (int t = 0; t < 400; t++) {                                 /* the cap of level 4 at its edge */
+        uint32_t n = TURBO_CAP4 - 2 + (uint32_t)t % 5, hi;
+        for (uint32_t i = 0; i < n; i++) {
+            int32_t key = (int32_t)i;
+            memcpy(rows + 12 * (size_t)i + 8, &key, 4);
+        }
+        uint32_t lo = turbo_window(rows, n, t & 1, 1.0, 1e18, (uint64_t)t * 7919u, TURBO_CAP4, &hi);
+        fails += !(hi - lo == (n < TURBO_CAP4 ? n : TURBO_CAP4) && hi <= n && ((t & 1) ? lo == 0 : 1));
+        lists++;
     }
     fprintf(stderr, "turbo test: %d windows and %d clubs' days, %d differ\n", lists, days, fails);
     return fails != 0;
@@ -365,7 +392,7 @@ RT_WRAP(00842e10, turbo_try_add_to_shortlist)
  * in tier_a.c. */
 int turbo_skip_background(void)
 {
-    return step_on(2) && in_play() && game_day() % TURBO_EVERY != 0;
+    return step_on(2) && in_play() && (step_on(0x40) || game_day() % TURBO_EVERY != 0);
 }
 
 /* Level 3, step 3: the cap for a staff slot (not a player, type +0 not 0xb). fill_shortlist_slot reads only list 15
@@ -384,11 +411,22 @@ RT_WRAP(00669340, turbo_staff_slot_window)
         uint32_t mgr = rd32(g_mem, cpu.esp + 8 + 0x10);   /* the return address and the pushed nation */
         uint32_t list = whole[15], n = whole[32 + 15];
         if (g_mem[slot] != 0xb && (int32_t)n > 0 && list >= 0x10000u && (uint64_t)list + 12ull * n <= 0xfff00000ull) {
-            uint32_t hi, lo = turbo_window(g_mem + list, n, 0, 0.0, 1e300, rng_next(), &hi);
+            uint32_t hi, lo = turbo_window(g_mem + list, n, 0, 0.0, 1e300, rng_next(), cap_now(), &hi);
             n_win++, n_rows += n, n_shown += hi - lo;
             wr32(g_mem, mgr + 0x18 + 4 * 15, list + 12 * lo);
             wr32(g_mem, mgr + 0x98 + 4 * 15, hi - lo);
         }
     }
     o_00669340();
+}
+
+/* Level 4, step 3: instant results. CM3_MATCH_ENGINE::quick_simulate_match 0x6beeb0 (thiscall, its one caller
+ * run_match_steps 0x6b98c0 at 0x6b98d7) plays a match the game simulates: about a tenth of a level 4 day before this
+ * step. At level 4 its wrap in tier_a.c writes the Tier A instant result instead (the score from the two sides'
+ * reputations, with the original's rules for extra time, away goals and penalties, cited there). The result apply
+ * 0x6b5f00 then updates the table and the cup tie as before, so every fixture gets a result. No scorers, cards,
+ * injuries or ratings of the match. The team selection before it (init_match 0x6b7f20) is not changed. */
+int turbo_instant_result(void)
+{
+    return step_on(0x200) && in_play();
 }
