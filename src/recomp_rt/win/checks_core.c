@@ -53,6 +53,8 @@ const char *const checks_names[] = {
     "cup_entrant_twice",    /* 15 F053 F054: one club twice in a cup's entrant list (Cup 1187) */
     "key_club_row",         /* 16 F083: a club key id past the club table (Database 13126) */
     "edition_behind",       /* 17 F036 F040 F041 F042: a league of a selected nation 2 or more seasons behind */
+    "loan_own_club",        /* 18 F002: a loan contract with the club of the main contract (the player sits in its
+                             *    squad twice: new games of 2017, 2018, 2019 and 2025 in the H4 fan-out) */
 };
 const int checks_count = (int)(sizeof checks_names / sizeof checks_names[0]);
 
@@ -203,6 +205,10 @@ static void check_staff(uint32_t mask)
     for (uint32_t id = 0; id < staff_count; id++) {
         uint32_t row = staff_base + id * CHK_STAFF_SIZE, link = links + id * CHK_LINK_SIZE;
         int32_t main = (int32_t)r32(link), loan = (int32_t)r32(link + 4);
+        if (on(mask, 18) && loan >= 0 && main >= 0 && readable(table) &&
+            r32(table + (uint32_t)main * CHK_CONTRACT_SIZE + 4) == r32(table + (uint32_t)loan * CHK_CONTRACT_SIZE + 4))
+            fail("loan_own_club", key2(id, (uint32_t)loan), "staff %u has main contract %d and loan contract %d with the "
+                 "same club %d", id, main, loan, (int32_t)r32(table + (uint32_t)main * CHK_CONTRACT_SIZE + 4));
         if (on(mask, 4) && loan >= 0 && main < 0)
             fail("contract_loan_only", key2(id, 0), "staff %u has loan contract %d and no main contract (club %d)", id,
                  loan, club_row(r32(row + 0x39)));
@@ -445,7 +451,7 @@ int checks_run(const ChecksMem *c, uint32_t mask)
     uint32_t nations = r32(CHK_NATION_COUNT);
     national_from = 2 * nations < club_count ? club_count - 2 * nations : 0;
     if (mask & 0x1fu || on(mask, 10)) check_clubs(mask);
-    if (mask & 0x70u) check_staff(mask);
+    if (mask & 0x70u || on(mask, 18)) check_staff(mask);
     if (on(mask, 7)) check_bans();
     if (mask & 0x9f00u) check_comps(mask);
     if (mask & 0x6000u) check_fixtures(mask);

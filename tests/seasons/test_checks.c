@@ -177,6 +177,7 @@ static void bad(int i)
     case 15: w32(LIST + 4, CLUB(0)); break;                       /* club 0 twice in the entrant list */
     case 16: w32(CHK_KEYS2_FIRST, 9); break;                      /* row 9 of 5 clubs */
     case 17: w16(LEAGUE + 0x40, 2000); break;                     /* edition 2000 in season 2002 */
+    case 18: w32(LINKS + 4, 1); w32(CONTR + 0x50 + 4, 0); break;  /* staff 0: loan contract 1, also with club 0 */
     }
 }
 
