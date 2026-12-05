@@ -23,6 +23,7 @@
 #include "season_history_start.h"
 #include "season_nl.h"
 #include "state_dump.h"
+#include "season_careers.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,6 +88,7 @@ static void set_count(uint32_t count)
 
 void season_history_undo(void)
 {
+    season_careers_undo();      /* first: its joined years lie on top of the shift (season_careers.h) */
     if (!filled) return;
     uint32_t base = rd32(g_mem, HISTORY_PTR);
     while (saved_n) {
@@ -99,6 +101,7 @@ void season_history_undo(void)
 
 void season_history_forget(void)
 {
+    season_careers_forget();
     own_n = 0;
     filled = 0;
     saved_n = 0;
@@ -602,6 +605,7 @@ void season_history_fill(const char *name, int N, int duplicates)
 {
     fill_rows(name, N, duplicates);
     if (!rt_unwinding) apply_rows(N);
+    if (!rt_unwinding) season_careers_apply(name, N);   /* data reports 5 December 2026 (season_careers.h) */
 }
 
 /* --- Rows after the start (0.6.2 slice 7, open items 3 and 17; the head of season_history.h). --- */
