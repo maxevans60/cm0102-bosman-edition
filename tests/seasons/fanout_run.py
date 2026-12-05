@@ -21,6 +21,9 @@ holiday starts, and a game loaded from it waits for a click on Continue game). E
 makes from the one before. A checkpoint that exists is not made again, so a run that stopped goes on from there.
 made-with.txt in the checkpoint folder names the program and its md5.
 
+--new-checkpoints 2020,2021,... makes the listed checkpoints as new games that start in those years (the season
+database of each year), up to --games at once, 2 to 3 minutes each. They are starts, not the state after years of play.
+
 --import-checkpoints <run folder>... fills the checkpoint folder from the finished legs of older runs, so that a
 fan-out need not wait for the chain. It looks in each folder for <leg>/user/samesave.sav whose <leg>/stderr.txt
 says that the save came after 365 game days (350 to 370) and that the last rules report line was the end of
@@ -389,6 +392,44 @@ def make_checkpoints(o):
     return 1 if fails else 0
 
 
+def new_checkpoints(o, years):
+    """Makes cp-<year>.sav for each year of years that has none: a new game with all nations that starts in that
+    year (its season database) and saves one game day after its first human turn, like the first checkpoint of
+    --make-checkpoints. It is a start of that year, not a game that has played the years before, so a fan-out
+    from these checkpoints does not test the long-run state; but each takes 2 to 3 minutes. Up to --games at once."""
+    folder = o["checkpoints"]
+    os.makedirs(folder, exist_ok=True)
+    todo = [y for y in years if cp_name(y) not in os.listdir(folder)]
+    summary = os.path.join(o["keep"], "new.tsv")
+    new_summary(summary)
+    lock, t0, bad = threading.Lock(), time.time(), []
+
+    def job(year):
+        oy = dict(o, first=year)
+        leg = Leg(year, "new", None, START_DAYS, os.path.join(folder, cp_name(year)))
+        work = os.path.join(o["keep"], f"leg{year}-new")
+        gate(o["keep"])
+        begin = time.time()
+        r = run_leg(oy, leg, work)
+        add_summary(summary, lock, leg, r, t0, begin, time.time(), "")
+        print(f"new game {year} -> {cp_name(year)}: {r['result']} after {r['seconds']:.0f} s"
+              f"{': ' + r['box'] if r['box'] else ''}", flush=True)
+        if r["result"] == "ok":
+            shutil.move(r["save"], leg.out)
+            drop_user(work)
+            with lock, open(os.path.join(folder, "sources.tsv"), "a") as f:
+                f.write(f"{year}\tnew game that starts in {year} ({os.path.basename(o['program'])})\tdefault options\t"
+                        f"{time.strftime('%Y-%m-%d %H:%M')}\n")
+        else:
+            bad.append(year)
+
+    with ThreadPoolExecutor(max_workers=max(1, o["games"])) as pool:
+        for fut in [pool.submit(job, y) for y in todo]:
+            fut.result()
+    print("PASS" if not bad else f"FAILED: {bad}")
+    return 1 if bad else 0
+
+
 def fanout(o):
     folder = o["checkpoints"]
     legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set(),
@@ -518,6 +559,8 @@ def main(argv):
     sr.play = play_pid
     os.makedirs(o["keep"], exist_ok=True)
     try:
+        if "--new-checkpoints" in argv:
+            return new_checkpoints(o, [int(y) for y in sr.arg(argv, "--new-checkpoints").split(",")])
         return make_checkpoints(o) if "--make-checkpoints" in argv else fanout(o)
     except ValueError as e:
         print(f"fanout_run.py: {e}")
