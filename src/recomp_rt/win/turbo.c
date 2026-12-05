@@ -78,7 +78,7 @@ int turbo_level(void)
         const char *v = getenv("RECOMP_TURBO");
         level = v ? atoi(v) : 0;
         if (level < 0) level = 0;
-        if (level > 5) level = 5;
+        if (level > 6) level = 6;
         if (level) fprintf(stderr, "recomp: test turbo level %d: each club runs its market on one day in %d\n", level,
                            TURBO_EVERY);
     }
@@ -87,7 +87,7 @@ int turbo_level(void)
 
 /* The steps of levels 3 (bits below 0x10) and 4. Each step was measured on its own with a mask while it was built
  * (run-logs/speed-turbo and speed-turbo4). */
-static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : bit < 0x400 ? 4 : 5); }
+static int step_on(int bit) { return turbo_level() >= (bit < 0x10 ? 3 : bit < 0x400 ? 4 : bit < 0x800 ? 5 : 6); }
 
 static int in_play(void) { return turbo_level() && !tier_a() && rd32(g_mem, GAME_MADE) != 0; }
 
@@ -362,6 +362,14 @@ int turbo_self_test(void)
         lists++;
     }
     for (uint32_t id = 0; id < 1000; id++) fails += rt_turbo_skip_staff_block(id) != 0;   /* off: the body runs */
+    for (uint32_t t = 0; t < 300; t++) {                            /* the offers: k clubs in a row, round the end */
+        uint32_t n = 1 + t * 7 % 400, k = 1 + t % 150, start = (t * 13) % n, src[400], out[150];
+        for (uint32_t i = 0; i < n; i++) src[i] = 1000 + i;
+        if (k > n) k = n;
+        turbo_offer_part((const uint8_t *)src, n, start, k, (uint8_t *)out);
+        for (uint32_t i = 0; i < k; i++) fails += out[i] != 1000 + (start + i) % n;
+        lists++;
+    }
     fprintf(stderr, "turbo test: %d windows and %d clubs' days, %d differ\n", lists, days, fails);
     return fails != 0;
 }
@@ -462,4 +470,90 @@ int rt_turbo_skip_staff_block(uint32_t id)
     if (!step_on(0x400) || !in_play() || turbo_day_of((int)(id % 0x7fffffffu), game_day())) return 0;
     n_block_skip++;
     return 1;
+}
+
+/* Level 6 (on claude/speed-all): level 5 plus the two steps below. Profiles of level 5 (60 game days from the saves
+ * of July 2002, November 2002 and March 2003, run-logs/speed-turbo6) put the contract pass 0x4c7ac0 at 10%, 18% and
+ * 35% of a day, nine tenths of it in the offers of add_player_to_club_shortlists 0x842c00 in March, and the sort of
+ * the position lists at 9%. Measured against level 5 at the same time: 60 days from March 0.79 with the offers loop
+ * and the sort, 0.73 with the cap of OFFER_CLUBS too (transfers 276 against 284); from July 0.97. A season from July
+ * 2002: 472 s against 654 s (0.72), 4,286 transfers against 5,315 (43% of turbo-off), no box; the soak 2025 to
+ * 2026/27 passed. Not kept: the favoured team mate 0x548da0 on one day in 7 (no gain, twice). */
+/* Level 6, step 1: the offers loop. add_player_to_club_shortlists 0x842c00 (cited at level 3) goes through all the
+ * clubs of the random order [0xae2d1c], [0xae235c] of them (0x842d84..0x842df5), and calls is_national_team 0x53b900
+ * for each before the level 3 test of try_add_player_to_club_shortlist 0x842e10. At level 6 the loop sees only the
+ * clubs whose turbo day it is, in the same order: the wrap of 0x842c00 (tier_a.c) points [0xae2d1c] at a list of them
+ * and [0xae235c] at its length for the call, and puts both back after it. try_add_player_to_club_shortlist
+ * (0x842e10..0x84312b) reads neither. Of those clubs the loop sees OFFER_CLUBS in a row of the list from a random
+ * start (the list is in the random order of the day). In March the contract pass 0x4c7ac0 spends nine tenths of its
+ * time in these offers (a level 5 profile from the save of March 2003: the contract pass 35% of a day). */
+#define OFFER_CLUBS 128u
+static uint32_t offer_list, offer_cap, offer_n, offer_part;
+static int offer_day = -1, offer_on;
+static uint32_t offer_keep_order, offer_keep_count;
+
+/* k list entries in a row from start, round the end of the list: n words at list, k words to out. */
+void turbo_offer_part(const uint8_t *list, uint32_t n, uint32_t start, uint32_t k, uint8_t *out)
+{
+    for (uint32_t i = 0; i < k; i++) memcpy(out + 4 * (size_t)i, list + 4 * (size_t)((start + i) % n), 4);
+}
+
+int turbo_offers_swap(void)
+{
+    if (!step_on(0x800) || !in_play() || offer_on) return 0;
+    uint32_t order = rd32(g_mem, 0xae2d1cu), n = rd32(g_mem, 0xae235cu), base = rd32(g_mem, 0xae23b4u);
+    if (order < 0x10000u || base < 0x10000u || (int32_t)n <= 0) return 0;
+    if (n > offer_cap) {
+        offer_list = rt_alloc(4 * n);
+        if (!offer_list) return 0;
+        offer_cap = n;
+        offer_day = -1;
+    }
+    if (offer_day != game_day()) {
+        offer_n = 0;
+        for (uint32_t i = 0; i < n; i++) {
+            uint32_t idx = rd32(g_mem, order + 4 * i), id = rd32(g_mem, base + idx * 0x245u);
+            if (id < 0x7fffffffu && turbo_day_of((int)id, game_day())) wr32(g_mem, offer_list + 4 * offer_n++, idx);
+        }
+        offer_day = game_day();
+    }
+    offer_keep_order = order;
+    offer_keep_count = n;
+    uint32_t show = offer_list, count = offer_n;
+    if (step_on(0x4000) && offer_n > OFFER_CLUBS) {   /* OFFER_CLUBS of them in a row, from a random start */
+        if (!offer_part) offer_part = rt_alloc(4 * OFFER_CLUBS);
+        if (offer_part) {
+            turbo_offer_part(g_mem + offer_list, offer_n, (uint32_t)(rng_next() % offer_n), OFFER_CLUBS,
+                             g_mem + offer_part);
+            show = offer_part;
+            count = OFFER_CLUBS;
+        }
+    }
+    wr32(g_mem, 0xae2d1cu, show);
+    wr32(g_mem, 0xae235cu, count);
+    offer_on = 1;
+    return 1;
+}
+
+void turbo_offers_restore(void)
+{
+    wr32(g_mem, 0xae2d1cu, offer_keep_order);
+    wr32(g_mem, 0xae235cu, offer_keep_count);
+    offer_on = 0;
+}
+
+/* Level 6, step 2: the sort of the position lists (sort_position_lists 0x83a780, called each day at 0x5cda56) on the
+ * day of a build (0x839e60 at 0x5cda46) and on one game day in TURBO_EVERY. The keys +8 change only in the sort, so
+ * the lists stay sorted for the window. The wraps are in tier_a.c. */
+static int built_day = -1;
+
+void turbo_note_build(void)
+{
+    if (rd32(g_mem, cpu.esp) == 0x5cda4bu) built_day = game_day();
+}
+
+int turbo_skip_sort(void)
+{
+    return step_on(0x2000) && in_play() && rd32(g_mem, cpu.esp) == 0x5cda5bu && built_day != game_day() &&
+           game_day() % TURBO_EVERY != 0;
 }
