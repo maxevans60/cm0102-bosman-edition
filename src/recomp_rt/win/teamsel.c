@@ -34,12 +34,24 @@
  * 0x6e3931..0x6e39ee), and a later pick can have the same address with other contents. The check covers only this
  * scope. A test scope of 7 game days stopped at the duplicate test of pick_team (match_man..cpp 1225, 0x6dd421).
  *
+ * The cheap score (test turbo level 4 only). At level 4 a quick match (the quick argument of init_match 0x6b7f20,
+ * from match_day_can_quick_simulate 0x6b66a0 at 0x6b4ae3) gets the instant result of tier_a.c from the two clubs'
+ * reputations (turbo_instant_result, turbo.c), so the scores of its picks change no result. Inside such an
+ * init_match, 0x6e2f20 gives 4 x the original's fit value of the player for the place (the table 0xa15cfc that
+ * 0x6e30d5..0x6e321e read by the rating, -150 to 100, of the fit of position_keys.h) plus his current ability
+ * (player data +0x05, 1 to 200), and 0xffffd8f0 for no staff or no player data, as 0x6e2f61 and 0x6e2f76. pick_team
+ * still tests each player as before (injury, bans, eligibility, duty, rotation; season_pick_rotation.c), so the
+ * eleven can all play. The picked players still get the match's appearance, man of the match and reputation
+ * update (0x6d0f80, 0x6d1cc0), from a pick by position fit and ability.
+ *
  * RECOMP_TEAMSEL=check (any turbo level) runs the memo and also runs the recompiled code on every repeat. It stops at
  * the first difference in eax, ecx, edx, the saved registers or the x87 top and control word (it counts other status
  * words), and on one repeat in CHECK_FULL it also compares .data (but the scratch words) and the heap.
  * RECOMP_TEAMSEL=original turns the memo off. */
 #include "win.h"
 #include "teamsel.h"
+#include "turbo.h"
+#include "position_keys.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -65,12 +77,39 @@ typedef struct {
 static int mode = -1;               /* 0 off, 1 check, 2 memo (turbo 4) */
 static Memo *memo;
 static uint32_t tbl, gen = 1, used;
-static int scope, inside;
+static int scope, inside, quick_match;
+static unsigned long long n_cheap;
+
+void teamsel_match_enter(uint32_t quick) { quick_match = quick != 0; }
+void teamsel_match_leave(void) { quick_match = 0; }
+
+#define FIT_VALUES 0xa15cfcu        /* s32 by rating 0 to 20 (0x6e30d5) */
+#define ABILITY 0x05u               /* player data: s16 current ability */
+
+/* The cheap score of a level 4 quick match (see above). cdecl: pops only the return address. */
+static void cheap_score(void)
+{
+    uint32_t staff = rd32(g_mem, cpu.esp + 4), data = rd32(g_mem, cpu.esp + 8), mask = rd32(g_mem, cpu.esp + 16);
+    uint32_t score = 0xffffd8f0u;
+    if (staff && data) {
+        uint8_t r[PK_RATINGS];
+        for (int i = 0; i < PK_RATINGS; i++) r[i] = rd8(g_mem, data + 0x0f + (uint32_t)i);
+        int fit = pk_fit(r, (uint16_t)mask, NULL);
+        if (fit < 0) fit = 0;
+        if (fit > 20) fit = 20;
+        int32_t value = (int32_t)rd32(g_mem, FIT_VALUES + 4u * (uint32_t)fit);
+        score = (uint32_t)(4 * value + (int16_t)rd16(g_mem, data + ABILITY));
+    }
+    n_cheap++;
+    cpu.eax = score;
+    cpu.esp += 4;
+}
 static unsigned long long n_calls, n_hits, n_full, n_sw;
 
 static void report_turbo(void)
 {
-    fprintf(stderr, "recomp: test turbo: team selection: %llu calls, %llu repeats\n", n_calls, n_hits);
+    fprintf(stderr, "recomp: test turbo: team selection: %llu cheap scores, %llu calls, %llu repeats\n", n_cheap,
+            n_calls, n_hits);
 }
 
 static void report(void)
@@ -79,16 +118,10 @@ static void report(void)
                     "difference (x87 status word other in %llu)\n", n_calls, n_hits, n_full, n_sw);
 }
 
-static int turbo4(void)
-{
-    const char *v = getenv("RECOMP_TURBO");
-    return v && atoi(v) >= 4;
-}
-
 static void mode_read(void)
 {
     const char *v = getenv("RECOMP_TEAMSEL");
-    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo4() ? 2 : 0;
+    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo_level() >= 4 ? 2 : 0;
     tbl = TBL_SCOPE;
     if (mode) memo = calloc(tbl, sizeof(Memo));
     if (!memo) mode = 0;
@@ -163,6 +196,10 @@ static void original(void)
 RT_WRAP(006e2f20, score_player_for_role)
 {
     if (mode < 0) mode_read();
+    if (mode == 2 && quick_match && !inside && turbo_instant_result()) {
+        cheap_score();
+        return;
+    }
     if (!mode || inside || !scope) {
         original();
         return;
