@@ -228,6 +228,15 @@ static int test_old_setup(void)
 /* 1 when set_up_rules sets up the edition of one group (the table's 2008 in a season game). */
 static int one_group_setup(uint32_t self) { return one_group(self) && !test_old_setup(); }
 
+/* 1 when the class holds the edition of one group as this build sets it up (+0x2c 0, season_intl_ofc_rules). The
+ * draw follows the set-up, as six_staged does for the group of 6. A build before 0.7.0 set the 2008 edition up as
+ * the original's two groups of 3 (+0x2c 2, the group template of 3 days, the draw on 8 March 2008). When a later
+ * build drew it as one group of 4, create_group_stage was skipped and stage[0] (group B) stayed empty, group A's
+ * table ended on 19 June 2008, League::update_for_date 0x6847c0 called advance_stage (+0x30 -1 below +0x2c - 1,
+ * 0x6849d1..0x6849e0), and the next day's update called the empty stage[0]: "call to 0 (from 0x6848fb)"
+ * (0x6848ee..0x6848f8). Such a class now draws the original's six. */
+static int one_staged(uint32_t self) { return one_group(self) && rd32(g_mem, self + STAGE_COUNT) == 0; }
+
 /* 1 for the edition of one group of 6 and a final of two legs, in a season game (the table's 2004). */
 static int six_group(uint32_t self)
 {
@@ -353,7 +362,7 @@ static void ofc_draw(uint32_t self)
     const SeasonIntlEdition *e = season_intl_rule_edition("oceania_nations", year_of(self));
     uint32_t six = rd32(g_mem, self + TEAMS_OF);
     n_kept = 0;
-    if (e && e->teams == ONE_GROUP && readable(six) && (int16_t)rd16(g_mem, self + TEAM_COUNT) == 6) {
+    if (one_staged(self) && readable(six) && (int16_t)rd16(g_mem, self + TEAM_COUNT) == 6) {
         draw_one_group(self, six);
         return;
     }
@@ -653,6 +662,26 @@ void season_intl_ofc_rules(uint32_t self)
     if (rt_unwinding) return;
     wr32(g_mem, self + STAGES, stages);
     wr32(g_mem, self + STAGE_COUNT, 2);
+}
+
+/* A load (intl_loaded, season_intl.c): a save made after such a draw (see one_staged) holds group A's table of 4
+ * rows (+0x3e), +0x2c 2, +0x30 -1 and an empty stage[0]. Its group plays the 3 days of the original's template, and
+ * the day after its table is complete the game stopped (the forum save of 19 June 2008, made in 0.7.3). The class
+ * then becomes the edition of one group that it holds: +0x2c 0, so League::update_for_date ends the edition when the
+ * table is complete (0x6849d1..0x6849e8: +0x30 -1 is not below +0x2c - 1), the honours come from
+ * League::record_season_honours 0x684640 (season_intl_ofc_honours) and the progress codes are the places
+ * (ofc_progress). The next set_up_rules (start_new_season 0x799951) gives +0x2c its 2 and a new stage array
+ * (season_intl_ofc_rules). Each pair has met once: the fixtures were made from the template of 3 days. */
+void season_intl_ofc_loaded(uint32_t self)
+{
+    if (!season_intl_on() || !is_ofc(self) || !one_group(self) || rd32(g_mem, self + STAGE_COUNT) != 2 ||
+        (int16_t)rd16(g_mem, self + GROUP_ROWS) != ONE_GROUP || (int32_t)rd32(g_mem, self + CURRENT_STAGE) != -1)
+        return;
+    uint32_t stages = rd32(g_mem, self + STAGES);
+    if (readable(stages) && rd32(g_mem, stages)) return;            /* group B was built: the original's groups */
+    wr32(g_mem, self + STAGE_COUNT, 0);
+    fprintf(stderr, "recomp: season intl: oceania_nations %d: a group of 4 drawn on the set-up of two groups of 3 (a "
+                    "game begun before 0.7.0), now the edition of one group\n", year_of(self));
 }
 
 /* The real match days of the edition of one group, the year as an offset from the edition year. */
