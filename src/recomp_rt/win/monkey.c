@@ -30,6 +30,7 @@
  *                    0x600c90 (club, 0, 1) says so
  *   training         0x8b5930 training_screens_open (club)
  *   jobs             0x6b0a10 open_job_information_screen ()
+ *   bid, list and contract go through the player's profile 0x8702a0 and its buttons (act, case A_BID), then:
  *   bid              0x8e9350 transfer_screens_open_bid_screen_for_player (player, 0); its build 0x8e9760 makes the
  *                    draft offer; id 1 (Make Offer) pushes the confirm 0x8ef240/0x8ef9f0 with code 1, and its id 3
  *                    (Yes) calls TRANSFER_MANAGER 0x8be300 (offer, 0) (transfer_screens_handle_bid_screen_action
@@ -99,6 +100,8 @@
 #define OPEN_PROFILE 0x008702a0u
 #define OPEN_NEWS 0x00788010u
 #define OPEN_TACTICS 0x00899a50u
+#define GET_CONTRACT 0x004cf5a0u    /* CONTRACT_MANAGER::get_contract, thiscall [0xae1050] (staff); +4 the club id */
+#define CONTRACTS 0xae1050u
 #define CONTROLS_CLUB 0x00600c90u
 #define OPEN_TRAINING 0x008b5930u
 #define OPEN_JOBS 0x006b0a10u
@@ -188,6 +191,7 @@ static void add(const char *fmt, ...)
     va_start(ap, fmt);
     vsnprintf(line + n, sizeof line - n, fmt, ap);
     va_end(ap);
+    if (debug) fprintf(stderr, "recomp: monkey debug: %d +%s\n", count + 1, line + n);
 }
 
 /* Builds the current screen; 0 when there is none or the build unwound. */
@@ -468,6 +472,15 @@ static uint32_t vacancy(uint32_t not_club)
     return 0;
 }
 
+/* The club of the staff member's contract (CONTRACT_MANAGER::get_contract 0x4cf5a0), for the log. */
+static void add_contract(uint32_t s)
+{
+    uint32_t a[1] = {s}, k = call_this(GET_CONTRACT, rd32(g_mem, CONTRACTS), 1, a);
+    if (rt_unwinding) return;
+    if (readable(k)) add(" contract club %d", (int)rd32(g_mem, k + 4));
+    else add(" no contract");
+}
+
 static int staff_id(uint32_t s) { return s ? (int)rd32(g_mem, s) : -1; }
 static int club_id(uint32_t c) { return c ? (int)rd32(g_mem, c) : -1; }
 
@@ -540,28 +553,25 @@ static int act(int kind, uint32_t manager, uint32_t club)
     case A_JOBS:
         call(OPEN_JOBS, 0, NULL);
         break;
-    case A_BID:
-        if (!club || !(s = any_player(club))) return 0;
+    case A_BID: case A_LIST: case A_CONTRACT: {
+        /* Through the player's profile, as a person does: the action is a button of the profile screen
+         * (staff_screens_handle_profile_action 0x888260), so the monkey can only do what the screen offers. Make
+         * Offer 0xe opens the bid screen 0x8e9350; Transfer List 7 and 8 and Loan List 0x19 and 0x1a open the list
+         * dialog 0x8f8120; Offer Contract 6 and 0xc open the contract screens 0x4dd0f0. */
+        static const int BID_BUTTONS[] = {0xe}, LIST_BUTTONS[] = {7, 8, 0x19, 0x1a}, CONTRACT_BUTTONS[] = {6, 0xc};
+        if (!club || !(s = kind == A_BID ? any_player(club) : own_player(club))) return 0;
         add(" staff %d of club %d", staff_id(s), club_id(rd32(g_mem, s + 0x39)));
-        { uint32_t a[2] = {s, 0}; call(OPEN_BID, 2, a); }
+        add_contract(s);
+        { uint32_t a[5] = {s, 1, 1, 0, 0}; call(OPEN_PROFILE, 5, a); }
         if (rt_unwinding || !build()) return 1;
-        press(1);
-        follow();
+        int id = kind == A_BID ? shown_id(BID_BUTTONS, 1) : kind == A_LIST ? shown_id(LIST_BUTTONS, 4)
+                                                                           : shown_id(CONTRACT_BUTTONS, 2);
+        if (!id) { add(" no button"); return 0; }
+        press(id);
+        if (kind == A_CONTRACT) random_clicks(1 + monkey_below(&rng, 3));
+        else follow();
         return 1;
-    case A_LIST:
-        if (!club || !(s = own_player(club))) return 0;
-        { int loan = monkey_below(&rng, 2); add(" staff %d %s", staff_id(s), loan ? "loan" : "transfer");
-          uint32_t a[2] = {s, (uint32_t)loan}; call(OPEN_LIST, 2, a); }
-        if (rt_unwinding || !build()) return 1;
-        follow();
-        return 1;
-    case A_CONTRACT:
-        if (!club || !(s = own_player(club))) return 0;
-        add(" staff %d", staff_id(s));
-        { uint32_t a[4] = {s, 0, 1, 0}; call(OPEN_CONTRACT, 4, a); }
-        if (rt_unwinding || !build()) return 1;
-        random_clicks(1 + monkey_below(&rng, 3));
-        return 1;
+    }
     case A_APPLY:
         if (!(c = vacancy(club))) return 0;
         add(" club %d", club_id(c));
@@ -643,11 +653,38 @@ static void holiday_off(uint32_t manager, uint32_t rec)
     call_this(SET_HOLIDAY, rd32(g_mem, HUMANS), 2, a);
 }
 
+/* A note when the squad of the manager's club holds players with no contract (CONTRACT_MANAGER::get_contract 0x4cf5a0
+ * gives 0): their profile and list dialogs read the club of the contract (transfer_screens_build_transfer_list_dialog
+ * 0x8f8170 passes it to database_get_club_kit_colours 0x53b640, which stops at Database..cpp 13328 for club 0). One
+ * line each time the list changes. It only reads. */
+static void note_contracts(uint32_t club)
+{
+    static char last[256];
+    char now[256] = "";
+    int k = 0;
+    for (uint32_t i = 0; club && i < 50; i++) {
+        uint32_t s = rd32(g_mem, club + 0xd7u + 4u * i), a[1] = {s};
+        if (!readable(s) || !is_player(s)) continue;
+        if (readable(call_this(GET_CONTRACT, rd32(g_mem, CONTRACTS), 1, a)) || rt_unwinding) continue;
+        size_t n = strlen(now);
+        if (n < sizeof now - 16) snprintf(now + n, sizeof now - n, " %d", staff_id(s));
+        k++;
+    }
+    if (!strcmp(now, last)) return;
+    strcpy(last, now);
+    int y = 0, m = 0, d = 0;
+    win_game_date(&y, &m, &d);
+    fprintf(stderr, "recomp: monkey note: %02d.%02d.%04d club %d: %d squad players with no contract:%s\n", d, m, y,
+            club_id(club), k, now);
+}
+
 /* The actions of one game day. */
 static void act_day(uint32_t manager)
 {
     int y = 0, m = 0, d = 0;
     win_game_date(&y, &m, &d);
+    uint32_t own = rd32(g_mem, manager + 0x39);
+    note_contracts(readable(own) ? own : 0);
     for (int i = 0; i < per_day && !rt_unwinding; i++) {
         uint32_t club = rd32(g_mem, manager + 0x39);
         if (!readable(club)) club = 0;
