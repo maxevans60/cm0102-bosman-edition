@@ -60,6 +60,7 @@
  * club's match. Logged with the count on duty. Test switch RECOMP_TEST_DUTY_PICK=original: the original's short
  * side (the proof of tests/seasons/duty_pick_run.py). */
 #include "win.h"
+#include "teamsel.h"
 #include "season.h"
 #include "season_names.h"
 
@@ -192,7 +193,17 @@ static int on_duty(uint32_t pick)
     return n;
 }
 
+static void pick_team_body(void);
+
+/* teamsel.c keeps its memo of the scoring 0x6e2f20 for one pick: the scope opens and closes here. */
 RT_WRAP(006dbc50, pick_team_season)
+{
+    teamsel_scope_enter();
+    pick_team_body();
+    teamsel_scope_leave();
+}
+
+static void pick_team_body(void)
 {
     uint32_t pick = cpu.ecx, opponent = rt_arg(0), mode = rt_arg(1), club = rd32(g_mem, pick + 0x2f);
     uint8_t keep = g_mem[pick + 0x1a], reserve = g_mem[pick + 0x19];

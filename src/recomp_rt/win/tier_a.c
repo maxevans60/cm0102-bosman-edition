@@ -392,7 +392,7 @@ static void penalties(uint32_t f)
 
 RT_WRAP(006beeb0, tier_a_quick_simulate_match)
 {
-    if (!tier_a_in_play()) { o_006beeb0(); return; }
+    if (!tier_a_in_play() && !turbo_instant_result()) { o_006beeb0(); return; }   /* the test turbo, turbo.c */
     uint32_t eng = cpu.ecx, f = rd32(g_mem, eng + 0x4792);
     double mh, ma;
     means(f, &mh, &ma);

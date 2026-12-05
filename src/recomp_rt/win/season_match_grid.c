@@ -12,6 +12,7 @@
  * original does after its box (no move, ret 8), with no write through its fields. */
 
 #include "win.h"
+#include "teamsel.h"
 #include "season.h"
 
 #include <stdio.h>
@@ -89,7 +90,9 @@ RT_WRAP(006b7f20, match_subs_test)
         wr16(g_mem, fixture + 0x38, rt_mls_round_flags(rd16(g_mem, fixture + 0x38)));
     if (used > 0 && used <= 9 && fixture >= 0x10000u)
         wr16(g_mem, fixture + 0x4d, (uint16_t)((rd16(g_mem, fixture + 0x4d) & 0xff0fu) | (uint32_t)(used << 4)));
+    teamsel_match_enter(rt_arg(1));     /* the quick argument (0x6b4af0), for the test turbo of teamsel.c */
     o_006b7f20();
+    teamsel_match_leave();
 }
 
 /* Test log (RECOMP_CLUB_LOG=1): the penalty takers of a shootout, CM3_MATCH_ENGINE 0x6be520, thiscall (). It sets

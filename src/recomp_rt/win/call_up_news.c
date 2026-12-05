@@ -22,6 +22,7 @@
  * game the wrap of the news 0x76e0b0 below runs 0x76c060 first, for the call of select_squad, so the item never
  * holds a repeat; the reader wrap above stays as a logged net. The base game keeps the original's order (Q152). */
 #include "win.h"
+#include "teamsel.h"
 #include "season.h"
 #include "../rt.h"
 
@@ -110,7 +111,9 @@ RT_WRAP(006e2000, pick_players)
     static int on = -1;
     if (on < 0) { const char *v = getenv("RECOMP_TEST_REPEAT_PICK"); on = v && *v == '1'; }
     uint32_t from = rd32(g_mem, cpu.esp), out = rt_arg(5), places = rt_arg(3) & 0xffu;
+    teamsel_scope_enter();              /* the memo of 0x6e2f20 (teamsel.c) */
     o_006e2000();
+    teamsel_scope_leave();
     if (rt_unwinding || !on || from != PICK_FROM_SELECT || places < 3) return;
     /* A player of the human manager's club (the manager of the screen's player slot, 0xb74c26 + slot * 0x300 with
      * the slot at 0xb77c7a; club +0x39, else +0x24 as holiday_next.c), so that the item reaches the text writer. */
