@@ -556,22 +556,46 @@ static int act(int kind, uint32_t manager, uint32_t club)
         call(OPEN_JOBS, 0, NULL);
         break;
     case A_BID: case A_LIST: case A_CONTRACT: {
-        /* Through the player's profile, as a person does: the action is a button of the profile screen
-         * (staff_screens_handle_profile_action 0x888260), so the monkey can only do what the screen offers. Make
-         * Offer 0xe opens the bid screen 0x8e9350; Transfer List 7 and 8 and Loan List 0x19 and 0x1a open the list
-         * dialog 0x8f8120; Offer Contract 6 and 0xc open the contract screens 0x4dd0f0. */
-        static const int BID_BUTTONS[] = {0xe}, LIST_BUTTONS[] = {7, 8, 0x19, 0x1a}, CONTRACT_BUTTONS[] = {6, 0xc};
+        /* Through the player's profile, as a person does: the action is an item of the profile's Action menu
+         * (built by staff_screens_build_profile_screen 0x870700 with ScreenManager::add_button_item 0x804030, handled
+         * by staff_screens_handle_profile_action 0x888260), so the monkey can only do what the menu offers. The ids
+         * read from the built screen: another club's player 0x10 Approach To Buy and 0x16 Approach To Loan; an own
+         * player 0x5 Set Transfer Status (then the transfer and loan list items 7, 8, 0x19, 0x1a that it shows) and 0x6
+         * Offer New Contract (0xc on the contract tab). */
+        static const int BID_BUTTONS[] = {0x10, 0x16}, LIST_BUTTONS[] = {0x5}, CONTRACT_BUTTONS[] = {6, 0xc},
+                         LIST_ITEMS[] = {7, 8, 0x19, 0x1a};
         if (!club || !(s = kind == A_BID ? any_player(club) : own_player(club))) return 0;
         add(" staff %d of club %d", staff_id(s), club_id(rd32(g_mem, s + 0x39)));
         add_contract(s);
         { uint32_t a[5] = {s, 1, 1, 0, 0}; call(OPEN_PROFILE, 5, a); }
         if (rt_unwinding || !build()) return 1;
-        int id = kind == A_BID ? shown_id(BID_BUTTONS, 1) : kind == A_LIST ? shown_id(LIST_BUTTONS, 4)
+        int id = kind == A_BID ? shown_id(BID_BUTTONS, 2) : kind == A_LIST ? shown_id(LIST_BUTTONS, 1)
                                                                            : shown_id(CONTRACT_BUTTONS, 2);
-        if (!id) { add(" no button"); return 0; }
+        if (!id) {
+            add(" no button");
+            if (debug) {
+                int n = widget_count();
+                fprintf(stderr, "recomp: monkey debug: ids on input %#x:", input_now());
+                for (int w = 0; w < n; w++)
+                    if (widget_id(w) > 0 && widget_id(w) < 0x3e8)
+                        fprintf(stderr, " %#x=%.24s", widget_id(w),
+                                win_str(display() + 0xba95eu + WIDGET_SIZE * (uint32_t)w + 0x80));
+                fprintf(stderr, "\n");
+            }
+            return 0;
+        }
         press(id);
+        if (kind == A_LIST && !flow_over) {
+            int item = shown_id(LIST_ITEMS, 4);
+            if (!item) { add(" no item"); return 1; }
+            press(item);
+        }
         if (kind == A_CONTRACT) random_clicks(1 + monkey_below(&rng, 3));
-        else follow();
+        else {
+            uint32_t before = input_now();
+            follow();
+            if (input_now() == before && !flow_over) random_clicks(1 + monkey_below(&rng, 2));   /* the loan screens */
+        }
         return 1;
     }
     case A_APPLY:
