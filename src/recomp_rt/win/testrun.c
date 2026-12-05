@@ -56,6 +56,7 @@ void testrun_save_in(int days)
 
 void o_005cde40(void);
 void progress_log_end(void);
+void fork_turn(void);              /* RECOMP_FORK, RECOMP_RESEED (fork.c) */
 
 /* RECOMP_SCREEN_LOG: a line with the game date at a human turn 7 or more game days after the last such line. The
  * screen log (waits.c) prints a line only when the screen changes, and the stall check of the test runs reads the
@@ -92,6 +93,7 @@ RT_WRAP(005cde40, human_turn)
         SDL_Quit();
         exit(0);
     }
+    fork_turn();                   /* before the save, so a child saves its own game */
     if (save_after == -2) {
         const char *v = getenv("RECOMP_SAVE_AFTER_DAYS");
         save_after = v && *v ? atoi(v) : -1;

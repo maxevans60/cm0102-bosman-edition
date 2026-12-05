@@ -198,6 +198,10 @@ if(NOT WIN32)
     add_executable(heap_test tests/recomp/test_heap.c src/recomp_rt/heap.c)
     target_include_directories(heap_test PRIVATE src/recomp_rt)
     add_test(NAME heap COMMAND heap_test)
+    # Fork branching of test runs (RECOMP_FORK, brief H3): seeds, paths, the folder copy and the new opens.
+    add_executable(fork_plan_test tests/fork/test_fork_plan.c src/recomp_rt/win/fork_plan.c)
+    target_include_directories(fork_plan_test PRIVATE src/recomp_rt/win)
+    add_test(NAME fork_plan COMMAND fork_plan_test)
     # The game's sockets (0.7.0 slice 2): WinSock behaviour on the host's sockets over 127.0.0.1.
     add_executable(net_core_test tests/net/test_net_core.c src/recomp_rt/win/net_core.c
         src/recomp_rt/host/net_posix.c)
