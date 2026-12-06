@@ -166,7 +166,7 @@ static double now_s(void)
     return (double)t.tv_sec + t.tv_nsec / 1e9;
 }
 
-static uint64_t n_batches, n_matches, n_segments, n_bytes, n_runs, n_defer;
+static uint64_t n_batches, n_matches, n_segments, n_bytes, n_runs, n_defer, n_reruns;
 static uint32_t max_pages, max_top, max_live_after;
 static double t_start, t_engine, t_merge, t_finish;
 
@@ -227,9 +227,10 @@ static void report(void)
 {
     if (mode != 1) return;
     fprintf(stderr, "recomp: match threads: %d, %llu segments, %llu batches, %llu matches; start %.1f s, engines %.1f s "
-            "(wall), merge %.1f s, finish %.1f s; %llu runs, %llu bytes, %llu frees noted; at most %u pages and %u arena "
-            "bytes a match\n", threads, (unsigned long long)n_segments, (unsigned long long)n_batches,
-            (unsigned long long)n_matches, t_start, t_engine, t_merge, t_finish, (unsigned long long)n_runs,
+            "(wall), merge %.1f s, finish %.1f s; %llu matches ran again; %llu runs, %llu bytes, %llu frees noted; at most %u "
+            "pages and %u arena bytes a match\n", threads, (unsigned long long)n_segments, (unsigned long long)n_batches,
+            (unsigned long long)n_matches, t_start, t_engine, t_merge, t_finish, (unsigned long long)n_reruns,
+            (unsigned long long)n_runs,
             (unsigned long long)n_bytes, (unsigned long long)n_defer, max_pages, max_top);
     if (!check) return;
     qsort(conf, conf_n, sizeof *conf, by_addr);
@@ -319,6 +320,7 @@ typedef struct {
 typedef struct {
     volatile uint32_t next;
     uint32_t nfix;
+    uint32_t pend[BATCH];          /* the batch indices of this round's matches */
 } ShHead;
 
 static uint8_t *shm;
@@ -481,8 +483,9 @@ static void worker_main(int w)
     tracking = 1;
     mprotect(g_mem, SPAN, PROT_READ);
     for (;;) {
-        uint32_t j = __atomic_fetch_add(&sh->next, 1u, __ATOMIC_SEQ_CST);
-        if (j >= sh->nfix) break;
+        uint32_t q = __atomic_fetch_add(&sh->next, 1u, __ATOMIC_SEQ_CST);
+        if (q >= sh->nfix) break;
+        uint32_t j = sh->pend[q];
         cur = j;
         FixRes *r = &res[j];
         r->worker = (uint32_t)w;
@@ -628,9 +631,8 @@ RT_WRAP(0068d0d0, llist_add_tail)
     memcpy(g_mem + copy, g_mem + data, size);
     FixRes *r = &res[cur];
     if (r->nknocks >= MAX_KNOCKS) worker_fail("more noted calls than the list holds");
-    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){OP_APPEND, {0, 0, 0}, list, copy};
-    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks - 1].b[0] = (uint8_t)size;
-    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks - 1].b[1] = (uint8_t)(size >> 8);
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){OP_APPEND, {(uint8_t)size, (uint8_t)(size >> 8), 0},
+                                                                  list, copy};
     rt_ret_stdcall(copy, 2);
 }
 
@@ -890,6 +892,105 @@ static void presort_stats(uint32_t e)
     call_this(0x4a4850u, stats, 1, &club);
 }
 
+/* Lost updates. A match runs from the memory of the batch's start, so when two matches of a batch write one byte, the
+ * merge keeps the second value and loses the first. When both wrote the same value nothing is lost (the in-place
+ * sorts of tables, which every match makes alike). When they wrote other values, the later match (in the order of the
+ * merge) does not merge: it runs again in the next round, from the memory with the earlier one merged, as in the game
+ * of one thread for that pair. The 60-day check found such bytes only in a few globals that the game writes before it
+ * reads them in each use, so their last value reaches no decision:
+ *   [0xadae10] the Comp_Stats object of the compare 0x4ad1a0, written before each qsort and bsearch (0x4a49a0,
+ *              0x4a49bf); [0xb679fc] and [0xb67a00] the League and rows of League::sort_table 0x6827d0 for its compares
+ *              (0x68281e, 0x682884; read at 0x682904, 0x68323f, 0x683438); [0xae1080] a contract pointer that 545
+ *              places write and none reads; the static result dates of Date::get_difference 0x54cc30 (0xae2428),
+ *              Date::days_since 0x54cdb0 (0xae2470) and Date::sub_days 0x54c8e0 (0xae24c0).
+ * Those, the SEH slot, [0xb67a64] and the stream words do not count. The season found a few bytes of the 1.3 MB
+ * table at 0x70b20850 that two matches of a day wrote (one player in two matches); those run again. */
+static int scratch_byte(uint32_t a)
+{
+    static const uint32_t words[][2] = {
+        {0xadae10u, 4}, {0xb679fcu, 4}, {0xb67a00u, 4}, {0xae1080u, 4}, {0xae2428u, 8}, {0xae2470u, 8}, {0xae24c0u, 8},
+    };
+    if (expected_byte(a)) return 1;
+    for (size_t i = 0; i < sizeof words / sizeof words[0]; i++)
+        if (a >= words[i][0] && a < words[i][0] + words[i][1]) return 1;
+    return 0;
+}
+
+/* The pages that taken matches of the batch wrote, each with its bytes from before the batch. */
+typedef struct { uint32_t page; uint8_t *was; } Taken;
+static Taken *taken;
+static uint32_t taken_n, taken_cap;
+static uint32_t taken_frees[BATCH * 64], taken_frees_n;
+
+static Taken *taken_find(uint32_t page)
+{
+    for (uint32_t i = 0; i < taken_n; i++)
+        if (taken[i].page == page) return &taken[i];
+    return NULL;
+}
+
+/* Before match k merges: keep each page it will write as it is now (the first time in the batch). */
+static void note_taken(uint32_t k)
+{
+    const uint8_t *p = sh_data + (size_t)k * RES_CAP, *end = p + res[k].bytes;
+    while (p < end) {
+        uint32_t a = rd32((uint8_t *)p, 0), len = rd32((uint8_t *)p, 4);
+        for (uint32_t pg = a & ~(pg_size - 1); pg < a + len; pg += pg_size)
+            if (!taken_find(pg)) {
+                if (taken_n == taken_cap) {
+                    taken_cap = taken_cap ? taken_cap * 2 : 256;
+                    taken = realloc(taken, taken_cap * sizeof *taken);
+                    if (!taken) rt_fatal("match threads: out of host memory");
+                }
+                taken[taken_n].page = pg;
+                taken[taken_n].was = malloc(pg_size);
+                if (!taken[taken_n].was) rt_fatal("match threads: out of host memory");
+                memcpy(taken[taken_n].was, g_mem + pg, pg_size);
+                taken_n++;
+            }
+        p += 8 + ((len + 3) & ~3u);
+    }
+    for (uint32_t i = 0; i < res[k].ndefer && taken_frees_n < sizeof taken_frees / 4; i++)
+        taken_frees[taken_frees_n++] = sh_defer[(size_t)k * MAX_DEFER + i];
+}
+
+static void taken_clear(void)
+{
+    for (uint32_t i = 0; i < taken_n; i++) free(taken[i].was);
+    taken_n = 0;
+    taken_frees_n = 0;
+}
+
+/* 1 when match k wrote a byte that a taken match changed to another value, or frees a block that one freed. */
+static int lost_update(uint32_t k)
+{
+    const uint8_t *p = sh_data + (size_t)k * RES_CAP, *end = p + res[k].bytes;
+    while (p < end) {
+        uint32_t a = rd32((uint8_t *)p, 0), len = rd32((uint8_t *)p, 4);
+        const uint8_t *v = p + 8;
+        for (uint32_t i = 0; i < len; i++) {
+            uint32_t b = a + i;
+            Taken *t = taken_find(b & ~(pg_size - 1));
+            if (!t) {
+                i += (pg_size - ((b + 1) & (pg_size - 1))) & (pg_size - 1);   /* the rest of this page */
+                continue;
+            }
+            uint8_t was = t->was[b & (pg_size - 1)], now = g_mem[b];
+            if (now != was && now != v[i] && !scratch_byte(b)) {
+                if (check)
+                    fprintf(stderr, "recomp: match threads: entry %u runs again: %#x was %#x, taken %#x, its %#x\n",
+                            batch[k].index, b, was, now, v[i]);
+                return 1;
+            }
+        }
+        p += 8 + ((len + 3) & ~3u);
+    }
+    for (uint32_t i = 0; i < res[k].ndefer; i++)
+        for (uint32_t j = 0; j < taken_frees_n; j++)
+            if (taken_frees[j] == sh_defer[(size_t)k * MAX_DEFER + i]) return 1;
+    return 0;
+}
+
 /* One batch: start, engines in workers, merge, finish. */
 static void play_batch(uint32_t day, const uint32_t *indices, uint32_t n)
 {
@@ -910,48 +1011,72 @@ static void play_batch(uint32_t day, const uint32_t *indices, uint32_t n)
     t_start += t1 - t0;
 
     for (uint32_t k = 0; k < n; k++) presort_stats(batch[k].entry);
-    memset(res, 0, n * sizeof *res);
-    sh->next = 0;
-    sh->nfix = n;
-    fflush(NULL);                              /* no buffered line goes out twice */
-    int w = threads < (int)n ? threads : (int)n;
-    pid_t pids[64];
-    for (int i = 0; i < w; i++) {
-        pid_t p = fork();
-        if (p < 0) stop_run("fork of worker %d failed", i);
-        if (!p) worker_main(i);
-        pids[i] = p;
+    /* Rounds. A match whose changes meet those of a match taken before it in this batch, with other values, waits:
+     * it runs again in the next round, from the memory with the taken matches merged (see the comment of
+     * lost_update). The first round has every match. */
+    uint32_t pend[BATCH], npend = n;
+    for (uint32_t k = 0; k < n; k++) pend[k] = k;
+    double t2 = t1;
+    for (int round = 0; npend; round++) {
+        double r0 = now_s();
+        for (uint32_t q = 0; q < npend; q++) {
+            memset(&res[pend[q]], 0, sizeof *res);
+            sh->pend[q] = pend[q];
+        }
+        sh->next = 0;
+        sh->nfix = npend;
+        fflush(NULL);                          /* no buffered line goes out twice */
+        int w = threads < (int)npend ? threads : (int)npend;
+        pid_t pids[64];
+        for (int i = 0; i < w; i++) {
+            pid_t p = fork();
+            if (p < 0) stop_run("fork of worker %d failed", i);
+            if (!p) worker_main(i);
+            pids[i] = p;
+        }
+        for (int i = 0; i < w; i++) {
+            int st;
+            while (waitpid(pids[i], &st, 0) < 0) { }
+        }
+        t2 = now_s();
+        t_engine += t2 - r0;
+        for (uint32_t q = 0; q < npend; q++) {
+            uint32_t k = pend[q];
+            if (res[k].done != 1)
+                stop_run("the worker of entry %u (%#x) %s", batch[k].index, batch[k].entry,
+                         res[k].done == 2 ? res[k].why : "ended without a result (a fatal line or a signal)");
+        }
+        if (check && !round) check_conflicts();
+        uint32_t wait[BATCH], nwait = 0;
+        for (uint32_t q = 0; q < npend; q++) {
+            uint32_t k = pend[q];
+            if (lost_update(k)) {
+                wait[nwait++] = k;
+                n_reruns++;
+                continue;
+            }
+            slot_live[batch[k].slot] += res[k].live;     /* before the frees of apply_changes count down */
+            note_taken(k);
+            apply_changes(k);
+            slot_top[batch[k].slot] = res[k].top;
+            n_runs += res[k].nruns;
+            n_bytes += res[k].bytes;
+            n_defer += res[k].ndefer;
+            if (res[k].pages > max_pages) max_pages = res[k].pages;
+            uint32_t used = res[k].top - (RT_ARENA_BASE + batch[k].slot * SLOT_SIZE);
+            if (used > max_top) max_top = used;
+        }
+        write_stream(main_stream);
+        t_merge += now_s() - t2;
+        memcpy(pend, wait, nwait * sizeof *wait);
+        npend = nwait;
     }
-    for (int i = 0; i < w; i++) {
-        int st;
-        while (waitpid(pids[i], &st, 0) < 0) { }
-    }
-    double t2 = now_s();
-    t_engine += t2 - t1;
-    for (uint32_t k = 0; k < n; k++)
-        if (res[k].done != 1)
-            stop_run("the worker of entry %u (%#x) %s", batch[k].index, batch[k].entry,
-                     res[k].done == 2 ? res[k].why : "ended without a result (a fatal line or a signal)");
-    if (check) check_conflicts();
-    for (uint32_t k = 0; k < n; k++) {
-        slot_live[batch[k].slot] += res[k].live;     /* before the frees of apply_changes count down */
-        apply_changes(k);
-        slot_top[batch[k].slot] = res[k].top;
-        n_runs += res[k].nruns;
-        n_bytes += res[k].bytes;
-        n_defer += res[k].ndefer;
-        if (res[k].pages > max_pages) max_pages = res[k].pages;
-        uint32_t used = res[k].top - (RT_ARENA_BASE + batch[k].slot * SLOT_SIZE);
-        if (used > max_top) max_top = used;
-    }
-    write_stream(main_stream);
+    taken_clear();
     double t3 = now_s();
-    t_merge += t3 - t2;
     for (uint32_t k = 0; k < n; k++) {
+        /* [day+0x25] goes up at the last call of the run (0x6b4b21), before the progress line reads it (0x6b4c51). */
+        wr32(g_mem, day + 0x25, rd32(g_mem, day + 0x25) + res[k].incs);
         finish_match(day, k);
-        uint32_t incs = res[k].incs;
-        wr32(g_mem, day + 0x25, rd32(g_mem, day + 0x25) + incs);
-        (void)incs;
     }
     t_finish += now_s() - t3;
     n_batches++;
