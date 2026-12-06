@@ -683,6 +683,22 @@ void a_005986b0(void)
     cpu.esp = sp + 4u;
 }
 
+/* 0x62c3d0 Injury::get_fatigue */
+__attribute__((weak)) const int n_has_0062c3d0 = 0;
+__attribute__((weak)) uint32_t n_0062c3d0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x0062c3d0u, "no native version"); }
+void a_0062c3d0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_0062c3d0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(0062c3d0, native_0062c3d0)
+{
+    NATIVE_OR(0062c3d0);
+}
+
 /* 0x62ed70 Injury::get_player_injury */
 __attribute__((weak)) const int n_has_0062ed70 = 0;
 __attribute__((weak)) uint32_t n_0062ed70(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
@@ -839,6 +855,7 @@ const uint32_t native_addr[NI_COUNT] = {
     0x005fea50u,
     0x005a0590u,
     0x005986b0u,
+    0x0062c3d0u,
     0x0062ed70u,
     0x007c6830u,
     0x007f7490u,
@@ -901,6 +918,7 @@ const uint8_t native_wrapped[NI_COUNT] = {
     0,
     0,
     0,
+    0,
     2,
 };
 const uint8_t native_float[NI_COUNT] = {
@@ -916,6 +934,7 @@ const uint8_t native_float[NI_COUNT] = {
     0,
     0,
     1,
+    0,
     0,
     0,
     0,
@@ -1007,6 +1026,7 @@ const int *const native_has[NI_COUNT] = {
     &n_has_005fea50,
     &n_has_005a0590,
     &n_has_005986b0,
+    &n_has_0062c3d0,
     &n_has_0062ed70,
     &n_has_007c6830,
     &n_has_007f7490,
