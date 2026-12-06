@@ -60,6 +60,7 @@ NFN(005fea50, 2, 1, U32, 0)   /* HUMAN_MANAGER::get_holiday_option, thiscall */
 NFN(005a0590, 1, 1, U32, 0)   /* FinanceTable::get_club_finance, thiscall */
 NFN(005986b0, 0, 1, U32, 1)   /* Finance::get_wealth_band, thiscall */
 /* injury.cpp, player_stats.cpp, scout_manager.cpp */
+NFN(0062c3d0, 1, 1, U32, 0)   /* Injury::get_fatigue, thiscall (staff index) */
 NFN(0062ed70, 1, 1, U32, 0)   /* Injury::get_player_injury, thiscall */
 NFN(007c6830, 4, 1, U32, 0)   /* PlayerStats::get_language_fluency, thiscall */
 NFN(007f7490, 2, 1, U32, 0)   /* SCOUT_MANAGER::is_player_shortlisted, thiscall */
