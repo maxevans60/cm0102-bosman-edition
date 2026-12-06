@@ -355,6 +355,30 @@ RT_WRAP(006e86d0, native_006e86d0)
     NATIVE_OR(006e86d0);
 }
 
+/* 0x6e2000 match_man_assign_players_to_positions */
+__attribute__((weak)) const int n_has_006e2000 = 0;
+__attribute__((weak)) uint32_t n_006e2000(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10, uint32_t a11, uint32_t a12, uint32_t a13, uint32_t a14, uint32_t a15)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006e2000u, "no native version"); }
+void a_006e2000(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006e2000(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u), rd32(g_mem, sp + 24u), rd32(g_mem, sp + 28u), rd32(g_mem, sp + 32u), rd32(g_mem, sp + 36u), rd32(g_mem, sp + 40u), rd32(g_mem, sp + 44u), rd32(g_mem, sp + 48u), rd32(g_mem, sp + 52u), rd32(g_mem, sp + 56u), rd32(g_mem, sp + 60u));
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+
+/* 0x6e2f20 match_man_score_player_for_role */
+__attribute__((weak)) const int n_has_006e2f20 = 0;
+__attribute__((weak)) uint32_t n_006e2f20(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9, uint32_t a10, uint32_t a11, uint32_t a12, uint32_t a13, uint32_t a14, uint32_t a15)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006e2f20u, "no native version"); }
+void a_006e2f20(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006e2f20(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u), rd32(g_mem, sp + 24u), rd32(g_mem, sp + 28u), rd32(g_mem, sp + 32u), rd32(g_mem, sp + 36u), rd32(g_mem, sp + 40u), rd32(g_mem, sp + 44u), rd32(g_mem, sp + 48u), rd32(g_mem, sp + 52u), rd32(g_mem, sp + 56u), rd32(g_mem, sp + 60u));
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+
 /* 0x8cca10 TRANSFER_MANAGER::get_future_transfer */
 __attribute__((weak)) const int n_has_008cca10 = 0;
 __attribute__((weak)) uint32_t n_008cca10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
@@ -1073,6 +1097,8 @@ const uint32_t native_addr[NI_COUNT] = {
     0x0069fc60u,
     0x006e6340u,
     0x006e86d0u,
+    0x006e2000u,
+    0x006e2f20u,
     0x008cca10u,
     0x008c7560u,
     0x008c5cf0u,
@@ -1145,6 +1171,8 @@ const uint8_t native_wrapped[NI_COUNT] = {
     1,
     0,
     0,
+    1,
+    2,
     0,
     1,
     0,
@@ -1255,6 +1283,8 @@ const uint8_t native_float[NI_COUNT] = {
     0,
     0,
     0,
+    0,
+    0,
     1,
     0,
     0,
@@ -1289,6 +1319,8 @@ const int *const native_has[NI_COUNT] = {
     &n_has_0069fc60,
     &n_has_006e6340,
     &n_has_006e86d0,
+    &n_has_006e2000,
+    &n_has_006e2f20,
     &n_has_008cca10,
     &n_has_008c7560,
     &n_has_008c5cf0,

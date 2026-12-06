@@ -5,7 +5,8 @@
  *    as it was (the parent) and makes it writable again.
  * 2. fork(). The child runs the recompiled function (every native entry inside it takes the recompiled path), then
  *    puts its registers, x87 state, random log and every page it wrote into a shared block and ends.
- * 3. The parent runs the native function at the same time, waits for the child and compares: every byte of every
+ * 3. The parent waits for the child, puts back the file offsets that it shares with the child (files.c), runs the
+ *    native function and compares: every byte of every
  *    page that either wrote, the random calls (argument and result, in order), eax or st0 and the x87 top, and the
  *    kept registers ebx, esi, edi, ebp and esp. A byte of the stack below the esp after the return is a leftover
  *    byte: the check counts it and takes the child's value. Any other difference stops the program with a report
@@ -16,6 +17,9 @@
  * with the same calls in the same order it ends the same.
  * Kernel writes into g_mem (ReadFile, files.c) call native_touch first, so the kernel never meets a read-only page. */
 #include "native.h"
+
+void files_offsets_save(void);
+void files_offsets_restore(void);
 
 #include <signal.h>
 #include <stdlib.h>
@@ -46,6 +50,9 @@ extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every[NI_COUNT];       /* N2 A1: one n per function (RECOMP_NATIVE_EVERY) */
 static uint8_t no_check[NI_COUNT];           /* N2 A3: RECOMP_NATIVE_NOCHECK=<hex,...>: roots that run native unchecked */
+/* N2 A4: RECOMP_NATIVE_CONTROL=1 runs the recompiled function in the parent too, so a difference that it finds
+ * comes from the check itself (shared host state), not from native code. */
+static int check_control;
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
@@ -193,6 +200,7 @@ __attribute__((constructor)) static void native_init(void)
      * script's events. RECOMP_NATIVE_NOCHECK=90cfc0 runs those roots native without a check. */
     for (uint32_t i = 0; i < NI_COUNT; i++) no_check[i] = (uint8_t)in_list(getenv("RECOMP_NATIVE_NOCHECK"), native_addr[i]);
     if (native_mode == 2) {
+        check_control = (v = getenv("RECOMP_NATIVE_CONTROL")) && *v == '1';
         pg_size = (uint32_t)getpagesize();
         pg_shift = (uint32_t)__builtin_ctz(pg_size);
         trk_pages = calloc(MAX_PAGES, 4);
@@ -261,6 +269,7 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     sh->done = 0;
     sh->nrand = 0;
     my_nrand = 0;
+    files_offsets_save();
     mprotect(g_mem, SPAN, PROT_READ);
     native_tracking = 1;
     pid_t pid = fork();
@@ -289,16 +298,19 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     }
     Cpu in_cpu = cpu;
     (void)in_cpu;
+    /* The child first: it shares the file offsets with this process (files.c), so they go back before the native
+     * run. */
+    int status = 0;
+    while (waitpid(pid, &status, 0) < 0) { }
+    files_offsets_restore();
     rand_log = my_rand;
     rand_n = &my_nrand;
     native_rand_rec = 1;
     native_depth++;
-    adapter();
+    if (check_control) orig(); else adapter();   /* RECOMP_NATIVE_CONTROL=1: the recompiled code on both sides */
     native_depth--;
     native_rand_rec = 0;
     native_tracking = 0;
-    int status = 0;
-    while (waitpid(pid, &status, 0) < 0) { }
     mprotect(g_mem, SPAN, PROT_READ | PROT_WRITE);
     if (!sh->done) stop(addr, call, "the recompiled child ended early", 0, 0, (uint32_t)status);
     if (trk_overflow || sh->overflow) stop(addr, call, "more pages than the check holds", 0, trk_n, sh->npages);

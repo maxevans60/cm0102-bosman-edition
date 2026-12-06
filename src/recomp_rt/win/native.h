@@ -111,6 +111,13 @@ uint32_t native_index_of(uint32_t addr);       /* NI_COUNT when not in the set *
 #define NFN_P6 NFN_P5, uint32_t a6
 #define NFN_P7 NFN_P6, uint32_t a7
 #define NFN_P8 NFN_P7, uint32_t a8
+#define NFN_P9 NFN_P8, uint32_t a9
+#define NFN_P10 NFN_P9, uint32_t a10
+#define NFN_P11 NFN_P10, uint32_t a11
+#define NFN_P12 NFN_P11, uint32_t a12
+#define NFN_P13 NFN_P12, uint32_t a13
+#define NFN_P14 NFN_P13, uint32_t a14
+#define NFN_P15 NFN_P14, uint32_t a15
 #define NFN_A0
 #define NFN_A1 , a1
 #define NFN_A2 NFN_A1, a2
@@ -120,6 +127,13 @@ uint32_t native_index_of(uint32_t addr);       /* NI_COUNT when not in the set *
 #define NFN_A6 NFN_A5, a6
 #define NFN_A7 NFN_A6, a7
 #define NFN_A8 NFN_A7, a8
+#define NFN_A9 NFN_A8, a9
+#define NFN_A10 NFN_A9, a10
+#define NFN_A11 NFN_A10, a11
+#define NFN_A12 NFN_A11, a12
+#define NFN_A13 NFN_A12, a13
+#define NFN_A14 NFN_A13, a14
+#define NFN_A15 NFN_A14, a15
 #define NFN_V0 0
 #define NFN_V1 a1
 #define NFN_V2 NFN_V1, a2
@@ -129,6 +143,13 @@ uint32_t native_index_of(uint32_t addr);       /* NI_COUNT when not in the set *
 #define NFN_V6 NFN_V5, a6
 #define NFN_V7 NFN_V6, a7
 #define NFN_V8 NFN_V7, a8
+#define NFN_V9 NFN_V8, a9
+#define NFN_V10 NFN_V9, a10
+#define NFN_V11 NFN_V10, a11
+#define NFN_V12 NFN_V11, a12
+#define NFN_V13 NFN_V12, a13
+#define NFN_V14 NFN_V13, a14
+#define NFN_V15 NFN_V14, a15
 #define NFN(hex, k, pops, kind, wrapped)                                                                       \
     NATIVE_##kind n_##hex(uint32_t sp, uint32_t ra, uint32_t ecx NFN_P##k);                                    \
     void f_##hex(void);                                                                                        \

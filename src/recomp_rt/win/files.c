@@ -571,6 +571,68 @@ int win_is_file_handle(uint32_t h) { return fd_of(h) >= 0 || mem_slot(h) >= 0; }
 #define KEEP_MAX 4
 static struct { char *path; int fd; int flags; char *name; uint32_t access, disposition; } kept[KEEP_MAX];
 static char *fd_keep[MAX_FILES];              /* the host path of a handle of KEEP_NAME in the user folder */
+
+/* The check of native.h (native_check.c) forks a child that runs the recompiled code while the parent runs the
+ * native code. The two processes share the files, and the offset of each file open at the fork (the kept handles too). A write of the
+ * child (select_euro_registered_players 0x85aae0 appends 48 bytes to a file through 0x6e2000) moves the end of
+ * the file, the parent then appends after it, and the game keeps the position in memory. So the parent saves the
+ * offset of each open file before the fork; the child notes the size of each file before its first write to it,
+ * in a block that both processes share; after the child ends, the parent cuts each such file back to that size
+ * and puts the offsets back, before its own run. Only POSIX hosts run the check. */
+#ifndef _WIN32
+#include <sys/mman.h>
+#include <unistd.h>
+#define CHILD_FILES 32
+typedef struct {
+    int n;
+    struct { char path[1024]; long long size; } f[CHILD_FILES];
+} ChildWrites;
+static ChildWrites *child_writes;
+static long long saved_off[MAX_FILES], saved_keep_off[KEEP_MAX];
+
+void files_offsets_save(void)
+{
+    if (!child_writes) {
+        void *m = mmap(NULL, sizeof *child_writes, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0);
+        if (m == MAP_FAILED) rt_fatal("native check: no shared block for the file writes");
+        child_writes = m;
+    }
+    child_writes->n = 0;
+    for (int i = 0; i < MAX_FILES; i++)
+        saved_off[i] = fd_used[i] && fds[i] >= 0 ? (long long)lseek(fds[i], 0, SEEK_CUR) : -1;
+    for (int k = 0; k < KEEP_MAX; k++)
+        saved_keep_off[k] = kept[k].path ? (long long)lseek(kept[k].fd, 0, SEEK_CUR) : -1;
+}
+
+/* In the child of a check: the size of the file of handle slot i before its first write. */
+static void child_write_note(uint32_t i, int fd)
+{
+    extern int native_in_child;
+    if (!native_in_child || !child_writes || !fd_path[i]) return;
+    for (int k = 0; k < child_writes->n; k++)
+        if (!strcmp(child_writes->f[k].path, fd_path[i])) return;
+    if (child_writes->n == CHILD_FILES) rt_fatal("native check: the child wrote more files than the check holds");
+    int k = child_writes->n++;
+    snprintf(child_writes->f[k].path, sizeof child_writes->f[k].path, "%s", fd_path[i]);
+    off_t at = lseek(fd, 0, SEEK_CUR);
+    child_writes->f[k].size = (long long)lseek(fd, 0, SEEK_END);
+    lseek(fd, at, SEEK_SET);
+}
+
+void files_offsets_restore(void)
+{
+    for (int k = 0; child_writes && k < child_writes->n; k++)
+        if (truncate(child_writes->f[k].path, (off_t)child_writes->f[k].size) != 0)
+            rt_fatal("native check: %s cannot be cut back to its size", child_writes->f[k].path);
+    for (int i = 0; i < MAX_FILES; i++)
+        if (fd_used[i] && fds[i] >= 0 && saved_off[i] >= 0) lseek(fds[i], (off_t)saved_off[i], SEEK_SET);
+    for (int k = 0; k < KEEP_MAX; k++)       /* the kept handles of KEEP_NAME (below) */
+        if (kept[k].path && saved_keep_off[k] >= 0) lseek(kept[k].fd, (off_t)saved_keep_off[k], SEEK_SET);
+}
+#else
+static void child_write_note(uint32_t i, int fd) { (void)i; (void)fd; }
+#endif
+
 static char *fd_name[MAX_FILES];              /* the game's name, access and disposition of that handle */
 static uint32_t fd_access[MAX_FILES], fd_disposition[MAX_FILES];
 static int keep_depth;
@@ -874,6 +936,7 @@ RT_IMPORT(WriteFile)
     int fd = fd_of(h);
     uint32_t put = 0;
     if (fd >= 0) {
+        child_write_note((h - FILE_BASE) / 4, fd);
         int64_t at = host_seek(fd, 0, SEEK_CUR);
         if (at >= 0 && at + count > WRITE_LIMIT) {
             const char *path = fd_path[(h - FILE_BASE) / 4];

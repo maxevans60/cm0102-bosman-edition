@@ -4,7 +4,7 @@ import re, os
 W = os.path.join(os.path.dirname(__file__), "../../src/recomp_rt/win")
 rows = []
 for line in open(os.path.join(W, "native_set.h")):
-    m = re.match(r"NFN\(([0-9a-f]{8}), (\d), ([01]), (U32|F64), ([012])\)\s*/\*\s*([^,*]+)", line)
+    m = re.match(r"NFN\(([0-9a-f]{8}), (\d+), ([01]), (U32|F64), ([012])\)\s*/\*\s*([^,*]+)", line)
     if m:
         rows.append((m.group(1), int(m.group(2)), int(m.group(3)), m.group(4), int(m.group(5)), m.group(6).strip()))
 out = ['/* Written by tools/recomp/native_stubs.py from native_set.h. Do not edit: change the table and run it again.',
