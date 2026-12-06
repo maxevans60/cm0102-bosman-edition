@@ -18,11 +18,18 @@
  * After the move the entry changes on 20 June, the update day of England's entries (season_change.h), so a season of
  * July to May ends before it. The class's dates before 1 July (RusPrm::create_schedule 0x7ead50: 25 March to 29 June,
  * 0x7eb17f..0x7eb337; RusFirst::create_schedule 0x7ea220: 3 April to June) move to the spring of the next year, and
- * those after 31 May there are left out. */
+ * those after 31 May there are left out.
+ * The winter break of the new calendar (F133): the moved class dates hold 31 or 32 days from July to October and from
+ * the end of March to May, and the FNL needs 38 rounds (20 clubs) or 42 (22 clubs, 2020/21). The real FNL played them
+ * in the break: 2020/21, 42 rounds from 1 August 2020 to 5 December 2020 (rounds 1 to 26) and from 27 February 2021 to
+ * 15 May 2021 (rounds 27 to 42); 2018/19, rounds 1 to 24 from 17 July to 24 November 2018 and 25 to 38 from 3 March to
+ * 25 May 2019 (RSSSF "Russia 2020/21" tablesr/rus2021.html and "Russia 2018/19" tablesr/rus2019.html, National League,
+ * read 6 December 2026). So the break runs from 5 December to 27 February, the limits of 2020/21. */
 const SeasonMove season_moves[] = {
     {"Russia", 27, {"rus_prm", "rus_first", NULL, NULL}, 20, 6, 1, 7, 31, 5, 1, 7, 1, 3,
      "The Russian leagues move to a season from July to May: the %d/%02d season is a long one, from March 2011 to May "
-     "2012, with a split after the first stage."},
+     "2012, with a split after the first stage.",
+     .winter_last = {5, 12}, .winter_first = {27, 2}},
     /* Japan (entry 22 at 0xb64390: start 6 March + 1, 0x66856b..0x6685a5, end 28 November, update day 25 January of
      * 0x668600..0x668613; its creator 0x835900 writes the parts, 14 March at 0x8359a4..0x8359bd, end 28 November). The
      * transition season of 2026: J1 100 Year Vision League, 6 February to 23 May and ties to 7 June 2026 (its Wikipedia
@@ -33,7 +40,7 @@ const SeasonMove season_moves[] = {
      "The Japanese leagues move to a season from August to June: the %d season is a short one, from February to June, "
      "in two regions, with no relegation.",
      1, {7, 8}, {6, 6}, {23, 5}, {14, 12}, {18, 2}, {6, 2}, {24, 5},
-     "The Japanese leagues play from August to June from the %d/%02d season, with a winter break."},
+     "The Japanese leagues play from August to June from the %d/%02d season, with a winter break.", {0, 0}, {0, 0}},
     /* The MLS (entry 33 at 0xb646a8: start 22 March + 1, 0x668f89..0x668fa8, end 6 November, update day 20 of 0x669010).
      * The sprint season of 2027: 19 February to 8 May, the MLS Cup on 29 to 31 May ("2027 Major League Soccer season",
      * and mlssoccer.com "2027 MLS Sprint Season: what to know", read 2 December 2026). 2027-28: a regular season from July
@@ -43,7 +50,7 @@ const SeasonMove season_moves[] = {
      "The MLS moves to a season from July to May: the %d season is a sprint season of 14 matches, from February to May, "
      "inside the conferences.",
      1, {17, 7}, {23, 4}, {23, 4}, {13, 12}, {4, 2}, {19, 2}, {9, 5},
-     "The MLS plays from July to May from the %d/%02d season, with a winter break."},
+     "The MLS plays from July to May from the %d/%02d season, with a winter break.", {0, 0}, {0, 0}},
 };
 const int season_move_count = (int)(sizeof season_moves / sizeof season_moves[0]);
 
@@ -142,6 +149,60 @@ int season_move_after_days(const SeasonMove *m, int base, const int *days, int n
         out_from[k++] = i;
     }
     return k;
+}
+
+int season_move_after_plan(const SeasonMove *m, int base, const int *days, int n, int rounds, int mode,
+                           SeasonTemplateDate *out, char *why, int why_size)
+{
+    char none[1];
+    if (!why || why_size <= 0) { why = none; why_size = 1; }
+    why[0] = 0;
+    int d[SEASON_TEMPLATE_MAX], f[SEASON_TEMPLATE_MAX];
+    int k = season_move_after_days(m, base, days, n, d, f);
+    if (k < 2) {
+        snprintf(why, (size_t)why_size, "%d class dates in the new calendar", k);
+        return 0;
+    }
+    /* The break: the largest gap between two of the moved days. */
+    int a = -1, s = -1, gap = 0;
+    for (int i = 0; i < k; i++) {
+        int next = -1;
+        for (int j = 0; j < k; j++)
+            if (d[j] > d[i] && (next < 0 || d[j] < d[next])) next = j;
+        if (next >= 0 && d[next] - d[i] > gap) gap = d[next] - d[i], a = i, s = next;
+    }
+    int has_break = m->winter_last[0] && m->winter_first[0] && a >= 0 && mode != SEASON_TEMPLATE_MIRRORED;
+    int a_lim = has_break ? season_move_day(base, base, m->winter_last[1], m->winter_last[0]) : 0;
+    int s_lim = has_break ? season_move_day(base, base + 1, m->winter_first[1], m->winter_first[0]) : 0;
+    int a_day = a >= 0 ? d[a] : 0, s_day = s >= 0 ? d[s] : 0, a_from = a >= 0 ? f[a] : 0, s_from = s >= 0 ? f[s] : 0;
+    int na = 0, ns = 0, moved = k;
+    for (;;) {
+        if (season_template_plan_from(base, d, k, rounds, mode, 0, out, why, why_size) == rounds) {
+            for (int i = 0; i < rounds; i++) {
+                if (out[i].from >= moved) out[i].added = 1;     /* a date of the break: its record's weekday */
+                out[i].from = f[out[i].from];
+            }
+            return rounds;
+        }
+        int next_a = a_day + 7 * (na + 1), next_s = s_day - 7 * (ns + 1);
+        int can_a = has_break && next_a <= a_lim && next_a < s_day - 7 * ns;
+        int can_s = has_break && next_s >= s_lim && next_s > a_day + 7 * na;
+        if (k >= SEASON_TEMPLATE_MAX || (!can_a && !can_s)) {
+            char plan_why[120];
+            snprintf(plan_why, sizeof plan_why, "%s", why);
+            snprintf(why, (size_t)why_size, "%s; the winter break holds no more dates", plan_why);
+            return 0;
+        }
+        if (can_a && (na <= ns || !can_s)) {
+            d[k] = next_a;
+            f[k++] = a_from;
+            na++;
+        } else {
+            d[k] = next_s;
+            f[k++] = s_from;
+            ns++;
+        }
+    }
 }
 
 int season_move_long_days(const SeasonMove *m, int base, const int *days, int n, int rounds, int more, int mode,

@@ -295,7 +295,7 @@ The day on which a competition starts its next season: the update day of its lea
 _Avoid_: July step (in docs for players), rollover, new year
 
 **Calendar move**:
-A league that changes the months of its season, such as Russia from calendar years to July to May in 2012. The game plays one long season of the real length, then the new calendar, from the season change of the real year. The rows with calendar "transition" in the rules table give the long season (0.7.4).
+A league that changes the months of its season, such as Russia from calendar years to July to May in 2012. The game plays one long season of the real length, then the new calendar, from the season change of the real year. The rows with calendar "transition" in the rules table give the long season (0.7.4). A season of the new calendar never starts before its season change: rounds that the class's moved dates cannot hold go into the winter break (0.8.1, F133).
 _Avoid_: calendar switch, season shift
 
 **Rule kind**:
