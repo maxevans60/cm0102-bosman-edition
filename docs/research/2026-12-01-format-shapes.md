@@ -78,7 +78,7 @@ The code that sets up a shape calls one function of `season_shape.h` when it set
 | `season_shape_transition(comp, season)` | `transition` |
 | `season_shape_cup(comp, season, rounds, groups)` | `rounds:N` and, with groups, `cupgroups:N` (the cup engine calls it, see "The cup engine") |
 
-A second call of one word for the same object and season replaces the first. The notes are kept only while the rules report runs, and they are not in the save. So the calls change no game state, and the base game and the same-save set do not see them.
+A second call of one word for the same object and season replaces the first. The notes are kept only while the rules report runs, and they are not in the save. A save made while the report runs writes them to `<save>.shapes` by report slot, and its load reads them back (`season_shape_save`, `season_shape_load`; fault F120), so a leg that loads a checkpoint reports the pieces noted before the save. The sweep tools copy that file with the save (`soak_run.copy_save`). So the calls change no game state, and the base game and the same-save set do not see them.
 
 Rules for the slices:
 
