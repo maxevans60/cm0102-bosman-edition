@@ -4,7 +4,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.1 (pre-release)
 
-This release makes days pass faster with the same game, and fixes faults in later start seasons, Brazilian state championships, loans from the season databases and an old save of the OFC Nations Cup 2008.
+This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships, loans from the season databases and an old save of the OFC Nations Cup 2008.
 
 - Days pass faster and the game makes the same decisions: one season with every nation loaded took about 40 minutes in 0.8.0 and takes about 15 minutes (896 seconds) in 0.8.1, measured on a Mac with no other work. The Mac version is a profile-guided build, which Windows and Linux are not.
 - A database folder in `Databases` is found when its files sit in a folder one or two levels below it, for example `Databases/Feb 08/Feb 08` or `Databases/Feb 08/Data`, as a zip often unpacks. When a folder lacks some database files, the Custom database tile names the folder and says how many of the 20 files it holds.
