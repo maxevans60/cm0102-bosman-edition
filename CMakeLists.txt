@@ -874,6 +874,8 @@ if(NOT WIN32)
     add_test(NAME rules_report_club_list COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/rules_report_club_list_check.py")
     # A play-off between two divisions: the rows count the direct places only (0.6.2 open item 259).
     add_test(NAME rules_report_cross_playoff COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/rules_report_cross_playoff_check.py")
+    # The cups of 0.7.4 slice 26 find their rows; a start report alone of a Brazilian division takes its edition's row.
+    add_test(NAME rules_report_editions COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/rules_report_editions_check.py")
     add_executable(winfit_test tests/winfit/test_winfit.c)
     target_include_directories(winfit_test PRIVATE src/recomp_rt/win)
     add_test(NAME winfit COMMAND winfit_test)

@@ -10,7 +10,7 @@
 2023	clubs	euro_champ (UEFA European Championship), row int-continental-243: game 0/4, table 24 (24)
 2023	clubs	euro_champ_qual (UEFA European Championship qualifying), row int-continental-244: game 0, table 53 (53)
 2023	clubs	goldcup (Copa América), row int-continental-253: game 0/4, table 16 (16)
-2023	clubs	new_concacaf_nations_league (2023-24 CONCACAF Nations League), row int-continental-248: game 4, table 41 (41)
+2023	clubs	new_concacaf_nations_league (2023-24 CONCACAF Nations League), row int-continental-248: game 6, table 41 (41)
 2023	clubs	new_uefa_nations_league (2022-23 UEFA Nations League (play-out)), row int-continental-245: game 4, table 2 (2)
 2023	clubs	oceania_nations (OFC Men's Nations Cup), row int-continental-252: game 0/4, table 8 (8 (7 played))
 2023	clubs	wc_african_cup (FIFA World Cup qualification (CAF)), row int-world-270: game 18, table 53 (53 entrants)
@@ -18,6 +18,8 @@
 2023	clubs	wc_concacaf_cup (FIFA World Cup qualification (CONCACAF)), row int-world-269: game 4, table 32 (32 entrants (hosts exempt))
 2023	clubs	world_club_champ (FIFA Club World Cup), row club-world-420: game 0, table 7 (7)
 2023	no_row	friendly (Friendly): no table row
+2023	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
+2023	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2023	no_row	record_utils ('B' International): no table row
 2023	no_row	record_utils (Reserve): no table row
 2023	no_row	record_utils (Under 21 International): no table row
@@ -35,7 +37,7 @@
 2024	bench	uefa_cup (UEFA Europa League), row uefa-189: game 9, table 12 (12)
 2024	bench	world_club_champ (FIFA Club World Cup), row club-world-439: game 7, table 15 (15)
 2024	clubs	new_concacaf_gold_cup (CONCACAF Gold Cup), row int-continental-258: game 0/4, table 16 (16)
-2024	clubs	new_concacaf_nations_league (2023-24 CONCACAF Nations League), row int-continental-259: game 4, table 41 (41)
+2024	clubs	new_concacaf_nations_league (2023-24 CONCACAF Nations League), row int-continental-259: game 6, table 41 (41)
 2024	clubs	new_uefa_nations_league (2022-23 UEFA Nations League (play-out)), row int-continental-256: game 4, table 54 (54)
 2024	clubs	olympics (Football at the Summer Olympics), row int-world-287: game 0/4, table 16 (16)
 2024	clubs	wc_african_cup (FIFA World Cup qualification (CAF)), row int-world-282: game 18, table 53 (53 in groups (Eritrea withdrew; group E has 5 teams))
@@ -48,6 +50,10 @@
 2024	name	new_uefa_nations_league (2022-23 UEFA Nations League (play-out)), row int-continental-256: game '2022-23 UEFA Nations League (play-out)', table '2024-25 UEFA Nations League'
 2024	name	oceania_nations (OFC Men's Nations Cup), row int-continental-263: game "OFC Men's Nations Cup", table 'OFC Nations Cup'
 2024	no_row	friendly (Friendly): no table row
+2024	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
+2024	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
+2024	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
+2024	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2024	no_row	record_utils ('B' International): no table row
 2024	no_row	record_utils (Reserve): no table row
 2024	no_row	record_utils (Under 21 International): no table row
@@ -76,6 +82,10 @@
 2025	name	new_concacaf_nations_league (2024-25 CONCACAF Nations League), row int-continental-270: game '2024-25 CONCACAF Nations League', table 'CONCACAF Nations League'
 2025	name	new_uefa_nations_league (2024-25 UEFA Nations League), row int-continental-267: game '2024-25 UEFA Nations League', table '2024-25 UEFA Nations League (C/D play-offs)'
 2025	no_row	friendly (Friendly): no table row
+2025	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
+2025	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
+2025	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
+2025	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2025	no_row	record_utils ('B' International): no table row
 2025	no_row	record_utils (Reserve): no table row
 2025	no_row	record_utils (Under 21 International): no table row
@@ -97,7 +107,7 @@
 2026	clubs	asia_nations (AFC Asian Cup), row int-continental-284: game 0/4, table 24 (24)
 2026	clubs	euro_champ_qual (UEFA European Championship qualifying), row int-continental-277: game 6, table 54 (54 (scheduled))
 2026	clubs	new_concacaf_gold_cup (CONCACAF Gold Cup), row int-continental-280: game 0/4, table 16 (16)
-2026	clubs	new_concacaf_nations_league (CONCACAF Nations League), row int-continental-281: game 4, table 41 (41)
+2026	clubs	new_concacaf_nations_league (CONCACAF Nations League), row int-continental-281: game 6, table 41 (41)
 2026	clubs	new_conference_league (UEFA Conference League), row uefa-206: game 139/164, table 165 (165 (111 entered + 54 from the Champions League and Europa League); 36 in the le)
 2026	clubs	new_uefa_nations_league (2024-25 UEFA Nations League (C/D play-offs)), row int-continental-278: game 4, table 54 (54)
 2026	idle	wc_african_cup (FIFA World Cup qualification (CAF)), row int-world-306: the game waits for 2028, the table holds it
@@ -106,11 +116,14 @@
 2026	idle	wc_south_american_league (FIFA World Cup qualification (CONMEBOL)), row int-world-304: the game waits for 2028, the table holds it
 2026	name	new_uefa_nations_league (2024-25 UEFA Nations League (C/D play-offs)), row int-continental-278: game '2024-25 UEFA Nations League (C/D play-offs)', table '2026-27 UEFA Nations League'
 2026	no_row	friendly (Friendly): no table row
+2026	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
+2026	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
+2026	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
+2026	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2026	no_row	record_utils ('B' International): no table row
 2026	no_row	record_utils (Reserve): no table row
 2026	no_row	record_utils (Under 21 International): no table row
 2026	not_in_game	eng-282 eng_conf 'National League' (England)
 2026	not_in_game	eng-451 eng_fa_trophy 'FA Trophy' (England)
 2026	not_in_game	uefa-201 uefa_seeding 'UEFA access list and seeding' (UEFA)
-2026	playoffs	eng_first (EFL Championship), row eng-279: game 4 up and 0 down play-off places, table 6 and 0 ('3rd-8th: 5v8 and 6v7 single-leg eliminators (higher club at home), then semi-fin')
 2026	subs_used	asia_nations (AFC Asian Cup), row int-continental-284: game 3, table 5 (5)

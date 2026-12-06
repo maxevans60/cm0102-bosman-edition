@@ -235,6 +235,45 @@ def division_counts(game):
     return out
 
 
+def real_starts(r, year):
+    """1 when the real season of a row begins with the year ("2011", "2010/11"): season_league_real_starts in
+    src/recomp_rt/win/season_league.c."""
+    real = str(r.get("real_season", ""))
+    return real[:4] == str(year) and not real[4:5].isdigit()
+
+
+def edition_season(file, year, by_season_file):
+    """The season of the row that edition `year` of a league plays (season_league_edition, season_league.c): row Y
+    when its real season begins with Y, else a row of Y - 1 whose real season begins with Y (a calendar-year league:
+    edition 2002 of the Série A plays row 2001/02, the real 2002), else Y. The Argentine leagues play row Y
+    (edition_is_year)."""
+    if file in CALENDAR_START_FILES:
+        return year
+    for s in (year, year - 1):
+        if any(real_starts(r, year) for r in by_season_file.get((s, file), [])):
+            return s
+    return year
+
+
+# The Brazilian divisions take the clubs of their edition's row at a start (season_clubs_list_season in
+# src/recomp_rt/win/season_clubs.c, 0.7.4 slice 21b). Ireland (item 260) and Argentina (slice 22b) do the same in the
+# game; their expected lines were made with the season's row and list, and stay so here.
+EDITION_ROW_FILES = {"bra_nat_first", "bra_nat_second", "bra_nat_third"}
+BRA_LIST_DIVISIONS = ("Brazilian National First Division", "Brazilian National Second Division",
+                      "Brazilian National Third Division")
+
+
+def list_season(division, season, by_season_file, listed):
+    """The season of the club list that a division takes at the start of `season` (season_clubs_list_season):
+    Brazil's three divisions take the list of the Série C's edition row when the research has that Série C list
+    (listed: the (season, division) pairs of the lists); the other divisions the season's."""
+    if division in BRA_LIST_DIVISIONS:
+        row = edition_season("bra_nat_third", season, by_season_file)
+        if (row, BRA_LIST_DIVISIONS[2]) in listed:
+            return row
+    return season
+
+
 def pick_row(found, file, k):
     """The row of the k-th object of a file in a season (module docstring)."""
     alone = [r for r in found if file in row_files(r)] or found
@@ -254,7 +293,19 @@ NEW_FILES = {("Turkey", "super cup"): "new_tur_super", ("Russia", "super cup"): 
              ("Denmark", "super cup"): "new_den_super",
              ("Italy", "Supercoppa di Lega di Seconda Divisione"): "new_ita_c2_super",
              ("Argentina", "Supercopa Argentina"): "new_arg_super", ("Argentina", "Trofeo de Campeones"): "new_arg_trofeo",
-             ("Argentina", "Supercopa Internacional"): "new_arg_intl"}
+             ("Argentina", "Supercopa Internacional"): "new_arg_intl",
+             # 0.7.4 slice 26: the league and regional cups that the original does not hold (new_keys of
+             # season_cups_more.c). Without them their rows gave a not_in_game line and their objects a no_row line.
+             ("Argentina", "cup"): "new_arg_cup", ("Argentina", "league cup"): "new_arg_lge_cup",
+             ("Australia", "Australia Cup"): "new_aus_cup", ("Brazil", "Copa do Nordeste"): "new_bra_nordeste",
+             ("Brazil", "Copa Verde"): "new_bra_verde", ("Brazil", "Copa Norte"): "new_bra_norte",
+             ("Brazil", "Copa Centro-Oeste"): "new_bra_centro", ("Brazil", "Copa Sul-Sudeste"): "new_bra_sul",
+             ("Brazil", "Primeira Liga"): "new_bra_liga", ("Portugal", "Ta\u00e7a da Liga"): "new_por_lge_cup",
+             ("Finland", "Finnish League Cup"): "new_fin_lge_cup"}
+
+# 0.7.4 slice 27 (C26): the qualifying of the Copa Libertadores has no rows of its own (season_club_cups.c,
+# season_cup_liber_qual: its seasons come from liber_qual_held); it belongs to the Libertadores rows.
+NO_ROW_FILES = {"new_liber_qual"}
 
 
 def new_matches(name, row):
@@ -437,7 +488,7 @@ def differences(seasons, comps, rows):
         if not found:
             # The game makes the friendly competitions by chance at each start,
             # and the rules table has no rows for them. So they give no line.
-            if c["file"] not in FRIENDLY_FILES:
+            if c["file"] not in FRIENDLY_FILES and c["file"] not in NO_ROW_FILES:
                 out.add((season, "no_row", f"{c['file']} ({c['name']}): no table row"))
             continue
         # Slice 20: a second object of a file that waits for a later season (the second Greek group between its
@@ -446,6 +497,14 @@ def differences(seasons, comps, rows):
         if k >= len(own) and own and not any(season - 1 <= x["year"] <= season + 1 for x in both):
             continue
         r = pick_row(found, c["file"], k)
+        # A start report alone (--start-only): a Brazilian division (EDITION_ROW_FILES) holds the edition of its
+        # year, which plays the row of that edition (season_league_edition_row): at the start of 2002/03 the Série A
+        # plays its 2002 edition, row 2001/02 (the real 2002), not row 2002/03. A full run keeps the row of the
+        # season, as its end line holds the next edition.
+        if c["file"] in EDITION_ROW_FILES and "end" not in phases and isinstance(r["tier"], int):
+            ed = edition_season(c["file"], c["year"], by_season_file)
+            if ed != season and by_season_file.get((ed, c["file"])):
+                r = pick_row(by_season_file[(ed, c["file"])], c["file"], k)
         nations |= {x["nation"] for x in found if isinstance(x["tier"], int)}
         label = f"{c['file']} ({c['name']}), row {r['id']}"
         table_held = "not_held" not in (r["clubs"], r["format"]) and not not_played(r)
@@ -664,8 +723,14 @@ def club_differences(seasons, comps, clubs, data_dir, rows=()):
     # Slice 15b: the new club records of the start season. Its own name: cf6e4633 gave it the name of the
     # division records above, so no division had a record and no club_list line came (0.6.2 open item 142).
     new_records = club_record_names(season)
-    for s, division, club_id, club, _ in make_clubs.build()[0]:
-        if s != season:
+    built = make_clubs.build()[0]
+    by_season_file = collections.defaultdict(list)
+    for r in rows:
+        for f in row_files(r):
+            by_season_file[(r["season"], f)].append(r)
+    listed_pairs = {(x[0], x[1]) for x in built}
+    for s, division, club_id, club, _ in built:
+        if s != list_season(division, season, by_season_file, listed_pairs):
             continue
         if names.get(club_id) == club or club in held:
             name = club

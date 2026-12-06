@@ -79,11 +79,11 @@
 2003	clubs	european_cup (European Champions Cup), row uefa-18: game 55, table 72 (72 (32 in the group stage))
 2003	clubs	intertoto_cup (Inter-Toto Cup), row uefa-23: game 60, table 61 (61)
 2003	clubs	oceania_nations (Oceania Nations Cup), row int-continental-32: game 3, table 6 (6)
+2003	clubs	uefa_cup (UEFA Cup), row uefa-21: game 146, table 145 (145)
 2003	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-30: game 50, table 51 (51 entrants)
 2003	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-31: game 0, table 39 (39 entrants)
 2003	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-29: game 24, table 34 (34 entrants)
 2003	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-32: game 5, table 12 (12 entrants)
-2003	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-28: game 9, table 10 (10)
 2003	down	eng_third (English Third Division), row eng-51: game 1 (+0 play-off places), table 2 (2)
 2003	format	european_cup, row uefa-18: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
 2003	name	asia_nations (Asian Cup), row int-continental-31: game 'Asian Cup', table 'AFC Asian Cup'
@@ -137,7 +137,6 @@
 2004	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-43: game 0/4, table 32 (32, then 8)
 2004	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-41: game 24, table 12 (12, then 6)
 2004	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-39: game 5, table 51 (51 entrants)
-2004	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-40: game 9, table 10 (10)
 2004	down	eng_third (English Third Division), row eng-61: game 1 (+0 play-off places), table 2 (2)
 2004	format	european_cup, row uefa-26: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
 2004	format	uefa_cup, row uefa-29: game 0 clubs in the group stage and 0 in the knockout round after it, table 40 and 32
@@ -191,7 +190,6 @@
 2005	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-53: game 24, table 6 (6)
 2005	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-51: game 5, table 51 (51 entrants)
 2005	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-56: game 5, table 2 (2)
-2005	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-52: game 9, table 10 (10)
 2005	clubs	world_club_champ (FIFA Club World Championship), row club-world-78: game 4, table 6 (6)
 2005	clubs	world_cup (FIFA World Cup), row int-world-50: game 0/4, table 32 (32)
 2005	down	eng_third (English Third Division), row eng-71: game 1 (+0 play-off places), table 2 (2)
@@ -287,11 +285,12 @@
 2007	clubs	european_cup (European Champions Cup), row uefa-50: game 55, table 76 (76 (32 in the group stage))
 2007	clubs	intertoto_cup (Inter-Toto Cup), row uefa-55: game 60, table 50 (50)
 2007	clubs	oceania_nations (Oceania Nations Cup), row int-continental-76: game 3, table 4 (4)
-2007	clubs	uefa_cup (UEFA Cup), row uefa-53: game 145, table 80 (80 in the first round; total not stated on the page)
-2007	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-78: game 48, table 53 (53 entrants)
+2007	clubs	uefa_cup (UEFA Cup), row uefa-53: game 146, table 80 (80 in the first round; total not stated on the page)
+2007	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-78: game 50, table 53 (53 entrants)
 2007	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-79: game 0, table 43 (43 entrants)
 2007	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-77: game 24, table 35 (35 entrants)
 2007	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-80: game 5, table 11 (11 entrants)
+2007	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-76: game 9, table 10 (10)
 2007	clubs	world_club_champ (FIFA Club World Championship), row club-world-116: game 4, table 7 (7)
 2007	down	eng_third (English Third Division), row eng-91: game 1 (+0 play-off places), table 2 (2)
 2007	format	european_cup, row uefa-50: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -348,11 +347,12 @@
 2008	clubs	oceania_nations (Oceania Nations Cup), row int-continental-87: game 0/3, table 4 (4)
 2008	clubs	olympics (Olympic Games), row int-world-95: game 4, table 16 (16)
 2008	clubs	uefa_cup (UEFA Cup), row uefa-61: game 145, table 157 (157 in all, with the 24 Champions League clubs (the page labels it qualifying; i)
-2008	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-90: game 48, table 20 (20)
+2008	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-90: game 50, table 20 (20)
 2008	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-91: game 0/4, table 10 (10)
 2008	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-89: game 24, table 12 (12, then 6)
 2008	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-87: game 5, table 53 (53 entrants)
 2008	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-92: game 5, table 4 (4)
+2008	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-88: game 9, table 10 (10)
 2008	clubs	world_club_champ (FIFA Club World Championship), row club-world-135: game 0/4, table 7 (7)
 2008	down	eng_third (English Third Division), row eng-101: game 1 (+0 play-off places), table 2 (2)
 2008	format	european_cup, row uefa-58: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -409,11 +409,12 @@
 2009	clubs	african_nations (African Cup of Nations), row int-continental-95: game 0/4, table 16 (16 (15 played))
 2009	clubs	european_cup (European Champions Cup), row uefa-66: game 55, table 76 (76 (32 in the group stage))
 2009	clubs	uefa_cup (UEFA Cup), row uefa-69: game 145, table 192 (192 (159 entered + 33 from the Champions League); 48 in the group stage (+8 Cham)
-2009	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-102: game 48, table 20 (20)
+2009	clubs	wc_african_cup (World Cup African Qualifying Section), row int-world-102: game 50, table 20 (20)
 2009	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-103: game 4, table 2 (2)
 2009	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-101: game 24, table 6 (6)
 2009	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-99: game 5, table 53 (53 entrants)
 2009	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-104: game 5, table 1 (1)
+2009	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-100: game 9, table 10 (10)
 2009	clubs	world_club_champ (FIFA Club World Championship), row club-world-154: game 4, table 7 (7)
 2009	clubs	world_cup (FIFA World Cup), row int-world-98: game 0/4, table 32 (32)
 2009	down	eng_third (English Third Division), row eng-111: game 1 (+0 play-off places), table 2 (2)
@@ -529,6 +530,7 @@
 2011	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-127: game 0, table 20 (20, then 10)
 2011	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-125: game 24, table 30 (30, then 12)
 2011	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-128: game 5, table 11 (11 entrants)
+2011	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-124: game 10, table 9 (9 (Brazil qualified as host))
 2011	clubs	world_club_champ (FIFA Club World Championship), row club-world-192: game 4, table 7 (7)
 2011	down	eng_third (English Third Division), row eng-131: game 1 (+0 play-off places), table 2 (2)
 2011	format	european_cup, row uefa-82: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -594,6 +596,7 @@
 2012	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-137: game 24, table 12 (12, then 6)
 2012	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-135: game 5, table 53 (53 entrants)
 2012	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-140: game 5, table 4 (4)
+2012	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-136: game 10, table 9 (9)
 2012	clubs	world_club_champ (FIFA Club World Championship), row club-world-211: game 0/4, table 7 (7)
 2012	down	eng_third (English Third Division), row eng-141: game 1 (+0 play-off places), table 2 (2)
 2012	format	european_cup, row uefa-90: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -654,6 +657,7 @@
 2013	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-149: game 24, table 6 (6)
 2013	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-147: game 5, table 53 (53 entrants)
 2013	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-152: game 5, table 1 (1)
+2013	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-148: game 10, table 9 (9)
 2013	clubs	world_club_champ (FIFA Club World Championship), row club-world-230: game 4, table 7 (7)
 2013	clubs	world_cup (FIFA World Cup), row int-world-146: game 0/4, table 32 (32)
 2013	down	eng_third (English Third Division), row eng-151: game 1 (+0 play-off places), table 2 (2)
@@ -1086,6 +1090,7 @@
 2020	clubs	wc_asia_league (World Cup Asian Qualifying Section), row int-world-235: game 0/4, table 40 (40)
 2020	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-233: game 24, table 30 (30, then 6)
 2020	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-231: game 5, table 55 (55 entrants)
+2020	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-232: game 9, table 10 (10)
 2020	clubs	world_club_champ (FIFA Club World Championship), row club-world-363: game 0/4, table 6 (6)
 2020	down	eng_third (English Third Division), row eng-221: game 1 (+0 play-off places), table 2 (2)
 2020	format	european_cup, row uefa-154: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -1158,6 +1163,7 @@
 2021	clubs	wc_concacaf_cup (World Cup CONCACAF Qualifying Section), row int-world-245: game 24, table 8 (8)
 2021	clubs	wc_europe_league (World Cup European Qualifying Section), row int-world-243: game 5, table 55 (55 entrants)
 2021	clubs	wc_oceania_league (World Cup Oceania Qualifying Section), row int-world-248: game 5, table 8 (8 in groups (Tonga withdrew); Cook Islands and Vanuatu withdrew because of COVID)
+2021	clubs	wc_south_american_league (World Cup South American Qualifying Section), row int-world-244: game 9, table 10 (10)
 2021	clubs	world_club_champ (FIFA Club World Championship), row club-world-382: game 4, table 7 (7)
 2021	down	eng_third (English Third Division), row eng-231: game 1 (+0 play-off places), table 2 (2)
 2021	format	european_cup, row uefa-162: game 16 clubs in a second group stage and 8 in the first knockout round, table 0 and 16
@@ -1434,6 +1440,7 @@
 2024	not_held	world_club_cup (Intercontinental Cup), row club-world-438: the game holds 2024, the table says not held
 2024	not_in_game	eng-262 eng_conf 'National League' (England)
 2024	not_in_game	eng-439 eng_fa_trophy 'FA Trophy' (England)
+2024	not_in_game	eng-441 new 'National League Cup' (England)
 2024	not_in_game	int-continental-256 new '2024-25 UEFA Nations League' (UEFA)
 2024	not_in_game	uefa-185 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2024	not_in_game	uefa-190 new 'UEFA Conference League' (UEFA)
@@ -1519,6 +1526,7 @@
 2025	not_held	world_club_cup (Intercontinental Cup), row club-world-457: the game holds 2025, the table says not held
 2025	not_in_game	eng-272 eng_conf 'National League' (England)
 2025	not_in_game	eng-445 eng_fa_trophy 'FA Trophy' (England)
+2025	not_in_game	eng-447 new 'National League Cup' (England)
 2025	not_in_game	int-continental-267 new '2024-25 UEFA Nations League (C/D play-offs)' (UEFA)
 2025	not_in_game	uefa-193 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2025	not_in_game	uefa-198 new 'UEFA Conference League' (UEFA)
@@ -1548,7 +1556,7 @@
 2026	clubs	african_nations (African Cup of Nations), row int-continental-282: game 0/4, table 24 (24)
 2026	clubs	euro_champ_qual (European Championship Qualifying), row int-continental-277: game 5, table 54 (54 (scheduled))
 2026	clubs	european_cup (European Champions Cup), row uefa-202: game 55, table 81 (81 (36 in the league phase))
-2026	clubs	uefa_cup (UEFA Cup), row uefa-205: game 146, table 76 (76 (45 entered + 31 from the Champions League); 36 in the league phase)
+2026	clubs	uefa_cup (UEFA Cup), row uefa-205: game 145, table 76 (76 (45 entered + 31 from the Champions League); 36 in the league phase)
 2026	down	eng_third (English Third Division), row eng-281: game 1 (+0 play-off places), table 2 (2)
 2026	format	european_cup, row uefa-202: game 16 and 8 clubs in the league phase and its knockout stage, table 0 and 24
 2026	format	uefa_cup, row uefa-205: game 0 and 0 clubs in the league phase and its knockout stage, table 36 and 24
@@ -1589,6 +1597,7 @@
 2026	not_held	world_club_cup (Intercontinental Cup), row club-world-476: the game holds 2026, the table says not held
 2026	not_in_game	eng-282 eng_conf 'National League' (England)
 2026	not_in_game	eng-451 eng_fa_trophy 'FA Trophy' (England)
+2026	not_in_game	eng-453 new 'National League Cup' (England)
 2026	not_in_game	int-continental-278 new '2026-27 UEFA Nations League' (UEFA)
 2026	not_in_game	uefa-201 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2026	not_in_game	uefa-206 new 'UEFA Conference League' (UEFA)
@@ -1660,6 +1669,7 @@
 2027	not_held	world_club_cup (Intercontinental Cup), row club-world-495: the game holds 2027, the table says not held
 2027	not_in_game	eng-292 eng_conf 'National League' (England)
 2027	not_in_game	eng-457 eng_fa_trophy 'FA Trophy' (England)
+2027	not_in_game	eng-459 new 'National League Cup' (England)
 2027	not_in_game	uefa-209 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2027	not_in_game	uefa-214 new 'UEFA Conference League' (UEFA)
 2027	playoffs	eng_first (English First Division), row eng-289: game 4 up and 0 down play-off places, table 6 and 0 ('3rd-8th: 5v8 and 6v7 single-leg eliminators (higher club at home), then semi-fin')

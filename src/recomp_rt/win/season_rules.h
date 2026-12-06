@@ -65,6 +65,9 @@ const SeasonRule *season_rules_row(int i);           /* NULL out of range */
 const SeasonRule *season_rules_find(int season, const char *file, int n);
 /* The same by a scan of every row, for the test of the index that season_rules_find uses. */
 const SeasonRule *season_rules_find_scan(int season, const char *file, int n);
+/* The file of a row of a new cup of slices 21c, 25 and 26 (comp_file "new"; new_bra_nordeste for the Copa do
+ * Nordeste), found by its nation and comp, or NULL. season_rules_find finds such a row by that file only. */
+const char *season_rules_new_cup_file(const SeasonRule *r);
 
 /* The first year of an ended competition: an object that the table never holds again waits with year 2999 (NEVER
  * of season_comps.c, IDLE_YEAR of season_divisions_ita.c), or with 2998 (the Greek group of season_divisions.c
