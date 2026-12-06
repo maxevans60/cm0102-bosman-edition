@@ -184,7 +184,12 @@ echo "== Mac"
 "$REPO/tools/mac/make_app.sh" --game "$GAME" --sdl2-arm64 "$SDL_MAC/mac-arm64" --sdl2-x86_64 "$SDL_MAC/mac-x86_64" \
     --out "$REPO/build/mac" --dmg-logo "$SITE/logo.png" ${PGO:+--pgo "$PGO"}
 DMG="$REPO/build/mac/CM-01-02-Bosman-Edition-$VERSION-mac.dmg"
-python3 -I "$REPO/tools/mac/check_package.py" "$DMG" ${CHECK_ARGS[@]+"${CHECK_ARGS[@]}"}
+# MAC_SIGN_ID and MAC_NOTARY_PROFILE (tools/mac/make_app.sh) sign and notarise the Mac download; the check then
+# asks for that signature and the stapled ticket.
+MAC_CHECK=()
+[ -n "${MAC_SIGN_ID:-}" ] && MAC_CHECK+=(--sign-id "$MAC_SIGN_ID")
+[ -n "${MAC_NOTARY_PROFILE:-}" ] && MAC_CHECK+=(--notarized)
+python3 -I "$REPO/tools/mac/check_package.py" "$DMG" ${CHECK_ARGS[@]+"${CHECK_ARGS[@]}"} ${MAC_CHECK[@]+"${MAC_CHECK[@]}"}
 cp "$DMG" "$OUT/"
 
 echo "== Windows"

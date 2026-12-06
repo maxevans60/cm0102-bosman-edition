@@ -21,6 +21,9 @@
 #                   and with RECOMP_OPT=-O2, the profile-guided build of speed track H11 (same game, measured).
 #                   Without it the game code builds with -O1 and no profile.
 #
+# Signing (environment): MAC_SIGN_ID, MAC_NOTARY_PROFILE and MAC_ENTITLEMENTS, see steps 4 and 6. Without them
+# the app has an ad hoc signature.
+#
 # Old output is moved to the Trash, never deleted.
 set -euo pipefail
 
@@ -177,11 +180,32 @@ rsync -a --exclude .DS_Store "$GAME/" "$APP/Contents/Resources/game/"
 mkdir -p "$APP/Contents/Resources/licences"
 cp "$REPO/packaging/licences/"*.txt "$APP/Contents/Resources/licences/"
 
-# 4. Ad hoc signature, inside out.
-for f in "$APP"/Contents/Frameworks/*.dylib; do codesign --force --sign - "$f"; done
-codesign --force --sign - "$APP/Contents/MacOS/cm0102_recomp"
-codesign --force --sign - "$APP"
-codesign --verify --strict "$APP"
+# 4. Signature, inside out. MAC_SIGN_ID (a "Developer ID Application: ..." identity in the keychain) signs every
+#    library, the program and the app with the hardened runtime and a secure timestamp, as notarisation needs.
+#    The game writes no code at run time, so it needs no entitlements (tested with the hardened runtime on
+#    6 December 2026: the smoke run passes). MAC_ENTITLEMENTS names a plist only if that ever changes.
+#    Without MAC_SIGN_ID the signature is ad hoc, as in every release up to 0.8.1.
+#    Set-up, once, by the owner of the Apple Developer account at this Mac: create a "Developer ID Application"
+#    certificate (Xcode, Settings, Accounts, Manage Certificates), then run
+#    "xcrun notarytool store-credentials <profile> --apple-id <id> --team-id <team>" with an app-specific password.
+#    The first codesign with the new key shows a keychain dialog: click Always Allow, or a run without a person
+#    stops with errSecInternalComponent. A test of the hardened runtime with an ad hoc signature cannot start: the
+#    bundled libraries fail library validation (no Team ID). Such a test needs the entitlement
+#    com.apple.security.cs.disable-library-validation in MAC_ENTITLEMENTS, for the test only.
+if [ -n "${MAC_SIGN_ID:-}" ]; then
+    SIGN=(codesign --force --options runtime --timestamp --sign "$MAC_SIGN_ID")
+    for f in "$APP"/Contents/Frameworks/*.dylib; do "${SIGN[@]}" "$f"; done
+    ENT=()
+    [ -n "${MAC_ENTITLEMENTS:-}" ] && ENT=(--entitlements "$MAC_ENTITLEMENTS")
+    "${SIGN[@]}" ${ENT[@]+"${ENT[@]}"} "$APP/Contents/MacOS/cm0102_recomp"
+    "${SIGN[@]}" ${ENT[@]+"${ENT[@]}"} "$APP"
+    echo "make_app.sh: signed with $MAC_SIGN_ID (hardened runtime, timestamp)."
+else
+    for f in "$APP"/Contents/Frameworks/*.dylib; do codesign --force --sign - "$f"; done
+    codesign --force --sign - "$APP/Contents/MacOS/cm0102_recomp"
+    codesign --force --sign - "$APP"
+fi
+codesign --verify --strict --deep "$APP"
 
 # 5. The .dmg with a link to Applications. With dmgbuild (pip, in the venv) the window gets the
 #    background picture (tools/mac/dmg_background.py) and a fixed layout (tools/mac/dmg_settings.py).
@@ -203,6 +227,22 @@ else
     ln -s /Applications "$STAGE/Applications"
     hdiutil create -volname "$APP_NAME $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" >/dev/null
     echo "Staging folder $STAGE can be moved to the Trash."
+fi
+# 6. With MAC_SIGN_ID the .dmg is signed too. With MAC_NOTARY_PROFILE (a profile that
+#    "xcrun notarytool store-credentials" saved in the keychain) Apple notarises the .dmg, the ticket is stapled to
+#    it, and Gatekeeper must accept it. A notarisation that Apple refuses stops the script; the log is then
+#    "xcrun notarytool log <id> --keychain-profile <profile>".
+if [ -n "${MAC_SIGN_ID:-}" ]; then
+    codesign --force --timestamp --sign "$MAC_SIGN_ID" "$DMG"
+    codesign --verify --strict "$DMG"
+fi
+if [ -n "${MAC_NOTARY_PROFILE:-}" ]; then
+    [ -n "${MAC_SIGN_ID:-}" ] || { echo "make_app.sh: MAC_NOTARY_PROFILE needs MAC_SIGN_ID." >&2; exit 2; }
+    xcrun notarytool submit "$DMG" --keychain-profile "$MAC_NOTARY_PROFILE" --wait | tee "$OUT/notarytool.log"
+    grep -q "status: Accepted" "$OUT/notarytool.log" || { echo "make_app.sh: notarisation was not accepted." >&2; exit 1; }
+    xcrun stapler staple "$DMG"
+    xcrun stapler validate "$DMG"
+    spctl -a -vv -t open --context context:primary-signature "$DMG"
 fi
 echo "App: $APP"
 echo "Dmg: $DMG"
