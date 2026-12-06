@@ -45,7 +45,8 @@
  *                    id 2 (Yes) of its input 0x8f8450
  *   contract         0x4dd0f0 contract_screens_offer_contract_to_staff (own player, 0, 1, 0), as the profile
  *                    screen calls it, then random clicks on the role screen 0x4ddf20 and the screens after it
- *   apply            the club screen 0x453d60 and its Apply for Job button (0x65), which opens
+ *   apply            the club screen 0x453d60 and its Apply for Job button (0x65, or the Scout Club or Invite Club
+ *                    button that 0x482a40 shows in its place, then 1 or 2 random clicks), which opens
  *                    0x6b19d0 open_apply_for_job_screen (club), then id 2 of its input 0x6b1c30, which calls
  *                    MANAGER_MANAGER 0x69ca00 (club, manager). Only for a club with no manager
  *                    (database_get_club_manager 0x53ca90 is 0) that club_can_be_managed 0x544820 allows, as the
@@ -644,9 +645,15 @@ static int act(int kind, uint32_t manager, uint32_t club)
          * add_club_screen_action_button 0x482a40, and handle_club_screen_action 0x482d10 opens 0x6b19d0. */
         { uint32_t a[5] = {c, 0, 0, 0, 0}; call(OPEN_CLUB, 5, a); }
         if (rt_unwinding || !build()) return 1;
-        { static const int APPLY_BUTTON[] = {0x65};
-          if (!shown_id(APPLY_BUTTON, 1)) { add(" no button"); return 0; }
-          press(0x65); }
+        /* The screen shows one action button (0x482a40): Scout Club (0x6a) comes before Apply for Job when a scout
+         * is free and the club is not scouted, and Invite Club (0x66 to 0x69) when a friendly or tournament is
+         * being arranged. The monkey clicks the one it shows. */
+        { static const int ACTION_BUTTONS[] = {0x65, 0x6a, 0x66, 0x67, 0x68, 0x69};
+          int id = shown_id(ACTION_BUTTONS, 6);
+          if (!id) { add(" no button"); return 0; }
+          add(" button %#x", id);
+          press(id);
+          if (id != 0x65 && !flow_over) random_clicks(1 + monkey_below(&rng, 2)); }
         follow();
         return 1;
     case A_SWAP: {
