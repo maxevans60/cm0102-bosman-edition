@@ -226,11 +226,136 @@ static void ranking(const BraForm *f, const BraSeason *s, int i, int *order) {
     memcpy(order, list, (size_t)f->clubs * sizeof *order);
 }
 
-int season_bra_form_slot_stage(const BraForm *f, const BraSeason *s, int slot) {
-    for (int i = 1; i < f->stages; i++)
-        if (s->stage[i].done != 2 && slot-- == 0)
-            return i;
-    return -1;
+/* ---- Stages at the same time ---- */
+
+/* The earlier stages that a reference reads: '*' reads every stage before stage i. */
+static uint16_t ref_needs(BraRef r, int i) {
+    if (r.stage == BRA_ALL)
+        return (uint16_t)((1u << i) - 1);
+    if (r.stage == BRA_SUM)
+        return r.b;
+    return r.stage >= 0 ? (uint16_t)(1u << r.stage) : 0;
+}
+
+static int stage_size(const BraForm *f, int i) {
+    return f->stage[i].all ? f->clubs : f->stage[i].from_count;
+}
+
+/* The place from the top of A.3 and A.last2 (a table stage), else 0. */
+static int place_of(const BraForm *f, BraRef r) {
+    if (r.what == BRA_PLACE)
+        return r.a;
+    return r.what == BRA_LAST ? stage_size(f, r.stage) + 1 - r.a : 0;
+}
+
+/* 1 when two references can never name the same club. */
+static int distinct(const BraForm *f, BraRef a, BraRef b, int depth) {
+    if (depth > 2 * BRA_STAGES_MAX || a.stage == BRA_ALL || a.stage == BRA_SUM || b.stage == BRA_ALL ||
+        b.stage == BRA_SUM)
+        return 0;
+    if (a.stage == b.stage) {
+        if (a.stage == BRA_FIELD || f->stage[a.stage].kind == BRA_TIES)  /* a club is in one tie only */
+            return a.what != b.what || a.a != b.a;
+        int pa = place_of(f, a), pb = place_of(f, b);
+        if (pa && pb)
+            return pa != pb;
+        if (a.what == b.what && (a.what == BRA_GROUP || a.what == BRA_RANKED))
+            return a.a != b.a || a.b != b.b;
+        if (a.what == BRA_RANKED && b.what == BRA_GROUP)    /* the place in the group */
+            return a.a != b.b;
+        if (a.what == BRA_GROUP && b.what == BRA_RANKED)
+            return a.b != b.a;
+        return 0;
+    }
+    if (b.stage > a.stage) {
+        BraRef t = a;
+        a = b;
+        b = t;
+    }
+    /* a's club is one of the clubs that its stage takes in: the two of its tie, or any of its list */
+    const BraStage *g = &f->stage[a.stage];
+    int first = 0, count = g->from_count;
+    if (g->all)
+        return 0;
+    if (g->kind == BRA_TIES && g->pair == BRA_PAIR_LISTED) {
+        first = 2 * (a.a - 1);
+        count = 2;
+        if (a.a < 1 || first + 2 > g->from_count)
+            return 0;
+    }
+    for (int k = first; k < first + count; k++)
+        if (!distinct(f, g->from[k], b, depth + 1))
+            return 0;
+    return 1;
+}
+
+static int stages_apart(const BraForm *f, int i, int j) {
+    const BraStage *a = &f->stage[i], *b = &f->stage[j];
+    if (a->all || b->all)
+        return 0;
+    for (int k = 0; k < a->from_count; k++)
+        for (int m = 0; m < b->from_count; m++)
+            if (!distinct(f, a->from[k], b->from[m], 0))
+                return 0;
+    return 1;
+}
+
+void season_bra_form_links(const BraForm *f, BraLinks *l) {
+    memset(l, 0, sizeof *l);
+    for (int i = 1; i < f->stages && i < BRA_STAGES_MAX; i++) {
+        const BraStage *g = &f->stage[i];
+        uint16_t m = g->carry;
+        for (int k = 0; k < g->from_count; k++)
+            m |= ref_needs(g->from[k], i);
+        if (g->when)
+            m |= ref_needs(g->when_a, i) | ref_needs(g->when_b, i);
+        for (int k = 0; k < g->bonus_count; k++)
+            m |= ref_needs(g->bonus[k].who, i);
+        if (g->kind == BRA_TIES) {
+            uint16_t rank = g->rank & (uint16_t)~BRA_RANK_PLACE;
+            m |= rank ? rank : (uint16_t)((1u << i) - 1);
+        }
+        l->needs[i] = m & (uint16_t)((1u << i) - 1);
+        for (int j = 1; j < i; j++)
+            if (stages_apart(f, i, j)) {
+                l->apart[i] |= (uint16_t)(1u << j);
+                l->apart[j] |= (uint16_t)(1u << i);
+            }
+    }
+}
+
+int season_bra_form_needs_done(const BraLinks *l, const BraSeason *s, int i) {
+    for (int j = 0; j < i; j++)
+        if ((l->needs[i] >> j & 1) && !s->stage[j].done)
+            return 0;
+    return 1;
+}
+
+void season_bra_form_skip(const BraForm *f, const BraLinks *l, BraSeason *s) {
+    for (int again = 1; again;) {
+        again = 0;
+        for (int i = 1; i < f->stages; i++)
+            if (!s->stage[i].done && season_bra_form_needs_done(l, s, i) && season_bra_form_when(f, s, i) == 0) {
+                s->stage[i].done = 2;
+                again = 1;
+            }
+    }
+}
+
+int season_bra_form_wave(const BraForm *f, const BraLinks *l, BraSeason *s, uint16_t busy, int *wave) {
+    int n = 0;
+    season_bra_form_skip(f, l, s);
+    for (int j = 1; j < f->stages; j++) {
+        if (s->stage[j].done || (busy >> j & 1) || !season_bra_form_needs_done(l, s, j))
+            continue;
+        int ok = 1;
+        for (int i = 1; i < j && ok; i++)
+            if (!s->stage[i].done && !(l->apart[j] >> i & 1))
+                ok = 0;
+        if (ok)
+            wave[n++] = j;
+    }
+    return n;
 }
 
 int season_bra_form_ties(const BraForm *f, const BraSeason *s, int i, const int *lots, int *home, int *away, int *better) {
