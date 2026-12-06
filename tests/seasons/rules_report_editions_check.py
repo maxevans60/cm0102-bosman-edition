@@ -71,7 +71,8 @@ def main():
     got = [(k, t) for _, k, t in lines(full, ["start", "end"]) if t.startswith("bra_nat_first")]
     if any("row bra-28" in t for _, t in got):
         fails.append(f"full run: the edition row was taken {got}")
-    # 3. The club list season: Brazil takes the edition's row, Sweden the season.
+    # 3. The club list season: Brazil takes the edition's row, and from F134 (first F126) every calendar-year league
+    #    too (a 2007 start plays Allsvenskan row 2006, the real 2007); an August to May league the season.
     by = collections.defaultdict(list)
     for r in rows():
         for f in rrc.row_files(r):
@@ -81,8 +82,14 @@ def main():
         fails.append("Brazil 2002: the list of row 2001 not taken")
     if rrc.list_season("Brazilian National First Division", 2002, by, set()) != 2002:
         fails.append("Brazil 2002 with no Série C list of 2001: not the season's list")
-    if rrc.list_season("Swedish Premier Division", 2006, by, listed) != 2006:
-        fails.append("Sweden 2006: not the season's list")
+    for division, season, want in (("Swedish Premier Division", 2007, 2006), ("Swedish First Division", 2007, 2006),
+                                   ("Norwegian Premier Division", 2008, 2007), ("Norwegian First Division", 2008, 2007),
+                                   ("Japanese J-League 1", 2020, 2019), ("American Major League", 2010, 2009),
+                                   ("Russian Premier Division", 2010, 2009), ("Russian Premier Division", 2012, 2012),
+                                   ("English Premier Division", 2007, 2007)):
+        got = rrc.list_season(division, season, by, listed)
+        if got != want:
+            fails.append(f"{division} {season}: the list of row {got}, want {want}")
     for f in fails:
         print("FAIL  " + f)
     print("PASS" if not fails else f"FAILED: {len(fails)}")
