@@ -886,6 +886,10 @@ uint32_t rt_marking_byte(uint32_t sum);
  * tools/recomp/fitness_keepers.py): 1 when the option is on. */
 uint32_t rt_fitness_fix(void);
 uint32_t rt_keepers_fix(void);
+/* A club in season up to its last match after its nation's end (issue 225, win/close_season.c): 1 takes the path
+ * of a club in season at 0x62c9ab and 0x62cf1e. */
+uint32_t rt_close_season_fitness(void);
+uint32_t rt_close_season_injury(uint32_t club, uint32_t end_at);
 
 /* Clean sheets (win/clean_sheets.c, tools/recomp/clean_sheets.py) and the last scout rating (win/scout_rating.c,
  * tools/recomp/scout_rating.py), 0.8.0 slice 21. */

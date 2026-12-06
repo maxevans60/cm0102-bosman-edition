@@ -2,7 +2,8 @@
 src/recomp_rt/win/original_faults.c). The fixes act in every game, the base game too. The test switch
 RECOMP_ORIGINAL_FAULTS=keep turns them all off. "keep:managers", "keep:money", "keep:age", "keep:olympics",
 "keep:ire_super", "keep:nsl", "keep:holiday", "keep:callups", "keep:wc_pots", "keep:confed", "keep:club_regulars",
-"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts" or "keep:squad_twice" (or a list:
+"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts", "keep:squad_twice" or
+"keep:close_season" (or a list:
 "keep:money,age") turns off one group or more.
 
 National managers (fault 26, Q23). `club_can_be_managed` 0x544820 takes a senior national team (club id from club
@@ -314,10 +315,20 @@ from the night checkpoints (2005, 2012, 2020) nor in ten months of that save. Th
 rt_squad_twice_repair, called by the load wrap of 0x82a9c0 in season.c) clears a second slot, so a save that holds the
 state plays again. The probe at 0x53bfcf only reads: with RECOMP_SQUAD_ADD_LOG=1 or RECOMP_CHECKS it logs an add of a
 player to a squad that holds him, with the callers. Test: tests/seasons/squad_twice_run.py.
+
+A club rests from its nation's end although it still plays (GitHub issue 225, fault F340, group close_season).
+key_nation_club_in_season 0x669bd0 gives the season of the club's nation only (table 0xb63d60, start +0x2a, end
++0x39) and reads no fixture. Injury::update_player_fitness 0x62c680 (call at 0x62c976, test at 0x62c9ab) then counts
+each day after the end as a day without training, so the fitness and condition of a club with a European final or a
+play-off final after its nation's end fall until that match. injury_player_in_close_season 0x62ce30 (call at
+0x62cf14, test at 0x62cf1e) puts its players in the close season for 40 days after the end. At both tests a club stays
+in season up to the last match of its chain of competitive matches from its nation's end (win/close_season.c; the
+hook at 0x62c9ab is in fitness_keepers.py). Test: tests/seasons/close_season_run.py and ctest close_season.
 """
 
 # address: (the instruction in the original, C code)
 INSNS = {
+    0x62CF1E: ("jne 0x62cf52", "if (!cc_e(F) || rt_close_season_injury(esi, esp + 8u)) goto L_62cf52;"),
     0x7AB158: ("je 0x7ab167", "if (cc_e(F) && !rt_national_vacancy(edi, 1u)) goto L_7ab167;"),
     0x68FE65: ("je 0x68fe92", "if (cc_e(F) && !rt_national_vacancy(ebp, 2u)) goto L_68fe92;"),
     0x69D0A5: ("je 0x69d110", "if (cc_e(F) && !rt_national_vacancy(ebx, 3u)) goto L_69d110;"),

@@ -17,7 +17,8 @@ not read: 0x539419 sets them).
 """
 
 INSNS = {
-    0x62C9AB: ("je 0x62cb35", "if (cc_e(F) || rt_fitness_fix()) goto L_62cb35;"),
+    # Also the close-season fix (issue 225, original_faults.py group close_season, win/close_season.c).
+    0x62C9AB: ("je 0x62cb35", "if (cc_e(F) || rt_fitness_fix() || rt_close_season_fitness()) goto L_62cb35;"),
     0x62A9A1: ("jne 0x62a9d6", "if (!cc_e(F) || rt_fitness_fix()) goto L_62a9d6;"),
     0x538E7B: ("jl 0x538e9a", "if (cc_l(F) || rt_keepers_fix()) goto L_538e9a;"),
     0x539417: ("sar eax, 1", "eax = rt_keepers_fix() ? 0u : (uint32_t)((int32_t)eax >> 1);"),

@@ -168,6 +168,10 @@ if(NOT WIN32)
         src/recomp_rt/win/fitness_keepers.c)
     target_include_directories(match_rules_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME match_rules COMMAND match_rules_test)
+    # A club in season up to its last match after its nation's end (issue 225, original-faults group close_season).
+    add_executable(close_season_test tests/rules/test_close_season.c src/recomp_rt/win/close_season_rule.c)
+    target_include_directories(close_season_test PRIVATE src/recomp_rt/win)
+    add_test(NAME close_season COMMAND close_season_test)
     # No foreign player limits (0.8.0 slice 7): the calls it acts on.
     add_executable(foreign_limits_test tests/rules/test_foreign_limits.c)
     target_include_directories(foreign_limits_test PRIVATE src/recomp_rt/win)
