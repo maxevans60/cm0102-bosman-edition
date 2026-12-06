@@ -791,6 +791,70 @@ void a_0090cfc0(void)
     cpu.esp = sp + 4u;
 }
 
+/* 0x7103e0 MATCH_PLAYER::take_turn */
+__attribute__((weak)) const int n_has_007103e0 = 0;
+__attribute__((weak)) uint32_t n_007103e0(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x007103e0u, "no native version"); }
+void a_007103e0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_007103e0(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(007103e0, native_007103e0)
+{
+    NATIVE_OR(007103e0);
+}
+
+/* 0x7109f0 MATCH_PLAYER::decide_ball_action */
+__attribute__((weak)) const int n_has_007109f0 = 0;
+__attribute__((weak)) uint32_t n_007109f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x007109f0u, "no native version"); }
+void a_007109f0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_007109f0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(007109f0, native_007109f0)
+{
+    NATIVE_OR(007109f0);
+}
+
+/* 0x714d40 MATCH_PLAYER::choose_defensive_off_ball_move */
+__attribute__((weak)) const int n_has_00714d40 = 0;
+__attribute__((weak)) uint32_t n_00714d40(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00714d40u, "no native version"); }
+void a_00714d40(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_00714d40(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(00714d40, native_00714d40)
+{
+    NATIVE_OR(00714d40);
+}
+
+/* 0x713fc0 MATCH_PLAYER::choose_attacking_off_ball_move */
+__attribute__((weak)) const int n_has_00713fc0 = 0;
+__attribute__((weak)) uint32_t n_00713fc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00713fc0u, "no native version"); }
+void a_00713fc0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_00713fc0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(00713fc0, native_00713fc0)
+{
+    NATIVE_OR(00713fc0);
+}
+
 const uint32_t native_addr[NI_COUNT] = {
     0x0083a730u,
     0x00844660u,
@@ -846,6 +910,10 @@ const uint32_t native_addr[NI_COUNT] = {
     0x0054c5b0u,
     0x00417c10u,
     0x0090cfc0u,
+    0x007103e0u,
+    0x007109f0u,
+    0x00714d40u,
+    0x00713fc0u,
 };
 const uint8_t native_wrapped[NI_COUNT] = {
     1,
@@ -902,6 +970,10 @@ const uint8_t native_wrapped[NI_COUNT] = {
     0,
     0,
     2,
+    0,
+    0,
+    0,
+    0,
 };
 const uint8_t native_float[NI_COUNT] = {
     0,
@@ -916,6 +988,10 @@ const uint8_t native_float[NI_COUNT] = {
     0,
     0,
     1,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1014,4 +1090,8 @@ const int *const native_has[NI_COUNT] = {
     &n_has_0054c5b0,
     &n_has_00417c10,
     &n_has_0090cfc0,
+    &n_has_007103e0,
+    &n_has_007109f0,
+    &n_has_00714d40,
+    &n_has_00713fc0,
 };

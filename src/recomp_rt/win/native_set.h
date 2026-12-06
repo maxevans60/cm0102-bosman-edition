@@ -69,3 +69,8 @@ NFN(0054c5b0, 2, 1, U32, 0)   /* Date::add_days, thiscall (out, days) */
 NFN(00417c10, 2, 1, U32, 0)   /* Date::operator=, thiscall (result, src) */
 /* utils.cpp */
 NFN(0090cfc0, 1, 0, U32, 2)   /* utils_random, cdecl (range) */
+/* match_pl.cpp, the player turn (N2 A3, nmatch_turn.c) */
+NFN(007103e0, 0, 1, U32, 0)   /* MATCH_PLAYER::take_turn, thiscall (player) */
+NFN(007109f0, 1, 1, U32, 0)   /* MATCH_PLAYER::decide_ball_action, thiscall (player; unused) */
+NFN(00714d40, 0, 1, U32, 0)   /* MATCH_PLAYER::choose_defensive_off_ball_move, thiscall (player) */
+NFN(00713fc0, 1, 1, U32, 0)   /* MATCH_PLAYER::choose_attacking_off_ball_move, thiscall (player; flag) */
