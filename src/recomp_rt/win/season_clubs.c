@@ -200,6 +200,7 @@ uint32_t season_clubs_planned_division(uint32_t club)
 typedef struct {
     uint32_t at, nation;
     int rank, n0, want, tier, target, spare, sized;
+    int below;          /* 0.8.0: the rank of the nation's next lower division, or -1 (fill group 7) */
     int fresh;          /* slice 20: a record that the module adds, with no club in the database */
     int listed, found, kept, missing, missing_reserve, filled_own, filled_left, filled_up, filled_pool, filled_spare, filled_lower;
     int open, stand_in;
@@ -635,6 +636,14 @@ static int fill_takes(const Club *c, const Division *div, int ncomps, uint32_t c
      * them, the last resort of a class that cannot play with fewer clubs (move_clubs). 0.8.0: never in a top
      * division (tier 1). */
     if (group == 5 || group == 6) group -= 3, reserve_ok = reserve_ok || d->tier != 1;
+    /* 0.8.0 (option A of H6a): a club of the nation's next lower division, never a reserve or B side. The fill of a
+     * top or second tier takes these before the small clubs of groups 1 and 2, as a promotion would. */
+    if (group == 7) {
+        if (d->below < 0 || season_clubs_reserve_name(win_str(c->at + CLUB_NAME))) return 0;
+        if (c->div < comps || c->div >= comps + (uint32_t)ncomps * COMP_SIZE) return 0;
+        const Division *from = &div[(c->div - comps) / COMP_SIZE];
+        return !from->spare && from->rank == d->below;
+    }
     if (group == 0)                     /* a club that left a division of a higher rank */
         return !c->div && t >= 0 && t < ncomps && div[t].rank > d->rank && reserve_ok;
     if (group == 4)                     /* a club that left a lower division with a list */
@@ -824,11 +833,14 @@ static void move_clubs(int season)
         }
     }
     for (int i = 0; i < ncomps; i++) {             /* tier: 1 + the divisions of the nation with a higher rank */
+        div[i].below = -1;
         if ((div[i].n0 <= 0 && !div[i].fresh) || div[i].spare) continue;
         div[i].tier = 1;
-        for (int j = 0; j < ncomps; j++)
-            if (j != i && div[j].n0 > 0 && !div[j].spare && div[j].nation == div[i].nation && div[j].rank > div[i].rank)
-                div[i].tier++;
+        for (int j = 0; j < ncomps; j++) {
+            if (j == i || div[j].n0 <= 0 || div[j].spare || div[j].nation != div[i].nation) continue;
+            if (div[j].rank > div[i].rank) div[i].tier++;
+            if (div[j].rank < div[i].rank && div[j].rank > div[i].below) div[i].below = div[j].rank;
+        }
     }
 
     /* The lists: find each club and mark the target divisions. by_list holds the club index or -1. */
@@ -1132,11 +1144,15 @@ static void move_clubs(int season)
         }
         /* The groups of a kind 1 place, in this order: 0 a club that left a higher division, 4 a club that left a
          * lower division with a list, 1 a club with no division, 2 a club of a spare division, 3 a club of a lower
-         * division with no list. Groups 4 and 2 take the club with the highest reputation first (see FILL_BY_REP). */
-        static const int kind1_groups[] = {0, 4, 1, 2, 3, 5, 6};
+         * division with no list. Groups 4 and 2 take the club with the highest reputation first (see FILL_BY_REP).
+         * 0.8.0 (option A of H6a, lead's decision of 5 December 2026): a top or second tier takes group 7, the clubs
+         * of the next lower division by reputation, after groups 0 and 4. Before, a 2026/27 start with no Italian
+         * list filled Serie A from clubs with no division and from A Lower Division (Alma Fano, Arconatese). */
+        static const int kind1_low[] = {0, 4, 1, 2, 3, 5, 6}, kind1_high[] = {0, 4, 7, 1, 2, 3, 5, 6};
+        const int *kind1_groups = d->tier <= 2 && d->below >= 0 ? kind1_high : kind1_low;
         /* D12: a class that plays with fewer clubs (season_sizes_plays_short) takes no reserve side of groups 5
          * and 6. A class with a floor, or outside the size table, needs every place (open item 105). */
-        int kind1_count = season_sizes_plays_short(class_file(d->name)) ? 5 : 7;
+        int kind1_count = (season_sizes_plays_short(class_file(d->name)) ? 5 : 7) + (kind1_groups == kind1_high);
         for (int kind = 0; kind < 2; kind++) {
             /* Open item 105: a class of CLASS_SIZE needs every place (BelSecond's period stages expect 10, 12 and
              * 12 matches a club, BelSecond::create_period_stage 0x4204d0 at 0x4205b4..0x4205cb). A new division of
@@ -1147,7 +1163,7 @@ static void move_clubs(int season)
             }
             for (int g = 0; g < (kind ? kind1_count : 1) && places[kind] > 0; g++) {
                 int group = kind ? kind1_groups[g] : 1;
-                int by_rep = group == 4 || group == 2 || group == 5;
+                int by_rep = group == 4 || group == 2 || group == 5 || group == 7;
                 for (int i = 0; i < count && places[kind] > 0; i++) {
                     int pick = by_rep ? best_fill(club, count, div, ncomps, comps, d, group, spare1, spare2,
                                                   cup_pool_nation)
