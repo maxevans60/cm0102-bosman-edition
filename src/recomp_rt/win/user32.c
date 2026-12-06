@@ -1422,7 +1422,8 @@ RT_WRAP(0090cfc0, game_random)
     uint32_t esp = cpu.esp, edi = cpu.edi, n = rd32(g_mem, esp + 4);
     NATIVE_OR(0090cfc0);
     if (win_random_hook && !rt_unwinding) cpu.eax = win_random_hook(esp, edi, cpu.eax);
-    if (native_rand_rec && native_in_child) native_rand_log(n, cpu.eax);    /* the check of native.h */
+    if (native_rand_rec && (native_in_child || !native_ok[NI_0090cfc0]))   /* the check of native.h; the parent */
+        native_rand_log(n, cpu.eax);                                        /* logs here when 0x90cfc0 is not native */
 }
 
 static void print_sleep_count(void) { fprintf(stderr, "recomp: idle sleeps %llu\n", (unsigned long long)sleep_count); }
