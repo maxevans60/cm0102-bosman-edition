@@ -426,6 +426,19 @@ static const struct { int from; const char *pair[8]; } brackets12[] = {
     {2017, {"1A", "2B", "1B", "3x", "1C", "3y", "2C", "2A"}},
 };
 
+int season_gold_prelim_fill(const uint32_t *cand, int nc, const uint32_t *taken, int nt, uint32_t *out, int places)
+{
+    int n = 0;
+    for (int i = 0; i < places; i++) out[i] = 0;
+    for (int i = 0; i < nc && n < places; i++) {
+        int seen = !cand[i];
+        for (int j = 0; j < nt && !seen; j++) seen = taken[j] == cand[i];
+        for (int j = 0; j < n && !seen; j++) seen = out[j] == cand[i];
+        if (!seen) out[n++] = cand[i];
+    }
+    return n;
+}
+
 int season_gold_bracket12(int year, const char thirds[2], char out[8][3])
 {
     const char *const *pair = NULL;

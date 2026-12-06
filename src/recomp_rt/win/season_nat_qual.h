@@ -76,6 +76,10 @@ int season_gold_bracket12(int year, const char thirds[2], char out[8][3]);
 /* The draw of n teams in order of rank into g groups: at[i] is the group of team i. The first g go to the groups in
  * order, each further pot by chance. Returns 1. */
 int season_gold_pots(int n, int g, ChainRandom rnd, void *ctx, int *at);
+/* F139: the places of the Gold Cup qualifying that a Nations League gives after its play-in: the first `places` teams of
+ * cand (in order) that are not 0, not in taken (the teams of the play-in) and not chosen already, into out; the rest of
+ * out is 0. Returns the teams placed. */
+int season_gold_prelim_fill(const uint32_t *cand, int nc, const uint32_t *taken, int nt, uint32_t *out, int places);
 
 /* ---- Game part (season_nat_qual.c) ---- */
 
