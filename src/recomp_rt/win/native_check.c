@@ -88,7 +88,9 @@ extern const int *const native_has[NI_COUNT];
 extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every = 1;
-static uint32_t every_at[NI_COUNT];       /* RECOMP_NATIVE_EVERY_AT=hex:n,...: the check rate of one root */
+static uint32_t every_at[NI_COUNT];       /* RECOMP_NATIVE_EVERY_AT=hex:n,...: the check rate of one root; n 0: never
+                                           * (utils_random 0x90cfc0 is never a root unless the list names it: its
+                                           * millions of calls a day from recompiled code would each fork) */
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
@@ -271,11 +273,12 @@ __attribute__((constructor)) static void native_init(void)
     fprintf(stderr, "recomp: native: %s, %d of %d functions native\n", native_mode == 2 ? "check" : "on", n_on,
             (int)NI_COUNT);
     if ((v = getenv("RECOMP_NATIVE_EVERY")) && atoi(v) > 0) check_every = (uint32_t)atoi(v);
+    every_at[NI_0090cfc0] = UINT32_MAX;
     for (const char *p = getenv("RECOMP_NATIVE_EVERY_AT"); p && *p;) {
         char *e;
         unsigned long a = strtoul(p, &e, 16), n = *e == ':' ? strtoul(e + 1, &e, 10) : 0;
         uint32_t i = native_index_of((uint32_t)a);
-        if (i < NI_COUNT && n) every_at[i] = (uint32_t)n;
+        if (i < NI_COUNT) every_at[i] = n ? (uint32_t)n : UINT32_MAX;
         p = *e ? e + 1 : e;
     }
     if (native_mode == 2) {
@@ -489,7 +492,8 @@ void native_run(uint32_t idx, RtFn orig, RtFn adapter)
 {
     uint32_t addr = native_addr[idx];
     uint64_t n = calls[idx]++;
-    if (native_depth || n % (every_at[idx] ? every_at[idx] : check_every)) {
+    uint32_t every = every_at[idx] ? every_at[idx] : check_every;
+    if (native_depth || every == UINT32_MAX || n % every) {
         native_depth++;
         adapter();
         native_depth--;

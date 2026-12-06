@@ -30,7 +30,10 @@ static inline uint32_t crt_rand(void)
 uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
     (void)ra;
-    (void)ecx;
+    /* The stack words of the original: the game reads leftover stack bytes later, so they stay. 0x90cfc0 push ecx,
+     * 0x90cfc1 push esi. ecx is the caller's ecx (the adapter gives cpu.ecx; a native caller passes the original's). */
+    NW32(sp - 4u, ecx);
+    NW32(sp - 8u, cpu.esi);
     win_game_work();
     win_work_tick();
     if (__builtin_expect(win_random_hook != NULL, 0)) native_fatal(0x90cfc0u, "the random hook is set");
@@ -56,14 +59,29 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
             int32_t m = s % 0xffff;
             double k;
             memcpy(&k, g_mem + 0x970a70u, 8);
-            int32_t edi = (int32_t)n_ftol((double)m * ((double)n * k));
+            uint32_t esi0 = cpu.esi, edi0 = cpu.edi;
+            NW32(sp - 0xcu, edi0);                    /* 0x90d02d push edi */
+            NW32(sp - 4u, (uint32_t)m);               /* 0x90d03a mov [esp + 8], edx */
+            int64_t f = n_ftol64((double)m * ((double)n * k));
+            /* 0x90d04e call _ftol at esp sp - 0x10: its push ebp, fnstcw, the control word with truncation and the
+             * fistp qword (crt.c ftol_host). */
+            NW32(sp - 0x10u, 0x90d053u);
+            NW32(sp - 0x14u, cpu.ebp);
+            NW16(sp - 0x16u, fpu.cw);
+            NW16(sp - 0x18u, fpu.cw | 0x0c00u);
+            wr64(g_mem, sp - 0x20u, (uint64_t)f);
+            int32_t edi = (int32_t)(uint32_t)(uint64_t)f;
             int32_t c = (int32_t)((uint32_t)n * 10u);  /* lea ecx, [esi + esi*4]; shl ecx, 1 */
             int64_t prod = (int64_t)(int32_t)0x80008001 * (int64_t)c;
             int32_t edx = (int32_t)(prod >> 32) + c;
             edx >>= 15;
             edx += (int32_t)((uint32_t)edx >> 31);
             /* 0x90d06d: push edx; call 0x90cfc0 at esp0 - 0x10 (push ecx, esi, edi, edx, then the return address). */
-            int32_t q = (int32_t)c_0090cfc0(sp - 0x14u, 0x90d073u, 0, (uint32_t)edx) + 5;
+            cpu.esi = (uint32_t)n;                    /* the registers of the original at the inner call */
+            cpu.edi = (uint32_t)edi;
+            int32_t q = (int32_t)c_0090cfc0(sp - 0x14u, 0x90d073u, (uint32_t)c, (uint32_t)edx) + 5;
+            cpu.esi = esi0;                           /* 0x90d099..0x90d09a pop edi, pop esi */
+            cpu.edi = edi0;
             int64_t p2 = (int64_t)0x66666667 * (int64_t)q;
             int32_t d = (int32_t)(p2 >> 32) >> 2;
             d += (int32_t)((uint32_t)d >> 31);
