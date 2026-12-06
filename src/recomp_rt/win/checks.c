@@ -79,6 +79,13 @@ static double now_secs(void)
     return (double)t.tv_sec + (double)t.tv_nsec * 1e-9;
 }
 
+/* The stage array of a league: a HolFirst has room for eight when the size step is on (rt_league_stage_bytes). */
+static uint32_t stage_slots(void *ctx, uint32_t comp, uint32_t count)
+{
+    (void)ctx;
+    return rt_league_stage_bytes(comp, count * 4u) / 4u;
+}
+
 void checks_turn(void)
 {
     static int read;
@@ -92,7 +99,7 @@ void checks_turn(void)
     if (day == last_day) return;
     last_day = day;
     double t0 = now_secs();
-    ChecksMem c = {g_mem, 0xfff00000ull, on_fail, NULL};
+    ChecksMem c = {g_mem, 0xfff00000ull, on_fail, NULL, stage_slots};
     checks_run(&c, mask_on);
     double dt = now_secs() - t0;
     secs += dt;
