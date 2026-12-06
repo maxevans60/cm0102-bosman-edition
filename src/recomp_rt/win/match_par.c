@@ -892,8 +892,8 @@ static void presort_stats(uint32_t e)
     call_this(0x4a4850u, stats, 1, &club);
 }
 
-/* Lost updates. A match runs from the memory of the batch's start, so when two matches of a batch write one byte, the
- * merge keeps the second value and loses the first. When both wrote the same value nothing is lost (the in-place
+/* Lost updates. The matches of a round run from the same memory, so when two of them write one byte, the merge keeps
+ * the second value and loses the first. When both wrote the same value nothing is lost (the in-place
  * sorts of tables, which every match makes alike). When they wrote other values, the later match (in the order of the
  * merge) does not merge: it runs again in the next round, from the memory with the earlier one merged, as in the game
  * of one thread for that pair. The 60-day check found such bytes only in a few globals that the game writes before it
@@ -903,8 +903,8 @@ static void presort_stats(uint32_t e)
  *              (0x68281e, 0x682884; read at 0x682904, 0x68323f, 0x683438); [0xae1080] a contract pointer that 545
  *              places write and none reads; the static result dates of Date::get_difference 0x54cc30 (0xae2428),
  *              Date::days_since 0x54cdb0 (0xae2470) and Date::sub_days 0x54c8e0 (0xae24c0).
- * Those, the SEH slot, [0xb67a64] and the stream words do not count. The season found a few bytes of the 1.3 MB
- * table at 0x70b20850 that two matches of a day wrote (one player in two matches); those run again. */
+ * Those, the SEH slot, [0xb67a64] and the stream words do not count. The season found single bytes of a table of
+ * 1.3 MB of the database (an early block) that two matches of a day wrote with other values; those matches run again. */
 static int scratch_byte(uint32_t a)
 {
     static const uint32_t words[][2] = {
@@ -961,7 +961,9 @@ static void taken_clear(void)
     taken_frees_n = 0;
 }
 
-/* 1 when match k wrote a byte that a taken match changed to another value, or frees a block that one freed. */
+/* 1 when match k wrote a byte that a match taken before it in this round changed to another value, or frees a block that
+ * one freed. A match that waits runs in the next round, and the first match of a round always merges, so the batch
+ * ends. */
 static int lost_update(uint32_t k)
 {
     const uint8_t *p = sh_data + (size_t)k * RES_CAP, *end = p + res[k].bytes;
@@ -1019,6 +1021,7 @@ static void play_batch(uint32_t day, const uint32_t *indices, uint32_t n)
     double t2 = t1;
     for (int round = 0; npend; round++) {
         double r0 = now_s();
+        taken_clear();                         /* a round starts from the memory with the earlier rounds merged */
         for (uint32_t q = 0; q < npend; q++) {
             memset(&res[pend[q]], 0, sizeof *res);
             sh->pend[q] = pend[q];
