@@ -80,3 +80,33 @@ the native fill took 849.6 G against 866.9 G. The gain comes when the callees of
 
 The frame of 0x83f3a0 (0x114 bytes below the aligned ebp) and the argument words of its calls are not written as
 the original writes them: the native code keeps its locals in C. The check counts these bytes as leftovers.
+
+## Round 2: the stack image (merged with claude/native-shortlist at 3676be182)
+
+The three functions with a frame (0x83f3a0, 0x8423f0, 0x843800) now write the original's stack image: the pushes
+of the prologue (ebp, the SEH record with fs:[0] pointing at it during the body, ebx, esi, edi), every store to a
+local, the return address and arguments of each call (also of the calls to native functions), the words of each
+_ftol call (crt.c ftol_host), and ebx, esi, edi and ebp at each call as the original has them, so that each callee
+pushes the same words. ecx is passed as the original has it where it is known; after a native callee it is not known
+(no native function gives its ecx), so the word that utils_random pushes can differ there.
+
+Results, 60 days from s2001-leg0.sav in one build:
+
+| Run | End save md5 | Cycles |
+|---|---|---|
+| native off | 42efe9e7 | 880.8 G |
+| the five fill functions native (`RECOMP_NATIVE_ONLY`) | 42efe9e7 | 867.0 G |
+| all 55 functions native | edbaaf5c | 771.7 G |
+| all native but the fill slice (`RECOMP_NATIVE_SKIP`) | edbaaf5c | 769.3 G |
+
+The fill slice keeps the end save of the native-off game. The all-native save differs with and without the fill
+slice, so that difference comes from another slice. The check of 0x83f3a0 over 10 days: 5,354 of 5,354 root calls
+equal, 22,055,078 random calls, 7 calls with 20 leftover bytes (esp -639 to -633).
+
+All callees of the fill outside the native set (0x85fa00, bsearch, 0x8d0040, 0x4d0c60, 0x4d42d0, 0x4d1600, 0x8ce990,
+0x754740, 0x864550, 0x5968d0, 0x7875e0, 0x587220, 0x669340, 0x85e410) still run recompiled through nx_call; the
+callees in the set go to the native code directly.
+
+The 60-day check of the five functions (every root call) ran 2 hours, the limit of bench.py, and reached game day
+222 of 2002 (about 29 days) with no difference; the check stops at the first difference, so all calls up to there
+were equal.
