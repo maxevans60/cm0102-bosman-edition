@@ -43,6 +43,12 @@ STEPS = {
 # The attribute colours as the runtime paints them (columns.c COLOUR_*), written again here.
 COLOUR = [(5, 0xFA8A), (10, 0xFD84), (15, 0xA70C), (20, 0x37E6)]
 VALUE = re.compile(r'recomp: profile value "([^"]*)" colour (0x[0-9a-f]+)')
+NAME = re.compile(r'recomp: profile name "([^"]*)"')
+HEADINGS = {"Technical", "Mental", "Physical", "Goalkeeping"}
+BUTTON = "[button] Hidden attributes"
+# The runs: name, then the lines of settings.txt.
+RUNS = {"on": {"attribute_groups": "on"}, "off": {"attribute_groups": "off"},
+        "hidden": {"attribute_groups": "off", "hidden_attributes": "on"}}
 DAYS = 2
 # Modes where the saves with the option on and off may differ. In classic the option gives the profile's
 # attribute area 13 rows in place of 12, which changes the memory layout and so later days of the game.
@@ -56,10 +62,37 @@ def run(program, game, mode, value, work):
     steps = os.path.join(work, value + ".steps")
     with open(steps, "w") as f:
         f.write("\n".join(STEPS[mode]) + "\n")
+    sets = [a for k, v in RUNS[value].items() for a in ("--set", f"{k}={v}")]
     r = subprocess.run([sys.executable, FIXTURES, "play", program, game, "start.sav", steps, out, "--mode", mode,
-                        "--set", f"attribute_groups={value}", "--days", str(DAYS)], capture_output=True, text=True,
+                        *sets, "--days", str(DAYS)], capture_output=True, text=True,
                        env=dict(os.environ, RECOMP_COLOUR_LOG="1"))
     return r, out
+
+
+def names(folder):
+    """The non-empty name labels of the profiles in the log of a run, in order, with their spaces made single (the
+    build prints a name as "  %s")."""
+    log = open(os.path.join(folder, "stderr.txt"), errors="replace").read()
+    return [" ".join(n.split()) for n in NAME.findall(log) if n.strip()]
+
+
+def check_layout(on, off, hidden):
+    """Problems of the layouts of issue 227: name lists of the runs on, off and hidden."""
+    problems = []
+    if not HEADINGS & set(on):
+        problems.append("the run with attribute_groups on shows no group heading")
+    for name, got in (("off", off), ("hidden", hidden)):
+        if HEADINGS & set(got):
+            problems.append(f"the run {name} shows group headings: {sorted(HEADINGS & set(got))}")
+    # A profile can build more than once (a screen builds again), so the button shows once for each build, and the
+    # run off shows the same names for each build (35 or 36: a player who is not on loan shows no On Loan name).
+    builds = hidden.count(BUTTON)
+    if builds < 2 or len(off) % builds or not 35 <= len(off) // builds <= 36:
+        problems.append(f"the run hidden shows the button {builds} times, the run off {len(off)} names")
+    if [n for n in hidden if n != BUTTON] != off:
+        problems.append(f"the run hidden does not show the names of the run off in the same order: {hidden[:40]} "
+                        f"against {off[:40]}")
+    return problems
 
 
 def check_colours(folder):
@@ -89,8 +122,8 @@ def main(argv):
         print(f"unknown mode {mode}: use classic or widescreen")
         return 2
     with tempfile.TemporaryDirectory(prefix="cm0102-groups-") as work:
-        with concurrent.futures.ThreadPoolExecutor(2) as pool:
-            jobs = {v: pool.submit(run, program, game, mode, v, work) for v in ("on", "off")}
+        with concurrent.futures.ThreadPoolExecutor(len(RUNS)) as pool:
+            jobs = {v: pool.submit(run, program, game, mode, v, work) for v in RUNS}
             results = {v: j.result() for v, j in jobs.items()}
         failed = 0
         for v, (r, out) in results.items():
@@ -122,6 +155,13 @@ def main(argv):
             failed += 1
         else:
             print("ok    the attribute colours match the values on the grouped profiles")
+        layout = check_layout(names(on), names(off), names(results["hidden"][1]))
+        for p in layout:
+            print(f"FAIL  layout: {p}")
+        if layout:
+            failed += 1
+        else:
+            print("ok    attribute_groups off keeps the original's layout, with hidden_attributes on too (issue 227)")
         for name in ("gk", "outfield"):
             if read(os.path.join(on, name + ".bmp")) != read(os.path.join(off, name + ".bmp")):
                 print(f"ok    {name}: the profile differs with the option on")
@@ -130,7 +170,7 @@ def main(argv):
                 failed += 1
             if shots:
                 os.makedirs(shots, exist_ok=True)
-                for v, folder in (("on", on), ("off", off)):
+                for v, folder in (("on", on), ("off", off), ("hidden", results["hidden"][1])):
                     png = os.path.join(folder, name + ".png")
                     if os.path.exists(png):
                         shutil.copyfile(png, os.path.join(shots, f"{mode}-{v}-{name}.png"))

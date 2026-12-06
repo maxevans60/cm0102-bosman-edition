@@ -43,6 +43,7 @@
 #include <string.h>
 
 extern const uint32_t rt_site_profile_value;
+extern const uint32_t rt_site_profile_name;
 extern const uint32_t rt_site_squad_attribute;
 extern const uint32_t rt_site_tactics_area;
 extern const uint32_t rt_site_tactics_area_heading;
@@ -573,10 +574,15 @@ RT_WRAP(00804100, label_create)
 {
     side_bar_cell_before();
     table_gd_label_before();
+    /* RECOMP_COLOUR_LOG=1 also logs each name label of the profile's attribute table, the button of the hidden
+     * attributes as "[button] text" (issue 227: tests/smoke/attribute_groups_run.py checks the layout). */
+    uint32_t name_label = rd32(g_mem, cpu.esp) == rt_site_profile_name && getenv("RECOMP_COLOUR_LOG") ? rt_arg(8) : 0;
     if (groups_label_before()) {        /* the button of the hidden attributes took the label's place */
+        if (name_label) fprintf(stderr, "recomp: profile name \"[button] %s\"\n", win_str(name_label));
         if (!rt_unwinding) table_gd_label_after();
         return;
     }
+    if (name_label) fprintf(stderr, "recomp: profile name \"%s\"\n", win_str(name_label));
     position_views_label_before();      /* key attributes and position colours (position_views.c) */
     uint32_t ret = rd32(g_mem, cpu.esp);
     if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute) && options_enum(OPT_ATTRIBUTE_COLOURS) != ATTRIBUTE_COLOURS_OFF) {

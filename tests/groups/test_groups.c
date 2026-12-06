@@ -127,17 +127,41 @@ int main(void)
         GroupLayout base, h;
         groups_layout(keeper, &base);
         CHECK(base.cell[0][GROUP_ROWS - 1] == CELL_BLANK);
-        groups_layout_hidden(keeper, 0, &h);
+        groups_layout_hidden(keeper, 0, 1, &h);
         CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_HIDDEN && groups_button(CELL_BUTTON_HIDDEN));
         h.cell[0][GROUP_ROWS - 1] = CELL_BLANK;
         CHECK(!memcmp(&base, &h, sizeof h));
-        groups_layout_hidden(keeper, 1, &h);
+        groups_layout_hidden(keeper, 1, 1, &h);
         CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_ATTRIBUTES && groups_button(CELL_BUTTON_ATTRIBUTES));
         CHECK(!memcmp(base.cell[2], h.cell[2], sizeof h.cell[2]));
         CHECK(groups_heading(h.cell[0][0]) && groups_heading(h.cell[1][0]));
         for (int k = CELL_ONE_ON_ONES; k <= CELL_DIRTINESS; k++) {
             int where, off;
             CHECK(occurs(&h, k) == 1 && groups_hidden_name(k) && groups_hidden_source(k, &where, &off) && off > 0);
+        }
+    }
+    /* Issue 227: with attribute_groups off the hidden attributes keep the original's layout: the game's 36 cells in
+     * table order, 12 in each column, no heading. Page 0 adds only the button; page 1 keeps the original's third
+     * column. */
+    {
+        GroupLayout o;
+        groups_layout_original(&o);
+        for (int c = 0; c < GROUP_COLUMNS; c++)
+            for (int r = 0; r < GROUP_ROWS; r++)
+                CHECK(o.cell[c][r] == (r < GROUP_TABLE_ROWS ? CELL_TABLE + c * GROUP_TABLE_ROWS + r : CELL_BLANK));
+        CHECK(GROUP_COLUMNS * GROUP_TABLE_ROWS == GROUP_TABLE_CELLS);
+        for (int keeper = 0; keeper < 2; keeper++) {
+            GroupLayout h;
+            groups_layout_hidden(keeper, 0, 0, &h);
+            CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_HIDDEN);
+            h.cell[0][GROUP_ROWS - 1] = CELL_BLANK;
+            CHECK(!memcmp(&o, &h, sizeof h));
+            for (int c = 0; c < GROUP_COLUMNS; c++)
+                for (int r = 0; r < GROUP_ROWS; r++) CHECK(!groups_heading(h.cell[c][r]));
+            groups_layout_hidden(keeper, 1, 0, &h);
+            CHECK(h.cell[0][GROUP_ROWS - 1] == CELL_BUTTON_ATTRIBUTES);
+            CHECK(!memcmp(o.cell[2], h.cell[2], sizeof h.cell[2]));
+            for (int k = CELL_ONE_ON_ONES; k <= CELL_DIRTINESS; k++) CHECK(occurs(&h, k) == 1);
         }
     }
     {

@@ -104,7 +104,7 @@ static const OptionDef defs[OPT_COUNT] = {
         "squad_columns = three lists the players of the Position(s) squad view in three columns instead of two (widescreen only)."},
     /* 0.8.0 slice 21 (issue 122): read when a profile is built (groups.c). */
     [OPT_HIDDEN_ATTRIBUTES] = {"hidden_attributes", KIND_SWITCH, "off", NULL,
-        "hidden_attributes = on adds a button to the attribute table of the profile. It shows a second page with the attributes that the original hides (injury proneness, consistency, ambition, loyalty and others). It turns the attribute groups layout on for the profile."},
+        "hidden_attributes = on adds a button to the attribute table of the profile. It shows a second page with the attributes that the original hides (injury proneness, consistency, ambition, loyalty and others). With attribute_groups = off the first page keeps the original's layout."},
     [OPT_CLEAN_SHEETS] = {"clean_sheets", KIND_SWITCH, "off", NULL,
         "clean_sheets = on counts the clean sheets of goalkeepers from now on and shows them in the column CS of their statistics, in place of the shots on target percentage. The counts go into the saved game."},
     [OPT_SCOUT_RATING] = {"scout_rating", KIND_SWITCH, "off", NULL,

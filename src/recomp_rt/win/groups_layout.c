@@ -106,13 +106,21 @@ void groups_layout(int keeper, GroupLayout *out)
     }
 }
 
-void groups_layout_hidden(int keeper, int page, GroupLayout *out)
+void groups_layout_original(GroupLayout *out)
+{
+    memset(out, 0, sizeof *out);
+    for (int c = 0; c < GROUP_COLUMNS; c++)
+        for (int r = 0; r < GROUP_TABLE_ROWS; r++) out->cell[c][r] = CELL_TABLE + c * GROUP_TABLE_ROWS + r;
+}
+
+void groups_layout_hidden(int keeper, int page, int grouped, GroupLayout *out)
 {
     static const int hidden[] = {CELL_HEAD_HIDDEN, CELL_CONSISTENCY, CELL_DIRTINESS, CELL_IMPORTANT_MATCHES,
         CELL_INJURY_PRONENESS, CELL_NATURAL_FITNESS, CELL_ONE_ON_ONES, CELL_VERSATILITY, -1};
     static const int personality[] = {CELL_HEAD_PERSONALITY, CELL_ADAPTABILITY, CELL_AMBITION, CELL_LOYALTY,
         CELL_PRESSURE, CELL_PROFESSIONALISM, CELL_SPORTSMANSHIP, CELL_TEMPERAMENT, -1};
-    groups_layout(keeper, out);
+    if (grouped) groups_layout(keeper, out);
+    else groups_layout_original(out);
     if (page) {
         memset(out->cell[0], 0, sizeof out->cell[0]);
         memset(out->cell[1], 0, sizeof out->cell[1]);
