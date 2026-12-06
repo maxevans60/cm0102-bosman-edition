@@ -15,6 +15,7 @@ typedef struct {
     int reserve;        /* 1 for a reserve or B side: it never joins */
     int reputation;
     const char *short_name;     /* NULL when the caller has none */
+    int all_star;       /* 1 for an MLS All-Star side (season_closed_all_star): it never takes a place */
 } ClosedClub;
 
 enum { CLOSED_STAY = 0, CLOSED_JOIN = 1, CLOSED_FOLD = 2, CLOSED_CUT = 3 };
@@ -77,8 +78,10 @@ void season_closed_plan(const char *league, int season, int want, const ClosedCl
  * from[i] (0: no division). Each such place, in the order of the list, takes the club that leaves the league
  * (CLOSED_CUT) with the highest reputation that has no place yet. When no such club is left, it takes the club with
  * pool[i] set (the caller sets it for a club of the nation with no division or in a spare division, not a reserve
- * side, a human's club or a club that the league's table names) with the highest reputation. pool may be NULL. to[i]
- * gets the new division of each club that takes a place and 0 for every other club. Returns the places filled.
+ * side, a human's club or a club that the league's table names) with the highest reputation. An All-Star side
+ * (all_star) never takes a place (F140): its squad holds players of other clubs, and in the American A-League it is
+ * one of the clubs that the US Open Cup takes (collect_entrants 0x90b530, [0x9cf594] at 0x90b56b). pool may be NULL.
+ * to[i] gets the new division of each club that takes a place and 0 for every other club. Returns the places filled.
  *
  * UsaOpenCup::collect_entrants 0x90b530 takes 10 clubs of the division with key id [0x9cf594] (0x90b56b, need 10 at
  * 0x90b5f0, comp_util 0x4afbd0 at 0x90b5f8) and boxes "comp_util..cpp 241" (0x4afc8d) with fewer. The October 2026

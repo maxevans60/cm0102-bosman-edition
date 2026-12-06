@@ -15,6 +15,11 @@ Two checks, data only (the game is not run):
    Brazil is left out of check 2: a start in Y plays the Brazilian edition of the real year Y, the list of row Y - 1
    (season_clubs_list_season in src/recomp_rt/win/season_clubs.c, 0.7.4 slice 21b), while the reference row Y
    holds the real Y + 1. Check 1 still compares each Brazilian list with the reference row of its own season.
+   F134 (first F126): Sweden, Norway and the United States take the list of row Y - 1 the same way, so check 2 leaves
+   them out too.
+3. F134: each start of a nation of EDITION_LAG but Brazil (whose three lists go together, check of
+   tests/seasons/bra_lists_check.py) that has a list holds the club count of the rules row it plays: the list of
+   row Y - 1 has as many clubs as the reference row Y - 1 (the real Y), which agrees with the rules table count.
 
 A reference row that names two clubs (an open play-off, "X or Y") cannot be listed yet: the check prints it as
 open and does not fail. The base game (2001) keeps the original's data by design and is not checked.
@@ -41,8 +46,10 @@ TOP = {
     "United States": "American Major League",
 }
 
-# Nations whose start takes the list of the season before (see above).
-EDITION_LAG = {"Brazil"}
+# Nations whose start takes the list of the season before (see above). F134 (first F126): Sweden, Norway and the
+# United States too (calendar-year leagues: a start in Y plays the edition of the real Y, row Y - 1, and takes that
+# row's list). Check 3 compares those starts.
+EDITION_LAG = {"Brazil", "Sweden", "Norway", "United States"}
 
 
 def read(path):
@@ -97,6 +104,15 @@ def main():
         starts += 1
         if not lists.get((season, TOP[nation])):
             faults.append(f"{season} {nation}: the database lacks {', '.join(real)} and the table has no list")
+
+    # 3. F134: the list a calendar-year start takes (row Y - 1) holds the count of the row it plays.
+    for (season, nation), rows in sorted(ref.items()):
+        if nation not in EDITION_LAG or nation == "Brazil" or season + 1 > 2026:
+            continue
+        listed = lists.get((season, TOP[nation]))
+        if listed and len(listed) != int(rows[0]["clubs"]):
+            faults.append(f"{season + 1} {nation} start: the list of row {season} holds {len(listed)} clubs, the "
+                          f"row it plays {rows[0]['clubs']}")
 
     for line in opens:
         print("open:", line)

@@ -4,9 +4,10 @@
 2011	bench	eng_cc_cup (Football League Cup), row eng-359: game 5, table 7 (7)
 2011	bench	eng_fa_cup (FA Cup), row eng-358: game 5, table 7 (7)
 2011	bench	world_club_champ (FIFA Club World Cup), row club-world-192: game 7, table 12 (12)
-2011	club_list	American Major League: 17 of 19 listed clubs that the database holds (19 listed), 1 other clubs, 18 in all; not in it: Philadelphia Union, Real Salt Lake; others: Miami Fusion FC
+2011	club_list	American Major League: 16 of 17 listed clubs that the database holds (18 listed), 2 other clubs, 18 in all; not in it: Philadelphia Union; others: Miami Fusion FC, Tampa Bay Mutiny
 2011	club_list	Irish First Division: 8 of 8 listed clubs that the database holds (8 listed), 3 other clubs, 11 in all; not in it: -; others: Cobh Ramblers, Monaghan United, Shelbourne F.C.
 2011	club_list	Irish Premier Division: 9 of 12 listed clubs that the database holds (12 listed), 1 other clubs, 10 in all; not in it: Cork City F.C., Monaghan United, Shelbourne F.C.; others: Galway United
+2011	club_list	Korean League: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: Sangju Sangmu Phoenix FC
 2011	clubs	african_nations (Africa Cup of Nations), row int-continental-117: game 0, table 16 (16)
 2011	clubs	asia_club_champ (AFC Champions League), row club-world-203: game 37, table 32 (32)
 2011	clubs	euro_champ (UEFA European Championship), row int-continental-111: game 0, table 16 (16)

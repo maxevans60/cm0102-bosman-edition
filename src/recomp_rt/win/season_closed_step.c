@@ -39,6 +39,15 @@ static uint32_t spare_division(uint32_t key)
     return k >= 0 ? rd32(g_mem, COMPS) + (uint32_t)k * COMP_SIZE : 0;
 }
 
+#define KEY_ALL_STARS_EAST 0x9d00a4u
+#define KEY_ALL_STARS_WEST 0x9d00a8u
+
+int season_closed_all_star(uint32_t club)
+{
+    uint32_t id = rd32(g_mem, club);
+    return id == rd32(g_mem, KEY_ALL_STARS_EAST) || id == rd32(g_mem, KEY_ALL_STARS_WEST);
+}
+
 int season_closed_step(uint32_t rec, const char *league, const char *tag, int season, int edition, int want)
 {
     uint32_t table = rd32(g_mem, CLUBS), nation = rd32(g_mem, rec + REC_NATION);
@@ -64,6 +73,7 @@ int season_closed_step(uint32_t rec, const char *league, const char *tag, int se
         club[n].human = season_sizes_is_human(c);
         club[n].reserve = season_clubs_reserve_name(name);
         club[n].reputation = (int16_t)rd16(g_mem, c + CLUB_REPUTATION);
+        club[n].all_star = season_closed_all_star(c);
         n++;
     }
     ClosedResult r;

@@ -14,6 +14,8 @@
 2012	bench	world_club_champ (FIFA Club World Cup), row club-world-211: game 7, table 12 (12)
 2012	club_list	Brazilian National Second Division: 18 of 18 listed clubs that the database holds (20 listed), 2 other clubs, 20 in all; not in it: -; others: Boa Esporte Clube, Guaratinguetá Futebol Ltda
 2012	club_list	Danish Second Division: 16 of 32 listed clubs that the database holds (32 listed), 0 other clubs, 16 in all; not in it: Blokhus Football Club, Boldklubben Fremad Amager, Boldklubben Marienlyst, FC Roskilde, FC Skanderborg, Fodbold Club Sydvest 05, Herlev Idrætsforening, IK Skovbakken, Idrætsforeningen Skjold Birkerød, Kjellerup Idrætsforening, Middelfart Gymnastik & Boldklub, Nexø Boldklub Bornholm, Otterup Bold- & Idrætsklub, Ringkøbing IF, Svebølle B&I, Varde Idrætsforening; others: -
+2012	club_list	Finnish Premier Division: 10 of 10 listed clubs that the database holds (12 listed), 2 other clubs, 12 in all; not in it: -; others: FC International Turku, Helsingen Jalkapalloklubi
+2012	club_list	Japanese J-League 2: 17 of 17 listed clubs that the database holds (22 listed), 5 other clubs, 22 in all; not in it: -; others: Fagiano Okayama, JEF United, Machida Zelvia, Mito HollyHock, Tochigi SC
 2012	clubs	african_nations (Africa Cup of Nations), row int-continental-128: game 0, table 16 (16)
 2012	clubs	asia_club_champ (AFC Champions League), row club-world-222: game 35, table 32 (32)
 2012	clubs	bel_third (Belgian Third Division), row hol-bel-153: game 16, table 37 (37 (A 18, B 19))
