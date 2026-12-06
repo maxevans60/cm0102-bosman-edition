@@ -500,6 +500,24 @@ static int fd_of(uint32_t h)
     return fd_used[i] ? fds[i] : -1;
 }
 
+/* The check of native.h (native_check.c) forks a child that runs the recompiled code while the parent runs the
+ * native code. The two processes share the offset of each open file, so a file write of the child moves the
+ * offset that the parent sees (a SetFilePointer then gives another position, and the game keeps it in memory).
+ * The parent saves the offsets before the fork and puts them back after the child ends, before its own run. */
+static long long saved_off[MAX_FILES];
+
+void files_offsets_save(void)
+{
+    for (int i = 0; i < MAX_FILES; i++)
+        saved_off[i] = fd_used[i] && fds[i] >= 0 ? (long long)host_seek(fds[i], 0, SEEK_CUR) : -1;
+}
+
+void files_offsets_restore(void)
+{
+    for (int i = 0; i < MAX_FILES; i++)
+        if (fd_used[i] && fds[i] >= 0 && saved_off[i] >= 0) host_seek(fds[i], (int64_t)saved_off[i], SEEK_SET);
+}
+
 /* Memory files (0.6.0 slice 15b): a handle whose fds entry is MEM_FD reads mem_file[mem_of[i]] at mem_pos[i]. */
 #define MEM_FD (-2)
 #define MAX_MEM_FILES 32
