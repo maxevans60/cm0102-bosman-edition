@@ -27,9 +27,9 @@ with a ~ (the date line of the start of the leg, "recomp: game date <day>/<year>
 The season is the one that starts in July of that date.
 
 The fault register docs/faults/faults.tsv (or --faults) marks each group in the column Register: the id and status of
-the known fault ("F012 (fixed)") or NEW. A row matches when the event's address is in its "address and function"
-cell and its "box text" is in the event's text (an empty box text matches by address). --new-rows writes draft rows
-for the NEW groups in the register's columns: id, cause and fix blank, how found from the run folder.
+the known fault ("F012 (fixed)") or NEW. A row matches when the event's address is in its box_address cell and its
+box_text is in the event's text (an empty box_text matches by address). --new-rows writes draft rows for the NEW
+groups in the register's columns: id, cause and fix blank, how_found from the run folder.
 
 The ctest box_report plays no game: tests/seasons/box_report_test.py runs the functions of this file.
 """
@@ -244,8 +244,9 @@ def read_triage(roots):
 
 
 REGISTER = os.path.join(HERE, "..", "..", "docs", "faults", "faults.tsv")
-REGISTER_COLUMNS = ["id", "found", "version", "how found", "box text", "address and function", "cause", "fix",
-                    "guarding test", "daily check", "status"]
+# The header of docs/faults/faults.tsv (docs/faults/README.md).
+REGISTER_COLUMNS = ["id", "found", "version", "how_found", "box_text", "box_address", "cause", "fix", "guard_test",
+                    "daily_check", "status", "fixed_in", "issues", "public_summary", "kind"]
 
 
 def read_register(path):
@@ -261,14 +262,14 @@ def read_register(path):
 
 def known_fault(event, register):
     """The register row of a known fault for an event, or None. A row matches when the event's address is in the
-    row's "address and function" cell (hex compared in lower case) and, when the row has a box text, the text of the
+    row's box_address cell (hex compared in lower case) and, when the row has a box_text, the text of the
     event holds it (or the row holds the text), compared in lower case with white space made one space. A check or
-    net event matches by its name or text in the box text cell."""
+    net event matches by its name or text in the box_text cell."""
     addr = event["addr"].lower()
     text = one_line(event["text"]).lower()
     for row in register:
-        where = row.get("address and function", "").lower()
-        want = one_line(row.get("box text", "")).lower()
+        where = row.get("box_address", "").lower()
+        want = one_line(row.get("box_text", "")).lower()
         addr_ok = addr != "-" and bool(re.search(re.escape(addr) + r"(?![0-9a-f])", where))
         text_ok = bool(want) and (want in text or (len(text) > 8 and text in want) or
                                   (event["kind"] in ("check", "net") and addr != "-" and addr in want))
@@ -294,10 +295,11 @@ def new_rows(groups, register, today=None):
             continue
         e = g["first"]
         rows.append({"id": "", "found": today, "version": "",
-                     "how found": f"box_report: {e['run']} ({e['log']}:{e['line']}), {g['count']} seen, {e['season']}",
-                     "box text": e["text"] if e["kind"] != "fatal" else e["text"],
-                     "address and function": e["addr"], "cause": "", "fix": "", "guarding test": "",
-                     "daily check": "", "status": "open"})
+                     "how_found": f"box_report: {e['run']} ({e['log']}:{e['line']}), {g['count']} seen, {e['season']}",
+                     "box_text": e["text"],
+                     "box_address": e["addr"], "cause": "", "fix": "", "guard_test": "",
+                     "daily_check": "", "status": "open", "fixed_in": "", "issues": "", "public_summary": "",
+                     "kind": ""})
     return rows
 
 

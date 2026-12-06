@@ -1,0 +1,446 @@
+{
+ "sweeps": [
+  {
+   "boxes": 0,
+   "checks": 0,
+   "date": "2026-12-06",
+   "failed": 0,
+   "first": 2001,
+   "kind": "full",
+   "known_check_faults": 0,
+   "last": 2026,
+   "passed": 26,
+   "years": [
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2001/02",
+     "start": 2001
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2002/03",
+     "start": 2002
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2003/04",
+     "start": 2003
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2004/05",
+     "start": 2004
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2005/06",
+     "start": 2005
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2006/07",
+     "start": 2006
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2007/08",
+     "start": 2007
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2008/09",
+     "start": 2008
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2009/10",
+     "start": 2009
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2010/11",
+     "start": 2010
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2011/12",
+     "start": 2011
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2012/13",
+     "start": 2012
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2013/14",
+     "start": 2013
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2014/15",
+     "start": 2014
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2015/16",
+     "start": 2015
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2016/17",
+     "start": 2016
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2017/18",
+     "start": 2017
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2018/19",
+     "start": 2018
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2019/20",
+     "start": 2019
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2020/21",
+     "start": 2020
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2021/22",
+     "start": 2021
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2022/23",
+     "start": 2022
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2023/24",
+     "start": 2023
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2024/25",
+     "start": 2024
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2025/26",
+     "start": 2025
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2026/27",
+     "start": 2026
+    }
+   ]
+  },
+  {
+   "boxes": 0,
+   "checks": 0,
+   "date": "2026-12-06",
+   "failed": 0,
+   "first": 2001,
+   "kind": "turbo",
+   "known_check_faults": 0,
+   "last": 2026,
+   "passed": 26,
+   "years": [
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2001/02",
+     "start": 2001
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2002/03",
+     "start": 2002
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2003/04",
+     "start": 2003
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2004/05",
+     "start": 2004
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2005/06",
+     "start": 2005
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2006/07",
+     "start": 2006
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2007/08",
+     "start": 2007
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2008/09",
+     "start": 2008
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2009/10",
+     "start": 2009
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2010/11",
+     "start": 2010
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2011/12",
+     "start": 2011
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2012/13",
+     "start": 2012
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2013/14",
+     "start": 2013
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2014/15",
+     "start": 2014
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2015/16",
+     "start": 2015
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2016/17",
+     "start": 2016
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2017/18",
+     "start": 2017
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2018/19",
+     "start": 2018
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2019/20",
+     "start": 2019
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2020/21",
+     "start": 2020
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2021/22",
+     "start": 2021
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2022/23",
+     "start": 2022
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2023/24",
+     "start": 2023
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2024/25",
+     "start": 2024
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2025/26",
+     "start": 2025
+    },
+    {
+     "boxes": 0,
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
+     "season": "2026/27",
+     "start": 2026
+    }
+   ]
+  }
+ ]
+}

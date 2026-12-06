@@ -33,7 +33,7 @@ recomp: message box stack: 0x556551 0x1
 recomp: season change net: entry 9 waits for Eng Prem, not complete on its update day 30
 recomp: check failed: squad_dup: club 99 player 12 twice
 """
-REGISTER = ("id\tfound\tversion\thow found\tbox text\taddress and function\tcause\tfix\tguarding test\tdaily check\tstatus\n"
+REGISTER = ("id\tfound\tversion\thow_found\tbox_text\tbox_address\tcause\tfix\tguard_test\tdaily_check\tstatus\n"
             "F001\t2026-12-01\t0.8.0\tsoak\tdiscipline..cpp 608\t0x556551 discipline assert\tc\tf\tt\td\tfixed\n"
             "F002\t2026-12-02\t0.8.0\tsoak\t\t0x51f968 stage call\tc\tf\tt\td\topen\n"
             "F003\t2026-12-02\t0.8.0\tsoak\tsquad_dup\t\tc\tf\tt\td\tfixed\n")
@@ -97,14 +97,24 @@ def main():
         check("new net", marks["net:-"], "NEW")
         check("no register", br.register_text(by["box:0x58e96e"], []), "no register")
         rows = br.new_rows(groups, reg, "2026-12-05")
-        check("draft rows", sorted(r["address and function"] for r in rows), ["-", "0x58e96e"])
-        r = [x for x in rows if x["address and function"] == "0x58e96e"][0]
+        check("draft rows", sorted(r["box_address"] for r in rows), ["-", "0x58e96e"])
+        r = [x for x in rows if x["box_address"] == "0x58e96e"][0]
         check("draft blank id, cause, fix", (r["id"], r["cause"], r["fix"], r["status"]), ("", "", "", "open"))
-        check("draft how found", r["how found"].startswith("box_report: runs/soak/leg01 ("), True)
+        check("draft how found", r["how_found"].startswith("box_report: runs/soak/leg01 ("), True)
         out = os.path.join(d, "draft.tsv")
         br.write_new_rows(out, rows)
         with open(out) as f:
             check("draft header", f.readline().rstrip("\n").split("\t"), br.REGISTER_COLUMNS)
+        # the real register: its header is REGISTER_COLUMNS, and a known check line matches its row by those names
+        with open(br.REGISTER, encoding="utf-8") as f:
+            check("real register header", f.readline().rstrip("\n").split("\t"), br.REGISTER_COLUMNS)
+        real = br.read_register(br.REGISTER)
+        stage = dict(kind="check", addr="stage_index",
+                     text="day 133 of 2007: Eerste Divisie record 23: current stage 7 of 6 stages")
+        row = br.known_fault(stage, real) or {}
+        check("real register: stage_index check", (row.get("id"), row.get("kind")), ("F124", "test tool"))
+        m4 = br.known_fault(dict(kind="box", addr="0x6dd3c1", text="Error: v3.9.68 match_man..cpp 1225"), real) or {}
+        check("real register: match_man box", m4.get("id"), "F001")
         text = br.render(groups, n, [runs], {}, "T", reg)
         check("report has table", ("| box | 0x556551 |" in text, "F001 (fixed)" in text, "NEW" in text), (True, True, True))
         check("empty report", "No message box" in br.render([], 0, [runs]), True)
