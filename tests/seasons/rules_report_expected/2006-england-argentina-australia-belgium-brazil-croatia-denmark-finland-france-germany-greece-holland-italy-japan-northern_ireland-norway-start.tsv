@@ -5,7 +5,9 @@
 2006	bench	world_club_champ (FIFA Club World Cup), row club-world-97: game 7, table 12 (12)
 2006	club_list	Brazilian National Third Division: 48 of 48 listed clubs that the database holds (63 listed), 7 other clubs, 55 in all; not in it: -; others: ADAP Galo Maringá, EC Bahia, Grêmio Recreativo Barueri, Icasa Futebol Clube, J. Malucelli, Operário Futebol Club, Ypiranga Futebol Clube
 2006	club_list	Danish Second Division: 16 of 22 listed clubs that the database holds (28 listed), 0 other clubs, 16 in all; not in it: Amager Boldklub af 1970, Greve Idrætsforening, Skovlunde Idrætsforening, Stenløse Boldklub, Varde Idrætsforening, Vedbæk Boldklub; others: -
-2006	club_list	Finnish Premier Division: 13 of 14 listed clubs that the database holds (14 listed), 0 other clubs, 13 in all; not in it: AC Oulu; others: -
+2006	club_list	Finnish Premier Division: 9 of 10 listed clubs that the database holds (13 listed), 4 other clubs, 13 in all; not in it: Inter Club; others: FC Haka, FC Inter Turku, FC TPS, MyPa Anjalankoski
+2006	club_list	Japanese J-League 1: 16 of 16 listed clubs that the database holds (18 listed), 2 other clubs, 18 in all; not in it: -; others: JEF United Ichihara Chiba, Ventforet Kofu
+2006	club_list	Norwegian Premier Division: 12 of 12 listed clubs that the database holds (14 listed), 2 other clubs, 14 in all; not in it: -; others: Aalesunds FK, Vålerenga IF
 2006	clubs	bel_third (Belgian Third Division), row hol-bel-75: game 16, table 32 (32 (A 16, B 16))
 2006	clubs	bra_cup (Copa do Brasil), row bra-141: game 71, table 64 (64)
 2006	clubs	bra_nat_third (Campeonato Brasileiro Série C), row bra-86: game 55, table 63 (63)

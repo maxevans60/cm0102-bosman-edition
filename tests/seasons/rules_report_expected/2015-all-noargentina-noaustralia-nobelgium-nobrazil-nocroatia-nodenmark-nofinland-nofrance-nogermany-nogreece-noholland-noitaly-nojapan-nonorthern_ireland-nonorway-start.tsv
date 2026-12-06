@@ -3,10 +3,13 @@
 2015	bench	new_suruga_bank (Suruga Bank Championship), row club-world-527: game 7, table 9 (9)
 2015	bench	sco_lge_cup (Scottish League Cup), row sco-119: game 5, table 7 (7)
 2015	bench	world_club_champ (FIFA Club World Cup), row club-world-268: game 7, table 12 (12)
-2015	club_list	American Major League: 18 of 19 listed clubs that the database holds (20 listed), 2 other clubs, 20 in all; not in it: New York City FC; others: Miami Fusion FC, Tampa Bay Mutiny
+2015	club_list	American Major League: 17 of 17 listed clubs that the database holds (20 listed), 3 other clubs, 20 in all; not in it: -; others: Houston Dynamo, Miami Fusion FC, Tampa Bay Mutiny
 2015	club_list	Irish First Division: 6 of 8 listed clubs that the database holds (8 listed), 2 other clubs, 8 in all; not in it: Drogheda United, Limerick F.C.; others: Finn Harps, Wexford Youths
 2015	club_list	Irish Premier Division: 10 of 12 listed clubs that the database holds (12 listed), 2 other clubs, 12 in all; not in it: Finn Harps, Wexford Youths; others: Drogheda United, Limerick F.C.
+2015	club_list	Korean League: 9 of 9 listed clubs that the database holds (12 listed), 3 other clubs, 12 in all; not in it: -; others: Busan lPark, Seongnam FC, Ulsan Hyundai
 2015	club_list	Portuguese Second League: 23 of 23 listed clubs that the database holds (24 listed), 1 other clubs, 24 in all; not in it: -; others: Equipa B'
+2015	club_list	Swedish First Division: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: IK Frej
+2015	club_list	Swedish Premier Division: 13 of 13 listed clubs that the database holds (16 listed), 3 other clubs, 16 in all; not in it: -; others: Allmänna Idrottsklubben, Falkenbergs FF, Halmstads BK
 2015	clubs	asia_club_champ (AFC Champions League), row club-world-279: game 45, table 32 (32)
 2015	clubs	euro_champ (UEFA European Championship), row int-continental-155: game 0, table 24 (24)
 2015	clubs	euro_champ_qual (UEFA European Championship qualifying), row int-continental-156: game 0, table 53 (53)

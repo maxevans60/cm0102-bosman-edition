@@ -9,9 +9,10 @@
 2018	bench	sco_fa_cup (Scottish Cup), row sco-142: game 5, table 7 (up to 7)
 2018	bench	tur_first (Süper Lig), row rus-tur-180: game 9, table 10 (10 (21-man matchday list from 2017–18))
 2018	bench	world_club_champ (FIFA Club World Cup), row club-world-325: game 7, table 12 (12)
-2018	club_list	American Major League: 22 of 23 listed clubs that the database holds (24 listed), 1 other clubs, 23 in all; not in it: Toronto FC; others: Tampa Bay Mutiny
+2018	club_list	American Major League: 20 of 21 listed clubs that the database holds (23 listed), 3 other clubs, 23 in all; not in it: Toronto FC; others: Miami Fusion FC, Real Salt Lake City, Tampa Bay Mutiny
 2018	club_list	Irish First Division: 8 of 10 listed clubs that the database holds (10 listed), 2 other clubs, 10 in all; not in it: Bray Wanderers, Limerick FC; others: Finn Harps, University College Dublin
 2018	club_list	Irish Premier Division: 8 of 10 listed clubs that the database holds (10 listed), 2 other clubs, 10 in all; not in it: Finn Harps, University College Dublin; others: Bray Wanderers, Limerick FC
+2018	club_list	Swedish First Division: 14 of 14 listed clubs that the database holds (16 listed), 2 other clubs, 16 in all; not in it: -; others: Athletic Eskilstuna, Jönköpings Södra IF
 2018	clubs	african_nations (Africa Cup of Nations), row int-continental-194: game 0, table 24 (24)
 2018	clubs	asia_club_champ (AFC Champions League), row club-world-336: game 51, table 32 (32)
 2018	clubs	asia_nations (AFC Asian Cup), row int-continental-196: game 0, table 24 (24)

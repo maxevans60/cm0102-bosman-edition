@@ -2,8 +2,8 @@
 # tests/seasons/rules_report_check.py --update-expected. Columns: season, kind, text.
 2003	club_list	Irish First Division: 11 of 12 listed clubs that the database holds (12 listed), 1 other clubs, 12 in all; not in it: University College Dublin; others: Dublin City F.C.
 2003	club_list	Irish Premier Division: 9 of 10 listed clubs that the database holds (10 listed), 1 other clubs, 10 in all; not in it: Dublin City F.C.; others: University College Dublin
-2003	club_list	Korean League: 12 of 13 listed clubs that the database holds (13 listed), 0 other clubs, 12 in all; not in it: Incheon United; others: -
 2003	club_list	Polish First Division: 14 of 14 listed clubs that the database holds (14 listed), 2 other clubs, 16 in all; not in it: -; others: Slask Wroclaw, Stomil Olsztyn
+2003	club_list	Russian Premier Division: 14 of 14 listed clubs that the database holds (16 listed), 2 other clubs, 16 in all; not in it: -; others: FK Rostov, Torpedo Metallurg
 2003	clubs	african_nations (African Cup of Nations), row int-continental-29: game 0, table 16 (16)
 2003	clubs	euro_champ (UEFA European Championship), row int-continental-23: game 0, table 16 (16)
 2003	clubs	euro_champ_qual (UEFA European Championship qualifying), row int-continental-24: game 5, table 50 (50)

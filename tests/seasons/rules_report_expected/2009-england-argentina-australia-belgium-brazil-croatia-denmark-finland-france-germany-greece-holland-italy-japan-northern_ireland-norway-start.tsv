@@ -8,7 +8,8 @@
 2009	bench	world_club_champ (FIFA Club World Cup), row club-world-154: game 7, table 12 (12)
 2009	bench	world_cup (FIFA World Cup), row int-world-98: game 7, table 12 (12)
 2009	club_list	Danish Second Division: 16 of 24 listed clubs that the database holds (32 listed), 0 other clubs, 16 in all; not in it: Albertslund Idrætsforening, Boldklubben af 1908, Greve Idrætsforening, Hobro IK, Lillerød Idrætsforening, Otterup Boldklub, Stenløse Boldklub, Tjørring Idrætsforening; others: -
-2009	club_list	Japanese J-League 2: 18 of 19 listed clubs that the database holds (19 listed), 0 other clubs, 18 in all; not in it: New Wave Kitakyushu; others: -
+2009	club_list	Finnish Premier Division: 13 of 13 listed clubs that the database holds (14 listed), 1 other clubs, 14 in all; not in it: -; others: Myllykosken Pallo -47
+2009	club_list	Norwegian First Division: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: Alta IF
 2009	clubs	african_nations (Africa Cup of Nations), row int-continental-95: game 0, table 16 (16 (15 played))
 2009	clubs	asia_club_champ (AFC Champions League), row club-world-165: game 37, table 32 (32)
 2009	clubs	bel_third (Belgian Third Division), row hol-bel-114: game 16, table 37 (37 (A 19, B 18))
