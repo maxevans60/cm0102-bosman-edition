@@ -593,6 +593,12 @@ int season_bra_form_plan(const BraStage *g, int n, BraPlan *p) {
     return p->rounds;
 }
 
+int season_bra_form_tie_in(int weekday) {
+    int in = BRA_TIE_DRAW_DAYS;
+    while ((weekday + in) % 7 != 6) in++;
+    return in;
+}
+
 int season_bra_form_plan_matches(const BraPlan *p, int k) {
     int n = 0;
     for (int r = 0; r < p->rounds; r++)

@@ -137,6 +137,16 @@ int season_bra_form_plan(const BraStage *g, int n, BraPlan *p);
 /* The matches of position k in a plan. */
 int season_bra_form_plan_matches(const BraPlan *p, int k);
 
+/* The days from today (weekday 0 Monday .. 6 Sunday) to the match day of a round of ties of a later stage: the first
+ * Sunday at least BRA_TIE_DRAW_DAYS away. A second leg comes BRA_LEG_DAYS after the first, on a Sunday too. A tie on a
+ * Wednesday met the midweek rounds of the Copa Libertadores (fixture priority +0x3a 7, the state tie 6): each round that
+ * a club of the tie played, added one by one, made FIXTURE_MANAGER::add_fixture 0x5aa680 move the weaker stored tie
+ * (0x5aaa25), and find_new_fixture_date 0x5ab510 tries Wednesday and Tuesday first (the weekday groups at 0x5ab593..
+ * 0x5ab5c5, the search 0x5ab8c3..0x5aba4a), so the tie went to the next Wednesday, into the next round. */
+#define BRA_TIE_DRAW_DAYS 3
+#define BRA_LEG_DAYS 7
+int season_bra_form_tie_in(int weekday);
+
 /* The forms. */
 extern const BraForm season_bra_forms[];
 extern const int season_bra_form_count;
