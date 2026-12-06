@@ -69,3 +69,13 @@ NFN(0054c5b0, 2, 1, U32, 0)   /* Date::add_days, thiscall (out, days) */
 NFN(00417c10, 2, 1, U32, 0)   /* Date::operator=, thiscall (result, src) */
 /* utils.cpp */
 NFN(0090cfc0, 1, 0, U32, 2)   /* utils_random, cdecl (range) */
+/* match_eng.cpp and match_pl.cpp (N2 A2, native copies made at build time by tools/native/native_tr.py from the
+ * list tools/native/nmatch_pass.txt) */
+NFN(006c6a30, 8, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_best_pass_receiver, thiscall (engine; 8 words) */
+NFN(006bce80, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::choose_move_cell, thiscall (engine; player, col, row, flags) */
+NFN(006f9f90, 6, 1, U32, 0)   /* MATCH_PLAYER::is_cell_in_view, thiscall (player; 6 words) */
+NFN(006bc030, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE::choose_marking_target, thiscall (engine; player) */
+NFN(006c30e0, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_nearest_outfield_player, thiscall (engine; 4 words) */
+NFN(006c3950, 4, 1, F64, 0)   /* CM3_MATCH_ENGINE::min_outfield_distance_to_cell, thiscall (engine; 4 words) */
+NFN(006c3a00, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::count_players_near_cell, thiscall (engine; 4 words) */
+NFN(006c3010, 3, 1, U32, 0)   /* CM3_MATCH_ENGINE::is_closest_teammate_to_cell, thiscall (engine; player, col, row) */

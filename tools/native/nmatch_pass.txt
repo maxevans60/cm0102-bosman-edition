@@ -1,0 +1,49 @@
+# N2 slice A2: find_best_pass_receiver 0x6c6a30 and the hot engine helpers near it (native_tr.py).
+# root: a function of the native set (native_set.h), entered from recompiled code. inline: a copy called only from
+# the copies here. Callees not listed run recompiled; _ftol and utils_random are handled by the tool.
+root 006c6a30   # CM3_MATCH_ENGINE::find_best_pass_receiver
+root 006bce80   # CM3_MATCH_ENGINE::choose_move_cell
+root 006f9f90   # MATCH_PLAYER::is_cell_in_view
+root 006bc030   # CM3_MATCH_ENGINE::choose_marking_target
+root 006c30e0   # CM3_MATCH_ENGINE::find_nearest_outfield_player
+root 006c3950   # CM3_MATCH_ENGINE::min_outfield_distance_to_cell
+root 006c3a00   # CM3_MATCH_ENGINE::count_players_near_cell
+root 006c3010   # CM3_MATCH_ENGINE::is_closest_teammate_to_cell
+inline 006f09b0
+inline 0070dfa0
+inline 0070df40
+inline 0070def0
+inline 0070df20
+inline 00714d30
+inline 007163c0
+inline 005b5270
+inline 00547810
+inline 00547840
+inline 006e1cd0
+inline 006f5b20
+inline 006cb780
+inline 006f4650
+inline 006fa1e0
+inline 006fa140
+inline 006cb9b0
+inline 006cbad0
+inline 00713e90
+inline 006cb6c0
+inline 006bd5b0
+inline 006cbc00
+inline 006c2be0
+inline 00716270
+inline 00716310
+inline 007160f0
+inline 007163f0
+inline 005b57c0
+inline 005b58e0
+inline 006c38f0
+inline 007103c0
+inline 00715f30
+# A1's functions (claude/nm-core2): copies here until that branch merges, then c_ calls
+inline 00717410
+inline 006c38c0
+inline 006c4130
+# _CIpow 0x945ff0: takes st0 and st1, leaves the power (fxch, fstp at 0x945ff3, 0x945ff5, then 0x946012)
+x87 00945ff0 -1
