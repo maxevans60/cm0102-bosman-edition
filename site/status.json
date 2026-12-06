@@ -5,6 +5,7 @@
    "found": "",
    "id": "F001",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A match showed \"match_man..cpp 1225\" because a reserve side listed one player in many squad places.",
    "version": "0.7.0"
@@ -14,6 +15,7 @@
    "found": "",
    "id": "F002",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A match showed \"match_man..cpp 1225\" because a loan from a club to its own reserve side put the player in the squad twice.",
    "version": "0.7.2"
@@ -23,6 +25,7 @@
    "found": "",
    "id": "F003",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The MLS All Star match showed \"match_man..cpp 1225\" because one club was listed twice, so its players appeared twice in the squad.",
    "version": "0.7.2"
@@ -32,6 +35,7 @@
    "found": "",
    "id": "F004",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game said \"You have only selected ten outfield players\" because a squad place held a stand in player who no longer existed.",
    "version": "0.6.1"
@@ -41,6 +45,7 @@
    "found": "",
    "id": "F005",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Matches of the Senegal, Ivory Coast and DR Congo under 21 sides showed an error box because their squads held almost no eligible players.",
    "version": "0.7.0"
@@ -50,6 +55,7 @@
    "found": "",
    "id": "F006",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Portugal fielded only 10 players in a Nations League match because the game never picked its squad for that match after a load.",
    "version": "0.7.0"
@@ -59,6 +65,7 @@
    "found": "",
    "id": "F007",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "West Bromwich Albion fielded 9 players in a Europa League match because qualifiers on consecutive days kept 20 players on international duty.",
    "version": "0.7.0"
@@ -68,6 +75,7 @@
    "found": "",
    "id": "F008",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Holland senior side had too few players because the Olympic squad took 16 of its players just before a senior match.",
    "version": "0.7.0"
@@ -77,6 +85,7 @@
    "found": "",
    "id": "F009",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Reserve and friendly matches showed an error box because a club had all 50 squad places full with young players, most away on duty.",
    "version": "0.7.2"
@@ -86,6 +95,7 @@
    "found": "",
    "id": "F010",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A reserve match showed an error box because Albion Rovers had a full squad with too few players under 21 to field a reserve side.",
    "version": "0.6.2"
@@ -95,6 +105,7 @@
    "found": "",
    "id": "F011",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Auxerre fielded 7 players in a UEFA Cup match because the team pick kept registered players back for the next fixture.",
    "version": "0.6.0"
@@ -104,6 +115,7 @@
    "found": "",
    "id": "F012",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Rijeka reserve match showed an error box because the club loaned out three of its four goalkeepers.",
    "version": "0.6.0"
@@ -113,6 +125,7 @@
    "found": "",
    "id": "F013",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "KF Egnatia fielded 9 players in a Europa League match because most players were not registered for Europe or were on duty with Albania.",
    "version": "0.7.0"
@@ -122,6 +135,7 @@
    "found": "",
    "id": "F014",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Liverpool could not field a full side in the UEFA Cup because a match fell the day after an international date.",
    "version": "0.7.0"
@@ -131,6 +145,7 @@
    "found": "",
    "id": "F015",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Wolfsburg fielded 9 players in a Champions League match that a fixture clash moved to before the squad registration deadline.",
    "version": "0.7.0"
@@ -140,6 +155,7 @@
    "found": "",
    "id": "F016",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "National under 21 sides such as the United States could not field 11 players because the game added no stand in players for them.",
    "version": "0.7.0"
@@ -149,6 +165,7 @@
    "found": "",
    "id": "F017",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An error box \"contract_manager..cpp 5941\" came when a loan ended because the player's main contract was already removed.",
    "version": "0.6.0"
@@ -158,6 +175,7 @@
    "found": "",
    "id": "F018",
    "issues": [],
+   "kind": "game",
    "status": "open",
    "summary": "An error box \"Database..cpp 17353\" came during transfer news because a player had a contract but no club. The cause is not proved.",
    "version": "0.7.2"
@@ -167,6 +185,7 @@
    "found": "",
    "id": "F019",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An error box \"discipline..cpp 1149\" came because an international ban was filed under a nationality the player later changed.",
    "version": "0.6.0"
@@ -176,6 +195,7 @@
    "found": "",
    "id": "F020",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An error box \"discipline..cpp 1149\" came after a load because the Oceania ruling body was missing once Australia moved to Asia.",
    "version": "0.6.0"
@@ -185,6 +205,7 @@
    "found": "",
    "id": "F021",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A cup match showed \"ruling_body..cpp 661\" because an Irish player on loan in Northern Ireland carried a held ban into the All Ireland cup.",
    "version": "0.6.0"
@@ -194,6 +215,7 @@
    "found": "",
    "id": "F022",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Call up news showed \"news..cpp 7797\" because a national squad listed one player in three places.",
    "version": "0.6.0"
@@ -205,6 +227,7 @@
    "issues": [
     159
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Moving a loaned player between a club and its reserve side by hand put him in two squad places and showed \"match_man..cpp 1225\".",
    "version": "0.7.3"
@@ -214,6 +237,7 @@
    "found": "",
    "id": "F024",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Every 2005 start showed \"Database..cpp 13471\" because the Polish First Division had 15 clubs for 16 places, so a fixture had no home club.",
    "version": "0.7.0"
@@ -223,6 +247,7 @@
    "found": "",
    "id": "F025",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The June 2028 season change showed \"ita_ser_c2a..cpp 551\" because an Italian Serie C2 group had the wrong number of clubs.",
    "version": "0.7.0"
@@ -232,6 +257,7 @@
    "found": "",
    "id": "F026",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Irish leagues showed an error box because the data named Bray Wanderers differently, so the Premier Division had 11 clubs.",
    "version": "0.7.0"
@@ -241,6 +267,7 @@
    "found": "",
    "id": "F027",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Belgian top three divisions stopped at the 2026 season change because two divisions held 17 clubs where 18 were needed.",
    "version": "0.7.0"
@@ -250,6 +277,7 @@
    "found": "",
    "id": "F028",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new game with the Swedish extra division showed \"swe_second..cpp 656\" because a regional group had fewer clubs than the game expected.",
    "version": "0.7.0"
@@ -259,6 +287,7 @@
    "found": "",
    "id": "F029",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2010/11 season change in Croatia showed \"cro_a2b..cpp 446\" because the Druga HNL South had no clubs left.",
    "version": "0.7.3"
@@ -268,6 +297,7 @@
    "found": "",
    "id": "F030",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Croatian league stopped after a save and load because the table of the Druga HNL South was lost at the load.",
    "version": "0.7.3"
@@ -279,6 +309,7 @@
    "issues": [
     155
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Portugal showed \"por_second_b..cpp 419\" at the 2003/04 season change because the game counted the Segunda B clubs several times.",
    "version": "0.7.3"
@@ -288,6 +319,7 @@
    "found": "",
    "id": "F032",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Portuguese and Turkish lower divisions showed an error box because clubs moved into a regional division kept the region of their old division.",
    "version": "0.7.3"
@@ -297,6 +329,7 @@
    "found": "",
    "id": "F033",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Belgian third division and Brazilian regional leagues showed an error box because a club moved in had no group set.",
    "version": "0.7.3"
@@ -306,6 +339,7 @@
    "found": "",
    "id": "F034",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Belgian Third Division showed \"bel_third..cpp 1642\" because a barred under 23 side held a play off place and no club took its place.",
    "version": "0.7.0"
@@ -315,6 +349,7 @@
    "found": "",
    "id": "F035",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Polish leagues stopped after 2074/75 because two clubs level on points both counted as promoted and the play off lost a club.",
    "version": "0.7.0"
@@ -324,6 +359,7 @@
    "found": "",
    "id": "F036",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Polish leagues stopped at the end of 2200/01 because the play off started while one league match was still to play.",
    "version": "0.7.0"
@@ -335,6 +371,7 @@
    "issues": [
     153
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Northern Irish leagues did not start 2019/20 because two matches moved to the day of the league split were never played.",
    "version": "0.7.3"
@@ -344,6 +381,7 @@
    "found": "",
    "id": "F038",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Northern Irish league stopped in April 2021 with \"nir_first.cpp 610\" because the season without relegation still held a play off.",
    "version": "0.8.0"
@@ -353,6 +391,7 @@
    "found": "",
    "id": "F039",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Turkish second division showed \"tur_second_b.cpp 469\" because a match count from an earlier season stayed, so its groups never finished.",
    "version": "0.8.0"
@@ -362,6 +401,7 @@
    "found": "",
    "id": "F040",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Leagues in Finland, Argentina, Russia and Sweden stopped at the season change because they kept wrong match counts or dates.",
    "version": "0.8.0"
@@ -371,6 +411,7 @@
    "found": "",
    "id": "F041",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Long games stopped moving seasons on after 2099 because the season tables had no rows for those years.",
    "version": "0.7.0"
@@ -380,6 +421,7 @@
    "found": "",
    "id": "F042",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Irish Super Cup stopped after some decades because one club took two of its four places when Ireland had fewer European places.",
    "version": "0.7.0"
@@ -389,6 +431,7 @@
    "found": "",
    "id": "F043",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Setanta Sports Cup missed editions after the 2003 calendar move, and the Eerste Divisie changed season 60 days late.",
    "version": "0.7.3"
@@ -398,6 +441,7 @@
    "found": "",
    "id": "F044",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Leagues in Argentina and Poland showed \"league..cpp 3214\" because a fixture belonged to a stage the league did not have.",
    "version": "0.8.0"
@@ -407,6 +451,7 @@
    "found": "",
    "id": "F045",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game closed in Belgian seasons of 2017 and 2026 because the Belgian third division read a stage it did not have.",
    "version": "0.8.0"
@@ -416,6 +461,7 @@
    "found": "",
    "id": "F046",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new game showed \"league..cpp 532\" because the Croatian second tier South was set up with no clubs.",
    "version": "0.7.3"
@@ -425,6 +471,7 @@
    "found": "",
    "id": "F047",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A load showed \"league_stage..cpp 533\" because a league or Nations League group of one club saved no row for it.",
    "version": "0.6.0"
@@ -434,6 +481,7 @@
    "found": "",
    "id": "F048",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Serie B in 2018 showed \"Disk I/O Error file_llist.CPP 101\" because its fixed fixture list overflowed its memory and damaged other data.",
    "version": "0.7.2"
@@ -443,6 +491,7 @@
    "found": "",
    "id": "F049",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2025 start with J3 clubs crashed because the J2 grew to 40 clubs while its head to head lists still had room for 20.",
    "version": "0.8.0"
@@ -452,6 +501,7 @@
    "found": "",
    "id": "F050",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An error box \"comp_util..cpp 241\" came because the American A League held no clubs after MLS took all 18 in 2026.",
    "version": "0.7.3"
@@ -461,6 +511,7 @@
    "found": "",
    "id": "F051",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2008/09 Irish Cup showed \"comp_util..cpp 241\" because the Northern Irish lower division had 11 clubs where the cup needed 12.",
    "version": "0.7.3"
@@ -472,6 +523,7 @@
    "issues": [
     157
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "MLS held 12 clubs in 2002 and 29 in 2025 and 2026 because the club count followed the database and not real history.",
    "version": "0.7.3"
@@ -481,6 +533,7 @@
    "found": "",
    "id": "F053",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Coppa Italia showed \"Cup.cpp 1187\" because one Serie C1 club was entered twice.",
    "version": "0.6.0"
@@ -490,6 +543,7 @@
    "found": "",
    "id": "F054",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Leinster Cup showed \"Cup.cpp 1187\" because a club from the previous edition stayed in the list and was entered twice.",
    "version": "0.6.0"
@@ -499,6 +553,7 @@
    "found": "",
    "id": "F055",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Russian Cup showed \"Cup.cpp 1187\" at the start of 2010/11 because it still held the 2009 edition.",
    "version": "0.6.0"
@@ -508,6 +563,7 @@
    "found": "",
    "id": "F056",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Polish Cup showed an error box because a cup place stayed empty when the October 2003 data had too few top division clubs.",
    "version": "0.6.0"
@@ -517,6 +573,7 @@
    "found": "",
    "id": "F057",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Domestic cups in several nations showed an error box because the game could not find enough clubs to fill a fixed number of entrants.",
    "version": "0.6.x"
@@ -526,6 +583,7 @@
    "found": "",
    "id": "F058",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The FA Cup showed an error box because the National League had fewer clubs than places, so some places held no real club.",
    "version": "0.6.0"
@@ -535,6 +593,7 @@
    "found": "",
    "id": "F059",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Coppa Italia Serie C showed \"Cup.cpp 149\" because smaller Serie C2 groups left empty cup places.",
    "version": "0.6.0"
@@ -544,6 +603,7 @@
    "found": "",
    "id": "F060",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Segunda play off showed \"Cup..cpp 1278\" because both legs of one tie fell on the same day.",
    "version": "0.7.0"
@@ -553,6 +613,7 @@
    "found": "",
    "id": "F061",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A cup round showed \"Cup..cpp 1278\" because the draw moved on day by day while the first leg date passed, so no matches were made.",
    "version": "0.7.0"
@@ -562,6 +623,7 @@
    "found": "",
    "id": "F062",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A cup tie showed \"Cup..cpp 1278\" because of a fixture date near the current day. The exact cause is not stated.",
    "version": "0.7.0"
@@ -571,6 +633,7 @@
    "found": "",
    "id": "F063",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The OFC World Cup qualifier showed \"Cup..cpp 1450\" because a level preliminary tie asked for a third match.",
    "version": "0.7.2"
@@ -580,6 +643,7 @@
    "found": "",
    "id": "F064",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A play off final showed \"Cup..cpp 1450\" because a level final went to replays, with no extra time or penalties set.",
    "version": "0.6.0"
@@ -589,6 +653,7 @@
    "found": "",
    "id": "F065",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2020/21 Champions League showed \"european_cup..cpp 1036\" because a preliminary round gave both clubs a bye, so 33 clubs reached 32 group places.",
    "version": "0.7.0"
@@ -598,6 +663,7 @@
    "found": "",
    "id": "F066",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A cup in 2024 showed \"Date..cpp 52\" because its format row had no rounds, so every round got an empty date.",
    "version": "0.7.0"
@@ -607,6 +673,7 @@
    "found": "",
    "id": "F067",
    "issues": [],
+   "kind": "game",
    "status": "open",
    "summary": "A Copa Merconorte group game showed \"Database..cpp 13471\" because the home club was missing, probably an MLS club the game could not find.",
    "version": "0.7.2"
@@ -616,6 +683,7 @@
    "found": "",
    "id": "F068",
    "issues": [],
+   "kind": "game",
    "status": "open",
    "summary": "A fixture showed \"fix_man..cpp 3272\" because a match had no home or away team. The cause is not found.",
    "version": "0.7.3"
@@ -625,6 +693,7 @@
    "found": "",
    "id": "F069",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "European qualifying showed \"Database..cpp 13471\" because groups were larger than the number of teams, so some fixtures had no team.",
    "version": "0.7.0"
@@ -634,6 +703,7 @@
    "found": "",
    "id": "F070",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Euro 2020 and Euro 2028 qualifying showed an error box because the tournament had no host nation.",
    "version": "0.7.0"
@@ -643,6 +713,7 @@
    "found": "",
    "id": "F071",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Confederations Cup showed \"fifa_confed..cpp 870\" because no host was found for a year the game had no edition for.",
    "version": "0.6.0"
@@ -652,6 +723,7 @@
    "found": "",
    "id": "F073",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Intertoto Cup and UEFA Cup draws showed an error box because an unplayed cup had no clubs and the draw left a club out.",
    "version": "0.7.0"
@@ -661,6 +733,7 @@
    "found": "2026-10-18",
    "id": "F074",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The European Championship showed an error box because its team list held 15 teams for 16 places, so one group place held no real team.",
    "version": "0.6.0"
@@ -670,6 +743,7 @@
    "found": "",
    "id": "F075",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Euro 2028 showed an error box because its qualifying left places empty and a club with no nation went into a group.",
    "version": "0.6.0"
@@ -679,6 +753,7 @@
    "found": "",
    "id": "F076",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The World Cup showed \"world_cup..cpp 1438\" because a qualifier ended after the finals draw, so 31 teams went into 32 places.",
    "version": "0.6.0"
@@ -688,6 +763,7 @@
    "found": "",
    "id": "F077",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game hung during the 2002 World Cup draw because the seeding pots held leftover data and one pot had too few places.",
    "version": "0.7.0"
@@ -699,6 +775,7 @@
    "issues": [
     207
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "International finals stopped, with a draw date in 2199 or 2200, because the table held no later edition of the tournament.",
    "version": "0.7.0"
@@ -708,6 +785,7 @@
    "found": "",
    "id": "F079",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Oceania qualifiers showed \"virtual_staff..cpp 195\" because Timor had no continent and no players.",
    "version": "0.7.0"
@@ -717,6 +795,7 @@
    "found": "",
    "id": "F080",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "International qualifiers moved off international dates, and two groups shared one stadium on the same day.",
    "version": "0.7.0"
@@ -726,6 +805,7 @@
    "found": "",
    "id": "F081",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Copa Libertadores seeding showed \"conmebol_liber..cpp 663\" because a long news item overwrote game data.",
    "version": "0.7.0"
@@ -738,6 +818,7 @@
     96,
     134
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "A load showed \"Unable to find the index\" because the save lacked its season data.",
    "version": "0.6.1"
@@ -747,6 +828,7 @@
    "found": "",
    "id": "F083",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new game on the October 2026 database showed \"Database..cpp 13126\" because four Spanish clubs had two records each and one was not updated.",
    "version": "0.7.3"
@@ -756,6 +838,7 @@
    "found": "",
    "id": "F084",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A match showed \"virtual_staff..cpp 195\" because a club had fewer than 15 players and got no stand in players.",
    "version": "0.6.0"
@@ -765,6 +848,7 @@
    "found": "",
    "id": "F085",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Argentine second division showed \"virtual_staff..cpp 195\" because it added a club with no nation and no players.",
    "version": "0.6.0"
@@ -774,6 +858,7 @@
    "found": "",
    "id": "F086",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The French amateur division showed \"virtual_staff..cpp 195\" in a 2025/26 start because it filled its last group with clubs that did not exist.",
    "version": ""
@@ -783,6 +868,7 @@
    "found": "",
    "id": "F087",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Danish Cup showed \"den_cup..cpp 75\" because clubs with no division left the cup short of entrants.",
    "version": "0.6.0"
@@ -792,6 +878,7 @@
    "found": "",
    "id": "F088",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new game showed \"Database..cpp 1844\" because the game reserved too little room for staff in the database.",
    "version": "0.6.0"
@@ -801,6 +888,7 @@
    "found": "",
    "id": "F090",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A load in July 2003 stopped with a full heap because the Asian Cup qualifying used the Nations League's record.",
    "version": "0.8.0"
@@ -810,6 +898,7 @@
    "found": "",
    "id": "F091",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The OFC Champions League 2022 never started because the game waited for the wrong year.",
    "version": "0.8.0"
@@ -819,6 +908,7 @@
    "found": "",
    "id": "F092",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The AFC Champions League Two showed an error box at its season end because it held empty club places.",
    "version": "0.8.0"
@@ -828,6 +918,7 @@
    "found": "",
    "id": "F093",
    "issues": [],
+   "kind": "game",
    "status": "open",
    "summary": "The Copa Libertadores can show an error box because a club with no cup place enters when its qualifying holds no club.",
    "version": "0.8.0"
@@ -837,6 +928,7 @@
    "found": "",
    "id": "F094",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Brazilian continental places went to small clubs because the game cleared each club's last division before it gave out the places.",
    "version": "0.8.0"
@@ -846,6 +938,7 @@
    "found": "",
    "id": "F095",
    "issues": [],
+   "kind": "game",
    "status": "open",
    "summary": "The game showed \"Disk I/O Error file_llist 177\" in a test run with inflation on. The cause is not known.",
    "version": "0.8.0"
@@ -855,6 +948,7 @@
    "found": "",
    "id": "F096",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A game in the year 2222 stopped with a full heap because the free memory was split into pieces too small for a large request.",
    "version": "0.7.0"
@@ -864,6 +958,7 @@
    "found": "",
    "id": "F097",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Russian Premier League of 2020 stopped with a full heap because a World Cup or Euro added one match day too many.",
    "version": "0.8.0"
@@ -873,6 +968,7 @@
    "found": "",
    "id": "F098",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Belgian season start of 2021 stopped with a full heap because the third division wrote one byte outside its memory.",
    "version": "0.8.0"
@@ -882,6 +978,7 @@
    "found": "",
    "id": "F099",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A test build showed \"club_records..cpp 1265\" because the Dutch second division read the wrong data for its league from 2005/06.",
    "version": "0.7.3"
@@ -891,6 +988,7 @@
    "found": "",
    "id": "F100",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Finalissima match showed \"club_records..cpp 794\" because a national side's match had no player statistics.",
    "version": "0.6.0"
@@ -900,6 +998,7 @@
    "found": "",
    "id": "F101",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An MLS play off shoot out showed \"match_pl..cpp 4885\" because the penalty taker was no player after the kick counter ran over.",
    "version": "0.6.0"
@@ -909,6 +1008,7 @@
    "found": "",
    "id": "F102",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "EFL Trophy news showed \"match_stats.CPP 234\" because a group stage item had no fixture.",
    "version": "0.6.0"
@@ -918,6 +1018,7 @@
    "found": "",
    "id": "F103",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Screens showed \"Area..cpp 507\" when a January day held many Brazilian state fixtures or a menu had more than 24 items.",
    "version": "0.6.x"
@@ -927,6 +1028,7 @@
    "found": "",
    "id": "F104",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2009/10 start showed \"Disk Space Error file_llist.cpp 161\" because the game read an injury record it had not filled yet.",
    "version": "0.6.x"
@@ -936,6 +1038,7 @@
    "found": "",
    "id": "F105",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game closed in the Argentine leagues because a loop read a cup stage as a league group.",
    "version": "0.7.3"
@@ -947,6 +1050,7 @@
    "issues": [
     132
    ],
+   "kind": "game",
    "status": "open",
    "summary": "The game can close during transfers when an offer or a part exchange player has no club. The cause is not known.",
    "version": "0.8.0"
@@ -956,6 +1060,7 @@
    "found": "",
    "id": "F107",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Saves and loads showed error boxes when a save lacked its season data, passed 999 parts or 2 GB, or a language file was missing.",
    "version": "0.6.1"
@@ -965,6 +1070,7 @@
    "found": "",
    "id": "F108",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Linux AppImage crashed after the window opened, and the Mac version hung, because of a fault in the bundled SDL library.",
    "version": "0.6.1"
@@ -974,6 +1080,7 @@
    "found": "",
    "id": "F109",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "MLS showed \"usa_mls..cpp 1819\" because a club in the league was not one of the original 12 clubs.",
    "version": "0.6.0"
@@ -983,6 +1090,7 @@
    "found": "",
    "id": "F110",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Super cups in Spain, Portugal and Italy showed an error box because a nation that was not loaded still had its competitions made.",
    "version": "0.7.2"
@@ -992,6 +1100,7 @@
    "found": "",
    "id": "F111",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Awards showed \"nation_awards..cpp 1624\" because a team of the season was asked for an Italian Serie C2 group that had ended.",
    "version": "0.7.x"
@@ -1001,6 +1110,7 @@
    "found": "",
    "id": "F112",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A test run with the fix off showed \"fin_first..cpp 1344\" because a second team was held in the Finnish First Division.",
    "version": "0.7.0"
@@ -1012,6 +1122,7 @@
    "issues": [
     198
    ],
+   "kind": "game",
    "status": "open",
    "summary": "The squad number screen showed no players and the game could not go on. The cause is not known.",
    "version": "0.7.3"
@@ -1023,6 +1134,7 @@
    "issues": [
     162
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Text typed in the News filter box showed \"search_eng..cpp 881\".",
    "version": "0.7.3"
@@ -1034,6 +1146,7 @@
    "issues": [
     151
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game closed in June 2008 during Processing Competitions because an older version had set up the OFC Nations Cup 2008 differently.",
    "version": "0.7.1"
@@ -1048,6 +1161,7 @@
     96,
     100
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game closed at a save, and the save then would not load with \"index..cpp 5809\", because its season data was missing.",
    "version": "0.6.1"
@@ -1057,6 +1171,7 @@
    "found": "2026-12-05",
    "id": "F117",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "No box came yet, but a loan line in a season database put a player in his own club's squad twice.",
    "version": "0.8.0"
@@ -1066,6 +1181,7 @@
    "found": "2026-12-05",
    "id": "F118",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "An error box \"Database..cpp 17353\" came because a season database loan line put a coach in a squad or left a player clubless.",
    "version": "0.8.0"
@@ -1075,6 +1191,7 @@
    "found": "2026-12-06",
    "id": "F119",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Campeonato Paranaense and Paulista ended with no champion because a later tie moved past the season end after Libertadores clashes.",
    "version": "0.8.0"
@@ -1084,6 +1201,7 @@
    "found": "2026-12-06",
    "id": "F120",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check reported missing league formats after a checkpoint load because the format notes were not kept in the save.",
    "version": "0.8.0"
@@ -1093,6 +1211,7 @@
    "found": "2026-12-06",
    "id": "F121",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check asked for a 2. Bundesliga play off against the 3. Liga when the German regional divisions were not in the game.",
    "version": "0.8.0"
@@ -1102,6 +1221,7 @@
    "found": "2026-12-06",
    "id": "F122",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Campeonato Carioca 2021 ended in June, after the season end, because its stages played one after another, unlike real life.",
    "version": "0.8.0"
@@ -1111,6 +1231,7 @@
    "found": "2026-12-06",
    "id": "F124",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check reported a stage error in the Eerste Divisie play offs, but the game state was correct.",
    "version": "0.8.0"
@@ -1120,6 +1241,7 @@
    "found": "2026-12-06",
    "id": "F127",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The rules report showed 0 clubs for some domestic cups because it read a count that these cups leave empty by design.",
    "version": "0.8.0"
@@ -1129,6 +1251,7 @@
    "found": "2026-12-06",
    "id": "F128",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The rules report gave the size of one group as the club count of the Brazilian Série C.",
    "version": "0.8.0"
@@ -1138,6 +1261,7 @@
    "found": "2026-12-06",
    "id": "F129",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The rules report showed 0 clubs for the OFC Champions League because its clubs sit in a chain of stages.",
    "version": "0.8.0"
@@ -1147,6 +1271,7 @@
    "found": "2026-12-06",
    "id": "F130",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check could not find the rows of new 0.8.0 cups such as the Copa do Nordeste because it used wrong file names.",
    "version": "0.8.0"
@@ -1156,6 +1281,7 @@
    "found": "2026-12-06",
    "id": "F131",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check compared the Brazilian divisions of a new game with the wrong season, so the club counts did not match.",
    "version": "0.8.0"
@@ -1165,6 +1291,7 @@
    "found": "2026-12-06",
    "id": "F132",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The new cups of 0.8.0, such as the Copa do Nordeste, named 7 substitutes where their rules give 12.",
    "version": "0.8.0"
@@ -1174,6 +1301,7 @@
    "found": "2026-12-06",
    "id": "F133",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Four clubs of the Russian First Division 2020/21 played no match because the game found dates for too few rounds.",
    "version": "0.8.0"
@@ -1183,6 +1311,7 @@
    "found": "2026-12-06",
    "id": "F134",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2007 start left GIF Sundsvall and IFK Norrköping out of the Allsvenskan because calendar year leagues took the next season's club list.",
    "version": "0.8.0"
@@ -1192,6 +1321,7 @@
    "found": "2026-12-06",
    "id": "F135",
    "issues": [],
+   "kind": "test tool",
    "status": "fixed",
    "summary": "The test check reported a stall of the OFC Champions League in 2020/21, a season with no edition. The game had no fault.",
    "version": "0.8.1"
@@ -1201,6 +1331,7 @@
    "found": "2026-12-06",
    "id": "F136",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Copa do Nordeste stopped from 2018 because knockout rounds dated in the year before the edition never got matches.",
    "version": "0.8.1"
@@ -1210,6 +1341,7 @@
    "found": "2026-12-06",
    "id": "F137",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Taça da Liga of 2022 held 35 clubs where it has 34 because a club left out of the draw stayed in its list.",
    "version": "0.8.1"
@@ -1217,10 +1349,11 @@
   {
    "fixed_in": "0.1.0",
    "found": "2026-10-14",
-   "id": "F138",
+   "id": "F141",
    "issues": [
     7
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "On the Offer Contract screen one click on a plus or minus button ran the value to its limit.",
    "version": "0.1.0"
@@ -1228,10 +1361,11 @@
   {
    "fixed_in": "0.1.0",
    "found": "2026-10-14",
-   "id": "F139",
+   "id": "F142",
    "issues": [
     8
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "In widescreen the tactics screen showed dotted circles and short dashes across the screen.",
    "version": "0.1.0"
@@ -1239,10 +1373,11 @@
   {
    "fixed_in": "0.1.0",
    "found": "2026-10-14",
-   "id": "F140",
+   "id": "F143",
    "issues": [
     9
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "In widescreen the possession bar was drawn under the commentary box.",
    "version": "0.1.0"
@@ -1250,10 +1385,11 @@
   {
    "fixed_in": "0.1.0",
    "found": "2026-10-14",
-   "id": "F141",
+   "id": "F144",
    "issues": [
     10
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "One click on a scroll arrow could scroll many rows.",
    "version": "0.1.0"
@@ -1261,10 +1397,11 @@
   {
    "fixed_in": "0.2.0",
    "found": "2026-10-14",
-   "id": "F142",
+   "id": "F145",
    "issues": [
     25
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "In widescreen a click on a name in the news did not open it.",
    "version": "0.1.0"
@@ -1272,10 +1409,11 @@
   {
    "fixed_in": "0.3.0",
    "found": "2026-10-15",
-   "id": "F143",
+   "id": "F146",
    "issues": [
     26
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "On Windows the Back and full screen shortcuts used the Windows key.",
    "version": "0.2.0"
@@ -1283,10 +1421,11 @@
   {
    "fixed_in": "0.5.0",
    "found": "2026-10-16",
-   "id": "F144",
+   "id": "F147",
    "issues": [
     58
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game used a full processor core while it waited for input.",
    "version": "0.4.0"
@@ -1294,10 +1433,11 @@
   {
    "fixed_in": "0.5.0",
    "found": "2026-10-16",
-   "id": "F145",
+   "id": "F148",
    "issues": [
     59
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Database button listed custom databases in an order that jumped back and forth between seasons.",
    "version": "0.4.0"
@@ -1305,10 +1445,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-10-23",
-   "id": "F146",
+   "id": "F149",
    "issues": [
     68
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Two clubs from the same nation were drawn against each other in Champions League qualifying.",
    "version": "0.5.1"
@@ -1316,8 +1457,9 @@
   {
    "fixed_in": "0.6.1",
    "found": "2026-10-29",
-   "id": "F147",
+   "id": "F150",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Screens showed the 2001 division names for later seasons.",
    "version": "0.6.0"
@@ -1325,8 +1467,9 @@
   {
    "fixed_in": "0.6.1",
    "found": "2026-10-29",
-   "id": "F148",
+   "id": "F151",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A goalkeeper's profile did not show the Goalkeeping group in languages other than English.",
    "version": "0.6.0"
@@ -1334,8 +1477,9 @@
   {
    "fixed_in": "0.6.1",
    "found": "2026-10-29",
-   "id": "F149",
+   "id": "F152",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Mac disk image showed the Bosman Edition name twice.",
    "version": "0.6.0"
@@ -1343,11 +1487,12 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-10-29",
-   "id": "F150",
+   "id": "F153",
    "issues": [
     92,
     110
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Polish Ekstraklasa kept the 2001/02 split into two groups when a game started in 2025/26.",
    "version": "0.6.0"
@@ -1355,8 +1500,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F151",
+   "id": "F154",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Every Suruga Bank Championship final was the same two clubs.",
    "version": "0.6.1"
@@ -1364,8 +1510,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F152",
+   "id": "F155",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "World club competitions did not always take the real continental champions.",
    "version": "0.6.1"
@@ -1373,8 +1520,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F153",
+   "id": "F156",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The competition history showed a year twice and missed editions in late starts.",
    "version": "0.6.1"
@@ -1382,8 +1530,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F154",
+   "id": "F157",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "National sides kept old nation names in older saves.",
    "version": "0.6.1"
@@ -1391,8 +1540,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F155",
+   "id": "F158",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A competition with European winners was named Asian Cup Quals.",
    "version": "0.6.1"
@@ -1400,8 +1550,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F156",
+   "id": "F159",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The OFC Nations Cup did not play its real formats.",
    "version": "0.6.1"
@@ -1409,8 +1560,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F157",
+   "id": "F160",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "World Cup qualifying left out many small nations.",
    "version": "0.6.1"
@@ -1418,8 +1570,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F158",
+   "id": "F161",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "National teams without a manager had nearly empty squads.",
    "version": "0.6.1"
@@ -1427,8 +1580,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F159",
+   "id": "F162",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Club balances above about 2.1 billion showed wrong values, and very rich computer clubs got wrong transfer budgets.",
    "version": "0.6.1"
@@ -1436,8 +1590,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F160",
+   "id": "F163",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "International caps and goals started again at zero after 255, and the club info screen named the wrong most capped player.",
    "version": "0.7.0"
@@ -1445,8 +1600,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F161",
+   "id": "F164",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In long games the Africa Cup of Nations, Copa America and Asian Cup stopped years before the end of their real list of editions.",
    "version": "0.7.0"
@@ -1454,8 +1610,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F162",
+   "id": "F165",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In games played past 2037 the leagues lost their promotion, relegation and play off rules.",
    "version": "0.7.0"
@@ -1463,8 +1620,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F163",
+   "id": "F166",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In games played past 2099 cups, cup groups and new cups used the format of the start year.",
    "version": "0.7.0"
@@ -1472,8 +1630,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F164",
+   "id": "F167",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In very long games the Gold Cup hosts stopped in 2031 and other finals had no host after their table ended.",
    "version": "0.7.0"
@@ -1481,8 +1640,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F165",
+   "id": "F168",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "World Cup and Euro qualifying after 2030 and 2028 held the wrong number of places in long games.",
    "version": "0.7.0"
@@ -1490,8 +1650,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F166",
+   "id": "F169",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In a game that starts after 2200 every international final waited in the past.",
    "version": "0.7.0"
@@ -1499,8 +1660,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F167",
+   "id": "F170",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The age of the human manager went negative 128 years after his birth year in very long games.",
    "version": "0.7.0"
@@ -1508,8 +1670,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F168",
+   "id": "F171",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The host of an Africa Cup of Nations, for example Mali in 2002, did not play in its own finals.",
    "version": "0.7.0"
@@ -1517,8 +1680,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F169",
+   "id": "F172",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Argentine club Atlanta played the CONCACAF Champions Cup in 2020 to 2022 starts.",
    "version": "0.7.0"
@@ -1526,8 +1690,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F170",
+   "id": "F173",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In long games hosts in Asia or Oceania gave 49 teams to the World Cup qualifying places.",
    "version": "0.7.0"
@@ -1535,8 +1700,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F171",
+   "id": "F174",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The limit on foreign players per match stopped working after 2027 in long games.",
    "version": "0.7.0"
@@ -1544,8 +1710,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-30",
-   "id": "F172",
+   "id": "F175",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The September 2010 database had no World Cup 2010 row in its history.",
    "version": "0.7.0"
@@ -1553,10 +1720,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-10-30",
-   "id": "F173",
+   "id": "F176",
    "issues": [
     94
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Turkey received the wrong clubs in the European cups in the first season of a 2025/26 game.",
    "version": "0.6.1"
@@ -1564,8 +1732,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-31",
-   "id": "F174",
+   "id": "F177",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Asian and Oceanian club competitions stopped after a final or after a load.",
    "version": "0.6.1"
@@ -1573,8 +1742,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-10-31",
-   "id": "F175",
+   "id": "F178",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Brazilian top division lost two clubs every season from 2025/26.",
    "version": "0.6.1"
@@ -1582,8 +1752,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-01",
-   "id": "F176",
+   "id": "F179",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2005/06 start put a second tier club, Leeds United, in the Champions League.",
    "version": "0.6.1"
@@ -1591,8 +1762,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-01",
-   "id": "F177",
+   "id": "F180",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Finnish Veikkausliiga and Ykkösliiga stopped from 2046 in very long games.",
    "version": "0.6.1"
@@ -1600,8 +1772,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-01",
-   "id": "F178",
+   "id": "F181",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In a 2013 start the Croatian and Greek first divisions held the year 2012 twice and no 2013 in their history.",
    "version": "0.7.0"
@@ -1609,8 +1782,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-01",
-   "id": "F179",
+   "id": "F182",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The October 2026 database had no 2026 World Cup row.",
    "version": "0.7.0"
@@ -1618,8 +1792,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-02",
-   "id": "F180",
+   "id": "F183",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some Spanish Champions League places went to clubs from lower in the table.",
    "version": "0.6.1"
@@ -1627,8 +1802,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-02",
-   "id": "F181",
+   "id": "F184",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "South American and Asian club cups played on international match days.",
    "version": "0.6.1"
@@ -1636,8 +1812,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-02",
-   "id": "F182",
+   "id": "F185",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2026 start in Japan did not play the Emperor's Cup and the J.League Cup.",
    "version": "0.6.1"
@@ -1645,8 +1822,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-02",
-   "id": "F183",
+   "id": "F186",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Afghanistan, an Asian nation, entered the Africa Cup of Nations 2002.",
    "version": "0.7.0"
@@ -1654,8 +1832,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-03",
-   "id": "F184",
+   "id": "F187",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "UEFA coefficients had no values in some season databases.",
    "version": "0.6.1"
@@ -1663,8 +1842,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-03",
-   "id": "F185",
+   "id": "F188",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 16th club of the Belgian Second Division still played a promotion play off after 2014/15.",
    "version": "0.6.1"
@@ -1672,8 +1852,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-03",
-   "id": "F186",
+   "id": "F189",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2006/07 start played the Italian Supercoppa with a Serie B club.",
    "version": "0.6.1"
@@ -1681,8 +1862,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-03",
-   "id": "F187",
+   "id": "F190",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "On an Intel Mac the game waited about two seconds on each Continue, and some result screens loaded in steps.",
    "version": "0.7.0"
@@ -1690,8 +1872,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-03",
-   "id": "F188",
+   "id": "F191",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Europa League knockout draw waited for the Champions League third placed clubs.",
    "version": "0.7.0"
@@ -1699,8 +1882,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-04",
-   "id": "F189",
+   "id": "F192",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Australian NSL repeated its first Grand Final every season.",
    "version": "0.6.1"
@@ -1708,8 +1892,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-04",
-   "id": "F190",
+   "id": "F193",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "On holiday the setting to reject bids below the asking price did not work.",
    "version": "0.6.1"
@@ -1717,8 +1902,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-04",
-   "id": "F191",
+   "id": "F194",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In Serie C the play off winners went up to Serie B before the group winners.",
    "version": "0.7.0"
@@ -1726,8 +1912,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-05",
-   "id": "F192",
+   "id": "F195",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Setanta Cup and the All Ireland cup used the wrong formats in many seasons.",
    "version": "0.6.1"
@@ -1735,8 +1922,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-05",
-   "id": "F193",
+   "id": "F196",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The season news said first time for a cup that had been played before.",
    "version": "0.6.1"
@@ -1744,8 +1932,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-06",
-   "id": "F194",
+   "id": "F197",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Confederations Cup took place on club match days, so clubs lost players to it.",
    "version": "0.6.1"
@@ -1753,8 +1942,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-06",
-   "id": "F195",
+   "id": "F198",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The UEFA Super Cup was played with clubs whose players were in Olympic squads.",
    "version": "0.7.0"
@@ -1762,8 +1952,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-07",
-   "id": "F196",
+   "id": "F199",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The CONCACAF Nations League left out some nations and stopped after 2035 in an older save.",
    "version": "0.6.1"
@@ -1771,8 +1962,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-07",
-   "id": "F197",
+   "id": "F200",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Copa Sudamericana matches fell next to national matches that called up the clubs' players.",
    "version": "0.7.0"
@@ -1780,8 +1972,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-07",
-   "id": "F198",
+   "id": "F201",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The World Cup 2099 was not written in the history of a very long game.",
    "version": "0.7.0"
@@ -1789,8 +1982,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-07",
-   "id": "F199",
+   "id": "F202",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Africa Cup of Nations had no 2021 edition in 2021 starts.",
    "version": "0.7.0"
@@ -1798,8 +1992,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-08",
-   "id": "F200",
+   "id": "F203",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2001 start held two Campeonato Cearense and Campeonato Paraense rows for 2001 in its history.",
    "version": "0.7.0"
@@ -1807,8 +2002,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-09",
-   "id": "F201",
+   "id": "F204",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Club World Cup host place went to the wrong club when the host's club won its continent.",
    "version": "0.6.1"
@@ -1816,8 +2012,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-09",
-   "id": "F202",
+   "id": "F205",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Qualifying matches did not follow real FIFA days.",
    "version": "0.6.1"
@@ -1825,8 +2022,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-09",
-   "id": "F203",
+   "id": "F206",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "24 UEFA nations did not play the World Cup qualifying of 2033 in a 2021 start.",
    "version": "0.7.0"
@@ -1834,8 +2032,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-09",
-   "id": "F204",
+   "id": "F207",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A club match of any confederation blocked a FIFA day, so national qualifiers moved.",
    "version": "0.7.0"
@@ -1843,8 +2042,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "2026-11-11",
-   "id": "F205",
+   "id": "F208",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Mexican guest club that won the Copa Libertadores took South America's place in world club competitions.",
    "version": "0.6.1"
@@ -1852,10 +2052,11 @@
   {
    "fixed_in": "0.7.1",
    "found": "2026-11-11",
-   "id": "F206",
+   "id": "F209",
    "issues": [
     120
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Screen Mode setting Full or Windowed did nothing.",
    "version": "0.7.0"
@@ -1863,10 +2064,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-11",
-   "id": "F207",
+   "id": "F210",
    "issues": [
     121
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Portuguese clubs could not sign a seventh non EU player in any season.",
    "version": "0.7.1"
@@ -1874,10 +2076,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-11",
-   "id": "F208",
+   "id": "F211",
    "issues": [
     119
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The news told the player he had won the UEFA Cup when he had only passed a round.",
    "version": "0.6.1"
@@ -1885,10 +2088,11 @@
   {
    "fixed_in": "0.7.1",
    "found": "2026-11-12",
-   "id": "F209",
+   "id": "F212",
    "issues": [
     137
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "A host could not see the invite link or code of the online game.",
    "version": "0.7.0"
@@ -1896,10 +2100,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-12",
-   "id": "F210",
+   "id": "F213",
    "issues": [
     135
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Every non Croatian player counted as foreign in Croatia, also after Croatia joined the EU.",
    "version": "0.7.1"
@@ -1907,10 +2112,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-12",
-   "id": "F211",
+   "id": "F214",
    "issues": [
     136
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Weak Asian national sides reached the Asian Cup finals at random.",
    "version": "0.7.1"
@@ -1918,10 +2124,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-11-12",
-   "id": "F212",
+   "id": "F215",
    "issues": [
     131
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Clubs received no season ticket money in the first season of a game.",
    "version": "0.7.3"
@@ -1929,8 +2136,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-13",
-   "id": "F213",
+   "id": "F216",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Norwegian second teams stayed in a division at the same level or above their first team.",
    "version": "0.7.1"
@@ -1938,8 +2146,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-13",
-   "id": "F214",
+   "id": "F217",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Many history rows, such as the Norwegian league 1963 to 2007, sat one year off.",
    "version": "0.7.1"
@@ -1947,8 +2156,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-13",
-   "id": "F215",
+   "id": "F218",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new game on an Update Team season database did not start with the loans, bans and injuries of the database.",
    "version": "0.7.1"
@@ -1956,8 +2166,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-13",
-   "id": "F216",
+   "id": "F219",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A new 2001 game on the older data sets held history rows twice.",
    "version": "0.7.1"
@@ -1965,8 +2176,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-13",
-   "id": "F217",
+   "id": "F220",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Segunda Liga of 22 clubs at a 2013/14 start played a table of 18.",
    "version": "0.7.2"
@@ -1974,8 +2186,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-14",
-   "id": "F218",
+   "id": "F221",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A quick tap on the Tactics button did not open the Tactics screen.",
    "version": "0.7.1"
@@ -1983,10 +2196,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-14",
-   "id": "F219",
+   "id": "F222",
    "issues": [
     141
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "A player with two nations showed the wrong one, for example a Belgian star shown as Burundi.",
    "version": "0.7.2"
@@ -1994,11 +2208,12 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-14",
-   "id": "F220",
+   "id": "F223",
    "issues": [
     139,
     164
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Save Game offered no file name when the manager led a national team.",
    "version": "0.7.1"
@@ -2006,8 +2221,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F221",
+   "id": "F224",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Welsh Premier kept 18 clubs and no relegation when the real count changed.",
    "version": "0.7.2"
@@ -2015,8 +2231,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F222",
+   "id": "F225",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The League of Ireland played 12 club seasons with no play off, and 2003 and 2004 starts held 12 Premier clubs where 10 were due.",
    "version": "0.7.2"
@@ -2024,8 +2241,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F223",
+   "id": "F226",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Serie C1 groups played a play out where real life had none or another shape.",
    "version": "0.7.2"
@@ -2033,8 +2251,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F224",
+   "id": "F227",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Serie A and Serie B tie break zones did not follow the real rules of each era.",
    "version": "0.7.2"
@@ -2042,8 +2261,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F225",
+   "id": "F228",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Croatian Second Division changed size wrongly at a season change.",
    "version": "0.7.2"
@@ -2051,8 +2271,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-15",
-   "id": "F226",
+   "id": "F229",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Irish transfer windows were wrong after the calendar move of 2003.",
    "version": "0.7.2"
@@ -2060,10 +2281,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-15",
-   "id": "F227",
+   "id": "F230",
    "issues": [
     154
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Norway, Sweden, Brazil and Portugal sent too many or too few clubs down when a division changed size.",
    "version": "0.7.2"
@@ -2071,10 +2293,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-15",
-   "id": "F228",
+   "id": "F231",
    "issues": [
     158
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Argentine second division had wrong forms and relegation places in several seasons.",
    "version": "0.7.2"
@@ -2082,8 +2305,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-16",
-   "id": "F229",
+   "id": "F232",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some competitions showed a wrong number of substitutes on the bench.",
    "version": "0.7.1"
@@ -2091,8 +2315,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-16",
-   "id": "F230",
+   "id": "F233",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2011/12 Russian First Division split was not played in a season that spans two game years.",
    "version": "0.7.2"
@@ -2100,8 +2325,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "2026-11-16",
-   "id": "F231",
+   "id": "F234",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Conference played 3 down and no play offs in the seasons before its count changed.",
    "version": "0.7.2"
@@ -2109,10 +2335,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-16",
-   "id": "F232",
+   "id": "F235",
    "issues": [
     147
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Champions League league phase draw gave some clubs much weaker opponents than the real pot draw would.",
    "version": "0.7.2"
@@ -2120,10 +2347,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-16",
-   "id": "F233",
+   "id": "F236",
    "issues": [
     145
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The competition history showed wrong hosts and results, such as Canada as the only 2026 World Cup host.",
    "version": "0.7.2"
@@ -2131,10 +2359,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-16",
-   "id": "F234",
+   "id": "F237",
    "issues": [
     146
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The European Championship 2028 showed a question mark as its host country.",
    "version": "0.7.2"
@@ -2142,8 +2371,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-17",
-   "id": "F235",
+   "id": "F238",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "With Portugal's extra divisions off, surplus second division clubs had no place to go.",
    "version": "0.7.2"
@@ -2151,11 +2381,12 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-18",
-   "id": "F236",
+   "id": "F239",
    "issues": [
     145,
     165
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The history screens of the Conference League, the Nations League and the Greek Super Cup showed no winners.",
    "version": "0.7.2"
@@ -2163,10 +2394,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-18",
-   "id": "F237",
+   "id": "F240",
    "issues": [
     161
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The news showed two empty items and one item that said no league fate yet for the UEFA Nations League.",
    "version": "0.7.2"
@@ -2174,10 +2406,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-18",
-   "id": "F238",
+   "id": "F241",
    "issues": [
     163
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The arrow on the Intercontinental Cup history screen listed European competitions.",
    "version": "0.7.2"
@@ -2185,8 +2418,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-18",
-   "id": "F239",
+   "id": "F242",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The September 2010 database held a World Cup row for 2007 with France as winner.",
    "version": "0.7.3"
@@ -2194,8 +2428,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-19",
-   "id": "F240",
+   "id": "F243",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The first round of the UEFA Cup 2003/04 fell the day after an international match day.",
    "version": "0.7.2"
@@ -2203,8 +2438,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-19",
-   "id": "F241",
+   "id": "F244",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "AFC Champions League matches clashed with national matches that called up the club's players.",
    "version": "0.7.2"
@@ -2212,8 +2448,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-19",
-   "id": "F242",
+   "id": "F245",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A club's first team players were put into an under 21 squad the day before its own match.",
    "version": "0.7.2"
@@ -2221,8 +2458,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "2026-11-19",
-   "id": "F243",
+   "id": "F246",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The September 2012 database held a wrong Para row of 2012 in the Campeonato Paraense.",
    "version": "0.7.3"
@@ -2230,10 +2468,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-11-20",
-   "id": "F244",
+   "id": "F247",
    "issues": [
     197
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Opposing goalkeepers were far too strong in some matches.",
    "version": "0.3.1"
@@ -2241,10 +2480,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-11-28",
-   "id": "F245",
+   "id": "F248",
    "issues": [
     202
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "New Polish players in season games received surnames of another nation.",
    "version": "0.7.3"
@@ -2252,12 +2492,13 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-11-30",
-   "id": "F246",
+   "id": "F249",
    "issues": [
     152,
     200,
     205
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Polish club with no foreign player could not sign one, and no limit values read as minus one in Turkey, Japan, Korea and Russia.",
    "version": "0.7.3"
@@ -2265,10 +2506,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-01",
-   "id": "F247",
+   "id": "F250",
    "issues": [
     223
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Champions League final still used the golden goal, and the Belgian Cup still counted away goals after those rules ended.",
    "version": "0.7.3"
@@ -2276,10 +2518,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-01",
-   "id": "F248",
+   "id": "F251",
    "issues": [
     224
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Belgian Cup showed the bench and substitute numbers of 2001/02 in the 2026/27 season.",
    "version": "0.7.3"
@@ -2287,10 +2530,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F249",
+   "id": "F252",
    "issues": [
     206
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The German Regionalliga of 2001/02 to 2007/08 showed under another name in a season game.",
    "version": "0.7.3"
@@ -2298,8 +2542,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F250",
+   "id": "F253",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Dutch club Willem II was treated as a reserve side.",
    "version": "0.7.3"
@@ -2307,8 +2552,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F251",
+   "id": "F254",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The original seeding gave the Netherlands fewer European places than real life in 2006/07 to 2008/09.",
    "version": "0.8.0"
@@ -2316,8 +2562,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F252",
+   "id": "F255",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2005/06 Dutch play off round was drawn without the winner of the round before, and the Dutch leagues could stall.",
    "version": "0.8.0"
@@ -2325,8 +2572,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F253",
+   "id": "F256",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Star Starachowice, a club of a lower tier, played in the Ekstraklasa in a 2026 game with changing rules on.",
    "version": "0.7.3"
@@ -2334,8 +2582,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F254",
+   "id": "F257",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Serie C clubs that went up stayed in their group, and play out places were wrong at each season start.",
    "version": "0.7.3"
@@ -2343,8 +2592,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "2026-12-02",
-   "id": "F255",
+   "id": "F258",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Spanish second tier play off of 2010/11 to 2020/21 had no away goals rule.",
    "version": "0.7.3"
@@ -2352,8 +2602,9 @@
   {
    "fixed_in": "0.2.0",
    "found": "",
-   "id": "F256",
+   "id": "F259",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some longer texts did not fit in widescreen.",
    "version": "0.1.0"
@@ -2361,8 +2612,9 @@
   {
    "fixed_in": "0.3.0",
    "found": "",
-   "id": "F257",
+   "id": "F260",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The underline of a name in the news did not cover the whole name.",
    "version": "0.2.0"
@@ -2370,8 +2622,9 @@
   {
    "fixed_in": "0.3.0",
    "found": "",
-   "id": "F258",
+   "id": "F261",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Replace this file text was off centre in widescreen.",
    "version": "0.2.0"
@@ -2379,8 +2632,9 @@
   {
    "fixed_in": "0.3.1",
    "found": "",
-   "id": "F259",
+   "id": "F262",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The assistant picked a weak team, for example a centre back at right back while a right back sat on the bench.",
    "version": "0.3.0"
@@ -2388,8 +2642,9 @@
   {
    "fixed_in": "0.4.0",
    "found": "",
-   "id": "F260",
+   "id": "F263",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A box that said CD Not Required showed after a new game or a load.",
    "version": "0.3.1"
@@ -2397,8 +2652,9 @@
   {
    "fixed_in": "0.4.0",
    "found": "",
-   "id": "F261",
+   "id": "F264",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A clickable name showed its underline through a box that covered it.",
    "version": "0.3.1"
@@ -2406,8 +2662,9 @@
   {
    "fixed_in": "0.5.0",
    "found": "",
-   "id": "F262",
+   "id": "F265",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Rare faults of the original game, such as a news item with no text, went on with wrong data.",
    "version": "0.4.0"
@@ -2415,8 +2672,9 @@
   {
    "fixed_in": "0.5.0",
    "found": "",
-   "id": "F263",
+   "id": "F266",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A database in the Databases folder replaced the pictures of the intro.",
    "version": "0.4.0"
@@ -2424,8 +2682,9 @@
   {
    "fixed_in": "0.5.1",
    "found": "",
-   "id": "F264",
+   "id": "F267",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A game with Brazil selected could not save the São Paulo, Gaúcho, Goiás and Paraná state championships.",
    "version": "0.5.0"
@@ -2433,8 +2692,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F265",
+   "id": "F268",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A load and a new game in another language showed a CD Not Required box.",
    "version": "0.5.1"
@@ -2442,8 +2702,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F266",
+   "id": "F269",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Seasons were written as 2009/0.",
    "version": "0.5.1"
@@ -2451,8 +2712,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F267",
+   "id": "F270",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A game with many leagues ran out of memory in its ninth season.",
    "version": "0.5.1"
@@ -2460,8 +2722,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F268",
+   "id": "F271",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The full player search showed an empty list and said one player was found.",
    "version": "0.5.1"
@@ -2469,8 +2732,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F269",
+   "id": "F272",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Long names on the comparison screen were cut.",
    "version": "0.5.1"
@@ -2478,8 +2742,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F270",
+   "id": "F273",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some nations had wrong names or entries in later seasons, for example an old Yugoslavia at the 2022 World Cup.",
    "version": "0.5.1"
@@ -2487,8 +2752,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F271",
+   "id": "F274",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A game that started after World Cup or Euro qualifying began did not use the real qualified nations.",
    "version": "0.5.1"
@@ -2496,8 +2762,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F272",
+   "id": "F275",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some play offs between confederations lacked one team.",
    "version": "0.5.1"
@@ -2505,8 +2772,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F273",
+   "id": "F276",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A load could draw nations with no players into the CONCACAF Nations League.",
    "version": "0.5.1"
@@ -2514,8 +2782,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F274",
+   "id": "F277",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Under 21 sides went into matches short of players.",
    "version": "0.5.1"
@@ -2523,8 +2792,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F275",
+   "id": "F278",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Preliminary round matches that ended level were replayed and the next tie came a week late.",
    "version": "0.5.1"
@@ -2532,8 +2802,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F276",
+   "id": "F279",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Europa League club could stop the game with only 10 fit players in the knockout rounds.",
    "version": "0.5.1"
@@ -2541,8 +2812,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F277",
+   "id": "F280",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Italian leagues stopped after 2015/16.",
    "version": "0.5.1"
@@ -2550,8 +2822,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F278",
+   "id": "F281",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Serie C2 group that ended left an empty league and an error box.",
    "version": "0.5.1"
@@ -2559,8 +2832,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F279",
+   "id": "F282",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "League One stayed at 23 clubs after Bury left, so two cups lacked a club.",
    "version": "0.5.1"
@@ -2568,8 +2842,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F280",
+   "id": "F283",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2025/26 start could give League Two 20 clubs.",
    "version": "0.5.1"
@@ -2577,8 +2852,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F281",
+   "id": "F284",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Spanish Supercopa semi final never ended when one club held two places.",
    "version": "0.5.1"
@@ -2586,8 +2862,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F282",
+   "id": "F285",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Turkish Category B did not play in three regional groups in 2002/03.",
    "version": "0.5.1"
@@ -2595,8 +2872,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F283",
+   "id": "F286",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "UEFA knockout rounds and friendlies did not play on real dates.",
    "version": "0.5.1"
@@ -2604,8 +2882,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F284",
+   "id": "F287",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "UEFA ties moved because players were away for friendlies and the next draws came late.",
    "version": "0.5.1"
@@ -2613,8 +2892,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F285",
+   "id": "F288",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Champions League qualifying draws mixed the two paths.",
    "version": "0.5.1"
@@ -2622,8 +2902,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F286",
+   "id": "F289",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Danish leagues waited a year when a match was pushed past the start day.",
    "version": "0.5.1"
@@ -2631,8 +2912,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F287",
+   "id": "F290",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The South group of the Greek Super League 2 stayed in its first season.",
    "version": "0.5.1"
@@ -2640,8 +2922,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F288",
+   "id": "F291",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Some club table entries pointed at the wrong club.",
    "version": "0.5.1"
@@ -2649,8 +2932,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F289",
+   "id": "F292",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Emperor's Cup stayed at one edition.",
    "version": "0.5.1"
@@ -2658,8 +2942,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F290",
+   "id": "F293",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Text was blurred on Windows with display scaling at 125 or 150 percent.",
    "version": "0.5.1"
@@ -2667,8 +2952,9 @@
   {
    "fixed_in": "0.6.0",
    "found": "",
-   "id": "F291",
+   "id": "F294",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "HD mode on a Mac showed bars around the picture and small text.",
    "version": "0.5.1"
@@ -2676,8 +2962,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F292",
+   "id": "F295",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Network Play did not work and every network call said there was no network.",
    "version": "0.6.1"
@@ -2685,8 +2972,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F293",
+   "id": "F296",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The network game list showed at most 9 games.",
    "version": "0.6.1"
@@ -2694,8 +2982,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F294",
+   "id": "F297",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A nation could have more clubs in the Champions League than the real limit.",
    "version": "0.6.1"
@@ -2703,8 +2992,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F295",
+   "id": "F298",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "UEFA Cup rounds fell on international dates and a spare place went to the wrong clubs.",
    "version": "0.6.1"
@@ -2712,8 +3002,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F296",
+   "id": "F299",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The English Conference League Cup played in seasons when it did not exist.",
    "version": "0.6.1"
@@ -2721,8 +3012,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F297",
+   "id": "F300",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The 2023/24 CONCACAF Nations League moved 11 matches off the FIFA days.",
    "version": "0.6.1"
@@ -2730,8 +3022,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F298",
+   "id": "F301",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Match results changed with how busy the computer was.",
    "version": "0.6.1"
@@ -2739,8 +3032,9 @@
   {
    "fixed_in": "0.7.0",
    "found": "",
-   "id": "F299",
+   "id": "F302",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Papua New Guinea played no match from 2096 to 2107 in long games.",
    "version": "0.7.0"
@@ -2748,10 +3042,11 @@
   {
    "fixed_in": "0.7.2",
    "found": "",
-   "id": "F300",
+   "id": "F303",
    "issues": [
     106
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Allsvenskan held the wrong number of clubs from 2008.",
    "version": "0.6.1"
@@ -2759,8 +3054,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "",
-   "id": "F301",
+   "id": "F304",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Reserve and B teams in six nations did not follow the real rules for promotion and relegation.",
    "version": "0.7.1"
@@ -2768,8 +3064,9 @@
   {
    "fixed_in": "0.7.2",
    "found": "",
-   "id": "F302",
+   "id": "F305",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Many leagues in a season game held too few or too many clubs compared with real life.",
    "version": "0.7.1"
@@ -2777,10 +3074,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F303",
+   "id": "F306",
    "issues": [
     156
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Croatian, Greek, Japanese and Finnish leagues had wrong promotion, relegation and play off places in some seasons.",
    "version": "0.7.2"
@@ -2788,10 +3086,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F304",
+   "id": "F307",
    "issues": [
     106
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Swedish Division 1 played one group where the real league played two.",
    "version": "0.7.2"
@@ -2799,10 +3098,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F305",
+   "id": "F308",
    "issues": [
     150
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Belgian and Dutch play offs were missing or wrong in many seasons.",
    "version": "0.7.2"
@@ -2810,10 +3110,11 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F306",
+   "id": "F309",
    "issues": [
     160
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "Relegation play offs over four clubs were missing in several nations.",
    "version": "0.7.2"
@@ -2821,8 +3122,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F307",
+   "id": "F310",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A Conference League holder did not get a Europa League place.",
    "version": "0.7.2"
@@ -2830,8 +3132,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F308",
+   "id": "F311",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The OFC Nations Cup history lacked editions from 2008 to 2024.",
    "version": "0.7.2"
@@ -2839,8 +3142,9 @@
   {
    "fixed_in": "0.7.3",
    "found": "",
-   "id": "F309",
+   "id": "F312",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Several history rows showed wrong results, including the German cup, Italian third tier and Olympic Games.",
    "version": "0.7.2"
@@ -2848,10 +3152,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "",
-   "id": "F310",
+   "id": "F313",
    "issues": [
     129
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The Positioning of new players grew too high with every career in the game.",
    "version": "0.7.3"
@@ -2859,10 +3164,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "",
-   "id": "F311",
+   "id": "F314",
    "issues": [
     130
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The match engine read the wrong value for Creativity of strong players and wrapped Positioning and Marking sums.",
    "version": "0.7.3"
@@ -2870,8 +3176,9 @@
   {
    "fixed_in": "0.8.0",
    "found": "",
-   "id": "F312",
+   "id": "F315",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "Players lost condition in the close season, and in nations that were not selected they lost it in their own spring.",
    "version": "0.7.3"
@@ -2879,10 +3186,11 @@
   {
    "fixed_in": "0.8.0",
    "found": "",
-   "id": "F313",
+   "id": "F316",
    "issues": [
     84
    ],
+   "kind": "game",
    "status": "fixed",
    "summary": "The game window did not respond to clicks or Quit while the game was busy.",
    "version": "0.7.3"
@@ -2890,8 +3198,9 @@
   {
    "fixed_in": "0.8.1",
    "found": "",
-   "id": "F314",
+   "id": "F317",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In Serie A 2026/27 and nine other later start seasons, a top division held reserve or wrong clubs.",
    "version": "0.8.1"
@@ -2899,8 +3208,9 @@
   {
    "fixed_in": "0.8.1",
    "found": "",
-   "id": "F315",
+   "id": "F318",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In later start seasons, early cup winners sat in the wrong year of the history.",
    "version": "0.8.1"
@@ -2908,8 +3218,9 @@
   {
    "fixed_in": "0.8.1",
    "found": "",
-   "id": "F316",
+   "id": "F319",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "In later start seasons some staff were 60 to 104 years old and almost every contract end date was lost.",
    "version": "0.8.1"
@@ -2917,8 +3228,9 @@
   {
    "fixed_in": "0.8.1",
    "found": "",
-   "id": "F317",
+   "id": "F320",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "A 2007/08 game showed many player careers a year late.",
    "version": "0.8.1"
@@ -2926,8 +3238,9 @@
   {
    "fixed_in": "0.8.1",
    "found": "",
-   "id": "F318",
+   "id": "F321",
    "issues": [],
+   "kind": "game",
    "status": "fixed",
    "summary": "The October 2026 database showed the wrong winner for the Africa Cup of Nations 2025.",
    "version": "0.8.1"
@@ -2991,7 +3304,7 @@
    "release": "0.8.0"
   },
   {
-   "fixed": 24,
+   "fixed": 15,
    "release": "0.8.1"
   },
   {
@@ -3005,119 +3318,16 @@
    "checks": 0,
    "date": "2026-12-06",
    "failed": 0,
-   "first": 2001,
+   "first": 2016,
    "kind": "full",
-   "last": 2026,
-   "passed": 26,
+   "known_check_faults": 0,
+   "last": 2019,
+   "passed": 4,
    "years": [
     {
      "boxes": 0,
      "checks": 0,
-     "result": "pass",
-     "season": "2001/02",
-     "start": 2001
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2002/03",
-     "start": 2002
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2003/04",
-     "start": 2003
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2004/05",
-     "start": 2004
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2005/06",
-     "start": 2005
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2006/07",
-     "start": 2006
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2007/08",
-     "start": 2007
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2008/09",
-     "start": 2008
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2009/10",
-     "start": 2009
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2010/11",
-     "start": 2010
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2011/12",
-     "start": 2011
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2012/13",
-     "start": 2012
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2013/14",
-     "start": 2013
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2014/15",
-     "start": 2014
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2015/16",
-     "start": 2015
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2016/17",
      "start": 2016
@@ -3125,6 +3335,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2017/18",
      "start": 2017
@@ -3132,6 +3343,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2018/19",
      "start": 2018
@@ -3139,74 +3351,28 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2019/20",
      "start": 2019
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2020/21",
-     "start": 2020
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2021/22",
-     "start": 2021
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2022/23",
-     "start": 2022
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2023/24",
-     "start": 2023
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2024/25",
-     "start": 2024
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2025/26",
-     "start": 2025
-    },
-    {
-     "boxes": 0,
-     "checks": 0,
-     "result": "pass",
-     "season": "2026/27",
-     "start": 2026
     }
    ]
   },
   {
    "boxes": 0,
-   "checks": 4,
+   "checks": 11,
    "date": "2026-12-06",
-   "failed": 4,
+   "failed": 5,
    "first": 2001,
    "kind": "turbo",
+   "known_check_faults": 0,
    "last": 2026,
-   "passed": 22,
+   "passed": 21,
    "years": [
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2001/02",
      "start": 2001
@@ -3214,6 +3380,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2002/03",
      "start": 2002
@@ -3221,6 +3388,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2003/04",
      "start": 2003
@@ -3228,41 +3396,47 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2004/05",
      "start": 2004
     },
     {
      "boxes": 0,
-     "checks": 1,
-     "result": "fail",
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
      "season": "2005/06",
      "start": 2005
     },
     {
      "boxes": 0,
-     "checks": 1,
-     "result": "fail",
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
      "season": "2006/07",
      "start": 2006
     },
     {
      "boxes": 0,
-     "checks": 1,
-     "result": "fail",
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
      "season": "2007/08",
      "start": 2007
     },
     {
      "boxes": 0,
-     "checks": 1,
-     "result": "fail",
+     "checks": 0,
+     "known_check_faults": 0,
+     "result": "pass",
      "season": "2008/09",
      "start": 2008
     },
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2009/10",
      "start": 2009
@@ -3270,6 +3444,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2010/11",
      "start": 2010
@@ -3277,6 +3452,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2011/12",
      "start": 2011
@@ -3284,6 +3460,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2012/13",
      "start": 2012
@@ -3291,6 +3468,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2013/14",
      "start": 2013
@@ -3298,6 +3476,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2014/15",
      "start": 2014
@@ -3305,6 +3484,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2015/16",
      "start": 2015
@@ -3312,6 +3492,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2016/17",
      "start": 2016
@@ -3319,6 +3500,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2017/18",
      "start": 2017
@@ -3326,6 +3508,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2018/19",
      "start": 2018
@@ -3333,6 +3516,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2019/20",
      "start": 2019
@@ -3340,6 +3524,7 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2020/21",
      "start": 2020
@@ -3347,42 +3532,48 @@
     {
      "boxes": 0,
      "checks": 0,
+     "known_check_faults": 0,
      "result": "pass",
      "season": "2021/22",
      "start": 2021
     },
     {
      "boxes": 0,
-     "checks": 0,
-     "result": "pass",
+     "checks": 2,
+     "known_check_faults": 0,
+     "result": "fail",
      "season": "2022/23",
      "start": 2022
     },
     {
      "boxes": 0,
-     "checks": 0,
-     "result": "pass",
+     "checks": 5,
+     "known_check_faults": 0,
+     "result": "fail",
      "season": "2023/24",
      "start": 2023
     },
     {
      "boxes": 0,
-     "checks": 0,
-     "result": "pass",
+     "checks": 2,
+     "known_check_faults": 0,
+     "result": "fail",
      "season": "2024/25",
      "start": 2024
     },
     {
      "boxes": 0,
-     "checks": 0,
-     "result": "pass",
+     "checks": 1,
+     "known_check_faults": 0,
+     "result": "fail",
      "season": "2025/26",
      "start": 2025
     },
     {
      "boxes": 0,
-     "checks": 0,
-     "result": "pass",
+     "checks": 1,
+     "known_check_faults": 0,
+     "result": "fail",
      "season": "2026/27",
      "start": 2026
     }
@@ -3390,9 +3581,10 @@
   }
  ],
  "totals": {
-  "fixed": 306,
-  "found": 313,
+  "fixed": 297,
+  "found": 304,
   "open": 7,
+  "test_tool": 9,
   "turbo_only": 0
  },
  "updated": "2026-12-06"

@@ -12,10 +12,11 @@ Inputs:
 
 The page is static: the data is written into the HTML, so it works from a file and on GitHub Pages with no server
 and no request. Per fault the page and the JSON show only PUBLIC: the id, the date found, the release found in, the
-column public_summary, the status, the release that fixed it and the GitHub issue numbers. They never show the
+column public_summary, the status, the release that fixed it, the GitHub issue numbers and the kind. They never show the
 other columns of the register (how found, box text, address, cause, fix, tests, checks), which hold run folders,
 addresses and notes. A public_summary that holds a path, a hex address, a commit hash or a run folder stops the
-script with an error, and so does a row with no public_summary.
+script with an error, and so does a row with no public_summary or a kind other than game or test tool. The counts,
+the chart, the open list and the table hold the game faults; the test tool faults have a section of their own.
 
 The ctest site_dashboard (tests/site/dashboard_test.py) runs this script on a fixture register.
 """
@@ -28,7 +29,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 ISSUES = "https://github.com/maxevans60/cm0102-bosman-edition/issues/"
-PUBLIC = ("id", "found", "version", "summary", "status", "fixed_in", "issues")
+PUBLIC = ("id", "found", "version", "summary", "status", "fixed_in", "issues", "kind")
+KINDS = ("game", "test tool")
 STATUSES = ("fixed", "open", "turbo only")
 VERSION = re.compile(r"\d+\.\d+\.(?:\d+|x)")
 # Text that must never reach the page: paths, run folders, addresses, hashes, branch names, private notes.
@@ -85,12 +87,15 @@ def public_fault(row):
     if bad:
         raise RegisterError(f"{fid}: public_summary holds {bad.group(0)!r}")
     status = plain_status(row.get("status"))
+    kind = row.get("kind", "").strip()
+    if kind not in KINDS:
+        raise RegisterError(f"{fid}: kind {kind!r} is not game or test tool")
     found = row.get("found", "").strip()
     if found and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", found):
         raise RegisterError(f"{fid}: bad date {found!r}")
     return {"id": fid, "found": found, "version": plain_version(row.get("version")), "summary": summary,
             "status": status, "fixed_in": plain_version(row.get("fixed_in")) if status == "fixed" else "",
-            "issues": sorted({int(n) for n in re.findall(r"#(\d+)", row.get("issues", ""))})}
+            "issues": sorted({int(n) for n in re.findall(r"#(\d+)", row.get("issues", ""))}), "kind": kind}
 
 
 def latest_sweeps(path):
@@ -103,14 +108,14 @@ def latest_sweeps(path):
     newest = {}
     for s in sorted(sweeps, key=lambda s: s.get("date", "")):
         newest[s.get("kind")] = s
-    keys = ("date", "kind", "first", "last", "passed", "failed", "boxes", "checks", "years")
-    year_keys = ("start", "season", "result", "boxes", "checks")
+    keys = ("date", "kind", "first", "last", "passed", "failed", "boxes", "checks", "known_check_faults", "years")
+    year_keys = ("start", "season", "result", "boxes", "checks", "known_check_faults")
     out = []
     for kind in ("full", "turbo"):
         s = newest.get(kind)
         if s:
-            e = {k: s.get(k) for k in keys}
-            e["years"] = [{k: y.get(k) for k in year_keys} for y in s.get("years", [])]
+            e = {k: s.get(k, 0) for k in keys}
+            e["years"] = [{k: y.get(k, 0) for k in year_keys} for y in s.get("years", [])]
             out.append(e)
     return out
 
@@ -121,8 +126,9 @@ def build(rows, sweeps):
     ids = [f["id"] for f in faults]
     if len(set(ids)) != len(ids):
         raise RegisterError("an id appears twice")
+    game = [f for f in faults if f["kind"] == "game"]
     per = {}
-    for f in faults:
+    for f in game:
         if f["status"] == "fixed":
             k = f["fixed_in"] or "not recorded"
             per[k] = per.get(k, 0) + 1
@@ -131,9 +137,10 @@ def build(rows, sweeps):
         releases.append("not recorded")
     dates = [f["found"] for f in faults if f["found"]] + [s["date"] for s in sweeps if s.get("date")]
     return {"updated": max(dates) if dates else "",
-            "totals": {"found": len(faults), "fixed": sum(f["status"] == "fixed" for f in faults),
-                       "open": sum(f["status"] == "open" for f in faults),
-                       "turbo_only": sum(f["status"] == "turbo only" for f in faults)},
+            "totals": {"found": len(game), "fixed": sum(f["status"] == "fixed" for f in game),
+                       "open": sum(f["status"] == "open" for f in game),
+                       "turbo_only": sum(f["status"] == "turbo only" for f in game),
+                       "test_tool": len(faults) - len(game)},
             "fixed_per_release": [{"release": k, "fixed": per[k]} for k in releases],
             "faults": faults, "sweeps": sweeps}
 
@@ -171,7 +178,7 @@ def chart(data):
 
 
 def open_list(data):
-    rows = [f for f in data["faults"] if f["status"] != "fixed"]
+    rows = [f for f in data["faults"] if f["status"] != "fixed" and f["kind"] == "game"]
     if not rows:
         return '<p class="note">No fault is open.</p>'
     out = ['<ul class="open">']
@@ -195,6 +202,10 @@ def sweep_panel(s):
     found = ("No error box and no failed check." if not faults else
              f"{s['boxes']} error {'box' if s['boxes'] == 1 else 'boxes'} and {s['checks']} failed "
              f"{'check' if s['checks'] == 1 else 'checks'}.")
+    k = s.get("known_check_faults") or 0
+    if k:
+        found += (f" {k} {'report' if k == 1 else 'reports'} of a known fault in a test check "
+                  f"{'does' if k == 1 else 'do'} not count.")
     tiles = []
     for y in s["years"]:
         n = (y.get("boxes") or 0) + (y.get("checks") or 0)
@@ -208,7 +219,7 @@ def sweep_panel(s):
 
 def fault_rows(data):
     out = []
-    order = sorted(data["faults"], key=lambda f: (f["found"] or "0000", int(f["id"][1:])), reverse=True)
+    order = sorted((f for f in data["faults"] if f["kind"] == "game"), key=lambda f: (f["found"] or "0000", int(f["id"][1:])), reverse=True)
     for f in order:
         status = {"fixed": "Fixed", "open": "Open", "turbo only": "Turbo only"}[f["status"]]
         fixed = f["fixed_in"] or ("not recorded" if f["status"] == "fixed" else "")
@@ -225,6 +236,24 @@ def fault_rows(data):
     return "\n".join(out)
 
 
+def tool_list(data):
+    rows = [f for f in data["faults"] if f["kind"] == "test tool"]
+    if not rows:
+        return ""
+    items = []
+    for f in sorted(rows, key=lambda f: int(f["id"][1:])):
+        state = f"fixed in {f['fixed_in']}" if f["status"] == "fixed" and f["fixed_in"] else f["status"]
+        items.append(f'<li><p>{e(f["summary"])}</p><p class="meta">{e(f["id"])}, {e(state)}</p></li>')
+    return f"""
+<section class="screen" id="tools" aria-labelledby="tools-title">
+  <div class="inner">
+    <h2 class="bar" id="tools-title">Faults in the <em>test tools</em></h2>
+    <div class="panel"><p class="note tool-note">These were faults of our own test checks and reports. The game was right, so they are not in the counts above.</p>
+      <ul class="open tool">{"".join(items)}</ul></div>
+  </div>
+</section>"""
+
+
 def page(data):
     t = data["totals"]
     sweeps = "".join(sweep_panel(s) for s in data["sweeps"])
@@ -239,7 +268,7 @@ def page(data):
     return TEMPLATE.format(
         updated=e(long_date(data["updated"])), found=t["found"], fixed=t["fixed"], open=t["open"], turbo=turbo,
         stats_cols=4 if t["turbo_only"] else 3, chart=chart(data), open_list=open_list(data),
-        sweep_section=sweep_section, rows=fault_rows(data), issues=ISSUES)
+        sweep_section=sweep_section, rows=fault_rows(data), issues=ISSUES, tool_section=tool_list(data))
 
 
 TEMPLATE = """<!doctype html>
@@ -306,6 +335,8 @@ h1.bar {{ margin-bottom: 28px; }}
 .open li {{ padding-left: 1.4em; position: relative; }}
 .open li::before {{ content: ""; position: absolute; left: 0; top: .5em; width: .55em; height: .55em; background: var(--fail); }}
 .open p {{ margin: 0; font-size: 1.0625rem; line-height: 1.45; }}
+.tool-note {{ margin: 0 0 18px; }}
+.open.tool li::before {{ background: #7a7a86; }}
 .open .meta {{ color: var(--muted); font-size: .9375rem; margin-top: 2px; }}
 .sweeps {{ display: grid; gap: 24px; }}
 .sweep-line {{ margin: 0 0 18px; font-size: 1.125rem; }}
@@ -437,6 +468,7 @@ td.st.turbo-only {{ color: var(--muted); }}
     </table>
   </div>
 </section>
+{tool_section}
 </main>
 
 <footer class="foot">
