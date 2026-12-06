@@ -93,13 +93,20 @@ static inline uint32_t days_from_staff(uint32_t s)
     e = e * 365u;
     return e - S16(s + 0x3eu) + S16(0xae2c90u);
 }
-/* The test of 0x6e6779..0x6e6808 (and 0x6e6b26.., 0x6e6d4a..): the club is P's club, V is set, V's date is
- * before P's, and the game date less 365 days (Date::sub_days into out) is also before P's. */
-static inline int recent_signing(uint32_t P, uint32_t V, uint32_t out, uint32_t sp_c, uint32_t ra)
+/* The test of 0x6e6799..0x6e6808 (and 0x6e6b45.., 0x6e6d65..), once the club is P's club and V is set: V's date
+ * is before P's, and the game date less 365 days (Date::sub_days into out) is also before P's. The original copies
+ * each date into a pair of stack slots (lo, hi). Gives 0 (V's date not before), 1 (sub_days called, its date not
+ * before) or 2. */
+static inline int recent_signing(uint32_t P, uint32_t V, uint32_t out, uint32_t sp_c, uint32_t ra, uint32_t *lo,
+                                 uint32_t *hi)
 {
-    if (!date_before_staff(NR32(V + 0x3eu), P)) return 0;
+    *lo = NR32(V + 0x3eu);
+    *hi = NR32(V + 0x42u);
+    if (!date_before_staff(*lo, P)) return 0;
     uint32_t r = c_0054c8e0(sp_c, ra, 0xae2c90u, out, 0x16d);
-    return date_before_staff(NR32(r), P);
+    *lo = NR32(r);
+    *hi = NR32(r + 4u);
+    return date_before_staff(*lo, P) ? 2 : 1;
 }
 
 /* _ftol 0x945640 at esp B (no pending pushes at any site here), called from site: the value and the 20 bytes that
@@ -134,6 +141,15 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
     uint8_t B11 = 0, B12 = 0, B13 = 0, bl = 0;
     uint32_t ret;
     double st, s2, t;
+    /* The stack temporaries B + 0x48 .. 0x5c that the original writes (wm: a bit per dword), for the frame that the
+     * native code leaves at the return (r_ret). stage 1: past 0x6e6452. */
+    uint32_t m48 = 0, m4c = 0, m50 = 0, m54 = 0, m58 = 0, m5c = 0, wm = 0, stage = 0;
+    const uint32_t c_ebx = cpu.ebx, c_ebp = cpu.ebp, c_esi = cpu.esi, c_edi = cpu.edi;
+#define W48(v) (m48 = (v), wm |= 1u)
+#define W50(v) (m50 = (v), wm |= 4u)
+#define W58(v) (m58 = (v), wm |= 0x10u)
+#define WQ(d, lo, hi, bits) do { uint64_t q_; double d_ = (d); memcpy(&q_, &d_, 8); lo = (uint32_t)q_;          \
+                                 hi = (uint32_t)(q_ >> 32); wm |= (bits); } while (0)
 
     /* 0x6e6340..0x6e637d */
     edi = 0;
@@ -143,7 +159,8 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
     L44 = F & 0x800u;                                                           /* 0x6e638e..0x6e6399 */
     if (!L44 || (F & 0x210000u)) {                                              /* 0x6e639d..0x6e63a5 */
         eax = nx_call(f_0062c590, B - 0xcu, 0x6e63b4u, NR32(0xb63d28u), 2, (const uint32_t[]){P, 0});
-        L3c = eax;                                                              /* 0x6e63b7 */                     /* 0x6e63b4..0x6e63cc */
+        L3c = eax;                                                              /* 0x6e63b7 */
+        L38 = idiv32((uint32_t)(int32_t)(int16_t)eax, 100);                     /* 0x6e63b4..0x6e63cc */
     }
     B12 = NR8(P + 0x18u);                                                       /* 0x6e63d0..0x6e63d7 */
     if (NR32(0xae1050u))                                                        /* 0x6e63db..0x6e63f2 */
@@ -163,6 +180,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
     L28 = eax;                                                                  /* 0x6e643c */
     L24 = c_005407e0(B - 0x10u, 0x6e6445u, 0, P, eax, 0);                      /* 0x6e6438..0x6e6446 */
     L40 = nx_call(f_005b7d20, B - 0x14u, 0x6e644fu, 0, 1, (const uint32_t[]){PR}); /* 0x6e6445..0x6e6452 */
+    stage = 1;
     eax = L40;
     if (!(uint16_t)eax) {                                                       /* 0x6e6456..0x6e6460 */
         edi = 0xffffff9cu;
@@ -224,7 +242,8 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         if (!(ebx & 0x800u) && !(ebx & 0x80u)) {                                /* 0x6e65f9..0x6e6633 */
             uint32_t e = S8(PR + 0x14u), c = S8(PR + 0x1au) + e;
             st = (double)I32(e);
-            t = (double)I32(c) * KD(0x968968u);                                 /* fstp qword [B + 0x58] */
+            t = (double)I32(c) * KD(0x968968u);
+            WQ(t, m58, m5c, 0x30u);                                             /* 0x6e6619 */
             L20 = c;
             if (!x_gt(st, t)) st = t;
             edi += TBL(FT(0x6e662eu, P, st));
@@ -266,8 +285,19 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         B11 = 1;                                                                /* 0x6e6767 */
         edi = idiv32(S16(PR + 0xbu), 50);                                       /* 0x6e675e..0x6e677b */
         L18 = edi;
-        if (C == NR32(P + 0x39u) && V && recent_signing(P, V, B + 0x50u, B - 0xcu, 0x6e67e0u)) {
-            st = (double)I32(days_from_staff(P));                               /* 0x6e6838 */
+        int rs = 0;
+        if (C == NR32(P + 0x39u) && V) {
+            wm |= 0x30u;
+            rs = recent_signing(P, V, B + 0x50u, B - 0xcu, 0x6e67e0u, &m58, &m5c);
+            if (rs) {
+                m50 = NR32(B + 0x50u);
+                m54 = NR32(B + 0x54u);
+                wm |= 0xcu;
+            }
+        }
+        if (rs == 2) {
+            W48(days_from_staff(P));                                            /* 0x6e6834 */
+            st = (double)I32(m48);                                              /* 0x6e6838 */
             st = st * KD(0x96a350u);
             st = KD(0x968fa8u) - st;
             st = st * (double)I32(L18);
@@ -282,7 +312,8 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
     if (F & 0x10u) {                                                            /* 0x6e688a..0x6e68ee */
         B11++;
         st = (double)I32(S16(PR + 9u));
-        t = (double)I32(S16(NR32(P + 0x1au) + 0x8eu)) * KD(0x96a5c0u);
+        W48(S16(NR32(P + 0x1au) + 0x8eu));                                      /* 0x6e6894, 0x6e68aa */
+        t = (double)I32(m48) * KD(0x96a5c0u);
         t = KD(0x96d640u) - t;
         t = t * KD(0x968ff8u);
         edi += FT(0x6e68c6u, P, st / t);
@@ -296,6 +327,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         if (B13 && I32(idiv32(edi * 200u, (uint32_t)(int32_t)(int8_t)B11)) < I32(A5)) goto r_none;
     }
     L58 = F & 4u;                                                               /* 0x6e693d..0x6e6942 */
+    W58(L58);
     if (L58 && I32(NR32(P)) < I32(NR32(0xae2364u))) {                           /* 0x6e6946..0x6e6984 */
         st = nx_call_f(f_007c1e30, B - 0x14u, 0x6e6969u, NR32(0xb74350u), 4,
                        (const uint32_t[]){PR, 5, 0x12, 0x40d00000u});
@@ -321,6 +353,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
     } else
         ebx = L24;                                                              /* 0x6e6a0a */
     L50 = F & 0x100u;                                                           /* 0x6e6a0e..0x6e6a17 */
+    W50(L50);
     if (L50) {
         if (B11) {                                                              /* 0x6e6a21 */
             uint32_t k = c_004cf5a0(B - 8u, 0x6e6a35u, NR32(0xae1050u), P);
@@ -348,9 +381,15 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         eax = (uint32_t)(int32_t)(int8_t)nx_call(f_007c1950, B - 8u, 0x6e6b17u, NR32(0xb74350u), 1,
                                                  (const uint32_t[]){PR});
         A5 = f2u((float)((double)I32(eax) * KD(0x968918u)));                    /* 0x6e6b1e..0x6e6b2f */
-        if (C == NR32(P + 0x39u) && V && recent_signing(P, V, B + 0x2cu, B - 0xcu, 0x6e6b8cu)) {
-            L2c = NR32(B + 0x2cu);
-            double d = (double)I32(days_from_staff(P));                         /* 0x6e6be4 */
+        int rs = 0;
+        if (C == NR32(P + 0x39u) && V) {
+            wm |= 3u;
+            rs = recent_signing(P, V, B + 0x2cu, B - 0xcu, 0x6e6b8cu, &m48, &m4c);
+            if (rs) L2c = NR32(B + 0x2cu);
+        }
+        if (rs == 2) {
+            W48(days_from_staff(P));                                            /* 0x6e6be0 */
+            double d = (double)I32(m48);
             t = (KD(0x969070u) - d) * KD(0x968eb0u);
             st = d * (double)u2f(A5);
             A5 = f2u((float)((t + st) * KD(0x968e10u)));                        /* 0x6e6bfc..0x6e6c04 */
@@ -396,9 +435,15 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         st = nx_call_f(f_007c1e30, B - 0x14u, 0x6e6d46u, NR32(0xb74350u), 4,      /* 0x6e6d31..0x6e6d41 */
                        (const uint32_t[]){PR, 6, 0x12, A5});
         A5 = f2u((float)st);                                                    /* 0x6e6d4d */
-        if (C == NR32(P + 0x39u) && V && recent_signing(P, V, B + 0x2cu, B - 0xcu, 0x6e6dacu)) {
-            L2c = NR32(B + 0x2cu);
-            double d = (double)I32(days_from_staff(P));                         /* 0x6e6e0f */
+        int rs = 0;
+        if (C == NR32(P + 0x39u) && V) {
+            wm |= 3u;
+            rs = recent_signing(P, V, B + 0x2cu, B - 0xcu, 0x6e6dacu, &m48, &m4c);
+            if (rs) L2c = NR32(B + 0x2cu);
+        }
+        if (rs == 2) {
+            W48(days_from_staff(P));                                            /* 0x6e6e08 */
+            double d = (double)I32(m48);
             uint32_t q = idiv32(S8(NR32(P + 0x61u) + 0xfu), 10);                /* 0x6e6e0c..0x6e6e4b */
             t = (KD(0x969070u) - d) * KD(0x968eb0u);
             st = d * (double)u2f(A5);
@@ -419,13 +464,16 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         st = (double)u2f(A5);                                                   /* 0x6e6ec8.. */
         if (x_gt(st, KD(0x968f10u))) {                                          /* 0x6e6ed9..0x6e6efc */
             st = st * KF(0x96af88u) - KF(0x96d608u);
-            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6ef4u, P, st * (double)(int32_t)(int8_t)bl);
+            W48((uint32_t)(int32_t)(int8_t)bl);
+            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6ef4u, P, st * (double)I32(m48));
         } else if (x_gt(st, KD(0x968998u))) {                                   /* 0x6e6f02..0x6e6f38 */
             st = st * KD(0x96afc8u) - KD(0x96d510u);
-            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6f30u, P, st * (double)(int32_t)(int8_t)bl);
+            W48((uint32_t)(int32_t)(int8_t)bl);
+            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6f30u, P, st * (double)I32(m48));
         } else if (x_gt(st, KD(0x9689a0u))) {                                   /* 0x6e6f3e..0x6e6f74 */
             st = st * KF(0x96af88u) - KF(0x96d608u);
-            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6f66u, P, st * (double)(int32_t)(int8_t)bl);
+            W48((uint32_t)(int32_t)(int8_t)bl);
+            L18 += (uint32_t)(int32_t)(int8_t)FT(0x6e6f66u, P, st * (double)I32(m48));
         }
         if (C) {                                                                /* 0x6e6f78..0x6e6f9b */
             eax = NR32(P + 0x39u);
@@ -490,6 +538,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
             st = KD(0x967890u) - st;
             st = st * (double)I32(L14);
             t = (double)I32(ebx);
+            WQ(t, m48, m4c, 3u);                                                /* 0x6e7175 */
             if (!x_lt(st, t)) st = t;
             ebx = FT(0x6e718au, P, st);
         }
@@ -529,6 +578,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
                 A5 = (uint32_t)(int32_t)(int8_t)al;
                 st = (double)(int32_t)(int8_t)cl;
                 t = KD(0x96d5d0u) - (double)I32(A5) * KD(0x96d0e8u);
+                WQ(t, m50, m54, 0xcu);                                          /* 0x6e732a */
                 if (!x_gt(st, t)) st = t;
                 cl = (uint8_t)FT(0x6e733fu, P, st);
             } else {                                                            /* 0x6e7348..0x6e7375 */
@@ -567,6 +617,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
         A5 = S16(eax + 0x80u) - 0x4e2u;                                         /* 0x6e7518..0x6e753d */
         uint16_t dx = NR16(C + 0x80u);
         L50 = (uint32_t)(int32_t)(int16_t)dx;
+        W50(L50);                                                               /* 0x6e7539 */
         int16_t ax = (int16_t)(int8_t)NR8(edi + 0x3du);
         if (I32(L50) > I32(A5)) {                                               /* 0x6e7543.. */
             ax = (int16_t)(ax + 0x64);
@@ -725,6 +776,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
             A5 = edi;
             st = (double)I32(edi);
             t = (double)I32(L14) * KD(0x969040u);
+            WQ(t, m50, m54, 0xcu);                                              /* 0x6e79fb */
             if (!x_lt(st, t)) st = t;
             edi = FT(0x6e7a4au, C, st);
             L14 = edi;
@@ -733,6 +785,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
             A5 = edi;
             st = (double)I32(edi);
             t = (double)I32(L14) * KD(0x9689c0u);
+            WQ(t, m50, m54, 0xcu);                                              /* 0x6e7a35 */
             if (!x_gt(st, t)) st = t;
             edi = FT(0x6e7a4au, C, st);
             L14 = edi;
@@ -746,6 +799,7 @@ uint32_t n_006e6340(uint32_t sp, uint32_t ra, uint32_t ecx_in, uint32_t a1, uint
             edi += 0x14u;
             A5 = edi;
             t = (double)I32(edi);
+            WQ(t, m50, m54, 0xcu);                                              /* 0x6e7a93 */
             if (!x_gt(st, t)) st = t;
             L14 = FT(0x6e7aa8u, V, st);
         }
@@ -1164,6 +1218,7 @@ l_8548:
         A4 = L14 + 5u;
         st = (double)I32(A4);
         t = (double)I32(L14) * KD(0x9689b8u);
+        WQ(t, m58, m5c, 0x30u);                                                 /* 0x6e85fb */
         if (!x_gt(st, t)) st = t;
         L14 = FT(0x6e8610u, P, st);
     }
@@ -1181,6 +1236,34 @@ l_8548:
 r_none:
     ret = 0xffffd8f0u;                                                          /* 0x6e6870, 0x6e6a00 */
 r_ret:
+    /* The frame as the original leaves it (callers' later callees read stack bytes that earlier calls left). */
+    NW32(B, c_edi);                                                             /* 0x6e6343..0x6e634a */
+    NW32(B + 4u, c_esi);
+    NW32(B + 8u, c_ebp);
+    NW32(B + 0xcu, c_ebx);
+    NW8(B + 0x11u, B11);
+    NW8(B + 0x13u, B13);
+    NW32(B + 0x14u, L14);
+    NW32(B + 0x18u, L18);
+    NW32(B + 0x20u, L20);
+    NW32(B + 0x2cu, L2c);
+    NW32(B + 0x38u, L38);
+    NW32(B + 0x3cu, L3c);
+    if (stage) {
+        NW8(B + 0x12u, B12);
+        NW32(B + 0x1cu, L1c);
+        NW32(B + 0x24u, L24);
+        NW32(B + 0x28u, L28);
+        NW32(B + 0x34u, L34);
+        NW32(B + 0x40u, L40);
+        NW32(B + 0x44u, L44);
+        if (wm & 1u) NW32(B + 0x48u, m48);
+        if (wm & 2u) NW32(B + 0x4cu, m4c);
+        if (wm & 4u) NW32(B + 0x50u, m50);
+        if (wm & 8u) NW32(B + 0x54u, m54);
+        if (wm & 0x10u) NW32(B + 0x58u, m58);
+        if (wm & 0x20u) NW32(B + 0x5cu, m5c);
+    }
     NW32(sp + 4u, A1);
     NW32(sp + 8u, A2);
     NW32(sp + 16u, A4);
