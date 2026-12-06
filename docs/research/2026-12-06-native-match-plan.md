@@ -1,0 +1,135 @@
+# Native match engine and match days on several cores: plan (issue 76, 6 December 2026)
+
+Team N2 of the speed work. Branch `claude/native-match` from `claude/night-all` (08d0a315). Evidence:
+`run-logs/native-match/` (outside the repo). Spec 0.8.0 "Speed (76)" and its Q23 (Max, 12 November 2026: independent
+work on more cores with a fixed seed per task) apply.
+
+## Goals
+
+- A. A native engine and team selection with the same decisions as the recompiled code. Check mode
+  `RECOMP_NATIVE_MATCH=check`. Proof: the 60-day end save md5 of `RECOMP_FULL_PLAY=1` equal to the base.
+- B. The matches of a day on several cores. `RECOMP_MATCH_THREADS=<n>`, default 1 (the game of A). A run with n
+  threads gives the same game as a run with 1 thread in the per-match seed mode.
+
+## Facts this plan uses
+
+- Size. The call tree of `MATCH_DAY::play_matches` 0x6b4360 holds 1,575 functions and 397,457 instructions, with 323
+  indirect calls (`run-logs/native-match/callgraph.py` over the generated code of night-all). `run_match_steps`
+  0x6b98c0: 1,216 functions, 307,667 instructions. `MATCH_MAN::pick_team` 0x6dbc50: 1,003 functions. Most of each
+  tree is cold (news, errors, the heap). A native copy of the whole tree is not possible in one day. The native set
+  is the hot part, and native code calls the recompiled function for the rest.
+- The PGO profile of the bench builds (`run-logs/speed-pgo/prof/game.profdata`) comes from runs with the season
+  jump, so the engine did not run. `f_007103e0` (the player turn) has a function count of 0 in it, and
+  `o_006b98c0` 33,579 (quick matches only). So the PGO build compiles the full engine as cold code.
+- The fixture loop. `play_matches` plays the matches that are left at the end of the day through
+  `start_next_background_match` 0x6b5a70 and `step_background_match` 0x6b5ce0 (its loop from 0x6b4383). The other
+  path (0x6b49db..0x6b4c28) makes the engine (operator new 0xf63b at 0x6b4a4d, constructor 0x6b7e50), asks
+  `match_day_can_quick_simulate` 0x6b66a0 (0x6b4ae3), calls `init_match` 0x6b7f20 (0x6b4af2) and `run_match_steps`
+  0x6b98c0 (0x6b4b11) until it gives 2, makes the match stats (0xd7a bytes, 0x6b4b30), records them (0x7293f0 on
+  [0xb6b7c0], 0x6b4bf9), then frees the engine (0x6b97a0, 0x6b4c07). Results go to the fixtures later, in
+  `match_day_apply_match_result` 0x6b5f00 (0x6b4ec3).
+- Random numbers. `utils_random` 0x90cfc0 takes words from one pool at 0xaa2454 (pointer [0xde1f60], offset
+  [0xde1f5c], C library seed [0xad6c30]). `match_numbers.c` already gives the background matches of a match day a
+  second stream (pointer, offset and seed swapped in around 0x6b5a70 and 0x6b5ce0). Per-match streams use the same
+  swap.
+- Global state that blocks threads (`2026-12-06-parallel-day.md`): `cpu` and `fpu` are globals of `rt.c`, the SEH
+  chain is at g_mem address 0, the heap lists of `heap.c` and the statics of the runtime hooks are host state, and the
+  engine keeps its current object in a global: `compare_action_order` 0x6bd840 reads [0xb67a64] (0x6bd84e).
+
+## Decision 1: B runs the matches in forked workers, on the recompiled code
+
+Threads in one process need per-thread `cpu`, `fpu`, SEH slot, heap and hook statics in every generated function and
+runtime file. Processes have all of these per worker already. So B uses `fork()`, as `fork.c` does, and does not wait
+for the native engine. Native functions from A run in the workers too.
+
+The per-match seed mode (`RECOMP_MATCH_SEEDS=1`, on by itself when `RECOMP_MATCH_THREADS` is above 1):
+
+1. Start, in the game process, in fixture order. The wrap of `play_matches` starts every match that is left (the
+   work of 0x6b5a70: squads, engine, `init_match`, team selection). Each start takes the numbers of its own stream.
+   The stream of fixture k starts at a hash of the main stream state when the match day is built (as
+   `match_numbers.c`), the date and k. The state of the stream after the start is kept per fixture.
+2. Engine, in workers. The game process forks n workers. A worker takes the next fixture from a shared counter,
+   sets the fixture's stream, runs `run_match_steps` 0x6b98c0 to the end on its own stack, and writes the bytes that
+   the match changed into a shared result block. Before the next fixture it puts back every page it wrote, so each
+   match starts from the same memory, whatever worker runs it. Memory that the engine takes from the heap in this
+   step comes from an arena per fixture at a fixed address (fixture slot times the arena size), so the addresses do
+   not depend on the worker.
+3. Merge and finish, in the game process, in fixture order. It writes each match's changed bytes, then sets the
+   main stream back as it was before step 2, then does the rest of 0x6b5ce0 (stats, 0x7293f0, the engine's
+   destructor), then the day goes on as before.
+
+With 1 thread, step 2 runs in one worker. Each match starts from the same memory in every case, so n threads give
+the same game as 1 thread by construction. The proof is the end save md5 of 1, 2 and 8 threads.
+
+Checks of B (`RECOMP_MATCH_THREADS_CHECK=1`): a byte that two matches change is a conflict. The check lists them with
+the address. Stack bytes, the SEH slot, [0xb67a64] and the stream words are expected; any other conflict is a fault
+to study (for example a counter that two matches add to). Every arena block must be free when the batch ends, else
+the run stops with a report. A worker that meets an error box, an unwinding or a fatal line stops the run.
+
+Not in step 2: team selection, the squads and the stats. They stay in the game process. If the start step is more
+than a fifth of match time after this slice, a later slice moves `init_match` into step 2 with the same rules.
+
+## Decision 2: A is native code in the hot part, checked per match
+
+- Files: `src/recomp_rt/win/nmatch.h` (the rules), `nmatch_check.c` (switch and check), one file per original
+  source file: `nmatch_eng.c` (match_eng.cpp), `nmatch_pl.c` (match_pl.cpp), `nmatch_man.c` (match_man.cpp).
+  Names: `nm_XXXXXXXX` for a native function, `nmc_XXXXXXXX` to call one. N1 has `native.h` with `n_` and `c_`; these
+  names do not meet it.
+- Calling rule (the same as N1's): `RET nm_XXXXXXXX(uint32_t sp, uint32_t ra, uint32_t ecx, args...)`. sp is the
+  esp at entry as the original has it, ra the return address. Calls to recompiled code go through `nmx_call(f, sp,
+  ra, ecx, k, args)` with the sp and ra of the original, so the callee's stack bytes land where the original puts
+  them. x87 work in double in the original's order; `_ftol` 0x945640 truncates. Every `utils_random` 0x90cfc0 call
+  goes to the recompiled function (it is N1's), in the same order with the same argument.
+- Switch: `RECOMP_NATIVE_MATCH=off|on|check`, off by default. `RECOMP_NATIVE_MATCH_ONLY` and `_SKIP` take address
+  lists. Roots are the entries from recompiled code: `run_match_steps` 0x6b98c0, `init_match` 0x6b7f20 and
+  `pick_team` 0x6dbc50. In check mode each root call forks a child that runs the recompiled function. The parent runs
+  the native one. The check compares every byte written outside the stack, the random calls in order, eax and the
+  kept registers. Leftover stack bytes below esp are counted and listed; the parent then takes the child's state, so
+  a check run plays the recompiled game. `RECOMP_NATIVE_MATCH_EVERY=<n>` checks one root call in n.
+- Order of work (by the full-play profile of `2026-12-05-full-play.md`): the action order (0x6bd760, the qsort
+  0x945333 with `compare_action_order` 0x6bd840), `update_offside_lines` 0x6c3aa0 with `get_position` 0x717410, then
+  `find_best_pass_receiver` 0x6c6a30, the player turn 0x7103e0 (`decide_ball_action` 0x7109f0, the off-ball moves
+  0x714d40 and 0x713fc0), `compute_side_phase_strengths` 0x6c0c60, `quick_simulate_match` 0x6beeb0, and team
+  selection (`pick_team` 0x6dbc50, 0x6e2000, `match_man_score_player_for_role` 0x6e2f20). Leftover stack bytes: the
+  memo of 0x6e2f20 changed the save through them (`2026-12-05-team-selection-speed.md`), so the native copies write
+  the stack words that the original writes below esp where a later reader needs them, or the slice says which
+  bytes differ and why.
+- A step that gains under 5 % of a full-play run is kept only when a later step needs it.
+
+## Decision 3: a PGO profile with the full engine
+
+A same-game step: profile runs with `RECOMP_FULL_PLAY=1` merged with the profile of the bench, so the engine is not
+cold code. Proof: the same end save (PGO changes no semantics). This slice also gives the base of every other
+measure, as the native slices change the code that PGO sees.
+
+## Measures
+
+- Full play: `bench.py <name> <program> run-logs/0.8.0-joint/s2001-leg0.sav 60 RECOMP_FULL_PLAY=1`, the PGO build
+  (`-DRECOMP_PGO=<profdata> -DRECOMP_OPT=-O2`), cycles from `/usr/bin/time -l`, the base of `claude/night-all` run at
+  the same time.
+- End: a full-play season alone at `RECOMP_MATCH_THREADS=1` and at 8, and a full-play fan-out of 2018 to 2025 with
+  `RECOMP_CHECKS=1`.
+
+## Slices and helpers
+
+Each helper (opus) works in its own worktree on a branch from `claude/native-match`, with the speed brief and this plan.
+Game threads: at most 6 for N2 in all, taken through `run-logs/native-match/game-slot.sh` (a game with n workers
+takes n slots). No new game at a 1-minute load of 24 or more or while `run-logs/HOLD` exists. N1 has first call.
+
+| Slice | Branch | Work | Proof |
+|---|---|---|---|
+| P | `claude/nm-pgo` | PGO profile with full play | same end save, cycles |
+| B1 | `claude/nm-par` | per-match seeds, workers, merge, checks | 1, 2 and 8 threads same md5; conflict list |
+| A1 | `claude/nm-core` | `nmatch.h`, check mode, action order, offside lines, get_position | check over 60 days |
+| A2 | `claude/nm-pass` | `find_best_pass_receiver` 0x6c6a30 and callees | check over 60 days |
+| A3 | `claude/nm-turn` | player turn 0x7103e0 subtree | check over 60 days |
+| A4 | `claude/nm-teamsel` | `pick_team` 0x6dbc50, 0x6e2000, 0x6e2f20 | check over 60 days, end save |
+
+A2 to A4 write against the rules above and take A1's files when A1 merges. The lead reviews and merges each slice,
+measures it against the base, and notes it to the main session.
+
+## Not done in this plan
+
+- No change to N1's functions (the shortlist set, `utils_random` 0x90cfc0) or N3's (0x5ce2d0, 0x4c7ac0).
+- No thread-local `cpu` and `fpu` in the generated code.
+- The human's watched match keeps its screens and the main path.
