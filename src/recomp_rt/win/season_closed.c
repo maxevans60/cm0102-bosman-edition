@@ -291,7 +291,8 @@ int season_closed_places(const ClosedClub *clubs, const int *actions, const unsi
             if (actions[i] == CLOSED_CUT && !to[i] && (best < 0 || clubs[i].reputation > clubs[best].reputation)) best = i;
         int cut = best >= 0;
         for (int i = 0; !cut && pool && i < n; i++)
-            if (pool[i] && actions[i] == CLOSED_STAY && !to[i] && (best < 0 || clubs[i].reputation > clubs[best].reputation))
+            if (pool[i] && !clubs[i].all_star && actions[i] == CLOSED_STAY && !to[i] &&
+                (best < 0 || clubs[i].reputation > clubs[best].reputation))
                 best = i;
         if (best < 0) break;
         to[best] = from[j];
