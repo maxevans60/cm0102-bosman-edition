@@ -406,6 +406,7 @@ def league_stalls(comps, rows=None):
     so their start report is not read. A league
     that stops (Serie A at its 2015 edition from 2016/17 on) keeps its year. Objects with no year (1900 to 2200)
     give no line, as in differences().
+    F135: a season in which every row of a division file says not held (or not played) gives no line for that file.
     O324: the domestic cups too, the files of the rows with tier "cup" (each object of the file, league or cup kind).
     A cup is checked in a season only when the table holds it in that season and the season before: a season where
     its row says not held or not played in the game (not_played), or where it has no row (before its first or after
@@ -415,10 +416,18 @@ def league_stalls(comps, rows=None):
         rows = make_rules.read_rows()
     divisions = {f for r in rows if isinstance(r["tier"], int) for f in row_files(r)}
     cup_held = collections.defaultdict(set)         # cup file: the seasons the table holds it
+    # F135: a division file whose rows of a season all say not held (the OFC Champions League of 2020/21, continental
+    # rows have a numbered tier) has no edition that season: the object keeps its last edition until the next one
+    # starts on its own day (the third case of the shared rule, season_comps.h; season_club_cups.c cups_before).
+    division_held, division_gap = collections.defaultdict(set), collections.defaultdict(set)
     for r in rows:
-        if r["tier"] == "cup" and "not_held" not in (r["clubs"], r["format"]) and not not_played(r):
+        is_held = "not_held" not in (r["clubs"], r["format"]) and not not_played(r)
+        if r["tier"] == "cup" and is_held:
             for f in row_files(r):
                 cup_held[f].add(r["season"])
+        if isinstance(r["tier"], int):
+            for f in row_files(r):
+                (division_held if is_held else division_gap)[f].add(r["season"])
     years = {"start": collections.defaultdict(dict), "end": collections.defaultdict(dict)}
     names = {}
     for c in comps:
@@ -430,6 +439,8 @@ def league_stalls(comps, rows=None):
             names[(c["slot"], file)] = c["name"]
 
     def held(file, season):
+        if file in divisions and season in division_gap[file] and season not in division_held[file]:
+            return False
         return file not in cup_held or (season in cup_held[file] and season - 1 in cup_held[file])
 
     out = []
