@@ -217,6 +217,7 @@ static int lng_count_box(void) { return rd32(g_mem, cpu.esp) == rt_site_lng_coun
 /* The message box of the game: its own loop draws it and waits for Ok. */
 RT_WRAP(005e8290, message_box)
 {
+    match_par_worker_stop("an error box");   /* a worker of match_par.c stops the run (never returns there) */
     if (cd_box()) {
         fprintf(stderr, "recomp: skipped the box CD Not Required\n");
         rt_ret_cdecl(0);

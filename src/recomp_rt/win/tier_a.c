@@ -348,6 +348,10 @@ RT_WRAP(006b66a0, tier_a_can_quick_simulate)
  * save, so each leg of a soak starts the sequence again after its load. */
 static uint64_t rng_state = 0x7469657241ull;
 
+/* A worker of match_par.c gives each match its own state, so a match does not depend on the matches before it in
+ * the worker. */
+void tier_a_rng_set(uint64_t state) { rng_state = state; }
+
 static double rng_unit(void)
 {
     uint64_t z = (rng_state += 0x9e3779b97f4a7c15ull);

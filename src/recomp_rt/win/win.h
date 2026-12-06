@@ -164,7 +164,12 @@ int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar 
 int keys_back(int *x, int *y);                 /* the Back arrow in the left bar */
 int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
-int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
+int waits_box_open(void);
+/* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
+ * match_par_worker_stop: in a worker, stops the run with a report (what it met); else nothing. */
+void match_par_day(uint32_t day);
+void match_par_worker_stop(const char *what);
+void tier_a_rng_set(uint64_t state);                      /* a message box of 0x5e8290 is open (waits.c) */
 int keys_outside_popup(int *x, int *y);        /* a place outside the open popup */
 int keys_left_bar_label(const char *prefix);   /* a left bar button with this text (waits.c) */
 void keys_left_bar_labels(char *out, size_t size); /* the texts of the left bar buttons, for the log */
