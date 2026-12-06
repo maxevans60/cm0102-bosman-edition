@@ -133,3 +133,31 @@ measures it against the base, and notes it to the main session.
 - No change to N1's functions (the shortlist set, `utils_random` 0x90cfc0) or N3's (0x5ce2d0, 0x4c7ac0).
 - No thread-local `cpu` and `fpu` in the generated code.
 - The human's watched match keeps its screens and the main path.
+
+## Results of the first merge (6 December, 23:00)
+
+The branch holds v0.8.1 main, N1's framework (6658698f3), B1 (`match_par.c`), the PGO doc and A1 to A4. N2 uses N1's
+framework (`native.h`, `RECOMP_NATIVE`), not the `nmatch.h` of this plan (coordinator, 6 December). The slice docs
+are `2026-12-06-nm-pgo.md`, `nm-par.md`, `nm-core.md`, `nm-pass.md`, `nm-turn.md` and `nm-teamsel.md`.
+
+60 days, full play, PGO profile `run-logs/native-match/pgo/mix.profdata`. The Mac had a load of 30 to 68, so the
+seconds are rough. Evidence: `run-logs/native-match/bench/r1-*.out` and `run-logs/speed-bench/nm-r1-*`.
+
+| Run | End save md5 | Wall s | Cycles x 10^12 |
+|---|---|---|---|
+| main and N1, switch off (`nm-base2`) | 4b449092... | 943 | 1.428 |
+| this branch, switch off | 4b449092... | 975 | 1.487 |
+| `RECOMP_NATIVE=on`, ONLY the 18 N2 functions | 4b449092... | 802 | 1.311 |
+| `RECOMP_NATIVE=on`, ONLY N1's 55 functions | 4d60a9ad... | 741 | 1.214 |
+| `RECOMP_NATIVE=on`, all | 4d60a9ad... | 817 | 1.199 |
+| `RECOMP_MATCH_SEEDS=1`, 1 worker | ec200fb4... | 1,628 | |
+| `RECOMP_MATCH_THREADS=4` | ec200fb4... | 545 | |
+| seed mode, 1 worker, N2 native on | ec200fb4... | 710 | |
+
+- The 18 N2 functions give the same game. N1's set at 6658698f3 does not (reported to N1).
+- The seed mode gives one game at 1 and 4 workers, and with native code.
+- With the switch off the branch retires 2.7 % more instructions than main and N1. The cause is likely the wraps of
+  the hot N2 functions (0x717410 has 1.8 billion calls in 60 days), which test the switch at each call.
+- Per function the native gains are small: A1 about 5 %, A2 1.6 %, A3 0, A4 1 to 1.5 %. Most engine time is memory
+  work, which native code does not remove. The next steps are B2 (team selection in the workers) and A5 (machine
+  translation of the whole engine subtree, so that the copies call each other directly).
