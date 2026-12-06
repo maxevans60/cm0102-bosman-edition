@@ -1056,6 +1056,83 @@ RT_WRAP(004cbb60, squad_loan_menu)        /* get_squad_placement, thiscall (staf
     cpu.esp += 4 + 8;
 }
 
+/* Two LOAN lines of player_setup.cfg that add_config_loan must leave (faults F117 and F118, group squad_loans,
+ * tools/recomp/original_faults.py at 0x8bf4fd). TRANSFER_MANAGER::add_config_loan 0x8bf400 (thiscall: player, club,
+ * start, end) signs a LOAN line (player_setup_apply_line 0x7a3a10, the call at 0x7a500c). At 0x8bf4fd its tests of age,
+ * an open loan and the dates have passed; [esp+0x10] holds the club's linked B side when the loan goes there (0x8bf441
+ * to 0x8bf457), else 0, and the loan contract is with that side or the club (0x8bf565 to 0x8bf588).
+ *   - A loan to the player's own club (F117). A line with an empty first club finds the player anywhere in the staff
+ *     table (0x7a52e1), and the data has such lines for players that staff.dat already puts at the loan club (and
+ *     lines that name one club twice). sign_loan_contract 0x4d01e0 then adds him to the squad he is in already
+ *     (0x4d041f): two slots of one squad (match_man..cpp 1225).
+ *   - A loan to a club with no nation (F118). "LOAN" "Dawid" "" "Janczyk" "PFC Olexandria" "Alexandria" (September
+ *     2011 ODB) names a club of club.dat with no nation (+0x53). sign_loan_contract sets his club +0x39 to it and keeps
+ *     him in the squad of PFC Olexandria. At each load of a saved game load_database 0x528540 takes every staff member
+ *     whose club has no nation out of it (0x52d23c..0x52d29b: 0x53c190 at 0x52d293, +0x39 cleared at 0x52d29b), as it
+ *     does at the new game's own load before the loans. He then has his main contract and a squad slot at PFC
+ *     Olexandria and no club (Database..cpp 17353 at 0x540ab4 in September 2011).
+ * 1: add_config_loan leaves the line (to 0x8bf66a) before the contract end moves (0x8bf511), so the player keeps the
+ * contract of staff.dat. Keeps cpu. */
+uint32_t rt_config_loan_refused(uint32_t staff, uint32_t b_side, uint32_t club)
+{
+    if (!fixes_on_group(SQUAD_LOANS) || staff < 0x10000u) return 0;
+    uint32_t loan_club = b_side ? b_side : club;
+    uint32_t own = rd32(g_mem, staff + 0x39u);
+    int own_club = own && own == loan_club, no_nation = loan_club && !rd32(g_mem, loan_club + 0x53u);
+    if (!own_club && !no_nation) return 0;
+    static int logged;
+    if (logged++ < 50)
+        fprintf(stderr, "recomp: config loan: staff %u: the loan club '%s' is %s, the loan is not signed\n",
+                rd32(g_mem, staff), log_name(loan_club + 4u), own_club ? "his own club" : "a club with no nation");
+    return 1;
+}
+
+/* A config loan of a staff member who is not a player (fault F118, group squad_loans). player_setup_apply_line
+ * 0x7a3a10 looks up the player of a LOAN line with staff_find_by_names 0x7a50f0 (cdecl: first name, common name,
+ * second name, club name, in squad; the call at 0x7a4d4c). With an empty club name 0x7a50f0 takes the first row of the
+ * whole staff table whose names match (0x7a52e1..0x7a536b: a name is compared, strncmp 0x946fa0 over 0x1a bytes, only
+ * when the line gives it and the row has it), whatever his job. "LOAN" "Marius" "" "Wolf" "" "Eintracht Frankfurt"
+ * (October 2017) finds a coach of that name at NK Maksimir Zagreb (job +0x3d 8, no player data +0x61) before the
+ * player. add_config_loan 0x8bf400 signs the loan (sign_loan_contract 0x4d01e0 puts him in the squad of Eintracht as a
+ * player, 0x4d041f), and Injury::init_squad_fitness 0x62a920 (called at 0x5cccaa while the game runs to its start
+ * date) then takes every squad slot with no player data out of the squad and, for a "player" of that club, clears his
+ * club +0x39 and sets his job to 8 (0x62aa5d..0x62aa93). He keeps his main contract with NK Maksimir: a main contract
+ * and no club (Database..cpp 17353, daily check contract_no_club). Here the lookup of a LOAN line with no club takes
+ * the first row with those names that has player data, by the same name rule; with none the line finds nobody, as
+ * 0x7a50f0 answers for a name it does not know (0x7a4d58: no loan). */
+#define FIND_BY_NAMES_LOAN_RET 0x7a4d51u   /* the call at 0x7a4d4c in player_setup_apply_line */
+#define STAFF_TABLE 0xae23bcu
+#define STAFF_ROW 0x6eu
+
+static int name_differs(uint32_t field, uint32_t arg)
+{
+    if (!g_mem[arg] || !field) return 0;
+    return strncmp((const char *)(g_mem + field), (const char *)(g_mem + arg), 0x1a) != 0;
+}
+
+void o_007a50f0(void);
+RT_WRAP(007a50f0, config_loan_find)
+{
+    uint32_t ret = rd32(g_mem, cpu.esp), first = rt_arg(0), common = rt_arg(1), second = rt_arg(2), club = rt_arg(3);
+    o_007a50f0();
+    if (rt_unwinding || ret != FIND_BY_NAMES_LOAN_RET || !fixes_on_group(SQUAD_LOANS) || (club && g_mem[club])) return;
+    uint32_t found = cpu.eax;
+    if (!found || rd32(g_mem, found + 0x61u)) return;
+    uint32_t table = rd32(g_mem, STAFF_TABLE), count = rd32(g_mem, STAFF_COUNT), pick = 0;
+    for (uint32_t id = 0; id < count && !pick; id++) {
+        uint32_t row = table + id * STAFF_ROW;
+        if (!rd32(g_mem, row + 0x61u) || name_differs(rd32(g_mem, row + 4u), first) ||
+            name_differs(rd32(g_mem, row + 8u), second) || name_differs(rd32(g_mem, row + 0xcu), common))
+            continue;
+        pick = row;
+    }
+    static int logged;
+    if (logged++ < 50)
+        fprintf(stderr, "recomp: config loan: staff %u, the first row of the names of a LOAN line with no club, is no "
+                "player; the loan goes to %s %u\n", rd32(g_mem, found), pick ? "staff" : "nobody", pick ? rd32(g_mem, pick) : 0);
+    cpu.eax = pick;
+}
+
 void o_004cbd20(void);
 RT_WRAP(004cbd20, squad_loan_move)
 {

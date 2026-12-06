@@ -405,6 +405,7 @@ void rt_link_marks(uint32_t nt, uint32_t fixture, uint32_t on);
  * "recomp: crash site <addr> reached", so that the run set's logs show whether a site can happen in the port. */
 void rt_crash_site(uint32_t site);
 void rt_squad_move_set(uint32_t manager, uint32_t staff, int down);
+uint32_t rt_config_loan_refused(uint32_t staff, uint32_t b_side, uint32_t club);
 void rt_squad_move_test(void);
 /* Test runs at the first start report (season_report.c): RECOMP_SQUAD_LOAN_TEST=1, a human move of a loanee of a linked
  * pair (issue 159, win/original_faults.c); RECOMP_COMP_MENU_TEST=1, the competition menu of each history screen (issue
