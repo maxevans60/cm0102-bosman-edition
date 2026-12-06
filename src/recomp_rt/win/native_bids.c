@@ -89,6 +89,14 @@ static inline void kept(uint32_t b, uint32_t s, uint32_t d, uint32_t p)
     cpu.edi = d;
     cpu.ebp = p;
 }
+/* The return address and arguments that the original pushes for a call: a native callee does not write them, and
+ * later game code reads such leftover stack bytes (open item 85). */
+#define CALL_WORDS(sp_, ra_, ...) do {                                                                       \
+        const uint32_t w_[] = {__VA_ARGS__};                                                               \
+        NW32((sp_), (ra_));                                                                                \
+        for (uint32_t i_ = 0; i_ < sizeof w_ / 4; i_++) NW32((sp_) + 4u + 4u * i_, w_[i_]);                \
+    } while (0)
+
 static inline uint32_t with_status(uint32_t eax) { return (eax & 0xffff0000u) | (fstatus() & 0xffffu); }
 
 /* ---- 0x84b180 ---- */
@@ -101,6 +109,7 @@ static uint32_t permit_check(uint32_t sp, uint32_t player, uint32_t club, uint32
     /* 0x84b19b..0x84b1b6: a nation with rule 0xe, a player of another nation and no EU passport (0x53d740). */
     if (NR8(eax + 0x76) == 0xe && nat != eax && NR32(player + 0x1e) != eax) {
         kept(eb, player, club, ep);                                        /* esi 0x84b181, edi 0x84b194 */
+        CALL_WORDS(sp - 0x14u, 0x84b1b1u, player, eax);
         eax = c_0053d740(sp - 0x14u, 0x84b1b1u, nat, player, eax);
         if (!eax) {
             eax = NR32(player + 0x24);
@@ -197,6 +206,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
                                  uint32_t ed)
 {
     kept(seller, es, ed, player);
+    CALL_WORDS(sp - 0x1cu, 0x84af19u, player, seller);
     const uint32_t con = c_004cf5f0(sp - 0x1cu, 0x84af19u, NR32(CONTRACTS), player, seller);
     uint32_t eax = con;
     if (!seller) return eax & ~0xffu;                                       /* 0x84af1d */
@@ -206,8 +216,10 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     if ((uint8_t)loan) {
         /* 0x84af6d..0x84b022: a loan. */
         kept(seller, es, con, player);                                     /* edi 0x84af1b */
+        CALL_WORDS(sp - 0x28u, 0x84af72u, seller, 0, 1, 0, 0);
         eax = c_00600a50(sp - 0x28u, 0x84af72u, 0, seller, 0, 1, 0, 0);
         if (eax) return eax & ~0xffu;
+        CALL_WORDS(sp - 0x1cu, 0x84af84u, player, 0);
         eax = c_00544590(sp - 0x1cu, 0x84af84u, 0, player, 0);
         if (eax) {
             int32_t f1 = (int16_t)NR16(NR32(player + 0x61) + 0xb);
@@ -241,6 +253,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     uint32_t price, s30 = 0;
     int have30 = 0;
     kept(seller, es, con, player);
+    CALL_WORDS(sp - 0x28u, 0x84b02au, seller, 0, 1, 0, 0);
     eax = c_00600a50(sp - 0x28u, 0x84b02au, 0, seller, 0, 1, 0, 0);
     if (eax) {
         const uint32_t a[3] = {seller, buyer, player};
@@ -252,10 +265,14 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
         kept(seller, price, con, player);                                  /* esi 0x84b056 */
         eax = nx_call(f_00867b50, sp - 0x14u, 0x84b063u, con, 0, NULL);
         if (!eax) {
+            CALL_WORDS(sp - 0x18u, 0x84b071u, seller);
             uint32_t m = c_0053ca90(sp - 0x18u, 0x84b071u, 0, seller);
+            CALL_WORDS(sp - 0x18u, 0x84b080u, m);
             eax = c_005fd210(sp - 0x18u, 0x84b080u, NR32(HUMANS), m);
             if (eax) {
+                CALL_WORDS(sp - 0x18u, 0x84b08au, seller);
                 m = c_0053ca90(sp - 0x18u, 0x84b08au, 0, seller);
+                CALL_WORDS(sp - 0x1cu, 0x84b09bu, 0, m);
                 int32_t o = (int8_t)c_005fea50(sp - 0x1cu, 0x84b09bu, NR32(HUMANS), 0, m);
                 if (o == 1) return 2;                                      /* 0x84b09f: eax 0, al 2 */
                 eax = (uint32_t)(o - 1);
@@ -287,6 +304,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     if (offer >= (int64_t)(int32_t)price) return price & ~0xffu;
     /* 0x84b0fe..0x84b13b */
     kept(seller, price, off_hi, player);                                   /* esi 0x84b0e7, edi 0x84b0eb */
+    CALL_WORDS(sp - 0x28u, 0x84b10cu, seller, 0, 1, 0, 0);
     eax = c_00600a50(sp - 0x28u, 0x84b10cu, 0, seller, 0, 1, 0, 0);
     if (eax) {
         eax = price - 0x16e360u;

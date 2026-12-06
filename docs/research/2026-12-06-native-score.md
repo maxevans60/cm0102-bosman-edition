@@ -97,3 +97,18 @@ recompiled function changed (the same flags and profile; the new files add code 
 to 23, other helpers' games) differ by several per cent between runs, so only the pairs from one program are a fair
 measure: part 1 gains about 4 %, part 2 nothing yet. Part 2 gains little because its time is in its recompiled
 callees (0x8e5d60, 0x843e10, the transfer manager), and 0x84b180 and 0x84b6f0 are small.
+
+## Second round (merged native-shortlist 3676be182)
+
+- score_staff_for_job: the pow call 0x945ff0 runs in C as the runtime computes it (y * log2(x), round to nearest,
+  exp2 - 1 + 1, ldexp by the truncated power; x = 0 gives 0), with the original's stack words. Its leaf calls go
+  through c_ with the original's ebx, esi, edi and ebp, and the function writes its SEH record (fs:[0] points at it
+  while it runs) and its pushes. get_language_fluency writes its pushes and sets the kept registers before 0x4cf5f0.
+- make_club_bids: its SEH record and fs:[0] as the original (the destructor 0x8e5710 returns fs:[0] in eax), the
+  SEH state words, its pushes, and the original's ecx at the six random calls (utils_random writes it at sp - 4).
+- predict_selling_club_response: the return addresses and arguments of its calls of native leaves (a native callee
+  does not write them; with the leaves native and without them, 60 days ended with md5 4fe5bb08).
+- Checks: make_club_bids 60 days, every call: 287,100 of 287,100 equal, 43,555,792 random calls. 10 days, 1 in 300:
+  0x69d1b0 25,339, 0x7c6830 8,704, 0x84b180 235,880, 0x84b6f0 60,523, 0x84af00 2,867, all equal.
+- 60 days, the same program: the slice with the 23 leaves and utils_random on: 753.7 against 839.6 (10^9 cycles)
+  off, -10.2 %, md5 42efe9e78531f6f6548bdc9c0c09d81d both. The leaves alone on: 865.6 (another pair of runs).
