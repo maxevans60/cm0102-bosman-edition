@@ -407,6 +407,12 @@ void rt_crash_site(uint32_t site);
 void rt_squad_move_set(uint32_t manager, uint32_t staff, int down);
 uint32_t rt_config_loan_refused(uint32_t staff, uint32_t b_side, uint32_t club);
 void rt_squad_move_test(void);
+/* Fault F322 probe, test only (RECOMP_SQUAD_ADD_LOG=1 or RECOMP_CHECKS, win/original_faults.c, original_faults.py at 0x53bfcf): one line
+ * when database_add_staff_to_club 0x53bd10 adds a player to a squad that already holds him, with the callers. */
+void rt_squad_add_seen(uint32_t club, uint32_t staff, uint32_t esp);
+/* Fault F322, the repair at load (win/original_faults.c, called by the load wrap in win/season.c): a second slot of one
+ * player in one club squad is cleared. Group squad_twice of RECOMP_ORIGINAL_FAULTS. */
+void rt_squad_twice_repair(void);
 /* Test runs at the first start report (season_report.c): RECOMP_SQUAD_LOAN_TEST=1, a human move of a loanee of a linked
  * pair (issue 159, win/original_faults.c); RECOMP_COMP_MENU_TEST=1, the competition menu of each history screen (issue
  * 163, win/screen_sweep.c). */
