@@ -37,6 +37,10 @@ Points that the check found or that the code depends on:
 random calls), 0x843e10 2987, 0x844540 98541, 0x849ce0 570714, no difference. 0x83cb40 and 0x83b6e0 run under
 0x83a730 in that run.
 
+60 days (run `club-chk60`, the code of this commit): 0x83a730 12180 of 12180 root calls equal (72.1 million random
+calls), 0x843e10 12466 of 12466 checked, 0x844540 29798 (one in 20), 0x849ce0 66854 (one in 50), no difference. The
+end save md5 is the base's (42efe9e7).
+
 Two faults of the check itself (not of the native code) had to be fixed first, in a local patch that the lead holds
 (`lead-notes/native-club-check-patch.diff`):
 - The child of a check writes the game's files: fill_shortlist_slot reads and appends to injury_history.tmp, and
