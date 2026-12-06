@@ -1,0 +1,15 @@
+# The sharded sweep of track H13 (tests/seasons/sweep.py). One line for each shard; England is loaded in every game,
+# because the test manager takes Arsenal. formats: the row nations of the format table (tools/seasons/make_format_table.py)
+# whose rows the shard's legs check. est_s: CPU seconds of one season at turbo 5 (run-logs/speed-shards/measure:
+# 46 s for England alone plus about 0.25 s for each league club of the other nations), for the order of the legs.
+# A season costs close to linearly in the data loaded, and every shard repeats England's 46 s, so the six shards of a
+# year cost about 1.5 times one all-nations season. Use the shards for targeted runs (one nation's formats over many
+# years, after a fix) and the all-nations fan-out for the full sweep (docs/research/2026-12-05-sharded-sweep.md).
+name	nations	years	formats	est_s	finds
+uk	Scotland,Wales,Northern Ireland,Republic of Ireland	each	England,Scotland,Wales,Northern Ireland,Republic of Ireland,Northern Ireland and Republic of Ireland,FIFA,World (FIFA),World (IOC/FIFA)	70	formats, promotion and relegation, play-offs, national cups and stalls of the British and Irish leagues; the All-Ireland cups; international competitions (every game plays them)
+west	Spain,Portugal,France,Italy	each	Spain,Portugal,France,Italy,UEFA,Europe (UEFA),UEFA-CONMEBOL	110	formats, promotion and relegation, national cups and stalls of the four nations; UEFA club competition formats; entrants of the four nations to the UEFA cups
+north	Germany,Holland,Belgium,Denmark,Sweden,Norway,Finland	each	Germany,Holland,Belgium,Denmark,Sweden,Norway,Finland	110	formats, promotion and relegation, national cups, second teams (B sides) and stalls of the seven nations
+east	Russia,Turkey,Greece,Croatia,Poland	each	Russia,Turkey,Greece,Croatia,Poland	90	formats, promotion and relegation, national cups and stalls of the five nations
+americas	Brazil,Argentina,United States	each	Brazil,Argentina,United States,CONMEBOL,South America (CONMEBOL),CONCACAF,North and Central America (CONCACAF),CONCACAF-CONMEBOL,AFC-CONMEBOL	115	formats, state leagues, MLS and its All-Stars, stalls; CONMEBOL and CONCACAF club competitions and their places
+asia	Japan,South Korea,Australia	each	Japan,South Korea,Australia,AFC,Asia (AFC),OFC,Oceania (OFC),CAF,Africa (CAF)	65	formats and stalls of the three nations; AFC, OFC and CAF club competitions
+all	all	every:4	*	380	transfers and loans across nations, national squads from the whole world, clashes of club and continental dates across nations, heap size, the daily checks on the full data
