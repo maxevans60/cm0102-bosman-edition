@@ -2,6 +2,31 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.1 (pre-release)
+
+This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships, loans from the season databases and an old save of the OFC Nations Cup 2008.
+
+- Days pass faster and the game makes the same decisions. On a Mac with no other work, one season with every nation loaded took about 40 minutes in 0.8.0 and takes about 15 minutes (896 seconds) in 0.8.1. The Mac version is also a profile-guided build. Windows and Linux get the same code changes but not the profile-guided build, and their speed-up was not measured.
+- A database folder in `Databases` is found when its files sit in a folder one or two levels below it, for example `Databases/Feb 08/Feb 08` or `Databases/Feb 08/Data`, as a zip often unpacks. When a folder lacks some database files, the Custom database tile names the folder and says how many of the 20 files it holds.
+- Later start seasons: Serie A 2026/27 held the reserve sides of Cosenza and Genoa, and 9 other start seasons had wrong clubs in a top division. A free place in a top or second division now goes to a club of the division below, never to a reserve or youth side.
+- Calendar-year leagues (Sweden, Norway, Finland, Japan, Korea, MLS and Russia to 2010) start with the clubs of their own year. A 2007 start left GIF Sundsvall and IFK Norrköping out of the Allsvenskan.
+- Later start seasons move every history year to the start year. Years up to 1900 did not move, so early cup winners sat in the wrong year.
+- Later start seasons no longer use the fixed years of a 2001 start when the game makes dates of birth and contracts. Some staff were 60 to 104 years old, and almost every contract end date of the database was lost: a 2025 start kept 6,330 of them and now keeps 44,256. A 2001 start is unchanged.
+- Starts in 2007 and 2008 take most player careers from the later Update Team databases. Before, a 2007/08 game showed many careers a year late, for example Ballack at Bayern and Shevchenko at Milan in 2006/07. About 1,700 careers that no later database holds stay as they were.
+- A loan line of a season database that names a player's own club, or no club, no longer makes a loan to his own club or puts a coach in a squad. This was the cause of the error box "Database..cpp 17353" in a 2011 start.
+- Brazilian state championships: ties of a later stage no longer move past the end of the season when a club plays the Copa Libertadores, so every state has a champion. Stages that ran side by side in real life start together, and the Campeonato Carioca 2021 ends in May.
+- MLS from 2027/28 plays the format that MLS announced on 3 December 2026. The 30 clubs play in five divisions of six and one table, with no conferences. Each club plays its division rivals home and away and every other club once, 34 matches in all. The ten divisional matches make the Division Series table, and its five division winners go into a play-off of 16 with the 11 best other clubs of the one table. The first round and the quarter-finals have two legs, and the semi-finals and MLS Cup are one match at the higher seed. Later seasons keep this format. The 2027 Sprint Season and the move to a July to May season stay as in 0.8.0. The source does not say whether a level two-leg tie goes to extra time or straight to penalties: the game plays extra time and then penalties, with no away goals.
+- The Russian First Division of 2020/21 plays all 42 rounds with its 22 clubs. Four clubs played no match before.
+- The Copa do Nordeste of 2018 to 2022 starts its knockout rounds in the year before its edition. Those rounds got no matches, so the cup stopped and every later edition waited. They are played now.
+- The Taça da Liga of 2022 kept a club that its draw left out, so it held 35 clubs where it has 34.
+- The new cups of 0.8.0, for example the Copa do Nordeste, name 12 substitutes on the bench where their rules say so, and not 7.
+- A save of 0.8.0 or earlier with the OFC Nations Cup 2008 set up by an old version crashed in June 2008 during Processing Competitions. The save is repaired when it loads (issue 151).
+- The history of the October 2026 database gives the Africa Cup of Nations 2025 to Senegal, with Morocco second.
+
+### Known limits
+
+- In a game played on into 2027/28, the Copa Sul-Sudeste can stall at the end of that season. The fix comes in 0.8.2.
+
 ## 0.8.0 (pre-release)
 
 This release holds league, play-off and cup formats that were planned for 0.7.4, and the features that were planned for 0.8.0: a Rules tab with rule options, inflation, real new players, a Quick result button on match day, a Faster commentary step, new attribute colours and many screen options. It adds 37 rule options and 17 other lines to `settings.txt`. Every rule option is off by default.
@@ -176,8 +201,6 @@ In a season game with Changing rules on, the game plays more of the real play-of
 - Match engine error 1225: the cause was fixed in 0.6.2 and no log has shown the box since.
 - A human "terminate contract" (0x4e5610) leaves part-exchange offers open. Closing them would be a rule change, so it stays.
 - The original sums a random subset of the three Argentine zones in the average points. Summing all three would be a rule change, so it stays.
-
-- A database folder in `Databases` is found when its files sit in a folder one or two levels below it, for example `Databases/Feb 08/Feb 08` or `Databases/Feb 08/Data`, as a zip often unpacks. When a folder lacks some database files, the Custom database tile names the folder and says how many of the 20 files it holds.
 
 ### Known limits
 

@@ -2,7 +2,7 @@
 
 Usage:
     python3 -I tools/mac/check_package.py <file.dmg | App.app> [--version X.Y.Z] [--archs arm64,x86_64]
-                                          [--manifest <manifest file>]
+                                          [--manifest <manifest file>] [--sign-id <identity>] [--notarized]
 
 Checks:
   1. The bundle has Info.plist, the program, Frameworks and Resources/game with cm0102.exe, Data and
@@ -14,11 +14,15 @@ Checks:
      @executable_path names that resolve to a file in Contents/Frameworks. No Homebrew path.
   5. A library that loads libSDL3.dylib with dlopen (sdl2-compat) has it in Contents/Frameworks.
   6. Every file needs a macOS version no newer than LSMinimumSystemVersion.
-  7. The ad hoc signature is valid.
+  7. The signature is valid. With --sign-id: the program, every library and the app are signed by that identity,
+     with the hardened runtime and a secure timestamp, and the .dmg is signed by it too. Without it: an ad hoc
+     signature.
   8. A .dmg has an Applications link.
   9. With --manifest: every file in Resources/game matches the manifest (path, size, SHA-256) and no file
      is missing or extra. A manifest line holds a 64-character SHA-256, a size and a path, separated by
      tabs, commas or spaces, in any order. Lines that start with # are ignored.
+ 10. With --notarized (a .dmg only): the notarisation ticket is stapled to the .dmg (xcrun stapler validate),
+     Gatekeeper accepts the .dmg (spctl -t open) and the app in it (spctl -t exec).
 
 Exit code 0 when all checks pass, else 1."""
 import argparse
@@ -104,7 +108,24 @@ def parse_manifest(path):
     return entries
 
 
-def check_app(app, version, want_archs, manifest):
+def signature(path):
+    """(authority, flags, timestamp) of a signed file or bundle, from codesign -dvv."""
+    _, out, err = run("codesign", "-dvv", path)
+    text = out + err
+    auth = re.findall(r"^Authority=(.*)$", text, re.M)
+    flags = re.search(r"flags=0x[0-9a-f]+\(([^)]*)\)", text)
+    return (auth[0] if auth else "", flags.group(1) if flags else "", "Timestamp=" in text)
+
+
+def check_signed(path, name, sign_id, runtime=True):
+    auth, flags, stamp = signature(path)
+    check(auth == sign_id, "%s: signed by %s" % (name, sign_id), "%s: signed by %r, not %s" % (name, auth or "ad hoc", sign_id))
+    if runtime:
+        check("runtime" in flags.split(","), "%s: hardened runtime" % name, "%s: no hardened runtime (flags %s)" % (name, flags))
+    check(stamp, "%s: secure timestamp" % name, "%s: no secure timestamp" % name)
+
+
+def check_app(app, version, want_archs, manifest, sign_id=None, notarized=False):
     contents = os.path.join(app, "Contents")
     plist_path = os.path.join(contents, "Info.plist")
     if not check(os.path.isfile(plist_path), "Info.plist exists", "Info.plist is missing"):
@@ -176,7 +197,18 @@ def check_app(app, version, want_archs, manifest):
 
     # 7. Signature.
     code, _, err = run("codesign", "--verify", "--strict", "--deep", app)
-    check(code == 0, "ad hoc signature is valid", "signature check failed: " + err.strip())
+    check(code == 0, "signature is valid", "signature check failed: " + err.strip())
+    if sign_id:
+        for m in machos:
+            check_signed(m, os.path.relpath(m, contents), sign_id)
+        check_signed(app, "the app", sign_id)
+    else:
+        auth, _, _ = signature(exe)
+        check(not auth, "ad hoc signature", "signed by %s, expected ad hoc (give --sign-id)" % auth)
+    if notarized:
+        code, out, err = run("spctl", "-a", "-vv", "-t", "exec", app)
+        check(code == 0, "Gatekeeper accepts the app: " + (out + err).strip().splitlines()[-1],
+              "Gatekeeper rejects the app: " + (out + err).strip())
 
     # 1 and 8. The game files.
     game = os.path.join(contents, "Resources", "game")
@@ -223,7 +255,17 @@ def main():
     ap.add_argument("--version")
     ap.add_argument("--archs", default="arm64,x86_64")
     ap.add_argument("--manifest")
+    ap.add_argument("--sign-id", help="the identity that must sign the app and the dmg (else ad hoc)")
+    ap.add_argument("--notarized", action="store_true", help="the dmg must hold a stapled ticket and pass Gatekeeper")
     a = ap.parse_args()
+    if a.sign_id and re.fullmatch(r"[0-9A-Fa-f]{40}", a.sign_id):
+        # A SHA-1 of an identity (as MAC_SIGN_ID may hold): the signature names the certificate, so take its name.
+        _, out, _ = run("security", "find-identity", "-v", "-p", "codesigning")
+        found = re.search(r"%s \"([^\"]+)\"" % re.escape(a.sign_id), out, re.I)
+        if not found:
+            print("no signing identity %s in the keychain" % a.sign_id)
+            return 2
+        a.sign_id = found.group(1)
     version = a.version or default_version()
     if not version:
         print("cannot find the version; give --version")
@@ -235,6 +277,15 @@ def main():
             return 1
         check(("-" + version + "-") in os.path.basename(a.target), "dmg file name holds the version",
               "dmg file name lacks the version %s" % version)
+        if a.sign_id:
+            code, _, err = run("codesign", "--verify", "--strict", a.target)
+            check(code == 0, "dmg signature is valid", "dmg signature check failed: " + err.strip())
+            check_signed(a.target, "dmg", a.sign_id, runtime=False)
+        if a.notarized:
+            code, out, err = run("xcrun", "stapler", "validate", a.target)
+            check(code == 0, "dmg has a stapled notarisation ticket", "no stapled ticket: " + (out + err).strip())
+            code, out, err = run("spctl", "-a", "-vv", "-t", "open", "--context", "context:primary-signature", a.target)
+            check(code == 0, "Gatekeeper accepts the dmg", "Gatekeeper rejects the dmg: " + (out + err).strip())
         mount = tempfile.mkdtemp(prefix="cm0102-check-")
         code, _, err = run("hdiutil", "attach", "-nobrowse", "-readonly", "-noverify", "-mountpoint", mount, a.target)
         if code != 0:
@@ -248,7 +299,7 @@ def main():
             apps = [n for n in os.listdir(mount) if n.endswith(".app")]
             if check(len(apps) == 1, "dmg holds one app: %s" % (apps[0] if apps else ""),
                      "dmg holds %d apps, expected 1" % len(apps)):
-                check_app(os.path.join(mount, apps[0]), version, want_archs, a.manifest)
+                check_app(os.path.join(mount, apps[0]), version, want_archs, a.manifest, a.sign_id, a.notarized)
         finally:
             run("hdiutil", "detach", mount)
             try:
@@ -256,7 +307,7 @@ def main():
             except OSError:
                 pass
     else:
-        check_app(a.target.rstrip("/"), version, want_archs, a.manifest)
+        check_app(a.target.rstrip("/"), version, want_archs, a.manifest, a.sign_id, a.notarized)
 
     print()
     print("PASS" if not failures else "FAILED: %d check(s)" % len(failures))

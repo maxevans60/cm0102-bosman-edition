@@ -28,6 +28,7 @@
 2017	bench	world_cup (FIFA World Cup), row int-world-194: game 7, table 12 (12)
 2017	club_list	Croatian Second Division North: 10 of 10 listed clubs that the database holds (12 listed), 2 other clubs, 12 in all; not in it: -; others: NK Grobnican Cavle, NK Zadar
 2017	club_list	Danish Second Division: 16 of 24 listed clubs that the database holds (24 listed), 0 other clubs, 16 in all; not in it: AB Gladsaxe, Hellerup IK, Hillerød Fodbold, IF Lyseng, Jammerbugt FC, Middelfart G&BK, Ringkøbing IF, Skovshoved IF; others: -
+2017	club_list	Norwegian First Division: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: Ranheim IL
 2017	clubs	asia_club_champ (AFC Champions League), row club-world-317: game 46, table 32 (32)
 2017	clubs	bra_cup (Copa do Brasil), row bra-152: game 71, table 91 (91)
 2017	clubs	bra_reg_gaucho (Campeonato Gaúcho), row bra-557: game 17, table 12 (12)

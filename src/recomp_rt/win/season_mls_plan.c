@@ -19,8 +19,10 @@
  * - 2022: the conference twice (26) and 8 with the other (34). 2023 to 2026: the conference twice to 28 and 6 with
  *   the other (34); 2026 the same (mlssoccer.com, second-source check).
  * - 2027, the sprint season: each club of the conference once, 14 matches, seven at home ("2027 Major League Soccer
- *   season"; mlssoccer.com "2027 MLS Sprint Season: what to know"). The season 2027-28 and later (2028 on): no source
- *   for the number of matches, the form of 2026 (Q248). */
+ *   season"; mlssoccer.com "2027 MLS Sprint Season: what to know").
+ * - 2028, the season 2027-28, and later: five divisions of six, each club of its division twice (10) and each other
+ *   club once (24), 34 matches ("MLS Announces New Competition Format for the 2027-28 MLS Season", mlssoccer.com,
+ *   3 December 2026; Inside World Football, 4 December 2026; docs/research/2026-12-06-mls-2027-format.md). */
 static const MlsSchedule SCHEDULES[] = {
     {2002, 4, 2, 26, 28, 2}, {2003, 4, 2, 26, 30, 2}, {2004, 4, 2, 26, 30, 2}, {2005, 4, 2, 32, 32, 1},
     {2006, 4, 2, 32, 32, 1}, {2007, 2, 2, 30, 30, 1}, {2008, 2, 2, 30, 30, 1}, {2009, 2, 2, 30, 30, 1},
@@ -28,7 +30,7 @@ static const MlsSchedule SCHEDULES[] = {
     {2014, 2, 1, 34, 34, 1}, {2015, 2, 1, 34, 34, 1}, {2016, 2, 1, 34, 34, 1}, {2017, 2, 1, 34, 34, 1},
     {2018, 2, 1, 34, 34, 1}, {2019, 2, 1, 34, 34, 1}, {2020, 1, 0, 23, 23, 1}, {2021, 2, 0, 32, 34, 1},
     {2022, 2, 0, 26, 34, 1}, {2023, 2, 0, 28, 34, 1}, {2024, 2, 0, 28, 34, 1}, {2025, 2, 0, 28, 34, 1},
-    {2026, 2, 0, 28, 34, 1}, {2027, 1, 0, 14, 14, 1},
+    {2026, 2, 0, 28, 34, 1}, {2027, 1, 0, 14, 14, 1}, {2028, 2, 1, 10, 34, 1, 5},
 };
 
 /* The play-offs (season, east, west, wild, legs to 8, 4, 2, 1 clubs, final_neutral). legs 0: no such round.
@@ -58,6 +60,10 @@ static const MlsSchedule SCHEDULES[] = {
  * - 2023 to 2026: 9 a conference, the wild card match (8 v 9), round one (best of three: the better seed hosts games
  *   1 and 3, a drawn game goes straight to penalties; 2023 to 2025 MLS Cup Playoffs pages; MLS_SERIES since 0.7.4
  *   slice 19, item P72), then one match.
+ * - 2028 (the season 2027-28) and later: 16 clubs, the five division winners and the 11 best other clubs of the one
+ *   table, seeded 1 to 16 by the one table in a fixed bracket (1 v 16, ...), the first round and the quarter-finals
+ *   two legs on aggregate, the semi-finals and the MLS Cup one match at the better seed's ground (mlssoccer.com,
+ *   3 December 2026).
  * The MLS Cup was at a neutral ground chosen before the season to 2011, at the better club's ground from 2012. */
 static const MlsPlayoff PLAYOFFS[] = {
     {2002, 1, 1, 6, {0, MLS_SERIES, MLS_SERIES, 0}, 1, MLS_FIXED, 1, 1},
@@ -76,6 +82,7 @@ static const MlsPlayoff PLAYOFFS[] = {
     {2025, 9, 9, 0, {1, MLS_SERIES, 1, 1}, 0, MLS_FIXED, 0, 0},
     {2026, 9, 9, 0, {1, MLS_SERIES, 1, 1}, 0, MLS_FIXED, 0, 0},
     {2027, 8, 8, 0, {0, 1, 1, 1}, 0, MLS_FIXED, 0, 0},
+    {2028, 5, 0, 11, {2, 2, 1, 1}, 0, MLS_FIXED, 1, 0, 5},
 };
 
 /* 2002 as 0.7.3 played it, for a save of it: season_mls_stage_count 5 (two tables, two rounds, the final). */
@@ -131,12 +138,16 @@ void season_mls_form(const MlsPlayoff *p, char *out, int size)
              p->legs[2], p->legs[3],
              p->fixed == MLS_FIXED ? "fixed" : p->fixed == MLS_FIXED_FROM_8 ? "fixed8" : "reseed",
              p->single ? ".top" : "", p->points ? ".pts" : "", p->final_neutral ? ".n" : "");
+    if (p->divisions) {
+        size_t used = strlen(out);
+        if (used + 4 < (size_t)size) snprintf(out + used, (size_t)size - used, ".div");
+    }
 }
 
 const MlsSchedule *season_mls_schedule(int season)
 {
     if (season < MLS_FIRST_SEASON) return NULL;
-    if (season > MLS_LAST_KNOWN && season != 2027) season = MLS_LAST_KNOWN;
+    if (season > MLS_LAST_KNOWN) season = MLS_LAST_KNOWN;
     for (size_t k = 0; k < sizeof SCHEDULES / sizeof SCHEDULES[0]; k++)
         if (SCHEDULES[k].season == season) return &SCHEDULES[k];
     return NULL;
@@ -145,7 +156,7 @@ const MlsSchedule *season_mls_schedule(int season)
 const MlsPlayoff *season_mls_playoff(int season)
 {
     if (season < MLS_FIRST_SEASON) return NULL;
-    if (season > MLS_LAST_KNOWN && season != 2027) season = MLS_LAST_KNOWN;
+    if (season > MLS_LAST_KNOWN) season = MLS_LAST_KNOWN;
     for (size_t k = 0; k < sizeof PLAYOFFS / sizeof PLAYOFFS[0]; k++)
         if (PLAYOFFS[k].season == season) return &PLAYOFFS[k];
     return NULL;
@@ -195,9 +206,69 @@ int season_mls_conference(const char *name, int season)
     return -1;
 }
 
+/* The divisions of 2027-28 by a word of the name (mlssoccer.com, 3 December 2026). Longer names first. A club of
+ * another time takes the division of its city (Tampa Bay, Miami Fusion: Southeast; Chivas USA: Southwest). */
+static const struct {
+    const char *word;
+    int division;
+} DIVISION_WORDS[] = {
+    {"red bull", MLS_NORTHEAST},     {"metrostars", MLS_NORTHEAST},  {"new york", MLS_NORTHEAST},
+    {"nycfc", MLS_NORTHEAST},        {"new england", MLS_NORTHEAST}, {"philadelphia", MLS_NORTHEAST},
+    {"toronto", MLS_NORTHEAST},      {"montreal", MLS_NORTHEAST},    {"montréal", MLS_NORTHEAST},
+    {"atlanta", MLS_SOUTHEAST},      {"charlotte", MLS_SOUTHEAST},   {"d.c.", MLS_SOUTHEAST},
+    {"dc united", MLS_SOUTHEAST},    {"washington", MLS_SOUTHEAST},  {"miami", MLS_SOUTHEAST},
+    {"nashville", MLS_SOUTHEAST},    {"orlando", MLS_SOUTHEAST},     {"tampa", MLS_SOUTHEAST},
+    {"chicago", MLS_CENTRAL},        {"cincinnati", MLS_CENTRAL},    {"columbus", MLS_CENTRAL},
+    {"kansas city", MLS_CENTRAL},    {"minnesota", MLS_CENTRAL},     {"st. louis", MLS_CENTRAL},
+    {"st louis", MLS_CENTRAL},       {"colorado", MLS_NORTHWEST},    {"portland", MLS_NORTHWEST},
+    {"salt lake", MLS_NORTHWEST},    {"seattle", MLS_NORTHWEST},     {"san jose", MLS_NORTHWEST},
+    {"vancouver", MLS_NORTHWEST},    {"austin", MLS_SOUTHWEST},      {"dallas", MLS_SOUTHWEST},
+    {"houston", MLS_SOUTHWEST},      {"lafc", MLS_SOUTHWEST},        {"los angeles", MLS_SOUTHWEST},
+    {"galaxy", MLS_SOUTHWEST},       {"chivas", MLS_SOUTHWEST},      {"san diego", MLS_SOUTHWEST},
+};
+
+int season_mls_division(const char *name)
+{
+    if (!name) return -1;
+    for (size_t k = 0; k < sizeof DIVISION_WORDS / sizeof DIVISION_WORDS[0]; k++)
+        if (has_word(name, DIVISION_WORDS[k].word)) return DIVISION_WORDS[k].division;
+    return -1;
+}
+
+int season_mls_group(const char *name, int season)
+{
+    const MlsSchedule *s = season_mls_schedule(season);
+    return s && s->divisions ? season_mls_division(name) : season_mls_conference(name, season);
+}
+
+const char *season_mls_division_name(int division)
+{
+    static const char *const NAMES[MLS_MAX_GROUPS] = {"Northeast", "Southeast", "Central", "Northwest", "Southwest"};
+    return division >= 0 && division < MLS_MAX_GROUPS ? NAMES[division] : "?";
+}
+
+/* Rounds 2, 6, 10, 14, 18 (one a month from July to November) and 30 to 34 of 34, counted from 0. */
+static const int DIVISION_ROUNDS[10] = {1, 5, 9, 13, 17, 29, 30, 31, 32, 33};
+
+int season_mls_division_round(int round)
+{
+    for (int k = 0; k < 10; k++)
+        if (DIVISION_ROUNDS[k] == round) return 1;
+    return 0;
+}
+
 int season_mls_playoff_rounds(const MlsPlayoff *p, int ne, int nw, int bracket[2], int targets[4])
 {
     if (!p) return 0;
+    if (p->divisions) {         /* one bracket of the division winners and the best others: ne + nw clubs in all */
+        int r1 = 0, all = p->east + p->west + p->wild;
+        bracket[0] = all < ne + nw ? all : ne + nw;
+        bracket[1] = 0;
+        if (bracket[0] > 8) targets[r1++] = 8;
+        if (bracket[0] > 4) targets[r1++] = 4;
+        if (bracket[0] > 2) targets[r1++] = 2;
+        return r1;
+    }
     int e = p->east < ne ? p->east : ne, w = p->west < nw ? p->west : nw;
     int wild = p->wild, rest = ne + nw - e - w;
     if (wild > rest) wild = rest;
@@ -361,28 +432,140 @@ static void orient(MlsPlan *p, const int *ord)
             if (p->first[i][j] < 0) p->first[i][j] = p->first[j][i] = ((i + j) & 1) ? i : j;
 }
 
-/* The conference of each club (a club of no known one goes to the smaller) and their counts. */
-static void conferences(int n, const int *conf, int *out, int count[2])
+/* The group of each club (a club of no known one goes to the group with fewest clubs, the last of them when level:
+ * with two conferences the West) and their counts. groups: 2 conferences, or the divisions. */
+static int groups_of(const MlsSchedule *s) { return s->divisions > 0 && s->divisions <= MLS_MAX_GROUPS ? s->divisions : 2; }
+
+static void conferences(int n, const int *conf, int groups, int *out, int count[MLS_MAX_GROUPS])
 {
-    count[0] = count[1] = 0;
+    for (int c = 0; c < MLS_MAX_GROUPS; c++) count[c] = 0;
     for (int i = 0; i < n; i++)
-        if (conf[i] == MLS_EAST || conf[i] == MLS_WEST) count[conf[i]]++;
+        if (conf[i] >= 0 && conf[i] < groups) count[conf[i]]++;
     for (int i = 0; i < n; i++) {
         int c = conf[i];
-        if (c != MLS_EAST && c != MLS_WEST) c = count[MLS_WEST] < count[MLS_EAST] ? MLS_WEST : MLS_EAST;
-        if (conf[i] != c) count[c]++;
+        if (c < 0 || c >= groups) {
+            c = groups - 1;
+            for (int g = groups - 1; g >= 0; g--)
+                if (count[g] < count[c]) c = g;
+            count[c]++;
+        }
         out[i] = c;
     }
 }
 
 int season_mls_row_games(const MlsSchedule *s, int n, const int *conf)
 {
-    int out[MLS_MAX_CLUBS], count[2], most = s->games;
+    int out[MLS_MAX_CLUBS], count[MLS_MAX_GROUPS], most = s->games;
     if (n < 2 || n > MLS_MAX_CLUBS) return most;
-    conferences(n, conf, out, count);
-    for (int c = 0; c < 2; c++)
+    conferences(n, conf, groups_of(s), out, count);
+    for (int c = 0; c < groups_of(s); c++)
         if (count[c] - 1 > most) most = count[c] - 1;
     return most;
+}
+
+/* ---- The real schedule of 2027-28: 5 divisions of 6 clubs in 34 rounds ----
+ * A club is (d, i): division d, place i in its division (the club order). The rounds of the Division Series: each
+ * division plays its single round robin of 6 (the circle method, 5 rounds) and then the same rounds with home and
+ * away swapped. The other 24 rounds hold every pair of clubs of two divisions once, as 24 perfect matchings:
+ * - the places 0 to 5 have the 5 matchings M0 to M4 of the circle method;
+ * - each pair of places {i, j} of M1 to M4 gives 4 matchings, (d, i) v (d + s, j) for s = 1 to 4 (mod 5);
+ * - each pair {i, j} of M0 gives 8: the 10 clubs (d, i) and (d, j) less the pairs of one division are the factors 1
+ *   to 8 of the circle method on 10 whose factor 0 is the pairs (d, i), (d, j) of one division.
+ * So 8 + 16 = 24 rounds, each pair of clubs of two divisions once. (d, i) hosts (e, j), d < e, when i + j + turn is
+ * even: 3 of the 6 clubs of each other division, 12 in all. */
+static void circle6(int r, int pairs[3][2])
+{
+    pairs[0][0] = 5;
+    pairs[0][1] = r;
+    for (int k = 1; k <= 2; k++) {
+        pairs[k][0] = (r + k) % 5;
+        pairs[k][1] = (r - k + 5) % 5;
+    }
+}
+
+static void add_match(MlsPlan *p, int home, int away, int round)
+{
+    p->m[p->matches++] = (MlsMatch){home, away, round};
+    p->meet[home][away]++;
+    p->meet[away][home]++;
+    p->games[home]++;
+    p->games[away]++;
+    p->home[home]++;
+    if (round + 1 > p->rounds) p->rounds = round + 1;
+}
+
+static int real_plan(MlsPlan *p, int turn)
+{
+    int club[MLS_MAX_GROUPS][MLS_DIVISION_CLUBS], in[MLS_MAX_GROUPS] = {0};
+    for (int i = 0; i < p->n; i++) club[p->conf[i]][in[p->conf[i]]++] = i;
+    int flip = turn & 1, rounds_inter[24], ni = 0;
+    for (int r = 0; r < 34; r++)
+        if (!season_mls_division_round(r)) rounds_inter[ni++] = r;
+    /* The Division Series. */
+    for (int layer = 0; layer < 2; layer++)
+        for (int r = 0; r < 5; r++) {
+            int pairs[3][2];
+            circle6(r, pairs);
+            for (int d = 0; d < MLS_MAX_GROUPS; d++)
+                for (int k = 0; k < 3; k++) {
+                    int a = club[d][pairs[k][0]], b = club[d][pairs[k][1]];
+                    int a_home = ((r + k + d + flip + layer) & 1) == 0;
+                    add_match(p, a_home ? a : b, a_home ? b : a, DIVISION_ROUNDS[layer * 5 + r]);
+                }
+        }
+    /* The 24 rounds of the other divisions, turned by the season so the months differ. */
+    int shift = (turn % 24 + 24) % 24, round = 0;
+    int m0[3][2];
+    circle6(0, m0);
+    static const int CP[9][2] = {{0, 1}, {1, 1}, {2, 1}, {3, 1}, {4, 1}, {4, 0}, {3, 0}, {2, 0}, {1, 0}};
+    for (int f = 1; f <= 8; f++, round++) {
+        int at = rounds_inter[(round + shift) % 24];
+        for (int k = 0; k < 3; k++) {
+            int pos[2] = {m0[k][0] < m0[k][1] ? m0[k][0] : m0[k][1], m0[k][0] < m0[k][1] ? m0[k][1] : m0[k][0]};
+            /* the circle on 10: point 9 (infinity) is (0, place 0); points 0 to 8 are CP */
+            int edge[5][2], ne = 0;
+            edge[ne][0] = 9;
+            edge[ne++][1] = f;
+            for (int t = 1; t <= 4; t++) {
+                edge[ne][0] = (f - t + 9) % 9;
+                edge[ne++][1] = (f + t) % 9;
+            }
+            for (int e = 0; e < ne; e++) {
+                int v[2][2];
+                for (int x = 0; x < 2; x++) {
+                    int c = edge[e][x];
+                    v[x][0] = c == 9 ? 0 : CP[c][0];
+                    v[x][1] = c == 9 ? 0 : CP[c][1];
+                }
+                int a = club[v[0][0]][pos[v[0][1]]], b = club[v[1][0]][pos[v[1][1]]];
+                int ia = pos[v[0][1]], ib = pos[v[1][1]];
+                int lo_a = v[0][0] < v[1][0];
+                int lo_home = ((ia + ib + turn) & 1) == 0;
+                add_match(p, lo_a == lo_home ? a : b, lo_a == lo_home ? b : a, at);
+            }
+        }
+    }
+    for (int m = 1; m <= 4; m++) {
+        int mk[3][2];
+        circle6(m, mk);
+        for (int s = 1; s <= 4; s++, round++) {
+            int at = rounds_inter[(round + shift) % 24];
+            for (int k = 0; k < 3; k++) {
+                int i = mk[k][0] < mk[k][1] ? mk[k][0] : mk[k][1], j = mk[k][0] < mk[k][1] ? mk[k][1] : mk[k][0];
+                for (int d = 0; d < MLS_MAX_GROUPS; d++) {
+                    int e = (d + s) % MLS_MAX_GROUPS, a = club[d][i], b = club[e][j];
+                    int lo_a = d < e, lo_home = ((i + j + turn) & 1) == 0;
+                    add_match(p, lo_a == lo_home ? a : b, lo_a == lo_home ? b : a, at);
+                }
+            }
+        }
+    }
+    p->own = 2;
+    p->other = 1;
+    p->real = 1;
+    for (int i = 0; i < p->n; i++)
+        for (int j = 0; j < p->n; j++) p->first[i][j] = -1;
+    return p->rounds;
 }
 
 int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsPlan *p, char *why, int why_size)
@@ -394,8 +577,14 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     }
     memset(p, 0, sizeof *p);
     p->n = n;
-    int count[2];
-    conferences(n, conf, p->conf, count);
+    int count[MLS_MAX_GROUPS], groups = groups_of(s);
+    p->groups = groups;
+    conferences(n, conf, groups, p->conf, count);
+    if (s->divisions == MLS_MAX_GROUPS && n == MLS_MAX_GROUPS * MLS_DIVISION_CLUBS) {
+        int ok = 1;
+        for (int c = 0; c < groups; c++) ok &= count[c] == MLS_DIVISION_CLUBS;
+        if (ok) return real_plan(p, turn);
+    }
     int ord[MLS_MAX_CLUBS];
     int t = turn % n;
     if (t < 0) t += n;
@@ -405,9 +594,9 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     int own = s->own, other = s->other;
     for (;;) {
         int worst = 0;
-        for (int c = 0; c < 2; c++)
+        for (int c = 0; c < groups; c++)
             if (count[c]) {
-                int g = (count[c] - 1) * own + count[1 - c] * other;
+                int g = (count[c] - 1) * own + (n - count[c]) * other;
                 if (g > worst) worst = g;
             }
         if (worst <= s->games || (own <= 1 && other <= 0)) break;
@@ -431,7 +620,7 @@ int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsP
     /* One meeting a pair of a conference is the least (the sprint season of 2027): a conference of more clubs than the
      * real one then plays as many games as its round robin has. */
     int least = 0;
-    for (int c = 0; c < 2 && own <= 1 && other <= 0; c++)
+    for (int c = 0; c < groups && own <= 1 && other <= 0; c++)
         if (count[c] - 1 > least) least = count[c] - 1;
     for (int i = 0; i < n; i++)
         if (p->games[i] > s->games && p->games[i] > least) {

@@ -2,8 +2,6 @@
 # tests/seasons/rules_report_check.py --update-expected. Columns: season, kind, text.
 2005	bench	world_club_champ (FIFA Club World Championship), row club-world-78: game 7, table 12 (12)
 2005	bench	world_cup (FIFA World Cup), row int-world-50: game 7, table 12 (12)
-2005	club_list	American Major League: 9 of 12 listed clubs that the database holds (12 listed), 3 other clubs, 12 in all; not in it: Chivas USA, Houston Dynamo, Real Salt Lake; others: Miami Fusion FC, San Jose Earthquakes, Tampa Bay Mutiny
-2005	club_list	Korean League: 13 of 14 listed clubs that the database holds (14 listed), 0 other clubs, 13 in all; not in it: Gyeongnam FC; others: -
 2005	club_list	Polish Second Division: 17 of 18 listed clubs that the database holds (18 listed), 1 other clubs, 18 in all; not in it: Zawisza Bydgoszcz; others: Blekitni Stargard Szczecinski
 2005	clubs	african_nations (Africa Cup of Nations), row int-continental-51: game 0, table 16 (16)
 2005	clubs	asia_club_champ (AFC Champions League), row club-world-89: game 24, table 25 (25)

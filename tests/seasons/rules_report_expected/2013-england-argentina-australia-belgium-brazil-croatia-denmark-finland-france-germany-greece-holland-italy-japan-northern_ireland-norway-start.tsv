@@ -16,6 +16,8 @@
 2013	bench	world_cup (FIFA World Cup), row int-world-146: game 7, table 12 (12 (all squad members not in the starting team))
 2013	club_list	Brazilian National Third Division: 19 of 19 listed clubs that the database holds (21 listed), 2 other clubs, 21 in all; not in it: -; others: Betim EC, SER Caxias do Sul
 2013	club_list	Danish Second Division: 16 of 31 listed clubs that the database holds (32 listed), 0 other clubs, 16 in all; not in it: Aarhus Fremad, BK Søllerød-Vedbæk, Boldklubben Avarta, Boldklubben Fremad Amager, Boldklubben af 1893, FC Djursland, FC Helsingør, Fodbold Club Sydvest 05, Idrætsforeningen Skjold Birkerød, Odder IGF, Ringkøbing IF, SC Egedal, Skive Idrætsklub, Svebølle B&I, Vanløse Idræts Forening; others: -
+2013	club_list	Japanese J-League 2: 20 of 20 listed clubs that the database holds (22 listed), 2 other clubs, 22 in all; not in it: -; others: Giravanz Kitakyushu, ThespaKusatsu Gunma
+2013	club_list	Norwegian Premier Division: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: Odds BK
 2013	clubs	asia_club_champ (AFC Champions League), row club-world-241: game 47, table 32 (32)
 2013	clubs	bel_third (Belgian Third Division), row hol-bel-166: game 16, table 36 (36 (A 18, B 18))
 2013	clubs	bra_cup (Copa do Brasil), row bra-148: game 71, table 87 (87)

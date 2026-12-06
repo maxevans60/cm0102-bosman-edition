@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(cm0102-mac VERSION 0.8.0 LANGUAGES C)
+project(cm0102-mac VERSION 0.8.1 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 
@@ -468,6 +468,8 @@ if(NOT WIN32)
     add_test(NAME season_format_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_format_table.py" --check)
     add_test(NAME season_format_check COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/rules_report_check.py"
         --formats-self-test)
+    # F135: the stall check passes a division in a season that the table does not hold, and still finds a stall.
+    add_test(NAME season_league_stalls COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/league_stalls_test.py")
     # The Italian rules of the league sizes (0.7.2 gap rows 30 and 32).
     add_executable(season_ita_rules_test tests/seasons/test_season_ita_rules.c src/recomp_rt/win/season_ita_rules.c)
     target_include_directories(season_ita_rules_test PRIVATE src/recomp_rt/win)

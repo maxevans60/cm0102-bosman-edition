@@ -3,9 +3,10 @@
 2014	bench	eng_cc_cup (Football League Cup), row eng-377: game 5, table 7 (7)
 2014	bench	eng_fa_cup (FA Cup), row eng-376: game 5, table 7 (7)
 2014	bench	world_club_champ (FIFA Club World Cup), row club-world-249: game 7, table 12 (12)
-2014	club_list	American Major League: 18 of 19 listed clubs that the database holds (20 listed), 1 other clubs, 19 in all; not in it: Real Salt Lake; others: Tampa Bay Mutiny
+2014	club_list	American Major League: 16 of 17 listed clubs that the database holds (19 listed), 3 other clubs, 19 in all; not in it: Houston Dynamo; others: Houston, Miami Fusion FC, Tampa Bay Mutiny
 2014	club_list	Irish First Division: 5 of 8 listed clubs that the database holds (8 listed), 3 other clubs, 8 in all; not in it: Athlone Town, Cabinteely FC, University College Dublin; others: Galway F.C., Longford Town, Shamrock Rovers B
 2014	club_list	Irish Premier Division: 10 of 12 listed clubs that the database holds (12 listed), 2 other clubs, 12 in all; not in it: Galway FC, Longford Town; others: Athlone Town, University College Dublin
+2014	club_list	Korean League: 9 of 9 listed clubs that the database holds (12 listed), 3 other clubs, 12 in all; not in it: -; others: Jeonnam Dragons, Sangju Sangmu, Suwon Samsung Bluewings
 2014	club_list	Portuguese Second League: 23 of 23 listed clubs that the database holds (24 listed), 1 other clubs, 24 in all; not in it: -; others: Sport Benfica e Castelo Branco
 2014	clubs	african_nations (Africa Cup of Nations), row int-continental-150: game 0, table 16 (16)
 2014	clubs	asia_club_champ (AFC Champions League), row club-world-260: game 49, table 32 (32)

@@ -10,13 +10,16 @@
 #define RECOMP_SEASON_MLS_PLAN_H
 
 #define MLS_FIRST_SEASON 2002       /* the first season of two conferences */
-#define MLS_LAST_KNOWN 2026         /* later editions keep this season's form, but 2027 (the sprint season of the
-                                     * calendar move, O31) has its own rows; 2028 is the season 2027-28 */
+#define MLS_LAST_KNOWN 2028         /* later editions keep this season's form. 2027 is the sprint season of the
+                                     * calendar move (O31), 2028 the season 2027-28: five divisions, one table and a
+                                     * play-off of 16 (docs/research/2026-12-06-mls-2027-format.md) */
 #define MLS_MAX_CLUBS 32
 #define MLS_MAX_ROUNDS 80
 #define MLS_MAX_MATCHES (MLS_MAX_CLUBS * 40 / 2)
 
 enum { MLS_EAST = 0, MLS_WEST = 1 };
+#define MLS_MAX_GROUPS 5            /* the conferences (2) or the divisions (5, from 2027-28) of a season */
+#define MLS_DIVISION_CLUBS 6        /* the clubs of a division of 2027-28 */
 
 /* The regular season of a season: a club meets each club of its own conference `own` times and each club of the
  * other conference `other` times. Then extra matches against its own conference bring each club to `own_to` games,
@@ -24,6 +27,9 @@ enum { MLS_EAST = 0, MLS_WEST = 1 };
  * home and away) bring it to `games`. */
 typedef struct {
     int season, own, other, own_to, games, unit;
+    int divisions;                  /* 0: the groups are the two conferences. 5 (2027-28 on): the groups are the five
+                                     * divisions, own the meetings in the division and other with each other club, and
+                                     * a league of 5 divisions of 6 plays the real schedule (season_mls_plan) */
 } MlsSchedule;
 
 /* The play-off of a season. `east` and `west` clubs (the best of each conference table) and `wild` clubs of either
@@ -45,6 +51,9 @@ enum { MLS_RESEED = 0, MLS_FIXED = 1, MLS_FIXED_FROM_8 = 2 };   /* MLS_FIXED_FRO
 typedef struct {
     int season, east, west, wild, legs[4], final_neutral, fixed, single;
     int points;                     /* 1: a series goes to the first club with 5 points (win 3, draw 1) */
+    int divisions;                  /* 2027-28 on: one bracket (single) of the `east` division winners, each the best
+                                     * club of its division in the Division Series table, and the `wild` best other
+                                     * clubs of the one table, all seeded by the one table (season_mls.c brackets) */
 } MlsPlayoff;
 
 const MlsSchedule *season_mls_schedule(int season);   /* NULL before MLS_FIRST_SEASON */
@@ -97,8 +106,25 @@ int season_mls_series_winner(int wins_a, int wins_b);
  * Returns m (0 when c <= t). */
 int season_mls_round_pairs(int c, int t, int *pairs);
 
-/* The conference of a club by its name in a season: MLS_EAST, MLS_WEST, or -1 when the name is not known. */
+/* The conference of a club by its name in a season: MLS_EAST, MLS_WEST, or -1 when the name is not known. From
+ * 2027-28 there are no conferences; this gives the conference of 2027 (the All-Star squads of the game). */
 int season_mls_conference(const char *name, int season);
+
+/* The divisions of 2027-28 (mlssoccer.com, 3 December 2026), in this order. */
+enum { MLS_NORTHEAST = 0, MLS_SOUTHEAST = 1, MLS_CENTRAL = 2, MLS_NORTHWEST = 3, MLS_SOUTHWEST = 4 };
+
+/* The division of a club by its name: MLS_NORTHEAST to MLS_SOUTHWEST, or -1 when the name is not known. */
+int season_mls_division(const char *name);
+
+/* The group of a club in a season: its division when the schedule has divisions, else its conference. */
+int season_mls_group(const char *name, int season);
+
+/* The name of a division, for the log. */
+const char *season_mls_division_name(int division);
+
+/* The rounds of the Division Series of 2027-28 in a plan of the real schedule: five once a month before the winter
+ * break (rounds 2, 6, 10, 14 and 18 of 34) and the last five. */
+int season_mls_division_round(int round);
 
 typedef struct {
     int home, away, round;
@@ -106,6 +132,8 @@ typedef struct {
 
 typedef struct {
     int n;                              /* clubs */
+    int groups;                         /* 2, or the divisions of the schedule */
+    int real;                           /* 1: the real schedule of 5 divisions of 6 (season_mls_plan) */
     int own, other;                     /* the base meetings played (the schedule's, or fewer for more clubs) */
     int conf[MLS_MAX_CLUBS];
     int meet[MLS_MAX_CLUBS][MLS_MAX_CLUBS];
@@ -117,7 +145,12 @@ typedef struct {
 
 /* Plans the regular season of n clubs (conf[i] MLS_EAST, MLS_WEST, or -1: the conference with fewer clubs) with
  * the schedule s. `turn` turns the club order (the edition year), so the extras differ by season. Each match gets
- * a round: no club plays twice in a round. Returns the number of rounds, or 0 (why holds the reason). */
+ * a round: no club plays twice in a round. Returns the number of rounds, or 0 (why holds the reason).
+ * With divisions (2027-28 on) conf[i] is the division (0 to 4, or -1: the division with fewest clubs). Five divisions
+ * of 6 play the real schedule in 34 rounds: each club of its division at home and away in the 10 rounds of
+ * season_mls_division_round, the other 24 clubs once in the other 24 rounds, 12 at home, 3 of each other division at
+ * home, and the home club of a pair of two divisions changes with the parity of `turn`. Other counts get the plan of
+ * the conferences with the divisions as its groups. */
 int season_mls_plan(const MlsSchedule *s, int n, const int *conf, int turn, MlsPlan *out, char *why, int why_size);
 
 /* The most games of a club in the plan of these clubs (conf as season_mls_plan's), for the rows' lists: the schedule's,

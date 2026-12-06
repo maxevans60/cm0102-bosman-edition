@@ -248,6 +248,19 @@ static void test_places(void)
     none[4] = CLOSED_CUT;
     filled = season_closed_places(c, none, from, pool, 7, to);
     CHECK(filled == 2 && to[4] == 32 && to[3] == 33 && to[2] == 0, "cut first: %u %u", to[4], to[3]);
+    /* F140: an MLS All-Star side of the pool never takes a place. A 2022 start of 0.8.1: St. Louis City SC joined
+     * the MLS from the American A-League in 2023, and MLS All Stars West (the pool club with the highest reputation)
+     * took its place, so it entered the US Open Cup with a squad of other clubs' players. */
+    ClosedClub s[] = {{"St. Louis City SC", 0, 0, 0, 40}, {"MLS All Stars West", 0, 0, 0, 99, NULL, 1},
+                      {"MLS All Stars East", 0, 0, 0, 98, NULL, 1}, {"Louisville City FC", 0, 0, 0, 20}};
+    int sa[] = {CLOSED_JOIN, CLOSED_STAY, CLOSED_STAY, CLOSED_STAY}, sp[] = {0, 1, 1, 1};
+    unsigned sf[] = {32, 0, 0, 0}, st[4];
+    filled = season_closed_places(s, sa, sf, sp, 4, st);
+    CHECK(filled == 1 && st[3] == 32 && st[1] == 0 && st[2] == 0, "all-star: %d %u %u %u", filled, st[1], st[2], st[3]);
+    /* With only All-Star sides in the pool the place stays empty. */
+    sp[3] = 0;
+    filled = season_closed_places(s, sa, sf, sp, 4, st);
+    CHECK(filled == 0 && st[1] == 0 && st[2] == 0, "all-star only: %d %u %u", filled, st[1], st[2]);
 }
 
 int main(void)
