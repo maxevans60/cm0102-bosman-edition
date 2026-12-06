@@ -92,17 +92,70 @@ static int viewer_lists(uint32_t staff, uint32_t viewer, uint32_t off)
     return NR32(l + off) == staff || NR32(l + off + 4) == staff || NR32(l + off + 8) == staff;
 }
 
+/* _CIpow 0x945ff0 with y = 2.0 and x an integer, as the recompiled code computes it (the x87 of the runtime:
+ * fyl2x is y * log2(x), frndint rounds by the control word, f2xm1 is exp2 - 1, fscale is ldexp by the truncated
+ * power). P is the esp at its entry; the stack words of the original are written (later game code reads leftover
+ * stack bytes, open item 85).
+ * 0x945ff0: sub esp, 0x10; x at [esp], y at [esp + 8]; call 0x946012 (return 0x946005). 0x946012: push eax (the
+ * high word of y), fnstcw over its low half (0x27f: no call of 0x94bbe5); y's exponent is not 0x7ff; 0x94bc15
+ * (return 0x946041) loads x. x = 0 (0x946148..0x94619a): the result is +0.0 (y even, 0x9461e5 returns cl 2,
+ * return 0x94616d). x < 0 (0x9461c0): 0x9461e5 (return 0x9461c7) finds y even, x becomes -x and the path of x > 0
+ * follows with no sign change (0x946066). x > 0 (0x94605f): fyl2x; 0x94bbd0 (return 0x946066) takes 2 to that
+ * power; [0xde2f84] = 0 goes on to 0x94bcb9, which stores the result at its esp - 8 and returns it as it is for a
+ * normal result (exponent not 0 nor 0x7ff). Another control word than 0x27f runs the recompiled code. */
+static double pow_int_sq(uint32_t P, int32_t xi, uint32_t ecx)
+{
+    if (__builtin_expect(fpu.cw != 0x27f, 0)) {
+        fpush((double)xi);
+        fpush(2.0);
+        nx_call(f_00945ff0, P, 0x69d73cu, ecx, 0, NULL);
+        double r = ST(0);
+        fpop();
+        return r;
+    }
+    const uint32_t S = P - 0x10u;                       /* esp of 0x945ff0 after sub esp, 0x10 */
+    const double x = (double)xi, y = 2.0;
+    NW32(P, 0x69d73cu);
+    NWF64(S, x);
+    NWF64(S + 8u, y);
+    NW32(S - 4u, 0x946005u);
+    NW32(S - 8u, 0x40000000u | 0x27fu);                /* push eax (y high word); fnstcw [esp] */
+    NW32(S - 0xcu, 0x946041u);
+    if (xi == 0) {
+        NW32(S - 0xcu, 0x94616du);
+        return 0.0;
+    }
+    if (xi < 0) NW32(S - 0xcu, 0x9461c7u);
+    double ax = xi < 0 ? -x : x;
+    double v = y * log2(ax);                            /* fyl2x */
+    double r = nearbyint(v);                            /* 0x94bbd0: fld st0; frndint */
+    double f = r - v;                                   /* fsubr st(1), st(0) */
+    f = -f;                                             /* fxch; fchs */
+    f = exp2(f) - 1.0;                                  /* f2xm1 */
+    f = f + 1.0;                                        /* fld1; faddp */
+    double res = ldexp(f, (int)trunc(r));               /* fscale; fstp st(1) */
+    NW32(S - 0xcu, 0x946066u);
+    if (NR32(0xde2f84u)) return res;                    /* 0x94606d: straight to 0x94bc6e */
+    uint64_t bits;
+    memcpy(&bits, &res, 8);
+    uint32_t e = (uint32_t)(bits >> 32) & 0x7ff00000u;
+    if (__builtin_expect(e == 0 || e == 0x7ff00000u, 0)) native_fatal(0x94bcb9u, "pow result not normal");
+    NWF64(S - 0x10u, res);                              /* 0x94bcb9: sub esp, 8; fst [esp] */
+    return res;
+}
+
 static inline int is_human(uint32_t staff) { return (int32_t)NR32(staff) >= (int32_t)(NR32(STAFF_COUNT) - 0x10u); }
 
 /* max(v * k, v + add) as at 0x69d374..0x69d3a1: fst; fmul k; fld; fadd add; fstp; fcom; take st0 when above. */
 static inline double above_or(double a, double b) { return a > b ? a : b; }
 
-uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t viewer,
-                    uint32_t a4)
+/* The kept registers at each call as the original has them: ebx the club (0x69d1e8), esi the staff (0x69d1ce), edi
+ * and ebp as given. Native leaves write their pushes from them (open item 85: the game reads leftover stack bytes). */
+#define KEEP(d, p) (cpu.ebx = club, cpu.esi = staff, cpu.edi = (uint32_t)(d), cpu.ebp = (p))
+
+static uint32_t score_staff_for_job(uint32_t sp, uint32_t staff, uint32_t club, uint32_t viewer, uint32_t a4,
+                                    uint32_t edi0)
 {
-    (void)ra;
-    (void)ecx;
-    win_work_tick();
     const uint32_t body = sp - 0xa8u;                  /* esp after the four pushes at 0x69d1cb..0x69d1d5 */
     const int32_t job = (int8_t)a4;                    /* [esp + 0xb8] */
     uint32_t s10 = NR32(body + 0x10u);                 /* [esp + 0x10] as the caller left it */
@@ -122,6 +175,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         }
     }
     viewer = ebp;
+    uint32_t rbp = ebp;                                /* ebp of the original */
     /* 0x69d21b..0x69d23a */
     int32_t b1b = (int8_t)NR8(staff + 0x18);
     int32_t b1a = (int8_t)NR8(staff + 0x3d);
@@ -131,6 +185,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     }
     if (ebp) {
         /* 0x69d243..0x69d252 */
+        KEEP(edi0, rbp);
         edi = (int16_t)c_005407e0(body - 0x10u, 0x69d24cu, 0, staff, ebp, 1);
     } else {
         /* 0x69d25b..0x69d2e8: a stand-in Staff at esp + 0x2c with five dates (0x54a110: day 0x28, year 0x7b4,
@@ -147,6 +202,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         NW32(body + 0x4au, 0);
         NW32(body + 0x65u, club);
         NW32(body + 0x2cu, 0);
+        KEEP(0, rbp);                                  /* 0x69d264: xor edi, edi */
         edi = (int16_t)c_005407e0(body - 0x10u, 0x69d2e2u, 0, staff, body + 0x2cu, 1);
     }
     const int32_t rep = (int16_t)NR16(club + 0x80);   /* club reputation, read at each use in the original */
@@ -189,6 +245,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
             break;
         }
         /* 0x69d454..0x69d46a: the staff's own job, table 0x69eb18; ebp = 0x1676. */
+        rbp = 0x1676;
         int ok = 1;
         switch (b1a) {
         case 5: break;                                                                     /* 0x69d65a */
@@ -250,7 +307,9 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         if (!ok) return NEG_SCORE;
         s14 = edi;
         /* 0x69d65a..0x69d6db: age. */
+        rbp = 0x1b58;                                  /* 0x69d65e */
         if (b1b > 0x3b) {
+            KEEP(edi, rbp);
             if (c_0053b900(body - 8u, 0x69d66du, 0, club) && rep > 0x1b58)
                 x = (double)s14 * 0.875;
             else
@@ -266,12 +325,8 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
             int32_t d = s16(np + 6) - s16(np + 4);
             int32_t s = d > 0x32 ? 0x32 : d;
             int32_t m = viewer ? s8(NR32(viewer + 0x69) + 0x1d) : 0xa;
-            fpush((double)s);
-            fpush(2.0);
             /* ecx at 0x69d737: np (0x69d6ef), or the viewer's byte (0x69d71b) */
-            nx_call(f_00945ff0, body - 4u, 0x69d73cu, viewer ? (uint32_t)m : np, 0, NULL);
-            double p = ST(0);
-            fpop();
+            double p = pow_int_sq(body - 4u, s, viewer ? (uint32_t)m : np);
             p = p * (double)m;
             p = p * 0.1;
             edi += ft(p);
@@ -280,6 +335,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         /* 0x69d751..0x69d950: against the viewer's attributes. F = 1.25 - viewer[0x16] * 0.025. */
         if (viewer) {
             const uint32_t nv = NR32(viewer + 0x69);
+            rbp = np;                                  /* 0x69d762 */
             double f = (double)s8(nv + 0x16) * 0.025;
             f = 1.25 - f;
             const double a = f * 100.0, d150 = f * 150.0, d300 = f * 300.0;
@@ -319,6 +375,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         /* 0x69db39..0x69dd04 */
         if (ebp) {
             const uint32_t nv = NR32(ebp + 0x69);
+            rbp = nv;                                  /* 0x69db4b, 0x69dec8, 0x69e23f */
             double t = fabs((double)(s8(nv + 0xe) - s8(np + 0xe))) * 0.006666666666666667;
             t = 1.0 - t;
             int32_t v = ft((double)s14 * 1.5);
@@ -353,6 +410,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         /* 0x69deb6..0x69e081 */
         if (ebp) {
             const uint32_t nv = NR32(ebp + 0x69);
+            rbp = nv;                                  /* 0x69db4b, 0x69dec8, 0x69e23f */
             double t = fabs((double)(s8(nv + 0xe) - s8(np + 0xe))) * 0.006666666666666667;
             t = 1.0 - t;
             int32_t v = ft((double)s14 * 1.5);
@@ -386,6 +444,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         /* 0x69e22d..0x69e3f8 */
         if (ebp) {
             const uint32_t nv = NR32(ebp + 0x69);
+            rbp = nv;                                  /* 0x69db4b, 0x69dec8, 0x69e23f */
             double t = fabs((double)(s8(nv + 0xe) - s8(np + 0xe))) * 0.002;
             t = 1.0 - t;
             int32_t v = ft((double)s14 * 1.5);
@@ -435,6 +494,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         }
     }
     /* 0x69e5e6..0x69e6cb: a foreigner at a big club, by the football level of the nations (+0x85). */
+    KEEP(edi, rbp);
     if (rep > 0x128e && cn0 && NR32(staff + 0x1a) && c_0053d980(body - 0x10u, 0x69e614u, 0, staff, cn0, 1)) {
         uint32_t c = NR32(staff + 0x39);
         if (!(c && NR32(c + 0x53) == NR32(club + 0x53))) {
@@ -443,6 +503,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
             int go = 1;
             if (c) {
                 uint32_t n2 = NR32(c + 0x53);
+                rbp = n2;                              /* 0x69e64e */
                 if (n2 && s8(n2 + 0x85) > ls) ls = s8(n2 + 0x85);
                 if (s16(c + 0x80) >= 0x1a5e) go = 0;
             }
@@ -456,13 +517,14 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         }
     }
     /* 0x69e6cf: a national team. */
+    KEEP(edi, rbp);
     if (c_0053b900(body - 8u, 0x69e6d5u, 0, club)) {
         uint32_t cn = NR32(club + 0x53);
         if (NR32(staff + 0x1a) == cn) {
             /* 0x69e6ea..0x69e717 */
             double a = (double)s14 * 1.2, b = (double)(int32_t)((uint32_t)edi + 0x7d0u);
             x = above_or(a, b);
-        } else if (!c_0053d980(body - 0x10u, 0x69e722u, 0, staff, cn, 1)) {
+        } else if (KEEP(edi, rbp), !c_0053d980(body - 0x10u, 0x69e722u, 0, staff, cn, 1)) {
             x = (double)s16(club + 0x80) * 2.5e-05;          /* 0x69e729 */
             x = 0.75 - x;
             x = x * (double)s14;
@@ -475,7 +537,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
             if (b1a != 0xc && b1a != 5) {
                 x = (double)r * 2.5e-05;
                 x = x + 0.5;
-            } else if (c_0053d980(body - 0x10u, 0x69e7a3u, 0, staff, NR32(club + 0x53), 1)) {
+            } else if (KEEP(edi, rbp), c_0053d980(body - 0x10u, 0x69e7a3u, 0, staff, NR32(club + 0x53), 1)) {
                 x = (double)r * 5e-05;
                 x = x + 0.5;
             } else {
@@ -486,7 +548,9 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         }
         /* 0x69e7f1..0x69e8a1: a human manager by his reputation for the viewer. */
         if (is_human(staff)) {
-            int16_t bp = (int16_t)c_005407e0(body - 0x10u, 0x69e814u, 0, staff, NR32(sp + 0xcu), 1);
+            KEEP(edi, rbp);
+            rbp = c_005407e0(body - 0x10u, 0x69e814u, 0, staff, NR32(sp + 0xcu), 1);   /* 0x69e814: mov ebp, eax */
+            int16_t bp = (int16_t)rbp;
             if (bp < 0x109a)
                 edi = s14 = 0;
             else if (bp < 0x1a5e)
@@ -504,6 +568,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     } else {
         /* 0x69e8a6 */
         const int16_t bp = (int16_t)NR16(club + 0x80);
+        rbp = (rbp & 0xffff0000u) | (uint16_t)bp;     /* mov bp, word [ebx + 0x80] */
         uint32_t cn = NR32(club + 0x53);
         if (bp > 0x1c52 && NR32(club + 0x57) && cn && s8(cn + 0x85) > 0xa) {
             /* 0x69e8db..0x69e925 */
@@ -521,6 +586,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
             /* 0x69e920..0x69e972 */
             uint32_t n = NR32(staff + 0x69);
             if (bp > 0x203a && n && s16(n + 0xc) < 0x109a) {
+                KEEP(edi, rbp);
                 if (c_0053d980(body - 0x10u, 0x69e946u, 0, staff, NR32(club + 0x53), 1)) return NEG_SCORE;
                 uint32_t c2 = NR32(staff + 0x39);
                 if (!c2) return NEG_SCORE;
@@ -534,7 +600,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
                 if (b1a != 0xc && b1a != 5) {
                     x = (double)r * 2.5e-05;
                     x = x + 0.5;
-                } else if (c_0053d980(body - 0x10u, 0x69e9b5u, 0, staff, NR32(club + 0x53), 1)) {
+                } else if (KEEP(edi, rbp), c_0053d980(body - 0x10u, 0x69e9b5u, 0, staff, NR32(club + 0x53), 1)) {
                     x = (double)r * 5e-05;
                     x = x + 0.5;
                 } else {
@@ -543,7 +609,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
                 }
                 edi = s14 = ft(x * (double)s14);
             }
-        } else if (c_0053d980(body - 0x10u, 0x69e9f6u, 0, staff, NR32(club + 0x53), 1) && job != 9) {
+        } else if (KEEP(edi, rbp), c_0053d980(body - 0x10u, 0x69e9f6u, 0, staff, NR32(club + 0x53), 1) && job != 9) {
             /* 0x69e9ea..0x69ea2d */
             x = (double)s16(NR32(staff + 0x69) + 0xc) * 5e-05;
             x = x + 0.5;
@@ -554,6 +620,7 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     {
         uint32_t cn = NR32(club + 0x53);
         if (cn) {
+            KEEP(edi, rbp);
             uint32_t l = c_007c6830(body - 0x14u, 0x69ea4bu, NR32(PLAYER_STATS), staff, club, NR8(cn + 0x77), 1);
             x = (double)(int8_t)l * 0.05;
             x = x + 0.5;
@@ -578,6 +645,32 @@ uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     }
     default: return (uint32_t)ft((double)s14 * 0.05);                                 /* 0x69ea86 */
     }
+}
+
+uint32_t n_0069d1b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t viewer,
+                    uint32_t a4)
+{
+    (void)ra;
+    (void)ecx;
+    win_work_tick();
+    /* 0x69d1b0..0x69d1d5: the SEH record (state -1, handler 0x95cd48, the old head) with fs:[0] at it while the
+     * function runs, and the pushes of ebx, ebp, esi and edi. */
+    const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp, head = NR32(RT_FS_BASE);
+    NW32(sp - 4u, 0xffffffffu);
+    NW32(sp - 8u, 0x95cd48u);
+    NW32(sp - 0xcu, head);
+    NW32(RT_FS_BASE, sp - 0xcu);
+    NW32(sp - 0x9cu, b);
+    NW32(sp - 0xa0u, p);
+    NW32(sp - 0xa4u, s);
+    NW32(sp - 0xa8u, d);
+    uint32_t r = score_staff_for_job(sp, staff, club, viewer, a4, d);
+    NW32(RT_FS_BASE, head);                            /* 0x69d60c */
+    cpu.ebx = b;
+    cpu.esi = s;
+    cpu.edi = d;
+    cpu.ebp = p;
+    return r;
 }
 
 /* ---- 0x69fc60 MANAGER_MANAGER::is_vacancy_candidate ---- */
@@ -657,9 +750,9 @@ static uint32_t fluency_find(uint32_t id, uint8_t lang, uint32_t base, uint32_t 
     }
 }
 
-uint32_t n_007c6830(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t a3, uint32_t use)
+static uint32_t language_fluency(uint32_t sp, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t a3, uint32_t use,
+                                 uint32_t ebp0)
 {
-    (void)ra;
     const uint8_t lang = (uint8_t)a3;
     /* 0x7c683a..0x7c6865: a human manager: 10 when his nation speaks it, else 0. */
     if (staff && (int32_t)NR32(staff) >= (int32_t)NR32(STAFF_COUNT))
@@ -667,6 +760,10 @@ uint32_t n_007c6830(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     /* 0x7c6868..0x7c68a3: the contract's fluency when he plays in the club's nation. */
     uint32_t eax = use;
     if (use) {
+        cpu.ebx = ecx;                                 /* the kept registers at 0x7c687c: ebx this (0x7c683c), */
+        cpu.esi = staff;                               /* esi staff (0x7c6835), edi club (0x7c686c) */
+        cpu.edi = club;
+        cpu.ebp = ebp0;
         eax = c_004cf5f0(sp - 0x20u, 0x7c6881u, NR32(CONTRACTS), staff, club);
         if (eax) {
             uint32_t c = NR32(staff + 0x39);
@@ -694,4 +791,19 @@ uint32_t n_007c6830(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     uint32_t row = fluency_find(NR32(staff), lang, base, NR32(ecx + 0x44));
     if (!row) return 0;
     return (row & ~0xffu) | NR8(row + 5);
+}
+
+uint32_t n_007c6830(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t a3, uint32_t use)
+{
+    (void)ra;
+    const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp;
+    NW32(sp - 0xcu, b);                                /* 0x7c6830..0x7c6839: sub esp, 8; push ebx, esi, edi */
+    NW32(sp - 0x10u, s);
+    NW32(sp - 0x14u, d);
+    uint32_t r = language_fluency(sp, ecx, staff, club, a3, use, p);
+    cpu.ebx = b;
+    cpu.esi = s;
+    cpu.edi = d;
+    cpu.ebp = p;
+    return r;
 }

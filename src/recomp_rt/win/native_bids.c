@@ -89,6 +89,14 @@ static inline void kept(uint32_t b, uint32_t s, uint32_t d, uint32_t p)
     cpu.edi = d;
     cpu.ebp = p;
 }
+/* The return address and arguments that the original pushes for a call: a native callee does not write them, and
+ * later game code reads such leftover stack bytes (open item 85). */
+#define CALL_WORDS(sp_, ra_, ...) do {                                                                       \
+        const uint32_t w_[] = {__VA_ARGS__};                                                               \
+        NW32((sp_), (ra_));                                                                                \
+        for (uint32_t i_ = 0; i_ < sizeof w_ / 4; i_++) NW32((sp_) + 4u + 4u * i_, w_[i_]);                \
+    } while (0)
+
 static inline uint32_t with_status(uint32_t eax) { return (eax & 0xffff0000u) | (fstatus() & 0xffffu); }
 
 /* ---- 0x84b180 ---- */
@@ -101,6 +109,7 @@ static uint32_t permit_check(uint32_t sp, uint32_t player, uint32_t club, uint32
     /* 0x84b19b..0x84b1b6: a nation with rule 0xe, a player of another nation and no EU passport (0x53d740). */
     if (NR8(eax + 0x76) == 0xe && nat != eax && NR32(player + 0x1e) != eax) {
         kept(eb, player, club, ep);                                        /* esi 0x84b181, edi 0x84b194 */
+        CALL_WORDS(sp - 0x14u, 0x84b1b1u, player, eax);
         eax = c_0053d740(sp - 0x14u, 0x84b1b1u, nat, player, eax);
         if (!eax) {
             eax = NR32(player + 0x24);
@@ -197,6 +206,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
                                  uint32_t ed)
 {
     kept(seller, es, ed, player);
+    CALL_WORDS(sp - 0x1cu, 0x84af19u, player, seller);
     const uint32_t con = c_004cf5f0(sp - 0x1cu, 0x84af19u, NR32(CONTRACTS), player, seller);
     uint32_t eax = con;
     if (!seller) return eax & ~0xffu;                                       /* 0x84af1d */
@@ -206,8 +216,10 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     if ((uint8_t)loan) {
         /* 0x84af6d..0x84b022: a loan. */
         kept(seller, es, con, player);                                     /* edi 0x84af1b */
+        CALL_WORDS(sp - 0x28u, 0x84af72u, seller, 0, 1, 0, 0);
         eax = c_00600a50(sp - 0x28u, 0x84af72u, 0, seller, 0, 1, 0, 0);
         if (eax) return eax & ~0xffu;
+        CALL_WORDS(sp - 0x1cu, 0x84af84u, player, 0);
         eax = c_00544590(sp - 0x1cu, 0x84af84u, 0, player, 0);
         if (eax) {
             int32_t f1 = (int16_t)NR16(NR32(player + 0x61) + 0xb);
@@ -241,6 +253,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     uint32_t price, s30 = 0;
     int have30 = 0;
     kept(seller, es, con, player);
+    CALL_WORDS(sp - 0x28u, 0x84b02au, seller, 0, 1, 0, 0);
     eax = c_00600a50(sp - 0x28u, 0x84b02au, 0, seller, 0, 1, 0, 0);
     if (eax) {
         const uint32_t a[3] = {seller, buyer, player};
@@ -252,10 +265,14 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
         kept(seller, price, con, player);                                  /* esi 0x84b056 */
         eax = nx_call(f_00867b50, sp - 0x14u, 0x84b063u, con, 0, NULL);
         if (!eax) {
+            CALL_WORDS(sp - 0x18u, 0x84b071u, seller);
             uint32_t m = c_0053ca90(sp - 0x18u, 0x84b071u, 0, seller);
+            CALL_WORDS(sp - 0x18u, 0x84b080u, m);
             eax = c_005fd210(sp - 0x18u, 0x84b080u, NR32(HUMANS), m);
             if (eax) {
+                CALL_WORDS(sp - 0x18u, 0x84b08au, seller);
                 m = c_0053ca90(sp - 0x18u, 0x84b08au, 0, seller);
+                CALL_WORDS(sp - 0x1cu, 0x84b09bu, 0, m);
                 int32_t o = (int8_t)c_005fea50(sp - 0x1cu, 0x84b09bu, NR32(HUMANS), 0, m);
                 if (o == 1) return 2;                                      /* 0x84b09f: eax 0, al 2 */
                 eax = (uint32_t)(o - 1);
@@ -287,6 +304,7 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
     if (offer >= (int64_t)(int32_t)price) return price & ~0xffu;
     /* 0x84b0fe..0x84b13b */
     kept(seller, price, off_hi, player);                                   /* esi 0x84b0e7, edi 0x84b0eb */
+    CALL_WORDS(sp - 0x28u, 0x84b10cu, seller, 0, 1, 0, 0);
     eax = c_00600a50(sp - 0x28u, 0x84b10cu, 0, seller, 0, 1, 0, 0);
     if (eax) {
         eax = price - 0x16e360u;
@@ -336,7 +354,9 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
     SYNC();
     c_0054c5b0(body - 0xcu, 0x84a05bu, 0xae2c90u, body + 0x3cu, 7);
     SYNC();
+    NW32(al8 - 4u, 0);                                         /* 0x84a062: the SEH state */
     nx_call(f_0085e410, body - 4u, 0x84a072u, body + 0xd8u, 0, NULL);
+    NW32(al8 - 4u, 1);                                         /* 0x84a075 */
     rb = club;                                                 /* 0x84a072 */
     /* 0x84a07d..0x84a0e9 */
     SYNC();
@@ -472,16 +492,16 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
                 /* 0x84aaeb..0x84ab50: two random tests */
                 int32_t rep = (int16_t)NR16(club + 0x80);
                 SYNC();
-                int32_t r1 = (int32_t)c_0090cfc0(body - 8u, 0x84ab09u, 0, (uint32_t)(rep / 10));
+                int32_t r1 = (int32_t)c_0090cfc0(body - 8u, 0x84ab09u, (uint32_t)rep, (uint32_t)(rep / 10)); /* ecx 0x84aaeb */
                 rd = (uint32_t)r1;                             /* 0x84ab0d */
                 SYNC();
-                int32_t r2 = (int32_t)c_0090cfc0(body - 0xcu, 0x84ab1fu, 0, NR32(NR32(row) + off + 0xb));
+                int32_t r2 = (int32_t)c_0090cfc0(body - 0xcu, 0x84ab1fu, NR32(NR32(row) + off + 0xb), NR32(NR32(row) + off + 0xb)); /* ecx 0x84ab15 */
                 if (r2 <= r1) {
                     SYNC();
-                    r1 = (int32_t)c_0090cfc0(body - 8u, 0x84ab35u, 0, (uint32_t)((int16_t)NR16(club + 0x80) * 2));
+                    r1 = (int32_t)c_0090cfc0(body - 8u, 0x84ab35u, NR32(NR32(row) + off + 0xb), (uint32_t)((int16_t)NR16(club + 0x80) * 2)); /* ecx as at 0x84ab15 (random keeps ecx) */
                     rd = (uint32_t)r1;                         /* 0x84ab39 */
                     SYNC();
-                    r2 = (int32_t)c_0090cfc0(body - 0xcu, 0x84ab4bu, 0, NR32(NR32(row) + off + 0xb));
+                    r2 = (int32_t)c_0090cfc0(body - 0xcu, 0x84ab4bu, NR32(row), NR32(NR32(row) + off + 0xb)); /* ecx 0x84ab3f */
                     eax = (uint32_t)r2;
                     if (r2 <= r1) goto next;
                 }
@@ -605,6 +625,7 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
                 if (eax || NR32(player + 0x39) == club) {
                     SYNC();
                     nx_call(f_0085e410, body - 4u, 0x84a5f5u, body + 0x88u, 0, NULL);
+                    NW32(al8 - 4u, 2);                         /* 0x84a603 */
                     rd = row;                                  /* 0x84a5f5 */
                     slot = NR32(row) + off;
                     const uint32_t edx = (cpu.edx & ~0xffu) | NR8(slot);
@@ -615,13 +636,17 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
                     /* 0x84a628..0x84a645: fild; fcomp 0.0; equal: next */
                     fcompare((double)(int32_t)v, 0.0);
                     eax = with_status(v);
-                    if ((int32_t)v == 0) goto next;
+                    if ((int32_t)v == 0) {
+                        NW32(al8 - 4u, 1);                     /* 0x84a63d */
+                        goto next;
+                    }
                     eax = (eax & ~0xffu) | ((NR8(NR32(row) + off + 0x24) >> 1) & 0xfu);
                     SYNC();
                     uint32_t fin = c_005a0590(body - 0x10u, 0x84a666u, NR32(FINANCES), club);
                     const uint32_t b[2] = {player, eax};
                     SYNC();
                     uint32_t w = nx_call(f_005968d0, body - 0xcu, 0x84a66du, fin, 2, b);
+                    NW32(al8 - 4u, 1);                         /* 0x84a678 */
                     /* 0x84a66d..0x84a691: fild [esp + 0x94]; fild wage; fmul 1.3; fcompp: below: next */
                     double b2 = (double)(int32_t)NR32(body + 0x94u), a2 = (double)(int32_t)w * 1.3;
                     fcompare(a2, b2);
@@ -632,10 +657,10 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
             /* 0x84a697..0x84a6bc: two random draws */
             {
                 SYNC();
-                uint32_t r1 = c_0090cfc0(body - 8u, 0x84a6abu, 0, (uint32_t)((int16_t)NR16(club + 0x80) * 2 + 0x3e8));
+                uint32_t r1 = c_0090cfc0(body - 8u, 0x84a6abu, (uint32_t)(int32_t)(int16_t)NR16(club + 0x80), (uint32_t)((int16_t)NR16(club + 0x80) * 2 + 0x3e8)); /* ecx 0x84a697 */
                 rd = r1;                                       /* 0x84a6ab */
                 SYNC();
-                eax = c_0090cfc0(body - 0xcu, 0x84a6b7u, 0, s10);
+                eax = c_0090cfc0(body - 0xcu, 0x84a6b7u, (uint32_t)(int32_t)(int16_t)NR16(club + 0x80), s10); /* ecx kept */
                 if ((int32_t)eax <= (int32_t)r1) goto next;
             }
             /* 0x84a6c2..0x84a715: the offer */
@@ -644,6 +669,7 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
             NW8(slot + 0x24, NR8(slot + 0x24) & 0xdf);
             SYNC();
             nx_call(f_008e5680, body - 4u, 0x84a6e2u, body + 0x44u, 0, NULL);
+            NW32(al8 - 4u, 3);                                 /* 0x84a6f2 */
             NW32(body + 0x34u, 0);
             {
                 slot = NR32(row) + off;
@@ -655,7 +681,7 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
                 /* 0x84a9d4..0x84a9ea */
                 eax = NR8(NR32(row) + off) != 0xb;
                 SYNC();
-                c_00843e10(body - 0x14u, 0x84a9efu, self, player, club, 1, eax);
+                eax = c_00843e10(body - 0x14u, 0x84a9efu, self, player, club, 1, eax);
             } else {
                 {
                     const uint32_t a[2] = {body + 0x44u, 0};
@@ -737,10 +763,12 @@ static uint32_t make_club_bids(uint32_t sp, uint32_t ecx, uint32_t club)
                 }
                 /* 0x84a9b4..0x84a9d2 */
                 NW32(NR32(row) + off + 0x17, NR32(body + 0x64u));
+                eax = (uint32_t)loan;                          /* 0x84a9c6: mov eax, [esp + 0x38] */
                 if (loan) cnt++;
             }
             /* 0x84a9ef..0x84aa00 */
             SYNC();
+            NW32(al8 - 4u, 1);                                 /* 0x84a9f3 */
             eax = nx_call(f_008e5710, body - 4u, 0x84aa00u, body + 0x44u, 0, NULL);
         }
     next:
@@ -753,7 +781,19 @@ uint32_t n_0084a020(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     (void)ra;
     const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp;
+    /* 0x84a020..0x84a043: push ebp; the SEH record (state -1, handler 0x9625a9, the old head) and fs:[0] at it
+     * (callees read the head: the destructor 0x8e5710 returns it in eax); push ebx, esi, edi. */
+    const uint32_t al8 = (sp - 4u) & ~7u, body = al8 - 0x134u, head = NR32(RT_FS_BASE);
+    NW32(sp - 4u, p);
+    NW32(al8 - 4u, 0xffffffffu);
+    NW32(al8 - 8u, 0x9625a9u);
+    NW32(al8 - 0xcu, head);
+    NW32(RT_FS_BASE, al8 - 0xcu);
+    NW32(body + 8u, b);
+    NW32(body + 4u, s);
+    NW32(body, d);
     uint32_t r = make_club_bids(sp, ecx, club);
+    NW32(RT_FS_BASE, head);                                    /* 0x84abb4 */
     cpu.ebx = b;                                               /* 0x84abb2..0x84abbe: the pops */
     cpu.esi = s;
     cpu.edi = d;
