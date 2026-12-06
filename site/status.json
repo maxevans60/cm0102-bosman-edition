@@ -1069,7 +1069,9 @@
    "fixed_in": "0.6.1",
    "found": "",
    "id": "F108",
-   "issues": [],
+   "issues": [
+    44
+   ],
    "kind": "game",
    "status": "fixed",
    "summary": "The Linux AppImage crashed after the window opened, and the Mac version hung, because of a fault in the bundled SDL library.",
@@ -3314,6 +3316,18 @@
    "status": "fixed",
    "summary": "Virtual players stayed in AI squads after a transfer, which could show the Database..cpp 6390 box at a save.",
    "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.1",
+   "found": "2026-12-06",
+   "id": "F360",
+   "issues": [
+    132
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A loan line to a club with no nation in the December 2025 database could put a player twice in one squad and show the match_man..cpp 1225 box.",
+   "version": "0.8.1"
   }
  ],
  "fixed_per_release": [
@@ -3374,7 +3388,7 @@
    "release": "0.8.0"
   },
   {
-   "fixed": 16,
+   "fixed": 17,
    "release": "0.8.1"
   },
   {
@@ -3831,8 +3845,8 @@
   }
  ],
  "totals": {
-  "fixed": 302,
-  "found": 310,
+  "fixed": 303,
+  "found": 311,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0
