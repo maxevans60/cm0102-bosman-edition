@@ -7,48 +7,11 @@
 #include <string.h>
 
 /* The rows of the rules table that a file reads: a class file by its comp_file, a new competition (comp_file
- * "new") by its nation and comp. */
-typedef struct {
-    const char *file, *nation, *comp;
-} NewKey;
-
-static const NewKey new_keys[] = {
-    {"new_tur_super", "Turkey", "super cup"},
-    {"new_rus_super", "Russia", "super cup"},
-    {"new_nor_super", "Norway", "Norwegian Super Cup"},
-    {"new_rus_lge_cup", "Russia", "league cup"},
-    {"new_conf_cup", "England", "Conference League Cup"},
-    {"new_all_ireland", "Northern Ireland and Republic of Ireland", "All-Ireland cup"},
-    /* 0.7.4 slice 25 */
-    {"new_ger_super", "Germany", "Supercup"},
-    {"new_bra_super", "Brazil", "Supercopa do Brasil"},
-    {"new_swe_super", "Sweden", "super cup"},
-    {"new_cro_super", "Croatia", "super cup"},
-    {"new_den_super", "Denmark", "super cup"},
-    {"new_ita_c2_super", "Italy", "Supercoppa di Lega di Seconda Divisione"},
-    {"new_arg_super", "Argentina", "Supercopa Argentina"},
-    {"new_arg_trofeo", "Argentina", "Trofeo de Campeones"},
-    {"new_arg_intl", "Argentina", "Supercopa Internacional"},
-    /* 0.7.4 slice 26 */
-    {"new_arg_cup", "Argentina", "cup"},
-    {"new_arg_lge_cup", "Argentina", "league cup"},
-    {"new_aus_cup", "Australia", "Australia Cup"},
-    {"new_bra_nordeste", "Brazil", "Copa do Nordeste"},
-    {"new_bra_verde", "Brazil", "Copa Verde"},
-    {"new_bra_norte", "Brazil", "Copa Norte"},
-    {"new_bra_centro", "Brazil", "Copa Centro-Oeste"},
-    {"new_bra_sul", "Brazil", "Copa Sul-Sudeste"},
-    {"new_bra_liga", "Brazil", "Primeira Liga"},
-    {"new_por_lge_cup", "Portugal", "Ta\xc3\xa7""a da Liga"},
-    {"new_fin_lge_cup", "Finland", "Finnish League Cup"},
-};
-
+ * "new") by its nation and comp (season_rules_new_cup_file, season_rules.c). */
 static int matches(const SeasonRule *r, const char *file)
 {
-    for (size_t i = 0; i < sizeof new_keys / sizeof new_keys[0]; i++)
-        if (!strcmp(new_keys[i].file, file))
-            return !strcmp(r->comp_file, "new") && !strcmp(r->nation, new_keys[i].nation) &&
-                   !strcmp(r->comp, new_keys[i].comp);
+    const char *own = season_rules_new_cup_file(r);
+    if (own || !strcmp(r->comp_file, "new")) return own && !strcmp(own, file);
     return !strcmp(r->comp_file, file);
 }
 
