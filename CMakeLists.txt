@@ -142,7 +142,8 @@ if(NOT WIN32)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
     # The manager rule options (0.8.0 slice 8).
-    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
+    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c
+        tests/native/native_off.c)
     target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME manager_options COMMAND manager_options_test)
     # Clean sheets and the last scout ratings: the rows and their save part (0.8.0 slice 21).
@@ -307,7 +308,7 @@ if(NOT WIN32)
     add_test(NAME monkey_pick COMMAND monkey_pick_test)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
-        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c)
+        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c tests/native/native_off.c)
     target_include_directories(inflation_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     if(UNIX AND NOT APPLE)
         target_link_libraries(inflation_test PRIVATE m)
