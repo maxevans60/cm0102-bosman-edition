@@ -1347,6 +1347,26 @@
    "version": "0.8.1"
   },
   {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F138",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Copa Sul-Sudeste stopped at the end of 2027/28 and held the league up.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F139",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Gold Cup qualifying drew too few ties in 2024 and 2026, so one nation got a bye.",
+   "version": "0.8.2"
+  },
+  {
    "fixed_in": "0.8.1",
    "found": "2026-12-06",
    "id": "F140",
@@ -3254,6 +3274,26 @@
    "status": "fixed",
    "summary": "The October 2026 database showed the wrong winner for the Africa Cup of Nations 2025.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-06",
+   "id": "F322",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "A player could be held twice in one squad, which led to the match_man..cpp 1225 box; saves are repaired at load, the cause is open.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F323",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The rules table said unknown for the Copa de la Liga Profesional of 2026/27 and 2027/28; it now says not held.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3316,6 +3356,10 @@
   {
    "fixed": 16,
    "release": "0.8.1"
+  },
+  {
+   "fixed": 2,
+   "release": "0.8.2"
   },
   {
    "fixed": 1,
@@ -3767,10 +3811,10 @@
   }
  ],
  "totals": {
-  "fixed": 298,
-  "found": 305,
-  "open": 7,
-  "test_tool": 9,
+  "fixed": 300,
+  "found": 308,
+  "open": 8,
+  "test_tool": 10,
   "turbo_only": 0
  },
  "updated": "2026-12-06"
