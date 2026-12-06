@@ -40,8 +40,8 @@ word [esp + 4]`; 0x84b230 never reads its second argument), so only stack bytes 
 Save s2001-leg0.sav, evidence in `run-logs/native-shortlist/fill/` and `runs/fill-*` (outside the repo).
 
 - 0x83bd00, 0x84b230, 0x8423f0 (`RECOMP_NATIVE=check`, 2 days): 184,914, 1,133 and 442 root calls equal; end save
-  md5 66b2ad03 as the base. 0x843800 had no call in these 2 days.
-- 0x83f3a0 (check, every call): the first 33 root calls are equal (193,223 random calls). Call 34 (2 July 2002)
+  md5 66b2ad03 as the base. 0x843800 had no call in these 2 days and is not checked yet.
+- 0x83f3a0 (check, every call): the first 33 root calls are equal (193,223 random calls). Call 34 (game day 194 of 2002)
   stops at 0x7001a2dc, slot +0x13 of another slot of the club, which update_staff_status 0x843e10 (event 3, called
   at 0x83f968) writes. A pass-through build, whose n_0083f3a0 only runs the recompiled o_0083f3a0, stops at the same
   call and byte, so the difference is between the forked child and the parent, not in the native code. Not solved:
@@ -59,6 +59,22 @@ Save s2001-leg0.sav, evidence in `run-logs/native-shortlist/fill/` and `runs/fil
 The check of the random stream needed a change in user32.c: the wrapper of 0x90cfc0 logged a random call only in
 the child, so a root that calls the recompiled 0x90cfc0 (0x90cfc0 not in RECOMP_NATIVE_ONLY) showed 0 random calls
 in the parent. The wrapper now also logs in the parent when 0x90cfc0 is not native.
+
+## Cycles
+
+60 days from s2001-leg0.sav, `RECOMP_NATIVE=on RECOMP_NATIVE_ONLY=83f3a0,83bd00,84b230,8423f0,843800` against
+bin-base, each pair run at the same time (load 25 to 45):
+
+| Pair | Native | Base |
+|---|---|---|
+| 1 | 860.9 G | 821.5 G |
+| 2 | 868.4 G | 831.3 G |
+| 3 (fill marked hot, not kept) | 863.4 G | 822.3 G |
+
+The slice alone takes about 5 % more cycles than the base. Its callees all stay recompiled and are reached through
+nx_call, so this slice removes only the emulation of the fill's own 2,048 instructions; the native file also has no
+profile for PGO. Against the pass-through build in the same mode (the native framework on, the fill recompiled),
+the native fill took 849.6 G against 866.9 G. The gain comes when the callees of the other slices are native.
 
 ## Leftover stack bytes
 
