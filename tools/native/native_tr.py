@@ -301,9 +301,13 @@ class Tr:
             if kind == 'F64':
                 if d >= 7:
                     fail(f'{fn.hex}: depth')
-                body = f'SYNC(); x{d} = c_{h}(esp, 0x{ra:x}u, ecx{args}); LOAD(); NT_AFTER(0x{ra:x}u);'
+                body = (f'SYNC(); nt_sp = esp; x{d} = c_{h}(esp, 0x{ra:x}u, ecx{args}); LOAD(); '
+                        f'esp = nt_sp + {4 + (4 * k if pops else 0)}u; NT_AFTER(0x{ra:x}u);')
                 return [pre + ' ' + self.spill(d) + ' ' + body + ' ' + self.unspill(d, ra)], d + 1
-            body = f'SYNC(); (void)c_{h}(esp, 0x{ra:x}u, ecx{args}); LOAD(); NT_AFTER(0x{ra:x}u);'
+            # A native callee gives eax as its result and may leave cpu.eax and cpu.esp as they were (A1's n_):
+            # take eax from the result and set esp as the original's ret does.
+            body = (f'SYNC(); nt_sp = esp; nt_r = c_{h}(esp, 0x{ra:x}u, ecx{args}); LOAD(); eax = nt_r; '
+                    f'esp = nt_sp + {4 + (4 * k if pops else 0)}u; NT_AFTER(0x{ra:x}u);')
             if d:
                 return [pre + ' ' + self.spill(d) + ' ' + body + ' ' + self.unspill(d, ra)], d
             return [pre + ' ' + f'nt_top = fpu.top; fpu.top = (nt_top - vd) & 7u; {body} fpu.top = nt_top;'], d
@@ -325,8 +329,8 @@ class Tr:
                f'static {"inline " if h not in self.roots else ""}{rtype} t_{h}(uint32_t vd)', '{']
         for line in fn.pro:
             out.append(line)
-        out.append('    double x0 = 0, x1 = 0, x2 = 0, x3 = 0, x4 = 0, x5 = 0, x6 = 0, x7 = 0; uint32_t nt_top = 0;')
-        out.append('    (void)x0; (void)x1; (void)x2; (void)x3; (void)x4; (void)x5; (void)x6; (void)x7; (void)nt_top;')
+        out.append('    double x0 = 0, x1 = 0, x2 = 0, x3 = 0, x4 = 0, x5 = 0, x6 = 0, x7 = 0; uint32_t nt_top = 0, nt_r = 0, nt_sp = 0;')
+        out.append('    (void)x0; (void)x1; (void)x2; (void)x3; (void)x4; (void)x5; (void)x6; (void)x7; (void)nt_top; (void)nt_r; (void)nt_sp;')
         out.append('    (void)vd;')
         for k, i in enumerate(fn.ins):
             for l in i['labels']:
