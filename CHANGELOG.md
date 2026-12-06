@@ -23,6 +23,10 @@ This release makes days pass faster with the same game, plays the new MLS format
 - A save of 0.8.0 or earlier with the OFC Nations Cup 2008 set up by an old version crashed in June 2008 during Processing Competitions. The save is repaired when it loads (issue 151).
 - The history of the October 2026 database gives the Africa Cup of Nations 2025 to Senegal, with Morocco second.
 
+### Known limits
+
+- In a game played on into 2027/28, the Copa Sul-Sudeste can stall at the end of that season. The fix comes in 0.8.2.
+
 ## 0.8.0 (pre-release)
 
 This release holds league, play-off and cup formats that were planned for 0.7.4, and the features that were planned for 0.8.0: a Rules tab with rule options, inflation, real new players, a Quick result button on match day, a Faster commentary step, new attribute colours and many screen options. It adds 37 rule options and 17 other lines to `settings.txt`. Every rule option is off by default.
