@@ -3,7 +3,7 @@
 #
 # Usage:
 #   tools/mac/make_app.sh --game <folder> [--exe <cm0102.exe>] [--icns <file.icns>]
-#       [--sdl2-arm64 <prefix>] [--sdl2-x86_64 <prefix>] [--out <folder>] [--version <x.y.z>]
+#       [--sdl2-arm64 <prefix>] [--sdl2-x86_64 <prefix>] [--out <folder>] [--version <x.y.z>] [--pgo <file.profdata>]
 #
 #   --game          The folder with the clean files (cm0102.exe, Data, Pictures). It is copied into
 #                   Contents/Resources/game. Required. For a local test use a scratch copy of the fan
@@ -17,12 +17,15 @@
 #                   arm64 only and the script says so.
 #   --out           Output folder. Default: build/mac in the repo.
 #   --version       Default: the VERSION in project() of CMakeLists.txt.
+#   --pgo           Optional: a merged clang profile (tools/pgo/make_profile.sh). Both architectures build with it
+#                   and with RECOMP_OPT=-O2, the profile-guided build of speed track H11 (same game, measured).
+#                   Without it the game code builds with -O1 and no profile.
 #
 # Old output is moved to the Trash, never deleted.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-GAME=""; EXE=""; ICNS=""; DMG_LOGO=""; SDL_ARM64="/opt/homebrew"; SDL_X86_64=""; OUT="$REPO/build/mac"; VERSION=""
+GAME=""; EXE=""; ICNS=""; DMG_LOGO=""; SDL_ARM64="/opt/homebrew"; SDL_X86_64=""; OUT="$REPO/build/mac"; VERSION=""; PGO=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --game) GAME="${2:-}"; shift 2 ;;
@@ -33,6 +36,7 @@ while [ $# -gt 0 ]; do
         --sdl2-x86_64) SDL_X86_64="${2:-}"; shift 2 ;;
         --out) OUT="${2:-}"; shift 2 ;;
         --version) VERSION="${2:-}"; shift 2 ;;
+        --pgo) PGO="${2:-}"; shift 2 ;;
         *) echo "make_app.sh: unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -48,6 +52,14 @@ GAME="$(cd "$GAME" && pwd)"
 [ -n "$EXE" ] || EXE="$GAME/cm0102.exe"
 [ -f "$EXE" ] || { echo "make_app.sh: $EXE not found." >&2; exit 2; }
 if [ -n "$ICNS" ] && [ ! -f "$ICNS" ]; then echo "make_app.sh: icon $ICNS not found." >&2; exit 2; fi
+# The profile and -O2 together, or neither: a build folder of an earlier run keeps its cache, so both are always given.
+OPT_ARGS=(-DRECOMP_PGO= -DRECOMP_OPT=-O1)
+if [ -n "$PGO" ]; then
+    [ -f "$PGO" ] || { echo "make_app.sh: profile $PGO not found." >&2; exit 2; }
+    PGO="$(cd "$(dirname "$PGO")" && pwd)/$(basename "$PGO")"
+    OPT_ARGS=(-DRECOMP_PGO="$PGO" -DRECOMP_OPT=-O2)
+    echo "make_app.sh: profile-guided build with $PGO and -O2."
+fi
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
 
@@ -74,7 +86,7 @@ for a in "${ARCHS[@]}"; do
     # SDL2_DIR names the exact SDL2 for this architecture, so that no other copy is found first.
     cmake -S "$REPO" -B "$B" -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="$a" \
         -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 -DCMAKE_PREFIX_PATH="$(prefix_for "$a")" \
-        -DSDL2_DIR="$(prefix_for "$a")/lib/cmake/SDL2" -DCM0102_EXE="$EXE" >/dev/null
+        -DSDL2_DIR="$(prefix_for "$a")/lib/cmake/SDL2" -DCM0102_EXE="$EXE" "${OPT_ARGS[@]}" >/dev/null
     cmake --build "$B" -j --target cm0102_recomp
 done
 

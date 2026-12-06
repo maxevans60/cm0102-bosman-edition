@@ -4,7 +4,7 @@
 # Usage:
 #   tools/release/make_release.sh --game <clean files> --data-3960 <folder> --data-3965 <folder>
 #       --sdl2-mac <folder> --sdl2-mingw <folder> --site-assets <folder> --season-dbs <folder> --own-dbs <folder>
-#       --run-set <folder> [--program <cm0102_recomp>] [--publish]
+#       --run-set <folder> [--program <cm0102_recomp>] [--pgo <file.profdata>] [--publish]
 #   tools/release/make_release.sh --check-set --run-set <folder>
 #
 #   --game         the clean files (tools/clean_files/make_clean_files.py). The script checks them
@@ -35,6 +35,9 @@
 #                  the run's commit (Q12). Then it runs online release test 1 (tests/online/release_mac_run.py: two
 #                  and four games through the real lobby and relay) and stops unless it passes. Not needed with
 #                  --stage-only.
+#   --pgo          a merged clang profile: the Mac build is profile-guided with -O2 (tools/mac/make_app.sh --pgo).
+#                  Windows (mingw-w64 gcc) and Linux (gcc in the container) cannot read a clang profile and build
+#                  as before.
 #   --program      the cm0102_recomp for online release test 1. Default build/cm0102_recomp of this checkout.
 #   --no-run-set   skip the run set check (run_set.py --verify) and the --run-set option. Online release test 1 still
 #                  runs. Only on a decision of Max to release without the full run set (0.7.2, 17 November 2026).
@@ -52,7 +55,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GH_REPO="maxevans60/cm0102-bosman-edition"
 GAME=""; DATA_3960=""; DATA_3965=""; SDL_MAC=""; SDL_MINGW=""; SITE=""; SEASON_DBS=""; OWN_DBS=""; RUN_SET=""; STAGE_ONLY=0
-PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0
+PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0; PGO=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --game) GAME="$2"; shift 2 ;;
@@ -65,6 +68,7 @@ while [ $# -gt 0 ]; do
         --own-dbs) OWN_DBS="$2"; shift 2 ;;
         --run-set) RUN_SET="$2"; shift 2 ;;
         --program) PROGRAM="$2"; shift 2 ;;
+        --pgo) PGO="$2"; shift 2 ;;
         --check-set) CHECK_SET=1; shift ;;
         --no-run-set) NO_RUN_SET=1; shift ;;
         --stage-only) STAGE_ONLY=1; shift ;;
@@ -178,7 +182,7 @@ fi
 
 echo "== Mac"
 "$REPO/tools/mac/make_app.sh" --game "$GAME" --sdl2-arm64 "$SDL_MAC/mac-arm64" --sdl2-x86_64 "$SDL_MAC/mac-x86_64" \
-    --out "$REPO/build/mac" --dmg-logo "$SITE/logo.png"
+    --out "$REPO/build/mac" --dmg-logo "$SITE/logo.png" ${PGO:+--pgo "$PGO"}
 DMG="$REPO/build/mac/CM-01-02-Bosman-Edition-$VERSION-mac.dmg"
 python3 -I "$REPO/tools/mac/check_package.py" "$DMG" ${CHECK_ARGS[@]+"${CHECK_ARGS[@]}"}
 cp "$DMG" "$OUT/"

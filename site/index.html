@@ -275,7 +275,7 @@ a { color: inherit; }
     <a class="mark" href="#top">CM 01/02<span class="long"> Bosman Edition</span></a>
     <ul>
       <li><a href="#release">Release</a></li>
-      <li><a href="#news-080">New</a></li>
+      <li><a href="#news-081">New</a></li>
       <li><a href="#history">History</a></li>
       <li><a href="#next">Roadmap</a></li>
       <li><a href="#install">Install</a></li>
@@ -321,6 +321,30 @@ a { color: inherit; }
       <figure class="shot" data-in style="margin:0">
         <img src="assets/s1@2x.png" width="1600" height="1200" alt="The Setup Game screen: Start New Game, Quick Start Game, Restore Saved Game and the other options." loading="lazy">
       </figure>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="news-081" aria-labelledby="news-081-title">
+  <div class="inner">
+    <h2 class="bar" id="news-081-title">New in <em>0.8.1</em></h2>
+    <p class="lead" data-in>This release makes days pass faster with the same game, and fixes faults in later start seasons, Brazilian state championships and loans from the season databases. Version 0.8.1 came out in December 2026.</p>
+    <div class="preview">
+      <div class="release">
+        <div class="panel" data-in>
+          <h3 class="sub">What it changes</h3>
+          <ul class="adds">
+            <li>Faster days with the same game: one season with every nation loaded takes about 15 minutes on a Mac, where 0.8.0 took about 40.</li>
+            <li>A custom database is found one or two folders down in <code>Databases</code>, and the Custom database tile says when files are missing.</li>
+            <li>Later start seasons have the right clubs in more top divisions, no reserve sides in free places, the right ages and the contract end dates of the database.</li>
+            <li>Calendar-year leagues such as the Allsvenskan start with the clubs of their own year.</li>
+            <li>Every Brazilian state championship has a champion, and the Campeonato Carioca 2021 ends in May.</li>
+            <li>Loans from the season databases no longer go to a player's own club, and a 2011 start no longer stops with an error box.</li>
+            <li>A save with the OFC Nations Cup 2008 from an old version no longer crashes in June 2008.</li>
+            <li>Saves from 0.8.0 load in 0.8.1.</li>
+          </ul>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -600,6 +624,7 @@ a { color: inherit; }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.1</b> (December 2026): faster days with the same game, a custom database found one or two folders down, and fixes for later start seasons, Brazilian state championships, loans from the season databases and an old OFC Nations Cup 2008 save.</li>
         <li><b>0.8.0</b> (3 December 2026): a Rules tab with 37 rule options, inflation, real new players, a Quick result button and a Faster commentary step, new attribute colours and many screen options, the N key for the next unread news item, and the real league, play-off and cup formats of many nations.</li>
         <li><b>0.7.3</b> (20 November 2026): real promotion and relegation places in more nations, clubs that join and leave MLS and the A-League, the Swedish Division 1 in two groups, the Belgian and Dutch play-offs, league phase pots, squad numbers from 1 to 99, corrected competition history and hosts, and fixes to the news, Save Game and history screens.</li>
         <li><b>0.7.2</b> (17 November 2026): leagues play their real number of clubs, meetings and dates in a season game, loans on the season databases, history years in the right year, the Tactics click, and rules for several nations.</li>
@@ -675,15 +700,15 @@ a { color: inherit; }
         <p>Every instruction of the original Windows program is translated into C and compiled for your machine. No emulator runs underneath, so the match engine and the rest of the game are the ones from 2002.</p></details>
       <details><summary>Where are my saved games?</summary>
         <p>On a Mac: <code>~/Library/Application Support/cm0102</code>. On Windows: <code>%APPDATA%\cm0102</code>. On Linux: <code>~/.local/share/cm0102</code>. A new release does not change this folder. Older copies of each save are in the <code>backups</code> folder inside it.</p></details>
-      <details><summary>Can I open a saved game of 0.8.0 in an older version?</summary>
-        <p>No. A saved game of 0.8.0 does not go back to an older version, and a season game can show an error box there. Saves from 0.7.2 and 0.7.3 load in 0.8.0, with every rule option off.</p></details>
+      <details><summary>Can I open a saved game of 0.8.1 in an older version?</summary>
+        <p>No. A saved game of 0.8.0 or 0.8.1 does not go back to an older version, and a season game can show an error box there. Saves from 0.8.0 load in 0.8.1. Saves from 0.7.2 and 0.7.3 load with every rule option off.</p></details>
       <details><summary>What are rule options?</summary>
         <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real new players. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life, so one save keeps one set of rules. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3.</p></details>
       <details><summary>Does inflation change my wages?</summary>
         <p>Only with the <code>inflation</code> rule option on. Wages, fees and club income then grow each July by a table of the real growth. A new game gives the database wages of players and staff the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database stays as it is.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.0?</summary>
+      <details><summary>Which settings can I change in version 0.8.1?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. The defaults are:</p>
         <ul>
           <li><code>display = widescreen</code> draws the game at 1280 × 800, and <code>classic</code> at 800 × 600.</li>
