@@ -1289,9 +1289,11 @@ void rt_squad_add_seen(uint32_t club, uint32_t staff, uint32_t esp)
 /* Fault F322, the repair at load (group squad_twice). A save of a game that reached the state before the fix holds one
  * player in two slots of a club squad (club +0xd7, 50 slots), and MATCH_MAN::pick_team 0x6dbc50 stops at its duplicate
  * test (0x6dd3c1, match_man..cpp 1225) at each match of that club. After a load (load_game 0x82a9c0, season.c) each
- * later slot that holds a player of an earlier slot is cleared, and the slots after it move up one, so the squad has no
- * gap: database_add_staff_to_club 0x53bd10 fills the first empty slot (0x53bfd5). The player keeps his first slot, his
- * club (+0x39) and his contracts. A save with no such squad is the same. */
+ * later slot that holds a player of an earlier slot gets 0 in place. The original clears a squad slot in place too and
+ * leaves the gap: MANAGER_MANAGER::remove_player_from_squad 0x690730 (0x6907d6, 0x690857) and the repeat removal
+ * national_teams_remove_duplicate_squad_entries 0x76c060 (0x76c0b5); database_add_staff_to_club 0x53bd10 fills the
+ * first empty slot (0x53bfd5). The other players keep their slots. The player keeps his first slot, his club (+0x39)
+ * and his contracts. A save with no such squad is the same. */
 void rt_squad_twice_repair(void)
 {
     if (!fixes_on_group(SQUAD_TWICE)) return;
@@ -1308,9 +1310,7 @@ void rt_squad_twice_repair(void)
             if (j == k) continue;
             fprintf(stderr, "recomp: load repair: club %u '%.50s' held staff %u in slots %u and %u; slot %u cleared "
                     "(F322)\n", c, (const char *)(g_mem + clubs + c * CLUB_SIZE + 4u), rd32(g_mem, p), j, k, k);
-            for (uint32_t m = k; m + 1 < 50u; m++) wr32(g_mem, squad + 4u * m, rd32(g_mem, squad + 4u * (m + 1)));
-            wr32(g_mem, squad + 4u * 49u, 0);
-            k--;
+            wr32(g_mem, squad + 4u * k, 0);
             fixed++;
         }
     }
