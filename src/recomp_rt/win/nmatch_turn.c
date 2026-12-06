@@ -576,7 +576,6 @@ NATIVE_IMPL(00714d40);
 void f_006c2a40(void);
 void f_006f46b0(void);
 void f_006f09f0(void);
-void f_006c4130(void);
 void f_006f5b80(void);
 void f_006ce110(void);
 void f_006f4920(void);
@@ -1494,7 +1493,8 @@ L_715873:
 L_7158ba:
     r->ecx = NR32(pl + 0x19eu);
     PUSH(r, pl);
-    callx(r, f_006c4130, 0x7158c6u, 4u);
+    CALL_SET(r, 006c4130, 0x7158c6u, pl);                 /* A1's get_offside_margin */
+    r->esp += 4u;
     if ((int8_t)r->eax < 0) goto L_715c08;
     LO8(r->eax, NR8(pl + 0x107u));
     if (!(r->eax & 0xffu)) goto L_715c08;
@@ -2460,7 +2460,8 @@ L_7148c5:                                              /* the error report of a 
 L_714928:
     r->ecx = NR32(pl + 0x19eu);
     PUSH(r, pl);
-    callx(r, f_006c4130, 0x714934u, 4u);
+    CALL_SET(r, 006c4130, 0x714934u, pl);                 /* A1's get_offside_margin */
+    r->esp += 4u;
     if ((int8_t)r->eax >= 0) {
         LO8(r->ebx, NR8(pl + 0x107u));
         r->eax = (uint32_t)(int32_t)(int8_t)r->eax;
