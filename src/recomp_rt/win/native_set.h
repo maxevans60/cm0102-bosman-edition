@@ -63,6 +63,12 @@ NFN(005986b0, 0, 1, U32, 1)   /* Finance::get_wealth_band, thiscall */
 NFN(0062c3d0, 1, 1, U32, 0)   /* Injury::get_fatigue, thiscall (staff index) */
 NFN(0062ed70, 1, 1, U32, 0)   /* Injury::get_player_injury, thiscall */
 NFN(007c6830, 4, 1, U32, 0)   /* PlayerStats::get_language_fluency, thiscall */
+NFN(007c1e30, 4, 1, F64, 0)   /* PlayerStats::get_stat, thiscall (player, category, field, default) */
+NFN(007c2150, 3, 1, F64, 0)   /* player_stats_get_record_value, stdcall (record, field, default) */
+NFN(007c3920, 2, 1, U32, 2)   /* PlayerStats::get_category_record, thiscall; season_nl_stats.c wraps it (0x445f96 only) */
+NFN(007c1950, 1, 1, U32, 0)   /* PlayerStats 0x7c1950, thiscall (player) */
+NFN(0062c590, 2, 1, U32, 1)   /* Injury::get_condition, thiscall (player, as_percent); columns.c wraps it */
+NFN(008c7260, 1, 1, U32, 0)   /* TRANSFER_MANAGER::find_work_permit, thiscall (person) */
 NFN(007f7490, 2, 1, U32, 0)   /* SCOUT_MANAGER::is_player_shortlisted, thiscall */
 /* Date.cpp */
 NFN(0054c8e0, 2, 1, U32, 0)   /* Date::sub_days, thiscall (out, days) */

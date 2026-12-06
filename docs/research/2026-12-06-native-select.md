@@ -73,3 +73,33 @@ build difference.
 After the frame write, the check counts leftover bytes only from esp - 1195 to esp - 101, in the frames of the
 recompiled callees (sel-k10: 21,325 calls, 639,600 bytes). Before the frame write they reached esp - 1. I don't know
 which callee frame bytes differ or why. The 60-day end save is the same as the base with them.
+
+## Round 3 (merge of claude/native-shortlist 0ab01ffe2)
+
+New native functions (all in `native_select.c`, rows in `native_set.h`):
+
+| Function | Kind | Paths left to the recompiled body |
+|---|---|---|
+| PlayerStats::get_stat 0x7c1e30 | thiscall, 4 words, st0 | null player (a box) |
+| player_stats_get_record_value 0x7c2150 | stdcall, 3 words, st0 | null record, field 19 or above 22 (a box) |
+| PlayerStats::get_category_record 0x7c3920 | thiscall, 2 words | null player, category outside 1..6 (a box) |
+| 0x7c1950 | thiscall, 1 word | null player (a box) |
+| Injury::get_condition 0x62c590 | thiscall, 2 words | null player (ax 0 with the caller's upper eax) |
+| TRANSFER_MANAGER::find_work_permit 0x8c7260 | thiscall, 1 word | none; bsearch 0x946464 stays recompiled |
+
+0x62c590 is wrapped in columns.c (column 1) and 0x7c3920 in season_nl_stats.c (column 2: the wrapper changes the
+answer only for the call from 0x445f96, which no native code makes). Both wrappers now call `NATIVE_OR`.
+Injury::get_player_injury_status 0x62c400 stays recompiled: picker.c wraps it.
+
+The stack image follows the round 2 rules: the pushes with the kept registers, the frame words that the original
+writes (0x7c2150 its integer operands at [G] and [G + 4]; 0x7c1e30 the byte and the three floats at F + 0x10 ..
+0x18), the call words before every call, the `_ftol` frame of 0x62c590, and the original's ebx, esi, edi and ebp at
+each call of 0x6e6340 and of the new functions (`kept_set`). 0x7c1e30 reads [F + 0x10] and [F + 0x18] from g_mem
+when 0x7c3920 gives 0 for category 4 or 5, as the original reads what earlier calls left there. 0x6e6340 now calls
+0x62c590, 0x7c1e30, 0x7c1950 and 0x8c7260 through `c_`.
+
+| Run | Setting | Result |
+|---|---|---|
+| `s3on60` / `s3of60` | 60 days, all native on and off, same build, same time | md5 42efe9e7 both; cycles 0.840 and 0.945 x 10^12 (-11.1 %) |
+| `s3onA60` / `s3onS60` | 60 days, all on, and all on with the six new functions skipped, same time | md5 42efe9e7 both; cycles 0.729 and 0.755 x 10^12 (-3.4 % for the six) |
+| `s3ck10` | 10 days, check, 1 in 300, all native | no difference; md5 409aeddc. Roots checked: 0x7c1e30 31,438, 0x62c590 15,404, 0x7c1950 9,567, 0x8c7260 752, 0x7c3920 76, 0x7c2150 7, 0x6e6340 2 (most calls now come from native callers) |
