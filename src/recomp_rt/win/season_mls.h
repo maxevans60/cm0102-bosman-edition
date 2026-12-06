@@ -13,4 +13,7 @@ int season_mls_division_size(const char *division, int season);
  * honours. */
 int season_mls_honours(uint32_t obj);
 
+/* The name of stage name id `id` of the MLS object obj in 2027-28 ("Division Series", "Overall"), or NULL. */
+const char *season_mls_stage_name(uint32_t obj, int id);
+
 #endif

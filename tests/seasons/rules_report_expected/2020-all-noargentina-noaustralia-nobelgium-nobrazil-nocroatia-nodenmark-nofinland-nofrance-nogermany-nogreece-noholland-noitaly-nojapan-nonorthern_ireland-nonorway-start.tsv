@@ -14,7 +14,7 @@
 2020	bench	tur_second_b (TFF 2. Lig), row rus-tur-236: game 9, table 10 (10)
 2020	bench	usa_mls (Major League Soccer), row arg-usa-236: game 5, table 9 (9 (match roster of 20))
 2020	bench	world_club_champ (FIFA Club World Cup), row club-world-363: game 7, table 12 (12)
-2020	club_list	American Major League: 25 of 26 listed clubs that the database holds (27 listed), 1 other clubs, 26 in all; not in it: Toronto FC; others: Tampa Bay Mutiny
+2020	club_list	American Major League: 24 of 24 listed clubs that the database holds (26 listed), 2 other clubs, 26 in all; not in it: -; others: Miami Fusion FC, Tampa Bay Mutiny
 2020	club_list	Irish First Division: 7 of 10 listed clubs that the database holds (10 listed), 3 other clubs, 10 in all; not in it: Cork City FC, Shelbourne FC, Treaty United; others: Drogheda United FC, Longford Town FC, Saint Francis
 2020	club_list	Irish Premier Division: 8 of 10 listed clubs that the database holds (10 listed), 2 other clubs, 10 in all; not in it: Drogheda United FC, Longford Town FC; others: Cork City FC, Shelbourne FC
 2020	clubs	african_nations (Africa Cup of Nations), row int-continental-216: game 0, table 24 (24)

@@ -79,7 +79,7 @@ static void test_table(void)
               !season_mls_reseeds(season_mls_playoff(2023), 4) && !season_mls_reseeds(season_mls_playoff(2025), 2),
           "re-seeding to 2018, and after the play-in round of 2020");
     CHECK(season_mls_playoff(2027)->east == 8 && season_mls_round_legs(season_mls_playoff(2027), 4) == 1 &&
-              season_mls_playoff(2028)->east == 9, "2027: 8 a conference, single matches");
+              !season_mls_playoff(2027)->divisions, "2027: 8 a conference, single matches");
     CHECK(season_mls_schedule(2027)->games == 14 && season_mls_schedule(2027)->other == 0 &&
               season_mls_schedule(2028)->games == 34, "2027: 14 matches inside the conference, 34 again in 2027-28");
     p = season_mls_playoff(2019);
@@ -145,9 +145,9 @@ static void check_plan(const MlsSchedule *s, int n, const int *conf, int season,
     int low = s->games, high = s->games;
     if (!exact) low = s->games - 1;
     /* 2027: a conference of 16 plays its round robin of 15. */
-    int in[2] = {0, 0};
+    int in[MLS_MAX_GROUPS] = {0};
     for (int i = 0; i < n; i++) in[p.conf[i]]++;
-    for (int c = 0; c < 2 && p.own == 1 && p.other == 0 && !exact; c++)
+    for (int c = 0; c < p.groups && p.own == 1 && p.other == 0 && !exact; c++)
         if (in[c] - 1 > high) high = in[c] - 1;
     if (exact) CHECK(p.own == s->own && p.other == s->other, "%d: the real season keeps its base meetings", season);
     int most = season_mls_row_games(s, n, conf);        /* the length of the rows' lists */
@@ -227,8 +227,115 @@ static void test_playoff_shape(void)
     CHECK(m == 0, "4 to 8: no match");
 }
 
+/* 2027-28 (mlssoccer.com, 3 December 2026): five divisions of six, 34 matches, the Division Series rounds, a
+ * play-off of 16 with two-leg first round and quarter-finals. */
+static void test_2027_28(void)
+{
+    const MlsSchedule *s = season_mls_schedule(2028);
+    CHECK(s && s->divisions == 5 && s->own == 2 && s->other == 1 && s->games == 34, "2027-28: 5 divisions, 34 games");
+    CHECK(season_mls_schedule(2031) == s, "2028-29 and later keep the form of 2027-28");
+    const MlsPlayoff *p = season_mls_playoff(2028);
+    CHECK(p && p->divisions && p->single && p->east == 5 && p->wild == 11 && !p->final_neutral && p->fixed == MLS_FIXED,
+          "2027-28: 5 division winners and 11 others in one fixed bracket, final at the better seed");
+    CHECK(season_mls_round_legs(p, 8) == 2 && season_mls_round_legs(p, 4) == 2 && season_mls_round_legs(p, 2) == 1 &&
+              season_mls_round_legs(p, 1) == 1, "2027-28: two legs to the quarter-finals, then one match");
+    int b[2], t[4], pairs[32];
+    CHECK(season_mls_playoff_rounds(p, 30, 0, b, t) == 3 && b[0] == 16 && b[1] == 0 && t[0] == 8 && t[1] == 4 &&
+              t[2] == 2, "2027-28: 16 to 8 to 4 to the 2 of the final");
+    CHECK(season_mls_stage_count(p, 30, 0) == 2 + 3 + 1, "2027-28: two tables, three rounds and the final");
+    CHECK(season_mls_round_pairs(16, 8, pairs) == 8 && pairs[0] == 0 && pairs[1] == 15 && pairs[14] == 7 &&
+              pairs[15] == 8, "2027-28: 1 v 16 .. 8 v 9");
+    char form[64];
+    season_mls_form(p, form, sizeof form);
+    CHECK(!strcmp(form, "5+0+11.2211.fixed.top.div"), "2027-28: the form (%s)", form);
+    /* The divisions of the announcement. */
+    static const struct { const char *name; int d; } CLUBS[] = {
+        {"CF Montreal", MLS_NORTHEAST}, {"New England Revolution", MLS_NORTHEAST}, {"New York City FC", MLS_NORTHEAST},
+        {"Philadelphia Union", MLS_NORTHEAST}, {"New York Red Bulls", MLS_NORTHEAST}, {"Toronto FC", MLS_NORTHEAST},
+        {"Atlanta United", MLS_SOUTHEAST}, {"Charlotte FC", MLS_SOUTHEAST}, {"D.C. United", MLS_SOUTHEAST},
+        {"Inter Miami CF", MLS_SOUTHEAST}, {"Nashville SC", MLS_SOUTHEAST}, {"Orlando City SC", MLS_SOUTHEAST},
+        {"Colorado Rapids", MLS_NORTHWEST}, {"Portland Timbers", MLS_NORTHWEST}, {"Real Salt Lake", MLS_NORTHWEST},
+        {"Seattle Sounders FC", MLS_NORTHWEST}, {"San Jose Earthquakes", MLS_NORTHWEST},
+        {"Vancouver Whitecaps FC", MLS_NORTHWEST}, {"Austin FC", MLS_SOUTHWEST}, {"FC Dallas", MLS_SOUTHWEST},
+        {"Houston Dynamo FC", MLS_SOUTHWEST}, {"Los Angeles FC", MLS_SOUTHWEST}, {"LA Galaxy", MLS_SOUTHWEST},
+        {"San Diego FC", MLS_SOUTHWEST}, {"Chicago Fire FC", MLS_CENTRAL}, {"FC Cincinnati", MLS_CENTRAL},
+        {"Columbus Crew", MLS_CENTRAL}, {"Sporting Kansas City", MLS_CENTRAL}, {"Minnesota United FC", MLS_CENTRAL},
+        {"St. Louis CITY SC", MLS_CENTRAL},
+    };
+    int per[MLS_MAX_GROUPS] = {0};
+    for (size_t k = 0; k < sizeof CLUBS / sizeof CLUBS[0]; k++) {
+        int d = season_mls_division(CLUBS[k].name);
+        CHECK(d == CLUBS[k].d, "%s: division %d, not %d", CLUBS[k].name, d, CLUBS[k].d);
+        CHECK(season_mls_group(CLUBS[k].name, 2028) == d && season_mls_group(CLUBS[k].name, 2026) ==
+                  season_mls_conference(CLUBS[k].name, 2026), "%s: the group by season", CLUBS[k].name);
+        if (d >= 0) per[d]++;
+    }
+    for (int d = 0; d < MLS_MAX_GROUPS; d++) CHECK(per[d] == 6, "division %s holds %d clubs", season_mls_division_name(d), per[d]);
+    CHECK(season_mls_division("Unknown Town") == -1, "an unknown club has no division");
+    /* The real schedule, for both parities of the season. */
+    for (int turn = 2027; turn <= 2028; turn++) {
+        int conf[30];
+        for (int i = 0; i < 30; i++) conf[i] = (i * 7) % 5;     /* the divisions mixed in the club order */
+        static MlsPlan pl;
+        char why[200] = "";
+        int r = season_mls_plan(s, 30, conf, turn, &pl, why, sizeof why);
+        CHECK(r == 34 && pl.real && pl.matches == 510, "%d: 34 rounds of the real schedule (%d, %d matches, %s)", turn, r,
+              pl.matches, why);
+        int busy[34][30], per_round[34] = {0}, homes[30] = {0}, host[30][5];
+        memset(busy, 0, sizeof busy);
+        memset(host, 0, sizeof host);
+        for (int k = 0; k < pl.matches; k++) {
+            const MlsMatch *m = &pl.m[k];
+            if (m->round < 0 || m->round >= 34) continue;
+            CHECK(!busy[m->round][m->home] && !busy[m->round][m->away], "%d: a club plays twice in round %d", turn,
+                  m->round);
+            busy[m->round][m->home] = busy[m->round][m->away] = 1;
+            per_round[m->round]++;
+            homes[m->home]++;
+            int same = conf[m->home] == conf[m->away];
+            CHECK(same == season_mls_division_round(m->round), "%d: round %d holds a match of the wrong kind", turn,
+                  m->round);
+            if (!same) host[m->home][conf[m->away]]++;
+        }
+        for (int q = 0; q < 34; q++) CHECK(per_round[q] == 15, "%d: round %d has %d matches", turn, q, per_round[q]);
+        for (int i = 0; i < 30; i++) {
+            CHECK(pl.games[i] == 34 && homes[i] == 17, "%d: club %d: %d games, %d at home", turn, i, pl.games[i],
+                  homes[i]);
+            for (int d = 0; d < 5; d++)
+                if (d != conf[i])
+                    CHECK(host[i][d] == 3, "%d: club %d hosts %d of division %d", turn, i, host[i][d], d);
+            for (int j = 0; j < 30; j++)
+                if (j != i)
+                    CHECK(pl.meet[i][j] == (conf[i] == conf[j] ? 2 : 1), "%d: clubs %d and %d meet %d times", turn, i, j,
+                          pl.meet[i][j]);
+        }
+        /* The home club of a pair of two divisions changes with the season. */
+        static MlsPlan other;
+        season_mls_plan(s, 30, conf, turn + 1, &other, why, sizeof why);
+        int swapped = 0, pairs_seen = 0;
+        for (int k = 0; k < pl.matches; k++)
+            if (conf[pl.m[k].home] != conf[pl.m[k].away]) {
+                pairs_seen++;
+                for (int q = 0; q < other.matches; q++)
+                    if (other.m[q].home == pl.m[k].away && other.m[q].away == pl.m[k].home) {
+                        swapped++;
+                        break;
+                    }
+            }
+        CHECK(pairs_seen == 360 && swapped == 360, "%d: every pair of two divisions is at the other ground the next "
+                                                   "season (%d of %d)", turn, swapped, pairs_seen);
+    }
+    /* A league of another size: the plan of the groups. */
+    int conf[29];
+    for (int i = 0; i < 29; i++) conf[i] = i % 5;
+    check_plan(s, 29, conf, 2028, 0);
+    conf[3] = -1;
+    check_plan(s, 29, conf, 2029, 0);
+}
+
 int main(void)
 {
+    test_2027_28();
     test_table();
     test_playoff_shape();
     test_row_games();

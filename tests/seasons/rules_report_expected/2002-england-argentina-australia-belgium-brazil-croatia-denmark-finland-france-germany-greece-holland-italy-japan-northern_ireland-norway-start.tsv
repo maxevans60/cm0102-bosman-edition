@@ -2,7 +2,6 @@
 # tests/seasons/rules_report_check.py --update-expected. Columns: season, kind, text.
 2002	bench	fra_lge_cup (Coupe de la Ligue), row fra-17: game 3, table 5 (5)
 2002	bench	ger_cup (DFB-Pokal), row ger-23: game 6, table 7 (7)
-2002	club_list	Finnish Premier Division: 12 of 14 listed clubs that the database holds (14 listed), 0 other clubs, 12 in all; not in it: FC Jokerit, FC KooTeePee; others: -
 2002	clubs	asia_club_champ (AFC Champions League), row club-world-32: game 53, table 16 (16)
 2002	clubs	bel_third (Belgian Third Division), row hol-bel-23: game 16, table 32 (32 (A 16, B 16))
 2002	clubs	bra_champ_cup (Copa dos Campeões), row bra-191: game 3, table 0 (0)

@@ -3,8 +3,6 @@
 2010	bench	world_club_champ (FIFA Club World Cup), row club-world-173: game 7/9, table 12 (12)
 2010	club_list	Brazilian National First Division: 19 of 19 listed clubs that the database holds (20 listed), 1 other clubs, 20 in all; not in it: -; others: Grêmio Prudente Futebol
 2010	club_list	Danish Second Division: 16 of 29 listed clubs that the database holds (32 listed), 0 other clubs, 16 in all; not in it: Albertslund Idrætsforening, Boldklubben Avarta, Boldklubben af 1908, Fredrikssund Idrætsklub, Herlev Idrætsforening, IK Skovbakken, Lillerød Idrætsforening, Lindholm Idrætsforening, Middelfart Gymnastik & Boldklub, Otterup Boldklub, Stenløse Boldklub, Tjørring Idrætsforening, Vedbæk Boldklub; others: -
-2010	club_list	Finnish Premier Division: 12 of 12 listed clubs that the database holds (12 listed), 2 other clubs, 14 in all; not in it: -; others: FC Lahti, Tampere United
-2010	club_list	Japanese J-League 2: 19 of 20 listed clubs that the database holds (20 listed), 0 other clubs, 19 in all; not in it: FC Gifu; others: -
 2010	clubs	asia_club_champ (AFC Champions League), row club-world-184: game 36, table 32 (32)
 2010	clubs	asia_nations (AFC Asian Cup), row int-continental-108: game 0/4, table 16 (16)
 2010	clubs	bel_third (Belgian Third Division), row hol-bel-127: game 16, table 36 (36 (A 18, B 18))

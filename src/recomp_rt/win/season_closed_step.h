@@ -9,6 +9,11 @@
  * the league in the log. Returns the clubs of the division after the plan. */
 int season_closed_step(uint32_t rec, const char *league, const char *tag, int season, int edition, int want);
 
+/* 1 when the club at address club is one of the two MLS All-Star sides: its id (+0) is the club key id [0x9d00a4]
+ * (East) or [0x9d00a8] (West), which UsaMlsAllStars::set_up_teams 0x90a540 reads at 0x90a5e1 and 0x90a606 for the
+ * two teams. A key with no club holds -1. */
+int season_closed_all_star(uint32_t club);
+
 /* The date template of stage -1 (season_sizes_schedule, from AusNsl::create_schedule 0x4111a0): the clubs of the
  * A-League's new edition. */
 void season_closed_rules(uint32_t obj);

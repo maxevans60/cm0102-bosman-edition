@@ -758,13 +758,13 @@ arg-usa-159	format	agree	https://www.rsssf.org/tablesa/argcuphist.html	RSSSF: Co
 arg-usa-160	name	agree	https://www.rsssf.org/tablesa/argcuphist.html	RSSSF uses the same names
 arg-usa-160	format	agree	https://www.rsssf.org/tablesa/argcuphist.html	RSSSF: Copa de la Superliga 2019-2020 and Copa de la Liga Profesional 2020-2024 only
 arg-usa-161	name	no second source		not found
-arg-usa-161	clubs	no second source		not found
-arg-usa-161	format	no second source		not found
+arg-usa-161	clubs	no second source	https://www.rsssf.org/tablesa/argcuphist.html	not held is an inference: RSSSF lists the cup for 2020 to 2024 only, no later edition announced
+arg-usa-161	format	no second source	https://www.rsssf.org/tablesa/argcuphist.html	not held is an inference: RSSSF lists the cup for 2020 to 2024 only, no later edition announced
 arg-usa-161	subs_used	no second source		not found
 arg-usa-161	bench	no second source		not found
 arg-usa-162	name	no second source		not found
-arg-usa-162	clubs	no second source		not found
-arg-usa-162	format	no second source		not found
+arg-usa-162	clubs	no second source	https://www.rsssf.org/tablesa/argcuphist.html	not held is an inference: RSSSF lists the cup for 2020 to 2024 only, no later edition announced
+arg-usa-162	format	no second source	https://www.rsssf.org/tablesa/argcuphist.html	not held is an inference: RSSSF lists the cup for 2020 to 2024 only, no later edition announced
 arg-usa-162	subs_used	no second source		not found
 arg-usa-162	bench	no second source		not found
 arg-usa-163	name	agree	https://www.rsssf.org/tablesa/argcuphist.html	RSSSF: Supercopa Internacional

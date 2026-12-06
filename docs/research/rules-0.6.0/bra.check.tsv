@@ -1711,13 +1711,13 @@ bra-349	format	agree	http://www.rsssfbrasil.com/tablessz/sse2026c.htm	2 groups o
 bra-349	subs_used	no second source		no competition-specific second source
 bra-349	bench	no second source		no competition-specific second source
 bra-349	name	agree	http://www.rsssfbrasil.com/tablessz/sse2026c.htm	Copa Sul-Sudeste
-bra-350	clubs	no second source	https://tribunadejundiai.com.br/mais/esportes/cbf-divulga-calendario-do-brasil-em-2027/	the 2027 CBF calendar lists the regional cups (Verde, Sul-Sudeste, Nordeste) without club counts
-bra-350	format	no second source		still unknown
+bra-350	clubs	agree	https://www.flashscore.com.br/noticias/cbf-suspende-copa-sul-sudeste-e-cancela-edicao-de-2027/ID2ZJSpK/	the CBF cancelled the 2027 edition (letter to the six federations, 16 November 2026)
+bra-350	format	agree	https://www.flashscore.com.br/noticias/cbf-suspende-copa-sul-sudeste-e-cancela-edicao-de-2027/ID2ZJSpK/	the CBF cancelled the 2027 edition (letter to the six federations, 16 November 2026)
 bra-350	subs_used	no second source		no competition-specific second source
 bra-350	bench	no second source		no competition-specific second source
 bra-350	name	agree	http://www.rsssfbrasil.com/tablessz/sse2026c.htm	Copa Sul-Sudeste
-bra-351	clubs	no second source		still unknown
-bra-351	format	no second source		still unknown
+bra-351	clubs	no second source		not held is an inference: the competition is suspended, no later edition announced
+bra-351	format	no second source		not held is an inference: the competition is suspended, no later edition announced
 bra-351	subs_used	no second source		no competition-specific second source
 bra-351	bench	no second source		no competition-specific second source
 bra-351	name	agree	http://www.rsssfbrasil.com/tablessz/sse2026c.htm	Copa Sul-Sudeste
