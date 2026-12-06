@@ -172,6 +172,10 @@ _Avoid_: sub league, optional league, lower league
 A save that a Tier A or Tier B run keeps at a set year, so a later test can start there.
 _Avoid_: snapshot, milestone save
 
+**Fork child**:
+A copy of a test game that the runtime makes with fork() at a set game day (RECOMP_FORK). It plays on with its own seed, folder and save, with no save and no load between.
+_Avoid_: branch game, clone, fork copy
+
 **History checker**:
 The test tool that reads a save and checks the history rows and entrants of every competition against the expected rules.
 _Avoid_: history audit, save checker
