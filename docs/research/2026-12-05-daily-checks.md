@@ -83,7 +83,7 @@ A check that fires in a sound game is a wrong check, so the first runs were read
   for any club a screen lists. The club stays in the viewed slot table [[0xde2f70] + 0x18] (17 slots) with its
   virtual players until the next view frees it. No screen exit frees it, and the check now leaves out a club in a
   viewed slot. The slot was empty at the check, though: 0x90d860 clears it whatever club it holds, and an AI
-  transfer or loan of another club calls it (0x8ca11c, 0x4d03ea). That is fault F323 (virtual_slot.c). The box
+  transfer or loan of another club calls it (0x8ca11c, 0x4d03ea). That is fault F323 (virtual_slot.c). It hits the human's own club too, which keeps its virtual players when he loses the job, and a save then showed Database..cpp 6390 (0x5328aa). The box
   of F004 (0xa17038) is on the human's team selection screen (0x727450); an AI side counts only its real
   players (0x6db500). `edition_behind` fired for the FAI Super Cup (edition 2001 in
   the season 2003): the rules table stops it after 2001 and season_kind_cup_breaks.c keeps its finished edition

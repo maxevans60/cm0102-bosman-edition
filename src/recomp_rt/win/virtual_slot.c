@@ -16,22 +16,32 @@
  * every day of the monkey manager's runs (MKS Chojniczanka, 18 July 2016: viewed at 0x48421a, slot cleared by a
  * transfer of another club at 0x8ca11c, run-logs/coverage-monkey/virtual).
  *
- * The fix: after 0x90d860, the slot gets back the AI club it held when the freed club was another one. The slot
- * then holds the club whose virtual players it gave, and the next view frees them with the original's own code.
- * The slot of the human's own club is left as the original clears it: a game with no view of an AI club runs as
- * before (same game, Q152). */
+ * The human's own club is no exception: the screens list it most, and when he loses or leaves the job its
+ * virtual players stayed in what is then an AI club (Accrington Stanley, 20 June 2011, proof/db6390-bin7). A save
+ * of a game with such a club showed "Database..cpp 6390" (0x5328aa, resolve_database_indexes 0x5315a0 after
+ * save_database 0x52dad0, return 0x53152b; proof/db6390-bin6).
+ *
+ * The fix: after 0x90d860, the slot gets back the club it held when the freed club was another one. The slot
+ * then holds the club whose virtual players it gave, and the next view frees them with the original's own code
+ * (0x90d860, or 0x90e9a0 when a fixture holds the club). RECOMP_BOX_FIXES=off turns the fix off (a test switch). */
 #include "win.h"
 #include "virtual_slot.h"
+
+#include <stdlib.h>
+#include <string.h>
 
 void o_0090d860(void);
 
 /* VIRTUAL_STAFF::free_viewed_club, thiscall (Club *club, char), ret 8. */
 RT_WRAP(0090d860, virtual_staff_free_viewed)
 {
-    uint32_t at = virtual_slot_at(g_mem, cpu.ecx);
+    static int off = -1;
+    if (off < 0) {
+        const char *e = getenv("RECOMP_BOX_FIXES");
+        off = e && !strcmp(e, "off");
+    }
+    uint32_t at = off ? 0 : virtual_slot_at(g_mem, cpu.ecx);
     uint32_t viewed = at ? rd32(g_mem, at) : 0, freed = rt_arg(0);
-    uint32_t mgr = rd32(g_mem, VS_MANAGERS + (uint32_t)(int16_t)rd16(g_mem, VS_PLAYER_SLOT) * 0x300u);
-    uint32_t own = mgr ? rd32(g_mem, mgr + 0x39) : 0;
     o_0090d860();
-    if (!rt_unwinding && virtual_slot_keep(viewed, freed, own)) wr32(g_mem, at, viewed);
+    if (!rt_unwinding && virtual_slot_keep(viewed, freed)) wr32(g_mem, at, viewed);
 }

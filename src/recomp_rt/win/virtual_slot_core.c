@@ -14,7 +14,7 @@ uint32_t virtual_slot_at(const uint8_t *m, uint32_t vs)
     return vs + VS_SLOTS + 4u * (uint32_t)idx;
 }
 
-int virtual_slot_keep(uint32_t viewed, uint32_t freed, uint32_t own)
+int virtual_slot_keep(uint32_t viewed, uint32_t freed)
 {
-    return viewed && viewed != freed && viewed != own;
+    return viewed && viewed != freed;
 }

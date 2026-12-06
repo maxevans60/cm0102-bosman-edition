@@ -38,9 +38,8 @@ static uint32_t after(uint32_t viewed, uint32_t freed, int manager)
         return 0xffffffffu;
     }
     w32(at, viewed);
-    uint32_t own = manager ? r32(MGR + 0x39) : 0;
     w32(at, 0);                      /* 0x90d860 clears the slot */
-    if (virtual_slot_keep(viewed, freed, own)) w32(at, viewed);
+    if (virtual_slot_keep(viewed, freed)) w32(at, viewed);
     return r32(at);
 }
 
@@ -60,7 +59,8 @@ int main(void)
     if (!m) return 2;
     expect("an AI signing keeps the viewed AI club", after(AI1, AI2, 1), AI1);
     expect("a signing of the viewed AI club clears it", after(AI1, AI1, 1), 0);
-    expect("the human's own club is cleared as in the original", after(OWN, AI2, 1), 0);
+    expect("an AI signing keeps the human's own club (it stays when he leaves the job)", after(OWN, AI2, 1), OWN);
+    expect("a signing of the human's own club clears it", after(OWN, OWN, 1), 0);
     expect("an empty slot stays empty", after(0, AI2, 1), 0);
     expect("no manager: slot 16 keeps the viewed AI club", after(AI1, AI2, 0), AI1);
     free(m);

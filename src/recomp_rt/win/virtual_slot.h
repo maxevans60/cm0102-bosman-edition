@@ -15,8 +15,7 @@
  * difference of the staff count and the turn's manager id, minus 1, or 16 with no manager. 0 outside 0..16. */
 uint32_t virtual_slot_at(const uint8_t *m, uint32_t vs);
 
-/* 1 when the slot must keep its club after 0x90d860 freed another club: the slot held a club, not the freed one,
- * and not the turn's own club (own: the manager's club +0x39, 0 for none). */
-int virtual_slot_keep(uint32_t viewed, uint32_t freed, uint32_t own);
+/* 1 when the slot must keep its club after 0x90d860 freed another club: the slot held a club, not the freed one. */
+int virtual_slot_keep(uint32_t viewed, uint32_t freed);
 
 #endif
