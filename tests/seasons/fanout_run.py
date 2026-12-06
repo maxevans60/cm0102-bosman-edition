@@ -8,8 +8,8 @@ Usage:
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
         --make-checkpoints [--first 2016] [--last 2027] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
     python3 tests/seasons/fanout_run.py <cm0102_recomp> <game folder> --checkpoints <folder> --keep <folder>
-        [--first 2016] [--last 2027] [--games 3] [--seed 1] [--timeout 14400] [--env NAME=VALUE ...]
-        [--report <file.md>] [--label <text>] [--available]
+        [--first 2016] [--last 2027] [--games 3|auto] [--max-games 6] [--qos off|split] [--times-from <fanout.tsv>]
+        [--seed 1] [--timeout 14400] [--env NAME=VALUE ...] [--report <file.md>] [--label <text>] [--available]
     python3 tests/seasons/fanout_run.py --report-from <keep folder> --report <file.md> [--program ..] [--games N]
         [--label ..]      (writes the report of a finished run from its fanout.tsv)
     python3 tests/seasons/fanout_run.py --import-checkpoints <run folder>... --checkpoints <folder>
@@ -46,6 +46,13 @@ that have a checkpoint (a partial run, while the chain still makes the others). 
 new leg starts; the legs that run already finish. Each leg's save is compared with the checkpoint of the next year
 (md5): the same program with the same switches plays the same game, so they match; with --env RECOMP_TURBO=1 or
 another switch that changes play they need not, and the column only says so.
+
+The legs start longest first: the legs that have a checkpoint by their expected time (from --times-from, the
+fanout.tsv of an earlier run, or else later years longer), then the legs that wait for a handed-on checkpoint.
+--games auto plays AUTO_GAMES games at once (the best total speed measured on this Mac by track H12), less the
+games of others that run at the start, and never more than --max-games (MAX_GAMES unless the lead gives the Mac to
+one run). --qos split starts the first SUPER_CORES legs that run at a time with the default class and every other
+leg under taskpolicy -c utility, so that the long legs hold the Super cores; --qos off (the default) changes nothing.
 
 The keep folder holds one folder for each leg (leg<year>, with stderr.txt, report.tsv, game.pid while the game runs),
 fanout.tsv with one line for each leg (season, result, seconds, start and end second since the run began, the
@@ -86,6 +93,21 @@ LEG_DAYS = 365
 MAX_GAMES = 6       # the speed brief, 5 December 2026: at most 6 games at once for each agent (3 until tracks C and E ended)
 DEFAULT_GAMES = 3
 START_DAYS = 1      # the first checkpoint: a day after the first human turn, when the manager is on holiday
+
+# Track H12 (cores and scheduling), measured on this Mac (M5 Max: cores 0-11 "Performance", 8 MB L2; cores 12-17
+# "Super", 16 MB L2): lead-notes and run-logs/speed-cores/measurements.md. AUTO_GAMES is the number of games at
+# once that gave the most game days an hour in total; --games auto takes it, less the games of others that run.
+# Not yet measured on a quiet Mac (5 December, 23:55): AUTO_GAMES 12 is the Performance core count. Under full load
+# macOS takes most Super cores out of use (kern.sched_recommended_cores showed 1 or 2 of 6 Super cores in 694 of
+# 924 samples, 22:35 to 23:58) and a taskpolicy -c utility process got 2.4 s of CPU in 10 s against 6 s for the default class, so
+# --qos split stays off until the quiet measurement shows a gain.
+SUPER_CORES = 6
+AUTO_GAMES = 12
+AUTO_DEFAULT_QOS = "off"
+# Seconds of one leg alone on this Mac at turbo 5 and with the turbo off (the speed brief, 5 December 22:10), for the
+# order of the legs and the estimate of a sweep. Later years take a little longer (more players, more history).
+LEG_SECONDS = {"turbo": 300.0, "off": 1320.0}
+YEAR_GROWTH = 0.01
 
 
 # ---- planning (tested without a game: fanout_run_test.py) ----
@@ -165,6 +187,52 @@ def schedule(durations, games):
         free[i] += d
         ends.append(free[i])
     return starts, ends
+
+
+def leg_seconds(leg, env, times=None):
+    """The expected seconds of a leg: its time in an earlier run (times: {year: seconds}, from --times-from) if
+    there is one, else LEG_SECONDS for the turbo of env (RECOMP_TURBO set and not 0, or off), a little more for each
+    year after 2001. The leg that plays to the end of the last season plays about as long as one that saves."""
+    if times and leg.year in times:
+        return float(times[leg.year])
+    turbo = str(env.get("RECOMP_TURBO", "0")).strip() not in ("", "0")
+    return LEG_SECONDS["turbo" if turbo else "off"] * (1 + YEAR_GROWTH * max(0, leg.year - 2001))
+
+
+def longest_first(legs, have, env, times=None):
+    """The order in which the legs start: the legs whose checkpoint exists, longest first (the last legs of a run
+    then do not start alone near its end), then the legs that wait for a handed-on checkpoint, in year order
+    (each waits for the leg before it). Equal times keep year order."""
+    ready = [l for l in legs if cp_name(l.year) in have]
+    wait = [l for l in legs if cp_name(l.year) not in have]
+    return sorted(ready, key=lambda l: (-leg_seconds(l, env, times), l.year)) + wait
+
+
+def auto_games(n_legs, others, cap, best=AUTO_GAMES):
+    """--games auto: the measured best number of games at once, less the games of others that run now, no more
+    than the legs and the cap, at least 1."""
+    return max(1, min(best - others, n_legs, cap))
+
+
+def qos_prefix(mode, long_running, super_cores=SUPER_CORES):
+    """The command prefix of a leg that starts while long_running legs run with the long class. mode "off": none.
+    mode "split": the first super_cores legs to run at a time keep the default class (the scheduler gives them the
+    Super cores), the others start under taskpolicy -c utility, which keeps them on the Performance cores. With
+    the legs longest first, the long legs hold the Super cores. Returns (prefix, is_long)."""
+    if mode == "split" and long_running >= super_cores:
+        return ["taskpolicy", "-c", "utility"], False
+    return [], True
+
+
+def read_times(tsv):
+    """{year: seconds} of the legs that passed in an earlier run's fanout.tsv (for --times-from)."""
+    out = {}
+    with open(tsv) as f:
+        for line in f.read().splitlines()[1:]:
+            c = line.split("\t")
+            if len(c) > 3 and c[2] == "ok" and c[0].isdigit():
+                out[int(c[0])] = float(c[3])
+    return out
 
 
 def checkpoint_years(folder):
@@ -273,8 +341,13 @@ def gate(keep):
         time.sleep(30)
 
 
+_LEG = threading.local()      # the QoS prefix of the leg that this thread plays (--qos)
+
+
 def play_pid(args, env, log, timeout):
-    """sr.play with the PID of the game in game.pid next to the log, so that a run is stopped by PID."""
+    """sr.play with the PID of the game in game.pid next to the log, so that a run is stopped by PID. taskpolicy
+    execs the game, so the PID is the game's."""
+    args = list(getattr(_LEG, "prefix", [])) + list(args)
     start = time.time()
     with open(log, "w") as out:
         p = subprocess.Popen(args, env=env, stdout=subprocess.DEVNULL, stderr=out)
@@ -466,8 +539,19 @@ def write_run_info(o):
 def fanout(o):
     write_run_info(o)
     folder = o["checkpoints"]
-    legs = plan_fanout(o["first"], o["last"], folder, set(os.listdir(folder)) if os.path.isdir(folder) else set(),
-                       o["available"], o["handoff"])
+    have = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+    legs = plan_fanout(o["first"], o["last"], folder, have, o["available"], o["handoff"])
+    times = read_times(o["times_from"]) if o.get("times_from") else None
+    order = longest_first(legs, have, sr.LEG_ENV, times)
+    if o["games"] == "auto":
+        others = len(subprocess.run(["pgrep", "-x", "cm0102_recomp"], capture_output=True, text=True).stdout.split())
+        o["games"] = auto_games(len(legs), others, o["max_games"])
+        print(f"fanout_run.py: --games auto: {o['games']} at once ({others} other games run; measured best "
+              f"{AUTO_GAMES}, limit {o['max_games']})", flush=True)
+    est = schedule([leg_seconds(l, sr.LEG_ENV, times) for l in order], o["games"])[1]
+    print(f"fanout_run.py: {len(legs)} legs, longest first ({', '.join(str(l.year) for l in order)}); "
+          f"QoS {o['qos']}; estimate {max(est) / 60 if est else 0:.0f} min at {o['games']} games", flush=True)
+    long_running = [0]
     os.makedirs(o["keep"], exist_ok=True)
     summary = os.path.join(o["keep"], "fanout.tsv")
     new_summary(summary)
@@ -493,9 +577,17 @@ def fanout(o):
                 results[leg.year] = dict(result="no checkpoint", seconds=0, box="", md5=None, begin=0, end=0, match="")
                 stop.set()
                 return
+        with lock:
+            _LEG.prefix, is_long = qos_prefix(o["qos"], long_running[0])
+            long_running[0] += is_long
         begins[leg.year] = time.time()
-        print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: start", flush=True)
-        r = run_leg(o, leg, work)
+        print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: start{' ' + ' '.join(_LEG.prefix) if _LEG.prefix else ''}",
+              flush=True)
+        try:
+            r = run_leg(o, leg, work)
+        finally:
+            with lock:
+                long_running[0] -= is_long
         end = time.time()
         nxt = os.path.join(folder, cp_name(leg.year + 1))
         match = "no save" if leg.save_days is None else (
@@ -518,7 +610,7 @@ def fanout(o):
             stop.set()
 
     with ThreadPoolExecutor(max_workers=max(1, o["games"])) as pool:
-        for fut in [pool.submit(job, leg) for leg in legs]:
+        for fut in [pool.submit(job, leg) for leg in order]:
             fut.result()
     wall = time.time() - t0
     fails = [f"leg {y}: {r['result']}{': ' + r['box'] if r['box'] else ''} ({os.path.join(o['keep'], f'leg{y}')})"
@@ -606,6 +698,11 @@ def write_report(o, legs, results, wall, fails):
         f.write("\n".join(lines) + "\n")
 
 
+def games_arg(text):
+    """--games: a number, or auto (the measured best, see AUTO_GAMES)."""
+    return "auto" if str(text) == "auto" else int(text)
+
+
 def main(argv):
     if "--report-from" in argv:
         report_from_tsv(os.path.abspath(sr.arg(argv, "--report-from")), os.path.abspath(sr.arg(argv, "--report")),
@@ -634,15 +731,23 @@ def main(argv):
     o = {"program": os.path.abspath(argv[1]), "game": os.path.abspath(argv[2]),
          "keep": os.path.abspath(sr.arg(argv, "--keep")), "checkpoints": os.path.abspath(sr.arg(argv, "--checkpoints")),
          "first": int(sr.arg(argv, "--first", 2001 if "--make-checkpoints" in argv else 2016)),
-         "last": int(sr.arg(argv, "--last", 2027)), "games": int(sr.arg(argv, "--games", DEFAULT_GAMES)),
+         "last": int(sr.arg(argv, "--last", 2027)), "games": games_arg(sr.arg(argv, "--games", DEFAULT_GAMES)),
+         "max_games": int(sr.arg(argv, "--max-games", MAX_GAMES)), "qos": sr.arg(argv, "--qos", AUTO_DEFAULT_QOS),
+         "times_from": sr.arg(argv, "--times-from"),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
          "report": sr.arg(argv, "--report"), "available": "--available" in argv, "handoff": "--handoff" in argv, "label": sr.arg(argv, "--label")}
     for i, a in enumerate(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)
             sr.LEG_ENV[name] = value
-    if o["games"] > MAX_GAMES:
-        print("fanout_run.py: --games above %d is not allowed on this Mac (the speed brief of 5 December 2026, 11:40)" % MAX_GAMES)
+    if o["qos"] not in ("off", "split"):
+        print("fanout_run.py: --qos is off or split")
+        return 2
+    if o["games"] == "auto" and ("--make-checkpoints" in argv or "--new-checkpoints" in argv):
+        o["games"] = min(AUTO_GAMES, o["max_games"])
+    if o["games"] != "auto" and o["games"] > o["max_games"]:
+        print("fanout_run.py: --games above %d is not allowed on this Mac (the speed brief of 5 December 2026, 11:40); "
+              "--max-games raises the limit when the lead gives the Mac to one run" % o["max_games"])
         return 2
     sr.play = play_pid
     os.makedirs(o["keep"], exist_ok=True)
