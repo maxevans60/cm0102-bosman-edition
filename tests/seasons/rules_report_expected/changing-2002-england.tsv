@@ -5,9 +5,6 @@
 2002	clubs	fifa_confed (FIFA Confederations Cup), row int-world-22: game 0/4, table 8 (8)
 2002	clubs	oceania_nations (OFC Nations Cup), row int-continental-21: game 0/4, table 8 (8)
 2002	no_row	friendly (Friendly): no table row
-2002	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
-2002	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
-2002	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
 2002	no_row	record_utils ('B' International): no table row
 2002	no_row	record_utils (Reserve): no table row
 2002	no_row	record_utils (Under 21 International): no table row
@@ -27,10 +24,6 @@
 2003	clubs	wc_oceania_league (FIFA World Cup qualification (OFC)), row int-world-32: game 5, table 12 (12 entrants)
 2003	name	african_nations (Africa Cup of Nations), row int-continental-29: game 'Africa Cup of Nations', table '2004 African Cup of Nations'
 2003	no_row	friendly (Friendly): no table row
-2003	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
-2003	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
-2003	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
-2003	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2003	no_row	record_utils ('B' International): no table row
 2003	no_row	record_utils (Reserve): no table row
 2003	no_row	record_utils (Under 21 International): no table row
@@ -57,10 +50,6 @@
 2004	name	new_concacaf_gold_cup (2003 CONCACAF Gold Cup), row int-continental-38: game '2003 CONCACAF Gold Cup', table 'CONCACAF Gold Cup'
 2004	name	oceania_nations (OFC Nations Cup), row int-continental-43: game 'OFC Nations Cup', table '2004 OFC Nations Cup final'
 2004	no_row	friendly (Friendly): no table row
-2004	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
-2004	no_row	new_asian_qual (AFC Asian Cup Qualifying): no table row
-2004	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
-2004	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2004	no_row	record_utils ('B' International): no table row
 2004	no_row	record_utils (Reserve): no table row
 2004	no_row	record_utils (Under 21 International): no table row

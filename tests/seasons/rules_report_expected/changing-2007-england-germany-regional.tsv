@@ -48,9 +48,5 @@
 2008	not_held	new_concacaf_gold_cup (CONCACAF Gold Cup), row int-continental-82: the game holds 2009, the table says not held
 2008	not_in_game	eng-102 eng_conf 'Conference Premier' (England)
 2008	not_in_game	eng-343 eng_fa_trophy 'FA Trophy' (England)
-2008	not_in_game	ger-103 new 'T-Home Supercup' (Germany)
 2008	not_in_game	uefa-57 uefa_seeding 'UEFA access list and seeding' (UEFA)
-2008	playoffs	ger_first (Bundesliga), row ger-92: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
-2008	playoffs	ger_regional (3. Liga), row ger-94: game 0 up and 0 down play-off places, table 1 and 0 ('3rd v 2. Bundesliga 16th, two legs')
-2008	playoffs	ger_second (2. Bundesliga), row ger-93: game 0 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')
-2008	up	ger_regional (3. Liga), row ger-94: game 3 (+0 play-off places), table 2 (2)
+2008	playoffs	ger_second (2. Bundesliga), row ger-93: game 1 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')

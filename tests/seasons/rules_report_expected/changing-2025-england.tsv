@@ -15,7 +15,6 @@
 2025	clubs	wc_oceania_league (FIFA World Cup qualification (OFC)), row int-world-296: game 5, table 1 (1)
 2025	clubs	world_cup (FIFA World Cup), row int-world-290: game 0/4, table 48 (48)
 2025	no_row	friendly (Friendly): no table row
-2025	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
 2025	no_row	record_utils ('B' International): no table row
 2025	no_row	record_utils (Reserve): no table row
 2025	no_row	record_utils (Under 21 International): no table row
@@ -42,8 +41,6 @@
 2026	idle	wc_south_american_league (FIFA World Cup qualification (CONMEBOL)), row int-world-304: the game waits for 2028, the table holds it
 2026	name	new_uefa_nations_league (2024-25 UEFA Nations League (C/D play-offs)), row int-continental-278: game '2024-25 UEFA Nations League (C/D play-offs)', table '2026-27 UEFA Nations League'
 2026	no_row	friendly (Friendly): no table row
-2026	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
-2026	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
 2026	no_row	record_utils ('B' International): no table row
 2026	no_row	record_utils (Reserve): no table row
 2026	no_row	record_utils (Under 21 International): no table row
@@ -64,9 +61,6 @@
 2027	name	new_uefa_nations_league (2026-27 UEFA Nations League), row int-continental-289: game '2026-27 UEFA Nations League', table 'UEFA Nations League'
 2027	name	oceania_nations (OFC Nations Cup), row int-continental-296: game 'OFC Nations Cup', table "2028 OFC Men's Nations Cup"
 2027	no_row	friendly (Friendly): no table row
-2027	no_row	new_acn_qual (Africa Cup of Nations Qualifying): no table row
-2027	no_row	new_goldcup_qual (CONCACAF Gold Cup Qualifying): no table row
-2027	no_row	new_ofc_qual (OFC Nations Cup Qualifying): no table row
 2027	no_row	record_utils ('B' International): no table row
 2027	no_row	record_utils (Reserve): no table row
 2027	no_row	record_utils (Under 21 International): no table row

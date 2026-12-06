@@ -23,7 +23,6 @@
 2008	not_in_game	uefa-57 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2008	playoffs	ger_first (Bundesliga), row ger-92: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
 2008	playoffs	ger_second (2. Bundesliga), row ger-93: game 0 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')
-2008	subs_used	new_ger_super (T-Home Supercup), row ger-103: game 3, table 5 (5 used per side (limit unknown))
 2009	bench	eng_first (Football League Championship), row eng-109: game 5, table 7 (7)
 2009	bench	eng_second (Football League One), row eng-110: game 5, table 7 (7)
 2009	bench	eng_third (Football League Two), row eng-111: game 5, table 7 (7)
@@ -60,4 +59,4 @@
 2009	not_in_game	uefa-65 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2009	playoffs	ger_first (Bundesliga), row ger-105: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
 2009	playoffs	ger_second (2. Bundesliga), row ger-106: game 0 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')
-2009	subs_used	new_ger_super (T-Home Supercup), row ger-116: game 3, table 6 (6 used per side (limit unknown))
+2009	subs_used	new_ger_super (T-Home Supercup), row ger-116: game 5, table 6 (6 used per side (limit unknown))

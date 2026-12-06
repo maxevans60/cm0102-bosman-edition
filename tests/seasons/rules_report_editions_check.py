@@ -52,7 +52,8 @@ def main():
     fails = []
     # 1. The Copa do Nordeste of 2002/03 (row bra-218) and the Libertadores qualifying.
     got = lines([comp("new_bra_nordeste", "cup", "start", 2003, 12, "Copa do Nordeste"),
-                 comp("new_liber_qual", "cup", "start", 2003, 4, "Copa Libertadores Qualifying", record=273)],
+                 comp("new_liber_qual", "cup", "start", 2003, 4, "Copa Libertadores Qualifying", record=273),
+                 comp("new_acn_qual", "cup", "start", 2003, 48, "Africa Cup of Nations Qualifying", record=274)],
                 ["start"])
     for s, kind, text in got:
         if kind == "no_row" or (kind == "not_in_game" and "Copa do Nordeste" in text):
