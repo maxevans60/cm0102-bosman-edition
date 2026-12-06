@@ -1698,6 +1698,7 @@ RT_IMPORT(ShowCursor)
 /* MessageBoxA(hwnd, text, caption, type): print it, show it, answer OK. */
 RT_IMPORT(MessageBoxA)
 {
+    match_par_worker_stop("a message box");
     const char *text = rt_arg(1) ? win_str(rt_arg(1)) : "";
     const char *caption = rt_arg(2) ? win_str(rt_arg(2)) : "";
     fprintf(stderr, "recomp: message box \"%s\": %s\n", caption, text);

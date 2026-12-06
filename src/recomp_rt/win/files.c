@@ -720,6 +720,7 @@ static int is_std(uint32_t h) { return h >= STD_HANDLE_BASE + 10 && h <= STD_HAN
 /* CreateFileA(name, access, share, security, disposition, flags, template) */
 RT_IMPORT(CreateFileA)
 {
+    match_par_worker_stop("a file call (CreateFileA)");
     win_work_pump();
     const char *name = win_str(rt_arg(0));
     uint32_t access = rt_arg(1), disposition = rt_arg(4);
@@ -836,6 +837,7 @@ RT_IMPORT(CreateFileA)
 /* ReadFile(handle, buffer, count, &read, overlapped) */
 RT_IMPORT(ReadFile)
 {
+    match_par_worker_stop("a file call (ReadFile)");
     win_work_pump();
     uint32_t h = rt_arg(0), buf = rt_arg(1), count = rt_arg(2), done = rt_arg(3);
     int fd = fd_of(h), m = mem_slot(h);
@@ -865,6 +867,7 @@ RT_IMPORT(ReadFile)
 /* WriteFile(handle, buffer, count, &written, overlapped) */
 RT_IMPORT(WriteFile)
 {
+    match_par_worker_stop("a file call (WriteFile)");
     win_work_pump();
     uint32_t h = rt_arg(0), buf = rt_arg(1), count = rt_arg(2), done = rt_arg(3);
     int fd = fd_of(h);

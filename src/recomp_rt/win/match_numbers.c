@@ -75,6 +75,7 @@ RT_WRAP(006b3c10, match_day_new)
 {
     uint32_t day = cpu.ecx;
     o_006b3c10();
+    match_par_day(day);                        /* the per-match streams of match_par.c start from the same state */
     if (!win_match_numbers_fix_on()) return;
     uint32_t h = mix(rd32(g_mem, RND_PTR) * 0x9e3779b1u ^ rd32(g_mem, RND_OFF) * 0x85ebca6bu ^
                      rd32(g_mem, DATE) * 0xc2b2ae35u);
