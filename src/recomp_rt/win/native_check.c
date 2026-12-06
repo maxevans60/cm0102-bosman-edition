@@ -45,6 +45,7 @@ extern const int *const native_has[NI_COUNT];
 extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every[NI_COUNT];       /* N2 A1: one n per function (RECOMP_NATIVE_EVERY) */
+static uint8_t no_check[NI_COUNT];           /* N2 A3: RECOMP_NATIVE_NOCHECK=<hex,...>: roots that run native unchecked */
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
@@ -187,6 +188,10 @@ __attribute__((constructor)) static void native_init(void)
         if (e == p) break;
         p = *e ? e + 1 : e;
     }
+    /* N2 A3: utils_random 0x90cfc0 must be native in the parent of a check (only the native one logs its calls
+     * there), but a check of it as a root forks at the start screen, where the child's window pump takes the
+     * script's events. RECOMP_NATIVE_NOCHECK=90cfc0 runs those roots native without a check. */
+    for (uint32_t i = 0; i < NI_COUNT; i++) no_check[i] = (uint8_t)in_list(getenv("RECOMP_NATIVE_NOCHECK"), native_addr[i]);
     if (native_mode == 2) {
         pg_size = (uint32_t)getpagesize();
         pg_shift = (uint32_t)__builtin_ctz(pg_size);
@@ -381,7 +386,7 @@ void native_run(uint32_t idx, RtFn orig, RtFn adapter)
 {
     uint32_t addr = native_addr[idx];
     uint64_t n = calls[idx]++;
-    if (native_depth || n % check_every[idx]) {
+    if (native_depth || n % check_every[idx] || no_check[idx]) {
         native_depth++;
         adapter();
         native_depth--;

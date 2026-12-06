@@ -85,3 +85,8 @@ NFN(006c30e0, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_nearest_outfield_player,
 NFN(006c3950, 4, 1, F64, 0)   /* CM3_MATCH_ENGINE::min_outfield_distance_to_cell, thiscall (engine; 4 words) */
 NFN(006c3a00, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::count_players_near_cell, thiscall (engine; 4 words) */
 NFN(006c3010, 3, 1, U32, 0)   /* CM3_MATCH_ENGINE::is_closest_teammate_to_cell, thiscall (engine; player, col, row) */
+/* match_pl.cpp, the player turn (N2 A3, nmatch_turn.c) */
+NFN(007103e0, 0, 1, U32, 0)   /* MATCH_PLAYER::take_turn, thiscall (player) */
+NFN(007109f0, 1, 1, U32, 0)   /* MATCH_PLAYER::decide_ball_action, thiscall (player; unused) */
+NFN(00714d40, 0, 1, U32, 0)   /* MATCH_PLAYER::choose_defensive_off_ball_move, thiscall (player) */
+NFN(00713fc0, 1, 1, U32, 0)   /* MATCH_PLAYER::choose_attacking_off_ball_move, thiscall (player; flag) */
