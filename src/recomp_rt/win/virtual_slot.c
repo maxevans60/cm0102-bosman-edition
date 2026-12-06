@@ -1,0 +1,37 @@
+/* VIRTUAL_STAFF's viewed slot loses its club when another club signs a player (fault F323).
+ * Research: docs/research/2026-12-05-daily-checks.md (squad_virtual).
+ *
+ * The squad list builder 0x4841d0 calls VIRTUAL_STAFF::fill_viewed_club_squad 0x90d4f0 (this [0xde2f70], call
+ * at 0x484215) for each club a screen lists, an AI club too. 0x90d4f0 tops the club up with virtual players (staff
+ * ids at or above the count [0xae2364], from count + (slot + 36) * 25, 0x90e760) and keeps it in the slot of the
+ * turn's human (+0x18 + slot * 4). The next view frees the slot's previous club (0x90d860, or 0x90e9a0 when a
+ * fixture or another slot holds it, 0x90d571..0x90d63d).
+ *
+ * The cause. 0x90d860 (club) frees the virtual players of the club it gets, and clears the slot of the turn's
+ * human whatever club the slot holds (0x90d886). Its callers pass the club that signs a player: a contract
+ * (0x4cf720), a loan (0x4d01e0, call at 0x4d03ea) and a transfer (0x8c9720, call at 0x8ca11c). Most signings in a
+ * transfer window are between AI clubs. So after the first such signing of the day the slot is empty and the AI
+ * club a person viewed keeps its virtual players with no slot. The next view finds the slot empty and does not
+ * free it (0x90d571), and gives the next club the same ids. The daily check squad_virtual reported the club
+ * every day of the monkey manager's runs (MKS Chojniczanka, 18 July 2016: viewed at 0x48421a, slot cleared by a
+ * transfer of another club at 0x8ca11c, run-logs/coverage-monkey/virtual).
+ *
+ * The fix: after 0x90d860, the slot gets back the AI club it held when the freed club was another one. The slot
+ * then holds the club whose virtual players it gave, and the next view frees them with the original's own code.
+ * The slot of the human's own club is left as the original clears it: a game with no view of an AI club runs as
+ * before (same game, Q152). */
+#include "win.h"
+#include "virtual_slot.h"
+
+void o_0090d860(void);
+
+/* VIRTUAL_STAFF::free_viewed_club, thiscall (Club *club, char), ret 8. */
+RT_WRAP(0090d860, virtual_staff_free_viewed)
+{
+    uint32_t at = virtual_slot_at(g_mem, cpu.ecx);
+    uint32_t viewed = at ? rd32(g_mem, at) : 0, freed = rt_arg(0);
+    uint32_t mgr = rd32(g_mem, VS_MANAGERS + (uint32_t)(int16_t)rd16(g_mem, VS_PLAYER_SLOT) * 0x300u);
+    uint32_t own = mgr ? rd32(g_mem, mgr + 0x39) : 0;
+    o_0090d860();
+    if (!rt_unwinding && virtual_slot_keep(viewed, freed, own)) wr32(g_mem, at, viewed);
+}

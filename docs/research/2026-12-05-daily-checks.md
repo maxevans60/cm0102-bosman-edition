@@ -81,9 +81,11 @@ A check that fires in a sound game is a wrong check, so the first runs were read
   fix of F004). The check now reads only the AI clubs. The monkey manager (December 2026) then had it fire every
   day for the AI club it last viewed. The squad list builder 0x4841d0 calls 0x90d4f0 (this [0xde2f70], 0x484215)
   for any club a screen lists. The club stays in the viewed slot table [[0xde2f70] + 0x18] (17 slots) with its
-  virtual players until the next view or a signing (0x90d860). No screen exit frees it, so the original does this
-  too. The box of F004 (0xa17038) is on the human's team selection screen (0x727450); an AI side counts only its
-  real players (0x6db500). The check now also leaves out a club in a viewed slot. `edition_behind` fired for the FAI Super Cup (edition 2001 in
+  virtual players until the next view frees it. No screen exit frees it, and the check now leaves out a club in a
+  viewed slot. The slot was empty at the check, though: 0x90d860 clears it whatever club it holds, and an AI
+  transfer or loan of another club calls it (0x8ca11c, 0x4d03ea). That is fault F323 (virtual_slot.c). The box
+  of F004 (0xa17038) is on the human's team selection screen (0x727450); an AI side counts only its real
+  players (0x6db500). `edition_behind` fired for the FAI Super Cup (edition 2001 in
   the season 2003): the rules table stops it after 2001 and season_kind_cup_breaks.c keeps its finished edition
   (original_faults.c, ire_super_broken). The check now passes a complete edition (+0xdd set); a stall is an open one.
   The final program on the soak's July 2003 save (run-logs/speed-checks/bench/verify-soak2003, 30 days) reports
