@@ -9,6 +9,31 @@ Each function is translated from the generated C of the PGO build (`build-pgo/re
 with the addresses in comments. The jump tables (0x841fc0, 0x841fd4, 0x841fe8 with 0x842000, 0x842018, 0x842030 with
 0x842064) and the double constants come from the exe. Leaf calls use the original's esp and return address.
 
+## Round 2 (merge of claude/native-shortlist 3676be182)
+
+The check framework now undoes the child's file writes. With that change, the open difference of round 1 (the byte at
+0x7001a2dc on day 201) no longer comes back: it came from the framework.
+
+All six functions now write the original's stack words, because later code reads stack bytes that calls leave (open
+item 85):
+- the pushes, with the kept registers taken from `cpu`;
+- the return address and argument words at each call (a native callee does not write them);
+- the frame locals of 0x840d80, in the original's order;
+- the frame of each `_ftol` call (return address, ebp, both control words and the qword result).
+
+Callees get the original's ebx, esi, edi and ebp (`kept_set`). The random call gets the original's ecx (this).
+
+A 10-day bisect with RECOMP_NATIVE=on (`v10-l1`, `v10-l2`, `v10-l3`) found two causes of another md5: 0x544410
+(its `_ftol` frame) and 0x6e86d0. 0x544520, 0x544590 and 0x7f7490 alone already gave the base md5.
+
+| Run | Setting | Result |
+|---|---|---|
+| `v10-n1` | 10 days, on, 0x840d80 alone | md5 409aeddc, the same as off |
+| `v10-n2` | 10 days, on, all six | md5 409aeddc |
+| `vck-n3` | 10 days, check, 1 in 300 | no difference; 0x840d80 25,431 roots, 0x6e86d0 36,695, 0x544520 20,557, 0x544590 17,857, 0x544410 982, 0x7f7490 337 |
+| `v60-chk` | 60 days, check, 1 in 1000 | no difference; 0x840d80 44,415 roots, 0x6e86d0 101,492, 0x544520 36,581, 0x544590 28,878, 0x544410 3,416, 0x7f7490 259; md5 42efe9e7. 75 calls of 0x840d80 left other bytes at esp - 102..-97 |
+| `v60-onn` / `v60-off` | 60 days, on (all six) and off, same build, same time | md5 42efe9e7 for both; cycles 0.872 and 0.903 x 10^12 (-3.5 %) |
+
 ## Functions
 
 | Function | State | Check |
@@ -18,7 +43,7 @@ with the addresses in comments. The jump tables (0x841fc0, 0x841fd4, 0x841fe8 wi
 | staff_is_loan_listed 0x544590 | on | 19,405 roots equal |
 | match_man_judge_player_ability 0x6e86d0 | on | 50,843 roots equal |
 | SCOUT_MANAGER::is_player_shortlisted 0x7f7490 | on | 449 roots equal |
-| Shortlist_Manager::value_player_for_club 0x840d80 | written, off | 18,502 roots equal, then a difference (below) |
+| Shortlist_Manager::value_player_for_club 0x840d80 | on (round 2) | see round 2 |
 
 The leaf counts come from run `valck-i`: 10 days, `RECOMP_NATIVE_EVERY=300`, with utils_random 0x90cfc0 on. No
 difference, end save md5 35ba9b548c53df197cc0fe6a6a1e50f8.
@@ -47,7 +72,7 @@ difference, end save md5 35ba9b548c53df197cc0fe6a6a1e50f8.
   0x7c211b) whose upper three bytes no code wrote when 0x7c3920 gives 0 at 0x7c1feb. It loads its frame + 0x18 at
   0x7c20a6 with no write before it when 0x7c3920 gives 0 at 0x7c204f. Both can change the float result.
 
-## The open difference of 0x840d80
+## The difference of round 1 (resolved in round 2: the check framework)
 
 With 0x840d80 native and its callees recompiled (`RECOMP_NATIVE_ONLY=90cfc0,840d80`, one call in 300), call 5,550,601
 on day 201 of 2002 writes other bytes at 0x7001a2dc (0xff against 0x14) and 0x757e7ba8 (0x60 against 0x30). The
@@ -63,9 +88,9 @@ call takes the AI branch (flags 0x5902, scout search over the coaches at club + 
   heap.c, the memos of hot_spots.c and hot_loops.c) is outside g_mem and is not compared by the check.
 
 The code gives callees the original's ebx, esi, edi and ebp, so that their pushes leave the original's bytes.
-`NATIVE_IMPL(00840d80)` stays off until the difference is found.
 
-## Cycles
+
+## Cycles of round 1 (leaves only, before the stack words)
 
 60 days at the same time (runs `valcyc-on`, `valcyc-bs`), under a load of about 24:
 
