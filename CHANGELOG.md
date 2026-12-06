@@ -6,7 +6,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships, loans from the season databases and an old save of the OFC Nations Cup 2008.
 
-- Days pass faster and the game makes the same decisions: one season with every nation loaded took about 40 minutes in 0.8.0 and takes about 15 minutes (896 seconds) in 0.8.1, measured on a Mac with no other work. The Mac version is a profile-guided build, which Windows and Linux are not.
+- Days pass faster and the game makes the same decisions. On a Mac with no other work, one season with every nation loaded took about 40 minutes in 0.8.0 and takes about 15 minutes (896 seconds) in 0.8.1. The Mac version is also a profile-guided build. Windows and Linux get the same code changes but not the profile-guided build, and their speed-up was not measured.
 - A database folder in `Databases` is found when its files sit in a folder one or two levels below it, for example `Databases/Feb 08/Feb 08` or `Databases/Feb 08/Data`, as a zip often unpacks. When a folder lacks some database files, the Custom database tile names the folder and says how many of the 20 files it holds.
 - Later start seasons: Serie A 2026/27 held the reserve sides of Cosenza and Genoa, and 9 other start seasons had wrong clubs in a top division. A free place in a top or second division now goes to a club of the division below, never to a reserve or youth side.
 - Calendar-year leagues (Sweden, Norway, Finland, Japan, Korea, MLS and Russia to 2010) start with the clubs of their own year. A 2007 start left GIF Sundsvall and IFK Norrköping out of the Allsvenskan.
