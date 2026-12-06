@@ -110,3 +110,32 @@ callees in the set go to the native code directly.
 The 60-day check of the five functions (every root call) ran 2 hours, the limit of bench.py, and reached game day
 222 of 2002 (about 29 days) with no difference; the check stops at the first difference, so all calls up to there
 were equal.
+
+## Round 3: speed (merged with claude/native-shortlist at 0ab01ffe2)
+
+The bridged callees of the fill, timed in a 10-day all-native run (calls, wall time of the call with its subtree):
+
+| Callee | Calls | ms | Owner |
+|---|---|---|---|
+| 0x85fa00 days to the contract end | 53,778,759 | 1,753 | leaves |
+| 0x8d0040 TRANSFER_MANAGER buy check | 1,656,447 | 562 | fill |
+| 0x4d1600 asking price | 207,289 | 286 | N3 |
+| qsort 0x945333 (from 0x8423f0) | 4,532 | 193 | fill (crt.c host sort) |
+| bsearch 0x946464 | 857,342 | 132 | fill (bsearch6.c host) |
+| 0x8ce990 | 145,526 | 38 | N3 |
+| 0x669340, 0x85e410, 0x864550, 0x5968d0, 0x7875e0, 0x754740 | 9 to 5,902 | under 1.2 each | fill |
+| 0x4d0c60, 0x4d42d0, 0x587220 | 0 | 0 | fill |
+
+The fill's own cold callees are left recompiled. 0x8d0040 (0.8 % of the run) has virtual calls into the transfer
+window objects and message texts; it is the one warm callee left. qsort and bsearch already run as host code.
+
+A sample of 30 s puts n_0083f3a0 first by own time (2,165 samples), with rt_shortlist_prefetch 442. The prefetch
+matters: 10 days all native took 157.4 G cycles with it and 260.0 G with RECOMP_PREFETCH=off. Other distances
+(8,16 and 6,24) gave no gain over 4,8.
+
+The native code keeps g_mem in a local in each function: the build has no strict aliasing, so the compiler loaded
+g_mem again after each store. 10 days all native: 173.1 G against 177.4 G, same end save.
+
+60 days in one build (bin-fill-8): all native 823.3 G cycles, md5 42efe9e7; native off 965.5 G, md5 42efe9e7
+(-14.7 %, at a load of about 30). The check of the fill slice over 10 days: 0x83f3a0 5,354 of 5,354 calls equal,
+0x8423f0 190 of 190, 0x83bd00 417,871 checked (the check rate), all equal.

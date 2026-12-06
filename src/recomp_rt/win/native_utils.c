@@ -55,6 +55,7 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
         if (n <= 0xffff && n >= -0xffff) {
             int32_t m = n == -1 ? 0 : s % n;         /* idiv: the remainder has the sign of the dividend */
             r = (uint32_t)(n > 0 ? m : -m);
+            cpu.edx = r;                              /* 0x90d020 idiv, 0x90d026 neg edx: edx is the result */
         } else {
             int32_t m = s % 0xffff;
             double k;
@@ -62,7 +63,14 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
             uint32_t esi0 = cpu.esi, edi0 = cpu.edi;
             NW32(sp - 0xcu, edi0);                    /* 0x90d02d push edi */
             NW32(sp - 4u, (uint32_t)m);               /* 0x90d03a mov [esp + 8], edx */
-            int64_t f = n_ftol64((double)m * ((double)n * k));
+            /* 0x90d03e..0x90d04c on the x87 itself, so that its registers keep the original's values. */
+            fpush((double)m);
+            fpush((double)n);
+            ST(0) = ST(0) * k;
+            ST(1) = ST(1) * ST(0);
+            fpop();
+            int64_t f = n_ftol64(ST(0));
+            fpop();
             /* 0x90d04e call _ftol at esp sp - 0x10: its push ebp, fnstcw, the control word with truncation and the
              * fistp qword (crt.c ftol_host). */
             NW32(sp - 0x10u, 0x90d053u);
@@ -79,6 +87,8 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
             /* 0x90d06d: push edx; call 0x90cfc0 at esp0 - 0x10 (push ecx, esi, edi, edx, then the return address). */
             cpu.esi = (uint32_t)n;                    /* the registers of the original at the inner call */
             cpu.edi = (uint32_t)edi;
+            NW32(sp - 0x10u, (uint32_t)edx);          /* 0x90d06d push edx */
+            NW32(sp - 0x14u, 0x90d073u);              /* 0x90d06e call: the return address */
             int32_t q = (int32_t)c_0090cfc0(sp - 0x14u, 0x90d073u, (uint32_t)c, (uint32_t)edx) + 5;
             cpu.esi = esi0;                           /* 0x90d099..0x90d09a pop edi, pop esi */
             cpu.edi = edi0;
@@ -88,6 +98,7 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
             edi += d;
             if (edi > n - 1) edi = n - 1;
             r = (uint32_t)edi;
+            cpu.edx = (uint32_t)d;
         }
     }
     native_rand_log(a1, r);

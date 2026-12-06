@@ -29,6 +29,29 @@
  * 0x840a11, 0x840b0e, 0x840b23, 0x840cea, 0x840d1c, 0x840d28, all through c_0090cfc0 with the original's sp. */
 #include "native.h"
 
+/* g_mem in a local: g_mem never changes, and the compiler would load it again after each store (no strict
+ * aliasing in this build). Each function below starts with M. */
+#undef NR8
+#undef NR16
+#undef NR32
+#undef NW8
+#undef NW16
+#undef NW32
+#undef NRF32
+#undef NRF64
+#undef NWF32
+#undef NWF64
+#define NR8(a) rd8(M, (a))
+#define NR16(a) rd16(M, (a))
+#define NR32(a) rd32(M, (a))
+#define NW8(a, v) wr8(M, (a), (v))
+#define NW16(a, v) wr16(M, (a), (v))
+#define NW32(a, v) wr32(M, (a), (v))
+#define NRF32(a) rdf32(M, (a))
+#define NRF64(a) rdf64(M, (a))
+#define NWF32(a, v) wrf32(M, (a), (v))
+#define NWF64(a, v) wrf64(M, (a), (v))
+
 NATIVE_IMPL(0083bd00);
 NATIVE_IMPL(0084b230);
 NATIVE_IMPL(0083f3a0);
@@ -41,6 +64,7 @@ void f_007875e0(void), f_00587220(void);
 /* ---- 0x83bd00 ---- */
 uint32_t n_0083bd00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
 {
+    uint8_t *const M = g_mem;
     (void)sp, (void)ra, (void)ecx;
     uint32_t eax = (uint32_t)(int32_t)(int16_t)a1, t;   /* 0x83bd00 movsx eax, word [esp+4] */
     int32_t v = (int32_t)eax;
@@ -109,6 +133,7 @@ lff:
 /* ---- 0x84b230 ---- */
 uint32_t n_0084b230(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club, uint32_t a2, uint32_t status)
 {
+    uint8_t *const M = g_mem;
     (void)sp, (void)ra, (void)ecx, (void)a2;             /* a2 is not read */
     uint32_t i = (uint32_t)(int32_t)(int8_t)status - 1u; /* 0x84b230..0x84b235 */
     if (i > 5) return 0xffffffffu;                       /* 0x84b237..0x84b23a, 0x84b303 */
@@ -138,19 +163,20 @@ uint32_t n_0084b230(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club, uint3
 #define C0(a, b) (!((a) >= (b)))
 #define C03(a, b) (!((a) > (b)))
 
-static inline double cst(uint32_t a) { return NRF64(a); }
+static inline double cst(uint32_t a) { uint8_t *const M = g_mem; return NRF64(a); }
 
 /* The club of a contract: [0xae23b4] + [c + 4] * 0x245 (0x83fc79..0x83fc8c and the copies). */
-static inline uint32_t club_of(uint32_t c) { return NR32(0xae23b4u) + NR32(c + 4u) * 0x245u; }
+static inline uint32_t club_of(uint32_t c) { uint8_t *const M = g_mem; return NR32(0xae23b4u) + NR32(c + 4u) * 0x245u; }
 
 /* The link byte of a staff member: [0xae2d0c] + [staff] * 0x4f + 0xb (0x83fb44..0x83fb53 and the copies). */
-static inline uint8_t link_b(uint32_t staff) { return NR8(NR32(0xae2d0cu) + NR32(staff) * 0x4fu + 0xbu); }
+static inline uint8_t link_b(uint32_t staff) { uint8_t *const M = g_mem; return NR8(NR32(0xae2d0cu) + NR32(staff) * 0x4fu + 0xbu); }
 
 /* The stack image (native_leaves.c): before each call the native code writes the return address and the arguments
  * where the original pushes them, and sets ebx, esi and edi as the original has them, so that the callee pushes the
  * same words. The game reads such leftover stack bytes later. */
 static inline void stk(uint32_t sp, uint32_t ra, int k, const uint32_t *a)
 {
+    uint8_t *const M = g_mem;
     NW32(sp, ra);
     for (int i = 0; i < k; i++) NW32(sp + 4u + 4u * (uint32_t)i, a[i]);
 }
@@ -164,30 +190,34 @@ static inline void K(uint32_t b, uint32_t s, uint32_t d) { cpu.ebx = b; cpu.esi 
 /* _ftol 0x945640 called at esp S (crt.c ftol_host): push ebp, the control word, the truncating word, fistp qword. */
 static inline int64_t ftol_s(uint32_t S, uint32_t ra, double v)
 {
+    uint8_t *const M = g_mem;
     int64_t r = n_ftol64(v);
     NW32(S, ra);
     NW32(S - 4u, cpu.ebp);
     NW16(S - 6u, fpu.cw);
     NW16(S - 8u, (uint16_t)(fpu.cw | 0x0c00u));
-    wr64(g_mem, S - 0x10u, (uint64_t)r);
+    wr64(M, S - 0x10u, (uint64_t)r);
     return r;
 }
 
 /* CONTRACT_MANAGER::get_contract 0x4cf5a0 (ecx = [0xae1050], one push at E): sp = E - 8. */
 static inline uint32_t gc(uint32_t E, uint32_t ra, uint32_t staff)
 {
+    uint8_t *const M = g_mem;
     return CC(004cf5a0, E - 8u, ra, NR32(0xae1050u), staff);
 }
 
 /* human_manager_is_human_club 0x600a50 (cdecl, 5 pushes at E): sp = E - 0x18. */
 static inline uint32_t human(uint32_t E, uint32_t ra, uint32_t club, uint32_t a2, uint32_t a3)
 {
+    uint8_t *const M = g_mem; (void)M;
     return CC(00600a50, E - 0x18u, ra, cpu.ecx, club, a2, a3, 0, 0);
 }
 
 /* utils_random with the caller's ecx (it pushes ecx). Gives the ecx of its return in *ecx_out: the word it pops. */
 static inline uint32_t rnd(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t n, uint32_t *ecx_out)
 {
+    uint8_t *const M = g_mem;
     uint32_t r = CC(0090cfc0, sp, ra, ecx, n);
     if (ecx_out) *ecx_out = n ? NR32(sp - 4u) : ecx;
     return r;
@@ -196,6 +226,7 @@ static inline uint32_t rnd(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t n, u
 /* The signed divisions by a constant of MSVC: (x * m >> 32) [+ x] >> s, plus the sign bit. */
 static inline int32_t mdiv(int32_t x, int32_t m, int add, int s)
 {
+    uint8_t *const M = g_mem; (void)M;
     int32_t h = (int32_t)(((int64_t)m * x) >> 32);
     if (add) h += x;
     h >>= s;
@@ -204,6 +235,7 @@ static inline int32_t mdiv(int32_t x, int32_t m, int add, int s)
 
 uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t club, uint32_t excl)
 {
+    uint8_t *const M = g_mem;
     (void)ra;
     const uint32_t this_ = ecx;
     const uint32_t A = (sp - 4u) & ~7u, E = A - 0x114u, SEH = A - 12u;
@@ -1273,6 +1305,7 @@ void f_00944e46(void), f_00945667(void), f_00945333(void), f_00456740(void), f_0
 
 uint32_t n_008423f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
 {
+    uint8_t *const M = g_mem;
     (void)ra;
     const uint32_t this_ = ecx, E = sp - 0x218u;
     const uint32_t B0 = cpu.ebx, S0 = cpu.esi, D0 = cpu.edi, P0 = cpu.ebp;
@@ -1349,6 +1382,7 @@ NATIVE_IMPL(00843800);
 /* The clamp of the price score in 0x843800 (0x843b53..0x843b9e and 0x843ce2..0x843d2d): st = 1 - d. */
 static inline double cwp_clamp(double st)
 {
+    uint8_t *const M = g_mem; (void)M;
     double A = cst(0x967898u), B = cst(0x968930u);
     st = cst(0x967890u) - st;
     if (!C03(A, st)) return A;                           /* 0x843b59..0x843b70 */
@@ -1362,6 +1396,7 @@ static inline void KP(uint32_t b, uint32_t s, uint32_t d, uint32_t p) { K(b, s, 
 uint32_t n_00843800(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club, uint32_t value,
                     uint32_t add)
 {
+    uint8_t *const M = g_mem;
     (void)ra;
     const uint32_t this_ = ecx, E = sp - 0x30u;
     const uint32_t B0 = cpu.ebx, S0 = cpu.esi, D0 = cpu.edi, P0 = cpu.ebp;
