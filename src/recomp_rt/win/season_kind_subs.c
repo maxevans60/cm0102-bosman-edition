@@ -139,28 +139,50 @@ static void apply(uint32_t comp)
     }
 }
 
+/* RECOMP_SEASON_SUBS_LOG=fixtures: also the packed word of each fixture (bench in bits 0 to 3, used in bits 4 to 7),
+ * with the file of the competition that owns the fixture's object (issue 228: tests/seasons/tie_rules_run.py). */
+static void log_fixture(uint32_t comp, uint32_t fixture)
+{
+    static int on = -1;
+    if (on < 0) on = getenv("RECOMP_SEASON_SUBS_LOG") && !strcmp(getenv("RECOMP_SEASON_SUBS_LOG"), "fixtures");
+    if (!on || rt_unwinding || !readable(comp) || !readable(fixture)) return;
+    const char *file = season_change_file(comp);
+    uint32_t owner = season_tie_rules_off() ? comp : season_ties_competition(comp, &file);
+    if (!owner) owner = comp;
+    int season = season_of(owner);
+    uint32_t w = rd8(g_mem, fixture + 0x4d);
+    fprintf(stderr, "recomp: season subs fixture: %s %d/%02d bench %u used %u\n", file, season, (season + 1) % 100,
+            w & 0xfu, w >> 4);
+}
+
 /* Comp::set_fixture_substitutes 0x48f2d0, thiscall (fixture), ret 4. */
 void o_0048f2d0(void);
 RT_WRAP(0048f2d0, comp_set_fixture_subs)
 {
-    apply(cpu.ecx);
+    uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
+    apply(comp);
     o_0048f2d0();
+    log_fixture(comp, fixture);
 }
 
 /* AusNsl::set_fixture_substitutes 0x4124e0 (same arguments). */
 void o_004124e0(void);
 RT_WRAP(004124e0, aus_nsl_set_fixture_subs)
 {
-    apply(cpu.ecx);
+    uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
+    apply(comp);
     o_004124e0();
+    log_fixture(comp, fixture);
 }
 
 /* FraCup and FraLgeCup set_fixture_substitutes 0x5bb100. */
 void o_005bb100(void);
 RT_WRAP(005bb100, fra_cup_set_fixture_subs)
 {
-    apply(cpu.ecx);
+    uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
+    apply(comp);
     o_005bb100();
+    log_fixture(comp, fixture);
 }
 
 /* GreCup::set_fixture_substitutes 0x5ea3d0, thiscall (fixture), ret 4: the original writes the word (0x77 for
@@ -189,6 +211,7 @@ RT_WRAP(005ea3d0, gre_cup_set_fixture_subs)
         word = (word & ~0xfu) | (uint32_t)bench;
     if (mask & SEASON_SUBS_USED) word = (word & ~0xf0u) | ((uint32_t)used << 4);
     wr16(g_mem, fixture + 0x4d, word);
+    log_fixture(comp, fixture);
 }
 
 static void subs_before(const SeasonChange *c)
