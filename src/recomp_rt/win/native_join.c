@@ -39,10 +39,6 @@ static inline int32_t S16(uint32_t a) { return (int16_t)NR16(a); }
 /* Recompiled callees (not in the native set). */
 void f_0054a110(void); /* Date::Date */
 void f_0054cdb0(void); /* Date::days_since */
-void f_00547d30(void); /* staff_dislikes_club */
-void f_00547d60(void); /* staff_favours_club */
-void f_00547810(void); /* staff_is_favoured_by */
-void f_00547840(void); /* staff_is_disliked_by */
 void f_004b02e0(void); /* comp_util_get_league_clash_type */
 void f_004ca470(void); /* contract_manager_get_deserved_squad_status */
 void f_004a4850(void); /* Comp_Stats::find_club_entry */
@@ -52,6 +48,24 @@ void f_00669bd0(void); /* key_nation_club_in_season */
 void f_0085e410(void); /* STAFF_CONTRACT::STAFF_CONTRACT */
 void f_00864550(void); /* STAFF_CONTRACT::default_staff_contract */
 void f_005968d0(void); /* Finance::get_max_wage */
+
+/* Own copies of four pure leaves (they read only; the slice N-job may add them to the set as well, so they stay static
+ * here). Each takes (a, b) as the original's [esp + 4], [esp + 8].
+ * 0x547d30 staff_dislikes_club(staff, club): [[staff + 0x65] + 0x10 / 0x14 / 0x18] == club.
+ * 0x547d60 staff_favours_club(staff, club): [[staff + 0x65] + 0x4 / 0x8 / 0xc] == club.
+ * 0x547810 (a, b): [[b + 0x65] + 0x1c / 0x20 / 0x24] == a.  0x547840 (a, b): [[b + 0x65] + 0x28 / 0x2c / 0x30] == a.
+ * A null pointer in any operand gives 0. */
+static inline uint32_t pref3(uint32_t owner, uint32_t v, uint32_t off)
+{
+    if (!owner || !v) return 0;
+    uint32_t p = NR32(owner + 0x65u);
+    if (!p) return 0;
+    return NR32(p + off) == v || NR32(p + off + 4u) == v || NR32(p + off + 8u) == v;
+}
+static inline uint32_t j_547d30(uint32_t staff, uint32_t club) { return pref3(staff, club, 0x10u); }
+static inline uint32_t j_547d60(uint32_t staff, uint32_t club) { return pref3(staff, club, 0x4u); }
+static inline uint32_t j_547810(uint32_t a, uint32_t b) { return pref3(b, a, 0x1cu); }
+static inline uint32_t j_547840(uint32_t a, uint32_t b) { return pref3(b, a, 0x28u); }
 
 /* 0x84807d / 0x84818b: the distance between two cities (their x and y at + 0x23 and + 0x2b) times [0x96d1b8]. */
 static inline double join_dist(uint32_t c1, uint32_t c2)
@@ -275,12 +289,12 @@ L_846e34:
 
 L_846f18:
     /* staff_dislikes_club(staff, club) */
-    if (nx2(f_00547d30, CSP(2), 0x846f22u, 0, ebx, club)) {
+    if (j_547d30(ebx, club)) {
         d0c = d0c * K(0x968f78u);
         if (esi) orw(esi, 2u);
     }
     /* 0x846f41 staff_dislikes_club(staff, contract club) */
-    if (nx2(f_00547d30, CSP(2), 0x846f48u, 0, ebx, edi)) {
+    if (j_547d30(ebx, edi)) {
         int8_t s = (int8_t)(uint8_t)(NR8(ebx + 0x5au) + NR8(ebx + 0x59u) + NR8(ebx + 0x5bu));
         if (s > 0x2d)
             d0c = d0c * K(0x968928u);
@@ -291,14 +305,14 @@ L_846f18:
         if (esi) orw(esi, 4u);
     }
     /* 0x846f8c staff_favours_club(staff, contract club) */
-    if (nx2(f_00547d60, CSP(2), 0x846f93u, 0, ebx, edi)) {
+    if (j_547d60(ebx, edi)) {
         if (!c_00544520(CSP(2), 0x846fa1u, 0, ebx, edi) && !NR8(d3c + 0x49u)) {
             d0c = d0c * K(0x968968u);
             if (esi) orw(esi, 8u);
         }
     }
     /* 0x846fcb staff_favours_club(staff, club) */
-    if (nx2(f_00547d60, CSP(2), 0x846fd5u, 0, ebx, club)) {
+    if (j_547d60(ebx, club)) {
         if (esi) orw(esi, 0x10u);
         d0c = d0c * K(0x968930u);
     }
@@ -369,22 +383,22 @@ L_8472cc:
     }
 L_84709d:
     /* staff_is_favoured_by(staff, club manager) */
-    if (nx2(f_00547810, CSP(2), 0x8470adu, 0, NR32(club + 0xcfu), ebx)) {
+    if (j_547810(NR32(club + 0xcfu), ebx)) {
         d0c = d0c + d0c;
         if (esi) orw(esi, 0x40u);
     }
     /* 0x8470c8 staff_is_disliked_by(staff, club manager) */
-    if (nx2(f_00547840, CSP(2), 0x8470d8u, 0, NR32(club + 0xcfu), ebx)) {
+    if (j_547840(NR32(club + 0xcfu), ebx)) {
         d0c = d0c * K(0x968f78u);
         if (esi) orw(esi, 0x80u);
     }
     /* 0x8470f7 */
     if (edi) {
-        if (nx2(f_00547840, CSP(2), 0x847108u, 0, NR32(edi + 0xcfu), ebx)) {
+        if (j_547840(NR32(edi + 0xcfu), ebx)) {
             d0c = d0c + d0c;
             if (esi) orw(esi, 0x100u);
         }
-        if (nx2(f_00547810, CSP(2), 0x847131u, 0, NR32(edi + 0xcfu), ebx)) {
+        if (j_547810(NR32(edi + 0xcfu), ebx)) {
             d0c = d0c * K(0x968968u);
             if (esi && !(NR8(d3c + 0x4eu) & 8u)) orw(esi, 0x200u);
         }
