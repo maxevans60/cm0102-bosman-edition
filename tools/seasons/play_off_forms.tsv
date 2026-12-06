@@ -50,7 +50,7 @@ usa_mls	2019	2019	10+8+0.1111.fixed8	https://en.wikipedia.org/wiki/2020_MLS_Cup_
 usa_mls	2020	2021	7+7+0.0111.fixed	https://en.wikipedia.org/wiki/2021_MLS_Cup_playoffs (West: 1st v 4th, 2nd out to 7th)
 usa_mls	2022	2025	9+9+0.1311.fixed	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs ; MLS_Cup_playoffs (no re-seeding in any round)
 usa_mls	2026	2026	8+8+0.0111.fixed	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season
-usa_mls	2027	2027	9+9+0.1311.fixed	no source (row arg-usa-243: size unknown): the form of 2026 stays (Q248)
+usa_mls	2027	2027	5+0+11.2211.fixed.top.div	https://www.mlssoccer.com/news/mls-announces-new-competition-format-for-the-2027-28-mls-season (5 division winners and 11 by the one table, 1 v 16, two legs to the quarter-finals)
 arg_prm	2010	2010	level16v17.1en,level18v19.1en	https://en.wikipedia.org/wiki/2010–11_Argentine_Primera_División_season (Huracán v Gimnasia y Esgrima, level on the average)
 arg_prm	2012	2012	APvCL.1en	https://en.wikipedia.org/wiki/2012–13_Argentine_Primera_División_season (Superfinal at Mendoza)
 arg_prm	2013	2013	APvCL.1en,levelavg.1en	https://en.wikipedia.org/wiki/2013–14_Argentine_Primera_División_season (Superfinal; relegation playoff Colón v Rafaela)
