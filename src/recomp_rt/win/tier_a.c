@@ -288,6 +288,7 @@ RT_WRAP(0084a020, tier_a_make_club_bids)
  * the market's time, run-logs/future-3/profile.md) runs once in LISTS_EVERY days. */
 RT_WRAP(00839e60, tier_a_build_position_lists)
 {
+    turbo_note_build();                                                          /* the test turbo, turbo.c */
     if (tier_a_in_play() && short_clubs && rd32(g_mem, cpu.esp) == 0x5cda4bu) lists_day = game_day();
     else if (skip(1, 0x5cda4b)) return;
     o_00839e60();
@@ -295,6 +296,7 @@ RT_WRAP(00839e60, tier_a_build_position_lists)
 
 RT_WRAP(0083a780, tier_a_sort_position_lists)
 {
+    if (turbo_skip_sort()) { rt_ret_stdcall(0, 0); return; }                     /* the test turbo, turbo.c */
     if (tier_a_in_play() && short_clubs && rd32(g_mem, cpu.esp) == 0x5cda5bu) {
         int age = game_day() - lists_day;              /* below 0 after a load of an earlier save in this program */
         if (lists_day < 0 || age < 0 || age >= LISTS_EVERY) {
@@ -316,7 +318,10 @@ RT_WRAP(0083a780, tier_a_sort_position_lists)
 
 RT_WRAP(00842c00, tier_a_add_to_shortlists)
 {
-    if (!skip(2, 0)) o_00842c00();
+    if (skip(2, 0)) return;
+    int swapped = turbo_offers_swap();                                           /* the test turbo, turbo.c */
+    o_00842c00();
+    if (swapped) turbo_offers_restore();
 }
 
 RT_WRAP(0084be20, tier_a_background_matches)

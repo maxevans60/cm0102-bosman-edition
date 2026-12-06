@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 
-/* The test turbo RECOMP_TURBO=<level> (test only, turbo.c): 0 off (the default), 1 to 5. Read once. */
+/* The test turbo RECOMP_TURBO=<level> (test only, turbo.c): 0 off (the default), 1 to 6. Read once. */
 int turbo_level(void);
 
 /* 1 when the turbo skips this call of update_club_shortlist 0x83a730 or make_club_bids 0x84a020 (both thiscall
@@ -21,5 +21,12 @@ int turbo_skip_background(void);
 
 /* 1 when level 4 gives a simulated match the instant result of tier_a.c (wrap of 0x6beeb0). */
 int turbo_instant_result(void);
+
+/* Level 6 (turbo.c): the offers loop of 0x842c00, and the sort of the position lists (wraps in tier_a.c). */
+int turbo_offers_swap(void);
+void turbo_offer_part(const uint8_t *list, uint32_t n, uint32_t start, uint32_t k, uint8_t *out);
+void turbo_offers_restore(void);
+void turbo_note_build(void);
+int turbo_skip_sort(void);
 
 #endif
