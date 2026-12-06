@@ -59,7 +59,7 @@ RT_WRAP(00498780, open_comp_history)      /* cdecl (int *record, int keep) */
 
 /* RECOMP_COMP_HISTORY_TEST: two competition objects in the game's memory, one with a stats object and one without.
  * The option test must show History only for the first, and the opener must refuse the second without a screen.
- * With RECOMP_BOX_FIXES=off both checks fail (ctest comp_history_kept). Gives the exit code. */
+ * With RECOMP_BOX_FIXES=off the "no stats" check fails (ctest comp_history_kept); the opener check is skipped in that mode. Gives the exit code. */
 int comp_history_self_test(void)
 {
     uint32_t rec = rt_alloc(0x6bu), table = rt_alloc(8u), with = rt_alloc(0x600u), without = rt_alloc(0x600u);

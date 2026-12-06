@@ -658,7 +658,7 @@ if(NOT WIN32)
     add_executable(checks_test tests/seasons/test_checks.c src/recomp_rt/win/checks_core.c)
     target_include_directories(checks_test PRIVATE src/recomp_rt/win)
     add_test(NAME checks COMMAND checks_test)
-    # Fault F323: the viewed slot of VIRTUAL_STAFF keeps its AI club when another club signs a player.
+    # Fault F325: the viewed slot of VIRTUAL_STAFF keeps its AI club when another club signs a player.
     add_executable(virtual_slot_test tests/seasons/test_virtual_slot.c src/recomp_rt/win/virtual_slot_core.c)
     target_include_directories(virtual_slot_test PRIVATE src/recomp_rt/win)
     add_test(NAME virtual_slot COMMAND virtual_slot_test)
@@ -1046,7 +1046,7 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME layout_reads_kept COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(layout_reads_kept PROPERTIES WILL_FAIL TRUE ENVIRONMENT
         "RECOMP_LAYOUT_TEST=1;RECOMP_LAYOUT_FIXES=keep:players;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/layout-kept-user")
-    # A competition with no stats object (SpaLower, FraLower) has no History option and no history screen (fault F322,
+    # A competition with no stats object (SpaLower, FraLower) has no History option and no history screen (fault F324,
     # comp_history.c). With RECOMP_BOX_FIXES=off the option and the screen come back, so comp_history_kept must fail.
     add_test(NAME comp_history COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history PROPERTIES PASS_REGULAR_EXPRESSION "comp history test: ok" ENVIRONMENT
