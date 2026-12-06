@@ -1037,7 +1037,7 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME layout_reads_kept COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(layout_reads_kept PROPERTIES WILL_FAIL TRUE ENVIRONMENT
         "RECOMP_LAYOUT_TEST=1;RECOMP_LAYOUT_FIXES=keep:players;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/layout-kept-user")
-    # A competition with no stats object (SpaLower, FraLower) has no History option and no history screen (fault F135,
+    # A competition with no stats object (SpaLower, FraLower) has no History option and no history screen (fault F322,
     # comp_history.c). With RECOMP_BOX_FIXES=off the option and the screen come back, so comp_history_kept must fail.
     add_test(NAME comp_history COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history PROPERTIES PASS_REGULAR_EXPRESSION "comp history test: ok" ENVIRONMENT

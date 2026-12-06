@@ -1,4 +1,4 @@
-"""The History option of a competition with no stats object (fault F135, src/recomp_rt/win/comp_history.c).
+"""The History option of a competition with no stats object (fault F322, src/recomp_rt/win/comp_history.c).
 
 A competition object keeps its Comp_Stats at +8. The constructors of most classes make one (they call Comp_Stats::Comp_Stats
 0x49ee70). SpaLower::SpaLower 0x851020 (the Spanish Lower Division, made by SpaFirst when Spain plays

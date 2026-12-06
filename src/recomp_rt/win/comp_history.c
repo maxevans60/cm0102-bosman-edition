@@ -1,4 +1,4 @@
-/* The history screen of a competition with no stats object (fault F135, tools/recomp/comp_history.py).
+/* The history screen of a competition with no stats object (fault F322, tools/recomp/comp_history.py).
  *
  * A competition object keeps its Comp_Stats at +8. SpaLower::SpaLower 0x851020 and FraLower::FraLower 0x5bd600 make
  * none, so +8 stays 0. The original tests +8 before every stats call of the game (League::update_for_date 0x684a92,

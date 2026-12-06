@@ -14,7 +14,7 @@
 #include "qsort6.h"
 
 int layout_reads_self_test(void);   /* layout_reads.c (open item 138b) */
-int comp_history_self_test(void);   /* comp_history.c (fault F135) */
+int comp_history_self_test(void);   /* comp_history.c (fault F322) */
 #include "host.h"
 #include "season.h"
 #include "season_rules.h"

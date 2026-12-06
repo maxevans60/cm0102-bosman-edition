@@ -235,7 +235,7 @@ from discipline_ban import INSNS as BAN_INSNS  # noqa: E402
 
 assert not set(BAN_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(BAN_INSNS)
-# The History option of a competition with no stats object (comp_history.py, fault F135).
+# The History option of a competition with no stats object (comp_history.py, fault F322).
 from comp_history import INSNS as COMP_HISTORY_INSNS  # noqa: E402
 
 assert not set(COMP_HISTORY_INSNS) & (set(INSNS) | set(PATCHES))
