@@ -501,11 +501,11 @@ static uint32_t arena_alloc(uint32_t size)
         arena_top += HDR + room;
     }
     h_set(a, size, room, MAGIC_USED);
-    /* The fourth header word: the first return address of the game's code on the stack, for the report of a block
-     * that stays live (match_par.c). */
+    /* The fourth header word: the first return address of the game's code on the stack (past the list functions
+     * 0x68cfc0..0x68d2ff), for the report of a block that stays live (match_par.c). */
     for (uint32_t k = 0; k < 64; k++) {
         uint32_t v = rd32(g_mem, cpu.esp + 4 * k);
-        if (v >= 0x401000u && v < 0x944000u) { wr32(g_mem, a - 4, v); break; }
+        if (v >= 0x401000u && v < 0x944000u && !(v >= 0x68cf00u && v < 0x68d300u)) { wr32(g_mem, a - 4, v); break; }
     }
     arena_live++;
     return a;

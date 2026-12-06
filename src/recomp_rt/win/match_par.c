@@ -98,8 +98,10 @@ void match_par_worker_stop(const char *what) { (void)what; }
 #define SLOT_SIZE (RT_ARENA_SIZE / BATCH)          /* 8 MB of the arena for each match of a batch */
 #define RES_CAP (24u << 20)                        /* bytes of changes for each match */
 #define MAX_DEFER 16384u
-#define MAX_KNOCKS 1024u
+#define MAX_KNOCKS 1024u           /* noted calls of a match (knocks, referee, tactic results) */
 #define INJURY 0xb63d28u           /* the Injury object; +0x28 its LLIST of the day's match knocks */
+#define OFFICIALS 0xb74340u        /* the OfficialsManager; +0 its rows of 17 bytes per official */
+#define TACTICS 0xde1d08u          /* the Tactics store; +0 its tactic statistics rows of 0x28 bytes */
 #define MAX_PAGES 32768u
 #define SPAN 0x100000000ull
 #define GAME_STACK_LO 0x10000000u
@@ -107,6 +109,9 @@ void match_par_worker_stop(const char *what) { (void)what; }
 
 void o_005e8160(void);
 void o_0062be00(void);
+void o_0079ce10(void);
+void o_00896290(void);
+void o_0068d0d0(void);
 
 static int mode = -1;              /* -1: not read, 0: off, 1: seed mode */
 static int threads = 1, check;
@@ -194,6 +199,30 @@ static int by_addr(const void *x, const void *y)
     return a->addr < b->addr ? -1 : a->addr > b->addr;
 }
 
+static uint32_t block_holding(uint32_t x)
+{
+    if (x < RT_HEAP_BASE) return 0;
+    for (uint32_t c = (x & ~15u); c > x - (4u << 20) && c >= RT_HEAP_BASE + 16; c -= 16)
+        if (rd32(g_mem, c - 8) == 0x55534544u && c + rd32(g_mem, c - 12) > x) return c;
+    return 0;
+}
+
+/* Who points at a block (research of the check): the image and the heap, three steps up. */
+static void pointed_at(uint32_t b, int depth)
+{
+    uint32_t top = rt_heap_top(), hits = 0;
+    for (uint32_t x = 0x401000u; x < top && hits < 4; x += 4) {
+        if (x == 0x1000000u) x = RT_HEAP_BASE;
+        if (rd32(g_mem, x) != b) continue;
+        uint32_t ob = block_holding(x);
+        fprintf(stderr, "recomp: match threads check: %*sblock %#x is pointed at from %#x (block %#x of %u bytes at +%#x, "
+                "first word %#x)\n", 2 * depth, "", b, x, ob, ob ? rd32(g_mem, ob - 16) : 0, ob ? x - ob : 0,
+                ob ? rd32(g_mem, ob) : 0);
+        if (ob && depth < 3) pointed_at(ob, depth + 1);
+        hits++;
+    }
+}
+
 static void report(void)
 {
     if (mode != 1) return;
@@ -216,21 +245,9 @@ static void report(void)
                     static uint32_t said[64], nsaid;
                     int seen = 0;
                     for (uint32_t q = 0; q < nsaid; q++) seen |= said[q] == b;
-                    if (!seen && nsaid < 64) {                /* who points at the block: the image and the heap */
+                    if (!seen && nsaid < 64) {
                         said[nsaid++] = b;
-                        uint32_t top = rt_heap_top(), hits = 0;
-                        for (uint32_t x = 0x401000u; x < top && hits < 8; x += 4) {
-                            if (x == 0x1000000u) x = RT_HEAP_BASE;
-                            if (rd32(g_mem, x) == b) {
-                                uint32_t ob = 0;
-                                for (uint32_t c = (x & ~15u); x >= RT_HEAP_BASE && c > x - (1u << 20); c -= 16)
-                                    if (rd32(g_mem, c - 8) == 0x55534544u && c + rd32(g_mem, c - 12) > x) { ob = c; break; }
-                                fprintf(stderr, "recomp: match threads check: block %#x is pointed at from %#x (block %#x "
-                                        "of %u bytes, first word %#x)\n", b, x, ob, ob ? rd32(g_mem, ob - 16) : 0,
-                                        ob ? rd32(g_mem, ob) : 0);
-                                hits++;
-                            }
-                        }
+                        pointed_at(b, 0);
                     }
                     break;
                 }
@@ -309,8 +326,10 @@ static ShHead *sh;
 static FixRes *res;
 static uint32_t *sh_defer;         /* [BATCH][MAX_DEFER] */
 static uint8_t *sh_data;           /* [BATCH][RES_CAP] */
-typedef struct { uint32_t staff; uint8_t category, severity; } Knock;
-static Knock *sh_knocks;           /* [BATCH][MAX_KNOCKS]: the calls of Injury::record_match_injury 0x62be00 */
+/* A call that a worker notes and the game process makes at the merge. */
+enum { OP_KNOCK = 1, OP_REFEREE, OP_TACTIC, OP_APPEND };
+typedef struct { uint8_t type, b[3]; uint32_t a, c; } Knock;
+static Knock *sh_knocks;           /* [BATCH][MAX_KNOCKS] */
 
 /* The matches of the batch (the game process fills these before the fork). */
 static struct {
@@ -517,7 +536,7 @@ RT_WRAP(0062be00, injury_record_match_knock)
     uint8_t cat = rd8(g_mem, cat_at), sev = rd8(g_mem, sev_at);
     FixRes *r = &res[cur];
     if (r->nknocks >= MAX_KNOCKS) worker_fail("more match knocks than the list holds");
-    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){staff, cat, sev};
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){OP_KNOCK, {cat, sev, 0}, staff, 0};
     int found = -1;
     for (uint32_t i = 0; i < knock_n; i++)
         if (knocks[i].id == id) found = (int)i;
@@ -550,18 +569,102 @@ RT_WRAP(0062be00, injury_record_match_knock)
     rt_ret_stdcall(cpu.eax, 3);
 }
 
-/* The calls of 0x62be00 that a match noted, made in the game process. */
+static void note_call(uint8_t type, uint32_t a, uint8_t b0, uint8_t b1, uint8_t b2)
+{
+    FixRes *r = &res[cur];
+    if (r->nknocks >= MAX_KNOCKS) worker_fail("more noted calls than the list holds");
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){type, {b0, b1, b2}, a, 0};
+}
+
+/* OfficialsManager::record_match_stats 0x79ce10, thiscall (OfficialsManager [0xb74340], stats), ret 4: adds the
+ * match to the referee's row (+0xf cards, +8 and +0xa sums, +0x10 last rating, +0xc games, +4 the average; rows of 17
+ * bytes at [this], 0x79ce46..0x79ced7). Its only caller is CM3_MATCH_ENGINE::record_referee_rating 0x6d4a20 (0x6d4b58)
+ * at the end of a match, with the stats on its stack (+0 the official's index, +4..+6 three bytes). A referee can
+ * have two matches of a batch, and the merge would keep one of the two additions. A worker notes the call, and the game
+ * process makes it at the merge. */
+RT_WRAP(0079ce10, officials_record_match)
+{
+    if (!in_worker) {
+        o_0079ce10();
+        return;
+    }
+    uint32_t st = rt_arg(0);
+    if (st) note_call(OP_REFEREE, rd32(g_mem, st), rd8(g_mem, st + 4), rd8(g_mem, st + 5), rd8(g_mem, st + 6));
+    else note_call(OP_REFEREE, 0, 0, 0, 0xff);
+    rt_ret_stdcall(cpu.eax, 1);
+}
+
+/* Tactics::record_tactic_result 0x896290, thiscall (Tactics [0xde1d08], fixture), ret 4: adds the result to the row
+ * of the tactic of each AI club ([this+0x601] at the club id times 0x91, +0: the tactic; the row of 0x28 bytes at
+ * [this] + tactic * 0x28: played, won, drawn, lost, goals, points and three ratios, 0x89640b..0x896531). It reads the
+ * fixture's clubs (+0x1c, +0x20) and their scores (0x7e4750). run_match_steps 0x6b98c0 calls it once at the end of a
+ * match (0x6ba9a0), after the final score (0x6ba954..0x6ba98b). Two clubs of a batch with one tactic would lose an
+ * addition in the merge. A worker notes the call, and the game process makes it at the merge with the merged fixture. */
+RT_WRAP(00896290, tactics_record_result)
+{
+    if (!in_worker) {
+        o_00896290();
+        return;
+    }
+    note_call(OP_TACTIC, rt_arg(0), 0, 0, 0);
+    rt_ret_stdcall(1, 1);
+}
+
+/* LLIST::add_tail 0x68d0d0, thiscall (list, data, s16 size), ret 8: appends a node with a copy of the data and returns
+ * the copy. The engine's end of match, match_eng_update_post_match_reputations 0x6d1cc0, appends records of 0x19 bytes
+ * to the match day's list [0xb67dc8] (made by MATCH_DAY::MATCH_DAY at 0x6b3c7a; 0x6d1dfb, 0x6d1f0c, 0x6d203b,
+ * 0x6d233a, 0x6d2512) and reads only whether the list exists (0x6d1cdc, 0x6d2117), never the return. Matches of a
+ * batch would each append to the one tail. A worker copies the data into its slot, notes the call and returns the
+ * copy; the game process appends the copy at the merge and frees it. Other lists keep the original. */
+RT_WRAP(0068d0d0, llist_add_tail)
+{
+    uint32_t list = cpu.ecx;
+    if (!in_worker || !list || list != rd32(g_mem, 0xb67dc8u)) {
+        o_0068d0d0();
+        return;
+    }
+    uint32_t data = rt_arg(0), size = (uint32_t)(int32_t)(int16_t)rd16(g_mem, cpu.esp + 8);
+    uint32_t copy = rt_alloc(size ? size : 1);
+    memcpy(g_mem + copy, g_mem + data, size);
+    FixRes *r = &res[cur];
+    if (r->nknocks >= MAX_KNOCKS) worker_fail("more noted calls than the list holds");
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks++] = (Knock){OP_APPEND, {0, 0, 0}, list, copy};
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks - 1].b[0] = (uint8_t)size;
+    sh_knocks[(size_t)cur * MAX_KNOCKS + r->nknocks - 1].b[1] = (uint8_t)(size >> 8);
+    rt_ret_stdcall(copy, 2);
+}
+
+/* The calls that a match noted, made in the game process in the match's order. */
 static void replay_knocks(uint32_t k)
 {
     for (uint32_t i = 0; i < res[k].nknocks; i++) {
         const Knock *n = &sh_knocks[(size_t)k * MAX_KNOCKS + i];
         uint32_t esp = cpu.esp;
-        cpu.esp -= 0x20;                               /* two bytes of room for the arguments, below the frame */
+        cpu.esp -= 0x20;                               /* room for the arguments, below the frame */
         uint32_t at = cpu.esp;
-        wr8(g_mem, at, n->category);
-        wr8(g_mem, at + 4, n->severity);
-        uint32_t a3[3] = {n->staff, at, at + 4};
-        call_this(0x62be00u, rd32(g_mem, INJURY), 3, a3);
+        if (n->type == OP_KNOCK) {
+            wr8(g_mem, at, n->b[0]);
+            wr8(g_mem, at + 4, n->b[1]);
+            uint32_t a3[3] = {n->a, at, at + 4};
+            call_this(0x62be00u, rd32(g_mem, INJURY), 3, a3);
+        } else if (n->type == OP_REFEREE) {
+            uint32_t arg = 0;
+            if (n->b[2] != 0xff || n->a) {
+                wr32(g_mem, at, n->a);
+                wr8(g_mem, at + 4, n->b[0]);
+                wr8(g_mem, at + 5, n->b[1]);
+                wr8(g_mem, at + 6, n->b[2]);
+                arg = at;
+            }
+            call_this(0x79ce10u, rd32(g_mem, OFFICIALS), 1, &arg);
+        } else if (n->type == OP_TACTIC) {
+            uint32_t fixture = n->a;
+            call_this(0x896290u, rd32(g_mem, TACTICS), 1, &fixture);
+        } else {
+            uint32_t a2[2] = {n->c, (uint32_t)(int32_t)(int16_t)(n->b[0] | n->b[1] << 8)};
+            call_this(0x68d0d0u, n->a, 2, a2);
+            rt_free(n->c);
+        }
         cpu.esp = esp;
     }
 }
@@ -831,8 +934,8 @@ static void play_batch(uint32_t day, const uint32_t *indices, uint32_t n)
                      res[k].done == 2 ? res[k].why : "ended without a result (a fatal line or a signal)");
     if (check) check_conflicts();
     for (uint32_t k = 0; k < n; k++) {
+        slot_live[batch[k].slot] += res[k].live;     /* before the frees of apply_changes count down */
         apply_changes(k);
-        slot_live[batch[k].slot] += res[k].live;
         slot_top[batch[k].slot] = res[k].top;
         n_runs += res[k].nruns;
         n_bytes += res[k].bytes;
