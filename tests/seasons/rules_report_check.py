@@ -304,8 +304,10 @@ NEW_FILES = {("Turkey", "super cup"): "new_tur_super", ("Russia", "super cup"): 
              ("Finland", "Finnish League Cup"): "new_fin_lge_cup"}
 
 # 0.7.4 slice 27 (C26): the qualifying of the Copa Libertadores has no rows of its own (season_club_cups.c,
-# season_cup_liber_qual: its seasons come from liber_qual_held); it belongs to the Libertadores rows.
-NO_ROW_FILES = {"new_liber_qual"}
+# season_cup_liber_qual: its seasons come from liber_qual_held); it belongs to the Libertadores rows. The same for the
+# qualifying of the Gold Cup, the OFC Nations Cup, the Africa Cup of Nations and the Asian Cup (0.7.4 slice 29c,
+# season_nat_qual.c: their seasons come from `held`, the editions of the finals).
+NO_ROW_FILES = {"new_liber_qual", "new_goldcup_qual", "new_ofc_qual", "new_acn_qual", "new_asian_qual"}
 
 
 def new_matches(name, row):
