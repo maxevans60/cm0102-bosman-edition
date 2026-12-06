@@ -38,7 +38,7 @@ addresses as labels and in comments. The file header lists the reads and writes 
 
 About 14,000 calls a day, so every call is checked. No random calls in this subtree.
 
-## Cycles
+## Cycles, first round
 
 60 days from s2001-leg0.sav, two pairs, each pair run at the same time (load 22 to 23):
 
@@ -49,26 +49,41 @@ About 14,000 calls a day, so every call is checked. No random calls in this subt
 | this branch, native off | 866,401,678,428 | 319.0 | 42efe9e7 |
 | this branch, native join on | 867,546,151,493 | 319.3 | bb0e466b |
 
-The gain is below the noise of a loaded Mac. The function runs about 14,000 times a game day, so it is a small
-part of a day even when recompiled. The native code matters as a callee of the native callers (fill_shortlist_slot,
-allocate_transfer_budget, try_add_player_to_club_shortlist), which can then call it without leaving native code.
+The md5 with native join on differed from native off after 2 days already (f92ec620 against 66b2ad03), while the
+check found every call equal: the native code left other stack bytes below the esp, and later code reads them.
 
-The md5 with native join on differs from native off, already after 2 days (f92ec620 against 66b2ad03). The check
-finds no difference in any call from the same start state, so the cause is stack bytes: the leftover bytes below
-the esp that later recompiled code reads (S3 found such reads under 0x842e10, a caller of this function), or the
-slot read below.
+## The stack image (second round)
 
-## Leftover stack bytes
+The native code now leaves the stack words that the original leaves:
 
-Every call leaves other bytes below the esp after the return (about 136 bytes a call), because the native code keeps
-its locals in C variables and does not push the callee arguments of its own leaf copies.
+- The frame FR .. FR + 0xff is a local copy, loaded from g_mem at the entry, written where the original writes
+  (every write of the listing, 315 sites, with its address in a comment), refreshed after the callees that write
+  into it (the Dates at FR + 0x90 and FR + 0x98, the sub_days result at FR + 0x44, the STAFF_CONTRACT at
+  FR + 0xa0), and written back at each return with the pushed ebp, ebx, esi and edi and the SEH record.
+- Below FR: the arguments and the return address of every call (also before a call that goes straight to a
+  native function, and before the four leaf copies), and the _ftol frames (return address, ebp, the two control
+  words and the fistp qword; all 25 _ftol calls are at FR).
+- The kept registers at each call are the original's ebx, esi and edi (a callee pushes them), with ebp the frame
+  pointer. A tracker over the listing gave their values per call site. The ones that need care: bl holds the
+  squad status in ebx from 0x847172 on, `mov si` and `mov di` keep the upper halves, and at 0x8497c5 esi is
+  [FR + 0x1c] or the contract club or the staff by the path.
+- fs:[0] points at the frame's SEH record while the body runs, as in the original: the callees with an SEH frame
+  (key_nation_club_in_season 0x669bd0 and others) push it. Without this, about 6 % of the calls left 2 bytes of
+  other stack.
 
-## Open case: a read of a slot this call did not write
+With these, the slot that 0x848e89 reads without writing it first ([FR + 0x58], when the club is the staff's
+contract club) holds the same bytes as in the recompiled game.
 
-At 0x848e89 the original divides by the float at [FR + 0x58]. That slot is written only at 0x847dc4 / 0x847dd5, on
-the path where the club is not the staff's contract club. When the club is the contract club (0x84875a) and the
-contract club has a nation, 0x848e89 runs without that write and reads whatever an earlier call left at that stack
-address. The native code reads the slot from g_mem, so a check run matches. It also writes the slot where the
-original does, so an earlier call of this function leaves the same bytes. With RECOMP_NATIVE=on, other native
-functions whose frames cover that address leave other bytes than the recompiled code would, and the result can
-change there. The check cannot see this, since both sides start from the same stack.
+## Checks and cycles, second round
+
+Build of claude/native-shortlist 3676be182 with this slice, 60 days from s2001-leg0.sav:
+
+| Run | Cycles | Seconds | md5 |
+|---|---|---|---|
+| native off | 875,236,060,233 | 405.7 | 42efe9e7 |
+| native join on | 893,602,330,070 | 428.4 | 42efe9e7 |
+| check, every call | 6,177,810,644,708 | 5498.7 | 42efe9e7 |
+
+The md5 with native join on equals native off. The 60-day check: 848,110 of 848,110 calls equal, no leftover stack bytes in any call. The
+two 60-day runs ran with a 1-minute load of 31 to 35, so the cycle difference (2 %) is noise. The function runs
+about 14,000 times a game day and is a small part of a day; its use is as a callee of the native callers.
