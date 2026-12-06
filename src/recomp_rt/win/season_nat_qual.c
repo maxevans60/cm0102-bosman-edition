@@ -258,8 +258,9 @@ static int nl_year(int finals, int league, SeasonNlRow *rows, int *n)
     return *n && !rt_unwinding ? y : 0;
 }
 
-/* The entrants from the Nations League. Returns 0 when the game holds no such edition (then the real entrants play). */
-static int nl_teams(int finals, int phase, uint32_t *out)
+/* The entrants from the Nations League. Returns 0 when the game holds no such edition (then the real entrants play).
+ * drawn: the nd teams of the play-in that is drawn already, or NULL (then the play-in places of out). */
+static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn, int nd)
 {
     SeasonNlRow a[NL_MAX_NATIONS], b[NL_MAX_NATIONS], c[NL_MAX_NATIONS], all[NL_MAX_NATIONS];
     int na = 0, nb = 0, nc = 0, n = 0, year = finals >= 2021 ? nl_year(finals, 0, a, &na) : 0;
@@ -281,16 +282,27 @@ static int nl_teams(int finals, int phase, uint32_t *out)
     int winners[4], nw = 0, m = season_nl_concacaf_results(year, all, winners, &nw);
     nb = league_rows(year, 1, b);
     if (rt_unwinding || m < 8 || nw < 4 || !nb) return 0;
-    for (int i = 0; i < m && n < 12; i++) {                 /* the byes (group 0) and the first two of each group that lost */
+    /* F139: the play-in of November is drawn before League C ends (season_nl.c plans its last match days for the November
+     * window), so in a game that plays the Nations League it takes the real teams (entrants), and a nation that the game's
+     * League A puts in a place of the preliminary round can be one of them: the chain's list then held it twice and the
+     * round had 12 or 13 teams of 14 (collect keeps one). The places of League A go to the quarter-final losers, the
+     * thirds and the fourths, then the fifths and the sixths, each nation once and none of the play-in. */
+    uint32_t cand[NL_MAX_NATIONS], taken[24];
+    int ncand = 0, nt = 0;
+    for (int i = 0; i < m && ncand < 4; i++) {                 /* the byes (group 0) and the first two of each group that lost */
         if (all[i].league || (all[i].group > 0 && all[i].pos > 2)) continue;
         int won = 0;
         for (int w = 0; w < nw; w++) won |= winners[w] == all[i].nation;
-        if (!won) out[n++] = season_nl_nation_team(all[i].nation);
+        if (!won) cand[ncand++] = season_nl_nation_team(all[i].nation);
     }
-    while (n < 12) out[n++] = 0;
-    for (int k = 0; k < 4; k++) out[n++] = ranked(a, na, 3 + k / 2, k % 2);
-    for (int k = 0; k < 2; k++) out[n++] = ranked(b, nb, 2, k);
-    return n;
+    for (int k = 0; k < 8; k++) cand[ncand++] = ranked(a, na, 3 + k / 2, k % 2);
+    for (int i = 0; i < 8; i++) taken[nt++] = drawn ? (i < nd ? drawn[i] : 0) : out[i];
+    season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 8);
+    for (int i = 0; i < 8; i++) taken[nt++] = out[n++];
+    ncand = 0;
+    for (int k = 0; k < 8; k++) cand[ncand++] = ranked(b, nb, 2 + k / 4, k % 4);
+    season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 2);
+    return n + 2;
 }
 
 /* What the object keeps of its edition, in the cup's own list of clubs (+0xa7, +0x3e), which the base cup never plays and a
@@ -349,12 +361,12 @@ int season_nat_qual_direct(int finals, uint32_t *out, int max)
 }
 
 /* The entrants of an edition into out (the chain's list): from the Nations League, else the real ones. The count. */
-static int entrants(int gold, int finals, int phase, uint32_t *out, int log)
+static int entrants(int gold, int finals, int phase, uint32_t *out, int log, const uint32_t *drawn, int nd)
 {
     const NatQualEdition *e = season_nat_qual_edition(gold, finals);
     char name[64];
     memset(out, 0, sizeof out[0] * NATQ_MAX);
-    int n = gold == NATQ_C_GOLD ? nl_teams(finals, phase, out) : 0;
+    int n = gold == NATQ_C_GOLD ? nl_teams(finals, phase, out, drawn, nd) : 0;
     if (rt_unwinding || !e) return 0;
     if (n) {
         if (log)
@@ -379,7 +391,7 @@ int season_nat_qual_list(uint32_t obj, const SeasonChain *c, int phase, uint32_t
     int gold = which(obj), n = season_chain_list(c);
     memset(out, 0, sizeof out[0] * CHAIN_CLUBS);
     int have = kept(obj, 0, teams, NATQ_MAX);
-    if (!have) have = entrants(gold, finals_of(gold, year_of(obj)), phase, teams, 1);
+    if (!have) have = entrants(gold, finals_of(gold, year_of(obj)), phase, teams, 1, NULL, 0);
     for (int i = 0; i < have && i < n; i++) out[i] = teams[i];
     return n;
 }
@@ -420,7 +432,7 @@ static int can_play(int gold, int finals, const SeasonChain *c, uint32_t *only)
     uint32_t teams[NATQ_MAX];
     uint32_t obj = object_of(gold);
     int n = readable(obj) && year_of(obj) == season_nat_qual_start(gold, finals) ? kept(obj, 0, teams, NATQ_MAX) : 0;
-    if (!n) n = entrants(gold, finals, 0, teams, 0);
+    if (!n) n = entrants(gold, finals, 0, teams, 0, NULL, 0);
     int at = 0, plays = 0;
     *only = 0;
     for (int k = 0; k < c->steps[0]; k++) {
@@ -708,9 +720,9 @@ static void refresh(uint32_t obj)
         if (c->step[p][0].stage == now + 1) ph = p;
     if (ph < 0 || season_chain_today() < season_chain_abs(&c->step[ph][0].day[0], year_of(obj)) - 12) return;
     uint32_t have[NATQ_MAX], team[NATQ_MAX], direct[16];
-    int n = entrants(gold, finals, ph, team, 0), m = 0, h = kept(obj, 0, have, NATQ_MAX);
+    int drawn = ph ? season_chain_list_at(c, ph, 0) : 0, h = kept(obj, 0, have, NATQ_MAX), m = 0;
+    int n = entrants(gold, finals, ph, team, 0, h ? have : NULL, h ? drawn : 0);
     if (rt_unwinding || !n) return;
-    int drawn = ph ? season_chain_list_at(c, ph, 0) : 0;
     for (int i = 0; i < drawn && h; i++) team[i] = have[i];
     if (gold == NATQ_C_GOLD && finals >= 2021) m = season_gold_cup_direct(finals, direct, 16);
     if (gold == NATQ_C_GOLD && !m && !rt_unwinding) m = kept(obj, 1, direct, 16);
@@ -785,7 +797,7 @@ int season_nat_qual_base(uint32_t obj, uint32_t two[2])
 {
     if (!making_obj || obj != making_obj) return 0;
     uint32_t teams[NATQ_MAX];
-    int n = entrants(making_gold, finals_of(making_gold, making_start), 0, teams, 0), m = 0;
+    int n = entrants(making_gold, finals_of(making_gold, making_start), 0, teams, 0, NULL, 0), m = 0;
     if (rt_unwinding) return 1;
     for (int i = 0; i < n && m < 2; i++)
         if (teams[i]) two[m++] = teams[i];

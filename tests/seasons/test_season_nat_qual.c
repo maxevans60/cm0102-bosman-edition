@@ -167,8 +167,31 @@ static void real_groups(void)
     CHECK(season_nat_qual_next(NATQ_C_ACN, 2010, always) == 2013 && season_nat_qual_next(NATQ_C_ACN, 2006, always) == 2012, "next");
 }
 
+/* F139: the Gold Cup qualifying of 2027 in a game played on from 2026. The play-in (November 2026) took the real teams,
+ * among them Trinidad & Tobago and El Salvador; the game's League A put both in a place of the preliminary round (a
+ * third and a fourth), so the list held them twice and the round had 12 teams of 14. The places go to the next teams of
+ * League A instead (the fifths), each once. Teams are numbers here: 1 to 8 the play-in, 11 to 14 the quarter-final
+ * losers, then the thirds, the fourths, the fifths and the sixths of League A. */
+static void prelim_places(void)
+{
+    const uint32_t playin[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+    const uint32_t cand[12] = {11, 12, 13, 14, 21, 4, 22, 6, 31, 32, 0, 0};
+    uint32_t out[8];
+    CHECK(season_gold_prelim_fill(cand, 12, playin, 8, out, 8) == 8, "eight places of League A");
+    static const uint32_t want[8] = {11, 12, 13, 14, 21, 22, 31, 32};
+    for (int i = 0; i < 8; i++) CHECK(out[i] == want[i], "place %d: team %u, want %u", i, out[i], want[i]);
+    /* With no team twice the order is that of the candidates (the same draw as before F139). */
+    const uint32_t clean[8] = {11, 12, 13, 14, 21, 22, 23, 24};
+    season_gold_prelim_fill(clean, 8, playin, 8, out, 8);
+    for (int i = 0; i < 8; i++) CHECK(out[i] == clean[i], "clean place %d", i);
+    /* A team named twice among the candidates and a missing one (0) leave no hole while candidates are left. */
+    const uint32_t twice[6] = {11, 0, 11, 12, 13, 14};
+    CHECK(season_gold_prelim_fill(twice, 6, playin, 8, out, 4) == 4 && out[3] == 14, "twice and missing");
+}
+
 int main(void)
 {
+    prelim_places();
     editions();
     real_groups();
     brackets();
