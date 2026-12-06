@@ -567,70 +567,6 @@ RT_WRAP(005409b0, native_005409b0)
     NATIVE_OR(005409b0);
 }
 
-/* 0x547d30 staff_dislikes_club */
-__attribute__((weak)) const int n_has_00547d30 = 0;
-__attribute__((weak)) uint32_t n_00547d30(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
-{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00547d30u, "no native version"); }
-void a_00547d30(void)
-{
-    uint32_t sp = cpu.esp;
-    uint32_t r = n_00547d30(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
-    cpu.eax = r;
-    cpu.esp = sp + 4u;
-}
-RT_WRAP(00547d30, native_00547d30)
-{
-    NATIVE_OR(00547d30);
-}
-
-/* 0x547d60 staff_favours_club */
-__attribute__((weak)) const int n_has_00547d60 = 0;
-__attribute__((weak)) uint32_t n_00547d60(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
-{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00547d60u, "no native version"); }
-void a_00547d60(void)
-{
-    uint32_t sp = cpu.esp;
-    uint32_t r = n_00547d60(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
-    cpu.eax = r;
-    cpu.esp = sp + 4u;
-}
-RT_WRAP(00547d60, native_00547d60)
-{
-    NATIVE_OR(00547d60);
-}
-
-/* 0x547810 staff_is_favoured_by */
-__attribute__((weak)) const int n_has_00547810 = 0;
-__attribute__((weak)) uint32_t n_00547810(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
-{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00547810u, "no native version"); }
-void a_00547810(void)
-{
-    uint32_t sp = cpu.esp;
-    uint32_t r = n_00547810(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
-    cpu.eax = r;
-    cpu.esp = sp + 4u;
-}
-RT_WRAP(00547810, native_00547810)
-{
-    NATIVE_OR(00547810);
-}
-
-/* 0x547840 staff_is_disliked_by */
-__attribute__((weak)) const int n_has_00547840 = 0;
-__attribute__((weak)) uint32_t n_00547840(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
-{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00547840u, "no native version"); }
-void a_00547840(void)
-{
-    uint32_t sp = cpu.esp;
-    uint32_t r = n_00547840(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
-    cpu.eax = r;
-    cpu.esp = sp + 4u;
-}
-RT_WRAP(00547840, native_00547840)
-{
-    NATIVE_OR(00547840);
-}
-
 /* 0x4cf5a0 CONTRACT_MANAGER::get_contract */
 __attribute__((weak)) const int n_has_004cf5a0 = 0;
 __attribute__((weak)) uint32_t n_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
@@ -895,10 +831,6 @@ const uint32_t native_addr[NI_COUNT] = {
     0x0053ca90u,
     0x0053b900u,
     0x005409b0u,
-    0x00547d30u,
-    0x00547d60u,
-    0x00547810u,
-    0x00547840u,
     0x004cf5a0u,
     0x004cf5f0u,
     0x00600a50u,
@@ -957,10 +889,6 @@ const uint8_t native_wrapped[NI_COUNT] = {
     0,
     0,
     0,
-    0,
-    0,
-    0,
-    0,
     1,
     0,
     1,
@@ -988,10 +916,6 @@ const uint8_t native_float[NI_COUNT] = {
     0,
     0,
     1,
-    0,
-    0,
-    0,
-    0,
     0,
     0,
     0,
@@ -1075,10 +999,6 @@ const int *const native_has[NI_COUNT] = {
     &n_has_0053ca90,
     &n_has_0053b900,
     &n_has_005409b0,
-    &n_has_00547d30,
-    &n_has_00547d60,
-    &n_has_00547810,
-    &n_has_00547840,
     &n_has_004cf5a0,
     &n_has_004cf5f0,
     &n_has_00600a50,

@@ -1,4 +1,4 @@
-/* Native staff_interest_in_job_at_club 0x844780 and four staff preference getters (native.h, slice N-job, issue 76).
+/* Native staff_interest_in_job_at_club 0x844780 with four staff preference getters (native.h, slice N-job, issue 76).
  *
  * 0x844780 staff_interest_in_job_at_club, stdcall (Staff *staff, Club *club, int check_wage, char job,
  * uint32_t *out_reasons), ret 0x14, float result in st0 (here: double). It also reads ecx (the Shortlist_Manager,
@@ -28,7 +28,9 @@
  * the names at 0xa82604 0xa82614 0xa82620 and the x87 constants of .rdata (0x967878 .. 0x96f9b8, float 0x968e70).
  * Writes of g_mem outside the stack: *out_reasons only. All other writes come from the callees.
  *
- * The four getters (Database.cpp), cdecl, 2 arguments, pure reads of the preference record at staff + 0x65:
+ * The four getters (Database.cpp), cdecl, 2 arguments, pure reads of the preference record at staff + 0x65, are
+ * done here as static functions (g_): in the native set, their wrapper would slow down their millions of recompiled
+ * callers a day more than the native code gains (run job-cyon). They write nothing, so the calls are done in C:
  * 0x547d30 staff_dislikes_club (staff, club): club in [pref + 0x10], [pref + 0x14], [pref + 0x18].
  * 0x547d60 staff_favours_club (staff, club): club in [pref + 4], [pref + 8], [pref + 0xc].
  * 0x547810 staff_is_favoured_by (target, owner): target in [owner pref + 0x1c], [+ 0x20], [+ 0x24].
@@ -39,10 +41,6 @@
 #pragma STDC FP_CONTRACT OFF
 
 NATIVE_IMPL(00844780);
-NATIVE_IMPL(00547d30);
-NATIVE_IMPL(00547d60);
-NATIVE_IMPL(00547810);
-NATIVE_IMPL(00547840);
 
 static inline double K(uint32_t a) { return NRF64(a); }
 /* fcom: C0 is set when st0 < src or unordered ("test ah, 1"). */
@@ -55,36 +53,32 @@ static inline int32_t S16(uint32_t a) { return (int16_t)NR16(a); }
 
 /* ---- The getters ---- */
 
-uint32_t n_00547d30(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
+static inline uint32_t g_00547d30(uint32_t staff, uint32_t club)
 {
-    (void)sp, (void)ra, (void)ecx;
     if (!staff) return 0;                                           /* 0x547d34 */
     uint32_t p = NR32(staff + 0x65);                                /* 0x547d38 */
     if (!p || !club) return 0;
     return NR32(p + 0x10) == club || NR32(p + 0x14) == club || NR32(p + 0x18) == club; /* 0x547d47 .. 0x547d54 */
 }
 
-uint32_t n_00547d60(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
+static inline uint32_t g_00547d60(uint32_t staff, uint32_t club)
 {
-    (void)sp, (void)ra, (void)ecx;
     if (!staff) return 0;                                           /* 0x547d64 */
     uint32_t p = NR32(staff + 0x65);                                /* 0x547d68 */
     if (!p || !club) return 0;
     return NR32(p + 4) == club || NR32(p + 8) == club || NR32(p + 0xc) == club; /* 0x547d77 .. 0x547d84 */
 }
 
-uint32_t n_00547810(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t target, uint32_t owner)
+static inline uint32_t g_00547810(uint32_t target, uint32_t owner)
 {
-    (void)sp, (void)ra, (void)ecx;
     if (!target || !owner) return 0;                                /* 0x547814, 0x54781c */
     uint32_t p = NR32(owner + 0x65);                                /* 0x547820 */
     if (!p) return 0;
     return NR32(p + 0x1c) == target || NR32(p + 0x20) == target || NR32(p + 0x24) == target; /* 0x547827 .. */
 }
 
-uint32_t n_00547840(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t target, uint32_t owner)
+static inline uint32_t g_00547840(uint32_t target, uint32_t owner)
 {
-    (void)sp, (void)ra, (void)ecx;
     if (!target || !owner) return 0;                                /* 0x547844, 0x54784c */
     uint32_t p = NR32(owner + 0x65);                                /* 0x547850 */
     if (!p) return 0;
@@ -272,22 +266,22 @@ double n_00844780(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32
         }
     }
 L_844d34:
-    if (c_00547d30(E - 0xcu, 0x844d41u, 0, staff, club)) {        /* 0x844d3c */
+    if (g_00547d30(staff, club)) {        /* 0x844d3c */
         s = s * K(0x968f78);
         if (out) orw(out, 2);
     }
-    if (c_00547d30(E - 0xcu, 0x844d72u, 0, staff, cur)) {         /* 0x844d6d */
+    if (g_00547d30(staff, cur)) {         /* 0x844d6d */
         s = s + s;
         if (out) orw(out, 4);
     }
-    if (c_00547d60(E - 0xcu, 0x844d94u, 0, staff, cur)) {         /* 0x844d8f */
+    if (g_00547d60(staff, cur)) {         /* 0x844d8f */
         if (NR8(cur + 0x64) != 1 && NR8(club + 0x64) == 1)         /* 0x844d9b .. 0x844da9 */
             s = s * K(0x969520);
         else
             s = s * K(0x968968);
         if (out && contract && !NR8(contract + 0x49)) orw(out, 8); /* 0x844dc5 .. 0x844ddc */
     }
-    if (c_00547d60(E - 0xcu, 0x844dedu, 0, staff, club)) {        /* 0x844de8 */
+    if (g_00547d60(staff, club)) {        /* 0x844de8 */
         if (out) orw(out, 0x10);
         s = s * K(0x968930);
     }
@@ -333,21 +327,21 @@ L_844d34:
 L_844fca:
     if (job != 5 && job != 0xc) {
         uint32_t m = NR32(club + 0xcf);
-        if (c_00547810(E - 0xcu, 0x844fe9u, 0, m, staff)) {       /* 0x844fe4 */
+        if (g_00547810(m, staff)) {       /* 0x844fe4 */
             s = s + s;
             if (out) orw(out, 0x40);
         }
-        if (c_00547840(E - 0xcu, 0x84501eu, 0, NR32(club + 0xcf), staff)) { /* 0x845019 */
+        if (g_00547840(NR32(club + 0xcf), staff)) { /* 0x845019 */
             s = s * K(0x968f78);
             if (out) orw(out, 0x80);
         }
     }
     if (cur) {                                                      /* 0x845040 */
-        if (c_00547840(E - 0xcu, 0x845056u, 0, NR32(cur + 0xcf), staff)) { /* 0x845051 */
+        if (g_00547840(NR32(cur + 0xcf), staff)) { /* 0x845051 */
             s = s + s;
             if (out) orw(out, 0x100);
         }
-        if (c_00547810(E - 0xcu, 0x845082u, 0, NR32(cur + 0xcf), staff)) { /* 0x84507d */
+        if (g_00547810(NR32(cur + 0xcf), staff)) { /* 0x84507d */
             s = s * K(0x968968);
             if (out) orw(out, 0x200);
         }

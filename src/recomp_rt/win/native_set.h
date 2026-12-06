@@ -48,10 +48,6 @@ NFN(00544520, 2, 0, U32, 0)   /* staff_is_transfer_listed_or_requested, cdecl */
 NFN(0053ca90, 1, 0, U32, 0)   /* database_get_club_manager, cdecl */
 NFN(0053b900, 1, 0, U32, 0)   /* database_is_national_team, cdecl */
 NFN(005409b0, 1, 0, U32, 0)   /* club_is_national_team, cdecl */
-NFN(00547d30, 2, 0, U32, 0)   /* staff_dislikes_club, cdecl (staff, club) */
-NFN(00547d60, 2, 0, U32, 0)   /* staff_favours_club, cdecl (staff, club) */
-NFN(00547810, 2, 0, U32, 0)   /* staff_is_favoured_by, cdecl (target, owner) */
-NFN(00547840, 2, 0, U32, 0)   /* staff_is_disliked_by, cdecl (target, owner) */
 /* contract_manager.cpp */
 NFN(004cf5a0, 1, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract, thiscall (staff) */
 NFN(004cf5f0, 2, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract_for_club, thiscall (staff, club) */
