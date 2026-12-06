@@ -465,7 +465,10 @@ RT_WRAP(0082a9c0, load_game)
         real_players_reset();
         player_log_reset();
         o_0082a9c0();
-        if (!rt_unwinding && cpu.eax) game_on = 1;
+        if (!rt_unwinding && cpu.eax) {
+            game_on = 1;
+            rt_squad_twice_repair();            /* F322 (original_faults.c) */
+        }
         return;
     }
     char host[2048], path[1024];
@@ -537,6 +540,7 @@ RT_WRAP(0082a9c0, load_game)
     if (rt_unwinding) return;
     if (cpu.eax) {
         game_on = 1;
+        rt_squad_twice_repair();                /* F322 (original_faults.c) */
         season_shape_load(found ? host : NULL);     /* the format-row check: the notes of the save, by slot */
         season_change_loaded();
         season_calendar_log_entry("load");

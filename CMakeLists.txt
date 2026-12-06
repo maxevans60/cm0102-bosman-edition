@@ -142,7 +142,8 @@ if(NOT WIN32)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
     # The manager rule options (0.8.0 slice 8).
-    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
+    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c
+        tests/native/native_off.c)
     target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME manager_options COMMAND manager_options_test)
     # Clean sheets and the last scout ratings: the rows and their save part (0.8.0 slice 21).
@@ -271,6 +272,9 @@ if(NOT WIN32)
     add_test(NAME season_credits COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/check_credits.py")
     # Issue 138 (0.7.3): the site roadmap shows Done only for issues closed as completed.
     add_test(NAME site_roadmap COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/roadmap_check.py")
+    # The fault page (site/status.html): a fixture register in, the expected status.json out, no private column
+    # leaks, the sweep summary, and the committed page matches the register: tests/site/dashboard_test.py.
+    add_test(NAME site_dashboard COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/dashboard_test.py")
     # Right ages and dates in every season (0.6.0 slice 11b): the C table matches the date shift tables.
     add_test(NAME season_dates_table COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/seasons/make_dates_table.py" --check)
     # Open item 233 (0.7.2): the year fix table matches docs/research/history-years/wrong-rows.tsv.
@@ -304,7 +308,7 @@ if(NOT WIN32)
     add_test(NAME monkey_pick COMMAND monkey_pick_test)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
-        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c)
+        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c tests/native/native_off.c)
     target_include_directories(inflation_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     if(UNIX AND NOT APPLE)
         target_link_libraries(inflation_test PRIVATE m)

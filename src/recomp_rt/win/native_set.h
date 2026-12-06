@@ -40,7 +40,7 @@ NFN(008c7560, 3, 1, U32, 1)   /* TRANSFER_MANAGER::player_needs_work_permit, thi
 NFN(008c5cf0, 3, 1, U32, 0)   /* TRANSFER_MANAGER::get_offers_for_player, thiscall */
 NFN(008c5e40, 2, 1, U32, 0)   /* TRANSFER_MANAGER::get_exchange_offers_for_player, thiscall */
 /* Database.cpp */
-NFN(005408c0, 2, 0, U32, 1)   /* database_get_reputation_scope, cdecl */
+NFN(005408c0, 2, 0, U32, 2)   /* database_get_reputation_scope, cdecl */
 NFN(005407e0, 3, 0, U32, 0)   /* database_get_staff_reputation_for_viewer, cdecl */
 NFN(0053d980, 3, 0, U32, 1)   /* database_is_staff_foreign, cdecl */
 NFN(0053d740, 2, 0, U32, 0)   /* database_is_staff_eu_national, cdecl */
@@ -54,7 +54,7 @@ NFN(005409b0, 1, 0, U32, 0)   /* club_is_national_team, cdecl */
 NFN(004cf5a0, 1, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract, thiscall (staff) */
 NFN(004cf5f0, 2, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract_for_club, thiscall (staff, club) */
 /* human_manager.cpp */
-NFN(00600a50, 5, 0, U32, 1)   /* human_manager_is_human_club, cdecl */
+NFN(00600a50, 5, 0, U32, 2)   /* human_manager_is_human_club, cdecl */
 NFN(00600e90, 1, 0, U32, 0)   /* human_manager_get_stand_in_manager, cdecl */
 NFN(005fd210, 1, 1, U32, 1)   /* HUMAN_MANAGER::is_on_holiday, thiscall */
 NFN(005fea50, 2, 1, U32, 0)   /* HUMAN_MANAGER::get_holiday_option, thiscall */
@@ -62,6 +62,7 @@ NFN(005fea50, 2, 1, U32, 0)   /* HUMAN_MANAGER::get_holiday_option, thiscall */
 NFN(005a0590, 1, 1, U32, 0)   /* FinanceTable::get_club_finance, thiscall */
 NFN(005986b0, 0, 1, U32, 1)   /* Finance::get_wealth_band, thiscall */
 /* injury.cpp, player_stats.cpp, scout_manager.cpp */
+NFN(0062c3d0, 1, 1, U32, 0)   /* Injury::get_fatigue, thiscall (staff index) */
 NFN(0062ed70, 1, 1, U32, 0)   /* Injury::get_player_injury, thiscall */
 NFN(007c6830, 4, 1, U32, 0)   /* PlayerStats::get_language_fluency, thiscall */
 NFN(007f7490, 2, 1, U32, 0)   /* SCOUT_MANAGER::is_player_shortlisted, thiscall */

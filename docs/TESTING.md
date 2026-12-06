@@ -1,12 +1,178 @@
 # How the Bosman Edition is tested
 
-This page explains how we test CM 01/02: Bosman Edition before each release. For each test it gives what it checks, when it runs, the pass rule and the script.
+This page explains how we test CM 01/02: Bosman Edition. The first part is the test framework of December 2026: what runs on each change, each night and before a release, how to read the results, the switches, the measured times and the traps. The second part describes each older test in detail.
 
-Each test runs at one or more of these points:
+Every fault that a test finds is fixed at its cause and tested again. A guard that only hides an error box is not a fix.
 
-- each change, while a feature or fix is built
-- each merge, when finished work joins the main branch
-- each release, before Max decides to publish
+## Two kinds of fault
+
+A loud fault is an error box, a crash line or a stalled league. The game itself says that something is wrong.
+
+A silent fault leaves the game running on wrong data. Examples are the wrong clubs in a division, an age or a history year that is one year off, or a league of 14 that should have 16. No box appears. Only a comparison with real facts finds it.
+
+The framework has a tool for each kind:
+
+| Layer | Finds | Tools |
+|---|---|---|
+| Speed | everything, sooner | test turbo, checkpoint fan-out, fork children, the profile-guided build |
+| Loud checks | boxes, crashes, stalls | the soak checks, `box_report.py`, `box_triage.py` |
+| Early checks | bad data on the day it goes bad | the daily checks (`RECOMP_CHECKS`) |
+| Truth checks | silent data faults | the reference tables, the state audit, the cross-season audit, the rules report |
+| Path coverage | screens, human actions, the match engine | the monkey manager, full-play legs, the coverage build |
+| Memory | what broke, where and how it was fixed | the fault register `docs/faults/faults.tsv` |
+
+## On every change
+
+Run these three while you build a feature or a fix.
+
+1. Ask the change planner which season legs the change reaches: `python3 tests/seasons/test_plan.py plan <base>..<head> --map <map.json> --games 3`. Play the legs and commands that it prints. When it prints "RUN EVERYTHING", play the nightly sweep for the change. `tests/seasons/test_plan.md` explains the map and how to make it again.
+2. Run `ctest` in the build folder. Every test must pass.
+3. Run the same-save check (`tests/smoke/smoke_run.py --same-save`, see "Same-save checks" below) when the change must not change the game. That covers every speed step and every option that is off.
+
+A fix of a fault also gets its replay: the save before the fault, played on the fixed build past the date of the fault. Add a row to the fault register (`docs/faults/README.md`).
+
+## Every night
+
+The nightly run plays on the Mac while no one works. The current script is `run-logs/night-run/run.sh` (outside the repo). Each part writes into its own keep folder. The parts are:
+
+1. The turbo 6 sweep with chains. Make new-game checkpoints for a few start years, then play every season from 2001/02 to 2026/27 at `RECOMP_TURBO=6` with `RECOMP_CHECKS=1`. Each leg hands its July save on to the next leg (`--handoff`), so the legs form chains of real play.
+2. The full-detail sweep. The same seasons with the turbo off and the daily checks on, from the same kind of chains. This is the game that a player plays.
+3. The full-play legs. A few seasons with the match engine on, `RECOMP_FULL_PLAY=3` at `RECOMP_TURBO=5`, for example 2022 to 2025, so that the World Cup, the Euros and the Club World Cup meet the engine.
+4. The monkey seeds. `monkey_run.py` from some checkpoints with several seeds, so that the human manager's screens and actions run.
+5. The truth audits. `tests/audit/state_run.py --years 2001-2026 --audit` makes a new game of each start year with the state dump and audits it against the reference tables. `tests/audit/cross_season.py` then compares the players of each pair of start years.
+6. The rules report expected files. `tests/seasons/rules_report_expected_run.py <program> <game folder> --out <folder> --games 3 --max-seasons 4` plays each expected file of `tests/seasons/rules_report_expected` again. A NEW line fails.
+7. The box report over every folder of the night, against the fault register (see "How to read the results").
+
+The commands of the two sweeps, with `P` the program and `G` a clean game folder:
+
+```
+python3 tests/seasons/fanout_run.py $P $G --checkpoints <ckpt> --keep <mk> \
+    --new-checkpoints 2001,2008,2016,2022 --first 2001 --last 2026 --games 8
+python3 tests/seasons/fanout_run.py $P $G --checkpoints <ckpt> --keep <fan> --first 2001 --last 2026 \
+    --handoff --keep-going --games 9 --env RECOMP_TURBO=6 --env RECOMP_CHECKS=1 --report <report.md> --label <text>
+python3 tests/seasons/box_report.py <fan> --faults docs/faults/faults.tsv --out <boxes.md> --new-rows <new-rows.tsv>
+```
+
+For the full-detail sweep, leave out `--env RECOMP_TURBO=6` and use a checkpoint folder of its own. A turbo 6 leg and a turbo-off leg play different games, so their handed-on saves must not mix.
+
+A weekly sharded sweep (`tests/seasons/sweep.py`, plan `tests/seasons/sweep_plan.tsv`) adds other nation sets. It costs about 1.7 times the CPU of the all-nations sweep. It finds faults that depend on the nations loaded, for example the forms of the Brazilian state championships. It also suits a run of one nation over many years after a fix: Italy takes 73 CPU seconds a season against 382 for all nations.
+
+## Before a release
+
+A release needs all of these on the release head:
+
+- the nightly set above, with no NEW row in the box report
+- a turbo 6 sweep with chains from 2001 to 2026, and a full-detail chain over at least 2016 to 2026
+- the same-save set against the build of the last release
+- `ctest`, the smoke tests in both modes, the rules report and the format-row check
+- the platform checks and the package checks of the release script, with the Mac build signed and notarised (`MAC_SIGN_ID`, `MAC_NOTARY_PROFILE`)
+- the dry run of `tools/release/make_release.sh`
+
+For 0.8.1 the dry run used `--no-run-set`. The chained sweeps took the place of the 34-row release set of 0.7.1, which the second part of this page still describes. Max approves every publish.
+
+## How to read the results
+
+Start with the box report. `tests/seasons/box_report.py <folders> --faults docs/faults/faults.tsv --out <report.md>` reads every log under the folders. It collects four kinds of line:
+
+- a message box, `recomp: message box from 0x<address>: ...`, with its stack
+- a season change net line, `recomp: season change net: ...`
+- a fatal line of the runtime, for example `recomp: call to 0, which is not a recompiled function (from 0x51f968)`
+- a failed daily check, `recomp: check failed: <name>: <detail>`
+
+It groups the lines by kind, address and text, largest group first. Each group gets its first run, season, game date, stack and a sample log. The Register column gives the id and status of a known fault, or NEW. `--new-rows <draft.tsv>` writes draft register rows for the NEW groups.
+
+Then triage each box of a turbo run. `tests/seasons/box_triage.py <run folder> --program <program> --game <game folder> --keep <folder>` replays the leg from its checkpoint with the turbo off and the same seed. A control replay keeps every switch of the first run. The mark is one of:
+
+- `real`: the replay with the turbo off shows the same fault
+- `turbo only`: only the control replay shows it
+- `not reproduced`: neither replay shows it
+
+The box report reads `triage.tsv` into its Triage column. A `turbo only` box can still point at real bad data. The 2011 box of `Database..cpp 17353` was turbo only, but its cause was in the setup data and needed a fix.
+
+Last, update the fault register. `docs/faults/README.md` gives its columns and how to add a row. Every new fault gets a row, a test and, if one fits, a daily check.
+
+The fan-out keep folder holds `fanout.tsv` (one line a leg: result, seconds, first box, and whether the save matches the next checkpoint), `run-info.json` (the program, switches and seed) and one folder per leg. A leg that fails keeps its user folder. A leg that passes deletes it (300 MB each).
+
+## The switches
+
+Every switch below is a test aid. The program reads it once at the start, and it is off by default. Off, the game is the same as without it.
+
+### Runtime switches
+
+`RECOMP_TURBO=<level>` is the test turbo. It changes the game: the market keeps moving, but clubs sign fewer players. Each level adds steps to the one below:
+
+| Level | Adds | Transfers against turbo off |
+|---|---|---|
+| 1 | each club runs its shortlist and bids on one day in 7, spread by club id | 77% |
+| 2 | a cap of 48 rows on each position list that the shortlist search reads | 55% |
+| 3 | player offers only to the clubs whose day it is, background matches on one day in 7, a capped staff search list | 55% |
+| 4 | no background matches, a cap of 512 rows, the Tier A instant result for simulated matches, a cheap team selection for them | 53% |
+| 5 | three blocks of the daily staff pass (moods, injuries in training, offers of a player) on the staff member's day only | about 54% |
+| 6 | the offers loop sees at most 128 clubs whose day it is, the position lists are sorted on one day in 7 | 43% |
+
+The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
+
+`RECOMP_CHECKS=1` runs the 19 daily checks once a game day. `RECOMP_CHECKS=x<hex mask>` runs some of them. A failure prints `recomp: check failed: <name>: day <d> of <year>: <detail>`. The checks only read memory and cost under 0.3% of a day. The list and the fault behind each check are in `docs/research/2026-12-05-daily-checks.md`.
+
+`RECOMP_FORK=<days>:<children>[:<seed>[:<step>]]` makes one game into many. At the first human turn `days` game days after the load, the program forks `children` copies with copy-on-write memory. Each child gets its own seed, folder and log. Script: `tests/seasons/fork_run.py`. Mac and Linux only.
+
+`RECOMP_RESEED=<days>:<seed>` gives the same new random state as a fork child with that seed, without a fork. Use it to replay one child.
+
+`RECOMP_FULL_PLAY=<level>` keeps the match engine in the season jump. Level 1 decides as in normal play, the game that a player on holiday plays. Level 2 sends the lower divisions to the quick engine. Level 3 plays one match in 4 of each competition with the full engine, plus every match of a human's club. Levels 2 and 3 change the game. Research: `docs/research/2026-12-05-full-play.md`.
+
+`RECOMP_MONKEY=<seed>` lets the human manager act at random each game day through the real screens: bids, contracts, tactics, training, job applications, news answers and screen visits. `RECOMP_MONKEY_ACTIONS=<n>` sets the actions a day. Script: `tests/seasons/monkey_run.py`, with `--replay` to play the same seed twice.
+
+`RECOMP_STATE_DUMP=<folder>` writes TSV files of the game state at the data load, the first human turn and each season start and end. `tests/audit/state_audit.py` reads them.
+
+`RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.
+
+### Build switches
+
+`-DRECOMP_COVERAGE_BUILD=ON` builds a game with coverage marks, in its own build folder. In that build, `RECOMP_COVERAGE=@/coverage.txt` writes the coverage of each leg. The marks cost 3 to 4% of a day, so other builds have none. The change planner's map comes from this build.
+
+`-DRECOMP_PGO=<file.profdata>` builds with a clang profile. `tools/pgo/make_profile.sh` makes the profile with a counting build (`-DRECOMP_PGO_GEN=ON`). The PGO build plays the same game and is 14 to 17% faster with the turbo off. A stale profile is safe: it changes the code layout, never the meaning of the C.
+
+`-DRECOMP_OPT=<flags>` sets the optimisation of the recompiled code. The default is `-O1`. `-O2` with the profile gives about 1.5% more. `-O3` without a profile gives 1.5% and the same game.
+
+### Release environment
+
+`MAC_SIGN_ID` names a "Developer ID Application" identity in the keychain. `tools/mac/make_app.sh` signs the app and the .dmg with it. `MAC_NOTARY_PROFILE` names a notarytool profile. With it, the script notarises and staples the .dmg. `make_release.sh` passes both to the package check. Without them the signature is ad hoc.
+
+## Measured times
+
+All on this Mac (M5 Max, 6 Super cores, 12 Performance cores, 36 GB), one all-nations season, the PGO build:
+
+| Run | Time | Same game as 0.8.0? |
+|---|---|---|
+| 0.8.0 release, one game alone | about 40 min | yes |
+| turbo off, one game alone on a quiet Mac | 896 s | yes |
+| turbo 6, one game alone on a quiet Mac | 153 s | no, 43% of the transfers |
+| full play level 3 at turbo 5 | about 918 s, on a loaded Mac | no |
+
+Many games at once:
+
+- Turbo 6 gives the most seasons an hour at 9 games: 145. A 25-season sweep takes about 11 minutes on a quiet Mac. `--games auto` uses 9.
+- Turbo off gives 23 seasons an hour at 13 games. A 25-season sweep takes about 67 minutes on a quiet Mac.
+- On a busy Mac a turbo 6 sweep of 2001 to 2026 took 20.6 minutes at 8 games, and a turbo-off sweep 96 minutes at 12 games.
+
+Under heavy load macOS parks most of the Super cores: it runs on only 2 or 3 of the 6, so about 13 or 14 cores do the work. More games than that only make each game slower. `--qos split` was measured slower and is off by default.
+
+## Traps
+
+- A program needs its `seasons/` folder next to it. Without it the game plays with no rules table and crashes (a call to 0 from 0x51f968 or 0x6848fb). `rules_report_check.rules_table()` stops such a run.
+- A leg that starts from a new game never sees a stall. Stalls such as the OFC Champions League 2020 or the Copa do Nordeste 2022 came only in handed-on legs. So every sweep needs chains (`--handoff`).
+- Make the checkpoints again after any fix to setup data. An old checkpoint holds the old state, so the fix does not show.
+- A checkpoint goes with its `.shapes` file (`cp-<year>.sav.shapes`). It holds the format-check notes, which a save does not keep. Copy both, or the format check reports false failures.
+- Sample shares mislead. A function with 20% of a profile can give much less when it gets faster. Measure every speed step by the cycles or seconds of a whole run, with the base run at the same time.
+- Compare end saves by md5 only from a save made on holiday, for example `run-logs/0.8.0-joint/s2001-leg0.sav`. Two runs from a new-game checkpoint saved at a human turn gave different saves.
+- The scripts `fanout_run.py`, `box_triage.py`, `sweep.py` and `state_run.py` still hold their own load gate of 24. The machine rule is now 32 (see "Machine limits" below).
+- Never stop games by name. Each game's PID is in `<leg folder>/game.pid`.
+
+---
+
+# Each test in detail
+
+The sections below describe each test, including the tests from before the framework that still run.
 
 ## Code tests
 
@@ -264,11 +430,12 @@ Every holiday or soak run, and every retest of a fix that touches a season chang
 
 ### Machine limits
 
-The tests run many games at once on one machine, so we keep these limits:
+These limits hold for every session on the Mac:
 
 - at most 16 test games run at one time
-- no new game starts while the machine load is 24 or more
-- builds go through a queue, with at most three at once
+- no new game starts while the 1-minute load is 32 or more (Max, 6 December 2026, up from 24)
+- builds go through `build-slot.sh`, with 3 slots by default
+- no new game starts below 100 GB of free disk, or while the lead's file `run-logs/HOLD` exists
 
 A test that fails only under heavy load runs again alone before we treat it as a fault.
 

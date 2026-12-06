@@ -64,12 +64,6 @@ void o_0069ebc0(void)           /* the demotion of the old club's nation */
 void f_0069ebc0(void);
 void o_00695240(void) { cpu.esp += 0x14; if (unwinds) rt_unwinding = 1; }
 void f_0069d1b0(void);
-/* The native switch of the AI transfer search (native.h): off in this test. */
-#include "native.h"
-int native_mode, native_in_child;
-uint8_t native_ok[NI_COUNT];
-void native_run(uint32_t addr, RtFn orig, RtFn adapter) { (void)addr; (void)adapter; orig(); }
-void a_0069d1b0(void) { }
 void f_00544820(void);
 void f_00826f20(void);
 void f_00695240(void);
