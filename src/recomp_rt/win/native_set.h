@@ -32,6 +32,8 @@ NFN(0069fc60, 1, 1, U32, 1)   /* MANAGER_MANAGER::is_vacancy_candidate, thiscall
 /* match_man.cpp */
 NFN(006e6340, 6, 0, U32, 0)   /* match_man_score_player_for_selection, cdecl */
 NFN(006e86d0, 5, 0, U32, 0)   /* match_man_judge_player_ability, cdecl */
+NFN(006e2000, 15, 0, U32, 1)  /* match_man_assign_players_to_positions, cdecl (15 words); call_up_news.c wraps it */
+NFN(006e2f20, 15, 0, U32, 2)  /* match_man_score_player_for_role, cdecl (15 words); teamsel.c wraps it (test turbo only) */
 /* transfer_manager.cpp */
 NFN(008cca10, 2, 1, U32, 0)   /* TRANSFER_MANAGER::get_future_transfer, thiscall (player, out) */
 NFN(008c7560, 3, 1, U32, 1)   /* TRANSFER_MANAGER::player_needs_work_permit, thiscall */
