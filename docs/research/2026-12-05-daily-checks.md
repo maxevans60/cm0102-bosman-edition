@@ -122,12 +122,18 @@ The failures that are not calibration are two faults of a new game, rows F117 an
   (56963, 2018), Sangju Sangmu (61861) and Dalian Yifang (32642, 2019), Sasso Marconi (50163) and Brito SC (31132,
   2025). sign_loan_contract 0x4d01e0 adds a loanee to the loan club's squad and keeps him in his own, so each sits in
   two slots of one squad, the state of F001 and F002 that MATCH_MAN::pick_team stops at (match_man..cpp 1225,
-  0x6dd3c1). No box came in these legs. The 2016, 2020 to 2024 and 2026 games have none. The cause (the database's
-  loan of a player to his own club, or the season code that maps two clubs of the data to one) is not found yet.
+  0x6dd3c1). No box came in these legs. The 2016, 2020 to 2024 and 2026 games have none. Cause (found 6 December):
+  a LOAN line of player_setup.cfg with an empty first club names a player whom staff.dat already puts at the loan
+  club, and TRANSFER_MANAGER::add_config_loan 0x8bf400 does not test it. Fixed on claude/fix-f117-f118 (row F117).
 - F118, `contract_no_club`: the same new games start with staff who hold a main contract, have no club (+0x39) and
   sit in no squad slot of the contract's club: 89034 (2017), 35397 and 88103 (2018), 948 and 8249 (2019), 110326
   (2025); staff 68974 (2025) sits in the squad of Chernomorets Novorossijsk with no club. A path that reads +0x39 of
-  such a player (club_get_linked_b_team 0x540a50 from 0x8d128d, F018) would stop at Database..cpp 17353.
+  such a player (club_get_linked_b_team 0x540a50 from 0x8d128d, F018) would stop at Database..cpp 17353. Cause
+  (found 6 December): a LOAN line with an empty first club finds a coach of the player's name (0x7a50f0), and
+  Injury::init_squad_fitness 0x62a920 clears the club of that "player" in the loan club's squad. A LOAN line to a
+  club with no nation gives the same state at the next load of a save (load_database 0x528540, 0x52d23c..0x52d29b):
+  the night fan-out of 6 December stopped at Database..cpp 17353 (0x540ab4) in September 2011 from it. Fixed on
+  claude/fix-f117-f118 (row F118).
 
 Both states are on the first day of the game, so they come from the new-game setup, not from play.
 
@@ -254,5 +260,5 @@ mining table with the source line of each row). The table below is the same regi
 | F114 | search_eng..cpp 881 | Not stated. Text typed in the Filter box of the News screen raised the box. | Fixed in 0.7.3: text in the news filter gives results and no box. | none |
 | F115 | crash: game closes during Processing Competitions advancing to 18 June 2008 | Not known. Not reproduced in about 20 test games from 2001 and 2006 starts past 18 to 21 June 2008. The save of 17 June 2008 was not examined in the sources. | open | none |
 | F116 | crash: game exits at save; save then loads with index..cpp 5809 | Saving a season game crashed, most often at the first save of a 2002/03 game with several nations and at an autosave on Linux. The save it left lacked its season part and gave index..cpp 5809 at its load (see F082). | Fixed in 0.6.1: the season data goes into the save before the old save is replaced, and a save that a crash cut short says so. | none |
-| F117 | none yet (state of match_man..cpp 1225) | A new game starts with players whose loan contract (+4 of [0xae2d0c] + id * 79) is with the club of their main contract (+0): Portimonense staff 42000 (2017), Chicago Fire 3395 and NK Rudes 56963 (2018), Sangju Sangmu 61861 and Dalian Yifang 32642 (2019), Sasso Marconi 50163 and Brito SC 31132 (2025). sign_loan_contract 0x4d01e0 adds a loanee to the loan club's squad and keeps him in his own, so each sits in two slots of one squad (+0xd7). | open | loan_own_club, squad_twice |
-| F118 | none yet (state of Database..cpp 17353) | A new game starts with staff who hold a main contract (contract index +0 of [0xae2d0c] + id * 79) but no club (+0x39 null) and sit in no squad slot of the contract's club: staff 89034 with club 2959 (2017), 35397 and 88103 (2018), 948 and 8249 (2019), 110326 with club 4226 and 68974 (2025; 68974 sits in the squad of Chernomorets Novorossijsk). | open | contract_no_club, squad_no_club |
+| F117 | none yet (state of match_man..cpp 1225) | A new game starts with players whose loan contract (+4 of [0xae2d0c] + id * 79) is with the club of their main contract (+0): Portimonense staff 42000 (2017), Chicago Fire 3395 and NK Rudes 56963 (2018), Sangju Sangmu 61861 and Dalian Yifang 32642 (2019), Sasso Marconi 50163 and Brito SC 31132 (2025). sign_loan_contract 0x4d01e0 adds a loanee to the loan club's squad and keeps him in his own, so each sits in two slots of one squad (+0xd7). | Branch claude/fix-f117-f118: add_config_loan 0x8bf400 leaves a loan to the player's own club (0x8bf4fd). | loan_own_club, squad_twice |
+| F118 | none yet (state of Database..cpp 17353) | A new game starts with staff who hold a main contract (contract index +0 of [0xae2d0c] + id * 79) but no club (+0x39 null) and sit in no squad slot of the contract's club: staff 89034 with club 2959 (2017), 35397 and 88103 (2018), 948 and 8249 (2019), 110326 with club 4226 and 68974 (2025; 68974 sits in the squad of Chernomorets Novorossijsk). | Branch claude/fix-f117-f118: the LOAN lookup 0x7a50f0 with no club takes a row with player data; no config loan to a club with no nation. | contract_no_club, squad_no_club |

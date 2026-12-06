@@ -252,6 +252,38 @@ Cottbus II held one player in two squad slots on day 206 of 2007, and pick_team 
 208. Here a wrap of toggle_squad_placement (original_faults.c) leaves a player alone in those two moves while he is on
 loan from one side of a linked pair to the other. A move that the human makes is not changed.
 
+A config loan to the player's own club (fault F117, group squad_loans). player_setup_apply_line 0x7a3a10 reads a
+LOAN line of player_setup.cfg: the player is looked up by name in the squad of the first club (0x7a50f0, the squad
++0xd7 and manager +0xcf of the club whose name matches), but a line with an empty first club ("LOAN" "Andrea" ""
+"Mazia" "" "Sasso Marconi 1924" in December 2025) makes 0x7a50f0 take the first staff row of the whole table with
+those names (0x7a52e1..0x7a536b). The loan club is the first club of the second name (0x7a4e22..0x7a4e6b).
+TRANSFER_MANAGER::add_config_loan 0x8bf400 then signs the loan (0x8bf5b4) after its tests of age, no loan yet, the
+dates and a main contract (0x8bf441..0x8bf50b), with no test that the loan club, or the B side it picks
+(club_get_linked_b_team 0x540a50 at 0x8bf441), is the club the player already plays for. The Update Team databases
+from October 2017 on hold such lines for players that staff.dat already puts at the loan club (Emmanuel Hackman at
+Portimonense in October 2017, Andrea Mazia at Sasso Marconi 1924 in December 2025), and some name one club twice
+(The Town FC in December 2025). Since the dates of player_setup.cfg move into a season game (open item 229,
+player_setup.c) these loans are signed, and sign_loan_contract 0x4d01e0 adds the player to the loan club's squad a
+second time (0x4d041f), so a new game of 2017, 2018, 2019 or 2025 starts with players in two slots of one squad
+(match_man..cpp 1225, daily checks loan_own_club and squad_twice). Here add_config_loan leaves such a line before
+it changes anything (0x8bf4fd, before the contract end moves at 0x8bf511): the player keeps the contract that
+staff.dat gives him.
+
+A config loan of a staff member who is not a player (fault F118, group squad_loans). The same empty first club makes
+0x7a50f0 take the first staff row with the line's names whatever his job: "LOAN" "Marius" "" "Wolf" ""
+"Eintracht Frankfurt" (October 2017) finds a coach at NK Maksimir Zagreb, "LOAN" "Luciano" "" "Herrera" ""
+"Newell's Old Boys" (December 2025) a coach at a Cayman Islands club. The loan puts him in the loan club's squad as a
+player (0x4d041f), and Injury::init_squad_fitness 0x62a920 (0x5cccaa) takes every squad slot with no player data
+(+0x61) out and clears the club +0x39 of such a "player" (0x62aa5d..0x62aa93). He keeps his main contract and has no
+club (Database..cpp 17353, daily check contract_no_club). A wrap of 0x7a50f0 (original_faults.c), for the LOAN call
+at 0x7a4d4c with no club, takes the first row with those names that has player data, or nobody. A LOAN line to a club
+with no nation (+0x53) gives the same state one load later: "LOAN" "Dawid" "" "Janczyk" "PFC Olexandria"
+"Alexandria" (September 2011 ODB) sets his club +0x39 to Alexandria and keeps him in the squad of PFC Olexandria, and
+at each load of a save load_database 0x528540 takes a staff member out of a club with no nation (0x52d23c..0x52d29b),
+as the new game's own load does before the loans. add_config_loan leaves such a line too (the same patch at
+0x8bf4fd), so the player stays at his own club; the night fan-out of 6 December stopped at Database..cpp 17353 at
+0x540ab4 in September 2011 from it.
+
 A club in two key ids (open item 295, group club_keys). remap_club_key_id 0x60ba80 rewrites only the first key id that
 holds a row, so the second key id of C.D. Logrones, C.D. Logrones B, C.D. Badajoz and C.D. Badajoz B keeps its old row
 after database_trim_club_table 0x5267c0 (call 0x526d94). The stale key id then names another club, and
@@ -344,6 +376,8 @@ INSNS = {
     0x777401: ("mov esi, dword ptr [edi + 0x39]", "if ((int8_t)R8(esp + 0x13u) >= 0x32) goto L_77748b; esi = R32(edi + 0x39u);"),
     0x526D99: ("add esp, 8", "rt_club_key_twins(R32(esp), R32(esp + 4u), eax); esp += 8u;"),
     0x4CC03D: ("mov ecx, dword ptr [0xb74350]", "rt_squad_move_set(R32(esp + 0x10u), esi, edi == ebx); ecx = R32(0xb74350u);"),
+    0x8BF4FD: ("mov ecx, dword ptr [0xae1050]",
+               "if (rt_config_loan_refused(edi, R32(esp + 0x10u), R32(esp + 0x8cu))) goto L_8bf66a; ecx = R32(0xae1050u);"),
     # Issue 132, log only (no change of the game): HolFirst::set_club_progress 0x5f73d0 (vtable 0x96b86c slot +0x68)
     # writes progress bytes +0x73..+0x75 of the club's Comp_Stats entry, which Comp_Stats::find_club_entry 0x4a4850
     # gives or NULL. The first lookup (call 0x5f73e1) is read at 0x5f742e, the Eredivisie one (call 0x5f74a7)
