@@ -859,6 +859,8 @@ if(NOT WIN32)
     add_test(NAME cross_season COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/cross_season_test.py")
     # The test plan from a change (speed track H10), without a game: tests/seasons/test_plan_test.py.
     add_test(NAME test_plan COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/test_plan_test.py")
+    # The sharded sweep (speed track H13), without a game: tests/seasons/sweep_test.py.
+    add_test(NAME sweep COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/sweep_test.py")
     # The network scripts watch the address their games meet on (item 216): tests/smoke/address_watch_test.py.
     add_test(NAME address_watch COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/smoke/address_watch_test.py")
     # A rules report run with --year and no --database plays the season database of its expected files (item 129).
