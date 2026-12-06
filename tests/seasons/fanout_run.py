@@ -306,7 +306,7 @@ def import_checkpoints(folders, ckpt, first, last, all_options=False):
     for year, src, opts in sorted(found, key=lambda x: x[0]):
         if cp_name(year) in have or (opts and not all_options):
             continue
-        shutil.copyfile(src, os.path.join(ckpt, cp_name(year)))
+        sr.copy_save(src, os.path.join(ckpt, cp_name(year)))
         have.add(cp_name(year))
         with open(os.path.join(ckpt, "sources.tsv"), "a") as f:
             f.write(f"{year}\t{src}\t{';'.join(opts) or 'default options'}\t"
@@ -476,7 +476,7 @@ def make_checkpoints(o):
         if r["result"] != "ok":
             print(f"FAIL  {leg.kind} leg {leg.year}: {r['result']} ({work})")
             return 1
-        shutil.move(r["save"], leg.out)
+        sr.copy_save(r["save"], leg.out, move=True)
         drop_user(work)
         if leg.kind == "load":
             years.append(leg.year)
@@ -511,7 +511,7 @@ def new_checkpoints(o, years):
         print(f"new game {year} -> {cp_name(year)}: {r['result']} after {r['seconds']:.0f} s"
               f"{': ' + r['box'] if r['box'] else ''}", flush=True)
         if r["result"] == "ok":
-            shutil.move(r["save"], leg.out)
+            sr.copy_save(r["save"], leg.out, move=True)
             drop_user(work)
             with lock, open(os.path.join(folder, "sources.tsv"), "a") as f:
                 f.write(f"{year}\tnew game that starts in {year} ({os.path.basename(o['program'])})\tdefault options\t"
@@ -598,7 +598,7 @@ def fanout(o):
         print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: {r['result']} after {r['seconds']:.0f} s"
               f"{': ' + r['box'] if r['box'] else ''} (save matches next checkpoint: {match})", flush=True)
         if r["result"] == "ok" and cp_name(leg.year + 1) not in os.listdir(folder) and leg.save_days is not None:
-            shutil.copyfile(r["save"], nxt)                       # --handoff: this save is the next checkpoint
+            sr.copy_save(r["save"], nxt)                       # --handoff: this save is the next checkpoint
             with open(os.path.join(folder, "sources.tsv"), "a") as f:
                 f.write(f"{leg.year + 1}\tsave of the fan-out leg {leg.year} ({os.path.basename(o['program'])})\t"
                         f"default options\t{time.strftime('%Y-%m-%d %H:%M')}\n")

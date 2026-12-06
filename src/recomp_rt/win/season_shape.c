@@ -4,6 +4,7 @@
 #include "season_rules.h"
 #include "season_sizes_arg.h"
 #include "season_split.h"
+#include "../host.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,4 +155,107 @@ void season_shape_key(uint32_t comp, const char *file, int kind, int season, cha
     int at = snprintf(out, n, "%s", structure);
     for (int i = 0; i < np && at >= 0 && (size_t)at < n; i++) at += snprintf(out + at, n - (size_t)at, " %s", pieces[i]);
     if (at < 0 || (size_t)at >= n) lost++;
+}
+
+/* ---- Across a save and its load (season_shape.h) ---- */
+
+typedef struct { FILE *f; int written; } SaveAt;
+
+static void save_object(uint32_t obj, const char *slot, void *ctx)
+{
+    SaveAt *at = ctx;
+    for (int i = 0; i < note_count; i++)
+        if (notes[i].comp == obj) {
+            fprintf(at->f, "%s\t%d\t%d\t%s\t%s\n", slot, notes[i].season, notes[i].structure, notes[i].word,
+                    notes[i].piece);
+            at->written++;
+        }
+}
+
+static char *shapes_path(const char *host)
+{
+    size_t n = strlen(host) + sizeof ".shapes";
+    char *p = malloc(n);
+    if (p) snprintf(p, n, "%s.shapes", host);
+    return p;
+}
+
+void season_shape_save(const char *host)
+{
+    if (!shape_on || !host) return;
+    char *path = shapes_path(host);
+    if (!path) return;
+    FILE *f = host_fopen(path, "w");
+    if (!f) {
+        fprintf(stderr, "recomp: format: cannot write %s\n", path);
+        lost++;
+        free(path);
+        return;
+    }
+    SaveAt at = {f, 0};
+    fprintf(f, "#bosman-shapes\t1\n");
+    season_report_each_object(save_object, &at);
+    fclose(f);
+    fprintf(stderr, "recomp: format: %d shape notes written to %s\n", at.written, path);
+    free(path);
+}
+
+typedef struct { const char *slot; uint32_t obj; } FindAt;
+
+static void find_slot(uint32_t obj, const char *slot, void *ctx)
+{
+    FindAt *at = ctx;
+    if (!at->obj && !strcmp(slot, at->slot)) at->obj = obj;
+}
+
+void season_shape_load(const char *host)
+{
+    if (!shape_on) return;
+    note_count = 0;                     /* the notes of the objects before the load name no object of this game */
+    char *path = host ? shapes_path(host) : NULL;
+    FILE *f = path ? host_fopen(path, "r") : NULL;
+    if (!f) {
+        fprintf(stderr, "recomp: format: the save has no shape notes (%s): the pieces that a set-up noted before the "
+                "save are not in the report\n", path ? path : "?");
+        free(path);
+        return;
+    }
+    static char line[PIECE_MAX + 128];
+    int read = 0, missing = 0;
+    if (!fgets(line, sizeof line, f) || strncmp(line, "#bosman-shapes\t1\n", 17)) {
+        fprintf(stderr, "recomp: format: %s is not a shape notes file\n", path);
+        lost++;
+    } else {
+        while (fgets(line, sizeof line, f)) {
+            line[strcspn(line, "\r\n")] = 0;
+            char *cell[5];
+            int k = 0;
+            for (char *p = line; k < 5; k++) {
+                cell[k] = p;
+                char *tab = k < 4 ? strchr(p, '\t') : NULL;
+                if (k < 4 && !tab) break;
+                if (tab) *tab = 0, p = tab + 1;
+            }
+            if (k < 5) {
+                lost++;
+                continue;
+            }
+            FindAt at = {cell[0], 0};
+            season_report_each_object(find_slot, &at);
+            if (!at.obj) {
+                if (!missing) fprintf(stderr, "recomp: format: the shape notes name slot %s, which holds no object\n",
+                                      cell[0]);
+                missing++;
+                lost++;
+                continue;
+            }
+            int structure = atoi(cell[2]);
+            /* note_text keys a structure note by "structure"; the file holds that key as the word */
+            note_text(at.obj, atoi(cell[1]), structure ? "structure" : cell[3], cell[4], structure);
+            read++;
+        }
+    }
+    fclose(f);
+    fprintf(stderr, "recomp: format: %d shape notes read from %s%s\n", read, path, missing ? ", some lost" : "");
+    free(path);
 }

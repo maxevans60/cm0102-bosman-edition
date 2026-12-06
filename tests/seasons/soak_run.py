@@ -164,11 +164,24 @@ def new_game_leg(o, work, save_days):
                                        os.path.join(work, "stderr.txt"), o["timeout"]))
 
 
+SHAPES = ".shapes"   # the shape notes of a save (season_shape_save): the format-row check of a loaded leg needs them
+
+
+def copy_save(src, dst, move=False):
+    """Copies (or moves) a save and its shape notes file <save>.shapes, if it has one. Without the notes a leg that
+    loads the save reports no piece that a set-up noted before the save, and its format rows fail (season_shape.h)."""
+    (shutil.move if move else shutil.copyfile)(src, dst)
+    if os.path.exists(src + SHAPES):
+        (shutil.move if move else shutil.copyfile)(src + SHAPES, dst + SHAPES)
+    elif os.path.exists(dst + SHAPES):
+        os.remove(dst + SHAPES)
+
+
 def load_leg(o, work, save, save_days):
     import fixtures
     user, home, shots = folders(work)
     settings(user, o["rules"], o["database"], o.get("option", "3.9.68"))
-    shutil.copyfile(save, os.path.join(user, "soak.sav"))
+    copy_save(save, os.path.join(user, "soak.sav"))
     # The save was made on holiday, so the loaded game goes on by itself and shows no first news to wait for.
     load = smoke_run.without_intro_click(fixtures.LOAD_STEPS)
     steps = [x for x in load if x != "wait first-news"] + [f"{o['timeout'] * 1000} quit"]

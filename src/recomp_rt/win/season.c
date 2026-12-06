@@ -43,6 +43,7 @@
 #include "real_players.h"
 #include "player_log.h"
 #include "save_part.h"
+#include "season_shape.h"
 #include "../host.h"
 
 #include <fcntl.h>
@@ -319,6 +320,10 @@ RT_WRAP(0082e430, save_game)
     o_0082e430();
     saving = 0;
     if (save_too_big() || rt_unwinding) return;
+    if (cpu.eax == 1 && season_shape_on()) {    /* the format-row check: the notes go next to the save */
+        char shapes_host[2048];
+        if (win_existing_file(path, shapes_host, sizeof shapes_host)) season_shape_save(shapes_host);
+    }
     if (cpu.eax != 1 || !parts_needed() || part_added) return;
     /* A part is not in the file yet: a save that did not reach its last part, or an add that failed. */
     char host[2048];
@@ -532,6 +537,7 @@ RT_WRAP(0082a9c0, load_game)
     if (rt_unwinding) return;
     if (cpu.eax) {
         game_on = 1;
+        season_shape_load(found ? host : NULL);     /* the format-row check: the notes of the save, by slot */
         season_change_loaded();
         season_calendar_log_entry("load");
         season_move_log_entries("load");

@@ -301,12 +301,12 @@ static void write_clubs(int season, const char *phase)
     }
 }
 
-static void write_season(int season, const char *phase)
+/* Each competition object of the report in report order, with its slot: t<i> for the object table (0xadadfc, count
+ * 0xadadf8), then e<entry>.<k> for an object of the league table entries (0xb63d60) that the object table does not
+ * hold. A slot names the same object after a save and its load: the load builds both tables in the order of the
+ * save. The shape notes go into a file next to a save by slot (season_shape_save, season_shape_load). */
+void season_report_each_object(void (*fn)(uint32_t obj, const char *slot, void *ctx), void *ctx)
 {
-    int y = 0, m = 0, d = 0;
-    win_game_date(&y, &m, &d);
-    fprintf(report, "season\t%d\t%s\t%04d-%02d-%02d\t%d\t%s\n", season, phase, y, m, d, season_start_year(),
-            season_changing_rules() ? "on" : "off");
     static uint32_t seen[MAX_COMPS];
     int nseen = 0;
     uint32_t table = rd32(g_mem, COMP_TABLE);
@@ -317,7 +317,7 @@ static void write_season(int season, const char *phase)
         if (!readable(obj)) continue;
         if (nseen < MAX_COMPS) seen[nseen++] = obj;
         snprintf(slot, sizeof slot, "t%d", i);
-        write_comp(report, season, phase, slot, obj);
+        fn(obj, slot, ctx);
     }
     for (uint32_t e = 0; e < ENTRY_COUNT; e++) {
         uint32_t entry = ENTRIES + e * ENTRY_SIZE;
@@ -331,9 +331,27 @@ static void write_season(int season, const char *phase)
             if (dup) continue;
             if (nseen < MAX_COMPS) seen[nseen++] = obj;
             snprintf(slot, sizeof slot, "e%u.%d", e, k);
-            write_comp(report, season, phase, slot, obj);
+            fn(obj, slot, ctx);
         }
     }
+}
+
+typedef struct { int season; const char *phase; } WriteAt;
+
+static void write_one(uint32_t obj, const char *slot, void *ctx)
+{
+    const WriteAt *at = ctx;
+    write_comp(report, at->season, at->phase, slot, obj);
+}
+
+static void write_season(int season, const char *phase)
+{
+    int y = 0, m = 0, d = 0;
+    win_game_date(&y, &m, &d);
+    fprintf(report, "season\t%d\t%s\t%04d-%02d-%02d\t%d\t%s\n", season, phase, y, m, d, season_start_year(),
+            season_changing_rules() ? "on" : "off");
+    WriteAt at = {season, phase};
+    season_report_each_object(write_one, &at);
     if (season_shape_lost())                        /* 0.7.4 slice 1: shape notes or keys lost (season_shape.h) */
         fprintf(report, "formatlost\t%d\t%s\t%d\n", season, phase, season_shape_lost());
     season_uefa_report(report, season, phase);      /* slice 22: the stages of the Champions League */

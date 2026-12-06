@@ -199,6 +199,11 @@ if(NOT WIN32)
     target_include_directories(heap_test PRIVATE src/recomp_rt)
     add_test(NAME heap COMMAND heap_test)
     # Fork branching of test runs (RECOMP_FORK, brief H3): seeds, paths, the folder copy and the new opens.
+    # The shape notes of the format-row check across a save and its load (a leg that loads a checkpoint).
+    add_executable(season_shape_save_test tests/seasons/test_season_shape_save.c src/recomp_rt/win/season_shape.c
+        src/recomp_rt/host/posix.c)
+    target_include_directories(season_shape_save_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    add_test(NAME season_shape_save COMMAND season_shape_save_test)
     add_executable(fork_plan_test tests/fork/test_fork_plan.c src/recomp_rt/win/fork_plan.c)
     target_include_directories(fork_plan_test PRIVATE src/recomp_rt/win)
     add_test(NAME fork_plan COMMAND fork_plan_test)
