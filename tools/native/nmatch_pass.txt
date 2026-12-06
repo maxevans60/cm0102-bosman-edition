@@ -41,9 +41,8 @@ inline 005b58e0
 inline 006c38f0
 inline 007103c0
 inline 00715f30
-# A1's functions (claude/nm-core2): copies here until that branch merges, then c_ calls
-inline 00717410
+# 0x6c38c0 (CM3_MATCH_ENGINE::get_player_position_word, the callee of A1's 0x717410) for the copies that call it
+# directly. A1's 0x717410 and 0x6c4130 (nmatch_pl.c, nmatch_eng.c) are called through c_.
 inline 006c38c0
-inline 006c4130
 # _CIpow 0x945ff0: takes st0 and st1, leaves the power (fxch, fstp at 0x945ff3, 0x945ff5, then 0x946012)
 x87 00945ff0 -1

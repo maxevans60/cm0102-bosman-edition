@@ -90,6 +90,14 @@ void o_0059a5d0(void)
 void o_005999a0(void) { seen = (int32_t)rt_arg(0); }
 void o_0048e3e0(void) { seen = (int64_t)rd64(g_mem, cpu.esp + 8u); }
 void o_005986b0(void) { seen = (int64_t)rd64(g_mem, cpu.ecx); cpu.eax = seen > 5000000 ? 2 : 0; }
+/* The native switch of the AI transfer search (native.h): off in this test. */
+#include "native.h"
+int native_mode, native_in_child;
+uint8_t native_ok[NI_COUNT];
+void native_run(uint32_t addr, RtFn orig, RtFn adapter) { (void)addr; (void)adapter; orig(); }
+void a_005986b0(void) { }
+void a_00840d80(void) { }
+void a_0084b230(void) { }
 void o_0059cfa0(void)
 {
     if (rd32(g_mem, CLUB + 0x69u) && !g_mem[CLUB + 0x6du]) {        /* the sale of a stadium */
