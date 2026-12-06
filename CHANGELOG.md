@@ -2,6 +2,12 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.1 (not released)
+
+### Real formats of leagues
+
+- MLS from 2027-28: the format that MLS announced on 3 December 2026. The 30 clubs play in five divisions of six and one table, with no conferences. Each club plays its division rivals home and away and every other club once, 34 matches in all. The ten divisional matches make the Division Series table, and its five division winners go into a play-off of 16 with the 11 best other clubs of the one table. The first round and the quarter-finals have two legs, and the semi-finals and MLS Cup are one match at the higher seed. Later seasons keep this format. The 2027 Sprint Season and the move to a July to May season stay as in 0.8.0. The source does not say whether a level two-leg tie goes to extra time or straight to penalties: the game plays extra time and then penalties, with no away goals.
+
 ## 0.8.0 (pre-release)
 
 This release holds league, play-off and cup formats that were planned for 0.7.4, and the features that were planned for 0.8.0: a Rules tab with rule options, inflation, real new players, a Quick result button on match day, a Faster commentary step, new attribute colours and many screen options. It adds 37 rule options and 17 other lines to `settings.txt`. Every rule option is off by default.

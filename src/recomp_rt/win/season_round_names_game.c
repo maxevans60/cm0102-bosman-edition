@@ -19,6 +19,7 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_cups.h"
+#include "season_mls.h"
 #include "season_round_names.h"
 #include "season_sizes.h"
 #include "season_swe_groups.h"
@@ -82,6 +83,10 @@ RT_WRAP(004b4850, round_name)
      * "League Phase" in a season with a league phase (season_uefa.c). */
     if (!name && season && readable(buf) && size >= 2 && size <= 0x1000) {
         name = season_uefa_stage_name(context, season, code);
+        if (name) part = 0;
+    }
+    if (!name && readable(buf) && size >= 2 && size <= 0x1000) {
+        name = season_mls_stage_name(context, code);     /* the Division Series and one table of the MLS, 2027-28 */
         if (name) part = 0;
     }
     if (!name && readable(buf) && size >= 2 && size <= 0x1000) {
