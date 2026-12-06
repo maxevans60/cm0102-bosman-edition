@@ -2,7 +2,7 @@
 src/recomp_rt/win/original_faults.c). The fixes act in every game, the base game too. The test switch
 RECOMP_ORIGINAL_FAULTS=keep turns them all off. "keep:managers", "keep:money", "keep:age", "keep:olympics",
 "keep:ire_super", "keep:nsl", "keep:holiday", "keep:callups", "keep:wc_pots", "keep:confed", "keep:club_regulars",
-"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys" or "keep:callup_counts" (or a list:
+"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts" or "keep:squad_twice" (or a list:
 "keep:money,age") turns off one group or more.
 
 National managers (fault 26, Q23). `club_can_be_managed` 0x544820 takes a senior national team (club id from club
@@ -303,6 +303,17 @@ find_new_fixture_date 0x5ab510 moved its AFC Champions League first leg of 30 Au
 12 September, with 5 of its players in Japan's squad. Here the end of the loop (0x777426) goes back once to the write
 of a run (0x7772f7) with the club of the open run, and the write leaves at 0x777401, where the slot counter at
 esp + 0x13 is 50 only on that pass. Test: tests/seasons/callup_counts_run.py.
+
+One player in two slots of a club squad (fault F322, group squad_twice). database_add_staff_to_club 0x53bd10 puts a
+player (job 0xb) in the first empty slot of club +0xd7 (0x53bfcf..0x53bff7) with no test that a slot holds him
+already, and MATCH_MAN::pick_team 0x6dbc50 stops at its duplicate test (0x6dd3c1, box match_man..cpp 1225) at each
+match of that club. A forum save of 15 October 2156 held a player in slots 8 and 20 of Agios Nikolaos: one contract
+there (no loan), his only moves a free signing at Chania (January 2155) and a transfer from Chania (agreed 9 June,
+moved 11 June 2156). The path that added him twice is not known: the probe below logged no such add in three summers
+from the night checkpoints (2005, 2012, 2020) nor in ten months of that save. The load repair (original_faults.c,
+rt_squad_twice_repair, called by the load wrap of 0x82a9c0 in season.c) clears a second slot, so a save that holds the
+state plays again. The probe at 0x53bfcf only reads: with RECOMP_SQUAD_ADD_LOG=1 or RECOMP_CHECKS it logs an add of a
+player to a squad that holds him, with the callers. Test: tests/seasons/squad_twice_run.py.
 """
 
 # address: (the instruction in the original, C code)
@@ -378,6 +389,8 @@ INSNS = {
     0x4CC03D: ("mov ecx, dword ptr [0xb74350]", "rt_squad_move_set(R32(esp + 0x10u), esi, edi == ebx); ecx = R32(0xb74350u);"),
     0x8BF4FD: ("mov ecx, dword ptr [0xae1050]",
                "if (rt_config_loan_refused(edi, R32(esp + 0x10u), R32(esp + 0x8cu))) goto L_8bf66a; ecx = R32(0xae1050u);"),
+    # Fault F322 probe, log only (RECOMP_SQUAD_ADD_LOG=1): an add of a player to a squad that already holds him.
+    0x53BFCF: ("lea ecx, [esi + 0xd7]", "rt_squad_add_seen(esi, edi, esp); ecx = esi + 0xd7u;"),
     # Issue 132, log only (no change of the game): HolFirst::set_club_progress 0x5f73d0 (vtable 0x96b86c slot +0x68)
     # writes progress bytes +0x73..+0x75 of the club's Comp_Stats entry, which Comp_Stats::find_club_entry 0x4a4850
     # gives or NULL. The first lookup (call 0x5f73e1) is read at 0x5f742e, the Eredivisie one (call 0x5f74a7)

@@ -2,7 +2,7 @@
  * every game, the base game too (Q23, Q24, Q27). The test switch RECOMP_ORIGINAL_FAULTS turns them off: "keep" all
  * of them, "keep:" with a list of groups some of them ("keep:money,age"). The groups are managers, money, age,
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
- * club_keys and callup_counts. */
+ * club_keys, callup_counts and squad_twice. */
 #include "win.h"
 #include "inflation.h"
 #include "season.h"
@@ -20,7 +20,7 @@
 #define NATION_COUNT 0xae2350u
 
 enum { MANAGERS, MONEY, AGE, OLYMPICS, IRE_SUPER, NSL, HOLIDAY, CALLUPS, WC_POTS, CONFED, CLUB_REGULARS, MATCH_NUMBERS,
-       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, GROUPS };
+       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, GROUPS };
 
 static int fixes_on_group(int group)
 {
@@ -29,7 +29,7 @@ static int fixes_on_group(int group)
         static const char *const names[GROUPS] = {"managers", "money", "age", "olympics", "ire_super", "nsl",
                                                    "holiday", "callups", "wc_pots", "confed", "club_regulars",
                                                    "match_numbers", "squad_moves", "squad_loans", "club_keys",
-                                                   "callup_counts"};
+                                                   "callup_counts", "squad_twice"};
         const char *v = getenv("RECOMP_ORIGINAL_FAULTS");
         if (v && strcmp(v, "keep") && strncmp(v, "keep:", 5))
             fprintf(stderr, "recomp: RECOMP_ORIGINAL_FAULTS=%s is not keep or keep:<groups>: every fix acts\n", v);
@@ -42,7 +42,7 @@ static int fixes_on_group(int group)
                 fprintf(stderr,
                         "recomp: RECOMP_ORIGINAL_FAULTS: unknown group %.*s (managers, money, age, olympics, "
                         "ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, "
-                        "squad_moves, squad_loans, club_keys, callup_counts)\n",
+                        "squad_moves, squad_loans, club_keys, callup_counts, squad_twice)\n",
                         (int)n, p);
         }
         for (int g = 0; g < GROUPS; g++) {
@@ -1258,4 +1258,61 @@ void rt_squad_loan_test(void)
         if (rt_unwinding) return;
     }
     fprintf(stderr, "recomp: squad loan test: done, %d loans\n", down + up);
+}
+
+/* Fault F322 probe, test only: RECOMP_SQUAD_ADD_LOG=1, or the daily checks RECOMP_CHECKS (checks.c), so that each
+ * check run names the path when the state comes again. database_add_staff_to_club 0x53bd10 puts a player (job 0xb) in
+ * the first empty slot of club +0xd7 (0x53bfcf..0x53bff7) and does not test whether a slot holds him already. Here, at
+ * 0x53bfcf, a line names such an add: the day, the club, the staff id, the caller (the return address at esp + 0x210
+ * after the two pushes at 0x53bd16 and 0x53bd20) and the values on the stack that look like game code. The game is the
+ * same with it on: it only reads. */
+void rt_squad_add_seen(uint32_t club, uint32_t staff, uint32_t esp)
+{
+    static int on = -1;
+    if (on < 0) on = getenv("RECOMP_SQUAD_ADD_LOG") != NULL || getenv("RECOMP_CHECKS") != NULL;
+    if (!on || !club || !staff) return;
+    int slot = -1;
+    for (uint32_t k = 0; k < 50u && slot < 0; k++)
+        if (rd32(g_mem, club + 0xd7u + 4u * k) == staff) slot = (int)k;
+    if (slot < 0) return;
+    fprintf(stderr, "recomp: squad add twice: day %d of %d: club %u '%.50s' staff %u already in slot %d, his club %#x, "
+            "caller %#x, stack:", (int16_t)rd16(g_mem, 0xae2c90u), (int16_t)rd16(g_mem, 0xae2c92u), rd32(g_mem, club),
+            (const char *)(g_mem + club + 4u), rd32(g_mem, staff), slot, rd32(g_mem, staff + 0x39u),
+            rd32(g_mem, esp + 0x210u));
+    for (uint32_t k = 0; k < 300; k++) {
+        uint32_t v = rd32(g_mem, esp + 4 * k);
+        if (v >= 0x401000u && v < 0x944000u) fprintf(stderr, " %#x", v);
+    }
+    fprintf(stderr, "\n");
+}
+
+/* Fault F322, the repair at load (group squad_twice). A save of a game that reached the state before the fix holds one
+ * player in two slots of a club squad (club +0xd7, 50 slots), and MATCH_MAN::pick_team 0x6dbc50 stops at its duplicate
+ * test (0x6dd3c1, match_man..cpp 1225) at each match of that club. After a load (load_game 0x82a9c0, season.c) each
+ * later slot that holds a player of an earlier slot is cleared, and the slots after it move up one, so the squad has no
+ * gap: database_add_staff_to_club 0x53bd10 fills the first empty slot (0x53bfd5). The player keeps his first slot, his
+ * club (+0x39) and his contracts. A save with no such squad is the same. */
+void rt_squad_twice_repair(void)
+{
+    if (!fixes_on_group(SQUAD_TWICE)) return;
+    uint32_t clubs = rd32(g_mem, CLUBS), count = rd32(g_mem, CLUB_COUNT);
+    if (!clubs || count > 200000u) return;
+    int fixed = 0;
+    for (uint32_t c = 0; c < count; c++) {
+        uint32_t squad = clubs + c * CLUB_SIZE + 0xd7u;
+        for (uint32_t k = 1; k < 50u; k++) {
+            uint32_t p = rd32(g_mem, squad + 4u * k);
+            if (!p) continue;
+            uint32_t j = 0;
+            while (j < k && rd32(g_mem, squad + 4u * j) != p) j++;
+            if (j == k) continue;
+            fprintf(stderr, "recomp: load repair: club %u '%.50s' held staff %u in slots %u and %u; slot %u cleared "
+                    "(F322)\n", c, (const char *)(g_mem + clubs + c * CLUB_SIZE + 4u), rd32(g_mem, p), j, k, k);
+            for (uint32_t m = k; m + 1 < 50u; m++) wr32(g_mem, squad + 4u * m, rd32(g_mem, squad + 4u * (m + 1)));
+            wr32(g_mem, squad + 4u * 49u, 0);
+            k--;
+            fixed++;
+        }
+    }
+    if (fixed) fprintf(stderr, "recomp: load repair: %d squad slots cleared (F322)\n", fixed);
 }
