@@ -46,6 +46,7 @@ int season_cup_engine_field(uint32_t cup, uint32_t *clubs, int n, int want);
  * goes out before a named club. */
 int season_cup_engine_field_fit(uint32_t cup, uint32_t *clubs, int n, int total);
 int season_cup_engine_has_field(uint32_t cup);
+int season_cup_engine_report_clubs(uint32_t obj);
 void season_cup_engine_turn(uint32_t *clubs, int n);
 void season_cup_engine_log(uint32_t cup, const char *what);
 /* The day of a round record (+0 the draw, +3 the first match) as a serial day, and the other way. */

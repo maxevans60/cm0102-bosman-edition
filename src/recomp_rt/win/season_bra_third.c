@@ -267,6 +267,23 @@ static void sort_by_region(uint32_t *c, int n)
     }
 }
 
+/* The rules report (season_report.c): the clubs of the first phase of a season made here, or -1. The own table is only
+ * the first group (+0x3e), so a 2002 start showed 4 clubs for a Série C of 61. BraNatThird's vtable 0x967f00 is set by
+ * its constructor 0x42d2c0 at 0x42d307. */
+int season_bra_third_report_clubs(uint32_t obj)
+{
+    if (!readable(obj) || rd32(g_mem, obj) != 0x00967f00u) return -1;
+    const BraThirdForm *f = form_of(obj);
+    if (!f || f == &PLAIN || f->groups <= 1) return -1;
+    int n = 0;
+    for (int k = 0; k < f->groups; k++) {
+        uint32_t g = group_at(obj, k);
+        if (!readable(g)) return -1;
+        n += clubs_of(g);
+    }
+    return n;
+}
+
 int season_bra_third_clubs(int season)
 {
     if (!season_sizes_on()) return -1;
