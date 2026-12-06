@@ -81,46 +81,68 @@ static inline uint32_t staff_rec(uint32_t id) { return NR32(STAFF_TABLE) + id * 
 static inline uint32_t club_of(uint32_t contract) { return NR32(CLUB_TABLE) + NR32(contract + 4) * 0x245u; }
 /* The eax after fnstsw ax of the original: the upper half of the register and the status word with the x87 top as
  * the original has it there (the same as at the entry: every compare below pops what it loads). */
+/* The kept registers ebx, esi, edi and ebp as the original has them at a call (see make_club_bids below). */
+static inline void kept(uint32_t b, uint32_t s, uint32_t d, uint32_t p)
+{
+    cpu.ebx = b;
+    cpu.esi = s;
+    cpu.edi = d;
+    cpu.ebp = p;
+}
 static inline uint32_t with_status(uint32_t eax) { return (eax & 0xffff0000u) | (fstatus() & 0xffffu); }
 
 /* ---- 0x84b180 ---- */
 
-uint32_t n_0084b180(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t a2, uint32_t club)
+static uint32_t permit_check(uint32_t sp, uint32_t player, uint32_t club, uint32_t eb, uint32_t ep)
 {
-    (void)ra;
-    (void)ecx;
-    (void)a2;
     uint32_t nat = NR32(player + 0x1a);
     if (!nat) return cpu.eax & ~0xffu;                                     /* 0x84b18b..0x84b191 */
     uint32_t eax = NR32(club + 0x53);
     /* 0x84b19b..0x84b1b6: a nation with rule 0xe, a player of another nation and no EU passport (0x53d740). */
     if (NR8(eax + 0x76) == 0xe && nat != eax && NR32(player + 0x1e) != eax) {
+        kept(eb, player, club, ep);                                        /* esi 0x84b181, edi 0x84b194 */
         eax = c_0053d740(sp - 0x14u, 0x84b1b1u, nat, player, eax);
         if (!eax) {
             eax = NR32(player + 0x24);
             if (!eax && !NR8(player + 0x22)) return 0;                     /* 0x84b1bf..0x84b1ca */
             /* 0x84b1cd..0x84b1e5: the work permit test 0x8c7950 */
             const uint32_t a[5] = {player, NR32(club + 0x53), 0, 0, 0};
+            kept(eb, player, club, ep);
             return nx_call(f_008c7950, sp - 0x20u, 0x84b1e3u, NR32(TRANSFERS), 5, a);
         }
     }
     return (eax & ~0xffu) | 1u;                                            /* 0x84b1e8 */
 }
 
-/* ---- 0x84b6f0 ---- */
-
-uint32_t n_0084b6f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t contract, uint32_t buyer,
-                    uint32_t out)
+uint32_t n_0084b180(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t a2, uint32_t club)
 {
     (void)ra;
     (void)ecx;
+    (void)a2;
+    const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp;
+    NW32(sp - 4u, s);                                                      /* 0x84b180: push esi */
+    NW32(sp - 8u, d);                                                      /* 0x84b185: push edi */
+    uint32_t r = permit_check(sp, player, club, b, p);
+    kept(b, s, d, p);
+    return r;
+}
+
+/* ---- 0x84b6f0 ---- */
+
+/* ebx out (0x84b6f1), ebp slot (0x84b70a), esi contract (0x84b6f7), edi buyer (0x84b721) at every call. */
+#define KEPT_6F0() kept(out, contract, buyer, slot)
+
+static uint32_t compensation_deal(uint32_t sp, uint32_t slot, uint32_t contract, uint32_t buyer, uint32_t out)
+{
     NW32(out, 0);                                                          /* 0x84b6fe */
     if (!contract || !slot || NR8(contract + 0x49)) return 1;              /* 0x84b704..0x84b71b */
     {
         const uint32_t a[3] = {buyer, 0, 0};
+        KEPT_6F0();
         if (!nx_call(f_00868210, sp - 0x20u, 0x84b731u, contract, 3, a)) {
             /* 0x84b735..0x84b77a: the fee of 0x8d0780 below the value at staff +0x52 */
             const uint32_t b[3] = {staff_rec(NR32(contract)), buyer, 0};
+            KEPT_6F0();
             uint32_t fee = nx_call(f_008d0780, sp - 0x20u, 0x84b756u, NR32(TRANSFERS), 3, b);
             NW32(out, fee);
             return (int32_t)fee < (int32_t)NR32(staff_rec(NR32(contract)) + 0x52) ? 1u : 0u;
@@ -129,13 +151,16 @@ uint32_t n_0084b6f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
     /* 0x84b77d..0x84b7de */
     {
         const uint32_t a[1] = {staff_rec(NR32(contract))};
+        KEPT_6F0();
         if (!nx_call(f_008d0a70, sp - 0x18u, 0x84b79cu, NR32(TRANSFERS), 1, a)) return 0;
     }
     const uint32_t b[3] = {staff_rec(NR32(contract)), buyer, 1};
+    KEPT_6F0();
     uint32_t fee = nx_call(f_008d0780, sp - 0x20u, 0x84b7c7u, NR32(TRANSFERS), 3, b);
     NW32(out, fee);
     if ((int32_t)fee > (int32_t)NR32(staff_rec(NR32(contract)) + 0x52)) return 0;
     /* 0x84b7e4..0x84b7fb: the contract state 0x867d30, tables 0x84b8a0 (byte) and 0x84b888 */
+    KEPT_6F0();
     int32_t k = (int8_t)nx_call(f_00867d30, sp - 0x14u, 0x84b7ebu, contract, 0, NULL);
     if ((uint32_t)k > 0xeu) return 0;
     static const uint8_t idx[15] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5};
@@ -149,13 +174,29 @@ uint32_t n_0084b6f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
     return a2 > b2 ? 1u : 0u;
 }
 
-/* ---- 0x84af00 ---- */
-
-uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uint32_t player, uint32_t off_lo,
-                    uint32_t off_hi, uint32_t buyer, uint32_t ask_lo, uint32_t ask_hi, uint32_t loan)
+uint32_t n_0084b6f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t contract, uint32_t buyer,
+                    uint32_t out)
 {
     (void)ra;
     (void)ecx;
+    const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp;
+    NW32(sp - 4u, b);                                                      /* 0x84b6f0..0x84b6fb: the pushes */
+    NW32(sp - 8u, p);
+    NW32(sp - 0xcu, s);
+    NW32(sp - 0x10u, d);
+    uint32_t r = compensation_deal(sp, slot, contract, buyer, out);
+    kept(b, s, d, p);
+    return r;
+}
+
+/* ---- 0x84af00 ---- */
+
+/* ebx seller (0x84af07), ebp player (0x84af0c); esi and edi as noted at each call. */
+static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, uint32_t off_lo, uint32_t off_hi,
+                                 uint32_t buyer, uint32_t ask_lo, uint32_t ask_hi, uint32_t loan, uint32_t es,
+                                 uint32_t ed)
+{
+    kept(seller, es, ed, player);
     const uint32_t con = c_004cf5f0(sp - 0x1cu, 0x84af19u, NR32(CONTRACTS), player, seller);
     uint32_t eax = con;
     if (!seller) return eax & ~0xffu;                                       /* 0x84af1d */
@@ -164,11 +205,13 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
     if (!con || (NR8(con + 0x35) & 0x3f) != 2) return (uint8_t)loan ? 2u : 0u;   /* 0x84b162..0x84b171 */
     if ((uint8_t)loan) {
         /* 0x84af6d..0x84b022: a loan. */
+        kept(seller, es, con, player);                                     /* edi 0x84af1b */
         eax = c_00600a50(sp - 0x28u, 0x84af72u, 0, seller, 0, 1, 0, 0);
         if (eax) return eax & ~0xffu;
         eax = c_00544590(sp - 0x1cu, 0x84af84u, 0, player, 0);
         if (eax) {
             int32_t f1 = (int16_t)NR16(NR32(player + 0x61) + 0xb);
+            NW32(sp + 0x20u, (uint32_t)(int32_t)(int16_t)NR16(buyer + 0x80));   /* 0x84af9d, 0x84afa5: scratch */
             double a = (double)(int16_t)NR16(buyer + 0x80) * 1.25, b = (double)f1;
             fcompare(a, b);
             eax = with_status((uint32_t)f1);
@@ -184,6 +227,7 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
         }
         /* 0x84afd6..0x84b016 */
         int32_t f1 = (int16_t)NR16(NR32(player + 0x61) + 0xb);
+        NW32(sp + 0x20u, (uint32_t)(int32_t)(int16_t)NR16(buyer + 0x80));       /* 0x84afe4, 0x84afec: scratch */
         double b = (double)f1 * 0.75, a = (double)(int16_t)NR16(buyer + 0x80);
         fcompare(a, b);
         eax = with_status((uint32_t)f1);
@@ -196,13 +240,16 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
     /* 0x84b025..0x84b0e7: a transfer. The price. */
     uint32_t price, s30 = 0;
     int have30 = 0;
+    kept(seller, es, con, player);
     eax = c_00600a50(sp - 0x28u, 0x84b02au, 0, seller, 0, 1, 0, 0);
     if (eax) {
         const uint32_t a[3] = {seller, buyer, player};
         uint32_t v = nx_call(f_004d42d0, sp - 0x20u, 0x84b043u, NR32(CONTRACTS), 3, a);
         price = (uint32_t)ft((double)(int32_t)v * 0.8);
         s30 = price;
+        NW32(sp + 0x20u, s30);                     /* [esp + 0x30], the argument slot of loan: 0x84b043, 0x84b05a */
         have30 = 1;
+        kept(seller, price, con, player);                                  /* esi 0x84b056 */
         eax = nx_call(f_00867b50, sp - 0x14u, 0x84b063u, con, 0, NULL);
         if (!eax) {
             uint32_t m = c_0053ca90(sp - 0x18u, 0x84b071u, 0, seller);
@@ -215,6 +262,7 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
                 if (o == 2) {
                     price = NR32(player + 0x52);                           /* 0x84b0a8 */
                     s30 = price;
+                    NW32(sp + 0x20u, s30);                                 /* 0x84b0e7 */
                 }
             }
         }
@@ -226,16 +274,19 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
             price = NR32(player + 0x52);
         else {
             const uint32_t a[6] = {seller, buyer, player, 0, 1, 1};
+            kept(seller, ask_lo, con, player);                             /* esi 0x84b0b1 */
             price = nx_call(f_004d1600, sp - 0x2cu, 0x84b0e5u, NR32(CONTRACTS), 6, a);
         }
         s30 = price;
         have30 = 1;
+        NW32(sp + 0x20u, s30);                                             /* 0x84b0e7 */
     }
     if (!have30) native_fatal(0x84b0ebu, "no price");
     /* 0x84b0eb..0x84b0fc: an offer at or above the price: 0. */
     const int64_t offer = (int64_t)(((uint64_t)off_hi << 32) | off_lo);
     if (offer >= (int64_t)(int32_t)price) return price & ~0xffu;
     /* 0x84b0fe..0x84b13b */
+    kept(seller, price, off_hi, player);                                   /* esi 0x84b0e7, edi 0x84b0eb */
     eax = c_00600a50(sp - 0x28u, 0x84b10cu, 0, seller, 0, 1, 0, 0);
     if (eax) {
         eax = price - 0x16e360u;
@@ -250,6 +301,21 @@ uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uin
     fcompare(a, b);
     eax = with_status(eax);
     return (eax & ~0xffu) | (a > b ? 2u : 1u);
+}
+
+uint32_t n_0084af00(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t seller, uint32_t player, uint32_t off_lo,
+                    uint32_t off_hi, uint32_t buyer, uint32_t ask_lo, uint32_t ask_hi, uint32_t loan)
+{
+    (void)ra;
+    (void)ecx;
+    const uint32_t b = cpu.ebx, s = cpu.esi, d = cpu.edi, p = cpu.ebp;
+    NW32(sp - 4u, b);                                                      /* 0x84af06..0x84af11: the pushes */
+    NW32(sp - 8u, p);
+    NW32(sp - 0xcu, s);
+    NW32(sp - 0x10u, d);
+    uint32_t r = predict_response(sp, seller, player, off_lo, off_hi, buyer, ask_lo, ask_hi, loan, s, d);
+    kept(b, s, d, p);
+    return r;
 }
 
 /* ---- 0x84a020 ---- */
