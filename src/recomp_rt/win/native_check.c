@@ -49,6 +49,9 @@ extern const int *const native_has[NI_COUNT];
 extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every[NI_COUNT];       /* N2 A1: one n per function (RECOMP_NATIVE_EVERY) */
+/* N2 A4: RECOMP_NATIVE_CONTROL=1 runs the recompiled function in the parent too, so a difference that it finds
+ * comes from the check itself (shared host state), not from native code. */
+static int check_control;
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
@@ -192,6 +195,7 @@ __attribute__((constructor)) static void native_init(void)
         p = *e ? e + 1 : e;
     }
     if (native_mode == 2) {
+        check_control = (v = getenv("RECOMP_NATIVE_CONTROL")) && *v == '1';
         pg_size = (uint32_t)getpagesize();
         pg_shift = (uint32_t)__builtin_ctz(pg_size);
         trk_pages = calloc(MAX_PAGES, 4);
@@ -298,7 +302,7 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     rand_n = &my_nrand;
     native_rand_rec = 1;
     native_depth++;
-    adapter();
+    if (check_control) orig(); else adapter();   /* RECOMP_NATIVE_CONTROL=1: the recompiled code on both sides */
     native_depth--;
     native_rand_rec = 0;
     native_tracking = 0;
