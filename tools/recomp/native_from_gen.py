@@ -214,6 +214,8 @@ hdr = f"""/* Written by tools/recomp/native_from_gen.py from the generated C of 
  * script again (docs/research/2026-12-06-nm-teamsel.md). The comments are the original's instructions. */
 #include "native.h"
 
+#pragma STDC FP_CONTRACT OFF
+
 /* The x87 stack: x0 is the register at depth 1 below the top at the entry (top0), x1 at depth 2, and so on. */
 #define X87_OUT(d) do {{ {xout} fpu.top = (top0 - (d)) & 7u; fpu.sw = fsw; }} while (0)
 #define X87_IN(d) do {{ {xin} fsw = fpu.sw; if (__builtin_expect(fpu.top != ((top0 - (d)) & 7u), 0)) native_fatal(0x{addr}u, "the x87 depth after a call"); }} while (0)
