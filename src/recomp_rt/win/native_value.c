@@ -39,7 +39,7 @@ void f_007f6cd0(void);
 void f_00804540(void);
 void f_007af600(void);
 
-/* NATIVE_IMPL(00840d80): not yet on, its check still finds a difference (docs/research/2026-12-06-native-value.md). */
+/* NATIVE_IMPL(00840d80): off. Its check finds a difference on game day 201 (docs/research/2026-12-06-native-value.md). */
 NATIVE_IMPL(006e86d0);
 NATIVE_IMPL(00544410);
 NATIVE_IMPL(00544520);
@@ -294,10 +294,14 @@ static double ci_pow(uint32_t sp, uint32_t ra, uint32_t ecx, double x, double y)
     return nx_call_f(f_00945ff0, sp, ra, ecx, 0, NULL);
 }
 
-uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
-                    uint32_t a5, uint32_t a6)
+/* The original's ebx, esi and edi at a call (ebp is its frame, entry esp - 4). A recompiled callee pushes them, so the
+ * stack bytes that callees leave below the frame are the original's (the check's leftover range went from esp - 632 to
+ * esp - 102). n_00840d80 gives the caller's registers back. */
+#define REGS(b, s_, d) (cpu.ebx = (uint32_t)(b), cpu.esi = (uint32_t)(s_), cpu.edi = (uint32_t)(d), cpu.ebp = sp - 4u)
+
+static uint32_t value_player(uint32_t sp, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5,
+                             uint32_t a6)
 {
-    (void)ra;
     const uint32_t A = ((sp - 4u) & ~7u) - 0x48u;   /* push ebp; and esp, -8; sub esp, 0x3c; push ebx, esi, edi */
     const uint32_t self = ecx, club = a1, player = a2, slot = a3, out = a4;
     const int32_t minv = (int32_t)a5;
@@ -307,6 +311,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     int8_t bF = 4;                                                     /* [esp + 0xf], 0x840db6 */
     int flag20 = 0;                                                    /* [esp + 0x20], 0x840dbb */
     if (scout && !NR32(scout + 0x69u)) {                               /* 0x840db4..0x840dca */
+        REGS(slot, club, scout);
         uint32_t r = c_0090cfc0(A - 8u, 0x840dd7u, 0, NR32(0xae2368u));
         NW32(scout + 0x69u, NR32(0xae23c0u) + r * 0x44u);             /* 0x840dd7..0x840dea */
     }
@@ -315,20 +320,24 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     uint8_t al = NR8(slot + 0x24u) & 0x1eu;
     if (al == 4 || al == 6) {                                          /* 0x840e60 */
         flags = 0x5882u;
+        REGS(flags, club, player);
         if (NR32(slot + 0xfu) == NR32(player) && NR32(player + 0x39u) == club &&
             c_00600a50(A - 24u, 0x840e88u, 0, club, 1, 1, 0, 0))
             flags = 0x815882u;                                         /* 0x840e8f */
+        REGS(flags, club, player);
         uint32_t s = (uint32_t)S8(c_005408c0(A - 12u, 0x840ea5u, 0, player, NR32(club + 0xcfu)));
         static const uint32_t add[5] = {0x40, 0x50, 0x10, 0x30, 0x20};   /* 0x841fd4 */
         if (s <= 4) flags |= add[s];
     } else if (al == 8) {                                              /* 0x840e01 */
         flags = 0x5982u;
+        REGS(flags, club, player);
         uint32_t s = (uint32_t)S8(c_005408c0(A - 12u, 0x840e17u, 0, player, NR32(club + 0xcfu)));
         static const uint32_t set[5] = {0x59c2, 0x59d2, 0x5992, 0x59b2, 0x59a2};   /* 0x841fc0 */
         if (s <= 4) flags = set[s];
     } else
         flags = 0x5902u;                                               /* 0x840e59 */
     /* 0x840ed2 */
+    REGS(flags, club, player);
     if (NR8(slot + 0x24u) & 1)
         bF = c_00544590(A - 12u, 0x840ee3u, 0, player, 0) ? 16 : 6;    /* 0x840ee6..0x840eee */
     if (c_00600a50(A - 24u, 0x840f00u, 0, club, 1, 1, 0, 0)) {         /* a human club, 0x840f0b */
@@ -354,10 +363,12 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     } else {
         /* 0x840fcb: the scout who rates the player best */
         int8_t bE = 0;                                                 /* [esp + 0xe] */
+        uint8_t bl_reg = (uint8_t)flags;                               /* bl: the loops put the ratings in it */
         if (flags & 0x100u) {
             if (scout) {
                 uint32_t np = NR32(scout + 0x69u);
                 if (np) {                                              /* 0x840fe1..0x84101b */
+                    REGS(flags, club, player);
                     bE = (int8_t)c_00544410(A - 12u, 0x840ff0u, 0, np, 6);
                     int32_t s = S8(c_005408c0(A - 20u, 0x840fffu, 0, player, scout));
                     if (s == 3) bE = (int8_t)(bE - 5);
@@ -367,7 +378,10 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
             for (uint32_t p = club + 0x1b3u, n = 7; n; n--, p += 4) {   /* 0x84101f..0x84109e */
                 uint32_t s = NR32(p), np;
                 if (!s || !(np = NR32(s + 0x69u))) continue;
+                REGS((flags & 0xffffff00u) | bl_reg, p, player);
                 int8_t b = (int8_t)c_00544410(A - 12u, 0x841045u, 0, np, 6);
+                bl_reg = (uint8_t)b;
+                REGS((flags & 0xffffff00u) | bl_reg, p, player);
                 int32_t sc = S8(c_005408c0(A - 20u, 0x841050u, 0, player, NR32(p)));
                 if (sc == 3) {
                     if ((int16_t)NR16(club + 0x80u) < 0xdac) continue;
@@ -376,6 +390,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
                     if ((int16_t)NR16(club + 0x80u) < 0xdac) continue;
                     b = (int8_t)(b - 10);
                 }
+                bl_reg = (uint8_t)b;
                 if (b > bE) {                                          /* 0x841082..0x84108e */
                     bE = b;
                     scout = NR32(p);
@@ -383,19 +398,25 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
             }
         } else if (flags & 0x80u) {                                    /* 0x8410a5 */
             if (scout) {
+                REGS(flags, scout, player);
                 int8_t b = (int8_t)(c_00544410(A - 12u, 0x8410c8u, 0, NR32(scout + 0x69u), 5) + 5);
                 bE = b;
+                REGS((flags & 0xffffff00u) | (uint8_t)b, scout, player);
                 int32_t s = S8(c_005408c0(A - 20u, 0x8410d8u, 0, player, scout));
                 if (s == 3) bE = (int8_t)(b - 5);
                 else if (s == 4) bE = (int8_t)(b - 10);
+                bl_reg = (uint8_t)bE;
             }
             for (uint32_t p = club + 0x1b3u, n = 7; n; n--, p += 4) {   /* 0x8410f2..0x841155 */
                 uint32_t s = NR32(p), np;
                 if (!s || !(np = NR32(s + 0x69u))) continue;
+                REGS((flags & 0xffffff00u) | bl_reg, p, player);
                 int8_t b = (int8_t)c_00544410(A - 12u, 0x841118u, 0, np, 5);
+                REGS((flags & 0xffffff00u) | (uint8_t)b, p, player);
                 int32_t sc = S8(c_005408c0(A - 20u, 0x841123u, 0, player, NR32(p)));
                 if (sc == 3) b = (int8_t)(b - 5);
                 else if (sc == 4) b = (int8_t)(b - 10);
+                bl_reg = (uint8_t)b;
                 if (b > bE) {
                     bE = b;
                     scout = NR32(p);
@@ -409,7 +430,9 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
             t = n_ftol(x * K_96d240 * x / (double)bF);                 /* 0x841164..0x841185 */
         }
         uint32_t pos = (scout & 0xffff0000u) | NR16(slot + 1u);        /* 0x841187, 0x841196 */
+        REGS((flags & 0xffffff00u) | bl_reg, club, player);
         NW32(out, c_006e6340(A - 28u, 0x8411a1u, 0, player, pos, flags, club, t, scout));   /* 0x8411a7 */
+        REGS(out, club, player);
         if (club != NR32(player + 0x39u) && c_00544520(A - 12u, 0x8411b8u, 0, player, 0))
             NW32(out, n_ftol((double)(int32_t)NR32(out) * K_9689b8));  /* 0x8411bf..0x8411cc */
     }
@@ -422,6 +445,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     } else if (NR8(slot + 0x24u) & 1)                                  /* 0x8411ed..0x8411f4 */
         loan_end = 1;
     if (loan_end) {                                                    /* 0x841f6b */
+        REGS(out, slot, player);
         if (c_00544590(A - 12u, 0x841f73u, 0, player, 0)) {
             int32_t w = (int32_t)NR32(out);
             double a = (double)(int32_t)((uint32_t)w + 5000u), b = (double)w * K_968978;
@@ -433,6 +457,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     uint8_t nib = NR8(NR32(player) * 0x4fu + NR32(0xae2d0cu) + 0xbu) & 0xfu;   /* 0x8411fa..0x84120d */
     if (nib) {
         double a = (double)(int32_t)((uint32_t)v + 5000u);             /* 0x841211..0x841228 */
+        REGS(out, slot, player);
         double p = ci_pow(A - 4u, 0x84123bu, (uint32_t)v + 5000u, (double)nib, K_968950);
         ecx_pos = cpu.ecx;
         p = (p * K_967898 + K_967890) * (double)v;                     /* 0x84123b..0x841247 */
@@ -441,6 +466,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     }
     /* 0x841265: the base fee and the factor by the position */
     bF = 0x1c;
+    REGS(out, slot, player);
     int32_t idx = S8(c_0083bd00(A - 8u, 0x841278u, self, (ecx_pos & 0xffff0000u) | NR16(slot + 1u))) - 1;
     static const uint8_t pick[21] = {0, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 5, 5, 0, 2, 1, 4, 3};   /* 0x842000 */
     static const uint64_t base_bits[6] = {0x415e848000000000ull, 0x41612a8800000000ull, 0x416312d000000000ull,
@@ -483,6 +509,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
             fee = n_ftol((double)fee * ((int16_t)NR16(slot + 1u) < 0x80 ? K_96a670 : K_96d718));
         if (bE >= 0x1b || v <= 20000) break;                           /* 0x841478..0x841487 */
         {
+            REGS(fee, v, club);
             int32_t r = S16(c_006e86d0(A - 24u, kind == 3 ? 0x841691u : 0x8414afu, 0, NR32(club + 0xcfu), player,
                                        club, 1, (uint32_t)((v < 0 ? v + 3 : v) >> 2)));
             vv = (double)(int32_t)NR32(out);                           /* [esp + 0x18] */
@@ -525,6 +552,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
         double g = K_967890 / (dd * K_968e80 + K_9689b0);              /* 0x84185e..0x841874 */
         if (pot > 0x1770) dq28 = (double)pot * K_96a680 - K_968940;    /* 0x84185a..0x841891 */
         double st;
+        REGS(fee, (int32_t)bE, (int32_t)bF);
         if (c_0053d980(A - 16u, 0x8418a7u, 0, player, NR32(club + 0x53u), 1))   /* 0x841895..0x8418ac */
             st = g / (dd * K_968f20 + K_9689d8);                       /* 0x8418ae..0x8418be */
         else {
@@ -541,6 +569,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     }
     /* 0x84196c: the player's age (record + 0x2d) */
     uint32_t pinfo = NR32(player + 0x61u);
+    REGS(fee, pinfo, club);
     double pw = ci_pow(A - 4u, 0x841989u, player, (double)S8(NR8(pinfo + 0x2du)), K_968950);
     fee = n_ftol((double)fee * (K_967890 - pw * K_968f40));            /* 0x841989..0x8419a5 */
     double q = (double)(fee * fee) * base40 * K_968eb8;                /* 0x8419aa..0x8419cf */
@@ -594,6 +623,7 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
     /* 0x841d6d */
     if (q > K_96f8d0) {
         int32_t o = (int32_t)NR32(out);
+        REGS(0, (pinfo & 0xffff0000u) | (uint16_t)ab, club);
         int32_t ca = S16(c_006e86d0(A - 24u, 0x841d9eu, 0, NR32(club + 0xcfu), player, club, 2,
                                     (uint32_t)((o < 0 ? o + 3 : o) >> 2)));
         double st = (double)ca;
@@ -631,4 +661,17 @@ uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_
         s = (double)(int32_t)n_ftol(s);
     }
     return n_ftol(s);                                                  /* 0x841f54 */
+}
+
+uint32_t n_00840d80(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4,
+                    uint32_t a5, uint32_t a6)
+{
+    (void)ra;
+    uint32_t ebx = cpu.ebx, esi = cpu.esi, edi = cpu.edi, ebp = cpu.ebp;
+    uint32_t r = value_player(sp, ecx, a1, a2, a3, a4, a5, a6);
+    cpu.ebx = ebx;
+    cpu.esi = esi;
+    cpu.edi = edi;
+    cpu.ebp = ebp;
+    return r;
 }
