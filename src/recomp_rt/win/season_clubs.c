@@ -4,6 +4,7 @@
 #include "season.h"
 #include "season_mls.h"
 #include "season_closed.h"
+#include "season_closed_step.h"
 #include "season_clubs.h"
 #include "season_den_groups.h"
 #include "season_second_teams.h"
@@ -734,6 +735,7 @@ static void closed_moves(Club *club, int count, const Division *div, int ncomps,
             list[n].in_league = club[i].div == d->at;
             list[n].reserve = season_clubs_reserve_name(name);
             list[n].reputation = (int16_t)rd16(g_mem, club[i].at + CLUB_REPUTATION);
+            list[n].all_star = season_closed_all_star(club[i].at);
             n++;
         }
         ClosedResult r;
