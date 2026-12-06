@@ -603,7 +603,105 @@ static void test_tie_days(void) {
     }
 }
 
+/* F122: the Campeonato Carioca 2021 (row bra-479). P (@.12 to @.17), A (@.1 to @.11 and P.1), the semi-finals S of A.1
+ * to A.4 and their final F, the Taça Rio T of A.5 to A.8 and its final TF. The real Taça Rio ran alongside the
+ * semi-finals and the two finals on the same weekends (final 15 and 22 May 2021); one stage after the other put the final
+ * in June, after the season end report. */
+static BraForm carioca_2021(void) {
+    BraForm f = form_of(17, 6);
+    f.stage[0] = all_table();
+    f.stage[0].all = 0;
+    f.stage[0].from_count = 6;
+    for (int k = 0; k < 6; k++)
+        f.stage[0].from[k] = R(BRA_FIELD, BRA_PLACE, 12 + k, 0);
+    f.stage[1] = all_table();
+    f.stage[1].all = 0;
+    f.stage[1].from_count = 12;
+    for (int k = 0; k < 11; k++)
+        f.stage[1].from[k] = R(BRA_FIELD, BRA_PLACE, 1 + k, 0);
+    f.stage[1].from[11] = R(0, BRA_PLACE, 1, 0);
+    BraRef s[] = {R(1, BRA_PLACE, 1, 0), R(1, BRA_PLACE, 4, 0), R(1, BRA_PLACE, 2, 0), R(1, BRA_PLACE, 3, 0)};
+    BraRef t[] = {R(1, BRA_PLACE, 5, 0), R(1, BRA_PLACE, 8, 0), R(1, BRA_PLACE, 6, 0), R(1, BRA_PLACE, 7, 0)};
+    BraRef sf[] = {R(2, BRA_WIN, 1, 0), R(2, BRA_WIN, 2, 0)}, tf[] = {R(4, BRA_WIN, 1, 0), R(4, BRA_WIN, 2, 0)};
+    f.stage[2] = ties_of(4, s, 2, BRA_PAIR_LISTED, BRA_HOME_BETTER, 2);
+    f.stage[3] = ties_of(2, sf, 2, BRA_PAIR_LISTED, BRA_HOME_BETTER, 2);
+    f.stage[4] = ties_of(4, t, 2, BRA_PAIR_LISTED, BRA_HOME_BETTER, 2);
+    f.stage[5] = ties_of(2, tf, 2, BRA_PAIR_LISTED, BRA_HOME_BETTER, 2);
+    f.champion[0] = R(3, BRA_WIN, 1, 0);
+    f.champions = 1;
+    return f;
+}
+
+static void test_waves(void) {
+    BraForm f = carioca_2021();
+    BraLinks l;
+    BraSeason s;
+    int w[BRA_STAGES_MAX], n;
+    season_bra_form_links(&f, &l);
+    CHECK(l.needs[1] == 1 && l.needs[2] == 2 && l.needs[3] == 6 && l.needs[4] == 2 && l.needs[5] == 18);
+    CHECK(l.apart[2] == (1 << 4 | 1 << 5) && l.apart[3] == (1 << 4 | 1 << 5));    /* S and F apart from T and TF */
+    CHECK(!(l.apart[1] & 0x3e) && !(l.apart[2] >> 3 & 1));
+    memset(&s, 0, sizeof s);
+    int field[17];
+    for (int k = 0; k < 17; k++)
+        field[k] = k;
+    played(&s.stage[0], 6, field + 11, (int[]){13, 11, 12, 14, 15, 16});
+    CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 1 && w[0] == 1);
+    int a[12] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 13};
+    played(&s.stage[1], 12, a, a);
+    n = season_bra_form_wave(&f, &l, &s, 0, w);
+    CHECK(n == 2 && w[0] == 2 && w[1] == 4);                /* the semi-finals and the Taça Rio together */
+    CHECK(season_bra_form_wave(&f, &l, &s, 1 << 2, w) == 1 && w[0] == 4);
+    decided(&s.stage[2], 2, (int[]){0, 3, 2, 1});
+    n = season_bra_form_wave(&f, &l, &s, 1 << 4, w);
+    CHECK(n == 1 && w[0] == 3);                             /* the final while the Taça Rio is played */
+    decided(&s.stage[4], 2, (int[]){7, 4, 5, 6});
+    n = season_bra_form_wave(&f, &l, &s, 0, w);
+    CHECK(n == 2 && w[0] == 3 && w[1] == 5);                /* the two finals together */
+    decided(&s.stage[3], 1, (int[]){2, 0});
+    decided(&s.stage[5], 1, (int[]){7, 5});
+    CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 0 && season_bra_form_champion(&f, &s) == 2);
+
+    /* Stages that can share a club keep the order of the row: a second turn B of every club after the ties of A, and
+     * '*' (all matches so far) needs every stage before it */
+    f = form_of(8, 4);
+    f.stage[0] = f.stage[2] = all_table();
+    BraRef g[] = {R(0, BRA_PLACE, 1, 0), R(0, BRA_PLACE, 2, 0)}, h[] = {R(1, BRA_WIN, 1, 0), R(2, BRA_PLACE, 1, 0)};
+    f.stage[1] = ties_of(2, g, 1, BRA_PAIR_LISTED, BRA_HOME_BETTER, 1);
+    f.stage[3] = ties_of(2, h, 2, BRA_PAIR_LISTED, BRA_HOME_BETTER, 0);
+    season_bra_form_links(&f, &l);
+    CHECK(l.needs[2] == 0 && l.needs[3] == 7 && !l.apart[1] && !l.apart[2]);
+    memset(&s, 0, sizeof s);
+    played(&s.stage[0], 8, NULL, field);
+    CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 1 && w[0] == 1);
+    decided(&s.stage[1], 1, (int[]){1, 0});
+    CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 1 && w[0] == 2);
+    played(&s.stage[2], 8, NULL, field);
+    CHECK(season_bra_form_wave(&f, &l, &s, 0, w) == 1 && w[0] == 3);
+
+    /* apart through groups, through the ties of a stage that takes in its clubs by pairs, and of the field */
+    f = form_of(16, 5);
+    f.stage[0] = all_table();
+    f.stage[0].groups = 2;
+    f.stage[0].size[0] = f.stage[0].size[1] = 8;
+    BraRef c[] = {R(0, BRA_GROUP, 0, 1), R(0, BRA_GROUP, 1, 2), R(0, BRA_GROUP, 1, 1), R(0, BRA_GROUP, 0, 2)};
+    BraRef d[] = {R(0, BRA_GROUP, 0, 3), R(0, BRA_GROUP, 1, 4), R(0, BRA_RANKED, 2, 1), R(0, BRA_GROUP, 0, 4)};
+    BraRef e[] = {R(1, BRA_LOSE, 1, 0), R(1, BRA_LOSE, 2, 0)}, x[] = {R(1, BRA_WIN, 1, 0), R(BRA_FIELD, BRA_PLACE, 3, 0)};
+    f.stage[1] = ties_of(4, c, 1, BRA_PAIR_LISTED, BRA_HOME_BETTER, 1);
+    f.stage[2] = ties_of(4, d, 1, BRA_PAIR_LISTED, BRA_HOME_BETTER, 1);
+    f.stage[3] = ties_of(2, e, 1, BRA_PAIR_LISTED, BRA_HOME_BETTER, 1);
+    f.stage[4] = ties_of(2, x, 1, BRA_PAIR_LISTED, BRA_HOME_BETTER, 1);
+    season_bra_form_links(&f, &l);
+    CHECK(!(l.apart[1] >> 2 & 1) && !(l.apart[3] >> 2 & 1));  /* A.r2.1 can be A.b2 */
+    CHECK(!(l.apart[4] >> 3 & 1) && !(l.apart[4] >> 2 & 1));  /* @.3 can be any club of A */
+    f.stage[2].from[2] = R(0, BRA_GROUP, 1, 3);
+    season_bra_form_links(&f, &l);
+    CHECK(l.apart[1] >> 2 & 1);                             /* places 1 and 2 of the groups, and 3 and 4 */
+    CHECK(l.apart[3] >> 2 & 1 && !(l.apart[3] >> 1 & 1));    /* the losers of 1 by their tie */
+}
+
 int main(void) {
+    test_waves();
     test_tie_days();
     test_overall();
     test_references();

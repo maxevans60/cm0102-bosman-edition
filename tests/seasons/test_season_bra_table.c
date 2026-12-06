@@ -1,5 +1,6 @@
 /* Every form of season_bra_form_table.c played with the pure code (0.7.4 slice 21c): each stage gets its clubs, its ties or
- * fixtures, the season has a champion and its clubs down, all different, and the match days fit 14 January to 10 May. */
+ * fixtures, the season has a champion and its clubs down, all different, and the match days fit 14 January to 10 May.
+ * The stages run in waves (F122), as the game makes them. */
 #include "season_bra_form.h"
 
 #include <stdio.h>
@@ -15,52 +16,72 @@ static void fail(const BraForm *f, const char *what, int k)
     fails++;
 }
 
-static void play(const BraForm *f)
+/* One stage played: 0 a fault. */
+static int play_stage(const BraForm *f, BraSeason *s, int i, int *days)
 {
     static BraPlan p;
-    BraSeason s;
-    memset(&s, 0, sizeof s);
-    int days = 0;
-    for (int i = season_bra_form_next(f, &s, -1); i < f->stages; i = season_bra_form_next(f, &s, i)) {
-        const BraStage *st = &f->stage[i];
-        BraPlayed *q = &s.stage[i];
-        if (season_bra_form_when(f, &s, i) < 0) {
-            fail(f, "no club in the condition of stage", i);
-            return;
-        }
-        if (i < 0 || (q->n = season_bra_form_clubs(f, &s, i, q->club)) < 2) {
-            fail(f, "no clubs in stage", i);
-            return;
-        }
-        if (st->kind == BRA_TABLE) {
-            int rounds = season_bra_form_plan(st, q->n, &p);
-            if (rounds < 1) fail(f, "no fixtures in stage", i);
-            days += rounds;
-            memcpy(q->order, q->club, sizeof q->order);
-            for (int k = q->n - 1; k > 0; k--) {
-                int j = rand() % (k + 1), t = q->order[k];
-                q->order[k] = q->order[j], q->order[j] = t;
-            }
-            for (int k = 0; k < q->n; k++) q->points[q->order[k]] = 3 * (q->n - k);
-        } else {
-            int lots[BRA_TIES_MAX] = {0}, home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
-            int t = season_bra_form_ties(f, &s, i, lots, home, away, better);
-            if (t * 2 != q->n) {
-                fail(f, "no ties in stage", i);
-                return;
-            }
-            days += st->legs;
-            for (int k = 0; k < t; k++) {
-                int w = rand() % 2;
-                q->win[k] = w ? home[k] : away[k], q->lose[k] = w ? away[k] : home[k];
-            }
-        }
-        int slot = 0;
-        for (int k = 1; k < i; k++) slot += s.stage[k].done != 2;
-        if (i && season_bra_form_slot_stage(f, &s, slot) != i) fail(f, "slot of the stage being played", i);
-        q->done = 1;
-        if (i && season_bra_form_slot_stage(f, &s, slot) != i) fail(f, "slot of the complete stage", i);
+    const BraStage *st = &f->stage[i];
+    BraPlayed *q = &s->stage[i];
+    if (season_bra_form_when(f, s, i) < 0) {
+        fail(f, "no club in the condition of stage", i);
+        return 0;
     }
+    if ((q->n = season_bra_form_clubs(f, s, i, q->club)) < 2) {
+        fail(f, "no clubs in stage", i);
+        return 0;
+    }
+    if (st->kind == BRA_TABLE) {
+        int rounds = season_bra_form_plan(st, q->n, &p);
+        if (rounds < 1) fail(f, "no fixtures in stage", i);
+        *days = rounds;
+        memcpy(q->order, q->club, sizeof q->order);
+        for (int k = q->n - 1; k > 0; k--) {
+            int j = rand() % (k + 1), t = q->order[k];
+            q->order[k] = q->order[j], q->order[j] = t;
+        }
+        for (int k = 0; k < q->n; k++) q->points[q->order[k]] = 3 * (q->n - k);
+    } else {
+        int lots[BRA_TIES_MAX] = {0}, home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
+        int t = season_bra_form_ties(f, s, i, lots, home, away, better);
+        if (t * 2 != q->n) {
+            fail(f, "no ties in stage", i);
+            return 0;
+        }
+        *days = st->legs;
+        for (int k = 0; k < t; k++) {
+            int w = rand() % 2;
+            q->win[k] = w ? home[k] : away[k], q->lose[k] = w ? away[k] : home[k];
+        }
+    }
+    return 1;
+}
+
+/* The stages in waves, as the game makes them (season_bra_form_wave): a wave takes the days of its longest stage. Every
+ * stage is played once, and the stages of a wave share no club. */
+static void play(const BraForm *f)
+{
+    BraSeason s;
+    BraLinks l;
+    memset(&s, 0, sizeof s);
+    season_bra_form_links(f, &l);
+    int days = 0, wave[BRA_STAGES_MAX], n;
+    if (!play_stage(f, &s, 0, &days)) return;
+    s.stage[0].done = 1;
+    while ((n = season_bra_form_wave(f, &l, &s, 0, wave)) > 0) {
+        int most = 0, in[BRA_CLUBS_MAX] = {0};
+        for (int k = 0; k < n; k++) {
+            int d = 0, i = wave[k];
+            if (s.stage[i].done) fail(f, "stage played twice", i);
+            if (!play_stage(f, &s, i, &d)) return;
+            for (int c = 0; c < s.stage[i].n; c++)
+                if (in[s.stage[i].club[c]]++) fail(f, "a club in two stages of a wave, stage", i);
+            if (d > most) most = d;
+        }
+        for (int k = 0; k < n; k++) s.stage[wave[k]].done = 1;
+        days += most;
+    }
+    for (int i = 0; i < f->stages; i++)
+        if (!s.stage[i].done) fail(f, "stage never played", i);
     int c = season_bra_form_champion(f, &s), seen = 0;
     if (c < 0) fail(f, "no champion", 0);
     if (season_bra_form_runner_up(f, &s) == c) fail(f, "the runner-up is the champion", c);

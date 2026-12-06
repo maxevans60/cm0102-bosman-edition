@@ -45,6 +45,8 @@ Tab separated, UTF-8, `-` for an empty field, no quotes. Check: `python3 tools/s
 
 A first stage is always a table, in most rows of `all`. When clubs enter later, the first stage names its clubs as `@.5-12`, the later stage names the others as `@.1-4`, and each club of the field enters once. The note says by what rule the exempt clubs are exempt (`@.1` is the first of them). A stage with groups has one table order a group. Clubs that are not in a later stage keep their place.
 
+The game plays the stages in the order of the file, except that stages which can share no club and need nothing of each other start together (F122, `season_bra_form_wave` in `season_bra_form.h`): in the Carioca from 2021 the Taça Rio (`T` of `A.5-8`) starts with the semi-finals (`S` of `A.1-4`), and the two finals start together. A stage needs every stage that its `from`, `when`, `carry`, `bonus` and `rank` read, and `*` reads every stage before it. Write the stages in the order in which they were played, and for a stage that ran alongside another one, use references that keep the clubs of the two apart (`A.1-4` and `A.5-8`).
+
 ## References
 
 | Reference | Meaning |

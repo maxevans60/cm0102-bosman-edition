@@ -101,9 +101,31 @@ int season_bra_form_when(const BraForm *f, const BraSeason *s, int i);
 /* The next stage to play after stage i (-1: the first), skipped ones marked done 2 in s, or form->stages at the end. */
 int season_bra_form_next(const BraForm *f, BraSeason *s, int i);
 
-/* The stage that stage slot `slot` holds: the slot-th stage after the first that was not skipped (done 2), whether or not it
- * is done. -1: none. */
-int season_bra_form_slot_stage(const BraForm *f, const BraSeason *s, int slot);
+/* Stages at the same time (F122). A later stage needs the earlier stages that its clubs, its condition, its carry, its
+ * bonus and its "better ranked" read ('*' and a ties stage ranked by all matches so far: every stage before it). Two
+ * stages are apart when no club can be in both in any season: each pair of their references names different clubs of
+ * one stage (A.1 and A.5, A.a1 and A.b1, S.w1 and S.l1, @.2 and @.3), also through the clubs that a later stage takes in
+ * (S.w1 is A.1 or A.4 when tie 1 of S is A.1 v A.4). A stage with every club of the field is apart from none.
+ *
+ * The stages that start together (a wave): the stages not done whose needs are done (or skipped), each apart from every
+ * stage before it in the row that is not done yet, so stages that share a club keep the order of the row. In the
+ * Campeonato Carioca 2021 the Taça Rio (A.5 to A.8) is apart from the semi-finals (A.1 to A.4): both start when the Taça
+ * Guanabara ends, and the two finals start together. */
+typedef struct {
+    uint16_t needs[BRA_STAGES_MAX];         /* bit j: stage j */
+    uint16_t apart[BRA_STAGES_MAX];         /* bit j: stage j is apart from this one */
+} BraLinks;
+void season_bra_form_links(const BraForm *f, BraLinks *l);
+
+/* Marks each stage not done whose needs are done and whose condition is false as skipped (done 2). */
+void season_bra_form_skip(const BraForm *f, const BraLinks *l, BraSeason *s);
+
+/* 1 when every stage that stage i needs is done or skipped. */
+int season_bra_form_needs_done(const BraLinks *l, const BraSeason *s, int i);
+
+/* The wave: the later stages to make now, in row order, into wave; returns their count. Skips as season_bra_form_skip.
+ * busy: bit i, stage i is being played (it is not made again). */
+int season_bra_form_wave(const BraForm *f, const BraLinks *l, BraSeason *s, uint16_t busy, int *wave);
 
 /* The clubs placed P of a group: the order of group g of table stage i (the game's order, the clubs of the group only). */
 int season_bra_form_group(const BraForm *f, const BraSeason *s, int i, int g, int *club);

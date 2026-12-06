@@ -19,8 +19,10 @@
  *   MARK + the number. The save keeps the rows and their arrays. An edition without marks (an older save) is the class's.
  * - create_fixtures: the fixed list (+0xea) of the plan, as season_subgroups.c: an entry with one club twice is no match.
  * - advance_stage (vtable +0x28, called when the table and each stage made are complete and +0x30 < +0x2c - 1,
- *   0x6849a2..0x6849e0): the next stage of the form, slot k for the k-th stage played after the first table; at the end
- *   the settle: the champion (status 5 and the title record 0x868c50, as the class's code 1, 0x4302b6..0x4302c1), the
+ *   0x6849a2..0x6849e0, the stages 0 to +0x30 each through vtable +0x10 at 0x6849b3..0x6849cf): every stage of the form
+ *   that can start now (the wave of season_bra_form.h, F122: stages that ran at the same time in reality are made
+ *   together, in the slots after those made), and the replay finds the slot of a stage by its clubs; at the end the
+ *   settle: the champion (status 5 and the title record 0x868c50, as the class's code 1, 0x4302b6..0x4302c1), the
  *   clubs down (status 3), and the count becomes the stages made, so that the season ends.
  * - the handlers of result codes (0x430210, 0x434d90) and of news (0x432770, 0x43ab20) know stage 0 as the semi-finals
  *   and final: a form drops the result codes and gives
@@ -393,7 +395,18 @@ static int later_days(const BraForm *f)
 }
 
 /* The days of the year of the first table's rounds. Sundays alone when the season fits by 10 May that way (the classes
- * play Sundays and few midweeks), else Sundays and Wednesdays, earlier by weeks when those do not fit. 0: no room. */
+ * play Sundays and few midweeks), else Sundays and Wednesdays, earlier by weeks when those do not fit with MOVE_SLACK
+ * days to spare.
+ *
+ * MOVE_SLACK (F122): a later table of midweek rounds loses days to the game's clash moves. In the Campeonato Carioca
+ * 2021 (row bra-479, England and Brazil 2020, turbo 6) the Taça Guanabara made on day 61 had its last round on day 101
+ * and its last match on day 122: on the clash of a new state match with a Copa do Brasil tie (Wednesday rounds) or with
+ * a club of the same stadium at home that day (severity 20, resolve_same_day_clash 0x5ae380, Fluminense and Flamengo),
+ * add_fixture 0x5aa680 moved it (0x5aa97d, 0x5ae5eb) with find_new_fixture_date 0x5ab510, which tries Wednesday and
+ * Tuesday first (0x5ab593..0x5ab5c5): onto a later round of the same clubs, whose match moved in turn (0x5aaa25). The
+ * final was then drawn on day 141 and the champion came after the season end report of 1 June. Six more Sundays and
+ * Wednesdays (three weeks) before the first table keep those moves inside the season. 0: no room. */
+#define MOVE_SLACK 6
 static int table_days(int year, int rounds, int later, int from, int *day)
 {
     int need = rounds + later, sundays = 0, both = 0, start = -1;
@@ -403,7 +416,7 @@ static int table_days(int year, int rounds, int later, int from, int *day)
         both += w == SUNDAY || w == WEDNESDAY;
     }
     int midweek = sundays < need;
-    for (start = from; midweek && both < need && start > FIRST_DAY; start--) {
+    for (start = from; midweek && both < need + MOVE_SLACK && start > FIRST_DAY; start--) {
         int w = season_template_weekday(year, start - 1);
         both += w == SUNDAY || w == WEDNESDAY;
     }
@@ -696,43 +709,104 @@ static int read_ties(const BraForm *f, const uint32_t *club, uint32_t stage, int
     return 1;
 }
 
-/* The state of the edition: s gets the stages that are complete. Returns the index of the stage to play or that is being
- * played (form->stages at the end), or -1 for a fault; *slot the stage slots used by the stages before it. */
-static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeason *s, int *slot)
+/* The links of a form (season_bra_form_links), kept for the forms of the table, which do not move. */
+static const BraLinks *links_of(const BraForm *f)
 {
-    memset(s, 0, sizeof *s);
-    *slot = 0;
-    for (int i = season_bra_form_next(f, s, -1); i < f->stages; i = season_bra_form_next(f, s, i)) {
-        BraPlayed *p = &s->stage[i];
-        uint32_t own[BRA_CLUBS_MAX];
-        if (i < 0 || (p->n = season_bra_form_clubs(f, s, i, p->club)) < 2) return -1;
-        for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
-        uint32_t st = i == 0 ? obj : stage_at(obj, *slot);
-        if (!readable(st)) return i;
-        if (f->stage[i].kind == BRA_TABLE) {
-            if (!table_played(f, i, own, p->n, st)) return i;
-            if (!read_table(f, club, st, p)) return -1;
-        } else {
-            int lots[BRA_TIES_MAX] = {0}, home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
-            uint32_t win[BRA_TIES_MAX];
-            int t = season_bra_form_ties(f, s, i, lots, home, away, better);
-            if (t < 1) return -1;
-            if (season_bra_tie_winners(st, win, BRA_TIES_MAX) != t) return i;
-            for (int k = 0; k < t; k++) {
-                p->win[k] = -1;
-                for (int w = 0; w < t; w++) {
-                    int c = number_of(f, club, win[w]);
-                    if (c >= 0 && (c == home[k] || c == away[k])) p->win[k] = c;
-                }
-                if (p->win[k] < 0) return -1;
-                p->lose[k] = p->win[k] == home[k] ? away[k] : home[k];
-            }
-            if (!read_ties(f, club, st, t, f->stage[i].legs, p)) return -1;
-        }
-        p->done = 1;
-        if (i) (*slot)++;
+    static const BraForm *form[64];
+    static BraLinks links[64];
+    static int next;
+    for (int k = 0; k < 64; k++)
+        if (form[k] == f) return &links[k];
+    int k = next++ % 64;
+    form[k] = f;
+    season_bra_form_links(f, &links[k]);
+    return &links[k];
+}
+
+/* 1 when the stage object holds exactly the n clubs of own: the rows of a table (League_Stage), the entries of a round
+ * of ties (Cup_Stage, +0xa7, 6 bytes a club, season_bra_stage.h). */
+static int holds_clubs(uint32_t st, const uint32_t *own, int n)
+{
+    if (!readable(st) || (int16_t)rd16(g_mem, st + OBJ_CLUBS) != n) return 0;
+    int cup = g_mem[st + STAGE_TYPE] == 1;
+    uint32_t list = rd32(g_mem, st + (cup ? CUP_ENTRIES : OBJ_TABLE));
+    if (!readable(list)) return 0;
+    for (int k = 0; k < n; k++) {
+        uint32_t c = rd32(g_mem, list + (uint32_t)k * (cup ? 6u : ROW_SIZE));
+        if (!in_list(own, n, c)) return 0;
     }
-    return f->stages;
+    return 1;
+}
+
+/* Stage i into p when its stage object st is complete: 1 complete, 0 not yet, -1 a fault. */
+static int read_stage(const BraForm *f, const uint32_t *club, BraSeason *s, int i, uint32_t st, const uint32_t *own)
+{
+    BraPlayed *p = &s->stage[i];
+    if (f->stage[i].kind == BRA_TABLE) {
+        if (!table_played(f, i, own, p->n, st)) return 0;
+        return read_table(f, club, st, p) ? 1 : -1;
+    }
+    int lots[BRA_TIES_MAX] = {0}, home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
+    uint32_t win[BRA_TIES_MAX];
+    int t = season_bra_form_ties(f, s, i, lots, home, away, better);
+    if (t < 1) return -1;
+    if (season_bra_tie_winners(st, win, BRA_TIES_MAX) != t) return 0;
+    for (int k = 0; k < t; k++) {
+        p->win[k] = -1;
+        for (int w = 0; w < t; w++) {
+            int c = number_of(f, club, win[w]);
+            if (c >= 0 && (c == home[k] || c == away[k])) p->win[k] = c;
+        }
+        if (p->win[k] < 0) return -1;
+        p->lose[k] = p->win[k] == home[k] ? away[k] : home[k];
+    }
+    return read_ties(f, club, st, t, f->stage[i].legs, p) ? 1 : -1;
+}
+
+/* The state of the edition: s gets the stages that are complete, at[i] the slot of later stage i (-1: not made), *made
+ * the slots that hold a stage. Stages that run at the same time (season_bra_form.h) are made together in slots one after
+ * the other, so the slot of a stage is found by its clubs: the first slot not yet taken that holds exactly the clubs of
+ * the stage. That also reads an edition whose stages were made one after the other (a save before F122). Returns 1 when
+ * every stage is done or skipped, 0 while a stage is being played or is still to be made, -1 for a fault. */
+static int replay(uint32_t obj, const BraForm *f, const uint32_t *club, BraSeason *s, int *at, int *made)
+{
+    const BraLinks *l = links_of(f);
+    uint32_t own[BRA_CLUBS_MAX], taken = 0;
+    int now = (int32_t)rd32(g_mem, obj + OBJ_NOW), slots = now < 0 ? 0 : now + 1;
+    memset(s, 0, sizeof *s);
+    for (int i = 0; i < BRA_STAGES_MAX; i++) at[i] = -1;
+    *made = slots;
+    BraPlayed *p = &s->stage[0];
+    if ((p->n = season_bra_form_clubs(f, s, 0, p->club)) < 2) return -1;
+    for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
+    int r = read_stage(f, club, s, 0, obj, own);
+    if (r <= 0) return r;
+    p->done = 1;
+    for (int progress = 1; progress;) {
+        progress = 0;
+        season_bra_form_skip(f, l, s);
+        for (int i = 1; i < f->stages; i++) {
+            p = &s->stage[i];
+            if (p->done || at[i] >= 0 || !season_bra_form_needs_done(l, s, i)) continue;
+            if (season_bra_form_when(f, s, i) == 0) {  /* its needs were done in this pass: skipped (the FN of the
+                                                        * Paranaense 2018 when one club won both turns) */
+                p->done = 2;
+                progress = 1;
+                continue;
+            }
+            if ((p->n = season_bra_form_clubs(f, s, i, p->club)) < 2) return -1;
+            for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
+            for (int k = 0; k < slots && at[i] < 0; k++)
+                if (!(taken >> k & 1) && holds_clubs(stage_at(obj, k), own, p->n)) at[i] = k;
+            if (at[i] < 0) continue;
+            taken |= 1u << at[i];
+            if ((r = read_stage(f, club, s, i, stage_at(obj, at[i]), own)) < 0) return -1;
+            if (r) p->done = progress = 1;
+        }
+    }
+    for (int i = 0; i < f->stages; i++)
+        if (!s->stage[i].done) return 0;
+    return 1;
 }
 
 /* League::check_complete 0x689ad0 (rt_league_played_target, season_split.c): a table of a form is complete when each club
@@ -754,16 +828,16 @@ uint32_t season_bra_champ_played_target(uint32_t obj, uint32_t original)
     const BraForm *f = form_now(owner, club);
     if (!f) return original;
     BraSeason s;
-    int slot, number[BRA_CLUBS_MAX], i = 0;
+    int at[BRA_STAGES_MAX], made, number[BRA_CLUBS_MAX], i = 0;
     memset(&s, 0, sizeof s);
     if (owner != obj) {
-        /* The stage that obj holds, also when it is complete (then the replay stands after it). The stages before it are
-         * done, so their conditions are known. */
-        replay(owner, f, club, &s, &slot);
-        int now = (int32_t)rd32(g_mem, owner + OBJ_NOW), k = 0;
-        while (k <= now && stage_at(owner, k) != obj) k++;
-        i = k <= now ? season_bra_form_slot_stage(f, &s, k) : -1;
-        if (i < 1 || f->stage[i].kind != BRA_TABLE) return original;
+        /* The stage that obj holds, also when it is complete. The stages that it needs are done, so its clubs are
+         * known. */
+        replay(owner, f, club, &s, at, &made);
+        int k = 0;
+        while (k < made && stage_at(owner, k) != obj) k++;
+        for (i = 1; i < f->stages && (k >= made || at[i] != k); i++) {}
+        if (i >= f->stages || f->stage[i].kind != BRA_TABLE) return original;
     }
     int n = season_bra_form_clubs(f, &s, i, number);
     uint32_t own[BRA_CLUBS_MAX];
@@ -908,13 +982,13 @@ static void status(uint32_t obj, uint32_t c, int code)
 /* The piece form: of the edition, read from the stages that the game made and the matches that their tables hold: a
  * table's clubs and matches, a round's ties, legs and level word (the round record at Cup +0xa3: +0x21 legs, +0xd the word
  * of one match, +0xf of the second leg). make_bra_formats.py gives the same text for the row. */
-static void note_shape(uint32_t obj, const BraForm *f, const BraSeason *s)
+static void note_shape(uint32_t obj, const BraForm *f, const BraSeason *s, const int *at)
 {
     char text[200], piece[48];
     text[0] = 0;
-    for (int i = 0, slot = 0; i < f->stages; i++) {
-        if (s->stage[i].done == 2) continue;
-        uint32_t st = i ? stage_at(obj, slot++) : obj;
+    for (int i = 0; i < f->stages; i++) {
+        if (s->stage[i].done == 2 || (i && at[i] < 0)) continue;
+        uint32_t st = i ? stage_at(obj, at[i]) : obj;
         if (!readable(st)) continue;
         int n = (int16_t)rd16(g_mem, st + OBJ_CLUBS);
         uint32_t round = i && g_mem[st + STAGE_TYPE] == 1 ? rd32(g_mem, st + 0xa3u) : 0;
@@ -937,7 +1011,7 @@ static void note_shape(uint32_t obj, const BraForm *f, const BraSeason *s)
 }
 
 /* The season ends after `used` later stages: the champion and the clubs down. */
-static void settle(uint32_t obj, const BraForm *f, const uint32_t *club, const BraSeason *s, int used)
+static void settle(uint32_t obj, const BraForm *f, const uint32_t *club, const BraSeason *s, const int *at, int used)
 {
     wr32(g_mem, obj + OBJ_COUNT, (uint32_t)used);
     int c = season_bra_form_champion(f, s);
@@ -951,47 +1025,68 @@ static void settle(uint32_t obj, const BraForm *f, const uint32_t *club, const B
         int d = season_bra_form_down(f, s, k);
         if (d >= 0 && d != c) status(obj, club[d], STATUS_DOWN);
     }
-    note_shape(obj, f, s);
+    note_shape(obj, f, s, at);
     fprintf(stderr, "recomp: brazil states: %s %d: champion %.40s\n", f->uf, edition(obj),
             c >= 0 ? (const char *)g_mem + club[c] + 4 : "none");
+    if (logging()) fprintf(stderr, "recomp: brazil states: %s %d: settled on day %d\n", f->uf, edition(obj), today());
 }
 
-/* 1 when the edition plays a form (the advance is done). */
+/* Makes later stage i in slot `slot`: 1 made. */
+static int make_stage(uint32_t obj, int slot, const BraForm *f, const uint32_t *club, BraSeason *s, int i)
+{
+    const BraStage *st = &f->stage[i];
+    BraPlayed *p = &s->stage[i];
+    uint32_t own[BRA_CLUBS_MAX];
+    if ((p->n = season_bra_form_clubs(f, s, i, p->club)) < 2) return 0;
+    if (st->kind == BRA_TABLE) {
+        for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
+        return make_table(obj, slot, f, i, own, p->n);
+    }
+    int lots[BRA_TIES_MAX], home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
+    uint32_t two[1] = {2};
+    for (int k = 0; k < BRA_TIES_MAX; k++) {
+        lots[k] = st->home == BRA_HOME_LOT ? (int)(call_cdecl(F_RANDOM, 1, two) & 1) : 0;
+        if (rt_unwinding) return 0;
+    }
+    int t = season_bra_form_ties(f, s, i, lots, home, away, better);
+    return t > 0 && make_ties(obj, slot, st, club, t, home, away, better);
+}
+
+/* 1 when the edition plays a form (the advance is done). The game calls it when the table and every stage made are
+ * complete (0x6849aa..0x6849e0), so it makes every stage that can start now: the wave of season_bra_form.h. */
 static int advance(uint32_t obj)
 {
-    uint32_t club[BRA_CLUBS_MAX], own[BRA_CLUBS_MAX];
+    uint32_t club[BRA_CLUBS_MAX];
     const BraForm *f = state_index(obj) >= 0 ? form_now(obj, club) : NULL;
     if (!f) return 0;
     BraSeason s;
-    int slot, i = replay(obj, f, club, &s, &slot), made = 0;
-    if (i == f->stages) {
-        settle(obj, f, club, &s, slot);
+    int at[BRA_STAGES_MAX], made, wave[BRA_STAGES_MAX], n = 0, r = replay(obj, f, club, &s, at, &made), first = made;
+    if (r == 1) {
+        settle(obj, f, club, &s, at, made);
         return 1;
     }
-    if (i > 0) {
-        const BraStage *st = &f->stage[i];
-        const BraPlayed *p = &s.stage[i];
-        if (st->kind == BRA_TABLE) {
-            for (int k = 0; k < p->n; k++) own[k] = club[p->club[k]];
-            made = make_table(obj, slot, f, i, own, p->n);
-        } else {
-            int lots[BRA_TIES_MAX], home[BRA_TIES_MAX], away[BRA_TIES_MAX], better[BRA_TIES_MAX];
-            uint32_t two[1] = {2};
-            for (int k = 0; k < BRA_TIES_MAX; k++) {
-                lots[k] = st->home == BRA_HOME_LOT ? (int)(call_cdecl(F_RANDOM, 1, two) & 1) : 0;
-                if (rt_unwinding) return 1;
-            }
-            int t = season_bra_form_ties(f, &s, i, lots, home, away, better);
-            made = t > 0 && make_ties(obj, slot, st, club, t, home, away, better);
-        }
-        if (rt_unwinding) return 1;
-        if (made && logging())
-            fprintf(stderr, "recomp: brazil states: %s %d: stage %s, %d clubs, on day %d\n", f->uf, edition(obj), st->name,
-                    p->n, today());
+    if (r == 0) {
+        uint16_t busy = 0;
+        for (int i = 1; i < f->stages; i++)
+            if (at[i] >= 0 && !s.stage[i].done) busy |= (uint16_t)(1u << i);
+        n = season_bra_form_wave(f, links_of(f), &s, busy, wave);
     }
-    if (!made) {                            /* the edition ends with what was played, and the check sees it */
-        fprintf(stderr, "recomp: brazil states: %s %d: stage %d was not made\n", f->uf, edition(obj), i);
-        wr32(g_mem, obj + OBJ_COUNT, (uint32_t)slot);
+    for (int k = 0; k < n; k++) {
+        int i = wave[k];
+        if (!make_stage(obj, made, f, club, &s, i)) {
+            if (rt_unwinding) return 1;
+            n = 0;
+            break;
+        }
+        made++;
+        if (logging())
+            fprintf(stderr, "recomp: brazil states: %s %d: stage %s, %d clubs, slot %d, on day %d\n", f->uf,
+                    edition(obj), f->stage[i].name, s.stage[i].n, made - 1, today());
+    }
+    if (!n) {                               /* the edition ends with what was played, and the check sees it */
+        fprintf(stderr, "recomp: brazil states: %s %d: no stage was made (replay %d, slot %d)\n", f->uf, edition(obj), r,
+                made);
+        wr32(g_mem, obj + OBJ_COUNT, (uint32_t)(made > first ? made : first));
         season_shape_form(obj, f->season, "broken");
     }
     return 1;
@@ -1057,7 +1152,7 @@ static int honours(uint32_t obj)
     const BraForm *f = state_index(obj) >= 0 ? form_now(obj, club) : NULL;
     if (!f) return 0;
     BraSeason s;
-    int slot, i = replay(obj, f, club, &s, &slot), c = i == f->stages ? season_bra_form_champion(f, &s) : -1,
+    int at[BRA_STAGES_MAX], made, c = replay(obj, f, club, &s, at, &made) == 1 ? season_bra_form_champion(f, &s) : -1,
               r = c >= 0 ? season_bra_form_runner_up(f, &s) : -1;
     int saved = 0;
     if (c >= 0) {
@@ -1152,8 +1247,8 @@ static int downs_last(uint32_t obj, uint32_t *own)
         return 0;
     }
     BraSeason s;
-    int slot, n = f->clubs, last = n, count = 0;
-    if (replay(obj, f, club, &s, &slot) != f->stages) {     /* a form that was not played to its end: no club goes down */
+    int at[BRA_STAGES_MAX], made, n = f->clubs, last = n, count = 0;
+    if (replay(obj, f, club, &s, at, &made) != 1) {     /* a form that was not played to its end: no club goes down */
         keep_field(obj, n, n, 1);
         return 0;
     }
