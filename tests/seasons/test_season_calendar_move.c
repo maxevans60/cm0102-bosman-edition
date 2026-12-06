@@ -144,6 +144,68 @@ static void test_after(void)
               plan[k].day);
 }
 
+/* F133: every edition of the new calendar plays the rules table's rounds. The class records of
+ * RusFirst::create_schedule 0x7ea220 (stage -1, 0x7ea2db..0x7ea68d): 36 calls of league_round_set_date 0x68a160 with
+ * day, month (0 to 11) and weekday (0 Monday .. 6 Sunday); Date::Date 0x549f70 moves each date to the nearest such
+ * weekday, at most 3 days either way (0x54a2d0). The FNL's clubs from 2012/13 (docs/research/rules-0.6.0/rus.tsv,
+ * rows rus-tur-39 to 53): 17, 19, 18, 20 to 2019/20, 22 in 2020/21, 20, then 18. Before the fix the plan of the moved
+ * days started 3 or 4 weeks before 1 July in each season of 38 rounds (before the change of 20 June) and found no
+ * room for the 42 rounds of 2020/21. */
+static const int FIRST_RECORDS[36][3] = {
+    {1,3,6}, {7,3,5}, {14,3,5}, {20,3,4}, {26,3,3}, {2,4,2}, {8,4,1}, {14,4,0}, {20,4,6}, {26,4,5}, {1,5,4}, {7,5,3},
+    {13,5,2}, {19,5,1}, {25,5,0}, {4,6,2}, {10,6,1}, {14,6,5}, {25,6,2}, {31,6,1}, {6,7,0}, {12,7,6}, {18,7,5},
+    {24,7,4}, {30,7,3}, {5,8,2}, {9,8,6}, {13,8,3}, {19,8,2}, {25,8,1}, {1,9,0}, {7,9,6}, {13,9,5}, {20,9,5},
+    {26,9,4}, {1,10,3}
+};
+
+static int class_day(int y, const int *r)
+{
+    int doy = season_calendar_doy(y, r[1] + 1, r[0]);
+    int k = ((season_template_weekday(y, doy) - r[2]) % 7 + 7) % 7;
+    return doy - (k > 3 ? k - 7 : k);
+}
+
+static void test_after_plan(void)
+{
+    static const int clubs[] = {17, 19, 18, 20, 20, 20, 20, 20, 22, 20, 18, 18, 18, 18, 18};   /* 2012/13 to 2026/27 */
+    const SeasonMove *m = season_move_of("rus_first");
+    for (int y = 2012; y <= 2026; y++) {
+        int n = clubs[y - 2012], rounds = 2 * (n + (n & 1) - 1), days[36];
+        for (int i = 0; i < 36; i++) days[i] = class_day(y, FIRST_RECORDS[i]);
+        SeasonTemplateDate plan[SEASON_TEMPLATE_MAX];
+        char why[160] = "";
+        int got = season_move_after_plan(m, y, days, 36, rounds, SEASON_TEMPLATE_SHUFFLED, plan, why, sizeof why);
+        CHECK(got == rounds, "rus_first %d/%02d: %d clubs, %d rounds, plan %d (%s)", y, (y + 1) % 100, n, rounds, got, why);
+        int july = season_move_day(y, y, 7, 1), may = season_move_day(y, y + 1, 5, 31);
+        int dec = season_move_day(y, y, 12, 5), feb = season_move_day(y, y + 1, 2, 27);
+        for (int k = 0; k < got; k++) {
+            CHECK(plan[k].day >= july && plan[k].day <= may, "rus_first %d: date %d (day %d) outside July to May", y, k,
+                  plan[k].day);
+            CHECK(plan[k].day <= dec || plan[k].day >= feb, "rus_first %d: date %d (day %d) in the winter break", y, k,
+                  plan[k].day);
+            CHECK(plan[k].from >= 0 && plan[k].from < 36, "rus_first %d: date %d copies record %d", y, k, plan[k].from);
+            for (int j = 0; j < k; j++) CHECK(plan[j].day != plan[k].day, "rus_first %d: two rounds on day %d", y, plan[k].day);
+            if (plan[k].added && plan[k].day % 7 != days[plan[k].from] % 7)
+                CHECK(season_template_weekday(y, plan[k].day) == SEASON_TEMPLATE_WEDNESDAY,
+                      "rus_first %d: a new date %d off its record's weekday is not a Wednesday", y, k);
+        }
+    }
+    /* A season of 34 rounds needs no date of the break: the plan is the one of 0.7.4. */
+    int days[36], moved[36], from[36];
+    for (int i = 0; i < 36; i++) days[i] = class_day(2024, FIRST_RECORDS[i]);
+    int k = season_move_after_days(m, 2024, days, 36, moved, from);
+    SeasonTemplateDate a[SEASON_TEMPLATE_MAX], b[SEASON_TEMPLATE_MAX];
+    int ga = season_move_after_plan(m, 2024, days, 36, 34, SEASON_TEMPLATE_SHUFFLED, a, NULL, 0);
+    int gb = season_template_plan_from(2024, moved, k, 34, SEASON_TEMPLATE_SHUFFLED, 4, b, NULL, 0);
+    CHECK(ga == 34 && gb == 34, "2024/25: 34 rounds both ways");
+    for (int i = 0; i < ga && ga == gb; i++)
+        CHECK(a[i].day == b[i].day && a[i].from == from[b[i].from], "2024/25: date %d as in 0.7.4", i);
+    /* No room: more rounds than the gaps and the break hold. */
+    char why[160] = "";
+    CHECK(!season_move_after_plan(m, 2020, days, 36, 60, SEASON_TEMPLATE_SHUFFLED, a, why, sizeof why) && why[0],
+          "60 rounds: no plan, and a reason");
+}
+
 static void test_entry(void)
 {
     const SeasonMove *m = season_move_of("rus_prm");
@@ -266,6 +328,7 @@ int main(void)
     test_long();
     test_real();
     test_after();
+    test_after_plan();
     test_entry();
     if (failures) {
         fprintf(stderr, "season_calendar_move_test: %d failures\n", failures);

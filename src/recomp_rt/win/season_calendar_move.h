@@ -62,6 +62,10 @@ typedef struct {
     int short_kind;
     int first[2], last[2], lower_last[2], break_from[2], break_to[2], short_first[2], short_last[2];
     const char *after_news;                  /* the sentence of the change to the new calendar */
+    /* The winter break of the new calendar (0: none), {day, month}: the last date of its first part, in year Y, and
+     * the first date of its second part, in year Y + 1. Rounds that the gaps cannot hold go weekly into the break
+     * (season_move_after_plan); a season of the new calendar never starts earlier. */
+    int winter_last[2], winter_first[2];
 } SeasonMove;
 
 extern const SeasonMove season_moves[];
@@ -100,6 +104,16 @@ int season_move_day(int base, int y, int month, int day);
  * day before the fold of base moves 52 weeks on (its weekday stays); a day after the end of base + 1 is left out.
  * out_days and out_from (the class's index of each day) hold the days kept; returns their count. */
 int season_move_after_days(const SeasonMove *m, int base, const int *days, int n, int *out_days, int *out_from);
+
+/* SEASON_MOVE_AFTER: the plan of `rounds` dates (season_template_plan_from in mode) from the class's n days moved into
+ * the season of the new calendar (season_move_after_days), with no earlier start: an earlier start would come before
+ * 1 July, and before the change of 20 June that starts the season. When the gaps cannot hold the rounds, the plan
+ * takes weekly dates in the winter break, one after the last date of the first part and one before the first date
+ * of the second part in turn, up to the break's limits (winter_last, winter_first). Each new date copies the class
+ * record of the date it is a whole number of weeks from (its weekday). out gets the dates with the class's indexes;
+ * returns rounds, or 0 when the break has no more room (why then says why). */
+int season_move_after_plan(const SeasonMove *m, int base, const int *days, int n, int rounds, int mode,
+                           SeasonTemplateDate *out, char *why, int why_size);
 
 /* SEASON_MOVE_LONG: the `rounds` dates of the first stage, planned from the class's n days (season_template_plan_from
  * in mode, with at most `earlier` earlier starts), then the `more` dates of the second stage (the split's sections):
@@ -146,9 +160,10 @@ int season_move_state_of(uint32_t obj, const char *file);
 /* season_sizes_schedule: the dates of a moving league's template. days are the class's n days, rounds the table's
  * rounds and more the rounds of the split's sections (0 for none). Returns
  *   0  the class's days stay (BEFORE, or a file of no move);
- *   1  SEASON_MOVE_AFTER: out_days and out_from (*count days, with their class index) replace the class's days for
- *      the plan;
- *   2  SEASON_MOVE_LONG: plan holds the whole template (rounds + more dates, *count);
+ *   1  SEASON_MOVE_AFTER of a short move, or with no room (season_move_after_plan): out_days and out_from (*count
+ *      days, with their class index) replace the class's days for the plan;
+ *   2  SEASON_MOVE_LONG, or SEASON_MOVE_AFTER of a long move (season_move_after_plan, F133): plan holds the whole
+ *      template (rounds + more dates, *count);
  *  -1  SEASON_MOVE_LONG with no room: the engine keeps the class's template (the log says why).
  * probe: the split's call for its dates (no log, no notes). */
 int season_move_template(uint32_t obj, const char *file, int base, const int *days, int n, int rounds, int more,

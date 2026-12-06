@@ -22,7 +22,6 @@
 2020	clubs	ire_chal_cup (FAI Cup), row wal-nir-irl-494: game 42, table 38 (38)
 2020	clubs	pol_first (Ekstraklasa), row gre-pol-cro-209: game 8, table 16 (16)
 2020	clubs	por_cup (Taça de Portugal), row por-177: game 164, table 165 (165)
-2020	clubs	rus_first (Football National League), row rus-tur-47: game 18, table 22 (22)
 2020	clubs	sco_fa_cup (Scottish Cup), row sco-158: game 100, table 106 (106 (planned; clubs could decline))
 2020	clubs	sco_lge_cup (Scottish League Cup), row sco-159: game 42, table 44 (44)
 2020	clubs	tur_second_b (TFF 2. Lig), row rus-tur-236: game 10, table 39 (39)
@@ -33,7 +32,6 @@
 2020	clubs	wc_concacaf_cup (FIFA World Cup qualification (CONCACAF)), row int-world-233: game 24, table 30 (30, then 6)
 2020	clubs	wc_europe_league (FIFA World Cup qualification (UEFA)), row int-world-231: game 5, table 55 (55 entrants)
 2020	clubs	world_club_champ (FIFA Club World Cup), row club-world-363: game 0, table 6 (6)
-2020	division_clubs	rus_first (Football National League): 22 clubs in the division, 18 in its table
 2020	down	kor_league (K League 1), row aus-jap-kor-344: game 0 (+0 play-off places), table 1 (1 (12th))
 2020	down	pol_first (Ekstraklasa), row gre-pol-cro-209: game 0 (+0 play-off places), table 1 (1 (16th))
 2020	down	pol_second (I liga), row gre-pol-cro-263: game 4 (+0 play-off places), table 1 (1 (18th))
@@ -76,7 +74,6 @@
 2020	playoffs	swe_first (Superettan), row den-swe-279: game 1 up and 0 down play-off places, table 1 and 2 ('3rd plays the Allsvenskan 14th; 13th and 14th play the Division 1 (Ettan) runner')
 2020	rounds	kor_league (K League 1), row aus-jap-kor-344: game 22, table 33 (3 meetings, zones -, extra 0)
 2020	rounds	pol_first (Ekstraklasa), row gre-pol-cro-209: game 14, table 30 (2 meetings, zones -, extra 0)
-2020	rounds	rus_first (Football National League), row rus-tur-47: game 34, table 42 (2 meetings, zones -, extra 0)
 2020	rounds	sco_first (Scottish Championship), row sco-155: game 36, table 27 (3 meetings, zones -, extra 0)
 2020	rounds	sco_second (Scottish League One), row sco-156: game 36, table 18 (2 meetings, zones -, extra 0)
 2020	rounds	sco_third (Scottish League Two), row sco-157: game 36, table 18 (2 meetings, zones -, extra 0)

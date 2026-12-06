@@ -21,7 +21,6 @@
 2020	clubs	new_uefa_nations_league (2020-21 UEFA Nations League), row int-continental-212: game 4, table 55 (55)
 2020	clubs	por_cup (Taça de Portugal), row por-177: game 164, table 165 (165)
 2020	clubs	por_second_b (Campeonato de Portugal), row por-174: game 10, table 96 (96 (8 series of 12))
-2020	clubs	rus_first (Football National League), row rus-tur-47: game 18, table 22 (22)
 2020	clubs	sco_chal_cup (Scottish Challenge Cup), row sco-160: game 30, table 0 (0)
 2020	clubs	sco_fa_cup (Scottish Cup), row sco-158: game 100, table 106 (106 (planned; clubs could decline))
 2020	clubs	sco_lge_cup (Scottish League Cup), row sco-159: game 42, table 44 (44)
@@ -32,7 +31,6 @@
 2020	clubs	wc_concacaf_cup (FIFA World Cup qualification (CONCACAF)), row int-world-233: game 24, table 30 (30, then 6)
 2020	clubs	wc_europe_league (FIFA World Cup qualification (UEFA)), row int-world-231: game 5, table 55 (55 entrants)
 2020	clubs	world_club_champ (FIFA Club World Cup), row club-world-363: game 0, table 6 (6)
-2020	division_clubs	rus_first (Football National League): 22 clubs in the division, 18 in its table
 2020	down	por_second (LigaPro), row por-173: game 3 (+0 play-off places), table 2 (2)
 2020	down	rus_first (Football National League), row rus-tur-47: game 3 (+0 play-off places), table 6 (6 (17th to 22nd))
 2020	down	spa_second_b (Segunda División B), row spa-156: game 0 (+0 play-off places), table 62 (62: 36 to Segunda División RFEF (tier 4) and 26 to Tercera División RFEF (tier 5)
@@ -72,7 +70,6 @@
 2020	playoffs	tur_second_b (TFF 2. Lig), row rus-tur-236: game 0 up and 0 down play-off places, table 4 and 0 ('2nd to 5th of each group: 5th v 2nd and 4th v 3rd, then the winners (the winner ')
 2020	rounds	kor_league (K League 1), row aus-jap-kor-344: game 22/33, table 33 (3 meetings, zones -, extra 0)
 2020	rounds	por_second_b (Campeonato de Portugal), row por-174: game 18, table 190 (2 meetings, zones -, extra 0)
-2020	rounds	rus_first (Football National League), row rus-tur-47: game 34, table 42 (2 meetings, zones -, extra 0)
 2020	rounds	sco_first (Scottish Championship), row sco-155: game 36, table 27 (3 meetings, zones -, extra 0)
 2020	rounds	sco_prm (Scottish Premiership), row sco-154: game 33/44, table 33 (3 meetings, zones -, extra 0)
 2020	rounds	sco_second (Scottish League One), row sco-156: game 36, table 18 (2 meetings, zones -, extra 0)

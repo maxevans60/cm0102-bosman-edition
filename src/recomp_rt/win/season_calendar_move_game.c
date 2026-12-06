@@ -271,7 +271,21 @@ int season_move_template(uint32_t obj, const char *file, int base, const int *da
     if (state == SEASON_MOVE_AFTER) {
         *count = season_move_after_days(m, base, days, n, out_days, out_from);
         if (logging() && !probe) log_days("days of the new calendar", file, base, NULL, out_days, *count);
-        return 1;
+        /* F133: the whole plan, with no earlier start (it would come before the change of 20 June) and the rounds
+         * the gaps cannot hold in the winter break. */
+        char why[160];
+        int got = rounds + more <= SEASON_TEMPLATE_MAX
+                      ? season_move_after_plan(m, base, days, n, rounds + more, mode, plan, why, sizeof why) : 0;
+        if (!got) {
+            if (!probe)
+                fprintf(stderr, "recomp: calendar: %s %d: no room in the new calendar for %d rounds: %s; the plan "
+                                "of the moved days\n", file, base, rounds + more, rounds + more <= SEASON_TEMPLATE_MAX ?
+                                why : "too many rounds");
+            return 1;
+        }
+        *count = got;
+        if (logging() && !probe) log_days("the season of the new calendar", file, base, plan, NULL, got);
+        return 2;
     }
     if (state != SEASON_MOVE_LONG) return 0;
     if (!probe) note_transition(obj, file, base);
