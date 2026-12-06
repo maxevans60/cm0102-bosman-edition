@@ -1002,6 +1002,18 @@ if(EXISTS "${CM0102_EXE}")
         COMMENT "Recompiling cm0102.exe to C"
         VERBATIM)
     add_custom_target(recomp_gen DEPENDS "${RECOMP_OUT}/recomp.stamp")
+    # Native copies of the hot match engine helpers (issue 76, N2 slice A2, docs/research/2026-12-06-nm-pass.md):
+    # tools/native/native_tr.py makes them from the generated C; RECOMP_NATIVE=on|check uses them (native.h).
+    set(NATIVE_TR_OUT "${RECOMP_OUT}/native/nmatch_pass.c")
+    add_custom_command(
+        OUTPUT "${NATIVE_TR_OUT}"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/native/native_tr.py" --gen "${RECOMP_OUT}/gen"
+            --set "${CMAKE_SOURCE_DIR}/src/recomp_rt/win/native_set.h"
+            --list "${CMAKE_SOURCE_DIR}/tools/native/nmatch_pass.txt" --out "${NATIVE_TR_OUT}"
+        DEPENDS "${RECOMP_OUT}/recomp.stamp" "${CMAKE_SOURCE_DIR}/tools/native/native_tr.py"
+            "${CMAKE_SOURCE_DIR}/tools/native/nmatch_pass.txt" "${CMAKE_SOURCE_DIR}/src/recomp_rt/win/native_set.h"
+        COMMENT "Native copies of the match engine helpers"
+        VERBATIM)
 
     # The host functions (src/recomp_rt/host.h): Windows when cross-compiled with mingw-w64, else POSIX.
     if(WIN32)
@@ -1009,7 +1021,7 @@ if(EXISTS "${CM0102_EXE}")
     else()
         set(RECOMP_HOST src/recomp_rt/host/posix.c src/recomp_rt/host/net_posix.c)
     endif()
-    add_executable(cm0102_recomp ${RECOMP_GEN}
+    add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}
@@ -1180,6 +1192,7 @@ if(EXISTS "${CM0102_EXE}")
     # RECOMP_OPT: the optimisation flags of the game code (speed tests).
     set(RECOMP_OPT "-O1" CACHE STRING "Optimisation flags of the recompiled game")
     set_source_files_properties(${RECOMP_GEN} PROPERTIES GENERATED TRUE COMPILE_OPTIONS "${RECOMP_OPT};-w")
+    set_source_files_properties("${NATIVE_TR_OUT}" PROPERTIES GENERATED TRUE COMPILE_OPTIONS "${RECOMP_OPT};-w")
     target_compile_options(cm0102_recomp PRIVATE -fno-strict-aliasing -fwrapv ${RECOMP_OPT})
     # ThinLTO on the Mac (0.6.2 item 110): the linker can inline small functions of the original into their
     # callers across the generated files (the CRT float to integer call, the random function, getters), which
