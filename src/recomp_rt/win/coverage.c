@@ -2,7 +2,8 @@
  * runtime writes which translated functions and which runtime hooks (RT_REPLACE, RT_WRAP) ran in this program, one
  * line each: "f <address>" for a translation of the original (f_ or o_), "h <address>" for a hook of the runtime.
  * An @ in the value stands for the folder of RECOMP_RULES_REPORT, so every leg of a soak or fan-out writes into its
- * own folder (RECOMP_COVERAGE=@/coverage.txt). tests/seasons/test_plan.py reads the files.
+ * own folder (RECOMP_COVERAGE=@/coverage.txt). A %p stands for the process id, so the games of one smoke run that
+ * share a folder (a network host and its joiners) write files of their own. tests/seasons/test_plan.py reads them.
  *
  * The marks: the first line of every translated function and of every hook stores 1 in the hit byte of its own
  * site in the section rt_cov (RT_COV in rt.h). The marks exist only in a coverage build (CMake
@@ -11,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "rt.h"
 
@@ -61,7 +63,11 @@ __attribute__((constructor)) static void cov_start(void)
     }
     size_t o = 0;
     for (const char *p = v; *p && o + 1 < sizeof cov_file; p++) {
-        if (*p == '@') {
+        if (p[0] == '%' && p[1] == 'p') {
+            o += (size_t)snprintf(cov_file + o, sizeof cov_file - o, "%d", (int)getpid());
+            if (o >= sizeof cov_file) o = sizeof cov_file - 1;
+            p++;
+        } else if (*p == '@') {
             const char *d = dir ? report : ".";
             size_t len = dir ? dir : 1;
             for (size_t i = 0; i < len && o + 1 < sizeof cov_file; i++) cov_file[o++] = d[i];

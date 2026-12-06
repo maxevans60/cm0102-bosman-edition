@@ -54,7 +54,13 @@
  *                    first 16 slots of the first team
  *   train            TRAINING_MANAGER::set_player_schedule 0x8b2250, thiscall [0xde1f44] (own player, slot 0 to
  *                    9), as TRAINING_EDIT_SESSION::apply_changes 0x8b0b40 does
- * The screen visits also make 0 to 2 random clicks.
+ *   menu             a side bar item from MENU_IDS, clicked on the inbox (the command word and the news input, which
+ *                    passes it to menubar_handle_command 0x7615d0), then 1 to 4 random clicks
+ *   history          0x469e70 open_club_history_screen (any club, 0, 0 or 1)
+ *   meetings         0x46e6b0 open_past_meetings_screen (own club, any other club, 0)
+ *   comp             0x498780 comp_screens_open_history_screen (a competition record with an object, 0), then 1 to
+ *                    4 random clicks (the competition's own screens are a click away)
+ * The screen visits also make 0 to 2 random clicks (history and meetings 1 to 3).
  *
  * Holiday: HUMAN_MANAGER::set_on_holiday 0x5fd2f0, thiscall [0xb63c98] (value, manager) takes it off. The way back
  * on writes what the setter writes but skips its News::auto_respond_all 0x7874b0 (holiday_on). */
@@ -116,6 +122,14 @@
 #define SWAP_SLOTS 0x008973e0u
 #define SET_SCHEDULE 0x008b2250u
 #define SET_HOLIDAY 0x005fd2f0u
+#define OPEN_CLUB_HISTORY 0x00469e70u   /* open_club_history_screen (club, restore 0, players tab 0 or 1) */
+#define OPEN_MEETINGS 0x0046e6b0u   /* open_past_meetings_screen (club, opposition, reserves 0): both nonzero */
+#define OPEN_COMP_HISTORY 0x00498780u   /* comp_screens_open_history_screen (record, 0): record +0 is the id of
+                                         * g_comp_object_table [0xadadfc] */
+#define COMP_RECORDS 0xae23d0u          /* records of 0x6b bytes, [0xae2378] of them (fullplay.c) */
+#define COMP_RECORD_SIZE 0x6bu
+#define COMP_RECORD_COUNT 0xae2378u
+#define COMP_OBJECTS 0xadadfcu
 #define MATCH_DAY_FLAG 0x00b67a50u     /* nonzero on a match day (0x5fd3cb) */
 #define INTEREST_REFRESH 0x006b5040u  /* MATCH_DAY::refresh_human_interest_flags, cdecl () */
 #define DISPLAY_RESET 0x0055f7c0u
@@ -129,10 +143,35 @@
 #define BACK_INPUT 0x008f16c0u      /* transfer_screens_handle_back_dialog_action: 1 is Ok (-9) */
 
 enum { A_SQUAD, A_FINANCES, A_PLAYER, A_CLUB, A_NEWS, A_TACTICS, A_TRAINING, A_JOBS, A_BID, A_ANSWER, A_LIST,
-       A_CONTRACT, A_APPLY, A_SWAP, A_TRAIN, A_KINDS };
+       A_CONTRACT, A_APPLY, A_SWAP, A_TRAIN, A_MENU, A_HISTORY, A_MEETINGS, A_COMP, A_KINDS };
 static const char *const NAMES[A_KINDS] = {"squad", "finances", "player", "club", "news", "tactics", "training",
-                                           "jobs", "bid", "answer", "list", "contract", "apply", "swap", "train"};
-static int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4};
+                                           "jobs", "bid", "answer", "list", "contract", "apply", "swap", "train",
+                                           "menu", "history", "meetings", "comp"};
+static int WEIGHTS[A_KINDS] = {6, 3, 8, 6, 6, 4, 3, 2, 8, 10, 3, 4, 2, 6, 4, 14, 3, 2, 4};
+
+/* The side bar and menu items of the menu kind: ids that menubar_handle_command 0x7615d0 turns into a screen open
+ * and the result -4 (rebuild). The news input passes an id of 1000 and up to it (the command word, as a click on
+ * the side bar). Left out: the items that open a confirm box at once (0x425 resign, 0x433 national resign, 0x3f0
+ * back from holiday), holiday 0x3ef, retire 0x3f2, save, load, exit and the network items, and latest scores 0x418,
+ * which reads the match day object [0xb67a50]. An item is clicked by its widget when the screen shows one (press). */
+static const int MENU_IDS[] = {
+    0x3e9,  /* news 0x788010 */
+    0x3eb,  /* player search 0x808540 (-1) */
+    0x3ec,  /* the manager's own profile 0x8702a0 (manager, 5, 1, 0, 0) */
+    0x3f3,  /* FIFA rankings 0x49c0b0 */
+    0x40c,  /* UEFA coefficients 0x49c700 */
+    0x3f4, 0x3f5, 0x3f6, 0x3f7, 0x3f8, 0x3f9,   /* open_choose_friendly_teams_screen 0x5a0650 tabs 1 to 6 */
+    0x3fa,  /* the Search For screen 0x5a2c30 (0) */
+    0x414,  /* send message 0x7897f0 (0, 0) */
+    0x415,  /* transfers 0x8f4fa0 */
+    0x41e,  /* job information 0x6b0a10 */
+    0x41f,  /* board confidence 0x6b2080 (club of the manager +0x39): only with a club */
+    0x420,  /* board confidence of the national team (manager +0x24): only with one */
+    0x429,  /* written history 0x5f2b80 (1) */
+    0x42e,  /* manager stats 0x6ae1a0 */
+    0x434,  /* compare players 0x870650 or 0x88c440 */
+};
+#define MENU_COUNT ((int)(sizeof MENU_IDS / sizeof MENU_IDS[0]))
 
 static int debug, on = -1, per_day = 3, last_day = -1, count;
 static uint64_t rng;
@@ -620,6 +659,48 @@ static int act(int kind, uint32_t manager, uint32_t club)
         add(" = %u", r);
         return 1;
     }
+    case A_MENU: {
+        /* A side bar item from the inbox, as a person clicks it: the news input passes the id to
+         * menubar_handle_command 0x7615d0 (0x7615d0 reads the command word 0xdd6bde when the widget is -1). */
+        int id = MENU_IDS[monkey_below(&rng, MENU_COUNT)];
+        if (id == 0x41f && !club) return 0;
+        if (id == 0x420 && !readable(rd32(g_mem, manager + 0x24))) return 0;
+        /* 0x3f4, 0x3f5, 0x3f6 and 0x3f9 pass the continent in the data of the clicked widget (0x761681: the widget's
+         * +0xba9a6, 0 for the command word) to open_choose_friendly_teams_screen 0x5a0650, which stops at
+         * find_screens..cpp 122 for 0: only a widget of the menu bar (menubar_build 0x75db00) can open them. */
+        int needs_widget = id == 0x3f4 || id == 0x3f5 || id == 0x3f6 || id == 0x3f9;
+        if (needs_widget && !shown_id(&id, 1)) { add(" item %#x not shown", id); return 0; }
+        add(" item %#x", id);
+        press(id);
+        if (rt_unwinding || flow_over || !readable(node_now())) return 1;
+        random_clicks(1 + monkey_below(&rng, 4));
+        return 1;
+    }
+    case A_HISTORY:
+        if (!(c = any_club())) return 0;
+        add(" club %d", club_id(c));
+        { uint32_t a[3] = {c, 0, (uint32_t)monkey_below(&rng, 2)}; call(OPEN_CLUB_HISTORY, 3, a); }
+        break;
+    case A_MEETINGS:
+        if (!club || !(c = any_club()) || c == club) return 0;
+        add(" club %d", club_id(c));
+        { uint32_t a[3] = {club, c, 0}; call(OPEN_MEETINGS, 3, a); }
+        break;
+    case A_COMP: {
+        int n = (int)rd32(g_mem, COMP_RECORD_COUNT);
+        uint32_t rec = 0;
+        for (int t = 0; t < 32 && n > 0 && !rec; t++) {
+            uint32_t r = rd32(g_mem, COMP_RECORDS) + (uint32_t)monkey_below(&rng, n) * COMP_RECORD_SIZE;
+            int id = (int)rd32(g_mem, r);
+            if (id >= 0 && id < n && readable(rd32(g_mem, rd32(g_mem, COMP_OBJECTS) + 4u * (uint32_t)id))) rec = r;
+        }
+        if (!rec) return 0;
+        add(" comp %d", (int)rd32(g_mem, rec));
+        { uint32_t a[2] = {rec, 0}; call(OPEN_COMP_HISTORY, 2, a); }
+        if (rt_unwinding || !build()) return 1;
+        random_clicks(1 + monkey_below(&rng, 4));
+        return 1;
+    }
     case A_TRAIN: {
         if (!club || !(s = own_player(club))) return 0;
         int slot = monkey_below(&rng, 10);
@@ -632,7 +713,7 @@ static int act(int kind, uint32_t manager, uint32_t club)
         return 0;
     }
     if (rt_unwinding || !build()) return 1;
-    random_clicks(monkey_below(&rng, 3));
+    random_clicks(kind == A_HISTORY || kind == A_MEETINGS ? 1 + monkey_below(&rng, 3) : monkey_below(&rng, 3));
     return 1;
 }
 
