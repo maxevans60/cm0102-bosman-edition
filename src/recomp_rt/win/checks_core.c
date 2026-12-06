@@ -325,9 +325,13 @@ static void check_comps(uint32_t mask)
             if (readable(st)) check_table(st, mask, (uint32_t)id, s);
         }
         if (on(mask, 12) && type == 2 && count > 0 && count <= 64) {
-            if (cur >= count || cur < -1)
+            /* The bound is the stage array, not +0x2c: League::update_for_date calls stages 0 to +0x30 (0x6848ee..
+             * 0x684901, 0x6849b3..0x6849cf), and League::save and load go to +0x30 too (0x689912..0x6899f1,
+             * 0x68900d). The Eerste Divisie with six periods keeps +0x2c 6 and its play-off at stages 6 and 7 (F124). */
+            int32_t room = C->stage_slots ? (int32_t)C->stage_slots(C->ctx, o, (uint32_t)count) : count;
+            if (cur >= room || cur < -1)
                 fail("stage_index", key2((uint32_t)id, (uint32_t)cur), "%s record %d: current stage %d of %d stages",
-                     name_at(r32(o + 4) + 4, nm), id, cur, count);
+                     name_at(r32(o + 4) + 4, nm), id, cur, room);
             else if (cur >= 0 && !readable(r32(stages + 4u * (uint32_t)cur)))
                 fail("stage_index", key2((uint32_t)id, (uint32_t)cur), "%s record %d: current stage %d has no object",
                      name_at(r32(o + 4) + 4, nm), id, cur);

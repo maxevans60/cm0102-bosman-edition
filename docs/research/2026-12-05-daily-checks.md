@@ -44,7 +44,7 @@ code of the original that reads it.
 | 9 | table_twice | one club in two rows of a table | as 8 | F037, F042 |
 | 10 | table_count | a division (+0x57 of its clubs) holds fewer clubs than its made, open table, which is not a joint table of two divisions | comp +0x45, +0xdd, +0x3e, club +0x57 (0x4b0700) | F024 to F028, F031, F050 |
 | 11 | league_one_club | a league or group of one club with 0 matches a club | +0x3e 1, +0xa7 0 (save 0x6897af) | F047 |
-| 12 | stage_index | the current stage +0x30 outside the stage array or with no object | +0xc, +0x2c, +0x30 | F045 |
+| 12 | stage_index | the current stage +0x30 outside the stage array or with no object | +0xc, +0x2c, +0x30; the array is +0x2c slots, eight for a HolFirst with the size step (rt_league_stage_bytes, F124) | F045 |
 | 13 | fixture_no_club | an unplayed fixture of the next 7 days has no home or away club | fixture +0x1c, +0x20 (0x5ade7b..0x5ade9f) | F067, F068 |
 | 14 | fixture_stage | a fixture's stage +0x42 above its league's current stage +0x30 | League::add_result 0x685ddb..0x685de7 | F044 |
 | 15 | cup_entrant_twice | one club twice in a cup's entrant list | cup +0x43 1, +0xee, +0xf2 | F053, F054 |

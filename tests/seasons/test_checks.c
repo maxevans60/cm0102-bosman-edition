@@ -181,6 +181,13 @@ static void bad(int i)
     }
 }
 
+/* The game's stage room for the test league: eight slots, as a HolFirst with the size step on. */
+static uint32_t slots_of_eight(void *ctx, uint32_t comp, uint32_t count)
+{
+    (void)ctx;
+    return comp == LEAGUE ? 8u : count;
+}
+
 static int hits[64];
 static char last[512];
 
@@ -197,7 +204,7 @@ int main(void)
 {
     m = calloc(1, SIZE);
     if (!m) return 2;
-    ChecksMem c = {m, SIZE, on_fail, NULL};
+    ChecksMem c = {m, SIZE, on_fail, NULL, NULL};
     uint32_t all = (uint32_t)((1ull << checks_count) - 1);
     int failed = 0;
     good();
@@ -250,6 +257,32 @@ int main(void)
         if (checks_run(&c, 1u << i)) {
             printf("FAIL  %s: the good state fails: %s\n", checks_names[i], last);
             failed++;
+        }
+    }
+    /* F124: the Eerste Divisie with six periods keeps +0x2c 6 and plays its play-off at stages 6 and 7 of a stage
+     * array of eight (season_sizes_periods.c). Stage 7 is in the array; stage 8 is not. */
+    {
+        uint32_t eight = alloc(32);
+        ChecksMem room = {m, SIZE, on_fail, NULL, slots_of_eight};
+        good();
+        w32(LEAGUE + 0xc, eight);
+        for (uint32_t s = 0; s < 8; s++) w32(eight + 4 * s, STAGE);
+        w32(LEAGUE + 0x2c, 6);
+        w32(LEAGUE + 0x30, 7);
+        memset(hits, 0, sizeof hits);
+        if (checks_run(&room, 1u << 12)) {
+            printf("FAIL  stage_index: stage 7 of a room of eight (+0x2c 6) fails: %s\n", last);
+            failed++;
+        } else {
+            printf("ok    stage_index: stage 7 of a room of eight (+0x2c 6) passes\n");
+        }
+        w32(LEAGUE + 0x30, 8);
+        memset(hits, 0, sizeof hits);
+        if (!checks_run(&room, 1u << 12) || !hits[12]) {
+            printf("FAIL  stage_index: stage 8 of a room of eight passes\n");
+            failed++;
+        } else {
+            printf("ok    stage_index: %s\n", last);
         }
     }
     printf("%s: %d checks, %d failures\n", failed ? "FAIL" : "PASS", checks_count, failed);
