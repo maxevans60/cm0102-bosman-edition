@@ -20,7 +20,7 @@ This release makes days pass faster with the same game, plays the new MLS format
 - The Copa do Nordeste of 2018 to 2022 starts its knockout rounds in the year before its edition. Those rounds got no matches, so the cup stopped and every later edition waited. They are played now.
 - The Taça da Liga of 2022 kept a club that its draw left out, so it held 35 clubs where it has 34.
 - The new cups of 0.8.0, for example the Copa do Nordeste, name 12 substitutes on the bench where their rules say so, and not 7.
-- A save of 0.8.0 or earlier with the OFC Nations Cup 2008 set up by an old version crashed in June 2008. The save is repaired when it loads.
+- A save of 0.8.0 or earlier with the OFC Nations Cup 2008 set up by an old version crashed in June 2008 during Processing Competitions. The save is repaired when it loads (issue 151).
 - The history of the October 2026 database gives the Africa Cup of Nations 2025 to Senegal, with Morocco second.
 
 ## 0.8.0 (pre-release)
