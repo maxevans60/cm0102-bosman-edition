@@ -51,8 +51,9 @@ The legs start longest first: the legs that have a checkpoint by their expected 
 fanout.tsv of an earlier run, or else later years longer), then the legs that wait for a handed-on checkpoint.
 --games auto plays AUTO_GAMES games at once (the best total speed measured on this Mac by track H12), less the
 games of others that run at the start, and never more than --max-games (MAX_GAMES unless the lead gives the Mac to
-one run). --qos split starts the first SUPER_CORES legs that run at a time with the default class and every other
-leg under taskpolicy -c utility, so that the long legs hold the Super cores; --qos off (the default) changes nothing.
+one run); with more legs than that, the legs are spread evenly over the rounds. --qos split starts the first
+SUPER_CORES legs that run at a time with the default class and every other leg under taskpolicy -c utility; it was
+measured slower (the utility games starve), so --qos off, the default, changes nothing.
 
 The keep folder holds one folder for each leg (leg<year>, with stderr.txt, report.tsv, game.pid while the game runs),
 fanout.tsv with one line for each leg (season, result, seconds, start and end second since the run began, the
@@ -94,19 +95,26 @@ MAX_GAMES = 6       # the speed brief, 5 December 2026: at most 6 games at once 
 DEFAULT_GAMES = 3
 START_DAYS = 1      # the first checkpoint: a day after the first human turn, when the manager is on holiday
 
-# Track H12 (cores and scheduling), measured on this Mac (M5 Max: cores 0-11 "Performance", 8 MB L2; cores 12-17
-# "Super", 16 MB L2): lead-notes and run-logs/speed-cores/measurements.md. AUTO_GAMES is the number of games at
-# once that gave the most game days an hour in total; --games auto takes it, less the games of others that run.
-# Not yet measured on a quiet Mac (5 December, 23:55): AUTO_GAMES 12 is the Performance core count. Under full load
-# macOS takes most Super cores out of use (kern.sched_recommended_cores showed 1 or 2 of 6 Super cores in 694 of
-# 924 samples, 22:35 to 23:58) and a taskpolicy -c utility process got 2.4 s of CPU in 10 s against 6 s for the default class, so
-# --qos split stays off until the quiet measurement shows a gain.
+# Track H12 (cores and scheduling), measured on this Mac on 6 December 02:27 to 05:00 with no other game running
+# (run-logs/speed-cores/measurements.md). Cores 0-11 are "Performance" (8 MB L2), 12-17 "Super" (16 MB L2). One
+# season (365 days from July 2001, PGO build, turbo 6) of each game, games at once -> wall seconds, seasons an hour:
+# 1 -> 153 (23.5), 6 -> 192 (113), 9 -> 224 (145), 12 -> 318 (136), 13 -> 360 (130), 15 -> 395 (137),
+# 18 -> 460 (141). From 9 games on the total stays at 130 to 145 seasons an hour: the games wait on memory, so
+# more games only make each slower. AUTO_GAMES is the best measured count. Turbo off: 1 -> 896 s, 13 -> 2008 s
+# (23 seasons an hour); in that 33-minute run macOS kept only 2.6 of the 6 Super cores in use on average.
+# QoS: one game alone runs on a Super core with the default, utility or user-interactive class (42 s for 60 days
+# with each); under taskpolicy -c background it runs on Performance cores at low clock (105 s). With 18 games, 6
+# default and 12 under taskpolicy -c utility took 120 s against 66 s for 18 default games (60 days): the utility
+# games starve. So --qos split stays off; the scheduler already spreads the games over all 18 cores.
+# Under a long full load (5 December, other agents' games) macOS often takes 4 or 5 of the 6 Super cores out of
+# use (kern.sched_recommended_cores); on the quiet Mac it kept 5.1 to 6 of them in use.
 SUPER_CORES = 6
-AUTO_GAMES = 12
+AUTO_GAMES = 9
 AUTO_DEFAULT_QOS = "off"
-# Seconds of one leg alone on this Mac at turbo 5 and with the turbo off (the speed brief, 5 December 22:10), for the
-# order of the legs and the estimate of a sweep. Later years take a little longer (more players, more history).
-LEG_SECONDS = {"turbo": 300.0, "off": 1320.0}
+# Seconds of one season alone on the quiet Mac (PGO build of claude/night-all, 6 December): turbo 6 153 s, turbo off
+# 896 s; lower turbo levels take longer. For the order of the legs and the estimate of a sweep only. Later years
+# take a little longer (more players, more history).
+LEG_SECONDS = {"turbo": 153.0, "off": 896.0}
 YEAR_GROWTH = 0.01
 
 
@@ -210,8 +218,11 @@ def longest_first(legs, have, env, times=None):
 
 def auto_games(n_legs, others, cap, best=AUTO_GAMES):
     """--games auto: the measured best number of games at once, less the games of others that run now, no more
-    than the legs and the cap, at least 1."""
-    return max(1, min(best - others, n_legs, cap))
+    than the cap, at least 1; then spread evenly over the rounds that count needs, so that the last round is not a
+    few legs alone (25 legs at 18: two rounds of 13, not 18 and 7)."""
+    g = max(1, min(best - others, cap))
+    rounds = -(-n_legs // g) if n_legs else 1
+    return max(1, -(-n_legs // rounds)) if n_legs else 1
 
 
 def qos_prefix(mode, long_running, super_cores=SUPER_CORES):
