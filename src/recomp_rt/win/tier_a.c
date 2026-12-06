@@ -63,6 +63,7 @@
  * records, FIFA ranking) run as before. The goals come from a random number of the host, not utils_random
  * 0x90cfc0, so the instant result itself takes no draw of the game. */
 #include "win.h"
+#include "native.h"
 #include "tier_a.h"
 #include "turbo.h"
 #include "fullplay.h"
@@ -270,7 +271,7 @@ RT_WRAP(0083a730, tier_a_update_club_shortlist)
     int run = tier_a_in_play() && short_club(rt_arg(0));
     if (rt_unwinding) return;
     if (!run && turbo_skip_update(rt_arg(0))) { rt_ret_stdcall(0, 1); return; }   /* the test turbo, turbo.c */
-    if (run || !skip(1, 0)) o_0083a730();
+    if (run || !skip(1, 0)) NATIVE_OR(0083a730);
 }
 
 RT_WRAP(0084a020, tier_a_make_club_bids)
@@ -278,7 +279,7 @@ RT_WRAP(0084a020, tier_a_make_club_bids)
     int run = tier_a_in_play() && short_club(rt_arg(0));
     if (rt_unwinding) return;
     if (!run && turbo_skip_bids(rt_arg(0))) { rt_ret_stdcall(0, 1); return; }     /* the test turbo, turbo.c */
-    if (run || !skip(1, 0)) o_0084a020();
+    if (run || !skip(1, 0)) NATIVE_OR(0084a020);
 }
 
 /* The position lists of the day loop, only while a club is short. The build of 0x5cda46 keeps its days. The sort of
@@ -320,7 +321,7 @@ RT_WRAP(00842c00, tier_a_add_to_shortlists)
 {
     if (skip(2, 0)) return;
     int swapped = turbo_offers_swap();                                           /* the test turbo, turbo.c */
-    o_00842c00();
+    NATIVE_OR(00842c00);
     if (swapped) turbo_offers_restore();
 }
 

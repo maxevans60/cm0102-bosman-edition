@@ -847,6 +847,7 @@ RT_IMPORT(ReadFile)
         if (got) memcpy(g_mem + buf, f->data + mem_pos[m], got);
         mem_pos[m] += got;
     } else if (fd >= 0) {
+        native_touch(buf, count);              /* the check of native.h: no read-only page for the kernel */
         while (got < count) {
             long r = host_read(fd, g_mem + buf + got, count - got);
             if (r <= 0) break;

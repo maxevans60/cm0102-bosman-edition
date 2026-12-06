@@ -1,0 +1,71 @@
+/* The native set (native.h): NFN(address, stack arguments, 1 when the callee pops them, U32 or F64 result, wrapped).
+ * The conventions come from the function map and are checked against the code by the native writer of each one. */
+/* The fifth column. 0: native_stubs.c wraps the function. 1: another runtime file wraps it (RT_WRAP) and calls
+ * NATIVE_OR where it called o_; native code calls it through that wrapper. 2: the same, but n_ also does what the
+ * wrapper adds, so native code calls n_ directly.
+ * No include guard: native.h and native_stubs.c include it with their own NFN. */
+/* shortlist_manager.cpp */
+NFN(0083a730, 1, 1, U32, 1)   /* Shortlist_Manager::update_club_shortlist, thiscall (club) */
+NFN(00844660, 2, 1, U32, 0)   /* shortlist_manager_release_club_slot_targets, stdcall (club, entry) */
+NFN(0083cb40, 4, 1, U32, 0)   /* Shortlist_Manager::assess_club_squad, thiscall (entry, club, daily, reset) */
+NFN(0083b6e0, 1, 1, U32, 1)   /* Shortlist_Manager::allocate_transfer_budget, thiscall (club) */
+NFN(0083f3a0, 3, 1, U32, 0)   /* Shortlist_Manager::fill_shortlist_slot, thiscall (slot, club, excluded) */
+NFN(00840d80, 6, 1, U32, 1)   /* Shortlist_Manager::value_player_for_club, thiscall (club, player, slot, out, min, flag) */
+NFN(00844780, 5, 1, F64, 0)   /* staff_interest_in_job_at_club, stdcall (staff, club, check, job, out_reasons) */
+NFN(0084a020, 1, 1, U32, 1)   /* Shortlist_Manager::make_club_bids, thiscall (club) */
+NFN(00842c00, 2, 1, U32, 1)   /* Shortlist_Manager::add_player_to_club_shortlists, thiscall (player, force) */
+NFN(00842e10, 3, 1, U32, 1)   /* Shortlist_Manager::try_add_player_to_club_shortlist, thiscall (player, club, mask) */
+NFN(00843e10, 4, 1, U32, 0)   /* Shortlist_Manager::update_staff_status, thiscall (staff, club, event, kind) */
+NFN(00846920, 6, 1, F64, 0)   /* Shortlist_Manager::staff_interest_in_joining_club, thiscall (6 words) */
+NFN(0084b180, 3, 1, U32, 1)   /* shortlist_manager_passes_work_permit_check, stdcall */
+NFN(0084b6f0, 4, 1, U32, 0)   /* shortlist_manager_is_compensation_deal, stdcall */
+NFN(0084af00, 8, 1, U32, 0)   /* shortlist_manager_predict_selling_club_response, stdcall (two int64) */
+NFN(008423f0, 2, 1, U32, 0)   /* Shortlist_Manager::add_shortlist_entry, thiscall (player, club) */
+NFN(00843800, 4, 1, U32, 0)   /* Shortlist_Manager::club_wants_player, thiscall */
+NFN(00844540, 2, 1, U32, 1)   /* Shortlist_Manager::count_slots_with_bids, thiscall (club, position) */
+NFN(00849ce0, 4, 1, U32, 0)   /* Shortlist_Manager::find_club_shortlist_entry, thiscall */
+NFN(0083bd00, 1, 1, U32, 1)   /* shortlist_position_mask_to_index, stdcall */
+NFN(0084b230, 3, 1, U32, 1)   /* shortlist_manager_max_fee_for_squad_status, stdcall */
+/* manager_manager.cpp */
+NFN(0069d1b0, 4, 1, U32, 1)   /* score_staff_for_job, stdcall (staff, club, viewer, job) */
+NFN(0069fc60, 1, 1, U32, 1)   /* MANAGER_MANAGER::is_vacancy_candidate, thiscall (staff) */
+/* match_man.cpp */
+NFN(006e6340, 6, 0, U32, 0)   /* match_man_score_player_for_selection, cdecl */
+NFN(006e86d0, 5, 0, U32, 0)   /* match_man_judge_player_ability, cdecl */
+/* transfer_manager.cpp */
+NFN(008cca10, 2, 1, U32, 0)   /* TRANSFER_MANAGER::get_future_transfer, thiscall (player, out) */
+NFN(008c7560, 3, 1, U32, 1)   /* TRANSFER_MANAGER::player_needs_work_permit, thiscall */
+NFN(008c5cf0, 3, 1, U32, 0)   /* TRANSFER_MANAGER::get_offers_for_player, thiscall */
+NFN(008c5e40, 2, 1, U32, 0)   /* TRANSFER_MANAGER::get_exchange_offers_for_player, thiscall */
+/* Database.cpp */
+NFN(005408c0, 2, 0, U32, 1)   /* database_get_reputation_scope, cdecl */
+NFN(005407e0, 3, 0, U32, 0)   /* database_get_staff_reputation_for_viewer, cdecl */
+NFN(0053d980, 3, 0, U32, 1)   /* database_is_staff_foreign, cdecl */
+NFN(0053d740, 2, 0, U32, 0)   /* database_is_staff_eu_national, cdecl */
+NFN(00544590, 2, 0, U32, 0)   /* staff_is_loan_listed, cdecl */
+NFN(00544410, 2, 0, U32, 0)   /* non_player_attribute_rating, cdecl */
+NFN(00544520, 2, 0, U32, 0)   /* staff_is_transfer_listed_or_requested, cdecl */
+NFN(0053ca90, 1, 0, U32, 0)   /* database_get_club_manager, cdecl */
+NFN(0053b900, 1, 0, U32, 0)   /* database_is_national_team, cdecl */
+NFN(005409b0, 1, 0, U32, 0)   /* club_is_national_team, cdecl */
+/* contract_manager.cpp */
+NFN(004cf5a0, 1, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract, thiscall (staff) */
+NFN(004cf5f0, 2, 1, U32, 0)   /* CONTRACT_MANAGER::get_contract_for_club, thiscall (staff, club) */
+/* human_manager.cpp */
+NFN(00600a50, 5, 0, U32, 1)   /* human_manager_is_human_club, cdecl */
+NFN(00600e90, 1, 0, U32, 0)   /* human_manager_get_stand_in_manager, cdecl */
+NFN(005fd210, 1, 1, U32, 1)   /* HUMAN_MANAGER::is_on_holiday, thiscall */
+NFN(005fea50, 2, 1, U32, 0)   /* HUMAN_MANAGER::get_holiday_option, thiscall */
+/* fin_prm.cpp */
+NFN(005a0590, 1, 1, U32, 0)   /* FinanceTable::get_club_finance, thiscall */
+NFN(005986b0, 0, 1, U32, 1)   /* Finance::get_wealth_band, thiscall */
+/* injury.cpp, player_stats.cpp, scout_manager.cpp */
+NFN(0062ed70, 1, 1, U32, 0)   /* Injury::get_player_injury, thiscall */
+NFN(007c6830, 4, 1, U32, 0)   /* PlayerStats::get_language_fluency, thiscall */
+NFN(007f7490, 2, 1, U32, 0)   /* SCOUT_MANAGER::is_player_shortlisted, thiscall */
+/* Date.cpp */
+NFN(0054c8e0, 2, 1, U32, 0)   /* Date::sub_days, thiscall (out, days) */
+NFN(0054c5b0, 2, 1, U32, 0)   /* Date::add_days, thiscall (out, days) */
+NFN(00417c10, 2, 1, U32, 0)   /* Date::operator=, thiscall (result, src) */
+/* utils.cpp */
+NFN(0090cfc0, 1, 0, U32, 2)   /* utils_random, cdecl (range) */

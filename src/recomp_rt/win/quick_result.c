@@ -27,6 +27,7 @@
  * The button is there for a match that one human watches. A network game does not have it: no run has shown that
  * it works there. While nobody clicks it, no game memory changes except the widgets of the screen. */
 #include "win.h"
+#include "native.h"
 
 #include <string.h>
 
@@ -140,7 +141,7 @@ RT_WRAP(005fd210, is_on_holiday)
         cpu.esp += 8;
         return;
     }
-    o_005fd210();
+    NATIVE_OR(005fd210);
 }
 
 /* 1 when a human controls the side of the MATCH_MAN: its manager is a human's staff record, as the engine tests it

@@ -13,6 +13,7 @@
  * of [0x9cf434] (0x53daae), with calls of 0x53d740, 0x4cf5a0 and 0x549f70. The copy finds that before it writes,
  * and then runs the recompiled 0x5408c0. */
 #include "win.h"
+#include "native.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -200,11 +201,11 @@ static int scope_check(void)
 RT_WRAP(005408c0, reputation_scope)
 {
     spot_mode_read();
-    if (spot_mode == 2) { o_005408c0(); return; }
+    if (spot_mode == 2) { NATIVE_OR(005408c0); return; }
     if (spot_mode == 1) {
         if (scope_check()) abort();
         if (!spot_checked++) atexit(print_spot_checked);
         return;
     }
-    if (scope_host()) o_005408c0();
+    if (scope_host()) NATIVE_OR(005408c0);
 }

@@ -18,6 +18,7 @@
  * that presses something on the screen of the game becomes a click of the left button there
  * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
 #include "win.h"
+#include "native.h"
 #include "host.h"
 #include "options.h"
 #include "winfit.h"
@@ -1418,9 +1419,10 @@ RT_WRAP(0090cfc0, game_random)
 {
     win_game_work();
     win_work_tick();
-    uint32_t esp = cpu.esp, edi = cpu.edi;
-    o_0090cfc0();
+    uint32_t esp = cpu.esp, edi = cpu.edi, n = rd32(g_mem, esp + 4);
+    NATIVE_OR(0090cfc0);
     if (win_random_hook && !rt_unwinding) cpu.eax = win_random_hook(esp, edi, cpu.eax);
+    if (native_rand_rec && native_in_child) native_rand_log(n, cpu.eax);    /* the check of native.h */
 }
 
 static void print_sleep_count(void) { fprintf(stderr, "recomp: idle sleeps %llu\n", (unsigned long long)sleep_count); }
