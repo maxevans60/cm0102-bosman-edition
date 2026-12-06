@@ -333,6 +333,8 @@ static int class_size(const char *name, int season)
  * 2003, real 2004). So an Irish division takes the list of its edition's row; any other division the list of the
  * season. With the sizes off the season stays. The club records of a division follow the same season
  * (season_records_merge). */
+static const char *class_file(const char *name);
+
 int season_clubs_list_season(const char *division, int season)
 {
     if (!season_sizes_on()) return season;
@@ -350,8 +352,19 @@ int season_clubs_list_season(const char *division, int season)
         int row = season_sizes_edition("bra_nat_third", season);
         for (int i = 0; i < nrows; i++)
             if (rows[i].season == row && !strcmp(rows[i].division, BRA_THIRD_RECORD)) return row;
+        return season;
     }
-    return season;
+    /* F126: every other calendar-year league the same. class_size counts a division by the row of its edition
+     * (season_sizes_clubs and the MLS, Finnish First Division and new-division counts all take
+     * season_league_edition_row), so its list must come from that row too. A 2007 start plays Allsvenskan edition
+     * 2007, row 2006 (the real 2007, 14 clubs); with the list of row 2007 (the real 2008, 16 clubs) the count of 14
+     * left two listed clubs out (GIF Sundsvall, IFK Norrkoping). The same split held for Norway, Finland, Japan,
+     * Korea, the MLS and Russia to 2010. A league whose edition is its season (August to May) keeps its season. A
+     * division with no list of its edition's row has no list in that start: the database's clubs stay, at the count
+     * of the row. The Norwegian First Division has no class count (NorFirst counts the clubs of the data) and goes
+     * with the Premier Division, so that a club that went down in the real season is in one list only. */
+    const char *file = !strncmp(division, "Norwegian First Division", 52) ? "nor_prm" : class_file(division);
+    return file ? season_sizes_edition(file, season) : season;
 }
 
 /* The file of a division's class, or NULL. */
@@ -952,11 +965,14 @@ static void move_clubs(int season)
             }
         }
         /* 0.7.4 slice 21b: a list of the season before (Brazil, season_clubs_list_season) holds the names of another
-         * database. The other lists hold the same real club by the name of this one: the nearest season first. */
+         * database. The other lists hold the same real club by the name of this one: the nearest season first. F126:
+         * the same for every calendar-year league, by the lists of its own division (Brazil: its three divisions). */
+        int brazil = !strncmp(rows[r].division, "Brazilian National ", 19);
         for (int away = 0; k < 0 && rows[r].season != season && away < SEASON_RULE_LAST - SEASON_RULE_FIRST; away++)
             for (int j = 0; j < nrows && k < 0; j++) {
                 if (abs(rows[j].season - season) != away || strcmp(rows[j].real, rows[r].real) ||
-                    strncmp(rows[j].division, "Brazilian National ", 19))
+                    (brazil ? strncmp(rows[j].division, "Brazilian National ", 19)
+                            : strcmp(rows[j].division, rows[r].division)))
                     continue;
                 for (int i = 0; i < count && k < 0; i++)
                     if (!club[i].national && club[i].nation == div[t].nation &&

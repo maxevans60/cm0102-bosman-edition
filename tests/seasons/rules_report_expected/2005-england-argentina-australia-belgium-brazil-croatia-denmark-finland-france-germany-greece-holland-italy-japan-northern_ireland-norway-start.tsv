@@ -5,8 +5,6 @@
 2005	bench	world_club_champ (FIFA Club World Championship), row club-world-78: game 7, table 12 (12)
 2005	bench	world_cup (FIFA World Cup), row int-world-50: game 7, table 12 (12)
 2005	club_list	Danish Second Division: 16 of 20 listed clubs that the database holds (28 listed), 0 other clubs, 16 in all; not in it: Boldklubben Avarta, Boldklubben af 1893, Roskilde Boldklub Af 1906, Vedbæk Boldklub; others: -
-2005	club_list	Finnish Premier Division: 13 of 13 listed clubs that the database holds (13 listed), 1 other clubs, 14 in all; not in it: -; others: AC Vantaan Allianssi
-2005	club_list	Japanese J-League 2: 12 of 13 listed clubs that the database holds (13 listed), 0 other clubs, 12 in all; not in it: Otsuka FC; others: -
 2005	clubs	african_nations (Africa Cup of Nations), row int-continental-51: game 0, table 16 (16)
 2005	clubs	asia_club_champ (AFC Champions League), row club-world-89: game 24, table 25 (25)
 2005	clubs	bel_third (Belgian Third Division), row hol-bel-62: game 16, table 32 (32 (A 16, B 16))

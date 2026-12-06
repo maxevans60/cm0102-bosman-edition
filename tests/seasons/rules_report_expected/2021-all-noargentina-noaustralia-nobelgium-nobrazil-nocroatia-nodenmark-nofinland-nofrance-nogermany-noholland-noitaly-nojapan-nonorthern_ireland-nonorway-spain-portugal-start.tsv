@@ -21,11 +21,12 @@
 2021	bench	uefa_cup (UEFA Europa League), row uefa-165: game 7, table 12 (12)
 2021	bench	usa_mls (Major League Soccer), row arg-usa-237: game 5, table 9 (9 (match roster of 20))
 2021	bench	world_club_champ (FIFA Club World Cup), row club-world-382: game 7, table 12 (12)
-2021	club_list	American Major League: 26 of 27 listed clubs that the database holds (28 listed), 1 other clubs, 27 in all; not in it: Inter Miami CF; others: Tampa Bay Mutiny
+2021	club_list	American Major League: 24 of 24 listed clubs that the database holds (27 listed), 3 other clubs, 27 in all; not in it: -; others: Club de Foot Montréal, Miami Fusion FC, Tampa Bay Mutiny
 2021	club_list	Irish First Division: 7 of 9 listed clubs that the database holds (9 listed), 3 other clubs, 10 in all; not in it: Longford Town FC, Waterford United; others: Cabinteely FC, Shelbourne FC, University College Dublin
 2021	club_list	Irish Premier Division: 8 of 10 listed clubs that the database holds (10 listed), 2 other clubs, 10 in all; not in it: Shelbourne FC, University College Dublin; others: Longford Town FC, Waterford United
 2021	club_list	Polish First Division: 16 of 18 listed clubs that the database holds (18 listed), 0 other clubs, 16 in all; not in it: Bruk-Bet Termalica Nieciecza, Gornik Leczna; others: -
 2021	club_list	Portuguese Second Division B: 23 of 23 listed clubs that the database holds (24 listed), 1 other clubs, 24 in all; not in it: -; others: SB Castelo Branco
+2021	club_list	Swedish First Division: 15 of 15 listed clubs that the database holds (16 listed), 1 other clubs, 16 in all; not in it: -; others: AFC Eskilstuna
 2021	clubs	asia_club_champ (AFC Champions League), row club-world-393: game 49, table 39 (39)
 2021	clubs	gre_cup (Greek Football Cup), row gre-pol-cro-21: game 119, table 128 (128)
 2021	clubs	ire_chal_cup (FAI Cup), row wal-nir-irl-519: game 42, table 38 (38)

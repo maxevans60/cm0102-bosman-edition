@@ -266,12 +266,29 @@ BRA_LIST_DIVISIONS = ("Brazilian National First Division", "Brazilian National S
 def list_season(division, season, by_season_file, listed):
     """The season of the club list that a division takes at the start of `season` (season_clubs_list_season):
     Brazil's three divisions take the list of the Série C's edition row when the research has that Série C list
-    (listed: the (season, division) pairs of the lists); the other divisions the season's."""
+    (listed: the (season, division) pairs of the lists); a division of CALENDAR_LIST_FILES the row of its edition;
+    the other divisions the season's."""
     if division in BRA_LIST_DIVISIONS:
         row = edition_season("bra_nat_third", season, by_season_file)
         if (row, BRA_LIST_DIVISIONS[2]) in listed:
             return row
+        return season
+    if division in CALENDAR_LIST_FILES:
+        return edition_season(CALENDAR_LIST_FILES[division], season, by_season_file)
     return season
+
+
+# F134 (was F126): the other calendar-year leagues take the list of their edition's row too (season_clubs_list_season:
+# the file of the division's class, the Norwegian First Division with the Premier Division). A division with no list
+# of that row has no list in that start.
+CALENDAR_LIST_FILES = {
+    "Swedish Premier Division": "swe_prm", "Swedish First Division": "swe_first",
+    "Norwegian Premier Division": "nor_prm", "Norwegian First Division": "nor_prm",
+    "Finnish Premier Division": "fin_prm", "Finnish First Division North": "fin_first",
+    "Finnish First Division South": "fin_first", "Japanese J-League 1": "jap_j1", "Japanese J-League 2": "jap_j2",
+    "Korean League": "kor_league", "American Major League": "usa_mls", "Russian Premier Division": "rus_prm",
+    "Russian First Division": "rus_first",
+}
 
 
 def pick_row(found, file, k):
