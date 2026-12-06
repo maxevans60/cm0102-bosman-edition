@@ -297,12 +297,21 @@ static int nl_teams(int finals, int phase, uint32_t *out, const uint32_t *drawn,
     }
     for (int k = 0; k < 8; k++) cand[ncand++] = ranked(a, na, 3 + k / 2, k % 2);
     for (int i = 0; i < 8; i++) taken[nt++] = drawn ? (i < nd ? drawn[i] : 0) : out[i];
-    season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 8);
-    for (int i = 0; i < 8; i++) taken[nt++] = out[n++];
+    int got = season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 8);
+    for (int i = 0; i < got; i++) taken[nt++] = out[n++];
+    /* A League A that cannot give 8 (a nation the data cannot field, a group short of nations) leaves its places to the
+     * next of League B: the seconds, then the thirds. */
+    static int logged;                                      /* once an edition: refresh runs each day before the draw */
+    if (got < 8 && logged != finals) {
+        logged = finals;
+        fprintf(stderr, "recomp: national qualifying: gold cup %d: League A gives %d of its 8 places, League B the rest\n",
+                finals, got);
+    }
     ncand = 0;
     for (int k = 0; k < 8; k++) cand[ncand++] = ranked(b, nb, 2 + k / 4, k % 4);
-    season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 2);
-    return n + 2;
+    got = season_gold_prelim_fill(cand, ncand, taken, nt, out + n, 10 - got);
+    (void)got;
+    return 18;                                              /* the play-in and the 10 places, an empty one 0 */
 }
 
 /* What the object keeps of its edition, in the cup's own list of clubs (+0xa7, +0x3e), which the base cup never plays and a
