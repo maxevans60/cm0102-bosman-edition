@@ -364,6 +364,28 @@ int season_cup_form_plan(const CupForm *f, const int *fresh, CupFormPlan *out)
     return out->stages;
 }
 
+int season_cup_form_stage_year(long first, int edition)
+{
+    int y, m, d;
+    season_cup_form_date(first, &y, &m, &d);
+    return y < edition ? y : edition;
+}
+
+int season_cup_form_leave_out(uint8_t *list, int count, int step, const uint32_t *out, int n)
+{
+    int kept = 0;
+    for (int i = 0; i < count; i++) {
+        uint8_t *e = list + 6 * i;
+        uint32_t club = (uint32_t)e[0] | (uint32_t)e[1] << 8 | (uint32_t)e[2] << 16 | (uint32_t)e[3] << 24;
+        int gone = 0;
+        for (int k = 0; k < n && !gone && (e[4] & 31) == step + 1; k++) gone = out[k] == club;
+        if (gone) continue;
+        if (kept != i) memmove(list + 6 * kept, e, 6);
+        kept++;
+    }
+    return kept;
+}
+
 int season_cup_form_ties(int want, int have)
 {
     if (have < 2) return 0;

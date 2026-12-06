@@ -1100,6 +1100,15 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
     if (rt_unwinding) return 0;
     long day[CUP_FORM_DAYS];
     step_days(cup, s, day);
+    /* F136: a round dated in the year before the edition (the Copa do Nordeste of 2018 to 2022, "@11.11-") is a stage of
+     * the year of its first match (season_cup_form_stage_year), so its year offsets are 0 or more. With the edition's
+     * year its draw and match dates take offset -1 at round +2 and +5 (cup_set_round_draw_date 0x521e60,
+     * cup_set_round_match_date 0x521eb0 store y - year), and the round never got fixtures: its ties stayed as drawn,
+     * the stage was never complete and the edition stopped after its first step (run-logs/fix-stalls). Which
+     * instruction of the fixture set-up (Cup::set_up_round 0x51c800, 0x51c410, 0x51ebe0) drops such a round is not
+     * found. Cup_Stage::Cup_Stage 0x522e00 takes the stage's year as its 7th argument (+0x40 of the stage); the cup's
+     * year (+0x40 of the parent) does not change. */
+    year = season_cup_form_stage_year(day[0], year);
     uint32_t table = season_cup_engine_malloc(ROUND_SIZE), list = season_cup_engine_malloc(4u * (uint32_t)n);
     uint32_t seeds = season_cup_engine_malloc((uint32_t)n), sz[1] = {0xb2};
     uint32_t obj = table && list && seeds ? call(F_NEW, 0, 1, sz) : 0;
@@ -1146,7 +1155,7 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)slot);
     int y, m, d;
     season_cup_form_date(day[0], &y, &m, &d);
-    fprintf(stderr, "recomp: cup forms: %s %d step %d: %d ties of %d legs on %d.%d.%d:", season_change_file(cup), year,
+    fprintf(stderr, "recomp: cup forms: %s %d step %d: %d ties of %d legs on %d.%d.%d:", season_change_file(cup), year_of(cup),
             step + 1, n / 2, legs, d, m + 1, y);
     for (int i = 0; i + 1 < n; i += 2)
         fprintf(stderr, "%s %.40s v %.40s", i ? "," : "", club_name(e[i].club), club_name(e[i + 1].club));
@@ -1480,9 +1489,16 @@ int season_cup_forms_advance(uint32_t cup)
         fprintf(stderr, "recomp: cup forms: %s %d step %d: %d clubs of %d, the weakest out\n", season_change_file(cup),
                 year_of(cup), step + 1, n, want);
         sort_strongest(e, n);
+        /* The clubs left out leave the edition's club list too (F137): the list holds the clubs of the edition, and
+         * +0x3e is its club count (the rules report reads it). */
+        uint32_t out[CUP_FORM_CLUBS], list = rd32(g_mem, cup + CUP_TEAM_LIST);
+        int gone = 0, count = (int16_t)rd16(g_mem, cup + CUP_TEAMS);
+        for (int i = want; i < n; i++) out[gone++] = e[i].club;
+        if (rd(list) && count > 0 && count <= CUP_FORM_CLUBS)
+            wr16(g_mem, cup + CUP_TEAMS, (uint16_t)season_cup_form_leave_out(g_mem + list, count, step, out, gone));
         n = want;
     }
-    int ok = !rt_unwinding && (f->step[step].kind == 'K' ? draw_round(cup, f, step, skip, e, n)
+    int ok =!rt_unwinding && (f->step[step].kind == 'K' ? draw_round(cup, f, step, skip, e, n)
                                                          : draw_tables(cup, f, step, skip, e, n));
     free(e);
     if (rt_unwinding) return 1;

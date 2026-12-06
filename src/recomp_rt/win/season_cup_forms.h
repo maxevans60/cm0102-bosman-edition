@@ -168,6 +168,14 @@ int season_cup_form_plan(const CupForm *f, const int *fresh, CupFormPlan *out);
 /* The ties of a knockout round of `want` clubs with `have`: the next round gets as many clubs as the real one, the
  * clubs that are in no tie have a bye. */
 int season_cup_form_ties(int want, int have);
+/* The clubs that a draw leaves out (a step's sources give more clubs than its real count, for example a division with
+ * fewer second teams after a played season) leave the edition's club list (6 bytes a club: the club, little-endian, and
+ * byte +4 with the step from 1 in its low 5 bits). Only an entry of a new club of `step` (from 0) goes: a club of an
+ * earlier step stays. The order of the others stays. Returns the new count. */
+/* The year of a stage whose first match is on day `first` (days from 1 January 2000) of an edition of year `edition`:
+ * the year of that day when it is before the edition's (a round in the year before), else the edition's (F136). */
+int season_cup_form_stage_year(long first, int edition);
+int season_cup_form_leave_out(uint8_t *list, int count, int step, const uint32_t *out, int n);
 
 /* The matches of a C, Z or S step: n clubs, club i in group season_cup_form_group_of. Returns the match days, or 0
  * when the form cannot be played. */
