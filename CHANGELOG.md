@@ -16,6 +16,8 @@ This release makes days pass faster with the same game, and fixes faults in late
 - A loan line of a season database that names a player's own club, or no club, no longer makes a loan to his own club or puts a coach in a squad. This was the cause of the error box "Database..cpp 17353" in a 2011 start.
 - Brazilian state championships: ties of a later stage no longer move past the end of the season when a club plays the Copa Libertadores, so every state has a champion. Stages that ran side by side in real life start together, and the Campeonato Carioca 2021 ends in May.
 - The Russian First Division of 2020/21 plays all 42 rounds with its 22 clubs. Four clubs played no match before.
+- The Copa do Nordeste of 2018 to 2022 starts its knockout rounds in the year before its edition. Those rounds got no matches, so the cup stopped and every later edition waited. They are played now.
+- The Taça da Liga of 2022 kept a club that its draw left out, so it held 35 clubs where it has 34.
 - The new cups of 0.8.0, for example the Copa do Nordeste, name 12 substitutes on the bench where their rules say so, and not 7.
 - A save of 0.8.0 or earlier with the OFC Nations Cup 2008 set up by an old version crashed in June 2008. The save is repaired when it loads.
 - The history of the October 2026 database gives the Africa Cup of Nations 2025 to Senegal, with Morocco second.
