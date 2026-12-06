@@ -105,7 +105,6 @@
 #define SUNDAY 6
 #define WEDNESDAY 2
 #define TIME_MIDWEEK 2
-#define LEG_DAYS 4
 #define FIRST_DAY 13                        /* 14 January: the change is on day 11 */
 #define LAST_DAY 130                        /* about 10 May */
 
@@ -867,10 +866,11 @@ static int make_ties(uint32_t obj, int slot, const BraStage *s, const uint32_t *
     wr16(g_mem, table + 0x1a, (uint16_t)t);
     wr16(g_mem, table + 0x1c, (uint16_t)n);
     g_mem[table + 0x21] = s->legs;
-    g_mem[table + 0x22] = s->legs == 2 ? LEG_DAYS : 0;
-    int in[1];
-    round_days(1, in);
-    season_playoffs_round_dates(table, 0, 1, in[0] < 3 ? in[0] + 3 : in[0], 1,
+    g_mem[table + 0x22] = s->legs == 2 ? BRA_LEG_DAYS : 0;
+    /* On Sundays: a Wednesday tie of a club in the Copa Libertadores went a week on with each of its rounds, past the
+     * end of the season (season_bra_form.h). */
+    int y = (int16_t)rd16(g_mem, GAME_DATE + 2);
+    season_playoffs_round_dates(table, 0, 1, season_bra_form_tie_in(season_template_weekday(y, today())), 1,
                                 s->home == BRA_HOME_NEUTRAL ? SEASON_PO_VENUE_NEUTRAL : 0, year);
     uint32_t list = rt_unwinding ? 0 : season_sizes_game_malloc(4u * (uint32_t)n);
     uint32_t seeds = list ? season_sizes_game_malloc((uint32_t)n) : 0, stage = seeds ? new_object(0xb2) : 0;

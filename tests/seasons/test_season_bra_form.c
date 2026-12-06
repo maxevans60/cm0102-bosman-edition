@@ -592,7 +592,19 @@ static void test_extra(void) {
     CHECK(x[10] == 77);
 }
 
+/* A round of ties of a later stage plays on Sundays, both legs, at least 3 days after its draw (fix-state-forms: a
+ * Wednesday tie of a club in the Copa Libertadores went a week on with each of its rounds, past the season end). */
+static void test_tie_days(void) {
+    for (int w = 0; w < 7; w++) {
+        int in = season_bra_form_tie_in(w);
+        CHECK((w + in) % 7 == 6);                       /* the first leg on a Sunday */
+        CHECK(in >= BRA_TIE_DRAW_DAYS && in < BRA_TIE_DRAW_DAYS + 7);
+        CHECK((w + in + BRA_LEG_DAYS) % 7 == 6);        /* the second leg on a Sunday */
+    }
+}
+
 int main(void) {
+    test_tie_days();
     test_overall();
     test_references();
     test_ties();
