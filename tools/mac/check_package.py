@@ -258,6 +258,14 @@ def main():
     ap.add_argument("--sign-id", help="the identity that must sign the app and the dmg (else ad hoc)")
     ap.add_argument("--notarized", action="store_true", help="the dmg must hold a stapled ticket and pass Gatekeeper")
     a = ap.parse_args()
+    if a.sign_id and re.fullmatch(r"[0-9A-Fa-f]{40}", a.sign_id):
+        # A SHA-1 of an identity (as MAC_SIGN_ID may hold): the signature names the certificate, so take its name.
+        _, out, _ = run("security", "find-identity", "-v", "-p", "codesigning")
+        found = re.search(r"%s \"([^\"]+)\"" % re.escape(a.sign_id), out, re.I)
+        if not found:
+            print("no signing identity %s in the keychain" % a.sign_id)
+            return 2
+        a.sign_id = found.group(1)
     version = a.version or default_version()
     if not version:
         print("cannot find the version; give --version")
