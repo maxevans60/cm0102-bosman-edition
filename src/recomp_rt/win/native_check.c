@@ -17,11 +17,54 @@
  * Kernel writes into g_mem (ReadFile, files.c) call native_touch first, so the kernel never meets a read-only page. */
 #include "native.h"
 
+#ifdef _WIN32
+/* Windows: no fork, so no check mode. RECOMP_NATIVE=on works as elsewhere. */
+#include <stdlib.h>
+int native_mode, native_in_child, native_depth, native_tracking, native_rand_rec;
+uint8_t native_ok[NI_COUNT];
+uint8_t native_direct[NI_COUNT];
+extern const uint32_t native_addr[NI_COUNT];
+extern const uint8_t native_wrapped[NI_COUNT];
+extern const int *const native_has[NI_COUNT];
+uint32_t native_index_of(uint32_t addr)
+{
+    for (uint32_t i = 0; i < NI_COUNT; i++)
+        if (native_addr[i] == addr) return i;
+    return NI_COUNT;
+}
+void native_fatal(uint32_t addr, const char *why)
+{
+    fprintf(stderr, "recomp: native: 0x%x: %s\n", addr, why);
+    fflush(stderr);
+    _exit(87);
+}
+void native_rand_log(uint32_t n, uint32_t r) { (void)n; (void)r; }
+void native_touch(uint32_t a, uint32_t n) { (void)a; (void)n; }
+void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n) { (void)path; (void)fd; (void)at; (void)n; }
+__attribute__((constructor)) static void native_init(void)
+{
+    const char *v = getenv("RECOMP_NATIVE");
+    native_mode = v && !strcmp(v, "on") ? 1 : 0;
+    if (v && strcmp(v, "on") && strcmp(v, "off")) {
+        fprintf(stderr, "recomp: RECOMP_NATIVE=%s: use off or on (no check mode on Windows)\n", v);
+        exit(2);
+    }
+    for (uint32_t i = 0; i < NI_COUNT; i++) {
+        native_ok[i] = (uint8_t)(native_mode && *native_has[i]);
+        native_direct[i] = (uint8_t)(native_ok[i] && native_wrapped[i] != 1);
+    }
+}
+void native_run(uint32_t idx, RtFn orig, RtFn adapter) { (void)idx; (void)orig; adapter(); }
+#else
+
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 #include <sys/wait.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <limits.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -45,10 +88,64 @@ extern const int *const native_has[NI_COUNT];
 extern const uint8_t native_float[NI_COUNT];
 
 static uint32_t check_every = 1;
+static uint32_t every_at[NI_COUNT];       /* RECOMP_NATIVE_EVERY_AT=hex:n,...: the check rate of one root */
 static uint64_t calls[NI_COUNT], checked[NI_COUNT], leftover_calls[NI_COUNT], leftover_bytes[NI_COUNT];
 static int32_t leftover_lo[NI_COUNT], leftover_hi[NI_COUNT];
 static uint64_t pages_max[NI_COUNT], rand_total[NI_COUNT], ecx_edx_other[NI_COUNT];
 static uint64_t check_ns;
+
+/* the child of a check writes the game's files (injury_history.tmp through
+ * fill_shortlist_slot), and files.c opens them by path, so the parent would read what the child wrote. The child
+ * notes the old bytes of each write here (shared memory); the parent puts them back before the native side. */
+#define UNDO_SIZE (8u << 20)
+static uint8_t *undo_shm;            /* uint32_t used, then records {len16 path, int64 at, uint32 n, int64 oldsize, bytes} */
+void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n)
+{
+    if (!undo_shm || !native_in_child || !path || at < 0) return;
+    uint32_t used = *(uint32_t *)undo_shm;
+    size_t pl = strlen(path) + 1;
+    struct stat st_;
+    if (fstat(fd, &st_)) return;
+    size_t need = 4 + pl + 8 + 4 + 8 + n;
+    if (4 + used + need > UNDO_SIZE) native_fatal(0, "file undo log full");
+    uint8_t *p = undo_shm + 4 + used;
+    uint32_t pl32 = (uint32_t)pl;
+    memcpy(p, &pl32, 4); memcpy(p + 4, path, pl);
+    memcpy(p + 4 + pl, &at, 8); memcpy(p + 12 + pl, &n, 4);
+    int64_t sz = (int64_t)st_.st_size;
+    memcpy(p + 16 + pl, &sz, 8);
+    ssize_t g = pread(fd, p + 24 + pl, n, at);
+    if (g < (ssize_t)n) memset(p + 24 + pl + (g > 0 ? g : 0), 0, n - (uint32_t)(g > 0 ? g : 0));
+    *(uint32_t *)undo_shm = used + (uint32_t)need;
+}
+
+static void file_undo_apply(void)
+{
+    uint32_t used = *(uint32_t *)undo_shm, n_rec = 0;
+    uint32_t offs[65536];
+    for (uint32_t o = 0; o < used && n_rec < 65536;) {
+        offs[n_rec++] = o;
+        uint8_t *p = undo_shm + 4 + o;
+        uint32_t pl, n;
+        memcpy(&pl, p, 4);
+        memcpy(&n, p + 12 + pl, 4);
+        o += 4 + pl + 8 + 4 + 8 + n;
+    }
+    while (n_rec--) {
+        uint8_t *p = undo_shm + 4 + offs[n_rec];
+        uint32_t pl, n;
+        int64_t at, sz;
+        memcpy(&pl, p, 4);
+        const char *path = (const char *)(p + 4);
+        memcpy(&at, p + 4 + pl, 8); memcpy(&n, p + 12 + pl, 4); memcpy(&sz, p + 16 + pl, 8);
+        int fd = open(path, O_WRONLY);
+        if (fd < 0) native_fatal(0, "file undo: open failed");
+        if (at < sz) pwrite(fd, p + 24 + pl, (size_t)(at + n <= sz ? n : sz - at), at);
+        ftruncate(fd, sz);
+        close(fd);
+    }
+    *(uint32_t *)undo_shm = 0;
+}
 
 uint32_t native_index_of(uint32_t addr)
 {
@@ -174,6 +271,13 @@ __attribute__((constructor)) static void native_init(void)
     fprintf(stderr, "recomp: native: %s, %d of %d functions native\n", native_mode == 2 ? "check" : "on", n_on,
             (int)NI_COUNT);
     if ((v = getenv("RECOMP_NATIVE_EVERY")) && atoi(v) > 0) check_every = (uint32_t)atoi(v);
+    for (const char *p = getenv("RECOMP_NATIVE_EVERY_AT"); p && *p;) {
+        char *e;
+        unsigned long a = strtoul(p, &e, 16), n = *e == ':' ? strtoul(e + 1, &e, 10) : 0;
+        uint32_t i = native_index_of((uint32_t)a);
+        if (i < NI_COUNT && n) every_at[i] = (uint32_t)n;
+        p = *e ? e + 1 : e;
+    }
     if (native_mode == 2) {
         pg_size = (uint32_t)getpagesize();
         pg_shift = (uint32_t)__builtin_ctz(pg_size);
@@ -182,6 +286,7 @@ __attribute__((constructor)) static void native_init(void)
         size_t shm_size = sizeof(ShmHead) + (size_t)MAX_RAND * 8 + (size_t)MAX_PAGES * 4 + (size_t)MAX_PAGES * pg_size;
         shm = mmap(NULL, shm_size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0);
         my_rand = malloc((size_t)MAX_RAND * 8);
+        undo_shm = mmap(NULL, UNDO_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANON, -1, 0);
         if (!trk_pages || undo == MAP_FAILED || shm == MAP_FAILED || !my_rand) {
             fprintf(stderr, "recomp: native check: no memory for the check\n");
             exit(2);
@@ -243,6 +348,15 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     sh->done = 0;
     sh->nrand = 0;
     my_nrand = 0;
+    /* the child shares the file offsets of the parent (fork), and files.c reads
+     * at the shared offset. Run the child first, then put the offsets back, then the native side. */
+    static int64_t fd_at[256], fd_size[256];
+    for (int fd = 0; fd < 256; fd++) {
+        struct stat st_;
+        fd_at[fd] = lseek(fd, 0, SEEK_CUR);
+        fd_size[fd] = fd_at[fd] >= 0 && !fstat(fd, &st_) && S_ISREG(st_.st_mode) ? (int64_t)st_.st_size : -1;
+    }
+    *(uint32_t *)undo_shm = 0;
     mprotect(g_mem, SPAN, PROT_READ);
     native_tracking = 1;
     pid_t pid = fork();
@@ -271,6 +385,14 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     }
     Cpu in_cpu = cpu;
     (void)in_cpu;
+    int status0 = 0;
+    while (waitpid(pid, &status0, 0) < 0) { }
+    file_undo_apply();
+    for (int fd = 0; fd < 256; fd++) {
+        struct stat st_;
+        if (fd_size[fd] >= 0 && !fstat(fd, &st_) && st_.st_size > fd_size[fd]) ftruncate(fd, fd_size[fd]);
+        if (fd_at[fd] >= 0) lseek(fd, fd_at[fd], SEEK_SET);
+    }
     rand_log = my_rand;
     rand_n = &my_nrand;
     native_rand_rec = 1;
@@ -279,8 +401,7 @@ static void check_root(uint32_t idx, uint32_t addr, RtFn orig, RtFn adapter)
     native_depth--;
     native_rand_rec = 0;
     native_tracking = 0;
-    int status = 0;
-    while (waitpid(pid, &status, 0) < 0) { }
+    int status = status0;
     mprotect(g_mem, SPAN, PROT_READ | PROT_WRITE);
     if (!sh->done) stop(addr, call, "the recompiled child ended early", 0, 0, (uint32_t)status);
     if (trk_overflow || sh->overflow) stop(addr, call, "more pages than the check holds", 0, trk_n, sh->npages);
@@ -368,7 +489,7 @@ void native_run(uint32_t idx, RtFn orig, RtFn adapter)
 {
     uint32_t addr = native_addr[idx];
     uint64_t n = calls[idx]++;
-    if (native_depth || n % check_every) {
+    if (native_depth || n % (every_at[idx] ? every_at[idx] : check_every)) {
         native_depth++;
         adapter();
         native_depth--;
@@ -376,3 +497,4 @@ void native_run(uint32_t idx, RtFn orig, RtFn adapter)
     }
     check_root(idx, addr, orig, adapter);
 }
+#endif

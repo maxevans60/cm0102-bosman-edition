@@ -882,6 +882,7 @@ RT_IMPORT(WriteFile)
             rt_ret_stdcall(0, 5);
             return;
         }
+        native_file_undo_note(fd_path[(h - FILE_BASE) / 4], fd, at, count);   /* the check of native.h */
         while (put < count) {
             long r = host_write(fd, g_mem + buf + put, count - put);
             if (r <= 0) break;

@@ -34,6 +34,9 @@
 #include <math.h>
 #include <stdint.h>
 
+/* The x87 rounds each operation: no fused multiply-add in native code (clang on arm64 fuses a * b + c). */
+#pragma STDC FP_CONTRACT OFF
+
 extern int native_mode;                 /* 0 off, 1 on, 2 check */
 extern int native_in_child;             /* the child of a check: all recompiled */
 extern int native_depth;                /* > 0 while native code of a root runs */
