@@ -19,7 +19,6 @@
 2008	no_row	record_utils (Under 21 International): no table row
 2008	not_in_game	eng-102 eng_conf 'Conference Premier' (England)
 2008	not_in_game	eng-343 eng_fa_trophy 'FA Trophy' (England)
-2008	not_in_game	ger-103 new 'T-Home Supercup' (Germany)
 2008	not_in_game	ger-94 ger_regional '3. Liga' (Germany)
 2008	not_in_game	uefa-57 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2008	playoffs	ger_first (Bundesliga), row ger-92: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
@@ -42,6 +41,7 @@
 2009	down	ger_second (2. Bundesliga), row ger-106: game 4 (+0 play-off places), table 2 (2)
 2009	format	uefa_cup, row uefa-69: game 40 clubs in the group stage and 32 in the knockout round after it, table 48 and 32
 2009	name	new_conf_cup (Conference League Cup (Setanta Shield)), row eng-351: game 'Conference League Cup (Setanta Shield)', table 'Conference League Cup'
+2009	name	new_ger_super (T-Home Supercup), row ger-116: game 'T-Home Supercup', table 'Supercup (unofficial)'
 2009	name	uefa_cup (UEFA Cup), row uefa-69: game 'UEFA Cup', table 'UEFA Europa League'
 2009	no_row	friendly (Friendly): no table row
 2009	no_row	record_utils ('B' International): no table row
@@ -56,7 +56,7 @@
 2009	not_in_game	eng-112 eng_conf 'Conference Premier' (England)
 2009	not_in_game	eng-349 eng_fa_trophy 'FA Trophy' (England)
 2009	not_in_game	ger-107 ger_regional '3. Liga' (Germany)
-2009	not_in_game	ger-116 new 'Supercup (unofficial)' (Germany)
 2009	not_in_game	uefa-65 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2009	playoffs	ger_first (Bundesliga), row ger-105: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
 2009	playoffs	ger_second (2. Bundesliga), row ger-106: game 0 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')
+2009	subs_used	new_ger_super (T-Home Supercup), row ger-116: game 5, table 6 (6 used per side (limit unknown))

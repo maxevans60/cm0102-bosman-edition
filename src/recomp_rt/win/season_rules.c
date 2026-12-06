@@ -225,12 +225,62 @@ static int has_file(const char *list, const char *file)
     return 0;
 }
 
+/* The new cups of slices 21c, 25 and 26 (season_new_cups.c, season_cups_more.c) have files of their own; their rows
+ * (comp_file "new") are found by nation and comp. Moved here from season_cups_more.c (6 December 2026): the rows'
+ * index named them only "new_" and the comp ("new_copa_do_nordeste"), so season_rules_find gave the subs and bench
+ * kind (season_kind_subs.c) no row for new_bra_nordeste and the cup played the class's 3 and 7. */
+typedef struct {
+    const char *file, *nation, *comp;
+} NewCupKey;
+
+static const NewCupKey new_cup_keys[] = {
+    {"new_tur_super", "Turkey", "super cup"},
+    {"new_rus_super", "Russia", "super cup"},
+    {"new_nor_super", "Norway", "Norwegian Super Cup"},
+    {"new_rus_lge_cup", "Russia", "league cup"},
+    {"new_conf_cup", "England", "Conference League Cup"},
+    {"new_all_ireland", "Northern Ireland and Republic of Ireland", "All-Ireland cup"},
+    /* 0.7.4 slice 25 */
+    {"new_ger_super", "Germany", "Supercup"},
+    {"new_bra_super", "Brazil", "Supercopa do Brasil"},
+    {"new_swe_super", "Sweden", "super cup"},
+    {"new_cro_super", "Croatia", "super cup"},
+    {"new_den_super", "Denmark", "super cup"},
+    {"new_ita_c2_super", "Italy", "Supercoppa di Lega di Seconda Divisione"},
+    {"new_arg_super", "Argentina", "Supercopa Argentina"},
+    {"new_arg_trofeo", "Argentina", "Trofeo de Campeones"},
+    {"new_arg_intl", "Argentina", "Supercopa Internacional"},
+    /* 0.7.4 slice 26 */
+    {"new_arg_cup", "Argentina", "cup"},
+    {"new_arg_lge_cup", "Argentina", "league cup"},
+    {"new_aus_cup", "Australia", "Australia Cup"},
+    {"new_bra_nordeste", "Brazil", "Copa do Nordeste"},
+    {"new_bra_verde", "Brazil", "Copa Verde"},
+    {"new_bra_norte", "Brazil", "Copa Norte"},
+    {"new_bra_centro", "Brazil", "Copa Centro-Oeste"},
+    {"new_bra_sul", "Brazil", "Copa Sul-Sudeste"},
+    {"new_bra_liga", "Brazil", "Primeira Liga"},
+    {"new_por_lge_cup", "Portugal", "Ta\xc3\xa7""a da Liga"},
+    {"new_fin_lge_cup", "Finland", "Finnish League Cup"},
+};
+
+const char *season_rules_new_cup_file(const SeasonRule *r)
+{
+    if (!r || !r->comp_file || strcmp(r->comp_file, "new") || !r->nation || !r->comp) return NULL;
+    for (size_t i = 0; i < sizeof new_cup_keys / sizeof new_cup_keys[0]; i++)
+        if (!strcmp(r->nation, new_cup_keys[i].nation) && !strcmp(r->comp, new_cup_keys[i].comp))
+            return new_cup_keys[i].file;
+    return NULL;
+}
+
 /* Slice 24: a row of a new competition (comp_file "new") has the file of its def in season_comps.c: "new_" and its
  * comp in lower case with "_" for a space ("Conference League" gives new_conference_league), as
  * tests/seasons/rules_report_check.py reads it. */
 static int new_file(const SeasonRule *r, const char *file)
 {
     if (strcmp(r->comp_file, "new") || strncmp(file, "new_", 4) || !r->comp) return 0;
+    const char *own = season_rules_new_cup_file(r);
+    if (own) return !strcmp(own, file);
     const char *p = r->comp, *f = file + 4;
     for (; *p && *f; p++, f++) {
         char c = *p == ' ' ? '_' : (*p >= 'A' && *p <= 'Z') ? (char)(*p - 'A' + 'a') : *p;
@@ -329,7 +379,10 @@ static int make_index(void)
             if (!e) break;
             p = e + 1;
         }
-        if (!strcmp(r->comp_file, "new") && r->comp) {
+        const char *own = season_rules_new_cup_file(r);
+        if (own) {
+            if (!key_add(r->season, own, strlen(own), i)) goto fail;
+        } else if (!strcmp(r->comp_file, "new") && r->comp) {
             size_t len = 4;
             char *name = malloc(strlen(r->comp) + 5);
             if (!name) goto fail;

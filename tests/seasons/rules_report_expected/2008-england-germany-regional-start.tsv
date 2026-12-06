@@ -22,9 +22,9 @@
 2008	no_row	record_utils (Under 21 International): no table row
 2008	not_in_game	eng-102 eng_conf 'Conference Premier' (England)
 2008	not_in_game	eng-343 eng_fa_trophy 'FA Trophy' (England)
-2008	not_in_game	ger-103 new 'T-Home Supercup' (Germany)
 2008	not_in_game	uefa-57 uefa_seeding 'UEFA access list and seeding' (UEFA)
 2008	playoffs	ger_first (Bundesliga), row ger-92: game 0 up and 0 down play-off places, table 0 and 1 ('16th v 2. Bundesliga 3rd, two legs, away goals rule, extra time and penalties')
 2008	playoffs	ger_regional (3. Liga), row ger-94: game 0 up and 0 down play-off places, table 1 and 0 ('3rd v 2. Bundesliga 16th, two legs')
 2008	playoffs	ger_second (2. Bundesliga), row ger-93: game 0 up and 0 down play-off places, table 1 and 1 ('3rd v Bundesliga 16th; 16th v 3. Liga 3rd; two legs, away goals rule')
+2008	subs_used	new_ger_super (T-Home Supercup), row ger-103: game 3, table 5 (5 used per side (limit unknown))
 2008	up	ger_regional (3. Liga), row ger-94: game 3 (+0 play-off places), table 2 (2)

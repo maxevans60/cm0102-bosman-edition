@@ -61,6 +61,12 @@ int main(int argc, char **argv)
     CHECK(r && !strcmp(r->comp_file, "new") && !strcmp(r->comp, "Conference League") && r->subs_used == 5,
           "2021 new_conference_league is %s", r ? r->id : "none");
     CHECK(!season_rules_find(2021, "new_conference", 0), "no part match");
+    /* A new cup of slice 26 by the file of its def (new_cup_keys): the subs and bench kind reads the rows so. */
+    r = season_rules_find(2012, "new_bra_nordeste", 0);
+    CHECK(r && !strcmp(r->comp, "Copa do Nordeste") && r->bench == 12, "2012 new_bra_nordeste is %s", r ? r->id : "none");
+    CHECK(!season_rules_find(2012, "new_copa_do_nordeste", 0), "the generic name of a keyed new cup finds a row");
+    r = season_rules_find(2008, "new_ger_super", 0);
+    CHECK(r && !strcmp(r->nation, "Germany"), "2008 new_ger_super is %s", r ? r->id : "none");
 
     /* A row with two files is found by each of them. */
     int both = 0;
@@ -84,6 +90,7 @@ int main(int argc, char **argv)
         int nn = 0;
         for (char *f = strtok(files, ";"); f && nn < 62; f = strtok(NULL, ";")) names[nn++] = f;
         names[nn++] = newname;
+        if (season_rules_new_cup_file(row)) names[nn++] = (char *)season_rules_new_cup_file(row);
         names[nn++] = "no_such_file";
         for (int k = 0; k < nn; k++)
             for (int season = 1999; season <= 2032; season++)

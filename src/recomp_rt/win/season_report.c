@@ -73,6 +73,9 @@
 #include "season.h"
 #include "season_rules.h"
 #include "season_cups.h"
+#include "season_cup_engine.h"
+#include "season_bra_third.h"
+#include "season_club_chain_game.h"
 #include "season_comps.h"
 #include "season_uefa.h"
 #include "season_den_playoffs.h"
@@ -241,10 +244,19 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
     }
     /* Slice 23: a UEFA cup of the access list counts its clubs, not its entry slots (season_uefa_qual.c). */
     int clubs = season_uefa_report_clubs(obj);
+    /* A League cup of the cup engine keeps no club in its own group (season_cup_engine.c): the engine's clubs. */
+    if (clubs < 0) clubs = season_cup_engine_report_clubs(obj);
+    if (clubs < 0) clubs = season_bra_third_report_clubs(obj);    /* the Série C's groups (season_bra_third.c) */
     if (clubs < 0) clubs = (int16_t)rd16(g_mem, obj + 0x3e) - season_jap_vision_joined(obj);    /* X22 */
     /* Slice 24: a new competition of an original class has the file of its def (season_comps.h). */
     const char *file = season_comps_file(obj);
     if (!file) file = c ? c->file : "?";
+    /* A League object that plays a club chain (the OFC Champions League, season_club_chain_game.c) keeps its clubs in
+     * the chain's stages and none in its own table: the places of the chain's club list. */
+    if (clubs == 0 && league) {
+        const SeasonChain *chain = season_chain_playing(obj, file);
+        if (chain) clubs = season_chain_list(chain);
+    }
     fprintf(f, "comp\t%d\t%s\t%s\t%d\t%s\t%s\t%s\t0x%x\t%d\t%d\t%d\t%d\t%d\t%s\t%s\n", season, phase, slot, id,
             file, c ? c->cls : "?",
             c ? (league ? "league" : c->kind == SEASON_KIND_CUP ? "cup" : "comp") : "?", vt,

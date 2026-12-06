@@ -821,6 +821,20 @@ static int ko_layout(uint32_t obj)
 /* The object plays a season of the engine: its knockout (slice 5) or its phases (slice 23). */
 static int engine_layout(uint32_t obj) { return ko_layout(obj) || (league_cup(obj) && season_cup_phases_owns(obj)); }
 
+/* The rules report (season_report.c): the clubs of a League cup in a season of the engine, or -1. Such a season keeps
+ * no club in the object's own group (+0x3e is 0, build_ko and season_cup_phases_league_start), so +0x3e says nothing
+ * of the cup. A knockout season: the clubs of stage 0, the Cup_Stage of build_ko (Cup_Stage::Cup_Stage 0x522e00
+ * keeps its club count at +0x3e, 0x522f25..0x522f38). A season of phases: the row's list in the class's list count
+ * (+0xf2, season_cup_phases.c). Found in the expected files of 6 December 2026: the Greek Cup showed 0 clubs. */
+int season_cup_engine_report_clubs(uint32_t obj)
+{
+    if (!engine_layout(obj)) return -1;
+    if (!ko_layout(obj)) return (int32_t)rd32(g_mem, obj + CUP_LIST_COUNT);
+    uint32_t stages = rd32(g_mem, obj + COMP_STAGES);
+    uint32_t ko = readable(stages) ? rd32(g_mem, stages) : 0;
+    return readable(ko) ? (int16_t)rd16(g_mem, ko + LEAGUE_CLUBS) : -1;
+}
+
 int season_cup_engine_no_fixtures(uint32_t league)
 {
     return engine_layout(league) && (int16_t)rd16(g_mem, league + LEAGUE_CLUBS) == 0;

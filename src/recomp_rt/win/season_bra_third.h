@@ -64,6 +64,9 @@ int season_bra_third_groups(const BraThirdPhase *p, int before, int *out);
 /* The club count of the Série C row of a start season for the club moves (L28), or -1 (the base game, the sizes off). */
 int season_bra_third_clubs(int season);
 
+/* The rules report: the clubs of the first phase of a season made here (every group), or -1. */
+int season_bra_third_report_clubs(uint32_t obj);
+
 /* The name of a first-phase group's stage id, or NULL. */
 const char *season_bra_third_name(int id);
 
