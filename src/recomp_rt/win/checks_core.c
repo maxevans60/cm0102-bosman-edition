@@ -36,7 +36,7 @@
 
 const char *const checks_names[] = {
     "squad_twice",          /* 0  F001 F002 F022 F023: one player in two squad slots (match_man 1225, news 7797) */
-    "squad_virtual",        /* 1  F004: a virtual player left in an AI club's squad between matches */
+    "squad_virtual",        /* 1  F004: a virtual player left in an AI club's squad that no person views */
     "squad_no_club",        /* 2  F001: a squad of a club in a division holds a player whose club (+0x39) is empty */
     "division_no_nation",   /* 3  F084 F085: a club in a division that plays (a league object) with no nation (virtual_staff 195) */
     "contract_loan_only",   /* 4  F017: a loan contract with no main contract (contract_manager 5941) */
@@ -148,6 +148,22 @@ static int human_club(uint32_t club)
     return 0;
 }
 
+/* The clubs whose squads VIRTUAL_STAFF tops up for a person who views them. The squad list builder 0x4841d0 calls
+ * VIRTUAL_STAFF::fill_viewed_club_squad 0x90d4f0 (this [0xde2f70], call at 0x484215) for any club a screen lists,
+ * an AI club too. 0x90d4f0 keeps the club in its slot (+0x18, the human's slot or 16) with virtual ids from
+ * count + (slot + 36) * 25 (0x90e760), and frees the slot's previous club (0x90d860, or 0x90e9a0 when a fixture or
+ * another slot still holds it). No screen exit frees it. A fixture's release 0x90d6b0 renumbers a viewed club's
+ * virtual players into its view range (0x90e9a0) and keeps them. Only the next view and a signing (0x90d860 from
+ * 0x4cf720, 0x4d01e0, 0x8c9720) free them. So the last AI club a person viewed keeps them in the original too. */
+static int viewed_club(uint32_t club)
+{
+    uint32_t vs = r32(CHK_VIRTUAL);
+    if (!readable(vs)) return 0;
+    for (uint32_t k = 0; k < CHK_VIEWED_SLOTS; k++)
+        if (r32(vs + 0x18 + 4 * k) == club) return 1;
+    return 0;
+}
+
 /* Clubs: squads, nations, division counts. */
 static void check_clubs(uint32_t mask)
 {
@@ -186,9 +202,10 @@ static void check_clubs(uint32_t mask)
             if (!readable(p)) continue;
             uint32_t id = r32(p);
             /* VIRTUAL_STAFF tops up the squad of the club a human views (0x90d4f0, picker.c): Arsenal, the soak's
-             * club, holds two on the first day of each new game. Only an AI club's virtual player is the fault. */
+             * club, holds two on the first day of each new game, and an AI club that a screen lists keeps them until
+             * the next view (viewed_club). Only a virtual player of a club in no viewed slot is the fault. */
             if (id >= staff_count) {
-                if (on(mask, 1) && !human_club(club))
+                if (on(mask, 1) && !human_club(club) && !viewed_club(club))
                     fail("squad_virtual", key2(i, id), "club %u '%s' slot %d holds virtual player %u (staff count %u)",
                          i, name_at(club + 4, nm), k, id, staff_count);
                 continue;

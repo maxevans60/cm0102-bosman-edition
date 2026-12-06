@@ -3294,6 +3294,26 @@
    "status": "fixed",
    "summary": "The rules table said unknown for the Copa de la Liga Profesional of 2026/27 and 2027/28; it now says not held.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F324",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Opening the history of a competition with no stats, such as the Spanish Lower Division, showed the file_llist..CPP 554 box.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F325",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Virtual players stayed in AI squads after a transfer, which could show the Database..cpp 6390 box at a save.",
+   "version": "0.8.0"
   }
  ],
  "fixed_per_release": [
@@ -3358,7 +3378,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 2,
+   "fixed": 4,
    "release": "0.8.2"
   },
   {
@@ -3811,8 +3831,8 @@
   }
  ],
  "totals": {
-  "fixed": 300,
-  "found": 308,
+  "fixed": 302,
+  "found": 310,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0

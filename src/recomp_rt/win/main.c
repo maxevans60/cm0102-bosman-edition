@@ -14,6 +14,7 @@
 #include "qsort6.h"
 
 int layout_reads_self_test(void);   /* layout_reads.c (open item 138b) */
+int comp_history_self_test(void);   /* comp_history.c (fault F324) */
 #include "host.h"
 #include "season.h"
 #include "season_rules.h"
@@ -182,6 +183,7 @@ int main(int argc, char **argv)
     wr32(g_mem, cpu.esp, RT_RETURN_ADDR);
     if (getenv("RECOMP_QSORT_TEST")) return qsort6_self_test();     /* crt.c */
     if (getenv("RECOMP_LAYOUT_TEST")) return layout_reads_self_test();  /* layout_reads.c */
+    if (getenv("RECOMP_COMP_HISTORY_TEST")) return comp_history_self_test();  /* comp_history.c */
     f_00947a13();
     fprintf(stderr, "cm0102_recomp: the entry point returned %u\n", cpu.eax);
     at_end();

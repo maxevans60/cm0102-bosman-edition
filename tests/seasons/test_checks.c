@@ -237,9 +237,22 @@ int main(void)
     w32(CLUB(3) + 0xd7, STAFF(5));             /* club 3 (no division, an All-Star side) holds staff 5, no club */
     w32(STAFF(29) + 0x39, CLUB(0));            /* staff 29 (a human, one of the last 16 ids) manages club 0 */
     w32(CLUB(0) + 0xd7 + 40, VIRT);            /* the club a human views holds a virtual player */
+    uint32_t vs = alloc(0x80);                 /* VIRTUAL_STAFF: club 1 (an AI club) is in viewed slot 16 */
+    w32(CHK_VIRTUAL, vs);
+    w32(vs + 0x18 + 16 * 4, CLUB(1));
+    w32(CLUB(1) + 0xd7 + 8, VIRT);             /* the AI club a person last viewed keeps a virtual player */
     if (checks_run(&c, all)) {
         printf("FAIL  a normal state fails: %s\n", last);
         failed++;
+    }
+    /* The same AI club after the person views another club (slot 16 now holds club 0): the fault of F004. */
+    w32(vs + 0x18 + 16 * 4, CLUB(0));
+    memset(hits, 0, sizeof hits);
+    if (!checks_run(&c, 1u << 1) || !hits[1]) {
+        printf("FAIL  squad_virtual: an AI club that no slot views passes\n");
+        failed++;
+    } else {
+        printf("ok    squad_virtual: no viewed slot: %s\n", last);
     }
     for (int i = 0; i < checks_count; i++) {
         good();

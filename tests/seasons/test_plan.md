@@ -23,7 +23,8 @@ cmake -S . -B build-cov -DCM0102_EXE=<cm0102.exe> -DRECOMP_PYTHON=<python> -DREC
 ```
 
 In that build, RECOMP_COVERAGE=@/coverage.txt writes the coverage of a game at exit. The @ is the folder of
-RECOMP_RULES_REPORT, so each soak or fan-out leg writes into its own folder.
+RECOMP_RULES_REPORT, so each soak or fan-out leg writes into its own folder. A %p is the process id, for smoke runs whose
+games share a folder (a network host and its joiners).
 
 ## Make the map again after a merge
 
