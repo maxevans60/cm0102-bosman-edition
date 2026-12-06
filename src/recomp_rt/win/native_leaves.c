@@ -2,38 +2,35 @@
  * of the Database, contract, transfer, finance, injury, human manager and Date files that the search calls millions
  * of times a day.
  *
- * The rare paths. An assert path (an error box, 0x944cff .. 0x5e8290 and [0xb67a34] = 0) that the function reaches
- * before it writes anything or calls a function with a side effect runs the recompiled body o_XXXXXXXX with the
- * same esp, return address and arguments (orig_call), so the box and its writes stay those of the original. An
- * assert path after such a call stops the program (native_fatal).
+ * The rare paths. A path that the native code does not cover (an assert with its error box, a call that can
+ * write: the linked club 0x540a50, the offer lists, the permit search, a negative day count) runs the recompiled
+ * body o_XXXXXXXX with the same esp, return address, arguments and registers (orig_call). The native code decides
+ * this before it writes anything outside the stack, so the body starts from the same state.
  *
- * Reads and writes of g_mem outside the stack, per function (callees not counted):
+ * Reads and writes of g_mem outside the stack on the native paths, per function (callees not counted):
  * 0x4cf5a0 CONTRACT_MANAGER::get_contract: reads [staff], [0xae2364], [0xae2d0c] + id * 0x4f, [this]. No writes.
  * 0x4cf5f0 get_contract_for_club: the same, [club], the loan link at contract-link record + 4, and [rec + 4] of the
- *   contract records; calls club_get_linked_b_team 0x540a50 (club, &out, 1) when the main contract is not the
- *   club's. No writes.
- * 0x53ca90 database_get_club_manager: [club + 0xcf], [club], [club + 0x53], [0xae235c], [0xae2350]; calls 0x540a50
- *   and database_get_national_team 0x53b3d0. No writes.
+ *   contract records. When club_get_linked_b_team 0x540a50 (club, &out, 1) can give a club (linked_none), the
+ *   recompiled body runs. No writes.
+ * 0x53ca90 database_get_club_manager: [club + 0xcf]. A club with no manager runs the recompiled body. No writes.
  * 0x53b900 database_is_national_team, 0x5409b0 club_is_national_team: [club], [0xae235c], [0xae2350]. No writes.
- * 0x5a0590 FinanceTable::get_club_finance: [club], [this]; calls 0x540a50. No writes.
+ * 0x5a0590 FinanceTable::get_club_finance: [club], [this]; a club that 0x540a50 can link runs the recompiled body.
  * 0x5986b0 Finance::get_wealth_band (the inner function; inflation.c wraps it): [fin], [fin + 4], [fin + 8],
  *   [0xae23b4], the reputation word [club + 0x80]; calls 0x53b900. No writes.
- * 0x8cca10 TRANSFER_MANAGER::get_future_transfer: the flag byte [[this + 0x86e] + id * 8] (bit 0x10 cleared when
- *   no future transfer is found), the offers [this] and their state byte + 0x2c, the future table [this + 0x920],
- *   [this + 0x928]; writes [out]. A list on its stack (0x68d020) that 0x8c5cf0 and 0x8c5e40 fill, and
- *   LLIST::clear 0x68d080 and ~LLIST 0x68d040 free (heap).
- * 0x8c5cf0 get_offers_for_player: [this], [this + 4], the offers (+0xc player, +0x2c state, +0x2e, +0 list);
- *   writes the iterator word + 0xa of the offer's list; appends to the out list (0x68d0d0, heap).
- * 0x8c5e40 get_exchange_offers_for_player: [this], [this + 4], [this + 0x86e], the offers (+8 club, +0x2c, +0x2e,
- *   +4 list); writes [0xae1080] (the get_contract result, twice) and the iterator word of each list it walks;
- *   appends to the out list.
+ * 0x8cca10 TRANSFER_MANAGER::get_future_transfer: the flag byte [[this + 0x86e] + id * 8], fs:[0] (written and
+ *   put back). The case with the flag 0x10 (offers, a future transfer) runs the recompiled body.
+ * 0x8c5cf0 get_offers_for_player: [this], [this + 4], the offers (+0xc player). When the player has an offer, the
+ *   recompiled body runs (it writes the offer list's cursor and appends to the out list).
+ * 0x8c5e40 get_exchange_offers_for_player: [player], [0xae2364], the byte [[this + 0x86e] + id * 8 + 2]. Past these
+ *   exits the recompiled body runs (it writes [0xae1080], list cursors and the out list).
  * 0x8c7560 TRANSFER_MANAGER::player_needs_work_permit (the inner function; season_kind_nation.c wraps it): [club +
- *   0x53], [nation + 0x76], the contract byte + 0x35, [this + 0x86e], [this + 0x93a], [this + 0x93e]; calls 0x53d740,
- *   0x4cf5a0 and bsearch 0x946464. No writes.
+ *   0x53], [nation + 0x76], the contract byte + 0x35, [this + 0x86e]; calls 0x53d740 and 0x4cf5a0. The permit list
+ *   search (bsearch 0x946464) runs in the recompiled body. No writes.
  * 0x62ed70 Injury::get_player_injury: [player], [0xae2364], [this], [this + 4]; calls the injury update 0x62c680
  *   (writes, random).
  * 0x54c8e0 Date::sub_days, 0x54c5b0 Date::add_days: [this], [this + 2]; write the static date 0xae24c0 (word, word,
- *   dword) or 0xae2420, and [out], [out + 4]. The first call sets the guard bit (0xae249e, 0xae2469): orig_call.
+ *   dword) or 0xae2420, and [out], [out + 4]. The first call (the guard bits 0xae249e, 0xae2469) and a negative
+ *   count run the recompiled body.
  * 0x417c10 Date::operator=: [src], [src + 2], [src + 4]; writes [this], [this + 2], [this + 4], [result],
  *   [result + 4].
  * 0x600e90 human_manager_get_stand_in_manager: [club + 0xd3], [club + 0x19f + 4 * i], [staff + 0x69], word + 0xa.
@@ -44,7 +41,7 @@
  *   ids at 0x9cf2c0 .. 0x9cfa10, [0xae23a4]. No writes.
  * 0x53d980 database_is_staff_foreign (the inner function; foreign_limits.c wraps it): the nations of the staff, the
  *   nation ids at 0x9cf224 .. 0x9cf510; writes the argument word [esp + 8] (0x53d9a5), above the esp after the
- *   return. The nation [0x9cf434] path calls 0x53d740, 0x4cf5a0 and the Date constructor 0x549f70.
+ *   return. The nation [0x9cf434] path (calls of 0x53d740, 0x4cf5a0 and 0x549f70) runs the recompiled body.
  * 0x5408c0 database_get_reputation_scope: [viewer + 0x39], [person + 0x1a], [person + 0x39], [club + 0x53],
  *   [0xae2364], [viewer + 0x61] word + 9, [club + 0x80]; calls 0x53d980 at 0x540910 and 0x54092f. No writes.
  * 0x5407e0 database_get_staff_reputation_for_viewer: calls 0x5408c0; reads the reputation words of [staff + 0x69]
@@ -52,16 +49,8 @@
  * 0x600a50 human_manager_is_human_club: the common path of hot_loops.c (a club of the computer that is not a
  *   national side); every other case runs o_00600a50. No writes. */
 #include "native.h"
-#include "foreign_limits.h"
 
-void f_00540a50(void);
-void f_0053b3d0(void);
-void f_0068d080(void);
-void f_0068d040(void);
-void f_0068d0d0(void);
-void f_00946464(void);
 void f_0062c680(void);
-void f_00549f70(void);
 
 NATIVE_IMPL(004cf5a0);
 NATIVE_IMPL(004cf5f0);
@@ -94,8 +83,30 @@ NATIVE_IMPL(00600a50);
 #define CLUB_COUNT 0xae235cu
 #define NATION_COUNT 0xae2350u
 
-/* The recompiled body of a set function from native code, with the original's esp, return address and arguments:
- * the assert paths reached before any write. */
+/* The stack image. A native function writes the stack words that the original writes on the path it takes: the
+ * pushes of the kept registers (their values are cpu.ebx, cpu.ebp, cpu.esi and cpu.edi at the entry, as the caller
+ * has them), locals that the original sets, and the arguments and return address of each call. Later code of the
+ * game reads some of these words below esp (a saved esi of 0x53b900 changes the game in 10 days when it is left
+ * out). Before a call, the native code sets cpu.ebx .. cpu.edi to the original's values at that call, so that the
+ * callee pushes the same words, and puts the entry values back after it. Native callers of these functions must do
+ * the same. */
+typedef struct {
+    uint32_t ebx, ebp, esi, edi;
+} KeptRegs;
+
+static inline KeptRegs regs_get(void)
+{
+    KeptRegs r = {cpu.ebx, cpu.ebp, cpu.esi, cpu.edi};
+    return r;
+}
+
+static inline void regs_set(KeptRegs r)
+{
+    cpu.ebx = r.ebx, cpu.ebp = r.ebp, cpu.esi = r.esi, cpu.edi = r.edi;
+}
+
+/* The recompiled body of a set function from native code, with the original's esp, return address and arguments and
+ * the registers of the entry: the assert paths and the rare paths, reached before any write outside the stack. */
 static inline uint32_t orig_call(RtFn o, uint32_t sp, uint32_t ra, uint32_t ecx, int k, const uint32_t *args)
 {
     return nx_call(o, sp, ra, ecx, k, args);
@@ -127,10 +138,12 @@ uint32_t n_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff)
     return (uint32_t)link * 0x50u + NR32(ecx);                    /* 0x4cf5d5..0x4cf5dd */
 }
 
-/* 0x4cf5f0 CONTRACT_MANAGER::get_contract_for_club, thiscall (staff, club), ret 8. Pushes ebx, ebp, esi, edi. */
 uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
 {
-    (void)ra;
+    NW32(sp - 4u, cpu.ebx);                                       /* 0x4cf5f4..0x4cf5f9 */
+    NW32(sp - 8u, cpu.ebp);
+    NW32(sp - 0xcu, cpu.esi);
+    NW32(sp - 0x10u, cpu.edi);
     if (!staff || !club) return 0;                                /* 0x4cf5fa, 0x4cf606 */
     int32_t id = (int32_t)NR32(staff);
     if (id >= (int32_t)NR32(STAFF_COUNT)) return 0;               /* 0x4cf616 */
@@ -148,42 +161,33 @@ uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         other = (uint32_t)loan * 0x50u + base;                    /* 0x4cf68e..0x4cf694 */
         if (other && NR32(other + 4) == cid) return other;        /* 0x4cf696..0x4cf6a3 */
     }
-    /* 0x4cf65d: 0x540a50 (club, &out, 1) with out the argument word [esp + 0x14] = sp + 4; esp sp - 0x10 after the
-     * pushes, three arguments, so the callee's esp is sp - 0x20. */
+    /* 0x4cf65d: 0x540a50 (club, &out, 1), out the argument word sp + 4. When it can give a club, the recompiled body
+     * runs (nothing is written outside the stack yet). Else its arguments and return address stay on the stack. */
     if (!linked_none(club)) {
-        const uint32_t a[3] = {club, sp + 4u, 1};
-        uint32_t l = nx_call(f_00540a50, sp - 0x20u, 0x4cf66au, 0, 3, a);
-        if (l && !NR32(sp + 4u)) club = l;                        /* 0x4cf66d..0x4cf679 */
+        const uint32_t a[2] = {staff, club};
+        return orig_call(o_004cf5f0, sp, ra, ecx, 2, a);
     }
-    cid = NR32(club);                                             /* 0x4cf67b */
-    if (NR32(main + 4) == cid) return main;                       /* 0x4cf67e..0x4cf68b */
+    NW32(sp - 0x14u, 1);
+    NW32(sp - 0x18u, sp + 4u);
+    NW32(sp - 0x1cu, club);
+    NW32(sp - 0x20u, 0x4cf66au);
+    if (NR32(main + 4) == cid) return main;                       /* 0x4cf67b..0x4cf68b */
     if (other && NR32(other + 4) == cid) return other;            /* 0x4cf6a6..0x4cf6b5 */
     return 0;
 }
 
 /* ---- Database.cpp ---- */
 
-/* 0x53ca90 database_get_club_manager, cdecl (club). sub esp, 0x200; push esi. */
+/* 0x53ca90 database_get_club_manager, cdecl (club). sub esp, 0x200; push esi. The club's own manager here; the
+ * linked club and the national team (0x540a50, 0x53b3d0) in the recompiled body. */
 uint32_t n_0053ca90(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     (void)ecx;
-    if (!club) {                                                  /* 0x53caa0: the assert, nothing done yet */
-        const uint32_t a[1] = {club};
-        return orig_call(o_0053ca90, sp, ra, 0, 1, a);
-    }
-    for (;;) {
-        uint32_t m = NR32(club + 0xcf);                           /* 0x53caa2 */
-        if (m) return m;
-        if (!linked_none(club)) {                                 /* 0x53cab0: (club, 0, 1), esp sp - 0x210 */
-            const uint32_t a[3] = {club, 0, 1};
-            uint32_t l = nx_call(f_00540a50, sp - 0x214u, 0x53cabau, 0, 3, a);
-            if (l && NR32(l + 0xcf)) return NR32(l + 0xcf);       /* 0x53cabd..0x53cac9, 0x53cb6f */
-        }
-        if ((int32_t)NR32(club) < (int32_t)(NR32(CLUB_COUNT) - NR32(NATION_COUNT))) return 0;   /* 0x53cacf..0x53cae0 */
-        const uint32_t a[1] = {NR32(club + 0x53)};                /* 0x53cae2: push, esp sp - 0x208 */
-        club = nx_call(f_0053b3d0, sp - 0x20cu, 0x53caebu, 0, 1, a);
-        if (!club) native_fatal(0x53caf4u, "database_get_club_manager: no national team (the assert path)");
-    }
+    NW32(sp - 0x204u, cpu.esi);                                   /* 0x53ca96 */
+    uint32_t m = club ? NR32(club + 0xcf) : 0;                    /* 0x53caa0..0x53caaa */
+    if (m) return m;
+    const uint32_t a[1] = {club};
+    return orig_call(o_0053ca90, sp, ra, 0, 1, a);
 }
 
 /* 0x53b900 database_is_national_team, cdecl (club): the last 2 * nations rows of the club table. */
@@ -194,6 +198,7 @@ uint32_t n_0053b900(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
         const uint32_t a[1] = {club};
         return orig_call(o_0053b900, sp, ra, 0, 1, a);
     }
+    NW32(sp - 0x204u, cpu.esi);                                   /* 0x53b980 push esi */
     return (int32_t)NR32(club) >= (int32_t)(NR32(CLUB_COUNT) - 2u * NR32(NATION_COUNT));   /* 0x53b97a..0x53b996 */
 }
 
@@ -205,13 +210,16 @@ uint32_t n_005409b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
         const uint32_t a[1] = {club};
         return orig_call(o_005409b0, sp, ra, 0, 1, a);
     }
+    NW32(sp - 0x204u, cpu.esi);                                   /* 0x540a36 push esi */
     return (int32_t)NR32(club) >= (int32_t)(NR32(CLUB_COUNT) - NR32(NATION_COUNT));   /* 0x540a2a..0x540a43 */
 }
 
-/* 0x53d740 database_is_staff_eu_national, cdecl (staff, nation of the club or 0). */
+/* 0x53d740 database_is_staff_eu_national, cdecl (staff, nation of the club or 0). Pushes esi, edi. */
 uint32_t n_0053d740(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t nation)
 {
-    (void)sp, (void)ra, (void)ecx;
+    (void)ra, (void)ecx;
+    NW32(sp - 4u, cpu.esi);                                       /* 0x53d746, 0x53d74a */
+    NW32(sp - 8u, cpu.edi);
     uint32_t n1 = NR32(staff + 0x1a);                             /* 0x53d747 */
     if (NR8(n1 + 0x7f) == 2) return 1;                            /* 0x53d74b */
     uint32_t id1 = NR32(n1);
@@ -231,11 +239,16 @@ uint32_t n_0053d740(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     return 0;
 }
 
-/* 0x53d980 database_is_staff_foreign, cdecl (person, nation, groups), the inner function (foreign_limits.c wraps it
- * with the rule of no foreign limits, by return address). sub esp, 0x10; push ebx, ebp, esi, edi: esp sp - 0x20. */
-uint32_t n_0053d980(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t person, uint32_t nation, uint32_t groups)
+/* 0x53d980 database_is_staff_foreign, cdecl (person, nation, groups), the inner function, with the kept registers
+ * of the caller in r. sub esp, 0x10; push ebx, ebp, esi, edi: esp sp - 0x20. The nation [0x9cf434] (0x53daae, with
+ * calls of 0x53d740, 0x4cf5a0 and 0x549f70) runs the recompiled body. */
+static inline uint32_t foreign(uint32_t sp, uint32_t ra, uint32_t person, uint32_t nation, uint32_t groups,
+                               KeptRegs r)
 {
-    (void)ra, (void)ecx;
+    NW32(sp - 0x14u, r.ebx);                                      /* 0x53d989..0x53d98c */
+    NW32(sp - 0x18u, r.ebp);
+    NW32(sp - 0x1cu, r.esi);
+    NW32(sp - 0x20u, r.edi);
     if (!nation) return 1;                                        /* 0x53d98d */
     uint32_t ebp = NR32(person + 0x1a);                           /* 0x53d9a0 */
     NW32(sp + 8u, ebp);                                           /* 0x53d9a5: the argument word, above the final esp */
@@ -262,35 +275,32 @@ uint32_t n_0053d980(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t person, uin
     }
     if (id == NR32(0x9cf360u) && ebp && NR32(ebp) == NR32(0x9cf4f0u)) return 0;   /* 0x53da95..0x53daac */
     if (id != NR32(0x9cf434u)) return 1;                          /* 0x53daae */
-    /* 0x53dab6: 0x53d740 (person, 0), esp sp - 0x28 after the pushes. */
-    if (c_0053d740(sp - 0x2cu, 0x53dac2u, 0, person, 0)) return 1;
-    uint32_t con = c_004cf5a0(sp - 0x28u, 0x53dad9u, NR32(CONTRACT_MANAGER), person);   /* 0x53dac9..0x53dad4 */
-    if (!con) return 1;                                           /* 0x53dadd */
-    /* 0x53dadf: Date (1, 0, 1998, -1) into [esp + 0x28] = sp - 8 (four pushes, esp sp - 0x30). */
-    const uint32_t a[4] = {1, 0, 0x7ceu, 0xffffffffu};
-    uint32_t d = nx_call(f_00549f70, sp - 0x34u, 0x53daf3u, sp - 8u, 4, a);
-    uint32_t lo = NR32(d);
-    uint16_t year = (uint16_t)(lo >> 16), cyear = NR16(con + 0x27);
-    if (year > cyear) return 0;                                   /* 0x53db09 ja */
-    if (year < cyear) return 1;                                   /* jb */
-    return (int16_t)lo > (int16_t)NR16(con + 0x25) ? 0 : 1;       /* 0x53db10..0x53db1b */
+    KeptRegs in = regs_get();
+    regs_set(r);
+    const uint32_t a[3] = {person, nation, groups};
+    uint32_t v = orig_call(o_0053d980, sp, ra, 0, 3, a);
+    regs_set(in);
+    return v;
 }
 
-/* 0x53d980 from 0x5408c0 (return addresses 0x540915, 0x540934, where the wrapper of foreign_limits.c does nothing). */
-static inline uint32_t foreign_from_scope(uint32_t sp, uint32_t ra, uint32_t person, uint32_t nation)
+uint32_t n_0053d980(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t person, uint32_t nation, uint32_t groups)
 {
-    if (native_ok[NI_0053d980]) return n_0053d980(sp, ra, 0, person, nation, 1);
-    const uint32_t a[3] = {person, nation, 1};
-    return nx_call(f_0053d980, sp, ra, 0, 3, a);
+    (void)ecx;
+    return foreign(sp, ra, person, nation, groups, regs_get());
 }
 
-/* 0x5408c0 database_get_reputation_scope, cdecl (staff, viewer): al 0 same club or nation of clubs, 2 same nation,
- * 3 or 4. eax bits 8..31 are those of the last eax; on the path with no viewer (0x5408c8), the caller's eax (eax_in).
- * push esi; push edi: esp sp - 8. */
-static inline uint32_t scope(uint32_t sp, uint32_t staff, uint32_t viewer, uint32_t eax_in)
+
+/* 0x5408c0 database_get_reputation_scope, cdecl (staff, viewer), with the kept registers of the caller in r: al 0
+ * same club or nation of clubs, 2 same nation, 3 or 4. eax bits 8..31 are those of the last eax; on the path with no
+ * viewer (0x5408c8), the caller's eax (eax_in). Pushes esi, edi; the calls of 0x53d980 at sp - 0x18 with esi the
+ * viewer and edi the staff (the wrapper of foreign_limits.c does nothing at 0x540915 and 0x540934). */
+static inline uint32_t scope(uint32_t sp, uint32_t staff, uint32_t viewer, uint32_t eax_in, KeptRegs r)
 {
+    NW32(sp - 4u, r.esi);                                         /* 0x5408c0, 0x5408c7 */
+    NW32(sp - 8u, r.edi);
     uint32_t eax = eax_in;
     uint8_t al;
+    KeptRegs fr = {r.ebx, r.ebp, viewer, staff};
     if (!viewer) { al = 4; goto out; }                            /* 0x5408c8 */
     eax = NR32(staff + 0x39);                                     /* 0x5408d2 */
     if (eax) {
@@ -303,11 +313,20 @@ static inline uint32_t scope(uint32_t sp, uint32_t staff, uint32_t viewer, uint3
     }
     eax = NR32(staff + 0x1a);                                     /* 0x5408fd */
     if (eax == NR32(viewer + 0x1a)) { al = 2; goto out; }
-    eax = foreign_from_scope(sp - 0x18u, 0x540915u, viewer, eax); /* 0x54090c: three pushes */
+    NW32(sp - 0xcu, 1);                                           /* 0x54090c: push 1, eax, esi; call */
+    NW32(sp - 0x10u, eax);
+    NW32(sp - 0x14u, viewer);
+    NW32(sp - 0x18u, 0x540915u);
+    eax = foreign(sp - 0x18u, 0x540915u, viewer, eax, 1, fr);
     if (!eax) { al = 2; goto out; }                               /* 0x540918 */
     eax = NR32(staff + 0x39);                                     /* 0x540921 */
     if (eax) {
-        eax = foreign_from_scope(sp - 0x18u, 0x540934u, viewer, NR32(eax + 0x53));   /* 0x540928 */
+        uint32_t n = NR32(eax + 0x53);                            /* 0x540928 */
+        NW32(sp - 0xcu, 1);
+        NW32(sp - 0x10u, n);
+        NW32(sp - 0x14u, viewer);
+        NW32(sp - 0x18u, 0x540934u);
+        eax = foreign(sp - 0x18u, 0x540934u, viewer, n, 1, fr);
         if (!eax) { al = 3; goto out; }                           /* 0x540937 */
     }
     eax = NR32(viewer);                                           /* 0x540940 */
@@ -322,12 +341,16 @@ out:
     return (eax & 0xffffff00u) | al;
 }
 
-/* 0x5408c0, cdecl (staff, viewer). Column 5 is 2: hot_spots.c holds an exact host copy and adds nothing. From
- * recompiled code (the adapter) cpu.eax is the caller's eax; native callers read al only. */
+/* 0x5408c0, cdecl (staff, viewer). Column 5 is 2: hot_spots.c holds an exact host copy and adds nothing. cpu.eax is
+ * the caller's eax (from recompiled code, the adapter); native callers read al only. */
 uint32_t n_005408c0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t viewer)
 {
     (void)ra, (void)ecx;
-    return scope(sp, staff, viewer, cpu.eax);
+    if (!native_ok[NI_0053d980]) {
+        const uint32_t a[2] = {staff, viewer};
+        return orig_call(o_005408c0, sp, ra, 0, 2, a);
+    }
+    return scope(sp, staff, viewer, cpu.eax, regs_get());
 }
 
 /* The reputation blend of 0x5407e0: (a + (a < 0)) >> 1 + (b + (b < 0)) >> 1 in ax, eax bits 16..31 from the second
@@ -339,18 +362,30 @@ static inline uint32_t rep_blend(int32_t a, int32_t b)
 }
 
 /* 0x5407e0 database_get_staff_reputation_for_viewer, cdecl (staff, viewer, non_player): by the scope, the current
- * (+0xc / +0xd), home (+8 / +9) or world (+0xa / +0xb) reputation word, or a blend. push esi; then two pushes and
- * the call: 0x5408c0's esp is sp - 0x10. */
+ * (+0xc / +0xd), home (+8 / +9) or world (+0xa / +0xb) reputation word, or a blend. push esi; push the viewer and
+ * the staff; 0x5408c0's esp is sp - 0x10, with esi the staff. */
 uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t viewer, uint32_t non_player)
 {
     (void)ra, (void)ecx;
+    KeptRegs in = regs_get();
+    NW32(sp - 4u, in.esi);                                        /* 0x5407e4 */
+    NW32(sp - 8u, viewer);                                        /* 0x5407f1 / 0x540867 */
+    NW32(sp - 0xcu, staff);
+    NW32(sp - 0x10u, non_player ? 0x5407f8u : 0x54086eu);
+    KeptRegs sr = {in.ebx, in.ebp, staff, in.edi};
+    uint32_t eax_in = non_player ? viewer : 0;                    /* eax at the call: 0x5407e9, or the 0 of 0x5407e5 */
     uint32_t s;
+    if (native_ok[NI_005408c0] && native_ok[NI_0053d980])
+        s = scope(sp - 0x10u, staff, viewer, eax_in, sr);
+    else {
+        regs_set(sr);
+        cpu.eax = eax_in;
+        const uint32_t a[2] = {staff, viewer};
+        s = nx_call(f_005408c0, sp - 0x10u, non_player ? 0x5407f8u : 0x54086eu, 0, 2, a);
+        regs_set(in);
+    }
+    uint8_t al = (uint8_t)s;
     if (non_player) {
-        /* 0x5407e9: eax = viewer at the call. */
-        if (!native_ok[NI_005408c0]) cpu.eax = viewer;
-        s = native_ok[NI_005408c0] ? scope(sp - 0x10u, staff, viewer, viewer)
-                                   : c_005408c0(sp - 0x10u, 0x5407f8u, 0, staff, viewer);
-        uint8_t al = (uint8_t)s;
         uint32_t r = NR32(staff + 0x69);
         if (al == 4) return (s & 0xffff0000u) | NR16(r + 0xc);   /* 0x5407fb */
         if (al == 2) return (s & 0xffff0000u) | NR16(r + 8);     /* 0x540808 */
@@ -358,11 +393,6 @@ uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
         int32_t a = al == 3 ? (int16_t)NR16(r + 0xc) : (int16_t)NR16(r + 0xa);   /* 0x540825 */
         return rep_blend(a, (int16_t)NR16(r + 8));
     }
-    /* 0x54085f: eax = 0 (the third argument) at the call. */
-    if (!native_ok[NI_005408c0]) cpu.eax = 0;
-    s = native_ok[NI_005408c0] ? scope(sp - 0x10u, staff, viewer, 0)
-                               : c_005408c0(sp - 0x10u, 0x54086eu, 0, staff, viewer);
-    uint8_t al = (uint8_t)s;
     uint32_t r = NR32(staff + 0x61);
     if (al == 4) return (r & 0xffff0000u) | NR16(r + 0xd);       /* 0x540871: mov eax, [esi + 0x61] */
     if (al == 2) return (s & 0xffff0000u) | NR16(r + 9);         /* 0x54087e */
@@ -374,31 +404,42 @@ uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
 /* ---- fin_prm.cpp ---- */
 
 /* 0x5a0590 FinanceTable::get_club_finance, thiscall (club), ret 4: records of 0x167 bytes, by the senior side of a
- * B team. sub esp, 0x204; push esi, edi: esp sp - 0x20c; the out word [esp + 8] = sp - 0x204. */
+ * B team. sub esp, 0x204; push esi, edi; the out word [esp + 8] = sp - 0x204. */
 uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
-    if (!club) {                                                  /* 0x5a05a3 */
+    if (!club || !linked_none(club)) {                            /* 0x5a05a3 (the assert), 0x5a060e (a linked club) */
         const uint32_t a[1] = {club};
         return orig_call(o_005a0590, sp, ra, ecx, 1, a);
     }
-    if (!linked_none(club)) {                                     /* 0x5a060e: three pushes */
-        const uint32_t a[3] = {club, sp - 0x204u, 1};
-        uint32_t l = nx_call(f_00540a50, sp - 0x21cu, 0x5a061bu, 0, 3, a);
-        if (l && !NR32(sp - 0x204u)) club = l;                    /* 0x5a061e..0x5a062a */
-    }
+    NW32(sp - 0x208u, cpu.esi);                                   /* 0x5a0596, 0x5a059e */
+    NW32(sp - 0x20cu, cpu.edi);
+    NW32(sp - 0x210u, 1);                                         /* 0x5a0612..0x5a0616: the call of 0x540a50 */
+    NW32(sp - 0x214u, sp - 0x204u);
+    NW32(sp - 0x218u, club);
+    NW32(sp - 0x21cu, 0x5a061bu);
     return NR32(club) * 0x167u + NR32(ecx);                       /* 0x5a062c..0x5a063c */
 }
 
 /* 0x5986b0 Finance::get_wealth_band, thiscall (), the inner function (inflation.c wraps it). The 64-bit balance
  * [fin], [fin + 4] against steps of the club reputation c: above 2500c + 5000000 gives 2, above 1000c + 3500000 1,
  * below -1500c - 2500000 -2, below -250c (c < 5000) or 1000 (3750 - c) -1, else 0. al only: eax bits 8..31 are those
- * of the last step. push ebx, esi, edi; push edi; the call of 0x53b900 at sp - 0x14. */
+ * of the last step. push ebx, esi, edi; push edi; the call of 0x53b900 at sp - 0x14 with esi the finance record and
+ * edi the club. */
 uint32_t n_005986b0(uint32_t sp, uint32_t ra, uint32_t ecx)
 {
     (void)ra;
+    KeptRegs in = regs_get();
+    NW32(sp - 4u, in.ebx);                                        /* 0x5986b0..0x5986ba */
+    NW32(sp - 8u, in.esi);
+    NW32(sp - 0xcu, in.edi);
     uint32_t idx = NR32(ecx + 8);
     uint32_t club = NR32(CLUBS) + idx * 0x245u;                   /* 0x5986b4..0x5986c8 */
-    uint32_t nat = c_0053b900(sp - 0x14u, 0x5986d1u, 0, club);
+    NW32(sp - 0x10u, club);                                       /* 0x5986cb */
+    NW32(sp - 0x14u, 0x5986d1u);
+    KeptRegs cr = {in.ebx, in.ebp, ecx, club};
+    regs_set(cr);
+    uint32_t nat = c_0053b900(sp - 0x14u, 0x5986d1u, idx * 0x91u, club);
+    regs_set(in);
     if (nat) return nat & 0xffffff00u;                            /* 0x5986d6 -> 0x5987ac: xor al, al */
     int16_t rep = (int16_t)NR16(club + 0x80);                     /* 0x5986dc */
     uint32_t c = (uint32_t)(int32_t)rep;
@@ -435,194 +476,132 @@ uint32_t n_005986b0(uint32_t sp, uint32_t ra, uint32_t ecx)
 
 /* ---- transfer_manager.cpp ---- */
 
-/* The LLIST of the game (+0 count word, +2 head, +6 tail, +0xa cursor; a node: +0 data, +6 next). */
-static inline uint32_t list_next(uint32_t l)                     /* LLIST::next 0x68d1b0 */
-{
-    uint32_t n = NR32(l + 0xa);
-    if (!n) return 0;
-    uint32_t d = NR32(n);
-    NW32(l + 0xa, NR32(n + 6));
-    return d;
-}
 
-/* The offer states that the offer counts skip: 2, 3, 4, 0x10, 0x14, and 0xf from the third round (+0x2e). */
-static inline int offer_open(uint32_t o)
-{
-    uint8_t s = NR8(o + 0x2c);
-    if (s == 2 || s == 3 || s == 0x14 || s == 0x10 || s == 4) return 0;
-    if (s == 0xf) return NR8(o + 0x2e) < 3;
-    return 1;
-}
 
-/* 0x8c5cf0 TRANSFER_MANAGER::get_offers_for_player, thiscall (player, out list or 0, all), ret 0xc. Five pushes:
- * esp sp - 0x14; the appends 0x68d0d0 (data, 4) at sp - 0x20. */
+/* 0x8c5cf0 TRANSFER_MANAGER::get_offers_for_player, thiscall (player, out list or 0, all), ret 0xc. push ecx, ebx,
+ * ebp, esi, edi; the player id at [esp + 0x10] = sp - 4. The search for the player's offer here; when there is one,
+ * the recompiled body (it writes the offer list's cursor and appends to the out list). */
 uint32_t n_008c5cf0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out, uint32_t all)
 {
-    (void)ra;
     int32_t id = (int32_t)NR32(player);                           /* 0x8c5cf9, read before the test */
-    if (player && id >= (int32_t)NR32(STAFF_COUNT)) return 0;     /* 0x8c5cfb..0x8c5d14 */
     int32_t n = (int32_t)NR32(ecx + 4);
     uint32_t p = NR32(ecx), o = 0;
-    for (int32_t i = 0; i < n; i++, p += 4) {                     /* 0x8c5d23..0x8c5d34 */
-        uint32_t c = NR32(p);
-        if (c && (int32_t)NR32(c + 0xc) == id) { o = c; break; }
-    }
-    if (!o) return 0;
-    uint32_t l = NR32(o);                                         /* 0x8c5d50 */
-    if (!l) {                                                     /* 0x8c5de9 */
-        if (!all && !offer_open(o)) return 0;
-        if (out) {
-            const uint32_t a[2] = {o + 0x20u, 4};
-            nx_call(f_0068d0d0, sp - 0x20u, 0x8c5e33u, out, 2, a);
+    if (!(player && id >= (int32_t)NR32(STAFF_COUNT)))            /* 0x8c5cfb..0x8c5d14 */
+        for (int32_t i = 0; i < n; i++, p += 4) {                 /* 0x8c5d23..0x8c5d34 */
+            uint32_t c = NR32(p);
+            if (c && (int32_t)NR32(c + 0xc) == id) { o = c; break; }
         }
-        return 1;
+    if (o) {
+        const uint32_t a[3] = {player, out, all};
+        return orig_call(o_008c5cf0, sp, ra, ecx, 3, a);
     }
-    NW32(l + 0xa, NR32(l + 2));                                   /* 0x8c5d5a..0x8c5d65 */
-    uint32_t count = 0;
-    for (uint32_t d = list_next(NR32(o)); d; d = list_next(NR32(o))) {
-        uint32_t c = NR32(NR32(ecx) + NR32(d) * 4u);              /* 0x8c5d7b..0x8c5d80 */
-        if (!c || (int32_t)NR32(c + 0xc) != id) continue;
-        if (!all && !offer_open(c)) continue;                     /* 0x8c5d90..0x8c5dbe */
-        if (out) {
-            const uint32_t a[2] = {d, 4};
-            nx_call(f_0068d0d0, sp - 0x20u, 0x8c5dceu, out, 2, a);
-        }
-        count++;
-    }
-    return count;
+    NW32(sp - 4u, (uint32_t)id);                                  /* 0x8c5cf0 push ecx, then 0x8c5cff */
+    NW32(sp - 8u, cpu.ebx);
+    NW32(sp - 0xcu, cpu.ebp);
+    NW32(sp - 0x10u, cpu.esi);
+    NW32(sp - 0x14u, cpu.edi);
+    return 0;
 }
 
-/* 0x8c5e40 TRANSFER_MANAGER::get_exchange_offers_for_player, thiscall (player, out list or 0), ret 8: the open offers
- * of the player's club that hold the player in part exchange. Four pushes (esp sp - 0x10), push esi at 0x8c5eed. */
+/* 0x8c5e40 TRANSFER_MANAGER::get_exchange_offers_for_player, thiscall (player, out list or 0), ret 8. push ecx, ebx,
+ * ebp, edi; the count 0 at [esp + 0xc] = sp - 4. The two early exits here; the search (it writes [0xae1080], the
+ * cursors of the offer lists and the out list) in the recompiled body. */
 uint32_t n_008c5e40(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out)
 {
-    (void)ra;
-    if (player && (int32_t)NR32(player) >= (int32_t)NR32(STAFF_COUNT)) return 0;   /* 0x8c5e4a..0x8c5e67 */
-    if (!NR8(NR32(ecx + 0x86e) + NR32(player) * 8u + 2u)) return 0;               /* 0x8c5e6a..0x8c5e81 */
-    uint32_t con = c_004cf5a0(sp - 0x18u, 0x8c5e90u, NR32(CONTRACT_MANAGER), player);
-    NW32(0xae1080u, con);                                         /* 0x8c5e92 */
-    if (!con || !(NR32(CLUBS) + NR32(con + 4) * 0x245u)) return 0;   /* 0x8c5e97..0x8c5eb1 */
-    con = c_004cf5a0(sp - 0x18u, 0x8c5ec8u, NR32(CONTRACT_MANAGER), player);
-    NW32(0xae1080u, con);                                         /* 0x8c5eca */
-    uint32_t club = con ? NR32(CLUBS) + NR32(con + 4) * 0x245u : 0;
-    uint32_t cid = NR32(club);                                    /* 0x8c5eeb */
-    uint32_t count = 0;
-    uint32_t p = NR32(ecx);
-    for (int32_t i = 0; i < (int32_t)NR32(ecx + 4); i++, p += 4) {   /* 0x8c5ef4..0x8c5faa */
-        uint32_t o = NR32(p);
-        if (!o || NR32(o + 8) != cid || !offer_open(o)) continue; /* 0x8c5eff..0x8c5f3b */
-        uint32_t l = NR32(o + 4);                                 /* 0x8c5f3d */
-        if (l) {
-            NW32(l + 0xa, NR32(l + 2));                           /* 0x8c5f44 */
-            for (uint32_t d = list_next(NR32(NR32(p) + 4)); d; d = list_next(NR32(NR32(p) + 4))) {
-                if (NR32(d) != NR32(player)) continue;            /* 0x8c5f58..0x8c5f5f */
-                if (out) {                                        /* 0x8c5f71: esp sp - 0x1c after two pushes */
-                    const uint32_t a[2] = {NR32(p) + 0x20u, 4};
-                    nx_call(f_0068d0d0, sp - 0x20u, 0x8c5f86u, out, 2, a);
-                }
-                count++;
-                break;
-            }
-        }
-        if (count == NR8(NR32(ecx + 0x86e) + NR32(player) * 8u + 2u)) break;   /* 0x8c5f8a..0x8c5f9f */
+    int early = (player && (int32_t)NR32(player) >= (int32_t)NR32(STAFF_COUNT)) ||   /* 0x8c5e4a..0x8c5e67 */
+                !NR8(NR32(ecx + 0x86e) + NR32(player) * 8u + 2u);                    /* 0x8c5e6a..0x8c5e81 */
+    if (!early) {
+        const uint32_t a[2] = {player, out};
+        return orig_call(o_008c5e40, sp, ra, ecx, 2, a);
     }
-    return count;
+    NW32(sp - 4u, 0);                                             /* 0x8c5e40 push ecx, then 0x8c5e4e */
+    NW32(sp - 8u, cpu.ebx);
+    NW32(sp - 0xcu, cpu.ebp);
+    NW32(sp - 0x10u, cpu.edi);
+    return 0;
 }
 
 /* 0x8cca10 TRANSFER_MANAGER::get_future_transfer, thiscall (player, out entry or 0), ret 8: 1 and the entry of the
- * future transfers table when an offer of the player (state 0x13) points to one. The frame: the SEH record at
- * sp - 0xc .. sp - 4 (fs:[0] ends as it was; an exception stops native code in nx_call), the list at sp - 0x1c, four
- * pushes, esp sp - 0x2c. */
+ * future transfers table when an offer of the player (state 0x13) points to one. The common exit, no flag 0x10 for
+ * the player (0x8cca4c), here; the rest in the recompiled body. The frame of that exit: the SEH record at sp - 0xc
+ * (state -1 at the end, the handler 0x963e98, the old fs:[0]; fs:[0] ends as it was), the empty list at sp - 0x1c
+ * (LLIST::LLIST 0x68d020, return address at sp - 0x30), ebx, ebp, esi, edi at sp - 0x20 .. sp - 0x2c, and ~LLIST
+ * 0x68d040 (return address 0x8ccb13 at sp - 0x30, its push esi = this at sp - 0x34; an empty list frees nothing). */
 uint32_t n_008cca10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t out)
 {
-    (void)ra;
-    uint32_t flags = NR32(ecx + 0x86e);
-    if (!(NR8(flags + NR32(player) * 8u) & 0x10)) return 0;      /* 0x8cca49..0x8cca50; ~LLIST of an empty list frees
-                                                                   * nothing (0x68d043) */
+    if (NR8(NR32(ecx + 0x86e) + NR32(player) * 8u) & 0x10) {     /* 0x8cca49..0x8cca50 */
+        const uint32_t a[2] = {player, out};
+        return orig_call(o_008cca10, sp, ra, ecx, 2, a);
+    }
     const uint32_t L = sp - 0x1cu;
-    NW32(L + 2, 0);                                               /* LLIST::LLIST 0x68d020 */
+    NW32(sp - 4u, 0xffffffffu);                                   /* 0x8cca10, 0x8ccb06 */
+    NW32(sp - 8u, 0x963e98u);
+    NW32(sp - 0xcu, NR32(RT_FS_BASE));                            /* 0x8cca17..0x8cca1d */
+    NW32(L + 2, 0);                                               /* 0x68d020 */
     NW32(L + 6, 0);
     NW32(L + 0xa, 0);
     NW16(L, 0);
-    uint32_t fut = 0xffffffffu, found = 0;
-    if (c_008c5cf0(sp - 0x3cu, 0x8cca65u, ecx, player, L, 0)) {   /* 0x8cca56 */
-        NW32(L + 0xa, NR32(L + 2));                               /* 0x8cca6b..0x8cca73 */
-        for (uint32_t d = list_next(L); d; d = list_next(L))
-            if (NR8(NR32(NR32(ecx) + NR32(d) * 4u) + 0x2c) == 0x13) {   /* 0x8cca80..0x8cca8a */
-                fut = NR32(d);
-                found = fut != 0xffffffffu;                       /* 0x8cca9b..0x8ccaa0 */
-                break;
-            }
-    }
-    if (!found) {
-        nx_call(f_0068d080, sp - 0x30u, 0x8ccaafu, L, 0, NULL);   /* 0x8ccaa6 LLIST::clear */
-        if (c_008c5e40(sp - 0x38u, 0x8ccabcu, ecx, player, L)) {  /* 0x8ccaaf */
-            NW32(L + 0xa, NR32(L + 2));                           /* 0x8ccac0..0x8ccac8 */
-            for (uint32_t d = list_next(L); d; d = list_next(L))
-                if (NR8(NR32(NR32(ecx) + NR32(d) * 4u) + 0x2c) == 0x13) {   /* 0x8ccad5..0x8ccadf */
-                    fut = NR32(d);
-                    found = fut != 0xffffffffu;                   /* 0x8ccb2a..0x8ccb2f */
-                    break;
-                }
-        }
-        if (!found) {                                             /* 0x8ccaee: no future transfer, clear the flag */
-            uint32_t a = NR32(ecx + 0x86e) + NR32(player) * 8u;
-            NW8(a, NR8(a) & 0xefu);
-            nx_call(f_0068d040, sp - 0x30u, 0x8ccb13u, L, 0, NULL);   /* 0x8ccb0e ~LLIST */
-            return 0;
-        }
-    }
-    if (out) {                                                    /* 0x8ccb31..0x8ccb62 */
-        int32_t n = (int32_t)NR32(ecx + 0x928);
-        uint32_t t = NR32(ecx + 0x920);
-        for (int32_t i = 0; i < n; i++)
-            if (NR32(t + (uint32_t)i * 12u + 8u) == fut) {
-                NW32(out, t + (uint32_t)i * 12u);
-                break;
-            }
-    }
-    nx_call(f_0068d040, sp - 0x30u, 0x8ccb75u, L, 0, NULL);       /* 0x8ccb70 ~LLIST */
-    return 1;
+    NW32(sp - 0x20u, cpu.ebx);                                    /* 0x8cca28..0x8cca2d */
+    NW32(sp - 0x24u, cpu.ebp);
+    NW32(sp - 0x28u, cpu.esi);
+    NW32(sp - 0x2cu, cpu.edi);
+    NW32(sp - 0x30u, 0x8ccb13u);                                  /* 0x8ccb0e */
+    NW32(sp - 0x34u, ecx);                                        /* 0x68d040 push esi */
+    return 0;
 }
 
 /* 0x8c7560 TRANSFER_MANAGER::player_needs_work_permit, thiscall (player, club, ignore_granted), ret 0xc, the inner
- * function (season_kind_nation.c wraps it). sub esp, 0x210; push esi, edi: esp sp - 0x218. */
+ * function (season_kind_nation.c wraps it). sub esp, 0x210; push esi, edi: esp sp - 0x218. The permit list search
+ * (bsearch 0x946464) in the recompiled body. */
 uint32_t n_008c7560(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uint32_t club, uint32_t ignore)
 {
+    const uint32_t a[3] = {player, club, ignore};
+    KeptRegs in = regs_get();
+    NW32(sp - 0x214u, in.esi);                                    /* 0x8c756c, 0x8c756d */
+    NW32(sp - 0x218u, in.edi);
     if (!club) return 0;                                          /* 0x8c7570 */
     uint32_t nat = NR32(club + 0x53);
     if (!nat) return 0;                                           /* 0x8c7577 */
-    if (!player) {                                                /* 0x8c7582: the assert, nothing done yet */
-        const uint32_t a[3] = {player, club, ignore};
-        return orig_call(o_008c7560, sp, ra, ecx, 3, a);
-    }
+    if (!player) return orig_call(o_008c7560, sp, ra, ecx, 3, a); /* 0x8c7582: the assert */
     if (NR8(nat + 0x76) != 0xe) return 0;                         /* 0x8c75ed */
-    if (c_0053d740(sp - 0x224u, 0x8c75fbu, 0, player, 0)) return 0;   /* 0x8c75f3: two pushes */
+    NW32(sp - 0x21cu, 0);                                         /* 0x8c75f3: 0x53d740 (player, 0) */
+    NW32(sp - 0x220u, player);
+    NW32(sp - 0x224u, 0x8c75fbu);
+    KeptRegs cr = {in.ebx, in.ebp, player, ecx};
+    regs_set(cr);
+    uint32_t eu = c_0053d740(sp - 0x224u, 0x8c75fbu, 0, player, 0);
+    regs_set(in);
+    if (eu) return 0;
     if (ignore) return 1;                                         /* 0x8c7602 */
-    uint32_t con = c_004cf5a0(sp - 0x220u, 0x8c7629u, NR32(CONTRACT_MANAGER), player);   /* 0x8c761d */
+    NW32(sp - 0x21cu, player);                                    /* 0x8c761d */
+    NW32(sp - 0x220u, 0x8c7629u);
+    uint32_t con = c_004cf5a0(sp - 0x220u, 0x8c7629u, NR32(CONTRACT_MANAGER), player);
     if (!con || (NR8(con + 0x35) & 0x3f) != 2) return 1;          /* 0x8c7629..0x8c7636 */
     int32_t id = (int32_t)NR32(player);
     if (id >= (int32_t)NR32(STAFF_COUNT)) return 1;               /* 0x8c7638..0x8c7642 */
     if (!(NR8(NR32(ecx + 0x86e) + (uint32_t)id * 8u) & 0x20)) return 1;   /* 0x8c7644..0x8c764e */
-    /* 0x8c7650: bsearch (&key, [this + 0x93a], [this + 0x93e], 0xe, 0x8e55c0), the key [esp + 8] = sp - 0x210. */
-    NW32(sp - 0x210u, (uint32_t)id);
-    const uint32_t a[5] = {sp - 0x210u, NR32(ecx + 0x93a), NR32(ecx + 0x93e), 0xe, 0x8e55c0u};
-    if (nx_call(f_00946464, sp - 0x230u, 0x8c7673u, 0, 5, a)) return 0;   /* 0x8c7676 */
-    return 1;
+    return orig_call(o_008c7560, sp, ra, ecx, 3, a);              /* 0x8c7650: the bsearch */
 }
 
 /* ---- injury.cpp ---- */
 
-/* 0x62ed70 Injury::get_player_injury, thiscall (player), ret 4. sub esp, 0x200; push esi, edi: esp sp - 0x208. */
+/* 0x62ed70 Injury::get_player_injury, thiscall (player), ret 4. sub esp, 0x200; push esi, edi; the call of the
+ * injury update 0x62c680 at sp - 0x210 with esi this and edi the player. */
 uint32_t n_0062ed70(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player)
 {
     if (!player) {                                                /* 0x62ed83 */
         const uint32_t a[1] = {player};
         return orig_call(o_0062ed70, sp, ra, ecx, 1, a);
     }
+    KeptRegs in = regs_get();
+    NW32(sp - 0x204u, in.esi);                                    /* 0x62ed76, 0x62ed77 */
+    NW32(sp - 0x208u, in.edi);
     if ((int32_t)NR32(player) >= (int32_t)NR32(STAFF_COUNT)) return 0;   /* 0x62edee..0x62edf7 */
     const uint32_t a[1] = {player};
-    nx_call(f_0062c680, sp - 0x210u, 0x62ee01u, ecx, 1, a);       /* 0x62edf9: the injury update of the player */
+    KeptRegs cr = {in.ebx, in.ebp, ecx, player};
+    regs_set(cr);
+    nx_call(f_0062c680, sp - 0x210u, 0x62ee01u, ecx, 1, a);       /* 0x62edf9 */
+    regs_set(in);
     uint32_t id = NR32(player);
     int32_t i = (int32_t)NR32(id * 31u + NR32(ecx) + 0xeu);       /* 0x62ee01..0x62ee0c */
     if (i == -1) return 0;
@@ -639,10 +618,12 @@ static inline int leap_year(uint32_t y)                            /* the test a
     return y % 400 == 0;
 }
 
-/* 0x417c10 Date::operator=, thiscall (result, src), ret 8: copies src into this, then this into result. */
+/* 0x417c10 Date::operator=, thiscall (result, src), ret 8: copies src into this, then this into result. push ecx,
+ * then [esp] = 0. */
 uint32_t n_00417c10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t result, uint32_t src)
 {
-    (void)sp, (void)ra;
+    (void)ra;
+    NW32(sp - 4u, 0);                                             /* 0x417c10, 0x417c15 */
     NW16(ecx + 2, NR16(src + 2));                                 /* 0x417c1d..0x417c2e, in this order */
     NW16(ecx, NR16(src));
     NW32(ecx + 4, NR32(src + 4));
@@ -657,67 +638,67 @@ uint32_t n_00417c10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t result, uin
 #define ADD_GUARD 0xae2469u
 
 /* 0x54c8e0 Date::sub_days, thiscall (out, s16 days), ret 8, by the static date 0xae24c0. sub esp, 0x10; push esi,
- * edi: esp sp - 0x18; the locals at sp - 0x10 and sp - 8. */
+ * edi; [esp + 8] = sp - 0x10 set to 0; push ebx, ebp on the path of a count of 0 or more. The first call (the guard
+ * bit) and a negative count run the recompiled body. */
 uint32_t n_0054c8e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32_t days)
 {
-    if (!(NR8(SUB_GUARD) & 1)) {                                  /* 0x54c8fc: the first call sets up the static */
+    if (!(NR8(SUB_GUARD) & 1) || (int16_t)days < 0) {             /* 0x54c8fc, 0x54c933 */
         const uint32_t a[2] = {out, days};
         return orig_call(o_0054c8e0, sp, ra, ecx, 2, a);
     }
+    NW32(sp - 0x14u, cpu.esi);                                    /* 0x54c8e3..0x54c8f2 */
+    NW32(sp - 0x18u, cpu.edi);
+    NW32(sp - 0x10u, 0);
+    NW32(sp - 0x1cu, cpu.ebx);                                    /* 0x54c984, 0x54c985 */
+    NW32(sp - 0x20u, cpu.ebp);
     int16_t n = (int16_t)days;
-    if (n < 0) {                                                  /* 0x54c935 */
-        c_00417c10(sp - 0x24u, 0x54c945u, SUB_DATE, sp - 0x10u, ecx);
-        uint32_t r = c_0054c5b0(sp - 0x24u, 0x54c957u, SUB_DATE, sp - 0x10u, 0u - days);
-        c_00417c10(sp - 0x24u, 0x54c967u, SUB_DATE, sp - 8u, r);
-    } else {
-        uint16_t year = NR16(ecx + 2);                            /* 0x54c986 bp */
-        int16_t day = (int16_t)(NR16(ecx) - (uint16_t)n);         /* 0x54c991..0x54c994 di */
-        for (;;) {
-            uint16_t prev = (uint16_t)(year - 1);                 /* 0x54c99e si */
-            if (day >= 0) break;                                  /* 0x54c9eb / 0x54c9fa */
-            day = (int16_t)(day + (leap_year(prev) ? 0x16e : 0x16d));
-            year = prev;
-        }
-        NW16(SUB_DATE + 2, year);                                 /* 0x54ca09..0x54ca6a */
-        NW16(SUB_DATE, (uint16_t)day);
-        NW32(SUB_DATE + 4, (uint32_t)leap_year(year));
+    uint16_t year = NR16(ecx + 2);                                /* 0x54c986 bp */
+    int16_t day = (int16_t)(NR16(ecx) - (uint16_t)n);             /* 0x54c991..0x54c994 di */
+    for (;;) {
+        uint16_t prev = (uint16_t)(year - 1);                     /* 0x54c99e si */
+        if (day >= 0) break;                                      /* 0x54c9eb / 0x54c9fa */
+        day = (int16_t)(day + (leap_year(prev) ? 0x16e : 0x16d));
+        year = prev;
     }
-    NW32(out, NR32(SUB_DATE));                                    /* 0x54c967..0x54c97b, 0x54ca74..0x54ca88 */
+    NW16(SUB_DATE + 2, year);                                     /* 0x54ca09..0x54ca6a */
+    NW16(SUB_DATE, (uint16_t)day);
+    NW32(SUB_DATE + 4, (uint32_t)leap_year(year));
+    NW32(out, NR32(SUB_DATE));                                    /* 0x54ca74..0x54ca88 */
     NW32(out + 4, NR32(SUB_DATE + 4));
     return out;
 }
 
 /* 0x54c5b0 Date::add_days, thiscall (out, s16 days), ret 8, by the static date 0xae2420. sub esp, 0x10; push ebx,
- * esi, edi: esp sp - 0x1c; the locals at sp - 0x10 and sp - 8. */
+ * esi, edi; [esp + 0xc] = sp - 0x10 set to 0; push ebp on the path of a count of 0 or more. The first call and a
+ * negative count run the recompiled body. */
 uint32_t n_0054c5b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32_t days)
 {
-    if (!(NR8(ADD_GUARD) & 1)) {                                  /* 0x54c5c2 */
+    if (!(NR8(ADD_GUARD) & 1) || (int16_t)days < 0) {             /* 0x54c5c2, 0x54c604 */
         const uint32_t a[2] = {out, days};
         return orig_call(o_0054c5b0, sp, ra, ecx, 2, a);
     }
+    NW32(sp - 0x14u, cpu.ebx);                                    /* 0x54c5b8..0x54c5c4 */
+    NW32(sp - 0x18u, cpu.esi);
+    NW32(sp - 0x1cu, cpu.edi);
+    NW32(sp - 0x10u, 0);
+    NW32(sp - 0x20u, cpu.ebp);                                    /* 0x54c656 */
     int16_t n = (int16_t)days;
-    if (n < 0) {                                                  /* 0x54c606 */
-        c_00417c10(sp - 0x28u, 0x54c616u, ADD_DATE, sp - 0x10u, ecx);
-        uint32_t r = c_0054c8e0(sp - 0x28u, 0x54c628u, ADD_DATE, sp - 0x10u, 0u - days);
-        c_00417c10(sp - 0x28u, 0x54c638u, ADD_DATE, sp - 8u, r);
-    } else {
-        uint16_t year = NR16(ecx + 2);                            /* 0x54c657 bp */
-        int16_t day = (int16_t)(NR16(ecx) + (uint16_t)n);         /* 0x54c662..0x54c665 di */
-        for (;;) {
-            if (leap_year(year)) {                                /* 0x54c66f..0x54c6b1 */
-                if (day <= 0x16d) break;
-                day = (int16_t)(day - 0x16e);
-            } else {
-                if (day <= 0x16c) break;                          /* 0x54c6c3 */
-                day = (int16_t)(day - 0x16d);
-            }
-            year++;
+    uint16_t year = NR16(ecx + 2);                                /* 0x54c657 bp */
+    int16_t day = (int16_t)(NR16(ecx) + (uint16_t)n);             /* 0x54c662..0x54c665 di */
+    for (;;) {
+        if (leap_year(year)) {                                    /* 0x54c66f..0x54c6b1 */
+            if (day <= 0x16d) break;
+            day = (int16_t)(day - 0x16e);
+        } else {
+            if (day <= 0x16c) break;                              /* 0x54c6c3 */
+            day = (int16_t)(day - 0x16d);
         }
-        NW16(ADD_DATE + 2, year);                                 /* 0x54c6d3..0x54c72e */
-        NW16(ADD_DATE, (uint16_t)day);
-        NW32(ADD_DATE + 4, (uint32_t)leap_year(year));
+        year++;
     }
-    NW32(out, NR32(ADD_DATE));                                    /* 0x54c638..0x54c64c, 0x54c738..0x54c74c */
+    NW16(ADD_DATE + 2, year);                                     /* 0x54c6d3..0x54c72e */
+    NW16(ADD_DATE, (uint16_t)day);
+    NW32(ADD_DATE + 4, (uint32_t)leap_year(year));
+    NW32(out, NR32(ADD_DATE));                                    /* 0x54c738..0x54c74c */
     NW32(out + 4, NR32(ADD_DATE + 4));
     return out;
 }
@@ -725,10 +706,14 @@ uint32_t n_0054c5b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t out, uint32
 /* ---- human_manager.cpp ---- */
 
 /* 0x600e90 human_manager_get_stand_in_manager, cdecl (club): the assistant [club + 0xd3], else of the five coaches
- * at [club + 0x19f] the one with the highest current reputation (word + 0xa of [staff + 0x69]; the first of equals). */
+ * at [club + 0x19f] the one with the highest current reputation (word + 0xa of [staff + 0x69]; the first of equals).
+ * Pushes ebx, esi, edi. */
 uint32_t n_00600e90(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
-    (void)sp, (void)ra, (void)ecx;
+    (void)ra, (void)ecx;
+    NW32(sp - 4u, cpu.ebx);                                       /* 0x600e90..0x600e98 */
+    NW32(sp - 8u, cpu.esi);
+    NW32(sp - 0xcu, cpu.edi);
     uint32_t best = NR32(club + 0xd3);                            /* 0x600ea1 */
     if (best) return best;
     for (uint32_t i = 0; i < 5; i++) {                            /* 0x600ead..0x600eda */
@@ -775,7 +760,8 @@ uint32_t n_005fea50(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t option, uin
 /* 0x600a50 human_manager_is_human_club, cdecl (club, ignore_holiday, quick, manager, any). Column 5 is 2: the
  * wrapper of hot_loops.c ticks the window pump and runs an exact host copy of the common path. This does the same:
  * a club, no human manager at [club + 0xcf] for the argument (0x600a83..0x600aa5), and not a national side
- * (0x5409b0 at 0x600be6) gives 0; every other case runs the recompiled body before anything is written. */
+ * (0x5409b0 at 0x600be6) gives 0, with the stack words of hot_loops.c; every other case runs the recompiled body
+ * before anything is written. */
 uint32_t n_00600a50(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club, uint32_t ignore, uint32_t quick,
                     uint32_t manager, uint32_t any)
 {
@@ -784,7 +770,16 @@ uint32_t n_00600a50(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club, uint3
     if (club) {
         uint32_t mgr = NR32(club + 0xcf), esi = manager ? manager : mgr;
         int human = mgr && esi == mgr && (int32_t)NR32(esi) >= (int32_t)(NR32(STAFF_COUNT) - 0x10u);
-        if (!human && (int32_t)NR32(club) < (int32_t)(NR32(CLUB_COUNT) - NR32(NATION_COUNT))) return 0;
+        if (!human && (int32_t)NR32(club) < (int32_t)(NR32(CLUB_COUNT) - NR32(NATION_COUNT))) {
+            NW32(sp - 0x204u, cpu.ebx);                           /* 0x600a56..0x600a59 */
+            NW32(sp - 0x208u, cpu.ebp);
+            NW32(sp - 0x20cu, cpu.esi);
+            NW32(sp - 0x210u, cpu.edi);
+            NW32(sp - 0x214u, club);                              /* 0x600be5 push edi; call 0x5409b0 */
+            NW32(sp - 0x218u, 0x600bebu);
+            NW32(sp - 0x41cu, esi);                               /* 0x540a36 push esi */
+            return 0;
+        }
     }
     const uint32_t a[5] = {club, ignore, quick, manager, any};
     return orig_call(o_00600a50, sp, ra, 0, 5, a);
