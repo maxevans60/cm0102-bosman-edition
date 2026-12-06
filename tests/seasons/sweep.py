@@ -365,7 +365,7 @@ def make_checkpoints(o, shards):
         if res == "ok":
             dest = os.path.join(ck, cp_path(leg.shard, leg.year))
             os.makedirs(os.path.dirname(dest), exist_ok=True)
-            shutil.move(save, dest)
+            sr.copy_save(save, dest, move=True)
             shutil.rmtree(os.path.join(work, "user"), ignore_errors=True)
         else:
             bad.append(leg.name())
@@ -511,7 +511,7 @@ def measure(o, sets, year, turbos):
             res = "box" if box else "ok" if code == 0 and os.path.exists(save) else f"code {code}"
             rows.append((name, nations, "-", "new", res, took, RUSAGE.get(os.path.join(work, "stderr.txt"), 0), None, None))
             if res == "ok":
-                shutil.move(save, ck)
+                sr.copy_save(save, ck, move=True)
                 shutil.rmtree(os.path.join(work, "user"), ignore_errors=True)
         for t in turbos:
             work = os.path.join(base, f"t{t}")
@@ -545,7 +545,7 @@ def _load_with_turbo(oo, work, ck, turbo):
     import fixtures
     user, home, shots = sr.folders(work)
     sr.settings(user, oo["rules"], oo["database"])
-    shutil.copyfile(ck, os.path.join(user, "soak.sav"))
+    sr.copy_save(ck, os.path.join(user, "soak.sav"))
     load = smoke_run.without_intro_click(fixtures.LOAD_STEPS)
     steps = [x for x in load if x != "wait first-news"] + [f"{oo['timeout'] * 1000} quit"]
     env = sr.leg_env(oo["program"], oo["game"], user, home, shots, steps, oo["last"], os.path.join(work, "report.tsv"),

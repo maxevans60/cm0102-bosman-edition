@@ -918,6 +918,23 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
     return out
 
 
+BELOW_ACCEPTED = {}      # row id: True when no_division_below accepted it (the last format_check)
+
+
+def no_division_below(c, want, game):
+    """1 when the game's key differs from the row only by a relegation play-off of one club (playout:1) and the run
+    holds no division below this league (the comp line's below is -1). One club of the division can only play a club
+    of the division below, so with no such division in the game the play-off is one against a division outside the
+    game, which the game does not play (L5). Example: the 2. Bundesliga's 16th against the 3. Liga's 3rd (P04), when
+    the run has no German regional divisions (the 3. Liga comes only with them, season_divisions.c
+    season_divisions_rules). Every other piece is compared as in any row."""
+    if c.get("kind") != "league" or c.get("below") != -1 or "playout:1" not in want.split():
+        return False
+    if any(w.split(":")[0] == "playout" for w in game.split()):
+        return False
+    return make_format_table.same(make_format_table.without(want, "playout"), game)
+
+
 def format_check(seasons, comps, rows=None, nations=None, edits=None, release=False, items=None):
     """The format-row check of a report: (failure texts, result lines). Each object of the report gets its row as
     differences() picks it (the row of its file and season, the k-th object the k-th row), and the format line of the
@@ -950,6 +967,7 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
         if any(season - 1 <= x["year"] <= season + 1 for x in both):
             live[(season, both[0]["file"])] += 1
     seen = {}                                          # row id: (status, game key, table shape)
+    BELOW_ACCEPTED.clear()
     nth = collections.Counter()
     for (season, slot), phases in objects.items():
         c = phases.get("start") or phases["end"]
@@ -995,6 +1013,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             status = "ok"
         elif t["status"].startswith("accepted") and make_format_table.accepts(t["status"], want, game, start):
             status = "accepted"
+        elif line is not None and no_division_below(pick, want, game):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", True
         else:
             status = "FAIL"
         before = seen.get(r["id"])
@@ -1007,7 +1027,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             failed.append(f"{season}/{(season + 1) % 100:02d} {file} row {rid}: the game built {game!r}, "
                           f"the table gives {shape!r}")
         elif status == "accepted":
-            lines.append(f"  ACCEPTED {season}/{(season + 1) % 100:02d} {file} row {rid} ({table[rid]['status']}): "
+            why = "no division below in the game, L5" if BELOW_ACCEPTED.get(rid) else table[rid]['status']
+            lines.append(f"  ACCEPTED {season}/{(season + 1) % 100:02d} {file} row {rid} ({why}): "
                          f"game {game!r}, table {shape!r}")
     # The open rows of the run's seasons and nations, by item.
     open_rows = [t for t in list(table.values()) + [x for x in every if x["kind"] == "new"]
@@ -1194,6 +1215,17 @@ def format_self_test():
     if any(x.startswith("aus_nsl:") and ("for season 2004" in x or "line of season 2004" in x)
            for x in fc(s, c, rows)[0]):
         bad.append(f"aus_nsl 2004 ({held['id']}, not held) gives a stuck line")
+    # The 2. Bundesliga's play-off against the 3. Liga (P04) in a run without the German regional divisions (no
+    # division below): accepted only for playout:1, only with no playout in the game and below -1 (2017 to 2020 sweep).
+    lg = {"kind": "league", "below": -1}
+    for c_, want, game, ok in ((lg, "table ladder:1 playout:1", "table ladder:1", True),
+                               (dict(lg, below=31), "table ladder:1 playout:1", "table ladder:1", False),
+                               (lg, "table ladder:1 playout:2", "table ladder:1", False),
+                               (lg, "table ladder:1 playout:1", "table ladder:2", False),
+                               (lg, "table ladder:1 playout:1", "table ladder:1 playout:2", False),
+                               (dict(lg, kind="cup"), "table ladder:1 playout:1", "table ladder:1", False)):
+        if bool(no_division_below(c_, want, game)) != ok:
+            bad.append(f"no_division_below({c_}, {want!r}, {game!r}) is not {ok}")
     for want, game, ok in (("table ladder:4", "table ladder:4", True), ("table ladder", "table ladder:6", True),
                            ("table ladder:4", "table ladder:6", False), ("gap ladder", "split:6+6 ladder:2", True),
                            ("table", "table title:8", False), ("split:6+6", "table", False)):

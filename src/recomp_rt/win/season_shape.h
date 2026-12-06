@@ -62,6 +62,15 @@ const char *season_shape_form_of(uint32_t comp, int season);    /* the noted for
  * "formatlost" line while it is not 0, and the format-row check fails on it. */
 int season_shape_lost(void);
 
+/* The notes across a save and its load, for a run that loads a checkpoint (tests/seasons/sweep.py, fanout_run.py).
+ * The notes are kept by object address, and a load makes new objects, so a loaded game had none: every piece that a
+ * set-up noted before the save was missing from its report. While the rules report runs, season_shape_save writes the
+ * notes of the objects of the report to <save>.shapes, by slot (season_report_each_object), and season_shape_load drops
+ * every note and reads that file back after a load, onto the objects of the same slots. The save itself is unchanged.
+ * A file that names a slot with no object counts as lost (the check fails). host is the host path of the save. */
+void season_shape_save(const char *host);
+void season_shape_load(const char *host);
+
 /* 1 while the rules report runs (RECOMP_RULES_REPORT): the notes are kept only then. */
 int season_shape_on(void);
 void season_shape_set_on(int on);

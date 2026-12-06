@@ -105,5 +105,7 @@ extern const int season_comp_class_count;
  * start (main.c) and stops the program on a bad value. season_report_turn runs at each human turn (testrun.c). */
 void season_report_init(void);
 void season_report_turn(void);
+/* Each competition object of the report with its slot name (t<i> or e<entry>.<k>), in the order of the report. */
+void season_report_each_object(void (*fn)(uint32_t obj, const char *slot, void *ctx), void *ctx);
 
 #endif
