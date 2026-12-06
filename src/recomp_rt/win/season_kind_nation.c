@@ -35,6 +35,7 @@
  * RECOMP_SEASON_CODE=off keep the original's rules (Q342). The rules are those of the start year with changing
  * rules off, else of the last season point. RECOMP_SEASON_NATION_LOG=1 prints each change. */
 #include "win.h"
+#include "native.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_nation.h"
@@ -979,7 +980,7 @@ RT_WRAP(008c7560, player_needs_work_permit)
             }
         }
     }
-    o_008c7560();
+    NATIVE_OR(008c7560);
 }
 
 /* TRANSFER_MANAGER::is_work_permit_granted 0x8c7950, thiscall (player, nation, record, 0, 0), ret 0x14; the third

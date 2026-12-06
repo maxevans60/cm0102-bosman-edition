@@ -32,6 +32,7 @@
  * the continents of the foreground nations at 0xb67a58, filled once when 0xa15704 is 1 (written at 0x81cff2 only). The
  * wrap of 0x69ebc0 sets 0xa15704 after a human's appointment, so that the next test adds the new continent. */
 #include "win.h"
+#include "native.h"
 #include "rules.h"
 #include "manager_options.h"
 
@@ -144,12 +145,12 @@ RT_WRAP(0069d1b0, manager_job_score)
             if (rt_unwinding) return;
             int32_t abroad = score_as(staff, own);
             if (rt_unwinding) return;
-            o_0069d1b0();
+            NATIVE_OR(0069d1b0);
             if (!rt_unwinding) cpu.eax = (uint32_t)(home > abroad ? home : abroad);
             return;
         }
     }
-    o_0069d1b0();
+    NATIVE_OR(0069d1b0);
 }
 
 /* ---- Potential grows ---- */

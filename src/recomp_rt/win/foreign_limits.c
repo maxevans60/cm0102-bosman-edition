@@ -8,6 +8,7 @@
  *   0x53d980 answers as the original.
  * Work permits, loan rules, age limits and the clubs of one region stay. */
 #include "win.h"
+#include "native.h"
 #include "foreign_limits.h"
 #include "rules.h"
 
@@ -19,5 +20,5 @@ RT_WRAP(0053d980, is_staff_foreign)
         rt_ret_cdecl(0);
         return;
     }
-    o_0053d980();
+    NATIVE_OR(0053d980);
 }

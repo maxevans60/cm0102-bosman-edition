@@ -6,6 +6,7 @@
  * upgrade_stadium_for_league 0x599e00 (season_sizes_eng.c) hold the frames of those three. The yearly level, the
  * first balance, the month end and the running cost are the sites of tools/recomp/inflation.py. */
 #include "win.h"
+#include "native.h"
 #include "inflation.h"
 
 #define CLUBS 0xae23b4u
@@ -74,11 +75,11 @@ void o_00840d80(void);
 RT_WRAP(00840d80, infl_value_for_club)
 {
     if (!infl_on()) {
-        o_00840d80();
+        NATIVE_OR(00840d80);
         return;
     }
     int mark = infl_open();
-    o_00840d80();
+    NATIVE_OR(00840d80);
     cpu.eax = (uint32_t)infl_result(mark, INFL_FEE, (int32_t)cpu.eax);
     infl_close(mark);
 }
@@ -88,7 +89,7 @@ void o_0084b230(void);
 /* shortlist_manager_max_fee_for_squad_status 0x84b230, ret 0xc: 110 to 550 a point of the reputation. */
 RT_WRAP(0084b230, infl_max_fee)
 {
-    o_0084b230();
+    NATIVE_OR(0084b230);
     if (infl_on() && !infl_depth() && (int32_t)cpu.eax > 0) cpu.eax = rt_infl_fee(cpu.eax);
 }
 
@@ -267,13 +268,13 @@ void o_005986b0(void);
 RT_WRAP(005986b0, infl_wealth_band)
 {
     if (!infl_on()) {
-        o_005986b0();
+        NATIVE_OR(005986b0);
         return;
     }
     uint32_t fin = cpu.ecx;
     int mark = infl_open();
     infl_hold_balance(fin, INFL_INCOME);
-    o_005986b0();
+    NATIVE_OR(005986b0);
     infl_close(mark);
 }
 
