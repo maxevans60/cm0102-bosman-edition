@@ -80,6 +80,7 @@
 #define F_ENG_RESULT 0x00576c50u        /* EngFirst +0x44: a stage result; code 1 gives status 0 (0x576d9e) */
 #define F_ENG_ROUNDS 0x00571980u        /* EngFirst +0x3c (stage, &rounds, &name, flag), thiscall */
 #define F_CUP_STAGE 0x00522e00u         /* Cup_Stage::Cup_Stage, thiscall, 15 arguments */
+#define CUP_STAGE_VTABLE 0x00969468u   /* the vtable of a Cup_Stage (0x522e80) */
 #define F_SET_UP_ROUND 0x0051c800u      /* Cup::set_up_round, thiscall (round) */
 #define F_DRAW_DATE 0x00521e60u         /* cdecl (table, round, day, month, year+, weekday, year) */
 #define F_MATCH_DATE 0x00521eb0u        /* cdecl (table, round, day, month, year+, weekday, a7, year, venue) */
@@ -633,6 +634,48 @@ static void nor_ladder_draw_round(uint32_t cup, int round)
     int pa = six_place(cup, league, a.slot), pb = six_place(cup, league, b.slot);
     int swap = round == 0 ? pa && pb && pa > pb : a.tie >= 0 && b.tie < 0;
     if (swap) six_side_set(t0, 0, &b), six_side_set(t0, 1, &a);
+}
+
+/* F327: a round waits for the ties of the round before. The J2 play-off of 2022 in the full-detail chain of 0.8.1
+ * (seed 1, cp-2022 of the 2016 chain): a clash with a call-up moved the second semi-final from day 333 to day 339, so on
+ * day 338 the final (round 1) was drawn with one side that still waited for its winner, and its match came on day 346,
+ * after the draw of round 2 on day 345. That draw found the J1 club (slot 4) against a side that waited for the final's
+ * winner and put the J1 club at home (over_draw_round). Cup::process_fixture 0x51a150 sends a winner to the side of the
+ * next tie that the tree gave it when the stage was built, not to the side that waits for it, so the winner took the
+ * J1 club's place, the other side waited for good, the stage was never complete, and J1 and J2 held edition 2022 from
+ * then on (the chain test 0x48ce10). So a round of a play-off stage of this kind whose tie waits for a winner is not
+ * drawn: its draw and match dates and those of the later rounds go a day on, as the Dutch play-off does (item 307,
+ * season_ned_playoff_round_waits), until the round before is complete. Then each round is drawn with its clubs, as
+ * when the rounds are played on their days. */
+int season_playoffs_round_waits(uint32_t cup, int round)
+{
+    if (!playoffs_on() || round <= 0 || !readable(cup) || rd32(g_mem, cup) != CUP_STAGE_VTABLE) return 0;
+    uint32_t rec = rd32(g_mem, cup + COMP_RECORD), objects = rd32(g_mem, 0x00adadfcu);
+    if (!readable(rec) || !readable(objects)) return 0;
+    int32_t id = (int32_t)rd32(g_mem, rec), slots = (int32_t)rd32(g_mem, 0x00adadf8u);
+    uint32_t league = id >= 0 && id < slots ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
+    if (!readable(league) || !(marked(league) || cross_marked(league))) return 0;
+    uint32_t stages = rd32(g_mem, league + COMP_STAGES);
+    int count = (int32_t)rd32(g_mem, league + COMP_STAGE_COUNT), own = 0;
+    for (int i = 0; readable(stages) && i < count && i < 16 && !own; i++) own = rd32(g_mem, stages + 4u * (uint32_t)i) == cup;
+    int rounds = (int16_t)rd16(g_mem, cup + 0x3c);
+    uint32_t table = rd32(g_mem, cup + 0xa3), arr = rd32(g_mem, cup + 0xad);
+    if (!own || round >= rounds || rounds > 8 || !readable(table) || !readable(arr)) return 0;
+    uint32_t ties = rd32(g_mem, arr + 4u * (uint32_t)round);
+    int n = (int16_t)rd16(g_mem, table + ROUND_SIZE * (uint32_t)round + 0x1a);
+    if (n < 1 || n > 16 || !readable(ties) || !readable(ties + SEASON_PO_TIE_SIZE * (uint32_t)n - 1u)) return 0;
+    int open = season_po_open_tie(g_mem + ties, n), year = (int16_t)rd16(g_mem, cup + COMP_YEAR);
+    if (open < 0) return 0;
+    for (int r = round; r < rounds; r++)
+        for (uint32_t at = table + ROUND_SIZE * (uint32_t)r, k = 0; k < 2; k++, at += 3u) {   /* the draw, the match */
+            int day = (int16_t)rd16(g_mem, at), off = (int8_t)g_mem[at + 2];
+            season_po_day_on(year, &day, &off);
+            wr16(g_mem, at, (uint16_t)day);
+            g_mem[at + 2] = (uint8_t)off;
+        }
+    fprintf(stderr, "recomp: playoffs: %s %d round %d waits: tie %d of the round before is open on day %d, the draw is a "
+                    "day on\n", season_change_file(league), year, round, open, (int16_t)rd16(g_mem, GAME_DATE));
+    return 1;
 }
 
 void season_playoffs_draw_round(uint32_t cup, int round)

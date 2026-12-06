@@ -47,4 +47,18 @@ int season_po_knockout_days(int n, int semi_legs, int final_legs);
  * home in the first leg of the final. Returns 4, or 0 when the table has too few clubs. */
 int season_po_stage_four(const int *order, int n, int w1, int w2, int out[4]);
 
+/* A round of a play-off stage whose tie waits for the winner of a tie of the round before (F327). The round's ties are
+ * count blocks of SEASON_PO_TIE_SIZE bytes (the stage's ties of the round, +0xad): side k has its list slot at +2k and
+ * the tie and round it came from at +0x0a + 2k and +0x0e + 2k (Cup::set_home_teams_for_round 0x51e870), and +0x34 is
+ * set once the round is drawn (Cup::draw_round 0x51c410, 0x51c633). Cup::draw_round waits a day only for a slot
+ * with no club (0x51c47c..0x51c4b1, then 0x51c4e9 moves the draw dates); a side with slot -1 that waits for a winner
+ * passes, so the round was drawn without its club. Returns the index of the tie of the round before that a side waits
+ * for, or -1 when no side waits or the round is drawn already. */
+#define SEASON_PO_TIE_SIZE 0x35
+int season_po_open_tie(const unsigned char *ties, int count);
+
+/* The day after day `day` of the year `year + *off` (a round date of a stage: day of the year and the year offset
+ * from the stage's year +0x40): the next year's day 0 after the last day. */
+void season_po_day_on(int year, int *day, int *off);
+
 #endif

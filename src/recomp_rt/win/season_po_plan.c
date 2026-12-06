@@ -97,3 +97,22 @@ int season_po_stage_four(const int *order, int n, int w1, int w2, int out[4])
 int season_po_group_meetings(const char *text) { return text && strstr(text, "single round robin") ? 1 : 2; }
 
 int season_po_group_neutral(const char *text) { return text && strstr(text, "neutral venue") != NULL; }
+
+int season_po_open_tie(const unsigned char *ties, int count)
+{
+    for (int t = 0; ties && t < count; t++)
+        if (ties[SEASON_PO_TIE_SIZE * t + 0x34]) return -1;
+    for (int t = 0; ties && t < count; t++)
+        for (int k = 0; k < 2; k++) {
+            const unsigned char *s = ties + SEASON_PO_TIE_SIZE * t;
+            int slot = (short)(s[2 * k] | s[2 * k + 1] << 8), from = (short)(s[0x0a + 2 * k] | s[0x0b + 2 * k] << 8);
+            if (slot < 0 && from >= 0) return from;
+        }
+    return -1;
+}
+
+void season_po_day_on(int year, int *day, int *off)
+{
+    int y = year + *off, len = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0 ? 366 : 365;
+    if (++*day >= len) *day = 0, ++*off;
+}

@@ -3,6 +3,7 @@
 #include "season_po_shapes.h"
 
 #include <stdio.h>
+#include <string.h>
 
 static int failed;
 
@@ -22,6 +23,18 @@ static void four(const char *what, const int *order, int n, int w1, int w2, cons
         snprintf(at, sizeof at, "%s, tree place %d", what, i);
         same(at, out[i], want[i]);
     }
+}
+
+/* A tie of a play-off stage: side k with list slot slot[k], from tie from[k] of round rnd[k] (-1 none). */
+static void tie_set(unsigned char *t, const int slot[2], const int from[2], const int rnd[2], int built)
+{
+    memset(t, 0, SEASON_PO_TIE_SIZE);
+    for (int k = 0; k < 2; k++) {
+        t[2 * k] = (unsigned char)(slot[k] & 0xff), t[2 * k + 1] = (unsigned char)((slot[k] >> 8) & 0xff);
+        t[0x0a + 2 * k] = (unsigned char)(from[k] & 0xff), t[0x0b + 2 * k] = (unsigned char)((from[k] >> 8) & 0xff);
+        t[0x0e + 2 * k] = (unsigned char)(rnd[k] & 0xff), t[0x0f + 2 * k] = (unsigned char)((rnd[k] >> 8) & 0xff);
+    }
+    t[0x34] = (unsigned char)built;
 }
 
 int main(void)
@@ -104,6 +117,31 @@ int main(void)
     four("both stages", both, 5, 3, 3, (const int[4]){3, 2, 1, 4});
     int out[4];
     same("too few clubs", season_po_stage_four(both, 3, 1, 2, out), 0);
+
+    /* F327: the J2 play-off of 2022 (0.8.1 full-detail chain). Round 2 holds the J1 club (list slot 4) and a side that
+     * waits for the winner of the final (tie 0 of round 1). On the day of its draw the final was still to play: the
+     * round waits. Once the winner is in the side (slot 2), or once the round is drawn, it does not. */
+    unsigned char ties[2 * SEASON_PO_TIE_SIZE];
+    tie_set(ties, (const int[2]){-1, 4}, (const int[2]){0, -1}, (const int[2]){1, -1}, 0);
+    same("F327: round 2 waits for the final", season_po_open_tie(ties, 1), 0);
+    tie_set(ties, (const int[2]){4, -1}, (const int[2]){-1, 0}, (const int[2]){-1, 1}, 0);
+    same("F327: the waiting side away", season_po_open_tie(ties, 1), 0);
+    tie_set(ties, (const int[2]){2, 4}, (const int[2]){0, -1}, (const int[2]){1, -1}, 0);
+    same("F327: the winner is known", season_po_open_tie(ties, 1), -1);
+    tie_set(ties, (const int[2]){-1, 4}, (const int[2]){0, -1}, (const int[2]){1, -1}, 3);
+    same("F327: a round drawn already", season_po_open_tie(ties, 1), -1);
+    /* The final of the semi-finals: the first semi-final is played (slot 1), the second (tie 1) is not. */
+    tie_set(ties, (const int[2]){-1, 1}, (const int[2]){1, 0}, (const int[2]){0, 0}, 0);
+    same("F327: the final waits for semi-final 2", season_po_open_tie(ties, 1), 1);
+    tie_set(ties, (const int[2]){0, 1}, (const int[2]){-1, -1}, (const int[2]){-1, -1}, 0);
+    tie_set(ties + SEASON_PO_TIE_SIZE, (const int[2]){2, 3}, (const int[2]){-1, -1}, (const int[2]){-1, -1}, 0);
+    same("F327: new clubs only", season_po_open_tie(ties, 2), -1);
+    int day = 364, off = 0;
+    season_po_day_on(2022, &day, &off);
+    same("F327: the day after 31 December 2022", day * 10 + off, 1);
+    day = 364, off = 0;
+    season_po_day_on(2024, &day, &off);
+    same("F327: 30 December 2024 goes to 31 December", day * 10 + off, 3650);
 
     if (!failed) printf("PASS\n");
     return failed;

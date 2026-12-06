@@ -364,6 +364,36 @@ int season_cup_form_plan(const CupForm *f, const int *fresh, CupFormPlan *out)
     return out->stages;
 }
 
+int season_cup_form_can_play(const CupForm *f, const int *fresh, int n)
+{
+    CupFormPlan plan;
+    season_cup_form_plan(f, fresh, &plan);
+    for (int i = 0; i < f->steps; i++) {
+        const CupFormStep *s = &f->step[i];
+        int c = plan.clubs[i];
+        if (s->kind == 'G' ? c < 2 * s->groups || 2 * c < s->real : s->kind != 'K' && c < s->real) return 0;
+    }
+    if (f->steps < 1 || plan.slot[f->steps - 1] < 0) return 0;
+    return n >= 4 || f->step[0].src[0].kind == 'C';
+}
+
+int season_cup_form_region(const CupFormStep *s, CupFormSrc *out)
+{
+    memset(out, 0, sizeof *out);
+    out->kind = 'S';
+    for (int x = 0; x < s->srcs; x++) {
+        const CupFormSrc *src = &s->src[x];
+        if (src->kind != 'S') continue;
+        for (int i = 0; i < src->state_count; i++) {
+            int in = 0;
+            for (int j = 0; j < out->state_count && !in; j++) in = !strcmp(out->states[j], src->states[i]);
+            if (in || out->state_count >= CUP_FORM_STATES) continue;
+            memcpy(out->states[out->state_count++], src->states[i], 3);
+        }
+    }
+    return out->state_count > 1 ? out->state_count : 0;
+}
+
 int season_cup_form_stage_year(long first, int edition)
 {
     int y, m, d;

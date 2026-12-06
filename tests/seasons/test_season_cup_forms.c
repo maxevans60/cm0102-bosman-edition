@@ -180,6 +180,24 @@ int main(void)
                   season_cup_form_stage_year(season_cup_form_abs(&jan, 2020), 2020) == 2020,
               "F136: a round in the year before the edition is a stage of that year");
     }
+    /* F326: the Copa do Nordeste of 2026 has 20 places of nine states (BA 3, CE 3, the others 2). A game of a 2016
+     * database holds one club of Piauí, so its own sources give 19 clubs and the edition never started. The region of
+     * the step names all nine states, and its fill gives the 20th place, so the form can be played. */
+    {
+        const CupForm *ne = season_cup_form("new_bra_nordeste", 2026);
+        CupFormSrc wide;
+        int states = ne ? season_cup_form_region(&ne->step[0], &wide) : 0, places = 0, pi = 0, ba = 0;
+        for (int x = 0; ne && x < ne->step[0].srcs; x++)
+            if (ne->step[0].src[x].kind == 'S') places += ne->step[0].src[x].count;
+        for (int i = 0; i < states; i++) pi |= !strcmp(wide.states[i], "PI"), ba |= !strcmp(wide.states[i], "BA");
+        int short_by_one[CUP_FORM_STEPS] = {places - 1}, filled[CUP_FORM_STEPS] = {places};
+        check(ne && states == 9 && pi && ba && wide.kind == 'S' && places == 20,
+              "F326: the region of the Copa do Nordeste of 2026 is its nine states, 20 places");
+        check(ne && !season_cup_form_can_play(ne, short_by_one, places - 1) && season_cup_form_can_play(ne, filled, places),
+              "F326: 19 clubs cannot play the 2026 form, 20 can");
+        const CupForm *k = season_cup_form("new_bra_nordeste", 2025);
+        check(k && !season_cup_form_region(&k->step[1], &wide), "F326: a step with no state places has no region");
+    }
     printf("%d forms, %s\n", season_cup_form_row_count, bad ? "FAIL" : "ok");
     return bad != 0;
 }
