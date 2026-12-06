@@ -606,8 +606,8 @@ def fanout(o):
         ready.setdefault(leg.year + 1, threading.Event()).set()
         if r["result"] == "ok":
             drop_user(work)
-        else:
-            stop.set()
+        elif not o.get("keep_going"):
+            stop.set()                                            # --keep-going: a sweep plays every leg
 
     with ThreadPoolExecutor(max_workers=max(1, o["games"])) as pool:
         for fut in [pool.submit(job, leg) for leg in order]:
@@ -735,7 +735,8 @@ def main(argv):
          "max_games": int(sr.arg(argv, "--max-games", MAX_GAMES)), "qos": sr.arg(argv, "--qos", AUTO_DEFAULT_QOS),
          "times_from": sr.arg(argv, "--times-from"),
          "seed": int(sr.arg(argv, "--seed", 1)), "timeout": int(sr.arg(argv, "--timeout", 14400)),
-         "report": sr.arg(argv, "--report"), "available": "--available" in argv, "handoff": "--handoff" in argv, "label": sr.arg(argv, "--label")}
+         "report": sr.arg(argv, "--report"), "available": "--available" in argv, "handoff": "--handoff" in argv, "label": sr.arg(argv, "--label"),
+         "keep_going": "--keep-going" in argv}
     for i, a in enumerate(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)
