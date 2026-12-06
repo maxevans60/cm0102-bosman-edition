@@ -284,11 +284,37 @@ void rt_fatal(const char *fmt, ...) __attribute__((noreturn, format(printf, 1, 2
 
 /* Replacement functions. RT_REPLACE marks a function of the original that the runtime replaces; the
  * recompiler reads these lines to leave it out. RT_IMPORT is the same for an import, by name. */
+/* Coverage (test aid, speed track H10): in a coverage build (CMake RECOMP_COVERAGE_BUILD=ON, which defines
+ * RECOMP_COVERAGE_BUILD and passes --coverage to the recompiler) every translated function and every RT_REPLACE and
+ * RT_WRAP function has a site in the section rt_cov that its first line marks; RECOMP_COVERAGE=<file> writes the
+ * marked sites at exit (win/coverage.c). The mark is one byte store and changes no state of the game, but costs 3 to
+ * 4 % of a game day, so other builds have no marks: the macros below are then those of before. Mach-O and ELF only. */
+typedef struct { uint32_t addr; uint8_t kind, hit; uint16_t pad; } RtCovSite;
+enum { RT_COV_FUNC = 1, RT_COV_HOOK = 2 };
+#if defined(RECOMP_COVERAGE_BUILD) && defined(__APPLE__)
+#define RT_COV_SECTION __attribute__((section("__DATA,rt_cov"), used, aligned(8)))
+#elif defined(RECOMP_COVERAGE_BUILD) && defined(__ELF__)
+#define RT_COV_SECTION __attribute__((section("rt_cov"), used, aligned(8)))
+#endif
+#ifdef RT_COV_SECTION
+#define RT_COV(a, kind) do { static RtCovSite rt_cov_site_ RT_COV_SECTION = {(a), (kind), 0, 0}; \
+                             *(volatile uint8_t *)&rt_cov_site_.hit = 1; } while (0)
+#else
+#define RT_COV(a, kind) do { } while (0)
+#endif
+
+#ifdef RT_COV_SECTION
+#define RT_REPLACE(addr, name) static void rt_hook_##addr(void); \
+    void f_##addr(void) { RT_COV(0x##addr##u, RT_COV_HOOK); rt_hook_##addr(); } static void rt_hook_##addr(void)
+#define RT_WRAP(addr, name) static void rt_hook_##addr(void); \
+    void f_##addr(void) { RT_COV(0x##addr##u, RT_COV_HOOK); rt_hook_##addr(); } static void rt_hook_##addr(void)
+#else
 #define RT_REPLACE(addr, name) void f_##addr(void)
-#define RT_IMPORT(name) void imp_##name(void)
 /* RT_WRAP marks a function that the runtime wraps: the recompiler writes the translation as o_<addr>,
  * and every call goes to the runtime's f_<addr>, which can change the arguments and call o_<addr>. */
 #define RT_WRAP(addr, name) void f_##addr(void)
+#endif
+#define RT_IMPORT(name) void imp_##name(void)
 
 /* The size of the screen that the original draws: 800x600 in classic mode, 1280x800 in widescreen
  * mode. The constants of tools/recomp/widescreen.py read these. */
