@@ -540,6 +540,9 @@ static int act(int kind, uint32_t manager, uint32_t club)
     }
     switch (kind) {
     case A_SQUAD: case A_FINANCES: {
+        /* A manager with no club has no club screens: open_manager_club_screen 0x4542f0 pushes the screen with his
+         * club, and its build 0x454900 stops at club_screens..cpp 1046 for 0 (0x4549ec). */
+        if (!club) return 0;
         uint32_t a[5] = {manager, 0, 0, kind == A_FINANCES, 0};
         call(OPEN_MANAGER_CLUB, 5, a);
         break;
