@@ -330,8 +330,9 @@ static const MlsPlayoff *playoff_of(uint32_t obj)
     const MlsPlayoff *p = season_mls_playoff_saved(form_season(obj), (int32_t)rd32(g_mem, obj + 0x2cu));
     if (p && p->divisions && (int32_t)rd32(g_mem, obj + 0x30u) >= 1) {
         uint32_t stages = rd32(g_mem, obj + 0xcu), st = readable(stages) ? rd32(g_mem, stages) : 0;
+        uint32_t first = row_club(obj, 0);
         if (readable(st) && ((int16_t)rd16(g_mem, st + 0x3eu) < (int16_t)rd16(g_mem, obj + 0x3eu) ||
-                             !in_table(st, row_club(obj, 0))))
+                             (first && !in_table(st, first))))
             p = season_mls_playoff(MLS_LAST_CONFERENCES);
     }
     return p;
