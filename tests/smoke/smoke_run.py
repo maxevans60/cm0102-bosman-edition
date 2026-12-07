@@ -59,7 +59,8 @@ Changing rules off and on (0.6.0 slice 13: the open game keeps its own value), o
 Save backups off and on, and options-network clicks the tabs Network, Game and Network (0.7.0 slice 6: the
 game password field and the list of human managers online), so the box is built as often. Each save
 must be the same as the save of options. The runs give the box the same save folder path end
-(OPTIONS_USER_SUB).
+(OPTIONS_USER_SUB). The box takes its game memory from the zone (F373, options_screen.c); with the test switch
+RECOMP_BOX_ZONE=0 in the environment options-tabs differs in club history.tmp and staff history.tmp.
 
 Match check (--match): the same as the same-save check, but each run loads the saved test game
 prematch.sav (tests/fixtures/fixtures.py) and plays the friendly at Basel on Friday 20.7.01 to the end.

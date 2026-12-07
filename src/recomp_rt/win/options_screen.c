@@ -254,6 +254,7 @@ static int open_failed;             /* the last Open folder of the box could not
 static char picked[1100];           /* the save folder chosen in this run, for the next start */
 
 static int scroll_area = -1;        /* the area of the open tab that scrolls */
+static int box_busy;                /* the box is pushed, built or takes an input (options_screen_zone_time) */
 static int tab_for_open = 1;        /* the tab on which the box opens */
 
 static uint32_t call_this(uint32_t fn, uint32_t self, int n, const uint32_t *args)
@@ -791,6 +792,7 @@ static int tab_scroll(int tab)
 /* The build of the box: cdecl, no arguments. The frame follows 0x823950. */
 static void options_build(void)
 {
+    box_busy++;
     if (!scratch) scratch = rt_alloc_zero(TEXT_SIZE + 16);
     int tab = (int)node_slot(0);
     row_x2 = 729;
@@ -843,6 +845,7 @@ static void options_build(void)
                       text("Close"), CLOSE_ID, 0};
     call_this(CELL_BUTTON, SCREENS, 11, b);
     fprintf(stderr, "recomp: options box built, tab %d\n", tab);
+    box_busy--;
     rt_ret_cdecl(0);
 }
 
@@ -911,7 +914,16 @@ static void apply(const Row *r, int index, int value)
 /* The input of the box: cdecl (s16 widget). Only the box's own widgets: the box covers the screen. */
 static uint32_t handled_press = 0xffffffffu;   /* the mouse press of the last click that the box handled */
 
+static void options_input_body(void);
+
 static void options_input(void)
+{
+    box_busy++;
+    options_input_body();
+    box_busy--;
+}
+
+static void options_input_body(void)
 {
     int16_t w = (int16_t)rt_arg(0);
     uint32_t r = 0;
@@ -1035,18 +1047,53 @@ RT_WRAP(0058ff80, file_dialog_input)
     o_0058ff80();
 }
 
-uint32_t options_screen_build_fn(void) { return rt_host_fn("options_build", options_build); }
+static uint32_t box_build_addr;                 /* the build function of the box in game memory, 0 before the first open */
+
+uint32_t options_screen_build_fn(void) { return box_build_addr = rt_host_fn("options_build", options_build); }
+
+/* Same game (Q152, F373): the box takes its game memory from the zone (heap.c), as the player search does. Each tab
+ * builds other widgets, and the game's widget code takes other blocks for them (a heap trace of 7 December: the clicks
+ * Game, Graphics, Game took 1030 blocks against 1010 for two clicks on Game, more of 16, 32, 48 and 13872 bytes and
+ * fewer of 4960 and 11168). Those blocks went back to the free lists of the heap when the box closed, so the next blocks
+ * of the game sat at other addresses. The club and staff history lists keep such addresses in their records (club
+ * history.tmp, staff history.tmp: words 0x40 apart), so the same clicks on the game gave another save. With the zone,
+ * the heap is as before the box.
+ * Zone time: the push of the box, its build and input, and each frame while it is the top screen. RECOMP_BOX_ZONE=0 (a
+ * test switch) turns it off, for the check that shows the difference. */
+#define TOP_NODE (SCREENS + 0x7d4u + 0x0eu)    /* the top node of the screen stack; [node] is its build */
+
+static int box_zone_off(void)
+{
+    static int off = -1;
+    if (off < 0) {
+        const char *v = getenv("RECOMP_BOX_ZONE");
+        off = v && !strcmp(v, "0");
+    }
+    return off;
+}
+
+int options_screen_zone_time(void)
+{
+    if (box_zone_off() || !box_build_addr) return 0;
+    if (box_busy) return 1;
+    uint32_t node = rd32(g_mem, TOP_NODE);
+    return node && rd32(g_mem, node) == box_build_addr;
+}
 
 int options_screen_open(int from)
 {
     uint32_t p[5] = {options_screen_build_fn(), rt_host_fn("options_input", options_input), 1, 0, 0};
+    rt_heap_zone = win_heap_zone_time;
+    box_busy++;
     if (!call_this(PUSH, SCREENS, 5, p)) {          /* as 0x8238c0: no node, no slots */
+        box_busy--;
         fprintf(stderr, "recomp: options box not opened\n");
         return 0;
     }
     set_slot(0, (uint32_t)tab_for_open);
     set_slot(1, (uint32_t)from);
     set_slot(2, 0);
+    box_busy--;
     failed_rule = 0;
     scroll_area = -1;
     failed_row = -1;
