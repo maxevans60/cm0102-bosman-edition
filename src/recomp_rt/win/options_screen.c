@@ -209,6 +209,7 @@ static const Row rows[] = {
     {1, OPT_RATING_COLOURS, ROW_SWITCH, "Rating colours", "When the match screen\nopens next"},
     {1, OPT_CARD_ICONS, ROW_CHOICE, "Card icons", "When the match screen\nopens next", cards_text, cards_word},
     {1, OPT_ASSIST_ICONS, ROW_SWITCH, "Assist icons", "When the match screen\nopens next"},
+    {1, OPT_TABLE_COLOURS, ROW_SWITCH, "Table colours", "When a table opens next"},
     {2, OPT_SPACE_TO_CONTINUE, ROW_SWITCH, "Space to continue", ""},
     {2, OPT_SHORTCUTS, ROW_SWITCH, "Shortcut keys", ""},
     {2, OPT_CLICKABLE_NAMES, ROW_SWITCH, "Clickable names", ""},

@@ -569,10 +569,12 @@ void side_bar_cell_before(void);
 void table_gd_label_before(void);
 void table_gd_label_after(void);
 void position_views_label_before(void);
+void table_places_cell_before(int nargs);
 
 /* The label create 0x804100. */
 RT_WRAP(00804100, label_create)
 {
+    table_places_cell_before(9);        /* the position cell of a league table (table_places.c) */
     side_bar_cell_before();
     table_gd_label_before();
     /* RECOMP_COLOUR_LOG=1 also logs each name label of the profile's attribute table, the button of the hidden

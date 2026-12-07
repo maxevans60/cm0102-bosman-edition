@@ -112,6 +112,9 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.8.4 (issue 231): read when a profile is built (ability.c). */
     [OPT_SHOW_ABILITY] = {"show_ability", KIND_SWITCH, "off", NULL,
         "show_ability = on shows the current ability and the potential ability of a player (1 to 200) after the Born line of his profile. The original shows neither."},
+    /* Issue 230: read when a table is built (table_places.c). */
+    [OPT_TABLE_COLOURS] = {"table_colours", KIND_SWITCH, "off", NULL,
+        "table_colours = on colours the position of each club in the league tables of the competition screen by its place: Champions League, Europa League and Conference League places in Europe, promotion and play-off places, relegation play-off and relegation places, with a line where each European group of places ends. The places follow the rules of the season. Overall view only."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},

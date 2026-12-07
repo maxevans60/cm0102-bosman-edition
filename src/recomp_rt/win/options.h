@@ -59,6 +59,8 @@ typedef enum {
     OPT_CLEAN_SHEETS,          /* switch, off: clean sheets counted and shown for goalkeepers (clean_sheets.c) */
     OPT_SCOUT_RATING,          /* switch, off: the last scout rating kept and shown on the profile (scout_rating.c) */
     OPT_SHOW_ABILITY,          /* switch, off: current and potential ability on the profile (ability.c) */
+    OPT_TABLE_COLOURS,         /* switch, off: colours and lines for the European, promotion and relegation places of
+                                * league tables (issue 230, table_places.c) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
     RULE_LIST(X)

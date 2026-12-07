@@ -284,5 +284,9 @@ int season_uefa_cup_final_clubs(uint32_t nation, uint32_t *winner, uint32_t *run
 /* The league places of a nation in the next seeding, by the rank that the seeding's roll will give; -1 when that
  * seeding has no access list or the nation no rank. *season (may be NULL) gets the seeding season. */
 int season_uefa_league_places(uint32_t nation, int *season);
+/* The same places by competition (issue 230, the league table colours of table_places.c): the Champions League, Europa
+ * League and Conference League places by league position, each 0 or more, with the sum of season_uefa_league_places.
+ * Returns 1, 0 when the nation has no rank or is suspended (all 0), -1 when the next seeding has no access list. */
+int season_uefa_league_split(uint32_t nation, int *season, int *cl, int *el, int *ecl);
 
 #endif

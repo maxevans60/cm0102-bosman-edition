@@ -88,6 +88,7 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_RATING_COLOURS) == 0 && options_bool(OPT_ASSIST_ICONS) == 0);
     CHECK(options_enum(OPT_CARD_ICONS) == CARDS_NORMAL && options_bool(OPT_GOAL_DIFFERENCE) == 0);
     CHECK(options_enum(OPT_SQUAD_COLUMNS) == SQUAD_TWO_COLUMNS);
+    CHECK(options_bool(OPT_TABLE_COLOURS) == 0);                                          /* issue 230 */
     for (int id = OPT_RULE_NO_UNPROTECTED; id <= OPT_RULE_FIRST_SEASON_TICKETS; id++)      /* 0.8.0 slice 5 */
         CHECK(options_enum((OptionId)id) == 0 && !strcmp(options_string((OptionId)id), "off"));
     CHECK(options_enum(OPT_DATABASE) == DATABASE_3960);
@@ -129,6 +130,8 @@ int main(void)
     CHECK(strstr(get(), "\nrating_colours = off\n") != NULL && strstr(get(), "\ncard_icons = normal\n") != NULL);
     CHECK(strstr(get(), "\nassist_icons = off\n") != NULL && strstr(get(), "\ngoal_difference = off\n") != NULL);
     CHECK(strstr(get(), "\nsquad_columns = two\n") != NULL);
+    CHECK(strstr(get(), "\ntable_colours = off\n") != NULL);
+    CHECK(strstr(get(), "table_colours = on colours the position of each club in the league tables") != NULL);
     CHECK(strstr(get(), "squad_numbers_99 = on lets a new game keep database squad numbers") != NULL);
     CHECK(strstr(get(), "online_play = on shows online games in the game list") != NULL);
     CHECK(strstr(get(), "\nseason = 2001/02\n") != NULL);

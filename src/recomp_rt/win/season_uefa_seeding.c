@@ -333,6 +333,13 @@ static float total_after_roll(uint32_t rec)
  * seeding season. */
 int season_uefa_league_places(uint32_t nation, int *season)
 {
+    int cl, el, ecl, r = season_uefa_league_split(nation, season, &cl, &el, &ecl);
+    return r < 1 ? -1 : cl + el + ecl;
+}
+
+int season_uefa_league_split(uint32_t nation, int *season, int *cl, int *el, int *ecl)
+{
+    *cl = *el = *ecl = 0;
     uint32_t self = rd32(g_mem, SEEDING);
     int year = (int16_t)rd16(g_mem, 0x00ae2c90u + 2);
     if (!readable(self) || !readable(nation)) return -1;
@@ -343,7 +350,7 @@ int season_uefa_league_places(uint32_t nation, int *season)
     if (season) *season = r->season;
     int entries = (int8_t)g_mem[self + 0x438], rank = 0;
     if (entries > MAX_NATIONS) entries = MAX_NATIONS;
-    if (rank_of_nation(self, entries, nation) > entries || nation_suspended(r, nation)) return -1;
+    if (rank_of_nation(self, entries, nation) > entries || nation_suspended(r, nation)) return 0;
     float mine = total_after_roll(nation);
     rank = 1;
     for (int i = 0; i < entries; i++) {
@@ -352,16 +359,22 @@ int season_uefa_league_places(uint32_t nation, int *season)
                                                                 : total_after_roll(other) > mine))
             rank++;
     }
-    int s = r->season, ecl = r->ecl_round_count > 0 && season_uefa_ecl_id() >= 0;
+    int s = r->season, ecl_held = r->ecl_round_count > 0 && season_uefa_ecl_id() >= 0;
     int c = count_tokens(season_uefa_access_places(s, 'c', rank)), e = count_tokens(season_uefa_access_places(s, 'e', rank));
-    int k = ecl ? count_tokens(season_uefa_access_places(s, 'k', rank)) : 0;
-    int n = c + e + k - (e + k > 0);
+    int k = ecl_held ? count_tokens(season_uefa_access_places(s, 'k', rank)) : 0;
+    /* The domestic cup's place: the first Europa League place, or the first Conference League place with none. */
+    int e_league = e > 0 ? e - 1 : 0, k_league = e > 0 ? k : (k > 0 ? k - 1 : 0);
     if (nation == rd32(g_mem, LEAGUE_ENGLAND) || nation == rd32(g_mem, LEAGUE_FRANCE)) {
         const char *name = nation == rd32(g_mem, LEAGUE_ENGLAND) ? "England" : "France";
-        n -= e > 1 && season_uefa_access_league_cup(s, name);
-        n -= k > 0 && (e > 0 || k > 1) && season_uefa_access_ecl_league_cup(s, name);
+        e_league -= e > 1 && season_uefa_access_league_cup(s, name);
+        k_league -= k > 0 && (e > 0 || k > 1) && season_uefa_access_ecl_league_cup(s, name);
     }
-    return n > 0 ? n : 0;
+    /* Each part stays 0 or more (a league cup's place comes only with two places or more), so the sum is the count of
+     * season_uefa_league_places. */
+    *cl = c;
+    *el = e_league;
+    *ecl = k_league;
+    return 1;
 }
 
 /* Slice 24 (Q293, Q365): 1 when the nation (a nation record) is suspended in row r: its clubs get no place,

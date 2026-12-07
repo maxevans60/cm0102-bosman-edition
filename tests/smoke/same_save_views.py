@@ -2,7 +2,7 @@
 """Same-save checks of the 0.4.0 screens: a feature must not change the game (spec 2026-10-15-features-0.4.0).
 
 Usage:
-    python3 tests/smoke/same_save_views.py <cm0102_recomp> <game folder> [--check compare|print|tactics|match-tactics]
+    python3 tests/smoke/same_save_views.py <cm0102_recomp> <game folder> [--check compare|print|tactics|table|match-tactics]
         [--days n] [--dir <fixtures folder>]
 
 Each check plays the same game from start.sav (tests/fixtures) in runs at the same time, goes on holiday
@@ -21,6 +21,10 @@ for n game days (default 2) and compares the saved games byte for byte (smoke_ru
               positions label to each row and gives the list new column weights. Both move the game's
               memory blocks (research of slice 3: each alone changes the five parts), so the five parts of
               LAYOUT_PARTS may differ (Q152) between on and off; "on again" must equal "on".
+    table     The Premier Division table (Squad, then the Premier Division button: the competition screen's Table
+              tab) with table_colours on and off, in classic and in widescreen mode (issue 230). The option colours
+              the position cells and adds line widgets, which move the game's memory blocks, so the five parts of
+              LAYOUT_PARTS may differ between on and off (Q152); "on again" must equal "on".
     match-tactics The same in a match (prematch.sav, the Basel friendly of the match check), with a
               substitution at half time, in classic and widescreen (--mode m1,m2 to choose). Not HD: there
               an injury before half time opens the tactics screen, and these steps do not handle it. The game
@@ -88,6 +92,14 @@ TACTICS = [
     "wait screen:0x899ea0",
     "2000 click 705 573",                   # Ok
     "wait screen:0x454900",
+]
+
+TABLE = [
+    "2500 click 45 165",                    # the manager's menu
+    "4000 click 150 156 | 199 203",  # Arsenal Squad
+    "wait screen:0x454900",
+    "2500 click 584 527",                   # Premier Division: the competition screen, Table tab
+    "wait screen:0x48fcd0",
 ]
 
 # Print To is three buttons of Game Settings: PDF at 444 474, File at 522 474, Both at 601 474.
@@ -172,6 +184,18 @@ def run_tactics(program, game, days, folder):
     return failed
 
 
+def run_table(program, game, days, folder):
+    steps = smoke_run.without_intro_click(smoke_run.load_steps(fixtures)) + TABLE + HOLIDAY + ["400000 quit"]
+    failed = 0
+    for mode in ("classic", "widescreen"):
+        print(f"--- league table, Premier Division, {mode}")
+        runs = [("on", {"table_colours": "on"}), ("off", {"table_colours": "off"}),
+                ("on again", {"table_colours": "on"})]
+        failed += smoke_run.compare_runs(program, game, mode, runs, steps, days,
+                                         os.path.join(folder, "start.sav"), allowed={"off": LAYOUT_PARTS})
+    return failed
+
+
 # The in-match Condition view (--check match-tactics): the match check of smoke_run.py (prematch.sav, the
 # Basel friendly). At half time the steps open Arsenal Tactics, choose the Condition view, drag Pascal Cygan
 # (a substitute) onto Edu (a substitution, so the status column shows "sub"/"on" with the minute), dump the
@@ -230,6 +254,8 @@ def main(argv):
         failed += run_print(program, game, days, folder)
     if which in ("all", "tactics"):
         failed += run_tactics(program, game, days, folder)
+    if which in ("all", "table"):
+        failed += run_table(program, game, days, folder)
     if which in ("all", "match-tactics"):
         shots = argv[argv.index("--shots") + 1] if "--shots" in argv else None
         modes = argv[argv.index("--mode") + 1].split(",") if "--mode" in argv else ("classic", "widescreen")

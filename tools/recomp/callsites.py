@@ -76,6 +76,10 @@ CALL_SITES = {
     "table_head_against": (0x491DFE, 0x804100),
     "table_for": (0x4922AB, 0x804100),
     "table_against": (0x4922E5, 0x804100),
+    # League table colours (issue 230, table_places.c): the position cell of a row of the same table, a cell button
+    # (+0x3c not 0) or a label.
+    "table_position_button": (0x491FD5, 0x8040A0),
+    "table_position_label": (0x49200B, 0x804100),
     "squad_area": (0x45AE41, 0x55FBA0),
     # Foreign player colour (#47): the name of each row, the cell button of the squad list 0x456900 and the
     # widget create of the tactics screen 0x899ea0 (docs/research/2026-10-16-foreign-and-tactics-positions.md).
