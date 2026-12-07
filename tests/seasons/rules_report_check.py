@@ -171,6 +171,7 @@ def read_report(path, clubs=None):
     seasons, comps = [], []
     UEFA_LINES.clear()
     FORMAT_LINES.clear()
+    NOTE_LINES.clear()
     with open(path, encoding="latin-1") as f:
         lines = f.read().split("\n")
     if not lines or not lines[0].startswith("#bosman-rules-report\t2"):
@@ -193,6 +194,9 @@ def read_report(path, clubs=None):
                                "winner": cells[10] if len(cells) > 10 else "-"})
         elif cells[0] == "formatlost":                  # 0.7.4 slice 1: shape notes or keys that the game lost
             FORMAT_LINES.append({"lost": line})
+        elif cells[0] == "formatnote" and len(cells) == 7:   # F379: the key of a noted season of a cup or comp
+            NOTE_LINES.append({"season": int(cells[1]), "phase": cells[2], "slot": cells[3], "file": cells[4],
+                               "noted": int(cells[5]), "key": cells[6]})
         elif cells[0] == "format" and len(cells) == 7:   # 0.7.4 slice 1: the shape key that the game built
             FORMAT_LINES.append({"season": int(cells[1]), "phase": cells[2], "slot": cells[3], "file": cells[4],
                                  "year": int(cells[5]), "key": cells[6]})
@@ -1014,6 +1018,7 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
 
 
 BELOW_ACCEPTED = {}      # row id: True when no_division_below accepted it (the last format_check)
+NOTE_LINES = []         # F379: the formatnote lines of the last report read (the keys of noted seasons)
 LATE_NOT_COMPARED = []  # F378: rows of a cup of the cup forms whose edition draws its last step after the run ends
 
 
@@ -1033,6 +1038,37 @@ def cup_form_last_day(file, edition):
     year = edition + 1 if day.endswith("+") else edition
     d, m = (int(x) for x in day.rstrip("+").split(".")[:2])
     return f"{year:04d}-{m:02d}-{d:02d}"
+
+
+def form_shift(file, edition):
+    """The shift of the cup-forms row of an edition (new_cup_forms.tsv): edition E plays the rules row E - shift."""
+    shift = 0
+    for f, first, sh, _, _ in make_format_table.make_new_cup_forms.rows():
+        if f == file and first <= edition:
+            shift = sh
+    return shift
+
+
+def last_unfinished(dates, line, file, edition):
+    """F378: 1 when line is the run's last report, its key has no form, and the form of the edition (a cup of the cup
+    forms) has its last match day after that report: the run ends before the draw that notes the key."""
+    last = max(dates, key=lambda k: (k[0], k[1] == "end"), default=None)
+    if not last or (line["season"], line["phase"]) != last or "form:" in line["key"]:
+        return False
+    end = cup_form_last_day(file, edition)
+    return bool(end and dates.get(last) and end > dates[last])
+
+
+def noted_line(slot, file, row_season):
+    """F379: the formatnote line of the last report that holds the notes of a row's season for this object, or None.
+    A cup or other competition notes its key under the season of the rules row that its edition plays (season_shape.h),
+    and the key is complete only once the edition has drawn the steps that note it; the last report that holds that
+    season's notes has the most of it (a later edition drops or replaces only its own)."""
+    found = None
+    for n in NOTE_LINES:
+        if n["slot"] == slot and n["file"] == file and n["noted"] == row_season:
+            found = n
+    return found
 
 
 def cup_form_line(keys, dates, season, slot, file, line):
@@ -1142,14 +1178,23 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             continue                                   # the season has no end line in the report (yet)
         pick = pick or phases["end"]
         line = keys.get((season, pick["phase"], slot))
-        if file in make_format_table.make_new_cup_forms.KEYS and line is not None:
+        note = noted_line(slot, file, r["season"]) if t["kind"] != "league" else None
+        forms = file in make_format_table.make_new_cup_forms.KEYS
+        if note is not None:
+            line = note                                # F379: the key of the row's season at its last report
+            if forms and last_unfinished(dates, note, file, r["season"] + form_shift(file, r["season"] + 1)):
+                LATE_NOT_COMPARED.append(r["id"])
+                continue                               # the run ends before the edition's last step (F378)
+        elif forms and line is not None:
             line = cup_form_line(keys, dates, season, slot, file, line)
             if line is None:
                 LATE_NOT_COMPARED.append(r["id"])
                 continue                               # the run ends before the edition's last step (F378)
         game = line["key"] if line else "(no format line)"
         words = game.split()
-        if words and words[0] == "table" and live[(season, file)] >= 2:
+        # F379: a division whose groups each have their own row (Super League 2 North and South, 2021/22 and
+        # 2022/23: rows gre-pol-cro-75 and 129) plays one table per object; only a row for more objects is groups.
+        if words and words[0] == "table" and live[(season, file)] >= 2 and len(own) < live[(season, file)]:
             game = " ".join(["groups"] + words[1:])
         want = t["shape"].split()
         want = " ".join(w for w in want if w.split(":")[0] not in OPTIONAL_PIECES or w.split(":")[0] in game)

@@ -109,6 +109,13 @@ const char *season_shape_form_of(uint32_t comp, int season)
     return "";
 }
 
+int season_shape_has(uint32_t comp, int season)
+{
+    for (int i = 0; i < note_count; i++)
+        if (notes[i].comp == comp && notes[i].season == season) return 1;
+    return 0;
+}
+
 static int cmp_piece(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }
 
 static const ShapeNote *find(uint32_t comp, int season, const char *word)
