@@ -20,6 +20,7 @@ This release makes days pass faster again with the same game and fixes faults in
 - The J1 and J2 leagues no longer stop after 2022 when a J2 play-off semi-final moves past the draw of the final.
 - In games of older databases, the Copa do Nordeste goes on after 2025, and the AFC Champions League Two of 2026/27 fills all its places.
 - The rules table says that the Copa de la Liga Profesional was not held in 2026/27 and 2027/28.
+- Tests: the check of competition formats reads the Argentine leagues from their calendar-year edition, and the Brazilian regional cups of 2026 after their June finals. The game does not change.
 - Opening the Bosman Edition Options box and moving between its tabs no longer changes the game. Before, the box left the memory of the game in another order, so the same game could save different club and staff history.
 
 ## 0.8.1 (pre-release)
