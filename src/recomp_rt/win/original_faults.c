@@ -2,7 +2,7 @@
  * every game, the base game too (Q23, Q24, Q27). The test switch RECOMP_ORIGINAL_FAULTS turns them off: "keep" all
  * of them, "keep:" with a list of groups some of them ("keep:money,age"). The groups are managers, money, age,
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
- * club_keys, callup_counts and squad_twice. */
+ * club_keys, callup_counts, squad_twice and permit_loans. */
 #include "win.h"
 #include "inflation.h"
 #include "season.h"
@@ -20,7 +20,7 @@
 #define NATION_COUNT 0xae2350u
 
 enum { MANAGERS, MONEY, AGE, OLYMPICS, IRE_SUPER, NSL, HOLIDAY, CALLUPS, WC_POTS, CONFED, CLUB_REGULARS, MATCH_NUMBERS,
-       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, GROUPS };
+       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, PERMIT_LOANS, GROUPS };
 
 static int fixes_on_group(int group)
 {
@@ -29,7 +29,7 @@ static int fixes_on_group(int group)
         static const char *const names[GROUPS] = {"managers", "money", "age", "olympics", "ire_super", "nsl",
                                                    "holiday", "callups", "wc_pots", "confed", "club_regulars",
                                                    "match_numbers", "squad_moves", "squad_loans", "club_keys",
-                                                   "callup_counts", "squad_twice"};
+                                                   "callup_counts", "squad_twice", "permit_loans"};
         const char *v = getenv("RECOMP_ORIGINAL_FAULTS");
         if (v && strcmp(v, "keep") && strncmp(v, "keep:", 5))
             fprintf(stderr, "recomp: RECOMP_ORIGINAL_FAULTS=%s is not keep or keep:<groups>: every fix acts\n", v);
@@ -42,7 +42,7 @@ static int fixes_on_group(int group)
                 fprintf(stderr,
                         "recomp: RECOMP_ORIGINAL_FAULTS: unknown group %.*s (managers, money, age, olympics, "
                         "ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, "
-                        "squad_moves, squad_loans, club_keys, callup_counts, squad_twice)\n",
+                        "squad_moves, squad_loans, club_keys, callup_counts, squad_twice, permit_loans)\n",
                         (int)n, p);
         }
         for (int g = 0; g < GROUPS; g++) {
@@ -1315,4 +1315,38 @@ void rt_squad_twice_repair(void)
         }
     }
     if (fixed) fprintf(stderr, "recomp: load repair: %d squad slots cleared (F322)\n", fixed);
+}
+
+/* Fault F350 (issue 203), group permit_loans. TRANSFER_MANAGER::update_appearance_clauses_after_match 0x8c39f0 counts
+ * the games of each player with a work permit record (the flag 0x20 of his row of 8 bytes at [this + 0x86e]; the record
+ * of 0xe bytes in [this + 0x93a] holds games played at +4 and games missed at +6). It lists the club's squad (0x541f90)
+ * players with a record, takes each one who played off the list and adds one to his played games (0x8c3c87 to
+ * 0x8c3cd3), then adds one to the missed games of each one left on the list who was not injured, banned, away on
+ * international duty or not eligible (0x8c3d05 to 0x8c3e16). A player on loan is in the squads of both clubs. For a
+ * match of the loan club the first pass passes over a loanee who played (the loan contract test at 0x8c3b9f, the jump
+ * at 0x8c3ba6) and leaves him on the list, so the second pass counts the match that he played as a missed game (the
+ * owner club test at 0x8c3dc4 leaves out only the matches of his owner club). A season of regular games on loan then
+ * refuses a longer contract with "Missed too many games" (is_work_permit_granted 0x8c7950: played more than 3 x missed,
+ * or fewer than 4 missed). Here a loanee who played is taken off the list as in the original's path for a player who
+ * played (0x8c3cb1), with no played game added: a match he played on loan counts neither way. A match on loan that he
+ * did not play still counts as missed, as in the original. Called at 0x8c3ba6 with a loan contract found, for a match
+ * that counts (the flag [esp + 0x14] of 0x8c3a79: a first-team match of a competition, no friendly): tm the
+ * transfer manager, staff the player, club the club of the match side. Returns 1 to take him off the list. Logged once
+ * a player, every time with RECOMP_PERMIT_LOG=1. */
+uint32_t rt_permit_loan_played(uint32_t tm, uint32_t staff, uint32_t club)
+{
+    static int every = -1;
+    static uint8_t *seen;
+    if (every < 0) every = getenv("RECOMP_PERMIT_LOG") && *getenv("RECOMP_PERMIT_LOG") == '1';
+    uint32_t id = rd32(g_mem, staff), rows = rd32(g_mem, tm + 0x86eu);
+    if (!rows || id >= rd32(g_mem, 0xae2364u) || !(g_mem[rows + id * 8u] & 0x20u)) return 0;
+    int on = fixes_on_group(PERMIT_LOANS);
+    if (!seen) seen = calloc(rd32(g_mem, 0xae2364u) / 8u + 1u, 1);
+    if (every || (seen && !(seen[id / 8u] & (1u << (id % 8u))))) {
+        if (seen) seen[id / 8u] |= (uint8_t)(1u << (id % 8u));
+        fprintf(stderr, "recomp: permit loans: staff %u played on loan for club %u '%.50s': %s (F350)\n", id,
+                rd32(g_mem, club), (const char *)(g_mem + club + 4u),
+                on ? "not counted as a missed game" : "counted as a missed game (original)");
+    }
+    return (uint32_t)on;
 }

@@ -416,6 +416,7 @@ void rt_squad_add_seen(uint32_t club, uint32_t staff, uint32_t esp);
 /* Fault F322, the repair at load (win/original_faults.c, called by the load wrap in win/season.c): a second slot of one
  * player in one club squad is cleared. Group squad_twice of RECOMP_ORIGINAL_FAULTS. */
 void rt_squad_twice_repair(void);
+uint32_t rt_permit_loan_played(uint32_t tm, uint32_t staff, uint32_t club);
 /* Test runs at the first start report (season_report.c): RECOMP_SQUAD_LOAN_TEST=1, a human move of a loanee of a linked
  * pair (issue 159, win/original_faults.c); RECOMP_COMP_MENU_TEST=1, the competition menu of each history screen (issue
  * 163, win/screen_sweep.c). */

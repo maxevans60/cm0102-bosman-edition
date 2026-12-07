@@ -2,7 +2,7 @@
 src/recomp_rt/win/original_faults.c). The fixes act in every game, the base game too. The test switch
 RECOMP_ORIGINAL_FAULTS=keep turns them all off. "keep:managers", "keep:money", "keep:age", "keep:olympics",
 "keep:ire_super", "keep:nsl", "keep:holiday", "keep:callups", "keep:wc_pots", "keep:confed", "keep:club_regulars",
-"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts" or "keep:squad_twice" (or a list:
+"keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts", "keep:squad_twice" or "keep:permit_loans" (or a list:
 "keep:money,age") turns off one group or more.
 
 National managers (fault 26, Q23). `club_can_be_managed` 0x544820 takes a senior national team (club id from club
@@ -314,6 +314,14 @@ from the night checkpoints (2005, 2012, 2020) nor in ten months of that save. Th
 rt_squad_twice_repair, called by the load wrap of 0x82a9c0 in season.c) clears a second slot, so a save that holds the
 state plays again. The probe at 0x53bfcf only reads: with RECOMP_SQUAD_ADD_LOG=1 or RECOMP_CHECKS it logs an add of a
 player to a squad that holds him, with the callers. Test: tests/seasons/squad_twice_run.py.
+
+A match played on loan counted as a missed game for the work permit (fault F350, issue 203, group permit_loans).
+TRANSFER_MANAGER::update_appearance_clauses_after_match 0x8c39f0 lists the squad players with a permit record, takes
+off the list each one who played (adding a played game) and adds a missed game to each one left who was fit and
+eligible. For a loanee in a match of his loan club the jump at 0x8c3ba6 passes over the take-off, so the match he
+played counts as missed. In a match that counts ([esp + 0x14], set at 0x8c3a79: no friendly) he is taken off the list
+here (0x8c3cb1, the original's own take-off) with no played game.
+See rt_permit_loan_played in original_faults.c. Test: tests/seasons/permit_loans_run.py.
 """
 
 # address: (the instruction in the original, C code)
@@ -389,6 +397,10 @@ INSNS = {
     0x4CC03D: ("mov ecx, dword ptr [0xb74350]", "rt_squad_move_set(R32(esp + 0x10u), esi, edi == ebx); ecx = R32(0xb74350u);"),
     0x8BF4FD: ("mov ecx, dword ptr [0xae1050]",
                "if (rt_config_loan_refused(edi, R32(esp + 0x10u), R32(esp + 0x8cu))) goto L_8bf66a; ecx = R32(0xae1050u);"),
+    # Fault F350 (issue 203): a match played on loan is not a missed game for the work permit.
+    0x8C3BA6: ("jne 0x8c3cd3", "if (!cc_e(F)) { if (R32(esp + 0x14u) && "
+                               "rt_permit_loan_played(R32(esp + 0x20u), esi, R32(esp + 0x18u))) goto L_8c3cb1; "
+                               "goto L_8c3cd3; }"),
     # Fault F322 probe, log only (RECOMP_SQUAD_ADD_LOG=1): an add of a player to a squad that already holds him.
     0x53BFCF: ("lea ecx, [esi + 0xd7]", "rt_squad_add_seen(esi, edi, esp); ecx = esi + 0xd7u;"),
     # Issue 132, log only (no change of the game): HolFirst::set_club_progress 0x5f73d0 (vtable 0x96b86c slot +0x68)

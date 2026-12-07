@@ -3330,6 +3330,18 @@
    "version": "0.8.0"
   },
   {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F350",
+   "issues": [
+    203
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A player on loan lost his work permit renewal because the matches he played on loan counted as missed games.",
+   "version": "0.8.1"
+  },
+  {
    "fixed_in": "0.8.1",
    "found": "2026-12-06",
    "id": "F360",
@@ -3404,7 +3416,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 5,
+   "fixed": 6,
    "release": "0.8.2"
   },
   {
@@ -3857,11 +3869,11 @@
   }
  ],
  "totals": {
-  "fixed": 304,
-  "found": 312,
+  "fixed": 305,
+  "found": 313,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0
  },
- "updated": "2026-12-06"
+ "updated": "2026-12-07"
 }

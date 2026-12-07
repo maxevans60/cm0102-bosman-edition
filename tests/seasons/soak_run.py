@@ -7,6 +7,7 @@ Usage:
     python3 tests/seasons/soak_run.py <cm0102_recomp> <game folder> --keep <folder> [--start 2001] [--last 2027]
         [--seed 1] [--nations all|England,...] [--database <folder>] [--changing-rules on|off] [--leg-days 365]
         [--extra regional,c2,spain,...] [--timeout 14400] [--env NAME=VALUE ...] [--checkpoints 10]
+        [--set key=value ...]
 
 The legs. Leg 0 makes the game (tests/seasons/rules_report_check.py: the steps of a new game, the season jump to
 --last, the rules report) with RECOMP_SAVE_AFTER_DAYS=<leg days>: at the first human turn that many game days after
@@ -29,12 +30,14 @@ with one line per leg (leg, the season it starts in, the result, seconds, the fi
 
 --env sets a test variable for every leg, for example --env RECOMP_TIER_A=1 (the Tier A switch, 0.6.2 slice 3) or
 --env RECOMP_DATE_JUMP=1. --checkpoints N keeps a checkpoint save in each July of a year that N divides, and the last
-save. When a leg passes, the script deletes the loaded copy of the leg before it, and that leg's save if it is not a
+save. --set adds a line "key = value" to settings.txt of every leg, for example --set regen_fixes=on (a rule option
+acts in the new game of leg 0, which keeps it). When a leg passes, the script deletes the loaded copy of the leg before it, and that leg's save if it is not a
 checkpoint save. So a run to 2300 keeps one save a decade. (With --leg-days 365 each save comes in July.)
 
 A leg of Select All takes about 20 to 60 minutes on a loaded machine (a 2001 game to 2027/28: 27 legs). The script
 starts one game at a time and waits while /Users/max/Projects/cm0102/run-logs/HOLD exists, while 15 or more games
-run on this Mac, or while the load of the last minute is 24 or more.
+run on this Mac, or while the load of the last minute is 24 or more (SOAK_MAX_GAMES and SOAK_MAX_LOAD change the two
+limits).
 """
 import os
 import shutil
@@ -70,10 +73,13 @@ def arg(argv, name, default=None):
 
 
 def wait_for_room():
-    """Waits until the HOLD file is gone, fewer than 15 games run and the load is below 24."""
+    """Waits until the HOLD file is gone, fewer than SOAK_MAX_GAMES games run (default 15) and the load is below
+    SOAK_MAX_LOAD (default 24)."""
+    max_games = int(os.environ.get("SOAK_MAX_GAMES", "15"))
+    max_load = float(os.environ.get("SOAK_MAX_LOAD", "24"))
     while True:
         games = subprocess.run(["pgrep", "-x", "cm0102_recomp"], capture_output=True, text=True).stdout.split()
-        if len(games) < 15 and os.getloadavg()[0] < 24 and not os.path.exists(HOLD):
+        if len(games) < max_games and os.getloadavg()[0] < max_load and not os.path.exists(HOLD):
             return
         time.sleep(30)
 
@@ -106,6 +112,7 @@ def play(args, env, log, timeout):
     return code, time.time() - start, box or first_box(log)
 
 
+LEG_SETTINGS = []   # (key, value) lines of settings.txt from --set
 LEG_ENV = {}        # --env NAME=VALUE: test variables for every leg
 
 
@@ -138,6 +145,7 @@ def settings(user, rules, database, option="3.9.68"):
         lines.append("database = folder:" + os.path.basename(database))
     else:
         lines.append("database = " + option)   # 3.9.68, or 3.9.60 / 3.9.65 (RECOMP_DATA_DIR names the data)
+    lines += [f"{k} = {v}" for k, v in LEG_SETTINGS]
     with open(os.path.join(user, "settings.txt"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -218,6 +226,8 @@ def main(argv):
         if a == "--env" and i + 1 < len(argv) and "=" in argv[i + 1]:
             name, value = argv[i + 1].split("=", 1)
             LEG_ENV[name] = value
+        if a == "--set" and i + 1 < len(argv) and "=" in argv[i + 1]:
+            LEG_SETTINGS.append(tuple(x.strip() for x in argv[i + 1].split("=", 1)))
     if o["last"] < o["start"]:
         print("soak_run.py: --last is before --start")
         return 2
