@@ -3438,6 +3438,16 @@
    "status": "fixed",
    "summary": "A test build of 0.8.2 for Windows did not link; it was never released.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F373",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Opening the Options box and clicking its tabs could change the addresses stored in the club and staff history of a save.",
+   "version": "0.8.0"
   }
  ],
  "fixed_per_release": [
@@ -3502,7 +3512,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 13,
+   "fixed": 14,
    "release": "0.8.2"
   },
   {
@@ -3955,8 +3965,8 @@
   }
  ],
  "totals": {
-  "fixed": 312,
-  "found": 320,
+  "fixed": 313,
+  "found": 321,
   "open": 8,
   "test_tool": 11,
   "turbo_only": 0

@@ -197,6 +197,8 @@ int options_screen_open_rules(void);            /* the same from Setup Game, on 
 void options_screen_after_poll(uint32_t ret, uint32_t display, uint32_t widget);   /* after each input poll */
 int options_screen_widget_before(void);        /* at each widget create: 1 for the Game Settings item */
 void options_screen_widget_after(void);        /* after that create: adds the Bosman Edition Options item */
+int options_screen_zone_time(void);            /* 1 while the box takes its game memory from the zone (heap.c) */
+int win_heap_zone_time(void);                  /* rt_heap_zone: the player search or the box (playersearch.c) */
 uint32_t win_press_count(void);                /* user32.c: the count of mouse presses so far */
 void win_sharp_picture_changed(void);          /* user32.c: applies the option sharp_picture at once */
 void win_picture_way(char *out, size_t n);    /* user32.c: how the picture is scaled now, for the display report */
