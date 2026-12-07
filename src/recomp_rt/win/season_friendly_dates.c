@@ -1099,6 +1099,23 @@ static void set_day(uint32_t fix, long z)
     wr16(g_mem, fix + 0x2a, (uint16_t)day_of_year(y, m, d));
 }
 
+/* F384: the day of each tie of a step of one match (season_club_chain_game.c, while it draws the step), taken in tie
+ * order by the first legs that Cup::create_tie_fixtures stores. n 0 clears it. */
+static struct { uint32_t rec; int n, next; long day[16]; } tie_plan;
+
+void season_fifa_tie_days(uint32_t rec, const long *day, int n)
+{
+    tie_plan.rec = rec, tie_plan.next = 0, tie_plan.n = n > 16 ? 0 : n;
+    for (int i = 0; i < tie_plan.n; i++) tie_plan.day[i] = day[i];
+}
+
+static int tie_day(uint32_t rec, long *day)
+{
+    if (!tie_plan.n || rec != tie_plan.rec || tie_plan.next >= tie_plan.n) return 0;
+    *day = tie_plan.day[tie_plan.next++];
+    return 1;
+}
+
 static void tie_snap(uint32_t fix, uint32_t ret)
 {
     uint32_t home = rd32(g_mem, fix + 0x1c), away = rd32(g_mem, fix + 0x20), rec = rd32(g_mem, fix + 0x14);
@@ -1133,6 +1150,13 @@ static void tie_snap(uint32_t fix, uint32_t ret)
      * 5 April, after the Gold Cup draw of 29 March, so the finals took the real qualifier. A tie of one match (the
      * Gold Cup preliminary rounds of 2021 and 2023) keeps its day. */
     if (g_mem[rr + 0x21] != 2) {
+        long own;
+        if (tie_day(rec, &own)) {                        /* F384: the tie's own day of the chain row */
+            int oy, om, od;
+            set_day(fix, own);
+            season_from_abs_day(own, &oy, &om, &od);
+            y = oy, d = day_of_year(oy, om, od);
+        }
         cancel_friendlies(home, away, y, d, fix);
         return;
     }

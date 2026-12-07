@@ -360,6 +360,13 @@ uint32_t season_intl_copa_template(void (*original)(void))
     if (idx == -1 && season_intl_on() && readable(self) && rd32(g_mem, self) == COPA_VTABLE &&
         rd16(g_mem, self + TEAM_MATCHES) == ZONE_SIZE - 1)
         wr16(g_mem, self + TEAM_MATCHES, 0xffffu);
+    /* F383: group A is the League object itself, which start_new_season 0x5e1530 keeps from one edition to the next, and
+     * +0xa7 (the matches of each team, -1 until worked out) is set only by the League constructor (0x682263). A Gold Cup
+     * whose group A has another size than in the edition before (3 teams when a place stays empty: a nation that the
+     * data cannot field, a qualifier not decided by the draw) kept the old count: in a 2016 game the 2023 group A of 3
+     * teams played 2 matches each and waited for 3, League::check_complete never ended it, the knockout was never
+     * drawn and the Gold Cup kept edition 2023 to 2027/28. The groups B to D are new League_Stages each edition. */
+    if (idx == -1 && season_intl_on() && season_gold_cup_of(self)) wr16(g_mem, self + TEAM_MATCHES, 0xffffu);
     if (copa16(self) < 0 || idx < -1 || idx > KO) {
         uint32_t rounds = rd32(g_mem, sp + 8u);
         original();

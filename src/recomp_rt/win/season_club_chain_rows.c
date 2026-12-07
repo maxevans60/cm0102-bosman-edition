@@ -26,10 +26,14 @@ const SeasonChainRow season_chain_rows[] = {
     {GQ, 2003, "G1x3 P neu m1 @23.4,25.4,27.4 <f", "W 2003 CONCACAF Gold Cup qualification"},
     {GQ, 2015, "K1 b @25.3,29.3 <f", "W 2015 CONCACAF Gold Cup qualification (CFU-UNCAF play-off)"},
     {GQ, 2017, "K1 b @24.3,28.3 <f", "W 2017 CONCACAF Gold Cup qualification (CFU-UNCAF play-off)"},
-    {GQ, 2021, "K6 Y neu pen @2.7 <f | K3 b neu pen @6.7 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
-     "W 2021 CONCACAF Gold Cup qualification"},
-    {GQ, 2023, "K6 Y neu pen @16.6 <f | K3 b neu pen @20.6 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
-     "W 2023 CONCACAF Gold Cup qualification"},
+    /* F384: one ground (DRV PNK Stadium), three ties a day. 2021: Haiti, Trinidad and Tobago, Bermuda on 2 July
+     * (ties 0, 1, 5), Guatemala, Guadeloupe, Cuba on 3 July (ties 2, 3, 4); 2023: Antigua and Barbuda, Martinique,
+     * Curaçao on 16 June (ties 0 to 2), French Guiana, Suriname, Guyana on 17 June (ties 3 to 5). The ties' order is
+     * that of the second round's sources. */
+    {GQ, 2021, "K6 Y neu pen @t2.7,2.7,3.7,3.7,3.7,2.7 <f | K3 b neu pen @6.7 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
+     "W 2021 CONCACAF Gold Cup qualification; R www.rsssf.org/tables/2021gc.html"},
+    {GQ, 2023, "K6 Y neu pen @t16.6,16.6,16.6,17.6,17.6,17.6 <f | K3 b neu pen @20.6 <w0.0 <w0.5 <w0.1 <w0.4 <w0.2 <w0.3",
+     "W 2023 CONCACAF Gold Cup qualification; R www.rsssf.org/tables/2023gc.html"},
     {GQ, 2024, "K4 b @14.11,18.11 <f | K7 Z @21.3+,25.3+ <w0 <f",
      "W 2024-25 CONCACAF Nations League Play-in; W 2025 CONCACAF Gold Cup qualification"},
     {GQ, 2026, "K4 b @12.11,16.11 <f | K7 Z @25.3+,29.3+ <w0 <f",

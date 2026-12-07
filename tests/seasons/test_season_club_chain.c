@@ -504,8 +504,22 @@ static void gaps(void)
     }
 }
 
+/* F384: @t gives each tie of a step of one match its own day; the step's day is the earliest. */
+static void tie_days(void)
+{
+    static SeasonChain c;
+    CHECK(season_chain_parse("K6 Y neu pen @t2.7,2.7,3.7,3.7,3.7,2.7 <f", &c), "@t parses");
+    const ChainStep *s = &c.step[0][0];
+    CHECK(s->tdays == 6 && s->days == 1 && s->day[0].day == 2 && s->day[0].month == 7, "@t: 6 days, one leg on 2.7");
+    CHECK(s->tday[2].day == 3 && s->tday[5].day == 2, "@t: tie 2 on 3.7, tie 5 on 2.7");
+    CHECK(season_chain_parse("K3 @t4.7,2.7,3.7 <f", &c) && c.step[0][0].day[0].day == 2, "@t: the earliest day first");
+    CHECK(!season_chain_parse("K6 @t2.7,3.7 <f", &c), "@t: one day for each tie");
+    CHECK(!season_chain_parse("G2x3 @t2.7,3.7 <f", &c), "@t: knockout steps only");
+}
+
 int main(void)
 {
+    tie_days();
     rows();
     concacaf_rules();
     forms();

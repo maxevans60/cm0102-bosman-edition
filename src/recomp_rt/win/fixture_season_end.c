@@ -76,6 +76,8 @@
  * date of each covered move later in the same year as the update day, so that the free day search and the kept date
  * act on every such move (forced case of the retest). */
 #include "win.h"
+#include "season.h"
+#include "season_nat_qual.h"
 #include "../rt.h"
 #include "../rt_host.h"
 #include "season_bra_champ.h"
@@ -837,4 +839,86 @@ RT_WRAP(005aac70, fixture_moved_news)
         return;
     }
     o_005aac70();
+}
+
+/* ---- One ground for the ties of a round (F384) ----
+ *
+ * The preliminary rounds of the Gold Cup of 2021 and 2023 were played at one ground, DRV PNK Stadium in Fort
+ * Lauderdale, three ties a day (2021: 2 and 3 July, the second round 6 July; 2023: 16 and 17 June, the second round
+ * 20 June; en.wikipedia.org 2021 and 2023 CONCACAF Gold Cup qualification, www.rsssf.org/tables/2021gc.html and
+ * 2023gc.html, read 8 December 2026). The ties of a neutral step play at the host's national stadium (venue flag 4,
+ * 0x85c5ff..0x85c61c), so FIXTURE_MANAGER::find_fixture_clashes 0x5ad780 gives each later tie of the day severity 20
+ * (two home sides of one stadium) and add_fixture 0x5aa680 has resolve_same_day_clash 0x5ae380 (0x5aa8c5) move it to
+ * another day (0x5ae5eb): in a 2016 game five of the six ties of 2 July 2021 went to days 183 to 194, the second round
+ * was drawn on 5 August, after the finals' draw, and the Gold Cup of 2023 had 13 teams. So when add_fixture asks
+ * (the call at 0x5aa89a) and every clash of the new fixture is a tie of the same national qualifying competition, of
+ * the same round (+0x30) and day, between four other national sides, with severity 20, the list is freed as add_fixture
+ * frees it (0x68d040, 0x944c94 at 0x5aa8d4..0x5aa8da) and there is no clash. Every other clash, of any severity or
+ * competition, stays the original's. Changing rules only. */
+#define F_LIST_FREE 0x0068d040u                 /* LLIST destructor, thiscall */
+#define F_DELETE 0x00944c94u                    /* operator delete, cdecl */
+#define FIX_COMP_REC 0x14u
+#define FIX_HOME_SIDE 0x1cu
+#define FIX_AWAY_SIDE 0x20u
+#define FIX_YEAR_W 0x28u
+#define FIX_DAY_W 0x2au
+#define FIX_ROUND 0x30u
+#define CLUB_TABLE 0xae23b4u
+#define CLUB_TOTAL 0xae235cu
+#define CLUB_BYTES 0x245u
+#define NATION_COUNT 0xae2350u
+
+void o_005ad780(void);
+
+static int national_club(uint32_t club)
+{
+    uint32_t clubs = rd32(g_mem, CLUB_TABLE);
+    int count = (int32_t)rd32(g_mem, CLUB_TOTAL), nations = (int32_t)rd32(g_mem, NATION_COUNT);
+    if (!readable(club) || !clubs || club < clubs || (club - clubs) % CLUB_BYTES) return 0;
+    int i = (int)((club - clubs) / CLUB_BYTES);
+    return i < count && i >= count - 2 * nations;
+}
+
+static int same_round_tie(uint32_t a, uint32_t b)
+{
+    uint32_t ah = rd32(g_mem, a + FIX_HOME_SIDE), aw = rd32(g_mem, a + FIX_AWAY_SIDE);
+    uint32_t bh = rd32(g_mem, b + FIX_HOME_SIDE), bw = rd32(g_mem, b + FIX_AWAY_SIDE);
+    return rd32(g_mem, a + FIX_COMP_REC) == rd32(g_mem, b + FIX_COMP_REC) &&
+           rd16(g_mem, a + FIX_ROUND) == rd16(g_mem, b + FIX_ROUND) &&
+           rd16(g_mem, a + FIX_YEAR_W) == rd16(g_mem, b + FIX_YEAR_W) &&
+           rd16(g_mem, a + FIX_DAY_W) == rd16(g_mem, b + FIX_DAY_W) &&
+           national_club(bh) && national_club(bw) && bh != ah && bh != aw && bw != ah && bw != aw;
+}
+
+RT_WRAP(005ad780, nat_qual_clashes)
+{
+    uint32_t ret = rd32(g_mem, cpu.esp), fix = rt_arg(0), sev = rt_arg(1);
+    o_005ad780();
+    if (rt_unwinding || ret != 0x005aa89fu || !season_changing_rules() || !readable(fix) || !readable(sev)) return;
+    uint32_t list = cpu.eax, rec = rd32(g_mem, fix + FIX_COMP_REC);
+    if (!readable(list) || (int32_t)rd32(g_mem, sev) != 20 || !season_nat_qual_record(rec) ||
+        (int16_t)rd16(g_mem, fix + FIX_ROUND) < 10 || !national_club(rd32(g_mem, fix + FIX_HOME_SIDE)) ||
+        !national_club(rd32(g_mem, fix + FIX_AWAY_SIDE)))
+        return;
+    int n = 0;
+    for (uint32_t node = rd32(g_mem, list + 2), k = 0; readable(node) && k < 4000; node = rd32(g_mem, node + 6), k++) {
+        uint32_t f = rd32(g_mem, node);
+        if (!readable(f) || !same_round_tie(fix, f)) return;
+        n++;
+    }
+    if (!n) return;
+    Cpu saved = cpu;
+    cpu.ecx = list;
+    rt_callback(F_LIST_FREE, 0, NULL);
+    if (rt_unwinding) return;
+    cpu = saved;
+    uint32_t a[1] = {list};
+    rt_callback(F_DELETE, 1, a);
+    if (rt_unwinding) return;
+    cpu = saved;
+    cpu.eax = 0;
+    wr32(g_mem, sev, 0);
+    fprintf(stderr, "recomp: national qualifying: %.40s round %d on day %d of %d: %d tie%s at the same ground, no clash\n",
+            win_str(rec + 4), (int16_t)rd16(g_mem, fix + FIX_ROUND), (int16_t)rd16(g_mem, fix + FIX_DAY_W),
+            (int16_t)rd16(g_mem, fix + FIX_YEAR_W), n, n == 1 ? "" : "s");
 }

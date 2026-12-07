@@ -6,6 +6,8 @@
 
 #include "season_stage_plan.h"
 
+#include <stdint.h>
+
 #define SEASON_TIE_GAP_MIN 3            /* more than CLASH_DAYS (2) of season_friendly_dates.c */
 #define SEASON_TIE_GAP_MAX 6            /* the AFC and OFC first rounds take 3 to 6 days too (season_afc_first.h) */
 
@@ -20,5 +22,8 @@ typedef int (*SeasonTieFree)(long leg1, long leg2, void *ctx);
  * no pair fits; *out1 and *out2 get the days (leg1 and leg2 for 0 and -1). */
 int season_tie_legs(long leg1, long leg2, long first, long draw, SeasonStageFifa fifa, SeasonTieFree free_fn,
                     void *ctx, long *out1, long *out2);
+
+/* F384: the day of each tie of a step of one match in tie order (n 0 clears it), season_friendly_dates.c. */
+void season_fifa_tie_days(uint32_t rec, const long *day, int n);
 
 #endif

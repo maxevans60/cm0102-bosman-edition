@@ -7,7 +7,8 @@
  *   L3x4 (a league stage in each zone: 3 columns of 4 clubs, every club meets the clubs of the next column at home
  *   and of the column before away);
  *   @d.m,d.m  the dates of a step: the legs of a tie, or the match days. "+" after a date is the next year, "++" two
- *   years on. @E:... the dates of the East when they differ;
+ *   years on. @E:... the dates of the East when they differ; @td.m,d.m,... (F384) the day of each tie of a step of one
+ *   match, in tie order (the ties of one ground over two days);
  *   m1 one meeting a group (two is the default); sz4,3,4 the group sizes; neu a neutral ground;
  *   a pairing rule (s: the half is of each zone in a step with zones): d the sources in the order of their results (groups, third places), first against last, b pairs in the order of the sources, N two clubs of one nation, n two nations, s the first half
  *   of the sources (seeded, at home in the deciding leg) against the rest, x West against East, t place 1 against 8
@@ -73,6 +74,8 @@ typedef struct {
     int8_t sizes[CHAIN_SIZES], size_count;
     ChainDay day[CHAIN_DAYS], day_e[CHAIN_DAYS];
     int8_t days, days_e;
+    ChainDay tday[CHAIN_DAYS];          /* F384, @t: the day of each tie of a step of one match, in tie order */
+    int8_t tdays;
     ChainSrc src[CHAIN_SRC];
     int8_t srcs;
     int16_t stage, stages;              /* its first stage slot and their count */
