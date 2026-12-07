@@ -228,3 +228,23 @@ generated `nmatch_pass.c` for hooks, `getenv`, rule and option reads, and `nativ
 - Other stops are the original's own error paths (no price 0x84b0eb, no open slots 0x83b7e1, divide errors 0x83fef9
   and 0x8400bc, bad jumps, a failed malloc or realloc, a pow result 0x94bcb9, `is_player_shortlisted` 0x7f74a3 and
   0x7f7534, exit at 0x71599a) where the original shows a box or ends.
+
+### Proofs of the candidate (7 December)
+
+Build of 339c3c2a9 (the game code of the head; later commits change only test code and docs), `-O2` with
+`run-logs/native-match/pgo/n082.profdata`, ctest 236/236 at 78972be75. Every run loaded the rules table (7106 rows)
+and played from `run-logs/0.8.0-joint/s2001-leg0.sav` with `RECOMP_FULL_PLAY=1`. Evidence: `run-logs/native-match/h082/`
+and `g082/`.
+
+| Run | md5 of the end save | Result |
+|---|---|---|
+| 60 days, default (native on) | 86bc6899455384c144ceb5f61b3aa601 | equal |
+| 60 days, `RECOMP_NATIVE=off` | 86bc6899455384c144ceb5f61b3aa601 | |
+| Season, default, checks, two runs | 38e452f3f346eca95fefb6f75d8f29a3 | equal to off (season off: 38e452f3, two runs on a183bfe97) |
+| Season, seed mode, 1 worker, checks | 7def924c5459e050a0de8a9bae3c2062 | equal |
+| Season, seed mode, 8 workers, checks | 7def924c5459e050a0de8a9bae3c2062 | |
+| Fan-out 2018 to 2025, default, checks | | PASS: 8 legs ok, no box, no failed check |
+
+The 60-day pair, run at the same time (load about 3 to 8): off 319.3 s wall, 294.4 s user, 1.249 x 10^12 cycles;
+default 267.5 s wall, 242.6 s user, 1.034 x 10^12 cycles (17.2 % fewer cycles). Seed mode seasons: the engine took
+550.6 s of wall time at 1 worker and 93.0 s at 8; the seasons took 1,672 s and 1,264 s.
