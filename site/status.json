@@ -3468,6 +3468,16 @@
    "status": "fixed",
    "summary": "A new game with changing rules on played cups whose matches fell before its start date, with made-up winners.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F376",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A save made after the Supercopa Argentina's season change could stop with an error when the cup had found no clubs.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3532,7 +3542,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 15,
+   "fixed": 16,
    "release": "0.8.2"
   },
   {
@@ -3985,8 +3995,8 @@
   }
  ],
  "totals": {
-  "fixed": 314,
-  "found": 322,
+  "fixed": 315,
+  "found": 323,
   "open": 8,
   "test_tool": 12,
   "turbo_only": 0

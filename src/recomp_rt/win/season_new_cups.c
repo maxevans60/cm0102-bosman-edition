@@ -1183,10 +1183,12 @@ static void new_before(const SeasonChange *c)
      * F376: start_new_season (ItaSuper 0x65fc90) frees the team list (+0xa7, 0x65fcaa) and zeroes it (0x65fcb2)
      * before it calls the picker (0x65fd40), so a picker that finds no clubs leaves the cup with no list, and the
      * next save stops at the box "Cup..cpp 5246" (Cup::save_cup_to_disk 0x5210f0 tests +0xa7 at 0x5211a2). The
-     * picker's own pick could differ from this one: comp_util_get_latest_placed_club 0x4afd80 sorts the history
-     * table with qsort (0x4afd9b, compare 0x540780: record, then year), which leaves the rows of one record and year
-     * (the two Argentine half seasons) in no set order, and the cup's own Comp_Stats::archive_season_and_reset
-     * 0x4a1c50 (0x65fd29) adds a row between the two picks. So this pick is kept and the picker takes it. */
+     * picker's own pick could differ from this one: comp_util_get_latest_placed_club 0x4afd80 sorts the whole
+     * history table in place with qsort (0x4afd9b, compare 0x540780: record, then year only), so each call can put
+     * the rows of one record and year (the Argentine Primera holds three rows of 2013) in another order and give
+     * another winner and runner-up. In the 2010 format game the pick here found two clubs and the picker's pick, on
+     * the same table, found the champion as its own runner-up ("no second club"). So this pick is kept and the
+     * picker takes it. */
     if (held == 1 && super_clubs_of(c->file, c->season)) {
         const SeasonNewCup *f = played_format(c->file, c->season);
         uint32_t clubs[32];
