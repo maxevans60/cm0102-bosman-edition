@@ -3448,6 +3448,16 @@
    "status": "fixed",
    "summary": "Opening the Options box and clicking its tabs could change the addresses stored in the club and staff history of a save.",
    "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F375",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A new game with changing rules on played cups whose matches fell before its start date, with made-up winners.",
+   "version": "0.8.1"
   }
  ],
  "fixed_per_release": [
@@ -3512,7 +3522,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 14,
+   "fixed": 15,
    "release": "0.8.2"
   },
   {
@@ -3965,8 +3975,8 @@
   }
  ],
  "totals": {
-  "fixed": 313,
-  "found": 321,
+  "fixed": 314,
+  "found": 322,
   "open": 8,
   "test_tool": 11,
   "turbo_only": 0

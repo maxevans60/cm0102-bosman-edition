@@ -8,6 +8,8 @@
 /* Days from 1 January 2000: the first match of an edition (-1: not played) and today. */
 long season_cup_forms_first_match(const char *file, int edition);
 long season_cup_forms_today(void);
+/* Days from 1 January 2000 of a day of the year (0 = 1 January) of a year, as season_cup_forms_today counts them. */
+long season_cup_forms_day_of(int year, int day0);
 /* 1 when the game holds clubs for the edition (4 or more). */
 int season_cup_forms_ready(const char *file, int edition, uint32_t rec);
 /* After the class's picker: the club list. After create_round_table (the table in cpu.eax): the edition's set-up. */
