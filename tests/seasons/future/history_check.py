@@ -341,7 +341,11 @@ class Game:
         self.editions, self.parts = {}, set()
         # competition id: (year +0x40, draw day +0xb6, its year offset +0xb8, +0x45: 1 once drawn)
         self.draws = {}
-        for n in sav.names():
+        live_parts = set()
+        def own_name(n):
+            m = PART.match(n)
+            return bool(m) and int(m.group(2)) in self.comps and m.group(1) == self.comps[int(m.group(2))]["name"]
+        for n in sorted(sav.names(), key=lambda n: not own_name(n)):     # the parts of the own name first
             m = PART.match(n)
             if not m or int(m.group(2)) not in self.comps:
                 continue
@@ -349,19 +353,25 @@ class Game:
             if sav.size(n) > 1 << 20:
                 continue
             part = sav.read(n)
+            comp = self.comps[int(m.group(2))]
+            # Two parts of one competition: a save keeps the part of a former name too (the forum save of January
+            # 2041 holds "OFC Nations Cup_435.tmp" and a stale "OFC Men's Nations Cup_435.tmp" of 2012; the save of
+            # issue 207 a live "OFC Men's Nations Cup_436.tmp" and a stale "OFC Nations Cup_436.tmp" at 2200). The
+            # part of the competition's own name is the live one; with no such part, the later year.
+            live = m.group(1) == comp["name"]
+            if live:
+                live_parts.add(int(m.group(2)))
+            elif int(m.group(2)) in live_parts:
+                continue
             found = EDITION.search(part)
             if found:
                 self.editions[int(m.group(2))] = struct.unpack("<H", found.group(1))[0]
-            comp = self.comps[int(m.group(2))]
             if comp["kind"] == "nation" and comp["nation"] < 0:
                 for d in DRAW.finditer(part):
                     day, offset, drawn, year = struct.unpack("<hhih", b"".join(d.groups()))
                     if 1900 < year < 3000:
-                        # Two parts of one competition: a save keeps the part of a former name too (the forum save
-                        # of January 2041 holds "OFC Nations Cup_435.tmp" and a stale "OFC Men's Nations
-                        # Cup_435.tmp" of 2012). The live object holds the later year.
                         cid = int(m.group(2))
-                        if cid not in self.draws or year > self.draws[cid][0]:
+                        if live or cid not in self.draws or year > self.draws[cid][0]:
                             self.draws[cid] = (year, day, offset, drawn)
                         break
         # EDITION misses a class whose draw is in the year before (the Asian Cup, the World Cup of 32): its year comes
