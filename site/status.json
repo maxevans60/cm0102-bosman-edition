@@ -3364,6 +3364,30 @@
   {
    "fixed_in": "0.8.2",
    "found": "2026-12-07",
+   "id": "F341",
+   "issues": [
+    207
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A save of 0.7.3 or older whose MLS season was made in the original's form stopped with an error at the MLS All-Star game on 0.8.1.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F342",
+   "issues": [
+    207
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test checker read a stale copy of the OFC Nations Cup and reported a wrong draw year.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
    "id": "F350",
    "issues": [
     203
@@ -3458,7 +3482,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 10,
+   "fixed": 11,
    "release": "0.8.2"
   },
   {
@@ -3911,10 +3935,10 @@
   }
  ],
  "totals": {
-  "fixed": 309,
-  "found": 317,
+  "fixed": 310,
+  "found": 318,
   "open": 8,
-  "test_tool": 10,
+  "test_tool": 11,
   "turbo_only": 0
  },
  "updated": "2026-12-07"
