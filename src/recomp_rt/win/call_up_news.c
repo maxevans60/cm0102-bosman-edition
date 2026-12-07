@@ -21,7 +21,7 @@
  * 0x76c03d in select_squads_for_fixture 0x76bab0), but select_squad sends the news before (0x76d3dc). In a season
  * game the wrap of the news 0x76e0b0 below runs 0x76c060 first, for the call of select_squad, so the item never
  * holds a repeat; the reader wrap above stays as a logged net. The base game keeps the original's order (Q152). */
-#include "win.h"
+#include "native.h"
 #include "teamsel.h"
 #include "season.h"
 #include "../rt.h"
@@ -112,7 +112,7 @@ RT_WRAP(006e2000, pick_players)
     if (on < 0) { const char *v = getenv("RECOMP_TEST_REPEAT_PICK"); on = v && *v == '1'; }
     uint32_t from = rd32(g_mem, cpu.esp), out = rt_arg(5), places = rt_arg(3) & 0xffu;
     teamsel_scope_enter();              /* the memo of 0x6e2f20 (teamsel.c) */
-    o_006e2000();
+    NATIVE_OR(006e2000);                /* the recompiled function or the native one (nteamsel_6e2000.c) */
     teamsel_scope_leave();
     if (rt_unwinding || !on || from != PICK_FROM_SELECT || places < 3) return;
     /* A player of the human manager's club (the manager of the screen's player slot, 0xb74c26 + slot * 0x300 with

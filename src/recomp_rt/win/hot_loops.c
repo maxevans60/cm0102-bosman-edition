@@ -63,6 +63,7 @@
  * edx = the staff. */
 #include "regen_rules_game.h"
 #include "win.h"
+#include "native.h"
 #include "manager_options.h"
 
 #include <stdio.h>
@@ -333,14 +334,14 @@ RT_WRAP(00600a50, human_club)
 {
     win_work_tick();
     hot_mode_read();
-    if (hot_mode == 2) { o_00600a50(); return; }
+    if (hot_mode == 2) { NATIVE_OR(00600a50); return; }
     if (hot_mode == 1) {
         if (human_club_check()) abort();
         if (!hot_checked++) atexit(print_hot_checked);
         return;
     }
     if (hot_mode == 3) { hot_test_fails += human_club_check(); return; }
-    if (!human_club_host()) o_00600a50();
+    if (!human_club_host()) NATIVE_OR(00600a50);
 }
 
 /* 0x53a610: its writes in the order of the code (0x53a625..0x53a8a4). W: a word of the vector at +a from the signed
@@ -533,14 +534,14 @@ RT_WRAP(0069fc60, llist_has_id)
 {
     win_work_tick();
     hot_mode_read();
-    if (hot_mode == 2) { o_0069fc60(); return; }
+    if (hot_mode == 2) { NATIVE_OR(0069fc60); return; }
     if (hot_mode == 1) {
         if (llist_has_check()) abort();
         if (!hot_checked++) atexit(print_hot_checked);
         return;
     }
     if (hot_mode == 3) { hot_test_fails += llist_has_check(); return; }
-    if (!llist_has_host()) o_0069fc60();
+    if (!llist_has_host()) NATIVE_OR(0069fc60);
 }
 
 /* Lists of 0 to 40 rows with ids from a small range, found and not found, a null argument and a count
