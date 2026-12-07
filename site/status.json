@@ -3428,6 +3428,16 @@
    "status": "fixed",
    "summary": "A test build with native code stopped at the Champions League group draw in some seasons; it was never released.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F372",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A test build of 0.8.2 for Windows did not link; it was never released.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3492,7 +3502,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 12,
+   "fixed": 13,
    "release": "0.8.2"
   },
   {
@@ -3945,8 +3955,8 @@
   }
  ],
  "totals": {
-  "fixed": 311,
-  "found": 319,
+  "fixed": 312,
+  "found": 320,
   "open": 8,
   "test_tool": 11,
   "turbo_only": 0

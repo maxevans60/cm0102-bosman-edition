@@ -1136,3 +1136,19 @@ RT_WRAP(005e8160, match_par_loop_start)
     cpu = saved;
 }
 #endif
+
+#ifdef _WIN32
+/* Windows has no fork, so no seed mode and no workers. The generator still routes the five calls above through
+ * f_<addr> on every platform, so Windows needs them as plain calls of the original (F372). At the end of the file,
+ * so the lines of the code above stay the same on the Mac and Linux. */
+void o_0062be00(void);
+void o_0079ce10(void);
+void o_00896290(void);
+void o_0068d0d0(void);
+void o_005e8160(void);
+RT_WRAP(0062be00, injury_record_match_knock) { o_0062be00(); }
+RT_WRAP(0079ce10, officials_record_match) { o_0079ce10(); }
+RT_WRAP(00896290, tactics_record_result) { o_00896290(); }
+RT_WRAP(0068d0d0, llist_add_tail) { o_0068d0d0(); }
+RT_WRAP(005e8160, match_par_loop_start) { o_005e8160(); }
+#endif
