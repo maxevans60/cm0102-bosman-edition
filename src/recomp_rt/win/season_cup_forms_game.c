@@ -129,6 +129,7 @@ long season_cup_forms_first_match(const char *file, int edition)
 }
 
 long season_cup_forms_today(void) { return today(); }
+long season_cup_forms_day_of(int year, int day0) { return day_number(year, day0); }
 
 static int random_below(int n)
 {

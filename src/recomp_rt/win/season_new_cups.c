@@ -281,14 +281,9 @@ static int day_of_year(int day, int month)
 }
 
 /* The first match of an edition, as year * 400 + day of the year. An edition with a group stage (item 145): its first
- * group match day. */
+ * group match day. Not for a cup of a form (new_past). */
 static int first_match(const SeasonNewCup *f, const char *file, int edition, int clubs)
 {
-    if (season_cup_form_is(file)) {
-        /* A form starts 25 days before its first match (season_cup_forms_day), so it needs a match after today. */
-        long first = season_cup_forms_first_match(file, edition);
-        return first < 0 ? -1 : game_day() + (int)(first - season_cup_forms_today());
-    }
     const SeasonCupGroups *g = season_cup_groups(file, edition);
     if (g) return (edition + g->days[0][2]) * 400 + day_of_year(g->days[0][0], g->days[0][1]);
     int ties0 = 1, rounds = 1;
@@ -315,13 +310,73 @@ static int rules_flag(void)
     return season_game_on() ? season_changing_rules() : season_next_rules();
 }
 
+/* F375: the day that counts as now for the module. In a new game, the entry hooks of the start season of an entry whose
+ * update day lies before the start date run in the run to the start date (game_run_to_start_date 0x5cc850, called
+ * from create_game 0x828110 at 0x829fd9; season_change.h, "The start season"), on the entry's update day, months
+ * before the start date. With changing rules on, hook_edition gives such a hook edition S of a calendar-year cup, and
+ * the edition of March to June S was made there and played in that run, with clubs that the game picked and a made-up
+ * winner in the history: in a 2026 game the Copa Sul-Sudeste, the Copa do Nordeste, the Copa Norte, the Copa
+ * Centro-Oeste, the Copa Verde and the Supercopa do Brasil (rules report file changing-2026-all-start). The Copa
+ * Sul-Sudeste then kept year 2026 through 2026/27, as row bra-350 holds no edition 2027. So while create_game makes a
+ * game with changing rules on, the module counts from the start date (0xdd6ec8, set by setup_set_game_start_date
+ * 0x830520 at 0x828474, before the creators and the run): an edition whose first match lies before it is not made and
+ * not played, and the game starts with the next edition (a cup of a form at once, by hook_edition; another cup on its
+ * entry's next update day, as in the game). The past edition gets no history row: the data holds no result of it.
+ * With changing rules off the module makes the edition of the start season's row (Q232), which every later season
+ * plays again: that stays as it was. */
+#define START_DATE 0xdd6ec8u            /* s16 day of the year, s16 year: the start date of the game being made */
+
+static int start_ahead(int *year, int *day)
+{
+    if (season_game_on() || !season_change_is_creating() || !rules_flag()) return 0;
+    int y = (int16_t)rd16(g_mem, START_DATE + 2), d = (int16_t)rd16(g_mem, START_DATE);
+    if (y < 1900 || d < 0 || d > 365 || y * 400 + d <= game_day()) return 0;
+    *year = y, *day = d;
+    return 1;
+}
+
+/* The start date as first_match counts days (day_of_year: leap years ignored), so a first match on the start date of a
+ * leap year (14 July 2012: day 195 of the game, 194 of day_of_year) is on it, not before it. */
+static int start_day_of_year(int y, int d)
+{
+    int leap = (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;
+    return y * 400 + (leap && d >= 59 ? d - 1 : d);
+}
+
+static int now_day(void)
+{
+    int y, d;
+    return start_ahead(&y, &d) ? start_day_of_year(y, d) : game_day();
+}
+
+static long forms_now(void)
+{
+    int y, d;
+    return start_ahead(&y, &d) ? season_cup_forms_day_of(y, d) : season_cup_forms_today();
+}
+
+/* 1 when the first match of an edition is not to come (or the edition has none). A form starts 25 days before its
+ * first match (season_cup_forms_day), so it needs a match after now. Another cup in the making of a new game: a first
+ * match on the start date itself is to come, as before (the Russian Super Cup of 14 July 2012 in a 2012 game, the
+ * Croatian Super Cup of 16 July 2005 in a 2005 game). */
+static int new_past(const SeasonNewCup *f, const char *file, int edition)
+{
+    if (season_cup_form_is(file)) {
+        long first = season_cup_forms_first_match(file, edition);
+        return first < 0 || first <= forms_now();
+    }
+    int y, d, first = first_match(f, file, edition, 32);
+    return start_ahead(&y, &d) ? first < start_day_of_year(y, d) : first <= game_day();
+}
+
 static int hook_edition(const SeasonCompDef *d, int season)
 {
     /* 0.7.4 slice 26: the first edition of season S or S + 1 whose first match is to come. A calendar-year cup of an
-     * entry that changes in July has the edition of S behind it and the one of S + 1 ahead. */
-    if (season_cup_form_is(d->file) && rules_flag() && season_game_on()) {
+     * entry that changes in July has the edition of S behind it and the one of S + 1 ahead. F375: so has one whose
+     * start season's hook runs in the run to the start date of a new game, counted from the start date. */
+    if (season_cup_form_is(d->file) && rules_flag() && (season_game_on() || season_change_is_creating())) {
         for (int e = season; e <= season + 1; e++)
-            if (season_new_cup_held(d->file, e) == 1 && season_cup_forms_first_match(d->file, e) > season_cup_forms_today() + 1)
+            if (season_new_cup_held(d->file, e) == 1 && season_cup_forms_first_match(d->file, e) > forms_now() + 1)
                 return e;
         return season;
     }
@@ -337,8 +392,9 @@ static uint32_t new_make(const SeasonCompDef *d, uint32_t rec, int year, int loa
 {
     if (!loading) year = hook_edition(d, year);
     const SeasonNewCup *f = season_new_cup(d->file, year);
-    if (!loading && (!f || first_match(f, d->file, year, 32) <= game_day())) {
-        fprintf(stderr, "recomp: new cups: %s %d not made, its first match is past\n", d->file, year);
+    if (!loading && (!f || new_past(f, d->file, year))) {
+        fprintf(stderr, "recomp: new cups: %s %d not made, its first match is past%s\n", d->file, year,
+                now_day() != game_day() ? " (before the start date of the new game)" : "");
         return 0;
     }
     /* A cup whose clubs the game does not hold (a nation or division not loaded) is not made: its picker has no
