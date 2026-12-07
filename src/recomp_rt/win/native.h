@@ -1,7 +1,7 @@
 /* Native AI transfer search (issue 76, docs/research/2026-12-06-native-shortlist-plan.md).
  *
  * Host C versions of the functions of the shortlist search, reading and writing g_mem at the original's addresses.
- * RECOMP_NATIVE=off (default) runs the recompiled code; on runs the native code; check runs, at each entry from
+ * RECOMP_NATIVE=on (default since 0.8.2) runs the native code; off runs the recompiled code; check runs, at each entry from
  * recompiled code into a native function (a root), the native code in this process and the recompiled function in
  * a forked child from the same state, and compares every byte of g_mem that either wrote, the random calls in order,
  * eax (st0 for a float result) and the kept registers (native_check.c). RECOMP_NATIVE_ONLY=<hex,hex,...> limits the

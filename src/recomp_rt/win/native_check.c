@@ -45,7 +45,7 @@ void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n) { (
 __attribute__((constructor)) static void native_init(void)
 {
     const char *v = getenv("RECOMP_NATIVE");
-    native_mode = v && !strcmp(v, "on") ? 1 : 0;
+    native_mode = !v || !*v || !strcmp(v, "on") ? 1 : 0;   /* on by default (0.8.2): players get the native code */
     if (v && strcmp(v, "on") && strcmp(v, "off")) {
         fprintf(stderr, "recomp: RECOMP_NATIVE=%s: use off or on (no check mode on Windows)\n", v);
         exit(2);
@@ -256,7 +256,8 @@ static int in_list(const char *list, uint32_t addr)
 __attribute__((constructor)) static void native_init(void)
 {
     const char *v = getenv("RECOMP_NATIVE");
-    native_mode = !v || !strcmp(v, "off") ? 0 : !strcmp(v, "on") ? 1 : !strcmp(v, "check") ? 2 : -1;
+    /* On by default (0.8.2): players get the native code. RECOMP_NATIVE=off runs the recompiled code. */
+    native_mode = !v || !*v || !strcmp(v, "on") ? 1 : !strcmp(v, "off") ? 0 : !strcmp(v, "check") ? 2 : -1;
     if (native_mode < 0) {
         fprintf(stderr, "recomp: RECOMP_NATIVE=%s: use off, on or check\n", v);
         exit(2);
