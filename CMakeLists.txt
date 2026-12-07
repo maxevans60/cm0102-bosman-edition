@@ -1049,11 +1049,12 @@ if(EXISTS "${CM0102_EXE}")
     add_dependencies(cm0102_recomp recomp_gen)
     # The host qsort of the player history lists (qsort6.c) sorts as the recompiled qsort 0x945333 does,
     # rows and eax, so "Player histories" is faster and the game stays the same (rule Q152). The same run
-    # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110).
+    # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
+    # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
-        "RECOMP_QSORT_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")
+        "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")
     # Reads of the original that depend on where memory lies (0.6.2 open item 138b, layout_reads.c): the original's
     # match player constructor gives the same record in blocks that held other bytes. With the fix off
     # (RECOMP_LAYOUT_FIXES=keep:players, the original's code) the records differ, so layout_reads_kept must fail.
