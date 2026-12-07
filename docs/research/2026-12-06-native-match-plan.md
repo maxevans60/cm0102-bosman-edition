@@ -163,3 +163,42 @@ seconds are rough. Evidence: `run-logs/native-match/bench/r1-*.out` and `run-log
 - Per function the native gains are small: A1 about 5 %, A2 1.6 %, A3 0, A4 1 to 1.5 %. Most engine time is memory
   work, which native code does not remove. The next steps are B2 (team selection in the workers) and A5 (machine
   translation of the whole engine subtree, so that the copies call each other directly).
+
+## 0.8.2 merge candidate (7 December)
+
+Branch `claude/native-082`: `claude/release-0.8.2` (4ebe003dd, then ac5854d23) with N1's native transfer search
+(149a3f443), N2's 18 engine and team selection functions (A1 to A4) and B1 (`match_par.c`). Not in it: A5 (the
+generated engine tree, about 2 %), B2 and every N3 function (coordinator, 7 December).
+
+Changes for the release:
+
+- Native code is on by default: `RECOMP_NATIVE` unset runs the native code, `RECOMP_NATIVE=off` the recompiled code
+  (`native_check.c`). The unit test `qsort6` sets `RECOMP_NATIVE=off`, as it checks the hot copies of `hot_loops.c`
+  against the recompiled code.
+- 21 functions of N1's set are held back by default (`native_held` in `native_check.c`): 0x69d1b0, 0x69fc60,
+  0x6e6340, 0x6e86d0, 0x8cca10, 0x8c7560, 0x8c5cf0, 0x8c5e40, 0x5408c0, 0x5407e0, 0x53d980, 0x53d740, 0x544590,
+  0x544410, 0x544520, 0x53ca90, 0x53b900, 0x5409b0, 0x4cf5a0, 0x4cf5f0, 0x600a50. `RECOMP_NATIVE_ONLY` or
+  `RECOMP_NATIVE_SKIP` replaces the list.
+- The PGO profile of the Mac build: `run-logs/native-match/pgo/n082.profdata`, trained on this branch with native on.
+
+### The fault of the held functions (for the 0.8.3 work on `claude/native-shortlist`)
+
+Symptom: a continuous full-play season from `run-logs/0.8.0-joint/s2001-leg0.sav` (365 days, `RECOMP_FULL_PLAY=1`,
+`RECOMP_CHECKS=1`, rules table loaded) ends with save md5 436dfac7... with all native code on, and 38e452f3... with
+the recompiled code. Both are repeatable (two runs each). No box and no failed check in either.
+
+- The same days in segments through a save and a load (60 days, then 150, then 155) give one md5 per segment for
+  off, all on and N2 only (86bc6899..., d1066983..., 11090d5d...). So the cause is state that a save and a load reset:
+  host state, heap layout or leftover bytes outside the saved objects.
+- N2's 18 functions alone: 38e452f3... (equal). N1's 61 alone: 436dfac7....
+- N1's set in thirds: the shortlist functions (0x83a730..0x84b230) alone and the rest (0x600e90..0x90cfc0, with
+  utils_random) alone are equal. The middle third (the 21 above) gives 7e3dd85f....
+- The 21 in groups of 6, 6, 6 and 3: each group alone is equal. The first two groups together (0x69d1b0, 0x69fc60,
+  0x6e6340, 0x6e86d0, 0x8cca10, 0x8c7560, 0x8c5cf0, 0x8c5e40, 0x5408c0, 0x5407e0, 0x53d980, 0x53d740) give
+  436dfac7..., the all-on md5. The last two groups together are equal.
+- So the fault needs at least one function of 0x69d1b0..0x8c7560 and one of 0x8c5cf0..0x53d740 native at the same
+  time, probably a native caller that calls a native callee directly (`c_`) and leaves a word other than the
+  original does, which only a later read of leftover memory sees. I don't know which pair.
+
+Evidence: `run-logs/native-match/e082/` (season-*, b150-*, c155-*) and `run-logs/native-match/n1-part-*`,
+`n1-ab-*` (the address groups).
