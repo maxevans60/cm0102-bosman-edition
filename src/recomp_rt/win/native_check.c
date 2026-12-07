@@ -18,6 +18,22 @@
  * Kernel writes into g_mem (ReadFile, files.c) call native_touch first, so the kernel never meets a read-only page. */
 #include "native.h"
 
+/* Held back in 0.8.2 (docs/research/2026-12-06-native-match-plan.md, "0.8.2 merge candidate"): with these 21 functions
+ * native together, a continuous full-play season from s2001-leg0 ends with another save than the recompiled code
+ * (each group of up to 6 alone gives the same save, and so do segments through a save and load). Unless
+ * RECOMP_NATIVE_ONLY or RECOMP_NATIVE_SKIP is set, they run recompiled. RECOMP_NATIVE_SKIP= (empty) runs them native. */
+static const char native_held[] = "69d1b0,69fc60,6e6340,6e86d0,8cca10,8c7560,8c5cf0,8c5e40,5408c0,5407e0,53d980,53d740,544590,544410,544520,53ca90,53b900,5409b0,4cf5a0,4cf5f0,600a50";
+#include <stdlib.h>
+static int in_held(uint32_t addr)
+{
+    for (const char *p = native_held; *p;) {
+        char *e;
+        unsigned long v = strtoul(p, &e, 16);
+        if ((uint32_t)v == addr) return 1;
+        p = *e ? e + 1 : e;
+    }
+    return 0;
+}
 #ifdef _WIN32
 /* Windows: no fork, so no check mode. RECOMP_NATIVE=on works as elsewhere. */
 #include <stdlib.h>
@@ -51,7 +67,7 @@ __attribute__((constructor)) static void native_init(void)
         exit(2);
     }
     for (uint32_t i = 0; i < NI_COUNT; i++) {
-        native_ok[i] = (uint8_t)(native_mode && *native_has[i]);
+        native_ok[i] = (uint8_t)(native_mode && *native_has[i] && !in_held(native_addr[i]));
         native_direct[i] = (uint8_t)(native_ok[i] && native_wrapped[i] != 1);
     }
 }
@@ -266,6 +282,7 @@ __attribute__((constructor)) static void native_init(void)
     if (native_mode && ((v = getenv("RECOMP_TURBO")) && *v && strcmp(v, "0"))) native_mode = 0;
     if (native_mode && ((v = getenv("RECOMP_TIER_A")) && *v && strcmp(v, "0"))) native_mode = 0;
     const char *only = getenv("RECOMP_NATIVE_ONLY"), *skip = getenv("RECOMP_NATIVE_SKIP");
+    if (!only && !skip) skip = native_held;
     int n_on = 0;
     for (uint32_t i = 0; i < NI_COUNT; i++) {
         int ok = native_mode && *native_has[i] && (!only || in_list(only, native_addr[i])) &&
