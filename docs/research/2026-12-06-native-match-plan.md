@@ -202,3 +202,29 @@ the recompiled code. Both are repeatable (two runs each). No box and no failed c
 
 Evidence: `run-logs/native-match/e082/` (season-*, b150-*, c155-*) and `run-logs/native-match/n1-part-*`,
 `n1-ab-*` (the address groups).
+
+### Fault F371: the native utils_random and the draw guard's hook
+
+The first fan-out of the candidate (a183bfe97) stopped in leg 2019 after 240 s with code 87: "recomp: native:
+0x90cfc0: the random hook is set". The Champions League draw guard (`season_uefa_qual.c`) sets `win_random_hook`
+around the draw 0x585290, and `n_0090cfc0` (`native_utils.c`) stops on a set hook. The fix is in the wrap of
+`user32.c` (339c3c2a9): while the hook is set, the wrap calls the recompiled `o_0090cfc0`, then the hook. The ctest
+`random_hook` (`random_hook_test.c`) calls the wrap with the hook set and native code on. It fails with the wrap of
+a183bfe97 (the program stops with the line above, `run-logs/native-match/random-hook-red.txt`) and passes at
+339c3c2a9. Row F371 of `docs/faults/faults.tsv`.
+
+Audit of the 0.8.2 native set for hooks and guard state (grep of `native_*.c`, `nmatch_*.c`, `nteamsel_*.c` and the
+generated `nmatch_pass.c` for hooks, `getenv`, rule and option reads, and `native_fatal`):
+
+- `n_0090cfc0` reads `win_random_hook`: the only native function that reads a guard's hook. Fixed above for calls from
+  recompiled code. A native caller (`c_0090cfc0`) still stops on a set hook. The hook is set only inside the draw
+  0x585290, which calls no native function.
+- No native function reads `getenv`, a rule option or an original-faults switch. The turbo and tier A wraps read
+  `[ebp + 8]` and the row count `E + 0x8c` (`native_fill.c` writes both), and `native_check.c` turns native code off
+  under `RECOMP_TURBO` and `RECOMP_TIER_A`.
+- Every native function stops (code 87) when an unwinding (`rt_unwinding`, a longjmp or a jump to an exception
+  continuation of the original) passes a native frame. A runtime guard that resumes an older frame of the original
+  from inside a callee of native code would stop there. No run of the proofs met it.
+- Other stops are the original's own error paths (no price 0x84b0eb, no open slots 0x83b7e1, divide errors 0x83fef9
+  and 0x8400bc, bad jumps, a failed malloc or realloc, a pow result 0x94bcb9, `is_player_shortlisted` 0x7f74a3 and
+  0x7f7534, exit at 0x71599a) where the original shows a box or ends.

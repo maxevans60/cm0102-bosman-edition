@@ -1069,6 +1069,11 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME comp_history COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history PROPERTIES PASS_REGULAR_EXPRESSION "comp history test: ok" ENVIRONMENT
         "RECOMP_COMP_HISTORY_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/comp-history-user")
+    # The utils_random wrap takes the recompiled function while the draw guard's hook is set (fault F371): the native
+    # one stops the program on the hook (code 87).
+    add_test(NAME random_hook COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(random_hook PROPERTIES PASS_REGULAR_EXPRESSION "random hook test: ok" ENVIRONMENT
+        "RECOMP_RANDOM_HOOK_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/random-hook-user")
     add_test(NAME comp_history_kept COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history_kept PROPERTIES WILL_FAIL TRUE ENVIRONMENT
         "RECOMP_COMP_HISTORY_TEST=1;RECOMP_BOX_FIXES=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/comp-history-kept-user")
