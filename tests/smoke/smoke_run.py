@@ -376,6 +376,29 @@ MATCH_EVENT = [
     "1000 click 45 120",                    # Resume Match
 ]
 MATCH_SAVE = "prematch.sav"
+# The pauses of pause_minor_injury (0.8.0 slice 30, issue 222) in the Basel friendly: an injury of a player of the
+# human club, who can go on, stops the match and opens the same tactics screen as MATCH_EVENT. In the match check it
+# comes in the first half before the half-time break (12 s of very fast play after Kick Off). The steps must answer
+# it, or "wait label:Re-start" times out and the run saves no game (the failure "no saved game" of pause-injury-on in
+# the 0.8.0 and 0.8.2 builds). PAUSES_FIRST_HALF and PAUSES_SECOND_HALF are the numbers of pauses that the match has
+# (7 December 2026); the match is the same in every run.
+PAUSE_INJURY = MATCH_EVENT
+PAUSES_FIRST_HALF = 1
+PAUSES_SECOND_HALF = 0
+
+
+def with_injury_pauses(steps, first=PAUSES_FIRST_HALF, second=PAUSES_SECOND_HALF):
+    """The match steps of a run that meets the pauses of pause_minor_injury: the answer to each pause (PAUSE_INJURY)
+    after Kick Off for the first half and after Re-start for the second half. The answer to MATCH_EVENT stays where it is."""
+    out = list(steps)
+    kick = out.index("wait label:Kick Off") + 2          # after the click on Kick Off Match
+    out[kick:kick] = PAUSE_INJURY * first
+    if second:
+        restart = out.index("wait label:Re-start 600000", kick) + 2        # after the click on Re-start Match
+        out[restart:restart] = PAUSE_INJURY * second
+    return out
+
+
 MATCH_STEPS = [
     "1500 press space",                     # news of 16.7.01: the next item
     "3500 press space",                     # the Henry bid: it blocks Continue Game
@@ -431,7 +454,12 @@ MATCH_RUNS = [
     ("condition-off", {"condition_colours": "off"}),
     ("foreign-on", {"foreign_colours": "on"}),
     ("foreign-off", {"foreign_colours": "off"}),
-    ("pause-injury-on", {"pause_minor_injury": "on"}),
+    # With the option on, the match stops at an injury of the human club and opens the tactics screen, which no other run
+    # does, and the steps answer it (PAUSE_INJURY). The player's clicks differ from normal's, and opening a screen moves
+    # the memory blocks and so the match (Q152; a manual click on Arsenal Tactics at another minute changed it too), so
+    # the save of the on run is not compared with normal's. It must be saved, and the run again must equal it.
+    ("pause-injury-on", {"pause_minor_injury": "on", "_against": ""}),
+    ("pause-injury-on-again", {"pause_minor_injury": "on", "_against": "pause-injury-on"}),
     ("pause-injury-off", {"pause_minor_injury": "off"}),
     ("search-on", {"full_player_search": "on"}),
     ("search-off", {"full_player_search": "off"}),
@@ -1219,6 +1247,9 @@ def match(program, game, days, speed="very-fast", sleep_danger=False):
     # A run whose own keep list keeps match_numbers plays the original's match (no MATCH_EVENT).
     runs = [(name, dict(o, _steps=steps_of(False)) if not match_event(program_keep(o.get("_env", {})), program)
              else o) for name, o in runs]
+    # pause_minor_injury on stops the match at an injury of the human club (PAUSE_INJURY): its steps answer the pauses.
+    runs = [(name, dict(o, _steps=with_injury_pauses(o.get("_steps", steps_of(True))))
+             if o.get("pause_minor_injury") == "on" else o) for name, o in runs]
     # MATCH_EVENT opens the tactics screen, whose rows match_columns changes: off moves the memory blocks, so
     # LAYOUT_PARTS may differ (as same_save_views.py match-tactics).
     return compare_runs(program, game, "widescreen", runs, steps_of(True), days, save, timeout=900,
