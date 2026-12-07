@@ -8,7 +8,7 @@ Usage:
 
 The default save is yeovil.sav of the test fixtures (19 August 2002), where a player of Manchester United with a work
 permit record plays on loan at Royal Antwerp to June 2003 (contract.dat: main contract type 2, loan contract type 6).
-The test plays the save twice for --days game days (default 35) on holiday with RECOMP_PERMIT_LOG=1, which logs each
+The test loads the save, waits for Continue, and plays it twice for --days game days (default 35) on holiday with RECOMP_PERMIT_LOG=1, which logs each
 match that a loanee with a permit record played for his loan club: once with the fix and once with
 RECOMP_ORIGINAL_FAULTS=keep:permit_loans. It reads the permit records of both end saves (transfer.dat: a count, then
 rows of 0xe bytes: staff id, games played u16 +4, games missed u16 +6; the rows that TRANSFER_MANAGER::
@@ -19,17 +19,22 @@ update_appearance_clauses_after_match 0x8c39f0 counts). The checks:
     - no message box, and both programs end with code 0
 """
 import collections
+import concurrent.futures
 import os
 import re
+import shutil
 import struct
-import subprocess
 import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 sys.path.insert(0, os.path.join(ROOT, "tools", "save"))
+sys.path.insert(0, os.path.join(ROOT, "tests", "fixtures"))
+sys.path.insert(0, os.path.join(ROOT, "tests", "smoke"))
+import fixtures  # noqa: E402
 import savfile  # noqa: E402
+import smoke_run  # noqa: E402
 
 FIXTURES = os.environ.get("FIXTURES_DIR", "/Users/max/Projects/cm0102/test-fixtures")
 HOLIDAY_STEPS = ["2500 click 45 165", "4500 click 150 427 | 199 474", "7000 click 705 572"]
@@ -58,19 +63,27 @@ def permit_rows(path):
 
 
 def play(program, game, save, days, out, keep_fault):
-    env = dict(os.environ, RECOMP_PERMIT_LOG="1")
+    """Loads the save (its human is on a screen with Continue, not the first news), goes on holiday and saves days
+    game days later (RECOMP_SAVE_AFTER_DAYS). Returns (code, log)."""
+    env = {"RECOMP_PERMIT_LOG": "1", "RECOMP_SAVE_AFTER_DAYS": str(days)}
     if keep_fault:
         env["RECOMP_ORIGINAL_FAULTS"] = "keep:permit_loans"
-    else:
-        env.pop("RECOMP_ORIGINAL_FAULTS", None)
     os.makedirs(out, exist_ok=True)
-    steps = os.path.join(out, "steps.txt")
-    with open(steps, "w") as f:
-        f.write("\n".join(HOLIDAY_STEPS) + "\n")
-    folder, name = os.path.dirname(os.path.abspath(save)), os.path.basename(save)
-    return subprocess.Popen([sys.executable, os.path.join(ROOT, "tests", "fixtures", "fixtures.py"), "play", program,
-                             game, name, steps, out, "--dir", folder, "--days", str(days)],
-                            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    user = os.path.join(out, "user")
+    shutil.rmtree(user, ignore_errors=True)
+    os.makedirs(user)
+    shutil.copyfile(save, os.path.join(user, os.path.basename(save)))
+    fixtures.write_settings(user, "classic", [])
+    load = ["wait continue" if s == "wait first-news" else s for s in fixtures.LOAD_STEPS]
+    steps = smoke_run.scaled_steps("classic", out, load) + HOLIDAY_STEPS + ["3000000 quit"]
+    r, _ = fixtures.run(program, game, "classic", user, steps, env, 3600)
+    with open(os.path.join(out, "stderr.txt"), "w") as f:
+        f.write(r.stderr)
+    end = os.path.join(user, smoke_run.SAVE_NAME)
+    if os.path.exists(end):
+        shutil.move(end, os.path.join(out, smoke_run.SAVE_NAME))
+    shutil.rmtree(user, ignore_errors=True)
+    return r.returncode, r.stderr
 
 
 def main(argv):
@@ -82,14 +95,13 @@ def main(argv):
     days = int(arg(argv, "--days", 35))
     keep = arg(argv, "--keep") or tempfile.mkdtemp(prefix="permit-loans-")
     runs = {"fixed": False, "original": True}
-    procs = {k: play(program, game, save, days, os.path.join(keep, k), v) for k, v in runs.items()}
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        done = {k: pool.submit(play, program, game, save, days, os.path.join(keep, k), v) for k, v in runs.items()}
     fails, logs, rows = [], {}, {}
-    for k, p in procs.items():
-        text = p.communicate()[0]
-        log = open(os.path.join(keep, k, "stderr.txt"), errors="replace").read() \
-            if os.path.exists(os.path.join(keep, k, "stderr.txt")) else ""
-        if p.returncode:
-            fails.append(f"{k}: the run failed: {text.strip()[-300:]}")
+    for k, job in done.items():
+        code, log = job.result()
+        if code:
+            fails.append(f"{k}: the program ended with code {code}: {log.strip()[-300:]}")
         if "message box" in log:
             fails.append(f"{k}: a message box: {[x for x in log.splitlines() if 'message box' in x][:1]}")
         logs[k] = collections.Counter(int(m.group(1)) for m in LOG.finditer(log))
@@ -105,8 +117,11 @@ def main(argv):
                      f"original {dict(logs['original'])}")
     for staff, hits in sorted(logs["fixed"].items()):
         f, o = rows["fixed"].get(staff), rows["original"].get(staff)
+        if f is None and o is None:      # the record ended in both runs (0x8c7330, for example a second nationality)
+            print(f"note  staff {staff}: {hits} loan matches played; his permit record ended in both runs")
+            continue
         if f is None or o is None:
-            fails.append(f"staff {staff}: no permit record in an end save")
+            fails.append(f"staff {staff}: no permit record in one end save")
             continue
         line = (f"staff {staff}: {hits} loan matches played; played {o[0]} / {f[0]}, missed {o[1]} / {f[1]} "
                 f"(original / fixed)")

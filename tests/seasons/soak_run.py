@@ -36,7 +36,8 @@ checkpoint save. So a run to 2300 keeps one save a decade. (With --leg-days 365 
 
 A leg of Select All takes about 20 to 60 minutes on a loaded machine (a 2001 game to 2027/28: 27 legs). The script
 starts one game at a time and waits while /Users/max/Projects/cm0102/run-logs/HOLD exists, while 15 or more games
-run on this Mac, or while the load of the last minute is 24 or more.
+run on this Mac, or while the load of the last minute is 24 or more (SOAK_MAX_GAMES and SOAK_MAX_LOAD change the two
+limits).
 """
 import os
 import shutil
@@ -72,10 +73,13 @@ def arg(argv, name, default=None):
 
 
 def wait_for_room():
-    """Waits until the HOLD file is gone, fewer than 15 games run and the load is below 24."""
+    """Waits until the HOLD file is gone, fewer than SOAK_MAX_GAMES games run (default 15) and the load is below
+    SOAK_MAX_LOAD (default 24)."""
+    max_games = int(os.environ.get("SOAK_MAX_GAMES", "15"))
+    max_load = float(os.environ.get("SOAK_MAX_LOAD", "24"))
     while True:
         games = subprocess.run(["pgrep", "-x", "cm0102_recomp"], capture_output=True, text=True).stdout.split()
-        if len(games) < 15 and os.getloadavg()[0] < 24 and not os.path.exists(HOLD):
+        if len(games) < max_games and os.getloadavg()[0] < max_load and not os.path.exists(HOLD):
             return
         time.sleep(30)
 

@@ -1329,7 +1329,8 @@ void rt_squad_twice_repair(void)
  * refuses a longer contract with "Missed too many games" (is_work_permit_granted 0x8c7950: played more than 3 x missed,
  * or fewer than 4 missed). Here a loanee who played is taken off the list as in the original's path for a player who
  * played (0x8c3cb1), with no played game added: a match he played on loan counts neither way. A match on loan that he
- * did not play still counts as missed, as in the original. Called at 0x8c3ba6 with a loan contract found: tm the
+ * did not play still counts as missed, as in the original. Called at 0x8c3ba6 with a loan contract found, for a match
+ * that counts (the flag [esp + 0x14] of 0x8c3a79: a first-team match of a competition, no friendly): tm the
  * transfer manager, staff the player, club the club of the match side. Returns 1 to take him off the list. Logged once
  * a player, every time with RECOMP_PERMIT_LOG=1. */
 uint32_t rt_permit_loan_played(uint32_t tm, uint32_t staff, uint32_t club)
