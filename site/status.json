@@ -3468,6 +3468,16 @@
    "status": "fixed",
    "summary": "A new game with changing rules on played cups whose matches fell before its start date, with made-up winners.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F378",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test of a 2025 start read the wrong report line for the Argentine leagues, the Brazilian regional cups of 2026 and the Finnish League Cup. The game was right.",
+   "version": "0.8.1"
   }
  ],
  "fixed_per_release": [
@@ -3988,7 +3998,7 @@
   "fixed": 314,
   "found": 322,
   "open": 8,
-  "test_tool": 12,
+  "test_tool": 13,
   "turbo_only": 0
  },
  "updated": "2026-12-07"

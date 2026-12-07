@@ -1014,6 +1014,50 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
 
 
 BELOW_ACCEPTED = {}      # row id: True when no_division_below accepted it (the last format_check)
+LATE_NOT_COMPARED = []  # F378: rows of a cup of the cup forms whose edition draws its last step after the run ends
+
+
+def cup_form_last_day(file, edition):
+    """'YYYY-MM-DD' of the last match day of the form of a cup of the cup forms (new_cup_forms.tsv) for an edition,
+    "" when the table has no form: the last date of the last step ("@d.m", "+" for the next year)."""
+    form = None
+    for f, first, _, text, _ in make_format_table.make_new_cup_forms.rows():
+        if f == file and first <= edition:
+            form = text
+    if not form:
+        return ""
+    at = [w for w in form.split("|")[-1].split() if w.startswith("@")]
+    if not at:
+        return ""
+    day = at[-1][1:].split(",")[-1]
+    year = edition + 1 if day.endswith("+") else edition
+    d, m = (int(x) for x in day.rstrip("+").split(".")[:2])
+    return f"{year:04d}-{m:02d}-{d:02d}"
+
+
+def cup_form_line(keys, dates, season, slot, file, line):
+    """The format line of an edition of a cup of the cup forms (season_cup_forms_game.c), F378. Its key is complete only
+    after the draw of its last step: note_form notes it then, under the seasons E - shift and E of its form row, and the
+    set-up of the edition drops the form notes of both. A last step after 1 June (the 2026 Copa Verde, Copa do Nordeste
+    and Copa Sul-Sudeste, finals in June) is drawn after the end line of season E - 1. So the line is the latest of the
+    start and end lines of the season and the start line of the next one that holds edition E in a season of E - shift
+    or E. None when that is the run's last line and the form's last match day comes after it (the run ends first)."""
+    edition = line["year"]
+    shift = 0
+    for f, first, sh, _, _ in make_format_table.make_new_cup_forms.rows():
+        if f == file and first <= edition:
+            shift = sh
+    best = line
+    for at in ((season, "start"), (season, "end"), (season + 1, "start")):
+        x = keys.get((at[0], at[1], slot))
+        if x and x["file"] == file and x["year"] == edition and at[0] in (edition - shift, edition):
+            best = x
+    last = max(dates, key=lambda k: (k[0], k[1] == "end"), default=None)
+    if last and (best["season"], best["phase"]) == last and "form:" not in best["key"]:
+        end = cup_form_last_day(file, edition)
+        if end and dates.get(last) and end > dates[last]:
+            return None
+    return best
 
 
 def no_division_below(c, want, game):
@@ -1049,6 +1093,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
     held_seasons = {s["season"] for s in seasons}
     start = min(held_seasons, default=0)
     keys = {(f["season"], f["phase"], f["slot"]): f for f in FORMAT_LINES if "lost" not in f}
+    dates = {(s["season"], s["phase"]): s.get("date", "") for s in seasons}
+    LATE_NOT_COMPARED.clear()
     by_season_file = collections.defaultdict(list)
     for r in rows:
         for f in row_files(r):
@@ -1086,7 +1132,9 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             continue                                   # waits for a later edition: the rules report's idle
         real = str(r.get("real_season", ""))
         pick = next((x for x in both if real.isdigit() and x["year"] == int(real)), None)
-        if file in CALENDAR_START_FILES:
+        if file in CALENDAR_START_FILES and pick is None:
+            # F378: only a winter row (real "2016–17") plays edition Y. A calendar-year row Y (real Y + 1) is edition
+            # Y + 1 (season_arg_cal_row, season_arg_cal.c: SEASON_ARG_YEAR plays row E - 1), which the real pick finds.
             pick = next((x for x in both if x["year"] == r["season"]), pick)
         if pick is None and real.isdigit() and t["kind"] == "league" and file not in CALENDAR_START_FILES:
             continue                                   # the edition of a calendar league row is not in the report (yet)
@@ -1094,6 +1142,11 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             continue                                   # the season has no end line in the report (yet)
         pick = pick or phases["end"]
         line = keys.get((season, pick["phase"], slot))
+        if file in make_format_table.make_new_cup_forms.KEYS and line is not None:
+            line = cup_form_line(keys, dates, season, slot, file, line)
+            if line is None:
+                LATE_NOT_COMPARED.append(r["id"])
+                continue                               # the run ends before the edition's last step (F378)
         game = line["key"] if line else "(no format line)"
         words = game.split()
         if words and words[0] == "table" and live[(season, file)] >= 2:
@@ -1146,6 +1199,9 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
               and t["shape"] not in FORMAT_SKIP and nation_in(t["nation"], nations) and t["row"] not in seen]
     lines.append(f"  not compared: {len(absent)} rows with no competition of their edition in the game, or no end "
                  f"line yet (the rules report checks the competitions)")
+    if LATE_NOT_COMPARED:
+        lines.append(f"  not compared: {', '.join(sorted(set(LATE_NOT_COMPARED)))}: the run ends before the last step "
+                     f"of the edition (its form is noted at that draw)")
     counts = collections.Counter(x[0] for x in seen.values())
     lines.insert(0, f"format rows compared: {len(seen)} (ok {counts['ok']}, open {counts['open']}, accepted "
                     f"{counts['accepted']}, failed {counts['FAIL']}); open rows of the run: {len(open_rows)} in "
@@ -1383,6 +1439,49 @@ def format_self_test():
                            (short.replace(",K2l1P", ""), 2012, False), (short + " title:8", 2012, False)):
         if make_format_table.make_new_cup_forms.short_ok("Argentina", "cup", 2012, key, start) != ok:
             bad.append(f"short_ok({key!r}, {start}) is not {ok}")
+    # F378: the lines of a 2025 start. A calendar-year Argentine row 2025 (real 2026) is edition 2026, the end line;
+    # the start line holds edition 2025 (row 2024) with no note of its own.
+    def lines_of(file, slot, lines, dates=None):
+        FORMAT_LINES.clear()
+        seasons, comps = [], []
+        for season, phase, year, key in lines:
+            if (season, phase) not in [(s["season"], s["phase"]) for s in seasons]:
+                seasons.append({"season": season, "phase": phase, "date": (dates or {}).get((season, phase), "")})
+            comps.append({"season": season, "phase": phase, "slot": slot, "file": file, "year": year, "name": "x"})
+            FORMAT_LINES.append({"season": season, "phase": phase, "slot": slot, "file": file, "year": year,
+                                 "key": key})
+        return seasons, comps
+
+    stages = "stages form:leveltab.1en tiebreak title:16"
+    s, c = lines_of("arg_prm", "t63", [(2025, "start", 2025, "table"), (2025, "end", 2026, stages)])
+    if any("arg-usa-25" in x for x in fc(s, c, rows)[0]):
+        bad.append(f"arg_prm 2025/26 with stages at the end line (edition 2026) fails: {fc(s, c, rows)[0]}")
+    s, c = lines_of("arg_prm", "t63", [(2025, "start", 2025, stages), (2025, "end", 2026, "table")])
+    if not any("arg-usa-25" in x for x in fc(s, c, rows)[0]):
+        bad.append("arg_prm 2025/26 with a table at the end line (edition 2026) passes")
+    # A cup of the cup forms whose last step comes after 1 June (the Copa Verde of 2026, final 4 and 7 June): the
+    # start line of the next season holds the edition's key; the end line still has the old edition's rounds.
+    dates = {(2025, "start"): "2025-07-12", (2025, "end"): "2026-06-01", (2026, "start"): "2026-08-01",
+             (2026, "end"): "2027-06-01"}
+    verde = [(2025, "start", 2025, "cup rounds:9"), (2025, "end", 2026, "cup rounds:9"),
+             (2026, "start", 2026, "cup form:K2l2Po rounds:1"), (2026, "end", 2027, "cup form:K2l2Po rounds:1")]
+    s, c = lines_of("new_bra_verde", "t486", verde, dates)
+    if any("bra-268" in x for x in fc(s, c, rows)[0]):
+        bad.append(f"Copa Verde 2026 complete at the 2026 start line fails: {fc(s, c, rows)[0]}")
+    s, c = lines_of("new_bra_verde", "t486", verde[:2] + [(2026, "start", 2026, "cup rounds:9")] + verde[3:], dates)
+    if not any("bra-268" in x for x in fc(s, c, rows)[0]):
+        bad.append("Copa Verde 2026 with no form at the 2026 start line passes")
+    # The run's last line: the Copa do Nordeste of 2028 (final in June) is not compared, and is listed; an edition
+    # whose last step lies before the line is compared.
+    s, c = lines_of("new_bra_nordeste", "t272", [(2027, "start", 2027, "cup"), (2027, "end", 2028, "cup rounds:3")],
+                    {(2027, "start"): "2027-08-01", (2027, "end"): "2028-06-01"})
+    failed, got = fc(s, c, rows)
+    if any("bra-243" in x for x in failed) or not any("bra-243" in x and "last step" in x for x in got):
+        bad.append(f"Copa do Nordeste 2028 (final after the run) fails or is not listed: {failed} {got}")
+    s, c = lines_of("new_fin_lge_cup", "t489", [(2027, "start", 2027, "cup"), (2027, "end", 2028, "cup")],
+                    {(2027, "start"): "2027-08-01", (2027, "end"): "2028-06-01"})
+    if not any("new_fin_lge_cup" in x for x in fc(s, c, rows)[0]):
+        bad.append("Liigacup 2028 (final in March) with no form at the run's last line passes")
     for text in bad:
         print("FAIL  " + text)
     print("PASS" if not bad else f"FAILED: {len(bad)}")
