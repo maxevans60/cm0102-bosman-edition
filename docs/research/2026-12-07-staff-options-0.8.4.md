@@ -34,3 +34,13 @@ change is one branch of `staff_can_take_job` 0x4cb990 (stdcall job, staff; ret 8
 
 The issue text says the player's manager gets scout job offers. The game has no scout job for a human manager, and the
 patcher's change is the one above. This build follows the patcher (decision for Max).
+
+## Checks
+
+- `tests/smoke/same_save_views.py --check staff`: the manager's profile with the option on, off and on again, and the
+  chairman's profile with the option on and with `RECOMP_TEST_CHAIRMAN_VIEWS=link` (his name a link, no views drawn).
+  Opening any staff profile changes later days of the game, so both chairman runs open his profile. Only the five
+  layout parts may differ.
+- `smoke_run.py --same-save` runs `staff-attributes-on`, `staff-attributes-off`, `scout-role-on` (a new game with it on
+  has only the part `bosman_rules.dat` more) and `scout-role-off`, and the match check runs `staff-attributes-on` and
+  `staff-attributes-off`.
