@@ -265,6 +265,7 @@ static const SuperClubs *super_clubs_of(const char *file, int edition)
 static int game_day(void);
 
 static const SeasonCompDef *making;     /* the def whose constructor runs */
+static SeasonSuperKept kept;            /* F376: the clubs of new_before for the picker that follows */
 
 const char *season_new_cups_making(void) { return making ? making->file : NULL; }
 
@@ -784,11 +785,15 @@ int season_new_cups_teams(uint32_t cup, const char *file)
     if (season_cup_form_is(file)) return season_cup_forms_teams(cup, file);
     int edition = (int16_t)rd16(g_mem, cup + CUP_YEAR);
     uint32_t clubs[32];
-    int n = pick_clubs(file, edition, rd32(g_mem, cup + 4), clubs);
+    /* F376: the clubs that the before hook of this season change picked (new_before), so that its decision to play
+     * the edition and the list agree. */
+    int n = season_super_take(&kept, cup, edition, clubs);
+    if (n < 0) n = pick_clubs(file, edition, rd32(g_mem, cup + 4), clubs);
     if (rt_unwinding) return 0;
     if (n < 2) {
-        /* The list of the last edition stays (the module makes no cup without its clubs, new_make). */
-        fprintf(stderr, "recomp: new cups: %s %d: %d clubs found, the last list stays\n", file, edition, n);
+        /* No new list. In a season change start_new_season (0x65fc90) freed the list (0x65fcaa) and zeroed +0xa7
+         * (0x65fcb2) before this picker (0x65fd40), so the cup has none: new_before skips such a season. */
+        fprintf(stderr, "recomp: new cups: %s %d: %d clubs found, no new list\n", file, edition, n);
         return 0;
     }
     put_list(cup, clubs, n);
@@ -1174,8 +1179,16 @@ static void new_before(const SeasonChange *c)
     /* 0.7.4 slice 25: a super cup of super_clubs whose clubs the season does not give (the Croatian Super Cup when one
      * club won the league and the cup, or a division that the game no longer holds) is not played that season. The
      * league and the cup of each such cup end before its entry's season change, so their history rows are those
-     * of the season just ended. Without this, start_new_season kept the clubs of the last edition (the picker
-     * keeps the list when it finds no clubs). */
+     * of the season just ended. Without this, start_new_season played the edition with no clubs.
+     * F376: start_new_season (ItaSuper 0x65fc90) frees the team list (+0xa7, 0x65fcaa) and zeroes it (0x65fcb2)
+     * before it calls the picker (0x65fd40), so a picker that finds no clubs leaves the cup with no list, and the
+     * next save stops at the box "Cup..cpp 5246" (Cup::save_cup_to_disk 0x5210f0 tests +0xa7 at 0x5211a2). The
+     * picker's own pick could differ from this one: comp_util_get_latest_placed_club 0x4afd80 sorts the whole
+     * history table in place with qsort (0x4afd9b, compare 0x540780: record, then year only), so each call can put
+     * the rows of one record and year (the Argentine Primera holds three rows of 2013) in another order and give
+     * another winner and runner-up. In the 2010 format game the pick here found two clubs and the picker's pick, on
+     * the same table, found the champion as its own runner-up ("no second club"). So this pick is kept and the
+     * picker takes it. */
     if (held == 1 && super_clubs_of(c->file, c->season)) {
         const SeasonNewCup *f = played_format(c->file, c->season);
         uint32_t clubs[32];
@@ -1183,6 +1196,7 @@ static void new_before(const SeasonChange *c)
         int n = f && f->clubs >= 2 ? pick_clubs(c->file, c->season, rd32(g_mem, c->comp + 4), clubs) : 0;
         if (rt_unwinding) return;
         cpu = saved;
+        if (n >= 2) season_super_keep(&kept, c->comp, c->season, clubs, n);
         if (n < 2) {
             season_change_skip();
             fprintf(stderr, "recomp: new cups: %s is not played in %d: its clubs are not found (a double, or a "
@@ -1205,6 +1219,7 @@ static void new_before(const SeasonChange *c)
  * was played, had not been). */
 static void new_after(const SeasonChange *c)
 {
+    if (kept.cup == c->comp) kept.cup = 0;              /* F376: a kept pick lasts one start_new_season only */
     if (!season_game() || !new_file(c->file)) return;
     int s = c->season, e = s;
     /* 0.7.4 slice 26: a cup of a form starts on its own day, and its news goes with the change of its entry. */

@@ -434,6 +434,20 @@ static void super_cups(void)
     CHECK(season_super_two_pick(1, 2, 0, 0, 0, out) == 2 && out[1] == 2, "no cup winner in the game: the league runner-up");
     CHECK(season_super_two_pick(0, 2, 3, 4, 0, out) == 0, "no champion: not played");
     CHECK(season_super_two_pick(1, 0, 0, 0, 0, out) == 0, "no second club: not played");
+
+    /* F376: the before hook's pick goes to the picker of the same cup and edition, once. The 2010 format run saved
+     * on 29 January 2014 with no team list on the Supercopa Argentina 2013: the before hook found two clubs, the
+     * picker after it none ("no second club"), and the save stopped at Cup..cpp 5246. */
+    SeasonSuperKept kept = {0};
+    uint32_t two[2] = {0x71ced938u, 0x71d99a29u}, got[32] = {0};
+    season_super_keep(&kept, 0x7a539100u, 2013, two, 2);
+    CHECK(season_super_take(&kept, 0x7a5391a0u, 2013, got) == -1, "another cup takes nothing");
+    CHECK(season_super_take(&kept, 0x7a539100u, 2013, got) == 2 && got[0] == two[0] && got[1] == two[1],
+          "the picker takes the before hook's two clubs");
+    CHECK(season_super_take(&kept, 0x7a539100u, 2013, got) == -1, "a kept pick is taken once");
+    season_super_keep(&kept, 0x7a539100u, 2013, two, 2);
+    CHECK(season_super_take(&kept, 0x7a539100u, 2014, got) == -1, "another edition takes nothing");
+    CHECK(season_super_take(&kept, 0x7a539100u, 2013, got) == -1, "and clears the kept pick");
 }
 
 int main(int argc, char **argv)
