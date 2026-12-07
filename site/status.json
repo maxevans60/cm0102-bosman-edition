@@ -3448,6 +3448,16 @@
    "status": "fixed",
    "summary": "Opening the Options box and clicking its tabs could change the addresses stored in the club and staff history of a save.",
    "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F374",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Two expected files of the rules report were out of date after fixes of 0.8.1 and 0.8.2; the test files are updated.",
+   "version": "0.8.1"
   }
  ],
  "fixed_per_release": [
@@ -3968,7 +3978,7 @@
   "fixed": 313,
   "found": 321,
   "open": 8,
-  "test_tool": 11,
+  "test_tool": 12,
   "turbo_only": 0
  },
  "updated": "2026-12-07"
