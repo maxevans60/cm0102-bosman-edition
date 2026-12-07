@@ -22,18 +22,21 @@ hidden. The Transfer tab of a human manager stays grey (0x874c03).
 
 ## Scout role (issue 234, rule option `scout_role_offers`)
 
-The fan patcher's "Scout Role Offer" note says: assistant managers and coaches can be offered the scout role. Its
-change is one branch of `staff_can_take_job` 0x4cb990 (stdcall job, staff; ret 8).
+The fan patcher's "Scout Role Offer" (in its default patches since v2.27) lets a player offer the scout role to any
+staff member except a physio. Max confirmed on 7 December that issue 234 is that patch. Our code is our own: one
+branch of `staff_can_take_job` 0x4cb990 (stdcall job, staff; ret 8).
 
 | Function | Address | What it does | What we change |
 |---|---|---|---|
-| `staff_can_take_job` | 0x4cb990 | Case of job 9 (0x4cba47, table 0x4cbaf4): yes only for a scout (+0x3d of 9, 0x4cba64) with a non-player record who is 28 or older (+0x18) | Yes also for an assistant manager (6) or a coach (8), with the same tests |
+| `staff_can_take_job` | 0x4cb990 | Case of job 9 (0x4cba47, table 0x4cbaf4): yes only for a scout (+0x3d of 9) with a non-player record (+0x69). It compares the age +0x18 with 28 at 0x4cba5e, but both branches end in the same job test (0x4cba64, and 0x4cbae2 to 0x4cb9f3), so the original has no age limit for the role | Yes for every person with a non-player record, except a physio: club job +0x3d or nation job +0x28 of 10, the two fields that the physio case 0x4cbabf reads (`scout_role_rule.c`) |
 | Offer Contract screens | 0x4dd0f0, 0x4dd6c0, 0x4e2280 | Ask 0x4cb990 for each job from 0 to 15 to make the Job Description list | None |
 | `contract_manager_get_offer_job` | 0x4d44e0 | Asks only about a person's own club and nation jobs | None: never asks about the scout role of a non-scout |
 | 0x7ab340 | 0x7ab9f2 | Passes no person, so the scout case says no (0x4cba4d) | None |
 
-The issue text says the player's manager gets scout job offers. The game has no scout job for a human manager, and the
-patcher's change is the one above. This build follows the patcher (decision for Max).
+The first build of this branch allowed only assistant managers and coaches of 28 or older. The 28 came from the
+compare at 0x4cba5e, which decides nothing, so the limit is gone. ctest `scout_role` checks a physio (no Scout row),
+a coach who is his nation's physio (none), and a coach, an assistant manager, a managing director, a player and staff
+member, a scout and a staff member out of work (a Scout row each).
 
 ## Checks
 

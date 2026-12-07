@@ -136,7 +136,7 @@ int main(void)
     CHECK(strstr(get(), "\nstaff_attributes = off\n") != NULL);
     CHECK(strstr(get(), "# staff_attributes = on shows the Profile tab of human managers") != NULL);
     CHECK(strstr(get(), "\nscout_role_offers = off\n") != NULL);
-    CHECK(strstr(get(), "# scout_role_offers = off|on (Scout role for assistants and coaches).") != NULL);
+    CHECK(strstr(get(), "# scout_role_offers = off|on (Scout role for all staff but physios).") != NULL);
     CHECK(strstr(get(), "squad_numbers_99 = on lets a new game keep database squad numbers") != NULL);
     CHECK(strstr(get(), "online_play = on shows online games in the game list") != NULL);
     CHECK(strstr(get(), "\nseason = 2001/02\n") != NULL);
