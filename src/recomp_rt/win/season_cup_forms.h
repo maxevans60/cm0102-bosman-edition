@@ -165,6 +165,15 @@ typedef struct {
     int stages;
 } CupFormPlan;
 int season_cup_form_plan(const CupForm *f, const int *fresh, CupFormPlan *out);
+/* 1 when the new clubs of each step (fresh[i]) can play the form: each group stage gets its clubs (a step of one table
+ * all of them; groups at least half and two a group), the last step is played, and there are 4 clubs or more (n), or
+ * the first step takes its clubs from another cup. */
+int season_cup_form_can_play(const CupForm *f, const int *fresh, int n);
+/* The region of a step's state places (S sources): every state that one of them names, as one source of kind S with
+ * the count 0. A state with fewer clubs in the game than its places (the Piauí of a database of 2016 holds one club,
+ * the Copa do Nordeste of 2026 gives it two) fills the rest from the region. Returns its state count, 0 when the step
+ * has no S source or names one state only. */
+int season_cup_form_region(const CupFormStep *s, CupFormSrc *out);
 /* The ties of a knockout round of `want` clubs with `have`: the next round gets as many clubs as the real one, the
  * clubs that are in no tie have a bye. */
 int season_cup_form_ties(int want, int have);

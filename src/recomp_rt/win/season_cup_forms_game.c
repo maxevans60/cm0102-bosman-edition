@@ -532,6 +532,7 @@ static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Pick
                     if (earned) got = take_real(k, p, real, s, i, got);
                     for (uint32_t c; got < s->count && !rt_unwinding && (c = fill_club(k, p, real, s)) != 0;)
                         got += take(p, c, i);
+                    p->got[i][x] = (int16_t)got;
                     break;
                 case 'H':
                     take(p, placed(rec, 0), i);
@@ -545,6 +546,20 @@ static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Pick
                     for (uint32_t c; got < s->count && (c = fill_club(k, p, real, s)) != 0;) got += take(p, c, i);
                 }
             }
+    /* A state with fewer clubs in the game than its places (F326: the Piauí of a database of 2016 holds one club, and
+     * the Copa do Nordeste of 2026 gives it two): its other places go to the best free clubs of the step's region, the
+     * states of all its places, after every source has taken its own clubs. Without them the edition could never
+     * start, and the cup held its last edition for good. */
+    for (int i = f->steps - 1; i >= 0 && !rt_unwinding; i--) {
+        CupFormSrc wide;
+        if (!season_cup_form_region(&f->step[i], &wide)) continue;
+        for (int x = 0; x < f->step[i].srcs && !rt_unwinding; x++) {
+            const CupFormSrc *s = &f->step[i].src[x];
+            if (s->kind != 'S' || !season_cup_form_fresh(s)) continue;
+            for (uint32_t c; p->got[i][x] < s->count && !rt_unwinding && (c = fill_club(k, p, real, &wide)) != 0;)
+                p->got[i][x] = (int16_t)(p->got[i][x] + take(p, c, i));
+        }
+    }
     return rt_unwinding ? 0 : p->n;
 }
 
@@ -553,16 +568,8 @@ static int pick(const char *file, int year, const CupForm *f, uint32_t rec, Pick
 static int can_play(const CupForm *f, const Picks *p)
 {
     int fresh[CUP_FORM_STEPS] = {0};
-    CupFormPlan plan;
     for (int c = 0; c < p->n; c++) fresh[p->step[c] - 1]++;
-    season_cup_form_plan(f, fresh, &plan);
-    for (int i = 0; i < f->steps; i++) {
-        const CupFormStep *s = &f->step[i];
-        int n = plan.clubs[i];
-        if (s->kind == 'G' ? n < 2 * s->groups || 2 * n < s->real : s->kind != 'K' && n < s->real) return 0;
-    }
-    if (plan.slot[f->steps - 1] < 0) return 0;
-    return p->n >= 4 || f->step[0].src[0].kind == 'C';
+    return season_cup_form_can_play(f, fresh, p->n);
 }
 
 int season_cup_forms_ready(const char *file, int edition, uint32_t rec)

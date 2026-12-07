@@ -27,6 +27,9 @@ int season_playoffs_season_now(uint32_t obj, const char *file);
 int season_playoffs_on(void);
 /* The semi-finals of the play-off of six before Cup::draw_round 0x51c410 builds them (item 273). */
 void season_playoffs_draw_round(uint32_t cup, int round);
+/* Before Cup::draw_round 0x51c410: 1 when a round of a play-off stage of this kind waits a day for the ties of the round
+ * before (F327); its dates and those of the later rounds are a day on, and the draw must not run today. */
+int season_playoffs_round_waits(uint32_t cup, int round);
 
 /* The play-off winners that the rules row of file and season sends up although this kind plays no play-off for
  * them: 2 for 4 places just below the direct places in two ties whose winners both go up (Série B from 2025:

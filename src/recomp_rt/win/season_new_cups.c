@@ -1065,7 +1065,8 @@ RT_WRAP(0051c410, new_cups_draw_round)
         set = !drawn && home_draw(cup, round);
         cpu = saved;
     }
-    if (season_ned_playoff_round_waits(cup, round) || season_europe_po_round_waits(cup, round)) {   /* 0.6.2 item 307 */
+    if (season_ned_playoff_round_waits(cup, round) || season_europe_po_round_waits(cup, round) ||  /* 0.6.2 item 307 */
+        season_playoffs_round_waits(cup, round)) {                                                   /* F327 */
         rt_ret_stdcall(0, 1);
         return;
     }
