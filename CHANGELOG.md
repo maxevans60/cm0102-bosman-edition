@@ -2,6 +2,24 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.2 (pre-release)
+
+This release makes days pass faster again with the same game and fixes faults in long games, loans, work permits, fitness after the league season, old saves and some cups of older databases.
+
+- Days pass faster and the game makes the same decisions. Parts of the match engine, team selection and the AI transfer search now run as native code. On a Mac, 60 days of a season with every nation loaded took 319 seconds in 0.8.1 and take 267 seconds in 0.8.2, with the same save at the end.
+- The Copa Sul-Sudeste no longer stops at the end of 2027/28 and holds up the Brazilian league.
+- Gold Cup qualifying of 2024 and 2026 draws every tie, so no nation gets a bye.
+- Players of a club that still has a final or play-off after its league season ends keep training until the club's last match. Before, they lost fitness as if on holiday (issue 225).
+- A player on loan keeps his work permit renewal. The matches he played on loan counted as missed games (issue 203).
+- With hidden attributes on and attribute groups off, the player profile keeps the original's layout (issue 227).
+- A save of 0.7.3 or older with the MLS season in the original's form no longer stops with an error at the MLS All-Star game of 2030 (issue 207).
+- A loan line to a club with no nation in the December 2025 database no longer puts a player twice in one squad and shows the match_man..cpp 1225 box (issue 132). A save that already holds a player twice in one squad is repaired when it loads.
+- Virtual players leave AI squads after a transfer. They could show the Database..cpp 6390 box at a save.
+- The history of a competition with no stats, such as the Spanish Lower Division, opens without the file_llist..CPP 554 box.
+- The J1 and J2 leagues no longer stop after 2022 when a J2 play-off semi-final moves past the draw of the final.
+- In games of older databases, the Copa do Nordeste goes on after 2025, and the AFC Champions League Two of 2026/27 fills all its places.
+- The rules table says that the Copa de la Liga Profesional was not held in 2026/27 and 2027/28.
+
 ## 0.8.1 (pre-release)
 
 This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships, loans from the season databases and an old save of the OFC Nations Cup 2008.

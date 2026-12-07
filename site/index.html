@@ -326,6 +326,29 @@ a { color: inherit; }
   </div>
 </section>
 
+<section class="screen" id="news-082" aria-labelledby="news-082-title">
+  <div class="inner">
+    <h2 class="bar" id="news-082-title">New in <em>0.8.2</em></h2>
+    <p class="lead" data-in>This release makes days pass faster again with the same game and fixes faults in long games, loans, work permits, fitness after the league season, old saves and some cups of older databases. Version 0.8.2 came out in December 2026.</p>
+    <div class="preview">
+      <div class="release">
+        <div class="panel" data-in>
+          <h3 class="sub">What it changes</h3>
+          <ul class="adds">
+            <li>Faster days with the same game. On a Mac, 60 days with every nation loaded take 267 seconds, where 0.8.1 took 319.</li>
+            <li>The Copa Sul-Sudeste no longer stops at the end of 2027/28, and Gold Cup qualifying of 2024 and 2026 gives no nation a bye.</li>
+            <li>Players of a club with a final after its league season keep training until the last match.</li>
+            <li>A player on loan keeps his work permit renewal.</li>
+            <li>Fewer error boxes: a player twice in one squad, virtual players after a transfer, the history of a competition with no stats, and the MLS All-Star game in an old save.</li>
+            <li>The J1 and J2 leagues, the Copa do Nordeste and the AFC Champions League Two go on in long games.</li>
+            <li>Saves from 0.8.0 and 0.8.1 load in 0.8.2.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="screen" id="news-081" aria-labelledby="news-081-title">
   <div class="inner">
     <h2 class="bar" id="news-081-title">New in <em>0.8.1</em></h2>
@@ -626,6 +649,7 @@ a { color: inherit; }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.2</b> (December 2026): faster days with the same game, and fixes for long games, loans, work permits, fitness after the league season, old saves and some cups of older databases.</li>
         <li><b>0.8.1</b> (December 2026): faster days with the same game, the MLS format of 2027/28, a custom database found one or two folders down, and fixes for later start seasons, Brazilian state championships, loans from the season databases and an old OFC Nations Cup 2008 save.</li>
         <li><b>0.8.0</b> (3 December 2026): a Rules tab with 37 rule options, inflation, real new players, a Quick result button and a Faster commentary step, new attribute colours and many screen options, the N key for the next unread news item, and the real league, play-off and cup formats of many nations.</li>
         <li><b>0.7.3</b> (20 November 2026): real promotion and relegation places in more nations, clubs that join and leave MLS and the A-League, the Swedish Division 1 in two groups, the Belgian and Dutch play-offs, league phase pots, squad numbers from 1 to 99, corrected competition history and hosts, and fixes to the news, Save Game and history screens.</li>
@@ -702,15 +726,15 @@ a { color: inherit; }
         <p>Every instruction of the original Windows program is translated into C and compiled for your machine. No emulator runs underneath, so the match engine and the rest of the game are the ones from 2002.</p></details>
       <details><summary>Where are my saved games?</summary>
         <p>On a Mac: <code>~/Library/Application Support/cm0102</code>. On Windows: <code>%APPDATA%\cm0102</code>. On Linux: <code>~/.local/share/cm0102</code>. A new release does not change this folder. Older copies of each save are in the <code>backups</code> folder inside it.</p></details>
-      <details><summary>Can I open a saved game of 0.8.1 in an older version?</summary>
-        <p>No. A saved game of 0.8.0 or 0.8.1 does not go back to an older version, and a season game can show an error box there. Saves from 0.8.0 load in 0.8.1. Saves from 0.7.2 and 0.7.3 load with every rule option off.</p></details>
+      <details><summary>Can I open a saved game of 0.8.2 in an older version?</summary>
+        <p>No. A saved game of 0.8.0, 0.8.1 or 0.8.2 does not go back to an older version, and a season game can show an error box there. Saves from 0.8.0 and 0.8.1 load in 0.8.2. Saves from 0.7.2 and 0.7.3 load with every rule option off.</p></details>
       <details><summary>What are rule options?</summary>
         <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real new players. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life, so one save keeps one set of rules. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3.</p></details>
       <details><summary>Does inflation change my wages?</summary>
         <p>Only with the <code>inflation</code> rule option on. Wages, fees and club income then grow each July by a table of the real growth. A new game gives the database wages of players and staff the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database stays as it is.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.1?</summary>
+      <details><summary>Which settings can I change in version 0.8.2?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. The defaults are:</p>
         <ul>
           <li><code>display = widescreen</code> draws the game at 1280 × 800, and <code>classic</code> at 800 × 600.</li>
