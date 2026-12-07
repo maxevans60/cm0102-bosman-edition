@@ -315,6 +315,23 @@ int season_super_two_pick(uint32_t a, uint32_t a_ru, uint32_t b, uint32_t b_ru, 
     return 2;
 }
 
+void season_super_keep(SeasonSuperKept *k, uint32_t cup, int edition, const uint32_t *clubs, int n)
+{
+    if (n < 0) n = 0;
+    if (n > 32) n = 32;
+    k->cup = cup, k->edition = edition, k->n = n;
+    for (int i = 0; i < n; i++) k->clubs[i] = clubs[i];
+}
+
+int season_super_take(SeasonSuperKept *k, uint32_t cup, int edition, uint32_t *clubs)
+{
+    if (!cup || k->cup != cup) return -1;
+    k->cup = 0;
+    if (k->edition != edition) return -1;
+    for (int i = 0; i < k->n; i++) clubs[i] = k->clubs[i];
+    return k->n;
+}
+
 int season_new_cup_late(int day, int entry_day, int edition, int year, int held)
 {
     return day == SEASON_NEW_CUP_LATE_DAY && entry_day != day && edition < year && held == 1;

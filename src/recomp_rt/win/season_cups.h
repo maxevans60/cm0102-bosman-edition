@@ -405,6 +405,19 @@ typedef struct {
  * edition is not played (no first club, no second club, or a double with NEW_CUP_DOUBLE_NOT_PLAYED). */
 int season_super_two_pick(uint32_t a, uint32_t a_ru, uint32_t b, uint32_t b_ru, unsigned extra, uint32_t out[2]);
 
+/* F376: the clubs that the before hook of a super cup's season change picked (season_new_cups.c, new_before), for the
+ * team picker of the start_new_season that follows. One pick decides both whether the edition is played and its
+ * clubs. keep stores n clubs (32 at most) of cup and edition; take gives them once, for the same cup and edition
+ * only, and returns their count, or -1 when none are kept for that cup and edition (the store is cleared either way
+ * when the cup matches). Pure. */
+typedef struct {
+    uint32_t cup;
+    int edition, n;
+    uint32_t clubs[32];
+} SeasonSuperKept;
+void season_super_keep(SeasonSuperKept *k, uint32_t cup, int edition, const uint32_t *clubs, int n);
+int season_super_take(SeasonSuperKept *k, uint32_t cup, int edition, uint32_t *clubs);
+
 /* The format of an edition, or NULL (no format: before the first, or a file that is not a new cup). */
 const SeasonNewCup *season_new_cup(const char *file, int edition);
 
