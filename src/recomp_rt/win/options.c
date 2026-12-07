@@ -103,12 +103,15 @@ static const OptionDef defs[OPT_COUNT] = {
     [OPT_SQUAD_COLUMNS] = {"squad_columns", KIND_ENUM, "two", "two|three",
         "squad_columns = three lists the players of the Position(s) squad view in three columns instead of two (widescreen only)."},
     /* 0.8.0 slice 21 (issue 122): read when a profile is built (groups.c). */
-    [OPT_HIDDEN_ATTRIBUTES] = {"hidden_attributes", KIND_SWITCH, "off", NULL,
-        "hidden_attributes = on adds a button to the attribute table of the profile. It shows a second page with the attributes that the original hides (injury proneness, consistency, ambition, loyalty and others). With attribute_groups = off the first page keeps the original's layout."},
+    [OPT_HIDDEN_ATTRIBUTES] = {"hidden_attributes", KIND_ENUM, "off", "off|page|column",
+        "hidden_attributes = page adds a button to the attribute table of the profile. It shows a second page with the attributes that the original hides (injury proneness, consistency, ambition, loyalty and others). column shows eleven of them in a fourth column beside the others. With attribute_groups = off the profile keeps the original's layout. An old on means page."},
     [OPT_CLEAN_SHEETS] = {"clean_sheets", KIND_SWITCH, "off", NULL,
         "clean_sheets = on counts the clean sheets of goalkeepers from now on and shows them in the column CS of their statistics, in place of the shots on target percentage. The counts go into the saved game."},
     [OPT_SCOUT_RATING] = {"scout_rating", KIND_SWITCH, "off", NULL,
         "scout_rating = on keeps the stars of the last scout report on each player from now on and shows them on the profile. The ratings go into the saved game."},
+    /* 0.8.4 (issue 231): read when a profile is built (ability.c). */
+    [OPT_SHOW_ABILITY] = {"show_ability", KIND_SWITCH, "off", NULL,
+        "show_ability = on shows the current ability and the potential ability of a player (1 to 200) after the Born line of his profile. The original shows neither."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},
@@ -153,12 +156,13 @@ static int parse_enum(const char *list, const char *v)
 }
 
 /* A word of an option that was a switch before and is a choice now: on gives the old look. attribute_colours
- * was a switch up to 0.7.x, so its on, yes and true read as bosman and its off, no and false as off. */
+ * was a switch up to 0.7.x, so its on, yes and true read as bosman and its off, no and false as off. hidden_attributes
+ * was a switch up to 0.8.3: its on reads as page, the second page of 0.8.0. */
 static void legacy_word(int id, char *word)
 {
-    if (id != OPT_ATTRIBUTE_COLOURS) return;
+    if (id != OPT_ATTRIBUTE_COLOURS && id != OPT_HIDDEN_ATTRIBUTES) return;
     int on = parse_switch(word);
-    if (on >= 0) snprintf(word, TEXT_MAX, "%s", on ? "bosman" : "off");
+    if (on >= 0) snprintf(word, TEXT_MAX, "%s", !on ? "off" : id == OPT_HIDDEN_ATTRIBUTES ? "page" : "bosman");
 }
 
 /* A rule option of off and on takes the words of a switch too. */

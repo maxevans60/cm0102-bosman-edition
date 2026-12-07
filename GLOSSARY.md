@@ -463,7 +463,7 @@ The player profile's attributes in Technical, Mental and Physical columns with h
 _Avoid_: attribute categories, sections
 
 **Hidden value**:
-A player value in the data that no screen of the original shows, such as current ability or potential ability. No feature shows it or feeds it into a shown number.
+A player value in the data that no screen of the original shows, such as current ability or potential ability. Only the options `hidden_attributes` and `show_ability` (both off by default) show such values, on the player profile. No feature feeds one into a shown number.
 _Avoid_: secret attribute, intrinsic (for the whole set)
 
 **Printout**:

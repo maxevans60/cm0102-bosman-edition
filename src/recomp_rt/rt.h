@@ -855,6 +855,12 @@ uint32_t rt_full_player_search_shown(uint32_t passed);
 uint32_t rt_groups_cells(uint32_t esp);
 uint32_t rt_groups_table(void);
 uint32_t rt_groups_count(void);
+uint32_t rt_groups_last_column(void);
+uint32_t rt_groups_last_value_column(void);
+uint32_t rt_groups_area_columns(void);
+uint32_t rt_groups_loan_x(uint32_t x);
+/* Current and potential ability after the Born line of the profile (0.8.4 issue 231, win/ability.c). */
+void rt_profile_ability(uint32_t staff);
 
 /* Network screens in Widescreen mode (0.7.0 item 212, win/net_scale.c, tools/recomp/net_scale.py): a coordinate of
  * this screen as a classic one and back, and the four words of a widget move, at these addresses, widened to this

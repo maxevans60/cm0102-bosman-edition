@@ -4,6 +4,7 @@
 #define RECOMP_GROUPS_LAYOUT_H
 
 #define GROUP_COLUMNS 3
+#define GROUP_COLUMNS_MAX 4      /* the fourth column of hidden_attributes = column (issue 232) */
 #define GROUP_ROWS 13            /* the rows of a column with heading rows (the original has 12) */
 
 /* The kinds of cell. 1 to 31 are the attribute numbers of the game's getter (names: 0x5428a0), in
@@ -28,6 +29,8 @@ enum {
     CELL_VERSATILITY, CELL_DIRTINESS, CELL_HEAD_HIDDEN, CELL_HEAD_PERSONALITY,
     /* The button cells of the two pages. */
     CELL_BUTTON_HIDDEN, CELL_BUTTON_ATTRIBUTES,
+    /* Two more hidden attributes of the player data, for the fourth column (issue 232). */
+    CELL_CORNERS, CELL_PENALTIES,
     /* The game's own cells in its table order (issue 227): CELL_TABLE + i is cell i of the build's table, which holds
      * the 31 attributes sorted by name in the chosen language, then the five rows. */
     CELL_TABLE
@@ -37,7 +40,8 @@ enum {
 #define GROUP_TABLE_ROWS 12      /* the original shares them out over three columns of 12 */
 
 typedef struct {
-    int cell[GROUP_COLUMNS][GROUP_ROWS];   /* blank cells fill each column to its rows */
+    int cell[GROUP_COLUMNS_MAX][GROUP_ROWS];   /* blank cells fill each column to its rows */
+    int fourth;                                /* 1 when the fourth column is in use (groups_layout_column) */
 } GroupLayout;
 
 /* Fills out for a goalkeeper (keeper 1) or an outfield player. Every column has its heading rows, in
@@ -53,6 +57,17 @@ void groups_layout_original(GroupLayout *out);
  * button back in the same cell, and the third column of the base layout. The base layout is groups_layout when
  * grouped (the option attribute_groups), else groups_layout_original (issue 227). */
 void groups_layout_hidden(int keeper, int page, int grouped, GroupLayout *out);
+
+/* The option hidden_attributes = column (issue 232): the base layout (groups_layout when grouped, else
+ * groups_layout_original) and a fourth column with eleven hidden attributes in alphabetical order of their names in the
+ * column (groups_column_name), from Adaptability to Versatility. When grouped the column starts with the heading Hidden, and a goalkeeper's column leaves out One On
+ * Ones and Consistency, which his Goalkeeping group shows. The last row of the fourth column stays blank in both
+ * layouts: On Loan, the last cell of the third column, draws its text over it. No button. */
+void groups_layout_column(int keeper, int grouped, GroupLayout *out);
+
+/* The name of a cell of the fourth column: Big Matches for Important Matches, which is too wide for a column of four,
+ * else groups_hidden_name. */
+const char *groups_column_name(int cell);
 
 /* The text of a button cell, or NULL for any other cell. */
 const char *groups_button(int cell);
@@ -73,7 +88,8 @@ int groups_is_keeper(const signed char ratings[GROUP_RATINGS]);
 /* The text of a heading cell, or NULL for any other cell. */
 const char *groups_heading(int cell);
 
-/* The name of a hidden attribute cell (CELL_ONE_ON_ONES to CELL_DIRTINESS), or NULL for any other cell. */
+/* The name of a hidden attribute cell (CELL_ONE_ON_ONES to CELL_DIRTINESS, CELL_CORNERS, CELL_PENALTIES), or NULL for
+ * any other cell. */
 const char *groups_hidden_name(int cell);
 
 #endif

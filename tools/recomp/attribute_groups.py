@@ -16,4 +16,16 @@ PATCHES = {
     0x87A85B: (0xDDF5D4, "rt_groups_table()"),
     # The end of the cell loop (cmp eax, 0x24).
     0x87ACB5: (0x24, "rt_groups_count()"),
+    # hidden_attributes = column (0.8.4, issue 232): four columns in place of three. With three the expressions give
+    # the original's constants. The round robin of the column counts (cmp eax, 2).
+    0x87A834: (2, "rt_groups_last_column()"),
+    # The last value column of the cell loop (cmp ebx, 5) and the column count of the padding loops (cmp ebp, 6 and
+    # cmp ebx, 6).
+    0x87AC98: (5, "rt_groups_last_value_column()"),
+    0x87ACC6: (6, "rt_groups_area_columns()"),
+    0x87AD37: (6, "rt_groups_area_columns()"),
+    # On Loan: the left edge of its widget (push 0x22e) and of its text (push 0x238, two paths).
+    0x87A8A4: (0x22E, "rt_groups_loan_x(0x22eu)"),
+    0x87A94E: (0x238, "rt_groups_loan_x(0x238u)"),
+    0x87A9BA: (0x238, "rt_groups_loan_x(0x238u)"),
 }

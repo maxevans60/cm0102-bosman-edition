@@ -19,7 +19,15 @@
  * cells take the place of blank cells, so the profile makes the same labels.
  *
  * The runtime only reads the game's data and copies the game's own cells, so no value and no game state
- * changes. With both options off (attribute_groups and hidden_attributes) the constants keep their values. */
+ * changes. With both options off (attribute_groups and hidden_attributes) the constants keep their values.
+ *
+ * hidden_attributes = column (0.8.4, issue 232) gives the table a fourth column of hidden attributes. The area create
+ * (groups_area_before) gets 8 columns and weights of its own, and four more constants of the build
+ * (attribute_groups.py) follow: the round robin of the column counts at 0x87a834 (2), the last value column at
+ * 0x87ac98 (5), the column count of the padding at 0x87acc6 and 0x87ad37 (6). The fourth count byte [esp+0x1f],
+ * which the build does not clear (it clears [esp+0x1c..0x1e] at 0x87a805 and 0x87a814), is cleared here. The text of
+ * On Loan (x 0x22e and 0x238 at 0x87a8a4, 0x87a94e, 0x87a9ba) starts at the third column, which is narrower now, and
+ * runs over the blank last row of the fourth. */
 #include "win.h"
 #include "options.h"
 #include "groups_layout.h"
@@ -51,6 +59,8 @@ extern const uint32_t rt_site_profile_value;
 #define WIDGET_ID 0xba966u       /* Display + this + w * 0x18c: the id of widget w */
 #define REBUILD 0xfffffff5u      /* -0xb: the screen builds again, as the page buttons do (0x88b4a1) */
 #define MARK 1                   /* first byte of the name of a heading or blank cell */
+#define LOAN_X 0x22eu            /* the left edge of On Loan: the third of three columns (0x6e + 0x29e * 10 / 15) */
+#define LOAN_X_FOUR 0x1bdu       /* the third of four columns of the weights below (0x6e + 0x29e * 14 / 28) */
 
 /* Scratch text: the end of the game's text buffer 0xde1f64, as in columns.c (other bytes). */
 #define SCRATCH (0xde1f64u + 1400u)
@@ -62,7 +72,9 @@ static struct {
     uint32_t first;              /* the value byte of the first cell of the table in use */
     uint32_t count;              /* the cells in use */
     int blank_value;             /* the next value label of the profile gets an empty text */
-} groups = {0, {0}, 0, TABLE + VALUE, CELLS, 0};
+    int columns;                 /* the columns of the last profile build: 3, or 4 for hidden_attributes = column */
+    uint32_t weights;            /* the area's weights for four columns (guest memory) */
+} groups = {0, {0}, 0, TABLE + VALUE, CELLS, 0, GROUP_COLUMNS, 0};
 
 static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
 {
@@ -117,7 +129,7 @@ static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
     int where = 0, offset = 0;
     groups_hidden_source(k, &where, &offset);
     memset(g_mem + to, 0, CELL);
-    win_put_str(to, groups_hidden_name(k), VALUE - 1);
+    win_put_str(to, groups.columns > GROUP_COLUMNS ? groups_column_name(k) : groups_hidden_name(k), VALUE - 1);
     uint32_t known[3] = {viewer, staff, k == CELL_ONE_ON_ONES ? 32u : 33u};
     uint8_t value;
     if (!data) value = 0;
@@ -133,7 +145,7 @@ static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
  * button and page (with attribute_groups off, in the original's layout: issue 227). */
 static int own_table(void)
 {
-    return options_bool(OPT_ATTRIBUTE_GROUPS) || options_bool(OPT_HIDDEN_ATTRIBUTES);
+    return options_bool(OPT_ATTRIBUTE_GROUPS) || options_enum(OPT_HIDDEN_ATTRIBUTES) != HIDDEN_OFF;
 }
 
 /* Called by the build 0x87a510 at 0x87a81e, when the game's table is full. esp is the build's stack
@@ -146,7 +158,7 @@ uint32_t rt_groups_cells(uint32_t esp)
     groups.blank_value = 0;
     if (!own_table() || !groups.widened) return groups.count;
     groups.widened = 0;
-    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS * GROUP_ROWS * CELL);
+    if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS_MAX * GROUP_ROWS * CELL);
     /* The generated code keeps its registers in locals: the calls of the game's functions below push
      * below the build's own stack. */
     uint32_t keep_esp = cpu.esp;
@@ -156,12 +168,16 @@ uint32_t rt_groups_cells(uint32_t esp)
     int keeper = staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0;
     /* Issue 227: with attribute_groups off the hidden attributes keep the original's layout on their first page. */
     int grouped = options_bool(OPT_ATTRIBUTE_GROUPS);
-    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61))
+    if (groups.columns > GROUP_COLUMNS) {
+        groups_layout_column(keeper, grouped, &l);
+        wr8(g_mem, esp + 0x1f, 0);                       /* the fourth column's count (see the head) */
+    } else if (options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE && staff && rd32(g_mem, staff + 0x61))
         groups_layout_hidden(keeper, *page_of_slot(), grouped, &l);
     else if (grouped) groups_layout(keeper, &l);
     else groups_layout_original(&l);
     uint32_t to = groups.table;
-    for (int c = 0; c < GROUP_COLUMNS; c++)
+    int columns = GROUP_COLUMNS + l.fourth;
+    for (int c = 0; c < columns; c++)
         for (int r = 0; r < GROUP_ROWS; r++, to += CELL) {
             int k = l.cell[c][r];
             uint32_t from = k >= 1 && k <= 31 ? attribute_cell(k)
@@ -183,12 +199,18 @@ uint32_t rt_groups_cells(uint32_t esp)
         }
     cpu.esp = keep_esp;
     groups.first = groups.table + VALUE;
-    groups.count = (uint32_t)(GROUP_COLUMNS * GROUP_ROWS);
+    groups.count = (uint32_t)(columns * GROUP_ROWS);
     return groups.count;
 }
 
 uint32_t rt_groups_table(void) { return groups.first; }
 uint32_t rt_groups_count(void) { return groups.count; }
+/* The constants of the cell loop for the columns of the last area create (see the head): 2, 5, 6 and 0x22e or 0x238
+ * with three columns, as in the original. */
+uint32_t rt_groups_last_column(void) { return (uint32_t)groups.columns - 1u; }
+uint32_t rt_groups_last_value_column(void) { return 2u * (uint32_t)groups.columns - 1u; }
+uint32_t rt_groups_area_columns(void) { return 2u * (uint32_t)groups.columns; }
+uint32_t rt_groups_loan_x(uint32_t x) { return groups.columns > GROUP_COLUMNS ? x - LOAN_X + LOAN_X_FOUR : x; }
 
 /* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
  * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). Arguments of the area
@@ -198,6 +220,18 @@ void groups_area_before(void)
     if (rd32(g_mem, cpu.esp) != rt_site_profile_area) return;
     groups.widened = own_table();
     if (groups.widened && (int)(rt_arg(6) & 0xff) < GROUP_ROWS) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)GROUP_ROWS);
+    /* hidden_attributes = column: 8 columns, names five parts wide and values two (the original: 3 and 2), so the
+     * longest names (Important Matches, Injury Proneness) fit. */
+    groups.columns = groups.widened && options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_COLUMN ? GROUP_COLUMNS_MAX : GROUP_COLUMNS;
+    if (groups.columns > GROUP_COLUMNS) {
+        static const uint8_t weights[2 * GROUP_COLUMNS_MAX] = {5, 2, 5, 2, 5, 2, 5, 2};
+        if (!groups.weights) {
+            groups.weights = win_static_alloc(sizeof weights);
+            memcpy(g_mem + groups.weights, weights, sizeof weights);
+        }
+        wr32(g_mem, cpu.esp + 4 + 4 * 4, 2u * GROUP_COLUMNS_MAX);
+        wr32(g_mem, cpu.esp + 4 + 4 * 5, groups.weights);
+    }
 }
 
 /* The button of the hidden attributes in place of a label of the table, with its area, column, row, style, flags
@@ -245,7 +279,7 @@ void o_0088b2f0(void);
 RT_WRAP(0088b2f0, profile_tab_input)
 {
     int16_t w = (int16_t)rt_arg(0);
-    if (w >= 0 && options_bool(OPT_HIDDEN_ATTRIBUTES)) {
+    if (w >= 0 && options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE) {
         uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
         if (rd16(g_mem, display + WIDGET_ID + (uint32_t)w * 0x18cu) == PAGE_ID) {
             int *page = page_of_slot();

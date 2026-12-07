@@ -253,7 +253,10 @@ SAME_SAVE_RUNS = [
              "match_columns": "off", "condition_colours": "off", "save_backups": "off", "remember_window": "off",
              "squad_views": "off", "attribute_groups": "off", "foreign_colours": "off", "any_club_finances": "off",
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
-             "squad_numbers_99": "off"}),
+             "squad_numbers_99": "off", "show_ability": "off", "hidden_attributes": "off"}),
+    # The player screen options of 0.8.4 (issues 231, 232) draw only on the profile: on must give the save of normal.
+    # tests/smoke/player_screen_run.py opens the profiles with them on and off.
+    ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),
     ("foreign-on", {"faster_days": "off", "foreign_colours": "on"}),
     ("foreign-off", {"faster_days": "off", "foreign_colours": "off"}),
     ("any-finances-on", {"faster_days": "off", "any_club_finances": "on"}),
@@ -470,6 +473,7 @@ MATCH_RUNS = [
     ("online-off", {"online_play": "off"}),
     ("squad99-on", {"squad_numbers_99": "on"}),
     ("squad99-off", {"squad_numbers_99": "off"}),
+    ("player-screen-on", {"show_ability": "on", "hidden_attributes": "column"}),
     ("sleep-off", {"_env": {"RECOMP_IDLE_SLEEP": "0"}}),
     ("history-keep-all", {"_env": {"RECOMP_HISTORY_SEASONS": "0"}}),
     ("season-code-off", {"_env": {"RECOMP_SEASON_CODE": "off"}}),

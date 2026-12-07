@@ -70,6 +70,7 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_PAUSE_MINOR_INJURY) == 0);
     CHECK(options_bool(OPT_POSITION_COLOURS) == 0 && options_bool(OPT_KEY_ATTRIBUTES) == 0);   /* 0.8.0 slice 20: off */
     CHECK(options_bool(OPT_PLAN_INJURED) == 0 && options_bool(OPT_HIDE_GREY) == 0);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_OFF && options_bool(OPT_SHOW_ABILITY) == 0);   /* 0.8.4: off */
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);
@@ -220,6 +221,32 @@ int main(void)
     CHECK(options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_BOSMAN && strstr(get(), "attribute_colours = bosman\n"));
     CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "off") == 1 && options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
     CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "rainbow") == 0);
+
+    /* 5a1. hidden_attributes (0.8.4, issue 232): a switch up to 0.8.3, so an old on is page and an old off is off; the
+     * new words read, a bad word gives off, and options_set writes page for on. show_ability (issue 231) is a switch,
+     * and the file gets the comment line of both. */
+    put("hidden_attributes = on\n");
+    options_load(path);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE);
+    CHECK(strstr(get(), "hidden_attributes = on\n") && strstr(get(), "# show_ability = on shows the current ability"));
+    CHECK(strstr(get(), "show_ability = off\n"));
+    put("");
+    options_load(path);
+    CHECK(strstr(get(), "# hidden_attributes = page adds a button") && strstr(get(), "hidden_attributes = off\n"));
+    put("hidden_attributes = Column\nshow_ability = yes\n");
+    options_load(path);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_COLUMN && options_bool(OPT_SHOW_ABILITY) == 1);
+    put("hidden_attributes = false\n");
+    options_load(path);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_OFF);
+    put("hidden_attributes = sideways\n");
+    options_load(path);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_OFF);
+    CHECK(options_set(OPT_HIDDEN_ATTRIBUTES, "on") == 1);
+    CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE && strstr(get(), "hidden_attributes = page\n"));
+    CHECK(options_set(OPT_HIDDEN_ATTRIBUTES, "column") == 1 && options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_COLUMN);
+    CHECK(options_set(OPT_HIDDEN_ATTRIBUTES, "sideways") == 0);
+    CHECK(options_set(OPT_SHOW_ABILITY, "on") == 1 && strstr(get(), "show_ability = on\n"));
 
     /* 5a2. The slice 20 switches read their lines and write them with options_set. */
     put("position_colours = on\nkey_attributes = on\nplan_injured = on\nhide_grey = on\n");

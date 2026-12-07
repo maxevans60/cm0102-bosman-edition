@@ -53,6 +53,8 @@ const char *groups_hidden_name(int cell)
     case CELL_SPORTSMANSHIP: return "Sportsmanship";
     case CELL_VERSATILITY: return "Versatility";
     case CELL_DIRTINESS: return "Dirtiness";
+    case CELL_CORNERS: return "Corners";
+    case CELL_PENALTIES: return "Penalties";
     default: return NULL;
     }
 }
@@ -69,7 +71,7 @@ int groups_hidden_source(int cell, int *where, int *offset)
         {CELL_IMPORTANT_MATCHES, 0, 0x2c}, {CELL_NATURAL_FITNESS, 0, 0x34}, {CELL_VERSATILITY, 0, 0x42},
         {CELL_DIRTINESS, 0, 0x25}, {CELL_ADAPTABILITY, 1, 0x56}, {CELL_AMBITION, 1, 0x57}, {CELL_LOYALTY, 1, 0x59},
         {CELL_PRESSURE, 1, 0x5a}, {CELL_PROFESSIONALISM, 1, 0x5b}, {CELL_SPORTSMANSHIP, 1, 0x5c},
-        {CELL_TEMPERAMENT, 1, 0x5d}};
+        {CELL_TEMPERAMENT, 1, 0x5d}, {CELL_CORNERS, 0, 0x22}, {CELL_PENALTIES, 2, 0x38}};
     for (size_t i = 0; i < sizeof t / sizeof t[0]; i++)
         if (t[i].cell == cell) {
             *where = t[i].where;
@@ -128,6 +130,27 @@ void groups_layout_hidden(int keeper, int page, int grouped, GroupLayout *out)
         for (int r = 0; personality[r] >= 0; r++) out->cell[1][r] = personality[r];
     }
     out->cell[0][GROUP_ROWS - 1] = page ? CELL_BUTTON_ATTRIBUTES : CELL_BUTTON_HIDDEN;
+}
+
+void groups_layout_column(int keeper, int grouped, GroupLayout *out)
+{
+    static const int column[] = {CELL_ADAPTABILITY, CELL_IMPORTANT_MATCHES, CELL_CONSISTENCY, CELL_CORNERS,
+        CELL_DIRTINESS, CELL_INJURY_PRONENESS, CELL_LOYALTY, CELL_NATURAL_FITNESS, CELL_ONE_ON_ONES,
+        CELL_PENALTIES, CELL_VERSATILITY, -1};
+    if (grouped) groups_layout(keeper, out);
+    else groups_layout_original(out);
+    out->fourth = 1;
+    int r = 0;
+    if (grouped) out->cell[3][r++] = CELL_HEAD_HIDDEN;
+    for (int i = 0; column[i] >= 0; i++) {
+        if (grouped && keeper && (column[i] == CELL_ONE_ON_ONES || column[i] == CELL_CONSISTENCY)) continue;
+        out->cell[3][r++] = column[i];
+    }
+}
+
+const char *groups_column_name(int cell)
+{
+    return cell == CELL_IMPORTANT_MATCHES ? "Big Matches" : groups_hidden_name(cell);
 }
 
 const char *groups_button(int cell)

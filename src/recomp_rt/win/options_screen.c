@@ -173,7 +173,7 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define MANAGERS 15
 #define LIST_BOTTOM 505             /* the Kick list ends above Close (509) */
 
-typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH, ROW_COLOURS, ROW_CHOICE } RowKind;
+typedef enum { ROW_SWITCH, ROW_DISPLAY, ROW_PATH, ROW_COLOURS, ROW_CHOICE, ROW_THREE } RowKind;
 
 typedef struct {
     int tab;                        /* 1 Graphics, 2 Game, 3 Network, 4 Squads (5, Rules, has rule_rows) */
@@ -181,7 +181,7 @@ typedef struct {
     RowKind kind;
     const char *label;
     const char *note;
-    const char *const *texts;       /* ROW_CHOICE: the two buttons, and the words that settings.txt gets */
+    const char *const *texts;       /* ROW_CHOICE: the two buttons (ROW_THREE: three), and the words that settings.txt gets */
     const char *const *words;
 } Row;
 
@@ -189,6 +189,8 @@ typedef struct {
 static const char *const size_text[] = {"Normal", "Large"}, *const size_word[] = {"normal", "large"};
 static const char *const cards_text[] = {"Normal", "Small"}, *const cards_word[] = {"normal", "small"};
 static const char *const squad_text[] = {"Two", "Three"}, *const squad_word[] = {"two", "three"};
+/* The three choices of hidden_attributes (0.8.4, issue 232), in the order of its values. */
+static const char *const hidden_text[] = {"Off", "Page", "Column"}, *const hidden_word[] = {"off", "page", "column"};
 
 /* A label is at most as wide as "Space to continue" in font 3: the label column of classic mode cuts a wider one. */
 static const Row rows[] = {
@@ -223,9 +225,11 @@ static const Row rows[] = {
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Numbers 1 to 99", "Squad numbers from now on\nNew games keep database numbers"},
     {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
     {4, OPT_KEY_ATTRIBUTES, ROW_SWITCH, "Key attributes", "Player profile"},
-    {4, OPT_HIDDEN_ATTRIBUTES, ROW_SWITCH, "Hidden attributes", "Second page of the\nprofile's attributes"},
+    {4, OPT_HIDDEN_ATTRIBUTES, ROW_THREE, "Hidden attributes", "Page: own button\nColumn: a fourth column", hidden_text,
+     hidden_word},
     {4, OPT_CLEAN_SHEETS, ROW_SWITCH, "Clean sheets", "Goalkeeper statistics\nCounts from now on"},
     {4, OPT_SCOUT_RATING, ROW_SWITCH, "Last scout rating", "Player profile\nKept from now on"},
+    {4, OPT_SHOW_ABILITY, ROW_SWITCH, "Ability", "Current and potential\non the player profile"},
     {4, OPT_PLAN_INJURED, ROW_SWITCH, "Plan with injured", "Best XI counts injured\nplayers as fit"},
     {4, OPT_HIDE_GREY, ROW_SWITCH, "Hide unavailable", "Best XI leaves out\nplayers who cannot play"},
     {4, OPT_SQUAD_COLUMNS, ROW_CHOICE, "Squad columns", "Widescreen only\nWhen a squad opens next", squad_text, squad_word},
@@ -389,7 +393,8 @@ static int open_save_folder(const char *dir)
 static int current_index(const Row *r)
 {
     if (r->kind == ROW_SWITCH) return options_bool(r->id) ? 0 : 1;
-    if (r->kind == ROW_DISPLAY || r->kind == ROW_COLOURS || r->kind == ROW_CHOICE) return options_enum(r->id);
+    if (r->kind == ROW_DISPLAY || r->kind == ROW_COLOURS || r->kind == ROW_CHOICE || r->kind == ROW_THREE)
+        return options_enum(r->id);
     return 0;
 }
 
@@ -456,12 +461,13 @@ static void build_row(const Row *r, int index, int y1, int y2, uint32_t green, u
         return;
     }
     int cur = current_index(r);
-    if (r->kind == ROW_COLOURS) {
+    if (r->kind == ROW_COLOURS || r->kind == ROW_THREE) {
+        const char *const *texts = r->kind == ROW_THREE ? r->texts : colours_text;
         int a = area(ROW_X1, y1, row_x2, y2, 5, weights_three, 1, 0);
         plain(a, 0, r->label, 3, light);
         for (int i = 0; i < 3; i++) {
-            if (i == cur) current(a, i + 1, colours_text[i]);
-            else choice(a, i + 1, colours_text[i], VALUE_ID, (uint32_t)index * 16u + (uint32_t)i, green);
+            if (i == cur) current(a, i + 1, texts[i]);
+            else choice(a, i + 1, texts[i], VALUE_ID, (uint32_t)index * 16u + (uint32_t)i, green);
         }
         note(index == failed_row ? "Not saved: settings.txt\ncannot be written" : r->note, weights_three, 5, y1, y2, light);
         return;
@@ -896,6 +902,7 @@ static void apply(const Row *r, int index, int value)
     if (r->kind == ROW_DISPLAY && value < 2) word = display_word[value];
     if (r->kind == ROW_CHOICE && value < 2) word = r->words[value];
     if (r->kind == ROW_COLOURS && value < 3) word = colours_word[value];
+    if (r->kind == ROW_THREE && value < 3) word = r->words[value];
     if (!word) return;
     char old[1100];
     snprintf(old, sizeof old, "%s", options_string(r->id));
