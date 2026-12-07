@@ -140,6 +140,8 @@ The branch holds v0.8.1 main, N1's framework (6658698f3), B1 (`match_par.c`), th
 framework (`native.h`, `RECOMP_NATIVE`), not the `nmatch.h` of this plan (coordinator, 6 December). The slice docs
 are `2026-12-06-nm-pgo.md`, `nm-par.md`, `nm-core.md`, `nm-pass.md`, `nm-turn.md` and `nm-teamsel.md`.
 
+Not a proof: these runs went through a time wrapper script (`run-logs/native-match/bin/*/timed`), and the program looks for its rules table next to argv[0], so they played with no rules table (stderr: "rules table: none"). Their md5s compare runs of that game with each other only. The proofs with the table are in the section "0.8.2 merge candidate".
+
 60 days, full play, PGO profile `run-logs/native-match/pgo/mix.profdata`. The Mac had a load of 30 to 68, so the
 seconds are rough. Evidence: `run-logs/native-match/bench/r1-*.out` and `run-logs/speed-bench/nm-r1-*`.
 
