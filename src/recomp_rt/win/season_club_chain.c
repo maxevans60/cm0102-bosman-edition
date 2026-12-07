@@ -331,6 +331,39 @@ int season_chain_empty_places(const char *file)
                     !strcmp(file, "new_sudamericana") || !strcmp(file, "new_liber_qual"));
 }
 
+int season_chain_nation_places(const SeasonChain *c, int n, int *at, const char **code, int max)
+{
+    int m = 0;
+    for (int ph = c ? c->phases - 1 : -1; ph >= 0; ph--)
+        for (int k = c->steps[ph] - 1; k >= 0; k--) {
+            const ChainStep *s = &c->step[ph][k];
+            int p = season_chain_list_at(c, ph, k);
+            for (int i = 0; i < s->srcs; i++) {
+                const ChainSrc *x = &s->src[i];
+                if (x->kind != 'n') continue;
+                for (int j = 0; j < x->count && p < n; j++, p++) {
+                    if (m >= max) return m;
+                    at[m] = p, code[m++] = x->nation;
+                }
+            }
+        }
+    return m;
+}
+
+int season_chain_fill_gaps(uint32_t *out, const int *at, const char *const *code, int places, ChainNextClub next,
+                           void *ctx, uint32_t *used, int *un, int max)
+{
+    int filled = 0;
+    for (int k = 0; k < places && *un < max; k++) {
+        if (out[at[k]]) continue;
+        uint32_t club = next(code[k], used, *un, ctx);
+        if (!club) continue;
+        out[at[k]] = used[(*un)++] = club;
+        filled++;
+    }
+    return filled;
+}
+
 int season_chain_seat(int tie)
 {
     static const int8_t seat[8] = {0, 4, -1, 3, 1, -1, -1, 2};

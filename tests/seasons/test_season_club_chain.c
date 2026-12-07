@@ -437,6 +437,73 @@ static void liber(void)
     }
 }
 
+/* F370: a fake database for the gap fill: nation k of codes[] holds clubs k * 100 + 1 to k * 100 + 6 (none for a code
+ * in ctx), the named clubs are 1000 on. */
+static const char *gap_codes[64];
+static int gap_ncodes;
+
+static int gap_nation(const char *code)
+{
+    for (int k = 0; k < gap_ncodes; k++)
+        if (!strcmp(gap_codes[k], code)) return k + 1;
+    gap_codes[gap_ncodes++] = code;
+    return gap_ncodes;
+}
+
+static uint32_t gap_next(const char *code, const uint32_t *used, int un, void *ctx)
+{
+    if (ctx && !strcmp(code, (const char *)ctx)) return 0;
+    for (uint32_t j = 1; j <= 6; j++) {
+        uint32_t club = (uint32_t)gap_nation(code) * 100u + j;
+        int in = 0;
+        for (int i = 0; i < un && !in; i++) in = used[i] == club;
+        if (!in) return club;
+    }
+    return 0;
+}
+
+/* F370: AFC Champions League Two 2026 in a game of the 2016 database. Nine clubs of the real edition are not in it; before
+ * the fix their places stayed empty (stage 2: 1 club and 0 matches, day 236 of 2026). Each takes the next club of its
+ * nation, and only a nation with no free club leaves its place empty. */
+static void gaps(void)
+{
+    static const char *lacks[] = {"Gol Gohar", "Al-Khaldiya", "Al-Seeb", "Al-Nahda", "Kuching", "Viettel", "Tai Po",
+                                  "Manila Digger", "Arkadag"};
+    const SeasonChain *c = season_chain("new_acl_two", 2026);
+    CHECK(c, "F370: ACL Two 2026");
+    if (!c) return;
+    int n = season_chain_list(c), at[2 * CHAIN_CLUBS];
+    const char *code[2 * CHAIN_CLUBS];
+    int places = season_chain_nation_places(c, n, at, code, 2 * CHAIN_CLUBS);
+    CHECK(places == n && n == 31, "F370: %d places of nations, %d in the list", places, n);
+    for (int pass = 0; pass < 2; pass++) {
+        uint32_t out[2 * CHAIN_CLUBS] = {0}, used[3 * CHAIN_CLUBS];
+        int un = 0, empty = 0, q[2 * CHAIN_CLUBS] = {0};
+        for (int k = 0; k < places; k++) {
+            int nat = gap_nation(code[k]);
+            const char *text = season_afc_club('B', code[k], 2026, q[nat]++);
+            int lacked = 0;
+            for (size_t i = 0; text && i < sizeof lacks / sizeof lacks[0]; i++)
+                lacked |= !strncmp(text, lacks[i], strlen(lacks[i]));
+            if (lacked) { empty++; continue; }
+            out[at[k]] = used[un++] = 1000u + (uint32_t)k;
+        }
+        CHECK(empty == 9, "F370: %d named clubs lacked, 9 in the game of 2016", empty);
+        const char *none = pass ? "PHI" : NULL;          /* pass 1: The Philippines has no club in this database */
+        int filled = season_chain_fill_gaps(out, at, code, places, gap_next, (void *)none, used, &un, 3 * CHAIN_CLUBS);
+        CHECK(filled == (pass ? 8 : 9), "F370: %d of 9 open places filled (pass %d)", filled, pass);
+        for (int k = 0; k < places; k++) {
+            uint32_t club = out[at[k]];
+            if (pass && !strcmp(code[k], "PHI") && !club) continue;
+            CHECK(club, "F370: place %d of %s empty (pass %d)", at[k], code[k], pass);
+            CHECK(club >= 1000u || (int)(club / 100u) == gap_nation(code[k]), "F370: place %d of %s has a club of another"
+                  " nation", at[k], code[k]);
+            for (int i = 0; i < k; i++)
+                CHECK(!club || out[at[i]] != club, "F370: club %u twice", (unsigned)club);
+        }
+    }
+}
+
 int main(void)
 {
     rows();
@@ -448,6 +515,7 @@ int main(void)
     bracket();
     marks();
     liber();
+    gaps();
     printf(fails ? "%d failures\n" : "ok\n", fails);
     return fails != 0;
 }

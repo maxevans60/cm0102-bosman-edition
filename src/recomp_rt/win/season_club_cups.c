@@ -485,7 +485,8 @@ static int acl_clubs(uint32_t *out, int max)
  *   - every other nation, and these three before that: the clubs of the real edition by name. After the table and for
  *     a place that its row does not have, the clubs of the nation's last rows;
  *   - a club that is in the edition already (the holder): the nation's next club by its league place;
- *   - a club that the database lacks: the place stays empty (L28, logged).
+ *   - a club that the database lacks (L28, logged): once every named club has its place, the nation's next club by its
+ *     league place, else by reputation (F370); with no free club of the nation the place stays empty.
  * From 2023/24 the holder of the Champions League (from 2026/27 also that of ACL Two) has a place of its nation: the
  * pages of 2023-24 to 2027-28. */
 #define KEY_J_LEAGUE 0x9cf65cu
@@ -576,6 +577,13 @@ static uint32_t afc_holder(uint32_t rec, const SeasonChain *c, const char **code
     return 0;
 }
 
+/* F370: the next club of a nation by its code for season_chain_fill_gaps. */
+static uint32_t afc_next_club(const char *code, const uint32_t *used, int un, void *ctx)
+{
+    (void)ctx;
+    return season_club_next_of_nation(season_chain_nation(code), used, un);
+}
+
 int season_chain_fill_afc(uint32_t obj, const SeasonChain *c, int y, uint32_t holder, uint32_t *out, int n)
 {
     char cup = !strcmp(c->file, "new_acl_two") ? 'B' : 'A';
@@ -619,11 +627,25 @@ int season_chain_fill_afc(uint32_t obj, const SeasonChain *c, int y, uint32_t ho
                         filled++;
                         continue;
                     }
-                    fprintf(stderr, "recomp: club chain: %s %d: place of %s empty, %.*s is not in the database (L28)\n", c->file,
+                    fprintf(stderr, "recomp: club chain: %s %d: place of %s open, %.*s is not in the database (L28)\n", c->file,
                             year, x->nation, text ? (int)strcspn(text, ";|") : 4, text ? text : "club");
                 }
             }
         }
+    /* F370: an open place takes the nation's next club once every named club has its place. Before, it stayed empty,
+     * and a knockout stage of an older database lacked clubs (ACL Two 2026 in a game of the 2016 database: 9 of 31). */
+    int at[2 * CHAIN_CLUBS], places;
+    const char *code[2 * CHAIN_CLUBS];
+    places = season_chain_nation_places(c, n, at, code, 2 * CHAIN_CLUBS);
+    for (int k = 0; k < places; k++) {
+        if (out[at[k]]) continue;
+        uint32_t *slot = &out[at[k]];
+        if (season_chain_fill_gaps(out, &at[k], &code[k], 1, afc_next_club, NULL, used, &un, 3 * CHAIN_CLUBS)) {
+            filled++;
+            fprintf(stderr, "recomp: club chain: %s %d: place %d of %s: %.50s, the nation's next club (F370)\n", c->file,
+                    year, at[k], code[k], win_str(*slot + 4));
+        }
+    }
     return filled;
 }
 

@@ -140,6 +140,17 @@ int season_chain_mark_free(uint32_t mark, uint32_t own, uint32_t lib, uint32_t s
  * (L28): every chain but the one of the Oceania League object and the CONCACAF cups, which have their own rule. */
 int season_chain_empty_places(const char *file);
 
+/* F370: the places of a chain's list that its nations give, in the order of the AFC pick (the last phase first, and in a
+ * phase the last step first): at[k] the place in the list of n places, code[k] the nation. Returns their count (at most
+ * max). */
+int season_chain_nation_places(const SeasonChain *c, int n, int *at, const char **code, int max);
+/* F370: the nation's next club that is not in used[0..un), or 0 (the game's league order, then reputation). */
+typedef uint32_t (*ChainNextClub)(const char *code, const uint32_t *used, int un, void *ctx);
+/* F370: a place that its nation gives and that is still empty after every named club took its place (a club of the real
+ * edition that the database lacks, L28) takes the nation's next club, in the order of at[]. A nation with no free club
+ * leaves its place empty (L28). used grows, to at most max. Returns the places filled. */
+int season_chain_fill_gaps(uint32_t *out, const int *at, const char *const *code, int places, ChainNextClub next,
+                           void *ctx, uint32_t *used, int *un, int max);
 typedef int (*ChainRandom)(int n, void *ctx);           /* 0 to n - 1, or -1 to stop */
 
 /* Slice i1: the match list of a league stage that has fewer clubs than the form (L28), 2 to 15: a round robin in at most
