@@ -142,7 +142,8 @@ if(NOT WIN32)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
     # The manager rule options (0.8.0 slice 8).
-    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c)
+    add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c
+        tests/native/native_off.c)
     target_include_directories(manager_options_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     add_test(NAME manager_options COMMAND manager_options_test)
     # Clean sheets and the last scout ratings: the rows and their save part (0.8.0 slice 21).
@@ -311,7 +312,7 @@ if(NOT WIN32)
     add_test(NAME monkey_pick COMMAND monkey_pick_test)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
-        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c)
+        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c tests/native/native_off.c)
     target_include_directories(inflation_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     if(UNIX AND NOT APPLE)
         target_link_libraries(inflation_test PRIVATE m)
@@ -1013,6 +1014,18 @@ if(EXISTS "${CM0102_EXE}")
         COMMENT "Recompiling cm0102.exe to C"
         VERBATIM)
     add_custom_target(recomp_gen DEPENDS "${RECOMP_OUT}/recomp.stamp")
+    # Native copies of the hot match engine helpers (issue 76, N2 slice A2, docs/research/2026-12-06-nm-pass.md):
+    # tools/native/native_tr.py makes them from the generated C; RECOMP_NATIVE=on|check uses them (native.h).
+    set(NATIVE_TR_OUT "${RECOMP_OUT}/native/nmatch_pass.c")
+    add_custom_command(
+        OUTPUT "${NATIVE_TR_OUT}"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/native/native_tr.py" --gen "${RECOMP_OUT}/gen"
+            --set "${CMAKE_SOURCE_DIR}/src/recomp_rt/win/native_set.h"
+            --list "${CMAKE_SOURCE_DIR}/tools/native/nmatch_pass.txt" --out "${NATIVE_TR_OUT}"
+        DEPENDS "${RECOMP_OUT}/recomp.stamp" "${CMAKE_SOURCE_DIR}/tools/native/native_tr.py"
+            "${CMAKE_SOURCE_DIR}/tools/native/nmatch_pass.txt" "${CMAKE_SOURCE_DIR}/src/recomp_rt/win/native_set.h"
+        COMMENT "Native copies of the match engine helpers"
+        VERBATIM)
 
     # The host functions (src/recomp_rt/host.h): Windows when cross-compiled with mingw-w64, else POSIX.
     if(WIN32)
@@ -1020,7 +1033,7 @@ if(EXISTS "${CM0102_EXE}")
     else()
         set(RECOMP_HOST src/recomp_rt/host/posix.c src/recomp_rt/host/net_posix.c)
     endif()
-    add_executable(cm0102_recomp ${RECOMP_GEN}
+    add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}
@@ -1036,11 +1049,12 @@ if(EXISTS "${CM0102_EXE}")
     add_dependencies(cm0102_recomp recomp_gen)
     # The host qsort of the player history lists (qsort6.c) sorts as the recompiled qsort 0x945333 does,
     # rows and eax, so "Player histories" is faster and the game stays the same (rule Q152). The same run
-    # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110).
+    # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
+    # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
-        "RECOMP_QSORT_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")
+        "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")
     # Reads of the original that depend on where memory lies (0.6.2 open item 138b, layout_reads.c): the original's
     # match player constructor gives the same record in blocks that held other bytes. With the fix off
     # (RECOMP_LAYOUT_FIXES=keep:players, the original's code) the records differ, so layout_reads_kept must fail.
@@ -1055,6 +1069,11 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME comp_history COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history PROPERTIES PASS_REGULAR_EXPRESSION "comp history test: ok" ENVIRONMENT
         "RECOMP_COMP_HISTORY_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/comp-history-user")
+    # The utils_random wrap takes the recompiled function while the draw guard's hook is set (fault F371): the native
+    # one stops the program on the hook (code 87).
+    add_test(NAME random_hook COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(random_hook PROPERTIES PASS_REGULAR_EXPRESSION "random hook test: ok" ENVIRONMENT
+        "RECOMP_RANDOM_HOOK_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/random-hook-user")
     add_test(NAME comp_history_kept COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history_kept PROPERTIES WILL_FAIL TRUE ENVIRONMENT
         "RECOMP_COMP_HISTORY_TEST=1;RECOMP_BOX_FIXES=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/comp-history-kept-user")
@@ -1199,6 +1218,7 @@ if(EXISTS "${CM0102_EXE}")
     # RECOMP_OPT: the optimisation flags of the game code (speed tests).
     set(RECOMP_OPT "-O1" CACHE STRING "Optimisation flags of the recompiled game")
     set_source_files_properties(${RECOMP_GEN} PROPERTIES GENERATED TRUE COMPILE_OPTIONS "${RECOMP_OPT};-w")
+    set_source_files_properties("${NATIVE_TR_OUT}" PROPERTIES GENERATED TRUE COMPILE_OPTIONS "${RECOMP_OPT};-w")
     target_compile_options(cm0102_recomp PRIVATE -fno-strict-aliasing -fwrapv ${RECOMP_OPT})
     # ThinLTO on the Mac (0.6.2 item 110): the linker can inline small functions of the original into their
     # callers across the generated files (the CRT float to integer call, the random function, getters), which

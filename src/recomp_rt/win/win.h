@@ -149,6 +149,9 @@ void win_game_work(void);              /* user32.c: game work ran in this pass, 
  * the call (the return address is at [esp]), the caller's edi and the result, returns the result to use. NULL
  * when no code asks for it (season_uefa_qual.c, the Champions League group draw). */
 extern uint32_t (*win_random_hook)(uint32_t esp, uint32_t edi, uint32_t result);
+void native_touch(uint32_t a, uint32_t n);   /* native_check.c: before a kernel write into g_mem */
+/* native_check.c: before WriteFile writes n bytes at offset at of a file: the check child keeps the old bytes. */
+void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n);
 /* Item 155 (match_numbers.c): 1 unless RECOMP_ORIGINAL_FAULTS keeps the group match_numbers (original_faults.c). */
 int win_match_numbers_fix_on(void);
 uint32_t win_back_buffer(void);        /* flat address of the RGB565 back buffer, or 0 */
@@ -164,6 +167,11 @@ int keys_back(int *x, int *y);                 /* the Back arrow in the left bar
 int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
+/* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
+ * match_par_worker_stop: in a worker, stops the run with a report (what it met); else nothing. */
+void match_par_day(uint32_t day);
+void match_par_worker_stop(const char *what);
+void tier_a_rng_set(uint64_t state);           /* a worker sets the instant-result state of tier_a.c */
 int keys_outside_popup(int *x, int *y);        /* a place outside the open popup */
 int keys_left_bar_label(const char *prefix);   /* a left bar button with this text (waits.c) */
 void keys_left_bar_labels(char *out, size_t size); /* the texts of the left bar buttons, for the log */

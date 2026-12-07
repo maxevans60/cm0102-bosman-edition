@@ -34,6 +34,7 @@
  * Both features only read the game's data and add widgets on the screen, so they change no game state.
  * See docs/research/2026-10-14-columns-and-colours-inventory.md. */
 #include "win.h"
+#include "native.h"
 #include "options.h"
 #include "screen_text.h"
 #include "attr_scheme.h"
@@ -517,7 +518,7 @@ void o_004cc2e0(void);
 RT_WRAP(0062c590, condition_get)
 {
     uint32_t kind = rt_arg(1);
-    o_0062c590();
+    NATIVE_OR(0062c590);
     if (!rt_unwinding && kind == 1) last.condition = (int16_t)cpu.eax;
 }
 

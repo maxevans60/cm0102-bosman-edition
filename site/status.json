@@ -3418,6 +3418,16 @@
    "status": "fixed",
    "summary": "The AFC Champions League Two of 2026/27 had nine empty places in games of an older database, and one round could not be played.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F371",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A test build with native code stopped at the Champions League group draw in some seasons; it was never released.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3482,7 +3492,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 11,
+   "fixed": 12,
    "release": "0.8.2"
   },
   {
@@ -3935,8 +3945,8 @@
   }
  ],
  "totals": {
-  "fixed": 310,
-  "found": 318,
+  "fixed": 311,
+  "found": 319,
   "open": 8,
   "test_tool": 11,
   "turbo_only": 0

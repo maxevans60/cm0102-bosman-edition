@@ -15,6 +15,7 @@
 
 int layout_reads_self_test(void);   /* layout_reads.c (open item 138b) */
 int comp_history_self_test(void);   /* comp_history.c (fault F324) */
+int random_hook_self_test(void);    /* random_hook_test.c (fault F371) */
 #include "host.h"
 #include "season.h"
 #include "season_rules.h"
@@ -184,6 +185,7 @@ int main(int argc, char **argv)
     if (getenv("RECOMP_QSORT_TEST")) return qsort6_self_test();     /* crt.c */
     if (getenv("RECOMP_LAYOUT_TEST")) return layout_reads_self_test();  /* layout_reads.c */
     if (getenv("RECOMP_COMP_HISTORY_TEST")) return comp_history_self_test();  /* comp_history.c */
+    if (getenv("RECOMP_RANDOM_HOOK_TEST")) return random_hook_self_test();  /* random_hook_test.c */
     f_00947a13();
     fprintf(stderr, "cm0102_recomp: the entry point returned %u\n", cpu.eax);
     at_end();

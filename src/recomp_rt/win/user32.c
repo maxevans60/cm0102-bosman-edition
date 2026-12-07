@@ -18,6 +18,7 @@
  * that presses something on the screen of the game becomes a click of the left button there
  * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
 #include "win.h"
+#include "native.h"
 #include "host.h"
 #include "options.h"
 #include "winfit.h"
@@ -1418,9 +1419,14 @@ RT_WRAP(0090cfc0, game_random)
 {
     win_game_work();
     win_work_tick();
-    uint32_t esp = cpu.esp, edi = cpu.edi;
-    o_0090cfc0();
+    uint32_t esp = cpu.esp, edi = cpu.edi, n = rd32(g_mem, esp + 4);
+    /* The hook (the Champions League draw guard, season_uefa_qual.c) wraps calls from the recompiled draw; the native
+     * utils_random stops on it (native_utils.c), so a call with the hook set takes the recompiled function. */
+    if (win_random_hook) o_0090cfc0();
+    else NATIVE_OR(0090cfc0);
     if (win_random_hook && !rt_unwinding) cpu.eax = win_random_hook(esp, edi, cpu.eax);
+    if (native_rand_rec && (native_in_child || !native_ok[NI_0090cfc0] || win_random_hook))   /* the check of native.h: */
+        native_rand_log(n, cpu.eax);       /* the parent logs here when 0x90cfc0 is not native or took the recompiled path */
 }
 
 static void print_sleep_count(void) { fprintf(stderr, "recomp: idle sleeps %llu\n", (unsigned long long)sleep_count); }
@@ -1698,6 +1704,7 @@ RT_IMPORT(ShowCursor)
 /* MessageBoxA(hwnd, text, caption, type): print it, show it, answer OK. */
 RT_IMPORT(MessageBoxA)
 {
+    match_par_worker_stop("a message box");
     const char *text = rt_arg(1) ? win_str(rt_arg(1)) : "";
     const char *caption = rt_arg(2) ? win_str(rt_arg(2)) : "";
     fprintf(stderr, "recomp: message box \"%s\": %s\n", caption, text);

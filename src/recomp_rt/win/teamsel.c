@@ -48,7 +48,7 @@
  * the first difference in eax, ecx, edx, the saved registers or the x87 top and control word (it counts other status
  * words), and on one repeat in CHECK_FULL it also compares .data (but the scratch words) and the heap.
  * RECOMP_TEAMSEL=original turns the memo off. */
-#include "win.h"
+#include "native.h"
 #include "teamsel.h"
 #include "turbo.h"
 #include "position_keys.h"
@@ -186,10 +186,12 @@ static void snap_compare(void)
     n_full++;
 }
 
+/* The recompiled function, or the native one (nteamsel_6e2f20.c) when RECOMP_NATIVE is on. Native mode is off
+ * with any RECOMP_TURBO level (native_check.c), so the memo and the cheap score never meet the native code. */
 static void original(void)
 {
     inside++;
-    o_006e2f20();
+    NATIVE_OR(006e2f20);
     inside--;
 }
 

@@ -457,8 +457,88 @@ static void zone_free(uint32_t a)
     h_set(zone_large[i].addr, 0, zone_large[i].room, MAGIC_FREE);
 }
 
+/* The match arena (win/match_par.c, match days on several cores). In a worker of the per-match seed mode the engine of
+ * one match runs with rt_arena_lo set: new blocks come from that match's slot [rt_arena_lo, rt_arena_hi) of the area
+ * RT_ARENA_BASE, with the same 16-byte header as the heap, so the addresses do not depend on the worker. A free in the
+ * worker of a block of the slot goes back to the slot's lists. A free of any other block (the heap, another slot) does
+ * not change it: rt_arena_defer notes it, and the game process frees it when it takes the match's bytes. In the game
+ * process a block of the area is marked free in its header, and rt_arena_freed tells match_par.c, which counts the
+ * live blocks of each slot. */
+uint32_t rt_arena_lo, rt_arena_hi;
+void (*rt_arena_defer)(uint32_t addr);
+void (*rt_arena_freed)(uint32_t addr);
+static uint32_t arena_top, arena_live;
+static uint32_t arena_small[SMALL_CLASSES];
+
+static int in_arena_area(uint32_t a) { return a >= RT_ARENA_BASE + HDR && a < RT_ARENA_BASE + RT_ARENA_SIZE; }
+
+void rt_arena_begin(uint32_t lo, uint32_t hi)
+{
+    rt_arena_lo = lo;
+    rt_arena_hi = hi;
+    arena_top = lo;
+    arena_live = 0;
+    memset(arena_small, 0, sizeof arena_small);
+}
+
+uint32_t rt_arena_end(uint32_t *top)
+{
+    if (top) *top = arena_top;
+    rt_arena_lo = rt_arena_hi = 0;
+    return arena_live;
+}
+
+static uint32_t arena_alloc(uint32_t size)
+{
+    uint32_t room = ((size ? size : 1) + 15) & ~15u, a = 0;
+    if (room <= SMALL_MAX && arena_small[room / 16]) {
+        a = arena_small[room / 16];
+        arena_small[room / 16] = rd32(g_mem, a);
+    } else {
+        if ((uint64_t)arena_top + HDR + room > rt_arena_hi)
+            rt_fatal("match arena: the slot at %#x is full (a block of %u bytes)", rt_arena_lo, size);
+        a = arena_top + HDR;
+        arena_top += HDR + room;
+    }
+    h_set(a, size, room, MAGIC_USED);
+    /* The fourth header word: the first return address of the game's code on the stack (past the list functions
+     * 0x68cfc0..0x68d2ff), for the report of a block that stays live (match_par.c). */
+    for (uint32_t k = 0; k < 64; k++) {
+        uint32_t v = rd32(g_mem, cpu.esp + 4 * k);
+        if (v >= 0x401000u && v < 0x944000u && !(v >= 0x68cf00u && v < 0x68d300u)) { wr32(g_mem, a - 4, v); break; }
+    }
+    arena_live++;
+    return a;
+}
+
+/* 1 when the arena took the free. */
+static int arena_free(uint32_t a)
+{
+    if (rt_arena_lo) {
+        if (a < rt_arena_lo + HDR || a >= rt_arena_hi) {
+            if (rt_arena_defer) rt_arena_defer(a);
+            return 1;
+        }
+        if (a >= arena_top || h_state(a) != MAGIC_USED) rt_fatal("match arena: free of %#x, not a block of the slot", a);
+        uint32_t room = h_room(a);
+        h_set(a, 0, room, MAGIC_FREE);
+        if (room <= SMALL_MAX) {
+            wr32(g_mem, a, arena_small[room / 16]);
+            arena_small[room / 16] = a;
+        }
+        arena_live--;
+        return 1;
+    }
+    if (!in_arena_area(a)) return 0;
+    if (h_state(a) != MAGIC_USED) rt_fatal("match arena: free of %#x, which is not a live block", a);
+    h_set(a, 0, h_room(a), MAGIC_FREE);
+    if (rt_arena_freed) rt_arena_freed(a);
+    return 1;
+}
+
 uint32_t rt_alloc(uint32_t size)
 {
+    if (rt_arena_lo) return arena_alloc(size);
     if (zone_on()) return zone_alloc(size);
     if (!rt_heap_bump) return list_alloc(size, size);
     uint32_t addr = heap_top;
@@ -478,6 +558,7 @@ uint32_t rt_alloc_zero(uint32_t size)
 void rt_free(uint32_t addr)
 {
     if (!addr || rt_heap_bump) return;
+    if ((rt_arena_lo || in_arena_area(addr)) && arena_free(addr)) return;
     if (in_zone(addr)) zone_free(addr);
     else list_free(addr);
 }
@@ -497,6 +578,7 @@ void rt_set_block_size(uint32_t addr, uint32_t size)
 int rt_is_block(uint32_t addr)
 {
     if (rt_heap_bump) return size_get(addr) || addr == heap_top;
+    if (in_arena_area(addr)) return h_state(addr) == MAGIC_USED;
     if (in_zone(addr)) return addr < zone_top && h_state(addr) == MAGIC_USED;
     return addr >= RT_HEAP_BASE + HDR && addr < heap_top && h_state(addr) == MAGIC_USED;
 }
@@ -512,6 +594,15 @@ uint32_t rt_realloc(uint32_t addr, uint32_t size, int in_place_only)
 {
     if (!addr) return in_place_only ? 0 : rt_alloc(size);
     uint32_t old = rt_block_size(addr);
+    /* The match arena: a block that grows past its room in a worker, or a block of the area in the game process, moves
+     * (to the slot in a worker, to the heap in the game process). */
+    if (!rt_heap_bump && (rt_arena_lo || in_arena_area(addr)) && (size > h_room(addr) || (!rt_arena_lo && size > old))) {
+        if (in_place_only) return 0;
+        uint32_t n = rt_alloc(size);
+        memcpy(g_mem + n, g_mem + addr, old < size ? old : size);
+        rt_free(addr);
+        return n;
+    }
     /* A heap block that is resized in the zone time, and a zone block that grows past its room, get a zone block. */
     if (!rt_heap_bump && !in_place_only && (in_zone(addr) ? size > h_room(addr) : zone_on())) {
         uint32_t n = zone_alloc(size);

@@ -60,6 +60,7 @@
  * 0.52 with 47%; a random window of 256 rows 0.59 with 45%. After level 2 with the cap of 48 the market was a quarter of
  * a day: matches (0x6b4360) 21%, background matches (0x84be20) 15% and the daily staff pass (0x5ce2d0) 15%. */
 #include "win.h"
+#include "native.h"
 #include "tier_a.h"
 #include "turbo.h"
 
@@ -183,7 +184,7 @@ RT_WRAP(00844540, turbo_count_slots_with_bids)
             cpu = saved;
         }
     }
-    o_00844540();
+    NATIVE_OR(00844540);
 }
 
 /* Level 2: the cap. fill_shortlist_slot 0x83f3a0 (thiscall (slot, club, excluded), ret 0xc) looks at every row of
@@ -259,11 +260,11 @@ void o_0083b6e0(void);
 
 RT_WRAP(0083b6e0, turbo_allocate_transfer_budget)
 {
-    if (turbo_level() < 2 || !in_play()) { o_0083b6e0(); return; }
+    if (turbo_level() < 2 || !in_play()) { NATIVE_OR(0083b6e0); return; }
     uint32_t mgr = cpu.ecx, keep[LIST_WORDS];
     for (int i = 0; i < LIST_WORDS; i++) keep[i] = rd32(g_mem, mgr + 0x18 + 4u * (uint32_t)i);
     if (!depth++) memcpy(whole, keep, sizeof whole);
-    o_0083b6e0();
+    NATIVE_OR(0083b6e0);
     depth--;
     for (int i = 0; i < LIST_WORDS; i++) wr32(g_mem, mgr + 0x18 + 4u * (uint32_t)i, keep[i]);
 }
@@ -289,7 +290,7 @@ RT_WRAP(0083bd00, turbo_position_index)
             wr32(g_mem, mgr + 0x98 + 4 * p, hi - lo);
         }
     }
-    o_0083bd00();
+    NATIVE_OR(0083bd00);
 }
 
 /* The self-test of turbo_window (RECOMP_QSORT_TEST, crt.c, the ctest qsort6): sorted lists of 0 to 3,000 rows with
@@ -393,7 +394,7 @@ RT_WRAP(00842e10, turbo_try_add_to_shortlist)
             return;
         }
     }
-    o_00842e10();
+    NATIVE_OR(00842e10);
 }
 
 /* Level 3, step 2: background matches. SimulatedStats::play_daily_matches 0x84be20 (thiscall, no arguments, called
