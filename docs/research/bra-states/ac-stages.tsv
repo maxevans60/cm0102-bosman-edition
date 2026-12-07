@@ -1,0 +1,38 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2002	A	table	all	6	2	0	-	-	-	-	-	-	-	-	home and away, 10 matches each, Rio Branco Champions
+2004	T1	table	all	7	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Rio Branco - Winners are Finalists
+2004	T2	table	all	7	1	0	-	-	-	-	-	-	-	-	Troféu Manoel Gomes - Winners are Finalists
+2004	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Juventus 0-2 Rio Branco, Rio Branco 2-0 Juventus
+2005	T1	table	all	6	1	0	-	-	-	-	-	-	-	-	Francisco Euzébio Trophy - Winners are Finalists
+2005	T2	table	all	6	1	0	-	-	-	-	-	-	-	-	Eliézio Pinheiro Mansour Trophy - Winners are Finalists
+2005	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Rio Branco 1-1 Adesg, Rio Branco 0-0 Adesg; Rio Branco champions
+2007	T1	table	all	7	1	0	-	-	-	-	-	-	-	-	Winners are finalists, 6 matches each
+2007	T2	table	all	7	1	0	-	-	-	-	-	-	-	-	Winners are finalists, 6 matches each
+2007	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	no final: Rio Branco won both
+2008	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	Winners are finalists; top 6 qualify for Second Stage
+2008	T2	table	T1.1-6	6	1	0	-	-	-	-	-	-	-	-	Second Stage, Winners are finalists, 5 matches each
+2008	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	RIO BRANCO win both stages; no Final needed
+2010	A	table	all	10	1	0	-	-	-	-	-	-	-	-	Top 4 qualify for Final Stage; bottom 2 are relegated
+2010	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Juventus 1-2 Rio Branco, Rio Branco 4-2 Juventus; Atlético 1-2 Nauás, Nauás 0-0 Atlético
+2010	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Nauás 3-5 Rio Branco, then at Rio Branco
+2011	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Top 4 are semifinalists; bottom club is relegated
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Plácido de Castro 4-3 Atlético, Atlético 0-0 Plácido; Rio Branco 4-2, Juventus 0-3 Rio Branco
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Plácido de Castro 1-1 Rio Branco, Rio Branco 1-0 Plácido de Castro
+2012	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Top 4 are semifinalists; bottom club is relegated
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	P. de Castro 1-2 Rio Branco, Rio Branco 2-1; Atlético 2-2 Independência, Independência 0-1 Atlético
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Atlético 2-4 Rio Branco, Rio Branco 4-3 Atlético
+2014	A	table	all	8	2	0	-	-	-	-	-	-	-	-	First Phase, 14 matches each, top 4
+2014	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Galvez 0-1 Atlético, Atlético 1-1 Galvez; Plácido 0-1 Rio Branco, Rio Branco 1-1 Plácido
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Rio Branco 1-1 Atlético, Atlético 2-2 Rio Branco [Pen 2-3]
+2015	A	table	all	8	2	0	-	-	-	-	-	-	-	-	dois turnos, quatro melhores à semifinal, a pior rebaixada
+2015	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Semifinal e final em jogos de ida e volta
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Galvez 1-2 Rio Branco, Rio Branco 2-0 Galvez
+2017	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	First Stage, 7 matches each, Rio Branco campeão do 1º Turno
+2017	T2	table	T1.1-6	6	1	0	-	-	-	-	-	-	-	-	Second Stage, 6 clubs, 5 matches each, Atlético campeão do 2º Turno
+2017	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Rio Branco 1-0 Atlético, Atlético 3-1 Rio Branco
+2021	A	table	all	9	1	0	-	-	-	-	-	-	-	-	Primeira Fase, 8 matches each, top 4
+2021	B	table	A.1-4	4	1	0	-	-	-	-	-	-	-	-	Segunda Fase, 3 matches each, no points carried
+2021	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	SC Humaitá 1-0 Rio Branco, then Rio Branco v SC Humaitá
+2025	A	table	all	8	1	0	-	-	-	-	-	-	-	-	Art. 6: pontos corridos; 1º a 4º à 2ª fase; 7 matches each
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	pens	A	-	Art. 7: jogo único, pênaltis; 1º vs 4º, 2º vs 3º
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	first	pens	A	-	Final: única partida, pênaltis; Galvez 1-3 Independência

@@ -1,4 +1,8 @@
 year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	13	1	0	-	-	-	-	-	-	-	-	13 clubs, 12 matches each, 1st champions, 13th relegated
+2004	A	table	all	14	1	0	-	-	-	-	-	-	-	-	14 clubs, 13 matches each, top 4 qualified, four relegated
+2004	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Caldense 0-3 Atlético, Cruzeiro 2-1 América; 1st and 2nd home second
+2004	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	Cruzeiro 3-1, then Atlético 1-0 at home; Cruzeiro champions
 2005	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one table of 12, 66 matches
 2005	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	level points and goal difference in the 2 matches: the better first stage goes through
 2005	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	better	A	-	level points and goal difference in the 2 matches: the better first stage goes through
@@ -11,6 +15,9 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2008	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one table of 12, 66 matches
 2008	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	1 v 4 and 2 v 3, better first stage at home second
 2008	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	two matches, better first stage at home second
+2011	A	table	all	12	1	0	-	-	-	-	-	-	-	-	12 clubs, 11 matches each, top 4 qualified, last 2 relegated
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	América-TO 1-8, 5-1 Cruzeiro; Atlético home second v América
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	Atlético 2-1, then Cruzeiro 2-0 at home; 1st home second
 2012	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one table of 12, 66 matches
 2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	1 v 4 and 2 v 3, better first stage at home second
 2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	A	-	two matches, better first stage at home second

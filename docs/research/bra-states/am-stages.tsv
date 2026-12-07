@@ -1,0 +1,42 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	T1	table	all	6	1	0	-	-	-	-	-	-	-	-	First Stage, 5 matches each, Rio Negro 1st stage winners
+2003	T2	table	all	6	1	0	-	-	-	-	-	-	-	-	Second Stage, 5 matches each, Nacional 2nd stage winners
+2003	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	better	*	T1.1!=T2.1	Rio Negro 0-0 Nacional, Nacional 1-1 Rio Negro; Nacional champions
+2004	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	FIRST STAGE: Winners are Finalists, 9 matches each
+2004	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	SECOND STAGE: Winners are Finalists, 9 matches each
+2004	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Grêmio 1-2 São Raimundo, São Raimundo 4-1 Grêmio
+2011	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	rodízio simples (um contra todos), 8 matches each
+2011	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	pens	T1	-	a primeira equipe jogará contra a quarta e a segunda contra a terceira
+2011	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	pens	T1	-	Penarol 2-1 Nacional (Penarol campeão da 1a. Fase)
+2011	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	second phase, 8 matches each
+2011	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	pens	T2	-	Penarol 0-0 Fast [Pen 4-3]
+2011	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	pens	T2	-	Penarol 2-2 Nacional [Pen 3-4]
+2011	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	Nacional 1-1 Penarol, Penarol 1-1 Nacional [Pen 5-3]
+2012	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	Taça Estado do Amazonas, 9 matches each, top 4
+2012	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	pens	T1	-	Princesa do Solimões 1-1 Penarol, Penarol 1-1 Princesa, pens 3-4
+2012	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	pens	T1	-	Princesa 1-2 Nacional, Nacional 0-1 Princesa, pens 5-4
+2012	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Manaus, 9 matches each, top 4
+2012	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Iranduba 0-0 São Raimundo, 3-1; Rio Negro 0-0 Fast Clube, 0-0
+2012	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	pens	T2	-	Iranduba 0-2 Fast Clube, Fast Clube 2-0 Iranduba
+2012	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	Fast Clube 2-2 Nacional, Nacional 2-1 Fast Clube
+2016	A	table	all	7	2	0	-	-	-	-	-	-	-	-	os 7 clubes jogarão entre si em ida e volta, 12 jogos
+2016	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	better	A	-	jogo único; 1º e 2º com a vantagem de jogar pelo empate
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	neutral	et-pens	A	-	jogo único na Arena da Amazônia; prorrogação, pênaltis
+2017	A	table	all	8	2	0	-	-	-	-	-	-	-	-	turno e returno, quatro primeiros às Semifinais, duas últimas à Série B
+2017	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	ida e volta, melhor critério técnico pelo empate e com mando
+2017	T3	ties	S.l1,S.l2	-	-	-	-	-	1	listed	neutral	pens	A	-	eliminados na Arena, vaga na Copa Verde, penalidades
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	melhor índice técnico pelo empate e com mando de campo
+2019	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	pontos corridos todos contra todos, quatro melhores
+2019	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	jogo único, melhor campanha tem a vantagem do empate
+2019	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	better	T1	-	jogo único, melhor campanha tem a vantagem do empate
+2019	T2	table	all	8	1	0	-	-	-	-	-	-	-	-	second turn, all against all once
+2019	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	jogo único, melhor campanha tem a vantagem do empate
+2019	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	better	T2	-	jogo único, melhor campanha tem a vantagem do empate
+2019	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	better	T1+T2	F1.w1!=F2.w1	pontuação, saldo, melhor campanha no somatório dos turnos
+2020	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	Teams play each other once; top 4 are Stage semifinalists
+2020	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	regulation of 2019: vantagem do empate
+2020	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	better	T1	-	regulation of 2019: vantagem do empate
+2020	T2	table	all	8	1	0	-	-	-	-	-	-	-	-	second turn, all against all once
+2020	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	regulation of 2019: vantagem do empate
+2020	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	better	T2	-	regulation of 2019: vantagem do empate
+2020	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	better	T1+T2	F1.w1!=F2.w1	regulation of 2019: final in two legs

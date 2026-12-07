@@ -1,0 +1,75 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2008	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	two groups of 6, each plays its group once
+2008	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A	-	first two of each group cross in two-leg semi-finals
+2008	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	ABC at home in the second leg against Santa Cruz
+2008	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	teams play those of the other group, places within each group
+2008	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	2	listed	better	usual	B	-	first two of each group again in two-leg semi-finals
+2008	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Potiguar de Mossoró at home in the second leg
+2008	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	A+B	F1.w1!=F2.w1	both matches drawn, ABC champion by more points
+2012	A	table	all	10	1	0	-	-	-	-	-	-	-	-	nine rounds, one match each, top four to the semi-finals
+2012	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	first	usual	A	-	one match, 1st x 4th and 2nd x 3rd, 1st and 2nd at home
+2012	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	*	-	second match at home for the best index over the two earlier stages
+2012	B	table	all	10	1	0	-	-	-	-	-	-	-	-	the Copa RN in the same format
+2012	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	1	listed	first	usual	B	-	one match, 1st x 4th and 2nd x 3rd, 1st and 2nd at home
+2012	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B+S2	-	second match at home for the best index over the two earlier stages
+2012	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	*	F1.w1!=F2.w1	advantage to the club with more points in the whole competition
+2013	A	table	@.3-10	8	2	0	-	-	-	-	-	-	-	-	Copa FNF, eight clubs home and away, six go on, 8th relegated
+2013	B	table	@.1-2,A.1-6	8	1	0	-	-	-	-	-	-	-	-	the six join ABC and América, one round (Copa RN)
+2013	F1	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	final of the turn in two matches between 1st and 2nd
+2013	C	table	B.1-8	8	1	0	-	-	-	-	-	-	-	-	second turn, Copa Cidade de Natal, return matches
+2013	F2	ties	C.1,C.2	-	-	-	-	-	2	listed	better	usual	C	-	final of the turn in two matches between 1st and 2nd
+2013	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	B+C	F1.w1!=F2.w1	final between the two turn champions, two matches
+2014	A	table	@.3-10	4+4	2	0	-	-	-	-	-	-	-	-	two groups of four, home and away, top three go on
+2014	D	ties	A.a4,A.b4	-	-	-	-	-	2	listed	better	pens	A	-	worst of each group, two matches; penalties after 2-2
+2014	B	table	@.1-2,A.a1-3,A.b1-3	8	1	0	-	-	-	-	-	-	-	-	Copa Rio Grande do Norte, one round
+2014	C	table	B.1-8	8	1	0	-	-	-	-	-	-	-	-	Copa Cidade de Natal, return matches
+2014	F	ties	B.1,C.1	-	-	-	-	-	2	best	better	usual	B+C	B.1!=C.1	second match at home for more points in the second stage
+2015	A	table	all	10	1	0	-	-	-	-	-	-	-	-	nine rounds, 1st is champion of the Copa Cidade do Natal
+2015	R	ties	A.9,A.10	-	-	-	-	-	2	listed	lot	usual	A	-	last two, two matches, no advantage, home order by lot
+2015	B	table	A.1-8	8	1	0	-	-	-	-	-	-	-	-	Copa RN, top eight, points reset, return matches
+2015	F	ties	A.1,B.1	-	-	-	-	-	2	best	better	usual	A+B	A.1!=B.1	second match at home for the best index over both stages
+2016	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, one match each
+2016	FA	ties	A.1,A.2	-	-	-	-	-	1	listed	neutral	et-better	A	-	one match at Arena das Dunas, extra time, 1st plays for the draw
+2016	B	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, return matches
+2016	FB	ties	B.1,B.2	-	-	-	-	-	1	listed	neutral	et-better	B	-	one match at Arena das Dunas, extra time, 1st plays for the draw
+2016	F	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	A+B	FA.w1!=FB.w1	second match at home for the best index over both stages
+2018	A	table	all	8	1	0	-	-	-	-	-	-	-	-	one round, the club with most points is champion of the turn
+2018	B	table	all	8	1	0	-	-	-	-	-	-	-	-	return matches, the club with most points is champion of the turn
+2018	F	ties	A.1,B.1	-	-	-	-	-	2	best	better	usual	A+B	A.1!=B.1	two matches, home second for the best index of both stages
+2019	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, one match each
+2019	FA	ties	A.1,A.2	-	-	-	-	-	1	listed	better	better	A	-	1st and 2nd, one match
+2019	B	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, return matches
+2019	FB	ties	B.1,B.2	-	-	-	-	-	1	listed	better	better	B	-	1st and 2nd, one match
+2019	F	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	A+B	FA.w1!=FB.w1	second match at home for the best index over both stages
+2020	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, one match each
+2020	FA	ties	A.1,A.2	-	-	-	-	-	1	listed	better	better	A	-	one match, better campaign at home with the draw
+2020	B	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, return matches
+2020	FB	ties	B.1,B.2	-	-	-	-	-	1	listed	better	better	B	-	one match, better campaign at home with the draw
+2020	F	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	A+B	FA.w1!=FB.w1	second match at home for the best index over both stages
+2021	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, one match each
+2021	FA	ties	A.1,A.2	-	-	-	-	-	1	listed	better	better	A	-	one match, home and draw advantage for the better campaign
+2021	B	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, return matches
+2021	FB	ties	B.1,B.2	-	-	-	-	-	1	listed	better	better	B	-	one match, home and draw advantage for the better campaign
+2021	F	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	pens	*	FA.w1!=FB.w1	home second for the best campaign; level on points and goals: penalties
+2022	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven matches each, top four to the semi-finals
+2022	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	usual	A	-	semi-finals in one match
+2022	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	better	A	-	ABC 1-1 América, ABC champion of the turn
+2022	B	table	all	8	1	0	-	-	-	-	-	-	-	-	the same for the second turn
+2022	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	1	listed	better	usual	B	-	semi-finals in one match
+2022	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	better	B	-	América 0-0 ABC, América champion of the turn
+2022	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	*	F1.w1!=F2.w1	final of the turn champions, two matches
+2023	A	table	all	4+4	0	2	-	-	-	-	-	-	-	-	group A plays group B home and away, eight matches each
+2023	B	table	A.a1-2,A.b1-2	4	2	0	-	-	-	-	-	-	-	-	first two of each group, one group, home and away
+2023	R	ties	A.a4,A.b4	-	-	-	-	-	2	listed	better	pens	A	-	last of each group, play-off, loser relegated; goal difference, then penalties
+2023	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	pens	A+B	-	goal difference, then penalties
+2024	A	table	all	4+4	2	0	-	-	-	-	-	-	-	-	two groups of four, home and away, top two go on
+2024	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	pens	A	-	one match; ABC 2-2 Santa Cruz, ABC on penalties
+2024	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	pens	A+S1	-	América 0-0 ABC, América on penalties
+2024	B	table	A.a1-4,A.b1-4	4+4	0	1	-	-	-	-	-	-	-	-	teams play the other group once
+2024	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	pens	B	-	the situation of the first phase repeats
+2024	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	pens	B+S2	-	Santa Cruz at home, 0-1 América
+2024	F	ties	F1.w1,F2.w1	-	-	-	-	-	1	best	better	usual	*	F1.w1!=F2.w1	one match, home for the best overall campaign
+2025	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, 7th and 8th relegated
+2025	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	3rd x 6th, 4th x 5th, better placed at home second
+2025	S	ties	A.1,Q.w1,A.2,Q.w2	-	-	-	-	-	2	listed	first	usual	A	-	1st x winner 1, 2nd x winner 2, 1st and 2nd home second
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A+S	-	home second for the best campaign over first phase and semi-final

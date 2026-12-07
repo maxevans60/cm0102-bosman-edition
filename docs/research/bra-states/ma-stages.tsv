@@ -1,0 +1,52 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2005	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	First Stage, 7 matches each, top 4 qualified
+2005	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Maranhão 6-1 Sampaio Corrêa, 1-1; Chapadinha 0-1 Moto Clube, 4-0
+2005	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Maranhão 1-2 Moto Clube, Moto Clube 1-0 Maranhão
+2005	T2	table	all	8	1	0	-	-	-	-	-	-	-	-	Second Stage, 7 matches each, top 4 qualified
+2005	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Imperatriz 2-0 Chapadinha, 0-0; Sampaio Corrêa 1-2 Moto Club, 2-0
+2005	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Imperatriz 2-0 Moto Club, Moto Club 2-2 Imperatriz
+2005	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Championship Finals: Imperatriz 4-2 Moto Club, Moto Club 2-3 Imperatriz
+2007	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	First Stage, 9 matches each, top 4
+2007	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Moto Club 1-3 Maranhão, 1-1; Bacabal 0-0 Imperatriz, 1-2
+2007	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Imperatriz 3-1 Maranhão, Maranhão 2-1 Imperatriz
+2007	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	Second Stage, 9 matches each, top 4
+2007	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Maranhão 2-0 Chapadinha, 1-2; Bacabal 2-0 Sampaio Corrêa, 4-2
+2007	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Maranhão 2-0 Bacabal, Bacabal 2-1 Maranhão
+2007	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	better	*	F1.w1!=F2.w1	Imperatriz 0-1 Maranhão, Maranhão 1-2 Imperatriz: Maranhão champions
+2008	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	Top 4 qualify for Stage Semifinals, 9 matches each
+2008	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Bacabal 2-4 Moto Club, 0-2; Imperatriz 3-3 Sampaio Corrêa, 1-6
+2008	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	T1	-	Sampaio Corrêa 1-2 Moto Club, Moto Club 1-2: MOTO CLUB won first stage
+2008	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	Top 4 qualify for Stage Semifinals, 9 matches each
+2008	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Bacabal 2-2 São José, 2-0; Nacional 1-1 Sampaio Corrêa, 0-4
+2008	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Bacabal 0-0 Sampaio Corrêa, Sampaio Corrêa 2-0 Bacabal
+2008	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Moto Club 1-0 Sampaio Corrêa, Sampaio Corrêa 1-2 Moto Club
+2010	A	table	all	9	2	0	-	-	-	-	-	-	-	-	Single Phase, 16 matches each, Sampaio Corrêa campeão
+2011	A	table	all	10	2	0	-	-	-	-	-	-	-	-	Double round-robin - Turno e returno em pontos corridos
+2013	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	1st Stage, 8 matches each, top 4
+2013	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	better	T1	-	Bacabal 1-0 Sampaio Corrêa, 0-0; Imperatriz 1-0 Maranhão, 0-0
+2013	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	T1	-	Bacabal 3-3 Imperatriz, Imperatriz 1-0 Bacabal
+2013	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	2nd Stage, 8 matches each, top 4
+2013	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	better	T2	-	Bacabal 2-0 Maranhão, Maranhão 2-0 Bacabal; Maranhão through
+2013	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	T2	-	Maranhão 1-0 Sampaio Corrêa, Sampaio Corrêa 2-2 Maranhão
+2013	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	better	*	F1.w1!=F2.w1	Imperatriz 1-0 Maranhão, Maranhão 2-1 Imperatriz (Maranhão campeão)
+2015	A	table	all	9	1	0	-	-	-	-	-	-	-	-	as equipes se enfrentam em turno único, quatro à semifinal
+2015	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Sampaio Corrêa 3-1 Moto Club, 0-1; Imperatriz 4-1 São José, 4-2
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Sampaio Corrêa 2-1 Imperatriz, Imperatriz 3-1 Sampaio Corrêa
+2019	A	table	all	8	1	0	-	-	-	-	-	-	-	-	turno único, sete rodadas, quatro à semifinal, o último rebaixado
+2019	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Sampaio Corrêa 0-0 Imperatriz, 1-1: Imperatriz (2nd) through
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Imperatriz 0-0 Moto Club, Moto Club 2-3 Imperatriz
+2020	A	table	all	8	1	0	-	-	-	-	-	-	-	-	turno único, dois primeiros à semifinal, 3º a 6º avançam, dois últimos rebaixados
+2020	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	Imperatriz 5-2 São José [Pen 6-7] after 1-4
+2020	S	ties	A.1,Q.w1,A.2,Q.w2	-	-	-	-	-	2	listed	better	pens	A	-	Moto Club 2-2 São José [Pen 4-2] after 0-0
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Sampaio Corrêa 0-0 Moto Club, Moto Club 0-2 Sampaio Corrêa
+2021	A	table	all	8	1	0	-	-	-	-	-	-	-	-	Jogos de ida; 2 melhores às Semifinais, 3º a 6º à segunda fase
+2021	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	São José 0-3 Pinheiro, 0-1; Juventude 3-0 IAPE, 0-2
+2021	S	ties	A.1,A.2,Q.w1,Q.w2	-	-	-	-	-	2	best	better	pens	A	-	Sampaio Corrêa 0-0 Pinheiro [pen. 4-3]; best/worst qualified takes on 2nd/1st
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Sampaio Corrêa 1-0 Moto Club, Moto Club 1-3 Sampaio Corrêa
+2025	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Art. 12: grupo único, jogos de ida e volta, 1º ao 4º
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	Art. 13: volta com 1º e 2º; pontos e saldo, penalidades
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Art. 14: volta com a melhor campanha de toda a competição
+2026	A	table	all	8	1	0	-	-	-	-	-	-	-	-	Art. 12: grupo único, jogos de ida, 1º ao 4º
+2026	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	Art. 13: volta com 1º e 2º; pontos e saldo, penalidades
+2026	R	ties	A.6,A.7	-	-	-	-	-	2	listed	first	usual	A	-	Art. 4 par. 2: 6º e 7º duas partidas, 6º mandante da volta
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Art. 14: volta com a melhor campanha de toda a competição

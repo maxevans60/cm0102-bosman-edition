@@ -1,0 +1,75 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	12	1	0	-	-	-	-	-	-	-	-	single round of 11, top 8 to the quarter-finals, 11th and 12th down
+2003	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	Goiás 1st v Anápolis 8th ... Jataiense 4th v Novo Horizonte 5th
+2003	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	usual	A	-	Goiás v Real, Vila Nova v Novo Horizonte
+2003	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	2-1, 1-2, Goiás won 3-2 on penalties
+2004	A	table	all	6+6	1	2	-	-	-	-	-	-	-	-	groups of six, 17 matches each; worst two teams in any group relegated
+2004	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A^	-	CRAC (B2) v Goiás (A1), Jataiense (A2) v Vila Nova (B1)
+2004	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Vila Nova 2-1, CRAC 3-0: aggregate, not points
+2006	A	table	all	6+6	1	2	-	-	-	-	-	-	-	-	top 2 from each group to S; bottom 2 overall relegated
+2006	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A^	-	Goiás (B2) v Vila Nova (A1), Anapolina (A2) v Atlético (B1)
+2006	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Goiás 0-0, 1-0 Atlético
+2007	A	table	all	6+6	1	2	-	-	-	-	-	-	-	-	A v B twice, then own group once, 17 rounds
+2007	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A^	-	1st of A v 2nd of B, 1st of B v 2nd of A
+2007	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	aggregate, then penalties; Atlético at home second
+2008	A	table	all	6+6	1	2	-	-	-	-	-	-	-	-	top 2 of each group to S; the last 2 overall go down
+2008	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A^	-	Anápolis (A2) v Goiás (B1), Itumbiara (B2) v Atlético (A1)
+2008	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Itumbiara 1-0, 3-0 Goiás
+2009	A	table	all	6+6	1	2	-	-	-	-	-	-	-	-	A v B twice, then own group once; last two of each group down
+2009	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	usual	A^	-	1st of A v 2nd of B, 1st of B v 2nd of A
+2009	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	aggregate, then penalties; Goiás at home second
+2010	A	table	all	10	2	0	-	-	-	-	-	-	-	-	one group, two rounds, 18 rounds; top 4 on, last 2 down
+2010	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Goiás (4th) v Atlético (1st), Vila Nova (3rd) v Santa Helena (2nd)
+2010	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	aggregate, then penalties
+2011	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 qualify for semifinals; bottom 2 are relegated
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Goiás (3rd) v Vila Nova (2nd), Anapolina (4th) v Atlético (1st)
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	1-1, 1-1, Atlético champion, no penalties
+2012	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 qualify for semifinals; bottom 2 are relegated
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Vila Nova (4th) v Goiás (1st), CRAC (3rd) v Atlético (2nd)
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	Goiás win due to better campaign
+2013	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 qualify for semifinals; bottom 2 are relegated
+2013	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Goiás v Aparecidense, Atlético v Goianésia
+2013	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	Goiás won due to better campaign
+2014	A	table	all	5+5	1	2	-	-	-	-	-	-	-	-	two groups of five, 14 matches each; bottom 2 overall relegated
+2014	S	ties	A.a1,A.b1,*.next,*.next	-	-	-	-	-	2	best	better	usual	A^	-	Atlético (A2) v Anapolina (B1), Goianésia (B2) v Goiás (A1)
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	Atlético 0-0, 1-0 Goiás
+2015	A	table	all	5+5	1	2	-	-	-	-	-	-	-	-	two groups of five, 14 matches each; bottom 2 overall relegated
+2015	S	ties	A.a1,A.b1,*.next,*.next	-	-	-	-	-	2	best	better	usual	A^	-	Aparecidense (B2) v Trindade (A1), Goianésia (B3) v Goiás (B1)
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	Goiás 2-0, 1-1 Aparecidense
+2016	A	table	all	5+5	1	2	-	-	-	-	-	-	-	-	top club from each group plus 3rd and 4th overall; bottom 2 overall relegated
+2016	S	ties	A.a1,A.b1,*.next,*.next	-	-	-	-	-	2	best	better	usual	A^	-	Vila Nova v Goiás, Anápolis v Atlético
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	0-0, 1-1, Goiás won 5-4 on penalties
+2017	A	table	all	5+5	1	2	-	-	-	-	-	-	-	-	two groups of five, 14 matches each
+2017	S	ties	A.a1,A.b1,*.next,*.next	-	-	-	-	-	2	best	better	usual	A^	-	Vila Nova v Aparecidense, Atlético v Goiás
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	Goiás 3-0, 1-0 Vila Nova
+2018	A	table	all	5+5	1	2	-	-	-	-	-	-	-	-	two groups of five; bottom 2 overall relegated
+2018	S	ties	A.a1,A.b1,*.next,*.next	-	-	-	-	-	2	best	better	pens	A^	-	Aparecidense 2-2 after 0-0, won 4-2 on penalties
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	Goiás 0-0, 3-1 Aparecidense
+2019	A	table	all	6+6	0	2	-	-	-	-	-	-	-	-	group A plays group B twice, 72 matches; two worst overall down
+2019	Q	ties	A.a1,A.b1,*.next,*.next,*.next,*.next,*.next,*.next	-	-	-	-	-	2	best	better	pens	A	-	group winners and six best; 1v8, 2v7, 3v6, 4v5; draw in points and goal difference: penalties
+2019	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	best campaign plays the second match at home; penalties
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	best campaign plays the second match at home; penalties
+2020	A	table	all	6+6	0	2	-	-	-	-	-	-	-	-	group A plays group B twice; two worst overall down
+2020	Q	ties	A.a1,A.b1,*.next,*.next,*.next,*.next,*.next,*.next	-	-	-	-	-	2	best	better	pens	A	-	group winners and six best; 1v8, 2v7, 3v6, 4v5; penalties
+2020	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	best campaign plays the second match at home; penalties
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	best campaign plays the second match at home; penalties
+2021	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of six, home and away in the group; last of each down
+2021	Q	ties	A.a1,A.b4,A.a2,A.b3,A.b2,A.a3,A.b1,A.a4	-	-	-	-	-	2	listed	better	pens	A^	-	1ºA x 4ºB, 2ºA x 3ºB, 2ºB x 3ºA, 1ºB x 4ºA; goal difference, penalties
+2021	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	best overall v fourth, second v third
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	goal difference, then penalties
+2022	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of six, home and away in the group; last of each down
+2022	Q	ties	A.a1,A.b4,A.a2,A.b3,A.b2,A.a3,A.b1,A.a4	-	-	-	-	-	2	listed	better	pens	A^	-	1ºA x 4ºB, 2ºA x 3ºB, 2ºB x 3ºA, 1ºB x 4ºA; goal difference, penalties
+2022	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	best overall v fourth, second v third
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	goal difference, then penalties
+2023	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round of 11, top 8 on, last 2 down
+2023	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	Goiás 1st v Goiânia 8th ... CRAC 4th v Aparecidense 5th
+2023	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	usual	*	-	Goiás v Anápolis, Atlético v Aparecidense
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	3-3 on aggregate, Atlético won on penalties
+2024	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, eleven rounds, top 8 to the quarter-finals
+2024	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	1st x 8th, 2nd x 7th, 3rd x 6th, 4th x 5th; goal difference, penalties
+2024	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	1st v 4th by first phase and quarter-finals together
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	home second for the best campaign of all three stages
+2025	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, eleven rounds, top 8 on, last two down
+2025	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	1st x 8th ... 4th x 5th; better of the first phase at home second
+2025	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	*	-	1st v 4th of first phase and quarter-finals; goal difference, penalties
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	home second for the best of the whole competition

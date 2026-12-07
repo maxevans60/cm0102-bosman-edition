@@ -1,0 +1,61 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2011	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
+2011	SA	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	better	A^	-	cruzamento olímpico; group winners at home second, level tie to the group winner
+2011	FA	ties	SA.w1,SA.w2	-	-	-	-	-	2	best	better	pens	A^	-	2-2, 1-1, River Plate won on penalties 5-4
+2011	B	table	A.a1-5,A.b1-5	5+5	2	0	-	-	-	-	-	-	-	-	second stage in the same groups, home and away
+2011	SB	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	2	listed	better	usual	B^	-	group winners at home second
+2011	FB	ties	SB.w1,SB.w2	-	-	-	-	-	2	best	better	usual	B^	-	São Domingos 2-0, 3-1 Sergipe
+2011	G	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	*	FA.w1!=FB.w1	final of the two stage winners, not played if one club wins both
+2012	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
+2012	SA	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	better	*	-	cruzamento olímpico; group winners at home second, level tie to the group winner
+2012	FA	ties	SA.w1,SA.w2	-	-	-	-	-	2	best	better	usual	*	-	Socorrense 1-4, 0-0 Itabaiana
+2012	B	table	A.a1-5,A.b1-5	5+5	2	0	-	-	-	-	-	-	-	-	second stage in the same groups, home and away
+2012	SB	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	2	listed	better	usual	*	-	group winners at home second
+2012	FB	ties	SB.w1,SB.w2	-	-	-	-	-	2	best	better	better	*	-	0-0, 3-3: Confiança champion of the stage
+2012	G	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	*	FA.w1!=FB.w1	final of the two stage winners, not played if one club wins both
+2013	A	table	all	10	2	0	-	-	-	-	-	-	-	-	ten clubs home and away, top 4 to the semi-finals
+2013	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Confiança 2-1, 1-2 River Plate: River Plate (2nd) through
+2013	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	River Plate 0-0, 2-3 Sergipe; better campaign at home second
+2015	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
+2015	B	table	A.a1,A.a2,A.b1,A.b2	4	2	0	-	-	-	-	-	-	-	-	quadrangular semi-final home and away, top 2 to the final
+2015	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	better	A+B	-	better index of both stages at home second and champion if level
+2016	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 6 to the hexagonal, last 4 to the Torneio da Morte
+2016	B	table	A.1-6	6	2	0	-	-	-	-	-	-	-	-	hexagonal home and away, top 2 to the final
+2016	R	table	A.7-10	4	2	0	-	-	-	-	-	-	-	-	quadrangular home and away, the two last go down
+2016	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	better	B	-	best of the hexagonal has the advantage of two equal results
+2017	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 6 to the hexagonal, last 4 to the Torneio da Morte
+2017	B	table	A.1-6	6	2	0	-	-	-	-	-	-	-	-	hexagonal home and away, top 2 to the final
+2017	R	table	A.7-10	4	2	0	-	-	-	-	-	-	-	-	quadrangular home and away, the two last go down
+2017	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	usual	B	-	Confiança 1-1, 1-0 at Itabaiana
+2018	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 6 to the hexagonal, last 2 down
+2018	B	table	A.1-6	6	1	0	-	-	-	-	-	-	-	-	hexagonal one round, top 2 to the final
+2018	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	better	A+B	-	Itabaiana 1-1, 0-0 Sergipe: Sergipe champion
+2019	A	table	all	9	1	0	-	-	-	-	-	-	-	-	one round, top 6 to the hexagonal, last 2 down
+2019	B	table	A.1-6	6	1	0	-	-	-	-	-	-	-	-	hexagonal one round, top 2 to the final
+2019	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	better	B	-	best of the hexagonal has the advantage of two equal results
+2020	A	table	all	8	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the quadrangular, last two down
+2020	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	home and away, first two champion and runner-up, no finals
+2021	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
+2021	S	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	better	A^	-	better of the first stage at home second; goal difference, then the better club
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	better of the whole championship at home second; goal difference, then the better
+2022	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
+2022	S	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	2	listed	better	better	A	-	better of the first stage at home second; goal difference, then the better club
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	better of the whole championship at home second; goal difference, then the better
+2023	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round; 1st, 2nd to the semi-finals, 3rd to 6th play-offs, last 4 relegation ties
+2023	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	better placed at home; level aggregate, penalties
+2023	R	ties	A.7,A.10,A.8,A.9	-	-	-	-	-	2	listed	better	pens	A	-	relegation ties, the losers go down
+2023	S	ties	A.1,Q.w1,A.2,Q.w2	-	-	-	-	-	2	listed	better	pens	A	-	Sergipe 3 (4) Itabaiana 3 (5)
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	better placed at home; level aggregate, penalties
+2024	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round; 1st, 2nd to the semi-finals, 3rd to 6th play-offs, last 4 relegation ties
+2024	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	better placed at home; level aggregate, penalties
+2024	R	ties	A.7,A.10,A.8,A.9	-	-	-	-	-	2	listed	better	pens	A	-	relegation ties, the losers go down
+2024	S	ties	A.1,Q.w2,A.2,Q.w1	-	-	-	-	-	2	listed	better	pens	A	-	Sergipe 2 (4) Lagarto 2 (3)
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	better placed at home; level aggregate, penalties
+2025	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round; 1st to the semi-finals, 2nd to 7th one-match ties, last 2 down
+2025	Q	ties	A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	2nd v 7th, 3rd v 6th, 4th v 5th, one match at the better club
+2025	S	ties	A.1,Q.w1,Q.w2,Q.w3	-	-	-	-	-	2	best	better	usual	A	-	Confiança v Falcon, Itabaiana v América by the results
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Itabaiana 1-2 Confiança first leg at Itabaiana
+2026	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round; 1st to the semi-finals, 2nd to 7th one-match ties, last 2 down
+2026	Q	ties	A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	2nd v 7th, 3rd v 6th, 4th v 5th, one match at the better club
+2026	S	ties	A.1,Q.w1,Q.w2,Q.w3	-	-	-	-	-	2	best	better	pens	A	-	América 2 (5) Sergipe 2 (6)
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Confiança 1-1, 1-0 Sergipe

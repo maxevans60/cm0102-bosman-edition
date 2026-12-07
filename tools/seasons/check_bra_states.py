@@ -28,6 +28,16 @@ STATES = {
     "rs": ("bra_reg_gaucho", "Gaúcho"), "pr": ("bra_reg_parana", "Paranaense"), "ba": ("bra_reg_bahia", "Baiano"),
     "pe": ("bra_reg_pern", "Pernambucano"), "ce": ("bra_reg_northeast", "Cearense"),
 }
+# The other 16 states, researched for 0.8.3 (issue 191). The checker reads them; make_bra_formats.py does not
+# (it reads STATES only), so their rows do not reach the game until the build round moves them into STATES.
+MORE_STATES = {
+    "sc": ("bra_reg_santa", "Catarinense"), "mt": ("bra_reg_central", "Mato-Grossense"),
+    "go": ("bra_reg_goias", "Goiano"), "pa": ("bra_reg_north", "Paraense"), "rn": ("new", "Potiguar"),
+    "pb": ("new", "Paraibano"), "al": ("new", "Alagoano"), "se": ("new", "Sergipano"), "ma": ("new", "Maranhense"),
+    "am": ("new", "Amazonense"), "pi": ("new", "Piauiense"), "ac": ("new", "Acriano"), "df": ("new", "Brasiliense"),
+    "es": ("new", "Capixaba"), "ms": ("new", "Sul-Mato-Grossense"), "to": ("new", "Tocantinense"),
+}
+ALL_STATES = {**STATES, **MORE_STATES}
 ROW_COLUMNS = ["row", "year", "clubs", "status", "reason", "champion", "down", "matches", "src", "note"]
 STAGE_COLUMNS = ["year", "stage", "kind", "from", "groups", "in", "out", "carry", "bonus", "legs", "pair", "home",
                  "level", "rank", "when", "ev"]
@@ -276,7 +286,7 @@ def read(path, columns):
 
 
 def rules_rows(uf):
-    file, word = STATES[uf]
+    file, word = ALL_STATES[uf]
     with open(RULES, encoding="utf-8", newline="") as f:
         return [r for r in csv.DictReader(f, delimiter="\t") if r["comp_file"] == file and
                 r["comp"] == f"{word} state championship" and int(r["real_season"]) <= LAST_YEAR]
@@ -369,7 +379,7 @@ def main(argv):
         new_state(argv[1])
         return 0
     counts = "--counts" in argv
-    ufs = [a for a in argv if a != "--counts"] or [u for u in STATES if os.path.exists(os.path.join(FOLDER, f"{u}-rows.tsv"))]
+    ufs = [a for a in argv if a != "--counts"] or [u for u in ALL_STATES if os.path.exists(os.path.join(FOLDER, f"{u}-rows.tsv"))]
     bad, total = 0, dict.fromkeys(STATUS, 0)
     for uf in ufs:
         rows, faults = check_state(uf)
