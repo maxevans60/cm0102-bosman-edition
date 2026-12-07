@@ -308,16 +308,31 @@ static int form_season(uint32_t obj)
     return edition + (season_move_state_of(obj, "usa_mls") == SEASON_MOVE_AFTER);
 }
 
+static int in_table(uint32_t table_obj, uint32_t club);
+static uint32_t row_club(uint32_t obj, int i);
+static const MlsPlayoff *star_playoff;  /* while mls_all_star_squads has put its rows in the tables (below): the
+                                           play-off of the edition, as playoff_of gave it before */
+
 /* The play-off of the edition; a save of an earlier build keeps its own (season_mls_playoff_saved). A season of
- * 2027-28 that a build before the divisions made has two conference tables (stage 0 holds fewer clubs than the
- * league): it plays on with the play-off of 2026, the form that the build gave it. */
+ * 2027-28 or later that a build before the divisions made has the tables of that build: two conference tables of
+ * the new form (stage 0 holds fewer clubs than the main object), or the original's three tables of 4 (the main
+ * object and stages 0 and 1 each hold 4 other clubs of a league of 12, so stage 0 lacks the main object's first
+ * club). In the divisions, stage 0 and the main object each hold every club. While the All-Star rows are in the
+ * tables the answer from before stays (star_playoff). Such a season plays on with the
+ * play-off of 2026, the form that the build gave it. Up to 0.8.2 only the first case was seen: the save of issue
+ * 207 (0.7.2, MLS 2030 in the original's tables) took the divisions, its All-Star squads came from stage 1 alone (4
+ * West clubs, no East club), and UsaMlsAllStars::select_squads stopped at usa_mls_all_stars..cpp 476 (fewer than
+ * 30 players, 0x90abe4) on day 204 of 2030 (F341). */
 #define MLS_LAST_CONFERENCES 2026
 static const MlsPlayoff *playoff_of(uint32_t obj)
 {
+    if (star_playoff) return star_playoff;
     const MlsPlayoff *p = season_mls_playoff_saved(form_season(obj), (int32_t)rd32(g_mem, obj + 0x2cu));
     if (p && p->divisions && (int32_t)rd32(g_mem, obj + 0x30u) >= 1) {
         uint32_t stages = rd32(g_mem, obj + 0xcu), st = readable(stages) ? rd32(g_mem, stages) : 0;
-        if (readable(st) && (int16_t)rd16(g_mem, st + 0x3eu) < (int16_t)rd16(g_mem, obj + 0x3eu))
+        uint32_t first = row_club(obj, 0);
+        if (readable(st) && ((int16_t)rd16(g_mem, st + 0x3eu) < (int16_t)rd16(g_mem, obj + 0x3eu) ||
+                             (first && !in_table(st, first))))
             p = season_mls_playoff(MLS_LAST_CONFERENCES);
     }
     return p;
@@ -814,6 +829,7 @@ RT_WRAP(0090a980, mls_all_star_squads)
     put_rows(block + 4u * ROW_SIZE, next, empty);
     put_rows(block + 8u * ROW_SIZE, first_west, empty);
     uint32_t saved[3] = {rd32(g_mem, obj + COMP_TABLE), rd32(g_mem, east + COMP_TABLE), rd32(g_mem, west + COMP_TABLE)};
+    const MlsPlayoff *playoff = playoff_of(obj);    /* before the rows go in */
     wr32(g_mem, obj + COMP_TABLE, block);
     wr32(g_mem, east + COMP_TABLE, block + 4u * ROW_SIZE);
     wr32(g_mem, west + COMP_TABLE, block + 8u * ROW_SIZE);
@@ -821,7 +837,9 @@ RT_WRAP(0090a980, mls_all_star_squads)
         star_club[i] = next[i];
         star_conf[i] = i < 2 ? GROUP_A : GROUP_C;
     }
+    star_playoff = playoff;
     o_0090a980();
+    star_playoff = NULL;
     memset(star_club, 0, sizeof star_club);
     wr32(g_mem, obj + COMP_TABLE, saved[0]);
     wr32(g_mem, east + COMP_TABLE, saved[1]);
