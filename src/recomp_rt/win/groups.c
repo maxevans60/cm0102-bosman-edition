@@ -19,7 +19,7 @@
  * cells take the place of blank cells, so the profile makes the same labels.
  *
  * The runtime only reads the game's data and copies the game's own cells, so no value and no game state
- * changes. With the option off the constants keep their values. */
+ * changes. With both options off (attribute_groups and hidden_attributes) the constants keep their values. */
 #include "win.h"
 #include "options.h"
 #include "groups_layout.h"
@@ -129,7 +129,8 @@ static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
     wr8(g_mem, to + VALUE, value);
 }
 
-/* 1 when the profile uses the runtime's table: the groups layout, or the hidden attributes, which need it. */
+/* 1 when the profile uses the runtime's table: the groups layout, or the hidden attributes, which need it for their
+ * button and page (with attribute_groups off, in the original's layout: issue 227). */
 static int own_table(void)
 {
     return options_bool(OPT_ATTRIBUTE_GROUPS) || options_bool(OPT_HIDDEN_ATTRIBUTES);
@@ -153,14 +154,19 @@ uint32_t rt_groups_cells(uint32_t esp)
     uint32_t staff = rd32(g_mem, esp + 0x20), viewer = rd32(g_mem, esp + 0x70);
     GroupLayout l;
     int keeper = staff ? is_keeper(rd32(g_mem, staff + 0x61)) : 0;
-    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61)) groups_layout_hidden(keeper, *page_of_slot(), &l);
-    else groups_layout(keeper, &l);
+    /* Issue 227: with attribute_groups off the hidden attributes keep the original's layout on their first page. */
+    int grouped = options_bool(OPT_ATTRIBUTE_GROUPS);
+    if (options_bool(OPT_HIDDEN_ATTRIBUTES) && staff && rd32(g_mem, staff + 0x61))
+        groups_layout_hidden(keeper, *page_of_slot(), grouped, &l);
+    else if (grouped) groups_layout(keeper, &l);
+    else groups_layout_original(&l);
     uint32_t to = groups.table;
     for (int c = 0; c < GROUP_COLUMNS; c++)
         for (int r = 0; r < GROUP_ROWS; r++, to += CELL) {
             int k = l.cell[c][r];
             uint32_t from = k >= 1 && k <= 31 ? attribute_cell(k)
-                : k >= CELL_FOOT && k <= CELL_ON_LOAN ? TABLE + (uint32_t)(31 + k - CELL_FOOT) * CELL : 0;
+                : k >= CELL_FOOT && k <= CELL_ON_LOAN ? TABLE + (uint32_t)(31 + k - CELL_FOOT) * CELL
+                : k >= CELL_TABLE && k < CELL_TABLE + GROUP_TABLE_CELLS ? TABLE + (uint32_t)(k - CELL_TABLE) * CELL : 0;
             if (from) {
                 memcpy(g_mem + to, g_mem + from, CELL);
                 continue;

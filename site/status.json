@@ -3318,6 +3318,18 @@
    "version": "0.8.0"
   },
   {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F330",
+   "issues": [
+    227
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With hidden attributes on, the player profile showed the attribute groups even when the attribute groups option was off.",
+   "version": "0.8.0"
+  },
+  {
    "fixed_in": "0.8.1",
    "found": "2026-12-06",
    "id": "F360",
@@ -3392,7 +3404,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 4,
+   "fixed": 5,
    "release": "0.8.2"
   },
   {
@@ -3845,8 +3857,8 @@
   }
  ],
  "totals": {
-  "fixed": 303,
-  "found": 311,
+  "fixed": 304,
+  "found": 312,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0
