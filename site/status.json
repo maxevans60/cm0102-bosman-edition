@@ -3351,6 +3351,18 @@
   },
   {
    "fixed_in": "0.8.2",
+   "found": "2026-12-06",
+   "id": "F340",
+   "issues": [
+    225
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Players of a club that still had a final or play-off after its league's season ended lost fitness as if on holiday; they now keep training until the club's last match.",
+   "version": "3.9.68"
+  },
+  {
+   "fixed_in": "0.8.2",
    "found": "2026-12-07",
    "id": "F350",
    "issues": [
@@ -3446,7 +3458,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 9,
+   "fixed": 10,
    "release": "0.8.2"
   },
   {
@@ -3899,8 +3911,8 @@
   }
  ],
  "totals": {
-  "fixed": 308,
-  "found": 316,
+  "fixed": 309,
+  "found": 317,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0
