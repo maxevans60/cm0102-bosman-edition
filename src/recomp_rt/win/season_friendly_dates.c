@@ -1115,7 +1115,6 @@ static void tie_snap(uint32_t fix, uint32_t ret)
     int count = readable(tie_cup) ? (int16_t)rd16(g_mem, tie_cup + 0x3c) : 0;
     if (!readable(rounds) || tie_round < 0 || tie_round >= count) return;
     uint32_t rr = rounds + CUP_ROUND_SIZE * (uint32_t)tie_round;
-    if (g_mem[rr + 0x21] != 2) return;
     int y = (int16_t)rd16(g_mem, fix + 0x28), d = (int16_t)rd16(g_mem, fix + 0x2a), fix_month, fix_day;
     from_day_of_year(y, d, &fix_month, &fix_day);
     if (keeps_original(fix_month >= 7 ? y : y - 1) || keeps_original(season_now())) return;
@@ -1126,6 +1125,17 @@ static void tie_snap(uint32_t fix, uint32_t ret)
     if (rt_unwinding) return;
     cpu = saved;
     if (finals) return;
+    /* F382: a qualifying tie outranks a friendly, as a qualifier of the leagues does (item 208): the friendlies that the
+     * game arranged 12 weeks before (0x5cbb00) near the tie's days are cancelled before add_fixture 0x5aa680 stores
+     * the tie. Else the original's clash test moved the tie away from them (the move at 0x5aa97d with
+     * find_new_fixture_date 0x5ab510): in a 2016 game the CFU-UNCAF play-off of 2017, Haiti v Nicaragua on 24 and 28
+     * March, met the friendlies Jamaica v Haiti and Antigua & Barbuda v Nicaragua of 23 March and went to 29 March and
+     * 5 April, after the Gold Cup draw of 29 March, so the finals took the real qualifier. A tie of one match (the
+     * Gold Cup preliminary rounds of 2021 and 2023) keeps its day. */
+    if (g_mem[rr + 0x21] != 2) {
+        cancel_friendlies(home, away, y, d, fix);
+        return;
+    }
     long leg1 = season_abs_day((int16_t)rd16(g_mem, tie_cup + 0x40) + (int8_t)g_mem[rr + 5], 1, 1) +
                 (int16_t)rd16(g_mem, rr + 3),
          leg2 = leg1 + g_mem[rr + 0x22], out1, out2, draw = 0;
@@ -1138,6 +1148,12 @@ static void tie_snap(uint32_t fix, uint32_t ret)
     PlanPair p = {home, away, south_american(home, away)};
     int r = season_tie_legs(leg1, leg2, season_abs_day(ty, 1, 1) + td + 2, draw, plan_day_ok, tie_free, &p, &out1,
                             &out2);
+    if (rt_unwinding) return;
+    for (int k = 0; k < 2 && !rt_unwinding; k++) {          /* F382: the days that the legs keep or take */
+        int ly, lm, ld;
+        season_from_abs_day(k ? (r > 0 ? out2 : leg2) : (r > 0 ? out1 : leg1), &ly, &lm, &ld);
+        cancel_friendlies(home, away, ly, day_of_year(ly, lm, ld), fix);
+    }
     if (rt_unwinding) return;
     if (r > 0) {
         set_day(fix, out1);

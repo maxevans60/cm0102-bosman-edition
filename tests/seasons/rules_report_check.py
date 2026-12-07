@@ -1570,6 +1570,29 @@ def format_self_test():
                     {(2027, "start"): "2027-08-01", (2027, "end"): "2028-06-01"})
     if not any("new_fin_lge_cup" in x for x in fc(s, c, rows)[0]):
         bad.append("Liigacup 2028 (final in March) with no form at the run's last line passes")
+    # F379: the Copa Verde of 2019 (row bra-261 of 2018/19) is played from July to November 2019, after both lines of
+    # 2018/19, which show the form of 2018. The formatnote line of the end of 2019/20 holds the key of its noted season.
+    old = "cup form:K4l2A,K16l2A,K8l2A,K4l2A,K2l2A rounds:5"
+    s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, old), (2018, "end", 2018, old)])
+    if not any("bra-261" in x for x in fc(s, c, rows)[0]):
+        bad.append("Copa Verde 2019 read from the lines of 2018/19 (the form of 2018) passes")
+    s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, old), (2018, "end", 2018, old)])
+    NOTE_LINES[:] = [{"season": 2019, "phase": "end", "slot": "t488", "file": "new_bra_verde", "noted": 2018,
+                      "key": "cup form:K16l2P,K16l2Ps,K8l2P,K4l2P,K2l2P rounds:5"}]
+    got = fc(s, c, rows)[0]
+    NOTE_LINES.clear()
+    if any("bra-261" in x for x in got):
+        bad.append(f"Copa Verde 2019 with its formatnote line fails: {got}")
+    # F381: Super League 2 of 2021/22 has two objects and a row for each (gre-pol-cro-75 and 129): each is a table.
+    greek = "table form:1x2.title.2N,loser.v13.2l ladder:1 title:2"
+    s, c = lines_of("gre_second", "t144", [(2021, "start", 2021, greek), (2021, "end", 2021, greek)])
+    s2, c2 = lines_of("gre_second", "t464", [(2021, "start", 2021, greek), (2021, "end", 2021, greek)])
+    FORMAT_LINES[:] = [dict(f, slot=sl) for sl in ("t144", "t464") for f in
+                       ({"season": 2021, "phase": p_, "slot": "", "file": "gre_second", "year": 2021, "key": greek}
+                        for p_ in ("start", "end"))]
+    got = fc(s, c + c2, rows)[0]
+    if any("gre-pol-cro-75" in x or "gre-pol-cro-129" in x for x in got):
+        bad.append(f"Super League 2 of 2021/22 with a row per group fails: {got}")
     # F380: the Taça da Liga of 2019/20 one club short, with three reserve sides in the Segunda Liga (the real two).
     taca = "cup cupgroups:4 form:11/K12l1P,K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4"
     for reserves, ok in ((3, True), (2, False), (4, False)):
