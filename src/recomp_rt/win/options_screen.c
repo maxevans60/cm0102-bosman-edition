@@ -231,6 +231,7 @@ static const Row rows[] = {
     {4, OPT_CLEAN_SHEETS, ROW_SWITCH, "Clean sheets", "Goalkeeper statistics\nCounts from now on"},
     {4, OPT_SCOUT_RATING, ROW_SWITCH, "Last scout rating", "Player profile\nKept from now on"},
     {4, OPT_SHOW_ABILITY, ROW_SWITCH, "Ability", "Current and potential\non the player profile"},
+    {4, OPT_STAFF_ATTRIBUTES, ROW_SWITCH, "Staff attributes", "Human managers and\nchairmen: Profile tab"},
     {4, OPT_PLAN_INJURED, ROW_SWITCH, "Plan with injured", "Best XI counts injured\nplayers as fit"},
     {4, OPT_HIDE_GREY, ROW_SWITCH, "Hide unavailable", "Best XI leaves out\nplayers who cannot play"},
     {4, OPT_SQUAD_COLUMNS, ROW_CHOICE, "Squad columns", "Widescreen only\nWhen a squad opens next", squad_text, squad_word},

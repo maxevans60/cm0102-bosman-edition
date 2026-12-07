@@ -2,7 +2,7 @@
 """Same-save checks of the 0.4.0 screens: a feature must not change the game (spec 2026-10-15-features-0.4.0).
 
 Usage:
-    python3 tests/smoke/same_save_views.py <cm0102_recomp> <game folder> [--check compare|print|tactics|table|match-tactics]
+    python3 tests/smoke/same_save_views.py <cm0102_recomp> <game folder> [--check compare|print|tactics|table|staff|match-tactics]
         [--days n] [--dir <fixtures folder>]
 
 Each check plays the same game from start.sav (tests/fixtures) in runs at the same time, goes on holiday
@@ -25,6 +25,12 @@ for n game days (default 2) and compares the saved games byte for byte (smoke_ru
               tab) with table_colours on and off, in classic and in widescreen mode (issue 230). The option colours
               the position cells and adds line widgets, which move the game's memory blocks, so the five parts of
               LAYOUT_PARTS may differ between on and off (Q152); "on again" must equal "on".
+    staff     The staff profiles of issue 233, in classic and widescreen, from Arsenal Finances & Info. The
+              manager's profile (Test Smoke, a human manager; it opens on History, with a Profile tab only when
+              on) with staff_attributes on, off and on again. The chairman's profile (Peter Hill-Wood, a link only
+              when on) with the option on, and as "off" with RECOMP_TEST_CHAIRMAN_VIEWS=link, which opens his
+              profile but draws no views, and on again. The five parts of LAYOUT_PARTS may differ for off; "on
+              again" must equal "on". --shots <folder> keeps the dumps of each run.
     match-tactics The same in a match (prematch.sav, the Basel friendly of the match check), with a
               substitution at half time, in classic and widescreen (--mode m1,m2 to choose). Not HD: there
               an injury before half time opens the tactics screen, and these steps do not handle it. The game
@@ -101,6 +107,28 @@ TABLE = [
     "2500 click 584 527",                   # Premier Division: the competition screen, Table tab
     "wait screen:0x48fcd0",
 ]
+
+# Issue 233: the manager's and the chairman's profile from the club information. The manager's profile opens on its
+# History tab in both runs (on: with a Profile tab before it). The chairman's profile opens on its Profile tab.
+STAFF_CLUB = [
+    "2500 click 45 165",                    # the manager's menu
+    "4000 click 150 156 | 199 203",  # Arsenal Squad
+    "wait screen:0x454900",
+    "1500 click 720 97",                    # Finances & Info
+]
+STAFF_MANAGER = STAFF_CLUB + [
+    "4000 click 172 440",                   # Test Smoke, Manager
+    "wait screen:0x870700",
+    "2000 dump {d}/manager.bmp",
+    "2500 click 358 573",                   # Back
+    "wait screen:0x454900",
+]
+STAFF_CHAIRMAN = STAFF_CLUB + [
+    "4000 click 192 398",                   # Peter Hill-Wood, Chairman
+    "wait screen:0x870700",
+    "2000 dump {d}/chairman.bmp",
+]
+
 
 # Print To is three buttons of Game Settings: PDF at 444 474, File at 522 474, Both at 601 474.
 OPTIONS = {"pdf": ["click 45 345", "click 148 397", "click 444 474", "click 662 524"],
@@ -217,6 +245,31 @@ MATCH_TACTICS = [
 ]
 
 
+def run_staff(program, game, days, folder, modes=("classic", "widescreen"), shots=None):
+    """Two groups of runs. The manager: staff_attributes on, off and on again. The chairman: his name is a link only
+    with the option on, and opening any staff profile changes later days (the original's profile screen), so both runs
+    open his profile, and the reference run draws no views (RECOMP_TEST_CHAIRMAN_VIEWS=link, staff_attributes.c)."""
+    failed = 0
+    base = smoke_run.without_intro_click(smoke_run.load_steps(fixtures))
+    groups = [("manager", STAFF_MANAGER, [("on", {}), ("off", {"staff_attributes": "off"}), ("on again", {})]),
+              ("chairman", STAFF_CHAIRMAN, [("on", {}), ("off", {"_env": {"RECOMP_TEST_CHAIRMAN_VIEWS": "link"}}),
+                                            ("on again", {})])]
+    for mode in modes:
+        for what, staff, variants in groups:
+            print(f"--- staff profile of the {what}, {mode}")
+            runs = []
+            for name, extra in variants:
+                out = os.path.join(os.path.abspath(shots), f"{mode}-{what}-{name.replace(' ', '-')}") if shots else None
+                if out:
+                    os.makedirs(out, exist_ok=True)
+                own = [t.replace("{d}", out) for t in staff] if out else [t for t in staff if " dump " not in t]
+                steps = base + own + HOLIDAY + ["400000 quit"]
+                runs.append((name, dict({"staff_attributes": "on", "_steps": steps}, **extra)))
+            failed += smoke_run.compare_runs(program, game, mode, runs, [], days, os.path.join(folder, "start.sav"),
+                                             allowed={"off": LAYOUT_PARTS})
+    return failed
+
+
 def run_match_tactics(program, game, days, folder, modes=("classic", "widescreen"), shots=None):
     half = smoke_run.MATCH_STEPS.index("wait label:Re-start 600000") + 1
     failed = 0
@@ -256,6 +309,10 @@ def main(argv):
         failed += run_tactics(program, game, days, folder)
     if which in ("all", "table"):
         failed += run_table(program, game, days, folder)
+    if which in ("all", "staff"):
+        shots = argv[argv.index("--shots") + 1] if "--shots" in argv else None
+        modes = argv[argv.index("--mode") + 1].split(",") if "--mode" in argv else ("classic", "widescreen")
+        failed += run_staff(program, game, days, folder, modes, shots)
     if which in ("all", "match-tactics"):
         shots = argv[argv.index("--shots") + 1] if "--shots" in argv else None
         modes = argv[argv.index("--mode") + 1].split(",") if "--mode" in argv else ("classic", "widescreen")

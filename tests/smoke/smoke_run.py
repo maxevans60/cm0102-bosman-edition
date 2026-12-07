@@ -254,7 +254,7 @@ SAME_SAVE_RUNS = [
              "squad_views": "off", "attribute_groups": "off", "foreign_colours": "off", "any_club_finances": "off",
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
              "squad_numbers_99": "off", "show_ability": "off", "hidden_attributes": "off",
-             "table_colours": "off"}),
+             "table_colours": "off", "staff_attributes": "off"}),
     # The player screen options of 0.8.4 (issues 231, 232) draw only on the profile: on must give the save of normal.
     # tests/smoke/player_screen_run.py opens the profiles with them on and off.
     ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),
@@ -279,6 +279,15 @@ SAME_SAVE_RUNS = [
     # Squad numbers 1 to 99 (issue 140): off is the original. On is compared only in a saved game (SQUAD_ON_RUN).
     ("squad99-off", {"faster_days": "off", "squad_numbers_99": "off"}),
     ("online-off", {"faster_days": "off", "online_play": "off"}),
+    # Staff attributes (issue 233): display only, on the staff profile, which these steps never open. same_save_views.py
+    # --check staff opens it in both runs.
+    ("staff-attributes-on", {"faster_days": "off", "staff_attributes": "on"}),
+    ("staff-attributes-off", {"faster_days": "off", "staff_attributes": "off"}),
+    # The rule option scout_role_offers (issue 234) acts only on the Offer Contract screen, which these steps never
+    # open. A new game with it on has the part bosman_rules.dat (SCOUT_ROLE_PART) and no other difference; a saved
+    # game keeps its own rule options (off).
+    ("scout-role-on", {"faster_days": "off", "scout_role_offers": "on"}),
+    ("scout-role-off", {"faster_days": "off", "scout_role_offers": "off"}),
     # Idle CPU (#58) has no option: a test-only variable turns the sleep of an idle pass off.
     ("sleep-off", {"faster_days": "off", "_env": {"RECOMP_IDLE_SLEEP": "0"}}),
     # Open item 192 has no option: the trim to 50 seasons acts in every game, and keeps all with this variable.
@@ -480,6 +489,8 @@ MATCH_RUNS = [
     ("squad99-on", {"squad_numbers_99": "on"}),
     ("squad99-off", {"squad_numbers_99": "off"}),
     ("player-screen-on", {"show_ability": "on", "hidden_attributes": "column"}),
+    ("staff-attributes-on", {"staff_attributes": "on"}),
+    ("staff-attributes-off", {"staff_attributes": "off"}),
     ("sleep-off", {"_env": {"RECOMP_IDLE_SLEEP": "0"}}),
     ("history-keep-all", {"_env": {"RECOMP_HISTORY_SEASONS": "0"}}),
     ("season-code-off", {"_env": {"RECOMP_SEASON_CODE": "off"}}),
@@ -1164,6 +1175,10 @@ def keep_runs(runs, save_name):
             if name == "original-faults-keep" else (name, o) for name, o in runs]
 
 
+# The save part of the rule options (src/recomp_rt/win/rules.c), there only when one is on.
+SCOUT_ROLE_PART = "bosman_rules.dat"
+
+
 def new_game_runs(runs):
     """The runs of a new game: changing_rules = off unless a run sets it, so that the new game is the base
     game (2001/02, 3.9.68, changing rules off) and its save has no season part, as a save of 0.5.0."""
@@ -1182,8 +1197,8 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,
-                                     "foreign-off": NEW_GAME_LAYOUT_PARTS},
-                            required={"rules-on": RULES_PART}, rows={"rules-on": HOST_ROWS, "rules-on-q48": HOST_ROWS},
+                                     "foreign-off": NEW_GAME_LAYOUT_PARTS, "scout-role-on": (SCOUT_ROLE_PART,)},
+                            required={"rules-on": RULES_PART, "scout-role-on": SCOUT_ROLE_PART}, rows={"rules-on": HOST_ROWS, "rules-on-q48": HOST_ROWS},
                             text_050=True)
     # --save: load the saved test game, then the same Go on Holiday steps as the new game.
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures"))

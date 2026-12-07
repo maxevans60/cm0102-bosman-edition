@@ -370,6 +370,11 @@ from scout_rating import INSNS as SCOUT_RATING_INSNS  # noqa: E402
 
 assert not set(SCOUT_RATING_INSNS) & (set(INSNS) | set(PATCHES))
 INSNS.update(SCOUT_RATING_INSNS)
+# The profiles of human managers and the views of club chairmen (issue 233).
+from staff_attributes import INSNS as STAFF_ATTRIBUTE_INSNS  # noqa: E402
+
+assert not set(STAFF_ATTRIBUTE_INSNS) & (set(INSNS) | set(PATCHES))
+INSNS.update(STAFF_ATTRIBUTE_INSNS)
 
 # The fixed years of the new game's player set-up 0x535a80 in a later season (state audit H6b).
 from setup_years import PATCHES as SETUP_YEAR_PATCHES  # noqa: E402

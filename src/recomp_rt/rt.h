@@ -908,6 +908,12 @@ void rt_clean_sheet(uint32_t data, uint32_t category, uint32_t index, uint32_t e
 void rt_scout_rating(uint32_t search, uint32_t staff, uint32_t ability, uint32_t potential, uint32_t asked);
 void rt_profile_born(uint32_t staff);
 
+/* Staff attributes (win/staff_attributes.c, tools/recomp/staff_attributes.py), issue 233: the original's limit of the
+ * staff ids that have a profile, and the byte of a chairman's state row. Each gives the original's value with the
+ * option off. */
+uint32_t rt_profile_limit(uint32_t staff_id, uint32_t staff_count);
+uint32_t rt_chairman_views(uint32_t staff, uint32_t state, uint32_t profile_tab);
+
 /* Arguments and return for replacements: esp points at the return address. */
 static inline uint32_t rt_arg(int i) { return rd32(g_mem, cpu.esp + 4 + 4 * (uint32_t)i); }
 static inline void rt_ret_cdecl(uint32_t v) { cpu.eax = v; cpu.esp += 4; }
