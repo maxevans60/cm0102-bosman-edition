@@ -3372,6 +3372,16 @@
    "status": "fixed",
    "summary": "A loan line to a club with no nation in the December 2025 database could put a player twice in one squad and show the match_man..cpp 1225 box.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
+   "id": "F370",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The AFC Champions League Two of 2026/27 had nine empty places in games of an older database, and one round could not be played.",
+   "version": "0.8.1"
   }
  ],
  "fixed_per_release": [
@@ -3436,7 +3446,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 8,
+   "fixed": 9,
    "release": "0.8.2"
   },
   {
@@ -3889,8 +3899,8 @@
   }
  ],
  "totals": {
-  "fixed": 307,
-  "found": 315,
+  "fixed": 308,
+  "found": 316,
   "open": 8,
   "test_tool": 10,
   "turbo_only": 0
