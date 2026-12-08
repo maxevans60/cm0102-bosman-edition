@@ -69,7 +69,7 @@ const SeasonCupRow season_cup_rows[] = {
     {"gre_cup", 2024, 8, "EEEELLLE", {20, 46, 0, 10, 4, 0, 0, 0}, {{0}}, "The Greek Cup now has four single-match rounds before the round of 16.", 0},
     {"gre_cup", 2025, 6, "PGPPLE", {22, 9, 8, 4, 0, 0}, {{4, 1, 3, 0, 0}}, "The Greek Cup now has a league phase: four groups of five after a qualifying round. The group winners go to the quarter-finals, the next two play-offs.", 0},
     {"gre_cup", 2026, 7, "PPGPPLE", {2, 21, 5, 8, 4, 0, 0}, {{4, 1, 3, 0, 0}}, "The Greek Cup now has two qualifying rounds and a league phase of 16 clubs. The European clubs enter at the league phase.", 0},
-    {"hol_cup", 2003, 7, "EEEEEEE", {48, 40, 0, 0, 0, 0, 0}, {{0}}, "The KNVB Cup has no group stage now. 88 clubs play single-match ties from the first round.", 0},
+    {"hol_cup", 2003, 7, "EEEEEEE", {80, 0, 0, 6, 0, 0, 0}, {{0}}, "The KNVB Cup has 86 clubs this season. The six clubs in Europe enter in the round of 16.", 0},
     {"hol_cup", 2004, 7, "EEEEEEE", {78, 1, 0, 6, 0, 0, 0}, {{0}}, "The KNVB Cup has 85 clubs this season. The six clubs in Europe enter in the round of 16.", 0},
     {"hol_cup", 2005, 8, "EEEEEEEE", {2, 79, 0, 0, 6, 0, 0, 0}, {{0}}, "The KNVB Cup has one qualifying match this season. The six clubs in Europe enter in the round of 16.", 0},
     {"hol_cup", 2006, 7, "EEEEEEE", {48, 40, 0, 0, 0, 0, 0}, {{0}}, "The KNVB Cup has 88 clubs again, with no qualifying match.", 0},

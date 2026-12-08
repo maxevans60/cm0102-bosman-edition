@@ -407,6 +407,9 @@ void rt_link_marks(uint32_t nt, uint32_t fixture, uint32_t on);
 /* Issue 132 (win/original_faults.c): a crash site of the original was reached. One stderr line per site and run,
  * "recomp: crash site <addr> reached", so that the run set's logs show whether a site can happen in the port. */
 void rt_crash_site(uint32_t site);
+/* Fault F435 (win/original_faults.c, original_faults.py at 0x4e5670): the human release cancels the player's offers
+ * when one carries part-exchange players, as the AI release does. */
+void rt_release_offers(uint32_t staff);
 void rt_squad_move_set(uint32_t manager, uint32_t staff, int down);
 uint32_t rt_config_loan_refused(uint32_t staff, uint32_t b_side, uint32_t club);
 void rt_squad_move_test(void);

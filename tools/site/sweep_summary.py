@@ -9,11 +9,11 @@ The keep folder is the --keep folder of tests/seasons/fanout_run.py. It holds fa
 season, result, ..., box) and one folder a leg (leg<year>) with its logs. The script reads:
 
     fanout.tsv      the start year, season and result of each leg
-    the leg logs    the events of tests/seasons/box_report.py (box, fatal, net and check lines), counted per leg
+    the leg logs    the events of tests/seasons/box_report.py (box, fatal, net, check and FAILED lines), counted per leg
     run-info.json   the switches of the run: RECOMP_TURBO set and not 0 makes the sweep a turbo sweep
 
 Several keep folders make one sweep (a sweep split over several runs): when two hold a leg, the folder with the
-newer fanout.tsv gives that leg. A leg passes when its result is ok and its logs hold no box, fatal or net line
+newer fanout.tsv gives that leg. A leg passes when its result is ok and its logs hold no box, fatal, net or FAILED line
 and no failed check, except a failed check that matches a register row of kind "test tool" (a fault of the check,
 for example the stage_index reports of F124): those count apart as known_check_faults. --kind overrides the kind.
 --date is the date of the sweep (default: the date of the newest fanout.tsv). The entry holds no path, address

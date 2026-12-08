@@ -492,6 +492,13 @@ static void check_ties(void)
 
 int main(void)
 {
+    /* F422: the Gold Cup group A count of a 0.8.1 or 0.8.2 save. */
+    CHECK(season_gold_cup_matches_stale(3, 1, 3), "3 matches each from a group of 4, now 3 teams: stale");
+    CHECK(!season_gold_cup_matches_stale(2, 1, 3), "2 matches each for 3 teams: right");
+    CHECK(!season_gold_cup_matches_stale(3, 1, 4), "3 matches each for 4 teams: right");
+    CHECK(!season_gold_cup_matches_stale(-1, 1, 3), "-1: not worked out yet");
+    CHECK(!season_gold_cup_matches_stale(3, 1, 0), "no table: left alone");
+    CHECK(!season_gold_cup_matches_stale(5, 2, 3), "a count no meetings make: left alone");
     /* Item 209: the CONCACAF Nations League after its table (last edition 2026) takes the autumns that the World
      * Cup qualifying (W - 2 and W - 1) leaves free; UEFA keeps every second year. */
     {

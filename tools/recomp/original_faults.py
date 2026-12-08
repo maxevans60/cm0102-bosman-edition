@@ -3,7 +3,7 @@ src/recomp_rt/win/original_faults.c). The fixes act in every game, the base game
 RECOMP_ORIGINAL_FAULTS=keep turns them all off. "keep:managers", "keep:money", "keep:age", "keep:olympics",
 "keep:ire_super", "keep:nsl", "keep:holiday", "keep:callups", "keep:wc_pots", "keep:confed", "keep:club_regulars",
 "keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts", "keep:squad_twice",
-"keep:permit_loans" or "keep:close_season" (or a list:
+"keep:permit_loans", "keep:close_season" or "keep:release_offers" (or a list:
 "keep:money,age") turns off one group or more.
 
 National managers (fault 26, Q23). `club_can_be_managed` 0x544820 takes a senior national team (club id from club
@@ -324,6 +324,16 @@ played counts as missed. In a match that counts ([esp + 0x14], set at 0x8c3a79: 
 here (0x8c3cb1, the original's own take-off) with no played game.
 See rt_permit_loan_played in original_faults.c. Test: tests/seasons/permit_loans_run.py.
 
+A human release of a player under a part-exchange offer (issue 132, fault F435, group release_offers). The yes
+callback 0x4e5610 of the "terminate contract" dialog removes the contract (remove_contract 0x4d0b50 at 0x4e567f) and
+makes the player a free agent (free_transfer_staff 0x8c1af0 at 0x4e56a5), but leaves his open transfer offers. The AI
+release cancels them first (cancel_offers_for_released_player 0x8df9b0 at 0x8c1a5a). An open offer for a player with
+no contract has no selling club, and the next step of the offer (17 places in transfer_manager.cpp, for example
+reject_transfer_offer 0x8bf680, selling club 0 at 0x8bf75a) passes that 0 with each part-exchange player to 0x84aeb0,
+which reads [club] at 0x84aebb: the original's crash "transfer_manager, no player record". Here, when one of the
+player's open offers carries part-exchange players, the human release calls 0x8df9b0 first (0x4e5670), as the AI
+release does. Other releases are as before. Test: tests/seasons/release_offer_run.py (RECOMP_TEST_RELEASE=1).
+
 A club rests from its nation's end although it still plays (GitHub issue 225, fault F340, group close_season).
 key_nation_club_in_season 0x669bd0 gives the season of the club's nation only (table 0xb63d60, start +0x2a, end
 +0x39) and reads no fixture. Injury::update_player_fitness 0x62c680 (call at 0x62c976, test at 0x62c9ab) then counts
@@ -414,6 +424,9 @@ INSNS = {
                                "goto L_8c3cd3; }"),
     # Fault F322 probe, log only (RECOMP_SQUAD_ADD_LOG=1): an add of a player to a squad that already holds him.
     0x53BFCF: ("lea ecx, [esi + 0xd7]", "rt_squad_add_seen(esi, edi, esp); ecx = esi + 0xd7u;"),
+    # Issue 132, fault F435 (group release_offers): the human release 0x4e5610 cancels the player's offers first when
+    # one carries part-exchange players, as the AI release does at 0x8c1a5a. eax is the staff (0x7ff010 at 0x4e566b).
+    0x4E5670: ("mov ecx, dword ptr [0xae1050]", "SYNC(); rt_release_offers(eax); RT_AFTER_CALL(); ecx = R32(0xae1050u);"),
     # Issue 132, log only (no change of the game): HolFirst::set_club_progress 0x5f73d0 (vtable 0x96b86c slot +0x68)
     # writes progress bytes +0x73..+0x75 of the club's Comp_Stats entry, which Comp_Stats::find_club_entry 0x4a4850
     # gives or NULL. The first lookup (call 0x5f73e1) is read at 0x5f742e, the Eredivisie one (call 0x5f74a7)

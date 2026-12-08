@@ -23,11 +23,18 @@
  *              list), pt four pots by strength, the first against the third and the second against the fourth; none: by chance. A group stage with po takes its pots in this order,
  *              one with pf puts the clubs in the groups in turn with no draw, one with pn puts the clubs in their real
  *              groups by the names of the edition (label a is group 1), a club that the edition does not name with the
- *              clubs that it was grouped with in other editions. A round with pg pairs clubs of one federation
+ *              clubs that it was grouped with in other editions. A round with pg pairs clubs of one federation.
+ *              Issue 192, the Australia Cup: pa the pots of 2014 to 2019 (the first four A-League clubs of the
+ *              sources, pot A, each meet a federation club, the other A-League clubs meet each other, the federation
+ *              clubs left meet each other), pm A-League clubs and federation clubs among themselves first, pz the
+ *              zones of 2021 (season_cup_form_aus_zone), py those zones with North and West as one, pv a round with
+ *              byes whose ties take Victorian clubs drawn at random (the Victorian play-off of 2026)
  *   win        the step whose winner wins the cup, when it is not the last (a match for a lower place comes after it)
  *   c120       the round code (the name), when it is not the one of the clubs
  *   hn hs ha   the ground of one match: hn neutral, hs the first club of the pair, ha the second, hl the
- *              club of the lower division (by chance in one division); none: by chance. Of
+ *              club of the lower division (by chance in one division), hf the Australia Cup (issue 192): a federation
+ *              club at home against an A-League club, a club of New Zealand never at home, else by chance; none: by
+ *              chance. Of
  *              two legs the first club of a pair with a p rule is at home in the second
  *   <source    in order: <w the winners of the step before, <w1 of step 1, <l1 its losers, <g1.2 the second places of
  *              the groups of step 1, <g1.2.3 that of its group 3, <b1.2x3 the best 3 second places; new clubs:
@@ -85,7 +92,7 @@ typedef struct {
     int16_t code;                           /* the round code, 0: by the clubs */
     int8_t groups, size, meetings, level;
     int8_t title;                           /* win */
-    char pair, home;                        /* pair 0 s d o r w q t f g n; home 0 n s a l */
+    char pair, home;                        /* pair 0 s d o r w q t f g n a m z y v; home 0 n s a l f */
     CupFormDay day[CUP_FORM_DAYS];
     int8_t days;
     CupFormSrc src[CUP_FORM_SRC];
@@ -199,5 +206,17 @@ int season_cup_form_group_of(char kind, int groups, int i);
 /* Days from 1 January 2000 of a form day in an edition, and back. */
 long season_cup_form_abs(const CupFormDay *d, int edition);
 void season_cup_form_date(long abs, int *year, int *month, int *day);      /* month 0 to 11 */
+
+/* Issue 192 (the Australia Cup, research r7 B1 to B3): the zone of 2021 of a club, 'E' 'N' 'S' 'W' or 0: a federation
+ * club by its federation (East NSW, NNSW, ACT; North QLD, NT; South VIC, TAS; West SA, WA), an A-League club by its
+ * name (by state; Wellington Phoenix South, Melbourne Victory West). */
+char season_cup_form_aus_zone(const char *federation, const char *name);
+/* 1 for a club of New Zealand in the Australia Cup by its name (Wellington Phoenix, Auckland FC). */
+int season_cup_form_aus_nz(const char *name);
+/* The pairs of a draw by kind (rules a m z y): n clubs, kind[i] their kind (rule a: 0 pot A, 1 pot B, 2 the others;
+ * m: 0 A-League, 1 the others; z y: the zone). Rule a: each pot A club meets a club of kind 2, then each kind meets
+ * itself (pot A left over as pot B). m z y: each kind meets itself. The clubs left over meet each other. rnd(k, ctx):
+ * 0 to k - 1. out[2 * t] and out[2 * t + 1] are the clubs of tie t. Returns 1, or 0 when n is odd or too large. */
+int season_cup_form_kind_pairs(char rule, int n, const int *kind, int (*rnd)(int, void *), void *ctx, int *out);
 
 #endif
