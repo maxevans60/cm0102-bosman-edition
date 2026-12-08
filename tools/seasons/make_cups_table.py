@@ -94,9 +94,36 @@ GROUP_DAYS = 10             # the match days of a group stage
 TITLE_DAYS = 14             # SEASON_CUP_GROUP_DAYS, a title table
 GROUPS_MAX = 32             # SEASON_CUP_GROUPS_MAX
 STAGE_MAX = 40              # SEASON_CUP_STAGE_MAX
-GROUP_WORDS = ("g", "m", "p", "x", "pass", "league", "early", "title", "up", "uc", "lp", "low", "pair", "north", "pots")
+GROUP_WORDS = ("g", "m", "p", "x", "pass", "league", "early", "title", "up", "uc", "lp", "low", "pair", "north", "pots",
+               "pens", "de")      # 0.8.3: pens, de (issue 184, X29)
 LEAGUE_CLUBS, LEAGUE_MATCHES = 40, 6    # SEASON_CUP_LEAGUE_CLUBS, SEASON_CUP_LEAGUE_MATCHES
-ENGINE_MAX = 16             # SEASON_CUP_ENGINE_MAX in season_cups.h
+ENGINE_MAX = 24             # SEASON_CUP_ENGINE_MAX in season_cups.h (0.8.3: 24)
+PHASE_MAX = 12              # SEASON_CUP_PHASE_MAX (0.8.3: 12)
+# The rounds of the double elimination of form de (season_cup_bracket in season_cups.c): the sources a and b of each round,
+# ("g", place), ("p", 0) the passed winners, ("w", round) or ("l", round) the winners or losers of an earlier round.
+BRACKET_BASE = [(("g", 1), ("g", 0)), (("p", 0), ("g", 2)), (("w", 1), ("l", 0)), (("w", 0), None), (("w", 2), None),
+                (("w", 4), ("l", 3)), (("w", 3), None), (("w", 5), None)]
+
+
+def bracket(de):
+    """The rounds of double elimination form de (1 to 3), or None."""
+    if de not in (1, 2, 3):
+        return None
+    out = list(BRACKET_BASE)
+    if de == 1:
+        out.append((("w", 7), ("l", 6)))
+    out.append((("w", 6), ("w", len(out) - 1)))
+    return out
+
+
+def bracket_clubs(rounds, b, groups):
+    n = 0
+    for side in rounds[b]:
+        if side is None:
+            continue
+        kind, src = side
+        n += groups if kind in ("g", "p") else bracket_clubs(rounds, src, groups) // 2
+    return n
 # The classes whose season the engine can build (season_cup_engine.c), with the entrant count that the class picks (the
 # sum of +0x1c, new clubs, of its create_round_table) for reference, or None for a League class. Since 0.7.4 slice 23
 # the entrant list follows the row (season_cup_engine_order): a row may hold more or fewer clubs.
@@ -204,6 +231,18 @@ def phases(types, entry, specs):
             passed = carry if g["pass"] else 0
             carry, after, spec = q, True, spec + 1
             w += 1
+            if g["de"]:
+                rounds = bracket(g["de"])
+                if (not rounds or not g["pass"] or g["g"] != 4 or g["p"] != 3 or g["x"] or g["up"] or g["league"]
+                        or g["title"] or passed != g["g"] or words - w != len(rounds)):
+                    return (f"group stage {spec}: de={g['de']} needs g=4 p=3 pass=1, the 4 winners of the knockout before "
+                            f"and {len(rounds) if rounds else '?'} words after it")
+                for b in range(len(rounds)):
+                    if types[w + b] == "G" or entry[w + b] != 0:
+                        return f"word {w + b + 1}: a round of the double elimination takes no new clubs (0)"
+                    n = bracket_clubs(rounds, b, g["g"])
+                    out.append(("K", 1, n, n // 2, 0))
+                carry, w = 1, words
             continue
         first, pool, listed, clubs = w, 0, 0, 0
         while w < words and types[w] != "G":
@@ -229,6 +268,8 @@ def phases(types, entry, specs):
     if carry != 1 or (out[-1][0] != "K" and not specs[-1]["title"]):
         return f"the last round holds {2 * carry} clubs, not 2"
     stages = sum(1 for x in out if x[0] == "K") + sum(s["g"] for s in specs)
+    if len(out) > PHASE_MAX:
+        return f"{len(out)} phases, more than {PHASE_MAX}"
     if stages > STAGE_MAX:
         return f"{stages} stage objects, more than {STAGE_MAX}"
     return out

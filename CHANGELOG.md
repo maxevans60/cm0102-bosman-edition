@@ -7,6 +7,11 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
+- From 2022/23 the Russian Cup plays its real second stage. The 1sts and 2nds of the Premier League groups play an upper bracket, and the 3rds and the four winners of the regions path play a lower bracket. A club that loses in the upper bracket drops to the lower bracket, and the two bracket winners meet in a superfinal. Before, the 16 clubs played a straight knockout.
+- In the Russian Cup groups from 2020/21, a match level after 90 minutes goes to penalties. The winner gets 2 points and the loser 1.
+- The Russian Cup regions path has its real number of clubs in 2022/23, 2025/26 and 2026/27.
+- The Russian Premier League and First League play their two-legged play-off in 2019/20 and 2020/21 too. The real ties were in the rules of both seasons and were called off.
+- The Campeonato de Portugal quarter-finals of 2017/18 and 2018/19 are drawn, as in real life. Before, the clubs were seeded by their record.
 
 ## 0.8.2 (pre-release)
 

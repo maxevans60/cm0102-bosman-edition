@@ -187,6 +187,20 @@ int season_cup_phases_paired(uint32_t obj, int s)
     return i > 0 && L.ph[i].kind == 'K' && L.ph[i - 1].kind == 'G' ? L.row->groups[L.ph[i - 1].spec].pair : 0;
 }
 
+int season_cup_phases_bracket(uint32_t obj, int s)
+{
+    Layout L;
+    int i = owned(obj, &L) ? phase_of_slot(&L, s) : -1;
+    return i > 0 && L.ph[i].kind == 'K' ? L.ph[i].bracket : 0;
+}
+
+int season_cup_phases_pens(uint32_t obj, int s)
+{
+    Layout L;
+    int i = owned(obj, &L) ? phase_of_slot(&L, s) : -1;
+    return i >= 0 && L.ph[i].kind == 'G' ? L.row->groups[L.ph[i].spec].pens : 0;
+}
+
 uint32_t season_cup_phases_final(uint32_t obj)
 {
     Layout L;
@@ -303,17 +317,22 @@ static uint32_t block_table(const Layout *L, const Plan *P, int i, const int16_t
         int k = p->ko_first + r, w = p->word + r;
         uint32_t at = t + (uint32_t)r * ROUND_SIZE;
         memcpy(g_mem + at, P->rec[k], ROUND_SIZE);
-        int teams = r == 0 && after_groups ? entry[w] : carry + entry[w], code = season_cup_engine_code(K, k);
+        /* A round of the double elimination takes its clubs alone (season_cup_bracket_clubs), all of them new to it. */
+        int news = p->bracket ? p->clubs : entry[w];
+        int teams = r == 0 && after_groups ? news : carry + news, code = season_cup_engine_code(K, k);
+        /* The names of the bracket's rounds (name function 0x4b4850): the quarter-finals of both brackets, then their
+         * semi-finals and path finals as semi-finals, the superfinal as the final. */
+        if (p->bracket) code = i == L->n - 1 ? 150 : p->bracket <= 3 ? 120 : 130;
         wr16(g_mem, at + 0x07, (uint16_t)code);
         wr16(g_mem, at + 0x09, (uint16_t)r);
         g_mem[at + 0x17] = (uint8_t)(code >= 120 ? 6 : 4);
         wr16(g_mem, at + 0x18, (uint16_t)teams);
         wr16(g_mem, at + 0x1a, (uint16_t)(teams / 2));
-        wr16(g_mem, at + 0x1c, (uint16_t)entry[w]);
+        wr16(g_mem, at + 0x1c, (uint16_t)news);
         wr16(g_mem, at + 0x1e, (uint16_t)first);
         season_cup_engine_set_when(at, 0, P->ko[k].draw + shift, year);
         season_cup_engine_set_when(at, 3, P->ko[k].match + shift, year);
-        first += entry[w];
+        first += news;
         carry = teams / 2;
     }
     return t;
@@ -359,6 +378,22 @@ static int winners_of(uint32_t obj, const Layout *L, int i, uint32_t *out)
     for (int k = 0; rd(list) && k < count && k < MAX_CLUBS && n < MAX_CLUBS; k++) {
         uint32_t club = rd32(g_mem, list + 6u * (uint32_t)k);
         if (rd(club) && g_mem[list + 6u * (uint32_t)k + 5] == 1) out[n++] = club;
+    }
+    return n;
+}
+
+/* The losers of knockout phase i (0.8.3, the double elimination): the clubs of its list whose state is 2 after its
+ * round (Cup::process_fixture 0x51a150 writes 1 to the winner's +5 and 2 to the loser's, 0x51b307..0x51b31f; 3 and 4 in
+ * a round of code 0x8c, which no bracket round has). */
+static int losers_of(uint32_t obj, const Layout *L, int i, uint32_t *out)
+{
+    uint32_t cup = L->slot[i] < 0 ? obj : stage_at(obj, L->slot[i]);
+    if (!rd(cup)) return 0;
+    uint32_t list = rd32(g_mem, cup + CUP_TEAM_LIST);
+    int count = (int16_t)rd16(g_mem, cup + CUP_TEAMS), n = 0;
+    for (int k = 0; rd(list) && k < count && k < MAX_CLUBS && n < MAX_CLUBS; k++) {
+        uint32_t club = rd32(g_mem, list + 6u * (uint32_t)k);
+        if (rd(club) && g_mem[list + 6u * (uint32_t)k + 5] == 2) out[n++] = club;
     }
     return n;
 }
@@ -524,6 +559,10 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         uint32_t order = cpu.esp, places = cpu.esp + 8;
         g_mem[order] = 4, g_mem[order + 1] = 1, g_mem[order + 2] = 2, g_mem[order + 3] = 0;
         if (g->league || g->title) g_mem[order] = 1, g_mem[order + 1] = 2, g_mem[order + 2] = 0;    /* no head-to-head */
+        /* 0.8.3 (X29): pens, the match flags (argument 18, +0xab) 0x1 without 0x2: a level match goes to penalties after 90
+         * minutes, as season_cup_groups.c; League_Stage's points function 0x68aad0 then gives the shoot-out's winner the
+         * points of a draw (+0xc3, 0x68ab2a..0x68ab59) and the loser none (0x68ab51), and season_cup_groups_result one
+         * more each: 2 and 1. */
         g_mem[places] = (uint8_t)g->per, g_mem[places + 1] = 0, g_mem[places + 2] = 0, g_mem[places + 3] = 0;
         int slot = L->slot[i] + x;
         /* The arguments of season_cup_groups.c (EuropeanCup::draw_phase2_groups 0x5860dd..0x58611d): parent, clubs,
@@ -532,6 +571,7 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
         uint32_t a[22] = {obj, (uint32_t)filled[x], mem, (uint32_t)g->meetings, rd32(g_mem, obj + COMP_RECORD), table,
                           (uint32_t)days, 3, 1, 8, order, places, (uint32_t)year, (uint32_t)slot,
                           g->groups == 1 ? NAME_TABLE : 0x43du + (uint32_t)(x % 8), 0xf, 2, 0, 8, 0xffffffffu, 0, 2};
+        if (g->pens) a[17] = 1;
         uint32_t fixed = 0;
         if (g->league) {
             /* A league phase: the matches of a club as the twentieth argument (+0xa7, League::check_complete 0x689ad0)
@@ -578,6 +618,115 @@ static int build_groups(uint32_t obj, const Layout *L, const Plan *P, int i)
     return !rt_unwinding;
 }
 
+/* ---- The double elimination (0.8.3, issue 184, X29) ---- */
+
+/* The points of a club in the groups of phase gi (League::get_table_row 0x6826d0 of each group, points at +0x19 of the
+ * table section +0xad, as row_score), or -1 when it played in none of them. */
+static int group_points(uint32_t obj, const Layout *L, int gi, uint32_t club)
+{
+    for (int x = 0; x < L->ph[gi].stages; x++) {
+        uint32_t st = stage_at(obj, L->slot[gi] + x);
+        int clubs = rd(st) ? (int16_t)rd16(g_mem, st + LEAGUE_CLUBS) : 0;
+        for (int pos = 0; pos < clubs; pos++) {
+            uint32_t row = table_row(st, pos);
+            if (rt_unwinding) return -1;
+            if (row && rd32(g_mem, row) == club)
+                return (int16_t)rd16(g_mem, row + 0xeu * (uint32_t)(int32_t)rd32(g_mem, st + 0xad) + 0x19);
+        }
+    }
+    return -1;
+}
+
+/* The clubs of one source of bracket round i: writes out[] (and the group of each club for 'g') and returns the count, or
+ * -1. */
+static int bracket_source(uint32_t obj, const Layout *L, int gi, char kind, int from, uint32_t *out, int *group)
+{
+    uint32_t q[MAX_CLUBS];
+    int n = 0, groups = L->ph[gi].stages;
+    if (kind == 'g') {
+        int nq = qualifiers_of(obj, L, gi, q);
+        if (nq < 0 || (from + 1) * groups > nq) return -1;
+        for (int x = 0; x < groups; x++) group[n] = x, out[n++] = q[from * groups + x];
+        return n;
+    }
+    if (kind == 'p') return gi > 0 ? winners_of(obj, L, gi - 1, out) : -1;
+    if (kind == 'w') return winners_of(obj, L, gi + 1 + from, out);
+    if (kind == 'l') return losers_of(obj, L, gi + 1 + from, out);
+    return 0;
+}
+
+/* The clubs of bracket phase i in list order: the home sides (of the first legs) of the ties, then their opponents in the
+ * same order, so tie t is place t at home to place n / 2 + t (season_cup_phases_bracket, the draw of
+ * season_cup_engine_drawn). Returns the count, or -1. */
+static int bracket_clubs(uint32_t obj, const Layout *L, int i, uint32_t *clubs)
+{
+    const SeasonCupPhase *p = &L->ph[i];
+    int gi = i - p->bracket;
+    if (gi < 1 || L->ph[gi].kind != 'G') return -1;
+    const SeasonCupGroupSpec *g = &L->row->groups[L->ph[gi].spec];
+    SeasonCupBracket br[SEASON_CUP_BRACKET_MAX];
+    if (p->bracket > season_cup_bracket(g->de, br)) return -1;
+    const SeasonCupBracket *b = &br[p->bracket - 1];
+    static uint32_t a[MAX_CLUBS], o[MAX_CLUBS];
+    int ga[MAX_CLUBS], go[MAX_CLUBS];
+    int na = bracket_source(obj, L, gi, b->a, b->a_from, a, ga), no = b->b ? bracket_source(obj, L, gi, b->b, b->b_from, o, go) : 0;
+    if (rt_unwinding || na < 0 || no < 0) return -1;
+    if (!b->b) {
+        /* One source: drawn in pairs. */
+        for (int k = na - 1; k > 0; k--) {
+            int r = random_below(k + 1);
+            uint32_t t = a[k];
+            a[k] = a[r], a[r] = t;
+        }
+        if (rt_unwinding || na % 2) return -1;
+        no = na / 2;
+        for (int k = 0; k < no; k++) o[k] = a[2 * k + 1], a[k] = a[2 * k];
+        na = no;
+    } else {
+        if (na != no) return -1;
+        /* The opponents drawn; the upper quarter-finals pair clubs of different groups (a few draws again, then each
+         * group's club moved on by one). */
+        int diff = b->a == 'g' && b->b == 'g', ok = 0;
+        for (int tries = 0; tries < (diff ? 50 : 1) && !ok && !rt_unwinding; tries++) {
+            for (int k = no - 1; k > 0; k--) {
+                int r = random_below(k + 1);
+                uint32_t t = o[k];
+                int tg = go[k];
+                o[k] = o[r], o[r] = t, go[k] = go[r], go[r] = tg;
+            }
+            ok = 1;
+            for (int k = 0; diff && k < na; k++) ok = ok && ga[k] != go[k];
+        }
+        if (rt_unwinding) return -1;
+        if (!ok) {
+            uint32_t t[MAX_CLUBS];
+            for (int k = 0; k < na; k++) {
+                int want = (ga[k] + 1) % L->ph[gi].stages;
+                t[k] = 0;
+                for (int m = 0; m < no; m++)
+                    if (go[m] == want) t[k] = o[m];
+                if (!t[k]) return -1;
+            }
+            for (int k = 0; k < na; k++) o[k] = t[k];
+        }
+    }
+    for (int k = 0; k < na; k++) {
+        int swap = 0;
+        if (b->host == 'd') {
+            swap = random_below(2);
+        } else if (b->host == 'p') {
+            int pa = group_points(obj, L, gi, a[k]), po = group_points(obj, L, gi, o[k]);
+            swap = po < pa || (po == pa && random_below(2));
+        } else if (b->host == 'o') {
+            swap = group_points(obj, L, gi, a[k]) >= 0;     /* a club of the groups: the upper bracket's club at home */
+        }
+        if (rt_unwinding) return -1;
+        clubs[k] = swap ? o[k] : a[k];
+        clubs[na + k] = swap ? a[k] : o[k];
+    }
+    return 2 * na;
+}
+
 /* Knockout phase i: its clubs in list order (the places of each round in turn, the weakest first) and its stage. */
 static int build_knockout(uint32_t obj, const Layout *L, const Plan *P, int i, const int16_t *entry)
 {
@@ -585,7 +734,14 @@ static int build_knockout(uint32_t obj, const Layout *L, const Plan *P, int i, c
     uint32_t clubs[MAX_CLUBS];
     int n = 0, year = (int16_t)rd16(g_mem, obj + COMP_YEAR);
     char what[200];
-    if (i == 0) {
+    if (p->bracket) {
+        n = bracket_clubs(obj, L, i, clubs);
+        if (n < 0) {
+            snprintf(what, sizeof what, "bracket round %d of phase %d: its clubs are not known", p->bracket, i + 1);
+            season_cup_engine_log(obj, what);
+            return 0;
+        }
+    } else if (i == 0) {
         /* The first knockout of a League class: the list's first places (a row has a G, so a phase 1). */
         for (int k = 0; k < L->list_first[1] && n < MAX_CLUBS; k++) {
             uint32_t c = list_club(obj, k);
@@ -612,6 +768,7 @@ static int build_knockout(uint32_t obj, const Layout *L, const Plan *P, int i, c
     }
     int want = 0;
     for (int r = 0; r < p->rounds; r++) want += entry[p->word + r];
+    if (p->bracket) want = p->clubs;
     if (n != want) {
         snprintf(what, sizeof what, "knockout of phase %d: %d clubs, the rounds take %d", i + 1, n, want);
         season_cup_engine_log(obj, what);

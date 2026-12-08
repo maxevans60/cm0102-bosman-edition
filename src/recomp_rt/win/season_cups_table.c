@@ -184,9 +184,12 @@ const SeasonCupRow season_cup_rows[] = {
     {"rus_cup", 2016, 9, "EEEEEEEEE", {22, 35, 5, 18, 16, 0, 0, 0, 0}, {{0}}, "The Russian Cup has 96 clubs this season.", 0},
     {"rus_cup", 2018, 9, "EEEEEELLE", {10, 43, 6, 17, 16, 0, 0, 0, 0}, {{0}}, "The Russian Cup quarter-finals and semi-finals are now over two legs.", 0},
     {"rus_cup", 2019, 9, "EEEEEEEEE", {22, 35, 5, 18, 16, 0, 0, 0, 0}, {{0}}, "Russian Cup ties are all single matches again.", 0},
-    {"rus_cup", 2020, 8, "PPPGPPPP", {28, 26, 20, 10, 16, 0, 0, 0}, {{10, 1, 1, 0, 0}}, "The Russian Cup now has a group round: ten groups of three after three qualifying rounds, the winners and six Premier League clubs to the last 16.", 0},
-    {"rus_cup", 2021, 8, "PPPGPPPP", {42, 23, 14, 15, 16, 0, 0, 0}, {{11, 1, 1, 0, 0}}, "The Russian Cup group round now has eleven groups of three. The winners and five Premier League clubs go to the last 16.", 0},
-    {"rus_cup", 2022, 11, "EEEEEEGELLE", {34, 39, 0, 18, 0, 0, 16, 16, 0, 0, 0}, {{4, 2, 3, 0, 1}}, "The Russian Cup now has two paths: the Premier League clubs play four groups of four, the other clubs a regions path of six rounds, and both meet in the last 16.", 0},
+    {"rus_cup", 2020, 8, "PPPGPPPP", {28, 26, 20, 10, 16, 0, 0, 0}, {{10, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}}, "The Russian Cup now has a group round: ten groups of three after three qualifying rounds, the winners and six Premier League clubs to the last 16.", 0},
+    {"rus_cup", 2021, 8, "PPPGPPPP", {42, 23, 14, 15, 16, 0, 0, 0}, {{11, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1}}, "The Russian Cup group round now has eleven groups of three. The winners and five Premier League clubs go to the last 16.", 0},
+    {"rus_cup", 2022, 17, "EEEEEEGQPPQPPQPPP", {24, 44, 2, 17, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {{4, 2, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1}}, "The Russian Cup now has two paths. The Premier League clubs play four groups of four, the other clubs a regions path, and then upper and lower brackets lead to a superfinal.", 0},
+    {"rus_cup", 2023, 16, "EEEEEEGQPPQPPQPP", {34, 39, 0, 18, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {{4, 2, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2}}, "In the Russian Cup the loser of the upper bracket final is now out, and the lower bracket final is one match.", 0},
+    {"rus_cup", 2025, 16, "EEEEEEGQPPQPPQPP", {28, 42, 0, 18, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {{4, 2, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2}}, "The Russian Cup has 104 clubs this season.", 0},
+    {"rus_cup", 2026, 16, "EEEEEEGQPPQPPQPP", {24, 44, 0, 18, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0}, {{4, 2, 3, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3}}, "The Russian Cup has 102 clubs this season. The club with fewer group points is now at home first in the upper bracket.", 0},
     {"sco_chal_cup", 2025, 6, "GPPPPE", {30, 32, 0, 0, 0, 0}, {{1, 1, 22, 0, 0, 6, 0, 0, 0, 0, 0, 0, 2, 12, 3}}, "The Scottish Challenge Cup now has a league phase of 30 clubs with six matches each. The first 22 join the Championship clubs in the last 32.", 0, "12/8 26/8 6/9 23/9 11/10 11/11 9/12 13/1 27/1 24/2 5/4"},
     {"sco_chal_cup", 2026, 6, "GPPPPE", {40, 32, 0, 0, 0, 0}, {{1, 1, 22, 0, 0, 6, 0, 0, 0, 0, 0, 0, 2, 20, 4}}, "The Scottish Challenge Cup league phase now has 40 clubs, ten of them guests from the leagues below.", 0, "11/8 25/8 8/9 22/9 26/9 13/10 3/11 24/11 12/1 9/2 4/4"},
     {"sco_fa_cup", 2007, 8, "RRRRRREE", {34, 15, 16, 16, 0, 0, 0, 0}, {{0}}, "The Scottish Cup now has 81 clubs in eight rounds. The Premier League clubs enter in the fourth round. Replays stop after the quarter-finals.", 0},
@@ -267,4 +270,4 @@ const SeasonCupRow season_cup_rows[] = {
     {"wel_lge_cup", 2024, 6, "PPPPPP", {32, 16, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 48 clubs.", 0, "20/7 3/8 17/9 22/10 30/11 28/2", 4},
     {"wel_lge_cup", 2025, 6, "PPPPPP", {28, 18, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 46 clubs.", 0, "19/7 2/8 10/9 4/11 6/12 28/2", 4},
 };
-const int season_cup_row_count = 263;
+const int season_cup_row_count = 266;
