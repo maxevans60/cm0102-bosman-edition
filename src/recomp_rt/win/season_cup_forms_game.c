@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define GAME_DATE 0xae2c90u             /* s16 day of the year (0 = 1 January), s16 year */
 #define CUP_RECORD 0x4u
@@ -580,6 +581,23 @@ int season_cup_forms_ready(const char *file, int edition, uint32_t rec)
     if (!f) return 0;
     pick(file, edition, f, rec, &p);
     return !rt_unwinding && can_play(f, &p);
+}
+
+/* F391: the clubs of a state (uf, any case) that the edition would take, in the order of pick (the places that the form
+ * gives first: a state source takes the champion and the runner-up of the state's last edition, or the real clubs in
+ * the first edition of a game). The same pick as season_cup_forms_teams; it only reads. 0 for a cup with no form. */
+int season_cup_forms_state_clubs(const char *file, int edition, const char *uf, uint32_t *out, int max)
+{
+    const CupForm *f = form_for(file, edition);
+    static Picks p;
+    if (!f || !uf) return 0;
+    pick(file, edition, f, 0, &p);
+    int n = 0;
+    for (int i = 0; i < p.n && n < max && !rt_unwinding; i++) {
+        char code[3];
+        if (season_bra_states_club(p.club[i], code) && !strcasecmp(code, uf)) out[n++] = p.club[i];
+    }
+    return rt_unwinding ? 0 : n;
 }
 
 int season_cup_forms_teams(uint32_t cup, const char *file)

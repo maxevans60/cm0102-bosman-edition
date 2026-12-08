@@ -633,7 +633,7 @@ const BraForm season_bra_forms[] = {
          {.name = "R", .kind = BRA_TIES, .from_count = 4, .from = {{0, BRA_GROUP, 0, 5}, {0, BRA_GROUP, 1, 6}, {0, BRA_GROUP, 1, 5}, {0, BRA_GROUP, 0, 6}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_USUAL, .rank = 1},
          {.name = "F", .kind = BRA_TIES, .from_count = 2, .from = {{2, BRA_WIN, 1, 0}, {2, BRA_WIN, 2, 0}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_USUAL, .rank = 0},
      }},
-    {.uf = "ba", .season = 2001, .clubs = 12, .stages = 3, .champions = 1, .champion = {{2, BRA_WIN, 1, 0}}, .downs = 1, .down = {{0, BRA_PLACE, 9, 0}}, .usual = 1,
+    {.uf = "ba", .season = 2001, .clubs = 12, .stages = 3, .champions = 1, .champion = {{2, BRA_WIN, 1, 0}}, .downs = 1, .down = {{0, BRA_PLACE, 9, 0}}, .usual = 1, .field_cup = "new_bra_nordeste", .field_cup_clubs = 3,
      .stage = {
          {.name = "A", .kind = BRA_TABLE, .from_count = 9, .from = {{BRA_FIELD, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 5, 0}, {BRA_FIELD, BRA_PLACE, 6, 0}, {BRA_FIELD, BRA_PLACE, 7, 0}, {BRA_FIELD, BRA_PLACE, 8, 0}, {BRA_FIELD, BRA_PLACE, 9, 0}, {BRA_FIELD, BRA_PLACE, 10, 0}, {BRA_FIELD, BRA_PLACE, 11, 0}, {BRA_FIELD, BRA_PLACE, 12, 0}}, .groups = 1, .size = {9}, .in = 2, .out = 0},
          {.name = "B", .kind = BRA_TABLE, .from_count = 6, .from = {{BRA_FIELD, BRA_PLACE, 1, 0}, {BRA_FIELD, BRA_PLACE, 2, 0}, {BRA_FIELD, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 3, 0}}, .groups = 1, .size = {6}, .in = 2, .out = 0},
@@ -661,14 +661,14 @@ const BraForm season_bra_forms[] = {
          {.name = "S", .kind = BRA_TIES, .from_count = 4, .from = {{0, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 4, 0}, {0, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 3, 0}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 1},
          {.name = "F", .kind = BRA_TIES, .from_count = 2, .from = {{1, BRA_WIN, 1, 0}, {1, BRA_WIN, 2, 0}}, .legs = 2, .pair = BRA_PAIR_BEST, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 1},
      }},
-    {.uf = "ba", .season = 2012, .clubs = 12, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 8, 0}, {0, BRA_PLACE, 9, 0}},
+    {.uf = "ba", .season = 2012, .clubs = 12, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 8, 0}, {0, BRA_PLACE, 9, 0}}, .field_cup = "new_bra_nordeste", .field_cup_clubs = 3,
      .stage = {
          {.name = "A", .kind = BRA_TABLE, .from_count = 9, .from = {{BRA_FIELD, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 5, 0}, {BRA_FIELD, BRA_PLACE, 6, 0}, {BRA_FIELD, BRA_PLACE, 7, 0}, {BRA_FIELD, BRA_PLACE, 8, 0}, {BRA_FIELD, BRA_PLACE, 9, 0}, {BRA_FIELD, BRA_PLACE, 10, 0}, {BRA_FIELD, BRA_PLACE, 11, 0}, {BRA_FIELD, BRA_PLACE, 12, 0}}, .groups = 1, .size = {9}, .in = 1, .out = 0},
          {.name = "B", .kind = BRA_TABLE, .from_count = 8, .from = {{BRA_FIELD, BRA_PLACE, 1, 0}, {BRA_FIELD, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 5, 0}}, .groups = 2, .size = {4, 4}, .in = 0, .out = 2},
          {.name = "S", .kind = BRA_TIES, .from_count = 4, .from = {{1, BRA_GROUP, 0, 1}, {1, BRA_GROUP, 0, 2}, {1, BRA_GROUP, 1, 1}, {1, BRA_GROUP, 1, 2}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 2},
          {.name = "F", .kind = BRA_TIES, .from_count = 2, .from = {{2, BRA_WIN, 1, 0}, {2, BRA_WIN, 2, 0}}, .legs = 2, .pair = BRA_PAIR_BEST, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 6},
      }},
-    {.uf = "ba", .season = 2013, .clubs = 12, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 8, 0}, {0, BRA_PLACE, 9, 0}},
+    {.uf = "ba", .season = 2013, .clubs = 12, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 8, 0}, {0, BRA_PLACE, 9, 0}}, .field_cup = "new_bra_nordeste", .field_cup_clubs = 3,
      .stage = {
          {.name = "A", .kind = BRA_TABLE, .from_count = 9, .from = {{BRA_FIELD, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 5, 0}, {BRA_FIELD, BRA_PLACE, 6, 0}, {BRA_FIELD, BRA_PLACE, 7, 0}, {BRA_FIELD, BRA_PLACE, 8, 0}, {BRA_FIELD, BRA_PLACE, 9, 0}, {BRA_FIELD, BRA_PLACE, 10, 0}, {BRA_FIELD, BRA_PLACE, 11, 0}, {BRA_FIELD, BRA_PLACE, 12, 0}}, .groups = 1, .size = {9}, .in = 1, .out = 0},
          {.name = "B", .kind = BRA_TABLE, .from_count = 8, .from = {{BRA_FIELD, BRA_PLACE, 1, 0}, {BRA_FIELD, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 5, 0}}, .groups = 2, .size = {4, 4}, .in = 0, .out = 2},
@@ -951,14 +951,14 @@ const BraForm season_bra_forms[] = {
          {.name = "S", .kind = BRA_TIES, .from_count = 4, .from = {{1, BRA_PLACE, 1, 0}, {1, BRA_PLACE, 4, 0}, {1, BRA_PLACE, 2, 0}, {1, BRA_PLACE, 3, 0}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 2},
          {.name = "F", .kind = BRA_TIES, .from_count = 2, .from = {{2, BRA_WIN, 1, 0}, {2, BRA_WIN, 2, 0}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 6},
      }},
-    {.uf = "ce", .season = 2020, .clubs = 10, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 7, 0}, {0, BRA_PLACE, 8, 0}},
+    {.uf = "ce", .season = 2020, .clubs = 10, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 7, 0}, {0, BRA_PLACE, 8, 0}}, .field_cup = "new_bra_nordeste", .field_cup_clubs = 2,
      .stage = {
          {.name = "A", .kind = BRA_TABLE, .from_count = 8, .from = {{BRA_FIELD, BRA_PLACE, 3, 0}, {BRA_FIELD, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 5, 0}, {BRA_FIELD, BRA_PLACE, 6, 0}, {BRA_FIELD, BRA_PLACE, 7, 0}, {BRA_FIELD, BRA_PLACE, 8, 0}, {BRA_FIELD, BRA_PLACE, 9, 0}, {BRA_FIELD, BRA_PLACE, 10, 0}}, .groups = 1, .size = {8}, .in = 1, .out = 0},
          {.name = "B", .kind = BRA_TABLE, .from_count = 8, .from = {{BRA_FIELD, BRA_PLACE, 1, 0}, {BRA_FIELD, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 2, 0}, {0, BRA_PLACE, 3, 0}, {0, BRA_PLACE, 4, 0}, {0, BRA_PLACE, 5, 0}, {0, BRA_PLACE, 6, 0}}, .groups = 1, .size = {8}, .in = 1, .out = 0},
          {.name = "S", .kind = BRA_TIES, .from_count = 4, .from = {{1, BRA_PLACE, 1, 0}, {1, BRA_PLACE, 4, 0}, {1, BRA_PLACE, 2, 0}, {1, BRA_PLACE, 3, 0}}, .legs = 1, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 2},
          {.name = "F", .kind = BRA_TIES, .from_count = 2, .from = {{2, BRA_WIN, 1, 0}, {2, BRA_WIN, 2, 0}}, .legs = 1, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_BETTER, .level = BRA_LV_BETTER, .rank = 6},
      }},
-    {.uf = "ce", .season = 2021, .clubs = 10, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 7, 0}, {0, BRA_PLACE, 8, 0}},
+    {.uf = "ce", .season = 2021, .clubs = 10, .stages = 4, .champions = 1, .champion = {{3, BRA_WIN, 1, 0}}, .downs = 2, .down = {{0, BRA_PLACE, 7, 0}, {0, BRA_PLACE, 8, 0}}, .field_cup = "new_bra_nordeste", .field_cup_clubs = 2,
      .stage = {
          {.name = "A", .kind = BRA_TABLE, .from_count = 8, .from = {{BRA_FIELD, BRA_PLACE, 3, 0}, {BRA_FIELD, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 5, 0}, {BRA_FIELD, BRA_PLACE, 6, 0}, {BRA_FIELD, BRA_PLACE, 7, 0}, {BRA_FIELD, BRA_PLACE, 8, 0}, {BRA_FIELD, BRA_PLACE, 9, 0}, {BRA_FIELD, BRA_PLACE, 10, 0}}, .groups = 1, .size = {8}, .in = 2, .out = 0},
          {.name = "G", .kind = BRA_TIES, .from_count = 4, .from = {{0, BRA_PLACE, 3, 0}, {BRA_FIELD, BRA_PLACE, 1, 0}, {0, BRA_PLACE, 4, 0}, {BRA_FIELD, BRA_PLACE, 2, 0}}, .legs = 2, .pair = BRA_PAIR_LISTED, .home = BRA_HOME_LOT, .level = BRA_LV_PENS, .rank = 1},

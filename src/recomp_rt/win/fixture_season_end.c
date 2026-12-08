@@ -457,7 +457,53 @@ static int same_day_keeps(uint32_t fix, uint32_t ret)
     return 1;
 }
 
+/* Test log (RECOMP_CLASH_LOG, names joined by ","): a fixture whose competition's long name (record +4) holds one of
+ * the names. clash_log_fix prints the competition, round code (+0x30), date, clubs and priority (+0x3a). It only
+ * reads memory. */
+static int clash_log_match(uint32_t fix)
+{
+    static const char *want;
+    static int read;
+    if (!read) want = getenv("RECOMP_CLASH_LOG"), read = 1;
+    if (!want || !*want || !readable(fix)) return 0;
+    uint32_t rec = rd32(g_mem, fix + FIX_COMP);
+    if (!readable(rec)) return 0;
+    const char *name = win_str(rec + 4);
+    for (const char *w = want; *w;) {
+        size_t len = strcspn(w, ",");
+        char part[64];
+        if (len && len < sizeof part) {
+            memcpy(part, w, len);
+            part[len] = 0;
+            if (strstr(name, part)) return 1;
+        }
+        w += len + (w[len] == ',');
+    }
+    return 0;
+}
+
+static void clash_log_fix(uint32_t f)
+{
+    uint32_t rec = rd32(g_mem, f + FIX_COMP), h = rd32(g_mem, f + FIX_HOME), w = rd32(g_mem, f + FIX_AWAY);
+    fprintf(stderr, "%.40s code %d day %d/%d prio %d %.30s v %.30s", readable(rec) ? win_str(rec + 4) : "?",
+            (int16_t)rd16(g_mem, f + FIX_CODE), (int16_t)rd16(g_mem, f + FIX_DAY), (int16_t)rd16(g_mem, f + FIX_YEAR),
+            (int8_t)g_mem[f + FIX_PRIORITY], readable(h) ? win_str(h + 4) : "?", readable(w) ? win_str(w + 4) : "?");
+}
+
+static void new_date_body(void);
 RT_WRAP(005ab510, fixture_new_date)
+{
+    uint32_t fix = rt_arg(0), ret = rd32(g_mem, cpu.esp), today = rd32(g_mem, TODAY);
+    int logged = clash_log_match(fix);
+    int y0 = logged ? (int16_t)rd16(g_mem, fix + FIX_YEAR) : 0, d0 = logged ? (int16_t)rd16(g_mem, fix + FIX_DAY) : 0;
+    new_date_body();
+    if (!logged || rt_unwinding) return;
+    fprintf(stderr, "recomp: clash log: new date from %08x on day %d/%d: ", ret, (int16_t)today, (int16_t)(today >> 16));
+    clash_log_fix(fix);
+    fprintf(stderr, " (was day %d/%d)\n", d0, y0);
+}
+
+static void new_date_body(void)
 {
     uint32_t fix = rt_arg(0), manager = cpu.ecx, ret = rd32(g_mem, cpu.esp);
     if (same_day_keeps(fix, ret)) {
@@ -890,10 +936,32 @@ static int same_round_tie(uint32_t a, uint32_t b)
            national_club(bh) && national_club(bw) && bh != ah && bh != aw && bw != ah && bw != aw;
 }
 
+/* Test log (RECOMP_CLASH_LOG): each call of find_fixture_clashes 0x5ad780 (by its return address: 0x5aa89f the clash
+ * test of add_fixture, 0x5ae533 and 0x5ae5b0 resolve_same_day_clash) whose fixture or a listed clash is of a named
+ * competition: the fixture, the top severity, and each clash (list head +2, node: fixture +0, next +6). It only reads. */
+static void clash_log_list(uint32_t ret, uint32_t fix, uint32_t list, uint32_t sev)
+{
+    int hit = clash_log_match(fix);
+    for (uint32_t node = readable(list) ? rd32(g_mem, list + 2) : 0, k = 0; !hit && readable(node) && k < 4000;
+         node = rd32(g_mem, node + 6), k++)
+        hit = clash_log_match(rd32(g_mem, node));
+    if (!hit) return;
+    fprintf(stderr, "recomp: clash log: clashes from %08x: ", ret);
+    clash_log_fix(fix);
+    fprintf(stderr, ": severity %d", readable(sev) ? (int32_t)rd32(g_mem, sev) : -1);
+    for (uint32_t node = readable(list) ? rd32(g_mem, list + 2) : 0, k = 0; readable(node) && k < 40;
+         node = rd32(g_mem, node + 6), k++) {
+        fprintf(stderr, " | ");
+        if (readable(rd32(g_mem, node))) clash_log_fix(rd32(g_mem, node));
+    }
+    fputc('\n', stderr);
+}
+
 RT_WRAP(005ad780, nat_qual_clashes)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), fix = rt_arg(0), sev = rt_arg(1);
     o_005ad780();
+    if (!rt_unwinding && readable(fix)) clash_log_list(ret, fix, cpu.eax, sev);
     if (rt_unwinding || ret != 0x005aa89fu || !season_changing_rules() || !readable(fix) || !readable(sev)) return;
     uint32_t list = cpu.eax, rec = rd32(g_mem, fix + FIX_COMP_REC);
     if (!readable(list) || (int32_t)rd32(g_mem, sev) != 20 || !season_nat_qual_record(rec) ||

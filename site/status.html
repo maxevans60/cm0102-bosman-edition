@@ -136,9 +136,9 @@ td.st.turbo-only { color: var(--muted); }
     <h1 class="bar" id="title">Fault <em>tracker</em></h1>
     <p class="lead">Every fault we know of in the Bosman Edition, from the first release on, and the release that fixed it.</p>
     <div class="stats">
-      <div><b>328</b><span>faults found</span></div>
-      <div><b>320</b><span>fixed</span></div>
-      <div><b>8</b><span>open</span></div>
+      <div><b>330</b><span>faults found</span></div>
+      <div><b>321</b><span>fixed</span></div>
+      <div><b>9</b><span>open</span></div>
     </div>
     <p class="updated">Last change to the list: 8 December 2026.</p>
   </div>
@@ -166,7 +166,7 @@ td.st.turbo-only { color: var(--muted); }
 <li><span class="rel">0.8.0</span><span class="track"><span class="fill" style="width:31.1%"></span></span><b>32</b></li>
 <li><span class="rel">0.8.1</span><span class="track"><span class="fill" style="width:16.5%"></span></span><b>17</b></li>
 <li><span class="rel">0.8.2</span><span class="track"><span class="fill" style="width:17.5%"></span></span><b>18</b></li>
-<li><span class="rel">0.8.3</span><span class="track"><span class="fill" style="width:2.9%"></span></span><b>3</b></li>
+<li><span class="rel">0.8.3</span><span class="track"><span class="fill" style="width:3.9%"></span></span><b>4</b></li>
 <li><span class="rel">Release not recorded</span><span class="track"><span class="fill" style="width:2.0%"></span></span><b>1</b></li>
 </ol>
       </div>
@@ -178,6 +178,7 @@ td.st.turbo-only { color: var(--muted); }
 <li><p>A fixture showed &quot;fix_man..cpp 3272&quot; because a match had no home or away team. The cause is not found.</p><p class="meta">F068, date not recorded, in 0.7.3</p></li>
 <li><p>A Copa Merconorte group game showed &quot;Database..cpp 13471&quot; because the home club was missing, probably an MLS club the game could not find.</p><p class="meta">F067, date not recorded, in 0.7.2</p></li>
 <li><p>An error box &quot;Database..cpp 17353&quot; came during transfer news because a player had a contract but no club. The cause is not proved.</p><p class="meta">F018, date not recorded, in 0.7.2</p></li>
+<li><p>The Campeonato Cearense of 2021 can end in June, later than in real life, when its clubs play many cup matches.</p><p class="meta">F392, found 8 December 2026, in 0.8.2 &middot; <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/241">#241</a></p></li>
 <li><p>A player could be held twice in one squad, which led to the match_man..cpp 1225 box; saves are repaired at load, the cause is open.</p><p class="meta">F322, found 6 December 2026, in 0.8.0</p></li>
 <li><p>The squad number screen showed no players and the game could not go on. The cause is not known.</p><p class="meta">F113, found 21 November 2026, in 0.7.3 &middot; <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/198">#198</a></p></li>
 </ul>
@@ -224,6 +225,8 @@ td.st.turbo-only { color: var(--muted); }
     <table>
       <thead><tr><th scope="col">Id</th><th scope="col">Found</th><th scope="col">What happened</th><th scope="col">Found in</th><th scope="col">Status</th><th scope="col">Fixed in</th><th scope="col">Issue</th></tr></thead>
       <tbody data-rows>
+<tr data-status="open" data-text="f392 the campeonato cearense of 2021 can end in june, later than in real life, when its clubs play many cup matches. 0.8.2  #241"><td class="id">F392</td><td class="when" data-label="Found">2026-12-08</td><td class="what">The Campeonato Cearense of 2021 can end in June, later than in real life, when its clubs play many cup matches.</td><td class="ver" data-label="Found in">0.8.2</td><td class="st open" data-label="Status">Open</td><td class="ver" data-label="Fixed in">&nbsp;</td><td class="iss" data-label="Issue"><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/241">#241</a></td></tr>
+<tr data-status="fixed" data-text="f391 in the cearense of 2021 and 2022 and the baiano of 2002, 2013 and 2014, the copa do nordeste clubs skip the first stage, as in real life. 0.8.2 0.8.3 #241"><td class="id">F391</td><td class="when" data-label="Found">2026-12-08</td><td class="what">In the Cearense of 2021 and 2022 and the Baiano of 2002, 2013 and 2014, the Copa do Nordeste clubs skip the first stage, as in real life.</td><td class="ver" data-label="Found in">0.8.2</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.3</td><td class="iss" data-label="Issue"><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/241">#241</a></td></tr>
 <tr data-status="fixed" data-text="f385 in some games the afc champions league of 2008/09 to 2010/11 ended after its first qualifying round, because the club of india had the wrong zone in the draw. 0.8.2 0.8.2"><td class="id">F385</td><td class="when" data-label="Found">2026-12-08</td><td class="what">In some games the AFC Champions League of 2008/09 to 2010/11 ended after its first qualifying round, because the club of India had the wrong zone in the draw.</td><td class="ver" data-label="Found in">0.8.2</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.2</td><td class="iss" data-label="Issue">&nbsp;</td></tr>
 <tr data-status="fixed" data-text="f384 the gold cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. 0.8.1 0.8.3"><td class="id">F384</td><td class="when" data-label="Found">2026-12-08</td><td class="what">The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw.</td><td class="ver" data-label="Found in">0.8.1</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.3</td><td class="iss" data-label="Issue">&nbsp;</td></tr>
 <tr data-status="fixed" data-text="f383 a gold cup with a group of three teams finishes and the next gold cup is played. 0.8.1 0.8.3"><td class="id">F383</td><td class="when" data-label="Found">2026-12-08</td><td class="what">A Gold Cup with a group of three teams finishes and the next Gold Cup is played.</td><td class="ver" data-label="Found in">0.8.1</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.3</td><td class="iss" data-label="Issue">&nbsp;</td></tr>
