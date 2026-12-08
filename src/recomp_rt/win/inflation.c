@@ -8,6 +8,7 @@
 #include "win.h"
 #include "native.h"
 #include "inflation.h"
+#include "season.h"
 
 #define CLUBS 0xae23b4u
 #define CLUB_SIZE 0x245u
@@ -199,19 +200,21 @@ RT_WRAP(0085e960, infl_initial_contract)
 
 void o_004c7560(void);
 
-/* The wage factor that the wages of the staff table hold. */
-static double wages_at = 1.0;
+/* The wage level of the database that the staff table holds (0: not yet known), and the level of its wages now. */
+static double data_at, wages_at;
 
-void infl_data_forget(void) { wages_at = 1.0; }
+void infl_data_forget(void) { data_at = wages_at = 0.0; }
 
 /* CONTRACT_MANAGER::initialise_all_staff_contracts 0x4c7560: the first contract of each person of a new game, its one
- * caller is create_game (0x829809). The database wages of every season are near the level of 2001, so they first go to
- * the level of the start season, each person's once, players and staff. Every reader of +0x4e in the game is
- * 0x85e960, and sign_contract writes today's wages there, so the field has one level. A new game that fails later (no
- * disk space, 0x82981a) keeps the tables, so the next one sees which level they hold. */
+ * caller is create_game (0x829809). The database wages are at the level of their season database (infl_data_level,
+ * issue 240), so they first go to the level of the start season, each person's once, players and staff. Every reader
+ * of +0x4e in the game is 0x85e960, and sign_contract writes today's wages there, so the field has one level. A new
+ * game that fails later (no disk space, 0x82981a) keeps the tables, so the next one sees which level they hold. With
+ * the option off the wages are the database's. */
 RT_WRAP(004c7560, infl_first_contracts)
 {
-    double now = infl_wage_now();
+    if (data_at == 0.0) data_at = wages_at = infl_data_level(INFL_WAGE, season_start_year());
+    double now = infl_on() ? infl_wage_now() : data_at;
     if (now != wages_at) {
         uint32_t staff = rd32(g_mem, STAFF_TABLE);
         int32_t n = (int32_t)rd32(g_mem, STAFF_COUNT);

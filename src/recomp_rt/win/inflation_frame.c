@@ -44,6 +44,14 @@ double infl_income_now(void) { return factor(INFL_INCOME); }
 
 double infl_wage_now(void) { return factor(INFL_WAGE); }
 
+/* The database cash of a club is at the level of its season database (infl_data_level, issue 240). At a new game it
+ * goes to the club income level of today, as the first balance from the reputation table does (0x596509). */
+double infl_cash_now(void)
+{
+    if (!infl_on()) return 1.0;
+    return factor(INFL_INCOME) / infl_data_level(INFL_INCOME, season_start_year());
+}
+
 /* A sum that a frame holds. adds: a balance or total, which the code adds to; else a sum that it sets.
  * fills: the code always sets it. */
 typedef struct { uint32_t addr; int wide, kind, adds, fills; int64_t real, base; } Held;
@@ -230,5 +238,6 @@ uint32_t rt_infl_days_pay(uint32_t days, uint32_t wage)
 double rt_infl_fee_d(double v) { return depth ? v : v * factor(INFL_FEE); }
 double rt_infl_wage_d(double v) { return depth ? v : v * factor(INFL_WAGE); }
 double rt_infl_income_d(double v) { return depth ? v : v * factor(INFL_INCOME); }
+double rt_infl_cash_d(double v) { return depth ? v : v * infl_cash_now(); }
 
 uint32_t rt_infl_pending(uint32_t v) { return depth ? (uint32_t)infl_div((int32_t)v, factor(INFL_INCOME)) : v; }
