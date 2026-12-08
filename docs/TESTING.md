@@ -401,6 +401,8 @@ The season rules come from a table with one row per competition and season. `too
 
 The rules table is one file per nation, plus `continental.tsv` for the continental and international competitions (0.7.4, L18). The cup table is one file per nation in `tools/seasons/cup_formats/`.
 
+`tests/recomp/test_tie_away_goals.py <cm0102.exe>` (0.8.3) builds the original's tie result 0x51f2f0 alone and plays six made-up ties through it. It shows that the away goals rule reads the 90 minute goals, so extra time goals never decide on away goals (the 2015 J1 final rule, F414).
+
 The format-row check (0.7.4) is the `--formats` mode of `rules_report_check.py`. It plays season jumps with changing rules on from the starts 2001, 2010, 2016 and 2025 to 2027/28, every nation and every extra division, four games at once. The game writes the shape key that it built for each competition and season. The check compares it with the shape key of the row's real form in the format table (`tools/seasons/make_format_table.py`). It fails on any row whose shape differs, accepts only the rows marked accepted under L5, and lists the open rows of each item with its slice. An open row excuses a form that differs. It never excuses a failed form (`form:failed`). A slice runs it over its own nations with `--nations`. The shape keys, the calls that the shape code makes and the commands are in `docs/research/2026-12-01-format-shapes.md`.
 
 ## Database checks

@@ -3760,15 +3760,15 @@
    "version": "0.8.2"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-08",
    "id": "F414",
    "issues": [
     188
    ],
-   "kind": "game",
-   "status": "open",
-   "summary": "In the 2015 J1 championship final the game can decide a level tie on away goals scored in extra time, where the real rule goes to penalties.",
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Checked that the 2015 J1 championship final does not count away goals scored in extra time. It does not, so nothing changed.",
    "version": "0.8.2"
   },
   {
@@ -4364,9 +4364,9 @@
  ],
  "totals": {
   "fixed": 337,
-  "found": 347,
-  "open": 10,
-  "test_tool": 21,
+  "found": 346,
+  "open": 9,
+  "test_tool": 22,
   "turbo_only": 0
  },
  "updated": "2026-12-08"
