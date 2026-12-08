@@ -1721,7 +1721,7 @@ season	real_season	nation	comp_file	division	tier	clubs	promoted	promoted_playof
 2019	2019/20	Holland	hol_first	Eerste Divisie	2	20	0	0	0	0	none			hol-bel-237
 2019	2019/20	Belgium	bel_first	Belgian First Division A	1	16	na	na	0	0	na	16	agree	hol-bel-242
 2019	2019/20	Belgium	bel_second	Belgian First Division B	2	8	2	0	0	0	yes			hol-bel-243
-2019	2019/20	Belgium	bel_third	Belgian First Amateur Division	3	16	4	0	1	0	none			hol-bel-244
+2019	2019/20	Belgium	bel_third	Belgian First Amateur Division	3	16	2	0	1	0	none			hol-bel-244
 2020	2020/21	Holland	hol_prm	Eredivisie	1	18	na	na	2	0	yes	18	agree	hol-bel-249
 2020	2020/21	Holland	hol_first	Eerste Divisie	2	20	2	0	0	0	yes			hol-bel-250
 2020	2020/21	Belgium	bel_first	Belgian First Division A	1	18	na	na	1	0	yes	18	agree	hol-bel-255
