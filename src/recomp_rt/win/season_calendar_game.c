@@ -29,6 +29,7 @@
 #include "season_change.h"
 #include "season_rules.h"
 #include "season_calendar.h"
+#include "season_cups.h"
 #include "season_calendar_move.h"
 #include "season_sizes.h"
 #include "season_template.h"
@@ -287,8 +288,11 @@ static void cup_dates(uint32_t self, uint32_t count_at)
 void o_00634360(void);
 RT_WRAP(00634360, fai_cup_rounds)
 {
-    uint32_t self = cpu.ecx, count_at = rt_arg(1);
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count_at = rt_arg(1);
     o_00634360();
+    /* 0.8.3 G7 (issue 142): an engine row of the season first (season_kind_cups.c; the function returns no table for a
+     * stage other than 0xff, 0x63436a), then the dates of the table that the caller gets */
+    if (!rt_unwinding) season_kind_cups_table(self, stage, count_at);
     if (!rt_unwinding) cup_dates(self, count_at);
 }
 

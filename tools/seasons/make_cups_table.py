@@ -81,7 +81,9 @@ CLASSES = {"eng_fa_cup", "eng_cc_cup", "eng_fa_trophy", "sco_fa_cup", "bel_fa_cu
            "spa_cup", "spa_super", "tur_cup", "rus_cup", "ita_cup", "hol_cup",
            "den_cup", "jap_emp_cup", "jap_j_cup",   # 0.7.4 slice 23
            "nir_cup", "pol_lge_cup", "fin_cup", "sco_chal_cup", "wel_lge_cup", "kor_league_cup",   # 0.7.4 slice 24
-           "ita_c_cup", "gre_cup"}  # 0.7.4 slice 23: League classes, engine rows only (season_cup_engine.c)
+           "ita_c_cup", "gre_cup",  # 0.7.4 slice 23: League classes, engine rows only (season_cup_engine.c)
+           # 0.8.3 G7 (issue 142): the wraps of season_kind_cups.c and, for the FAI Cup, season_calendar_game.c
+           "ire_chal_cup", "por_cup", "wel_cup", "kor_fa_cup", "usa_open_cup", "pol_cup", "bra_cup", "cro_cup"}
 FIRST, LAST = 2002, 2099
 HEADER = ["file", "season", "rounds", "types", "sentence"]
 HEADER_ENTRY = ["file", "season", "rounds", "types", "entry", "sentence"]
@@ -116,6 +118,21 @@ ENGINE_COUNT = {"bel_fa_cup": 112, "ita_cup": None, "hol_cup": None,
                 "fin_cup": 76,          # FinCup 0x592510 (collect_entrants 0x592a20 takes 76, 0x592a34)
                 "sco_chal_cup": 30,     # ScoChalCup 0x7ecc40 (0x7ed01b)
                 "wel_lge_cup": None, "kor_league_cup": None,    # League classes
+                # 0.8.3 G7 (issue 142): the sum of +0x1c of each class's create_round_table (stage 0xff; each returns
+                # no table for another stage, the cmp al, 0xff at +0xa), read by the emulator of make_cup_class_dates.py
+                "eng_fa_cup": 152,      # EngFaCup 0x56f320: 56, 52, 0, 44 (collect_entrants 0x56fab0 fills 152)
+                "eng_cc_cup": 92,       # EngCcCup 0x56c570: 56, 36 (collect_entrants 0x56ccc0 fills 92)
+                "eng_fa_trophy": 32,    # EngFaTrophy 0x570ec0: 32
+                "fra_cup": 222,         # FraCup 0x5ba3f0: 40, 164, 0, 18 (collect_entrants 0x5baa50 fills 222)
+                "fra_lge_cup": 54,      # FraLgeCup 0x5bcc40: 16, 20, 18 (collect_entrants 0x5bd160 fills 54)
+                "ire_chal_cup": 42,     # IreChalCup 0x634360: 20, 22 (collect_entrants 0x6347d0 fills 42)
+                "por_cup": 164,         # PorCup 0x7cdc40: 128, 18, 17, 1 (collect_entrants 0x7ce220 fills 164)
+                "wel_cup": 32,          # WelCup 0x9246e0: 32 (collect_entrants 0x924ab0 fills 32)
+                "kor_fa_cup": 32,       # KorFaCup 0x66a720: 32 (collect_entrants 0x66aaf0 fills 32)
+                "usa_open_cup": 32,     # UsaOpenCup 0x90b170: 32 (collect_entrants 0x90b530 fills 32)
+                "pol_cup": 52,          # PolCup 0x7c8040: 8, 28, 16 (collect_entrants 0x7c8550 fills 52)
+                "bra_cup": 71,          # BraCup 0x427700: 54, 7, 5, 5 (select_entrants 0x427f00 fills 71)
+                "cro_cup": 48,          # CroCup 0x517740: 32, 16 (collect_entrants 0x517bb0 fills 48)
                 }
 
 

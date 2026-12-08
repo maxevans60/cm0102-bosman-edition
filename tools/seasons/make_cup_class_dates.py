@@ -22,7 +22,14 @@ CLASSES = [("bel_fa_cup", 0x41D310, 0xFF), ("den_cup", 0x550C70, 0xFF), ("fin_cu
            ("ita_cup", 0x63EC50, 7), ("jap_emp_cup", 0x661FF0, 0xFF), ("jap_j_cup", 0x665640, 0xFF),
            ("kor_league_cup", 0x66C240, 1), ("nir_cup", 0x78A870, 0xFF), ("pol_lge_cup", 0x7CA7A0, 0xFF),
            ("rus_cup", 0x7E9530, 0xFF), ("sco_chal_cup", 0x7ECC40, 0xFF), ("sco_fa_cup", 0x7ED5D0, 0xFF),
-           ("spa_cup", 0x84D220, 0xFF), ("tur_cup", 0x8FC670, 0xFF), ("wel_lge_cup", 0x9261E0, 5)]
+           ("spa_cup", 0x84D220, 0xFF), ("tur_cup", 0x8FC670, 0xFF), ("wel_lge_cup", 0x9261E0, 5),
+           # 0.8.3 (G7, issue 142): the Cup classes whose create_round_table season_kind_cups.c wraps for engine rows
+           ("bra_cup", 0x427700, 0xFF), ("cro_cup", 0x517740, 0xFF), ("eng_cc_cup", 0x56C570, 0xFF),
+           ("eng_fa_cup", 0x56F320, 0xFF), ("eng_fa_trophy", 0x570EC0, 0xFF), ("fra_cup", 0x5BA3F0, 0xFF),
+           ("fra_lge_cup", 0x5BCC40, 0xFF), ("ger_lge_cup", 0x5DC3A0, 0xFF), ("ire_chal_cup", 0x634360, 0xFF),
+           ("ire_pres_cup", 0x639530, 0xFF), ("kor_fa_cup", 0x66A720, 0xFF), ("pol_cup", 0x7C8040, 0xFF),
+           ("por_cup", 0x7CDC40, 0xFF), ("sco_lge_cup", 0x7EFCB0, 0xFF), ("usa_open_cup", 0x90B170, 0xFF),
+           ("wel_cup", 0x9246E0, 0xFF)]
 FIRST, LAST = 2002, 2032
 OBJ, BUF, HEAP, STACK, END = 0x20000000, 0x20010000, 0x21000000, 0x22000000, 0x23000000
 

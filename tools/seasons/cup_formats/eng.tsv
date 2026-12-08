@@ -1,11 +1,25 @@
-file	season	rounds	types	sentence
-eng_fa_cup	2016	9	R R R R R R E E E	FA Cup replays now stop after the fifth round. The quarter-finals are settled on the day.
-eng_fa_cup	2018	9	R R R R R E E E E	FA Cup replays now stop after the fourth round.
-eng_fa_cup	2020	9	E E E E E E E E E	The FA Cup has no replays this season. Level ties go to extra time and penalties.
-eng_fa_cup	2021	9	R R R E E E E E E	The FA Cup brings back replays in the first and second rounds only.
-eng_fa_cup	2022	9	R R R R R E E E E	FA Cup replays now run up to the fourth round.
-eng_fa_cup	2024	9	R E E E E E E E E	FA Cup ties are now settled on the day from the first round proper. Replays stay in the qualifying rounds only.
-eng_cc_cup	2018	7	P P P P P LP E	League Cup ties are now settled by penalties after 90 minutes before the final. The semi-finals are over two legs with no away goals rule and penalties after the second leg.
-eng_cc_cup	2020	7	P P P P P P E	The League Cup semi-finals are single matches this season. Only the final has extra time.
-eng_cc_cup	2021	7	P P P P P LP E	The League Cup semi-finals are over two legs again, with no away goals rule and penalties after the second leg.
-eng_fa_trophy	2020	5	P P P P E	FA Trophy ties are now single matches settled by penalties after 90 minutes. The final has extra time first.
+file	season	rounds	types	entry	groups	sentence
+eng_cc_cup	2002	8	. . . . . . . .	2 69 13 8 0 0 0 0	-	The League Cup now has 92 clubs in 8 rounds.
+eng_cc_cup	2003	7	. . . . . . .	72 12 8 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2004	7	. . . . . . .	70 15 7 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2005	7	. . . . . . .	72 12 8 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2009	7	. . . . . . .	70 15 7 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2011	8	. . . . . . . .	2 69 13 8 0 0 0 0	-	The League Cup now has 92 clubs in 8 rounds.
+eng_cc_cup	2012	7	. . . . . . .	70 15 7 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2015	7	. . . . . . .	72 12 8 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2016	7	. . . . . . .	70 15 7 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds.
+eng_cc_cup	2018	7	P P P P P LP E	70 15 7 0 0 0 0	-	League Cup ties are now settled by penalties after 90 minutes before the final. The semi-finals are over two legs with no away goals rule and penalties after the second leg.
+eng_cc_cup	2020	7	P P P P P P E	70 15 7 0 0 0 0	-	The League Cup semi-finals are single matches this season. Only the final has extra time.
+eng_cc_cup	2021	7	P P P P P LP E	70 15 7 0 0 0 0	-	The League Cup semi-finals are over two legs again, with no away goals rule and penalties after the second leg.
+eng_cc_cup	2023	7	P P P P P LP E	72 12 8 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds. The semi-finals have two legs. Level ties go straight to penalties. Only the final has extra time.
+eng_cc_cup	2024	7	P P P P P LP E	70 15 7 0 0 0 0	-	The League Cup now has 92 clubs in 7 rounds. The semi-finals have two legs. Level ties go straight to penalties. Only the final has extra time.
+eng_cc_cup	2025	8	P P P P P P LP E	4 68 11 9 0 0 0 0	-	The League Cup now has 92 clubs in 8 rounds. The semi-finals have two legs. Level ties go straight to penalties. Only the final has extra time.
+eng_fa_cup	2002	9	. . . . . . . . .	64 48 0 44 0 0 0 0 0	-	The FA Cup now has 156 clubs in 9 rounds.
+eng_fa_cup	2016	9	R R R R R R E E E	64 48 0 44 0 0 0 0 0	-	FA Cup replays now stop after the fifth round. The quarter-finals are settled on the day.
+eng_fa_cup	2018	9	R R R R R E E E E	64 48 0 44 0 0 0 0 0	-	FA Cup replays now stop after the fourth round.
+eng_fa_cup	2020	9	E E E E E E E E E	64 48 0 44 0 0 0 0 0	-	The FA Cup has no replays this season. Level ties go to extra time and penalties.
+eng_fa_cup	2021	9	R R R E E E E E E	64 48 0 44 0 0 0 0 0	-	The FA Cup brings back replays in the first and second rounds only.
+eng_fa_cup	2022	9	R R R R R E E E E	64 48 0 44 0 0 0 0 0	-	FA Cup replays now run up to the fourth round.
+eng_fa_cup	2024	9	R E E E E E E E E	64 48 0 44 0 0 0 0 0	-	FA Cup ties are now settled on the day from the first round proper. Replays stay in the qualifying rounds only.
+eng_fa_trophy	2002	6	. . . . . .	64 0 0 0 0 0	-	The FA Trophy now has 64 clubs in 6 rounds.
+eng_fa_trophy	2020	6	P P P P P E	64 0 0 0 0 0	-	The FA Trophy changes its tie rules. Level ties go straight to penalties. Only the final has extra time.

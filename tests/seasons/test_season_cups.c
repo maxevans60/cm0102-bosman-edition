@@ -462,7 +462,8 @@ int main(void)
 
     /* The table: the latest row not later than the season. */
     CHECK(season_cup_row_count > 10, "the table holds %d rows", season_cup_row_count);
-    CHECK(!season_cups_row("eng_fa_cup", 2015), "FA Cup 2015 has a row");
+    const SeasonCupRow *row0 = season_cups_row("eng_fa_cup", 2015);         /* 0.8.3 G7: the engine row of 156 clubs from 2002/03 (C1-4) */
+    CHECK(row0 && row0->season == 2002 && row0->rounds == 9 && !strcmp(row0->types, "........."), "FA Cup 2015 row");
     const SeasonCupRow *row = season_cups_row("eng_fa_cup", 2019);
     CHECK(row && row->season == 2018 && row->rounds == 9 && !strcmp(row->types, "RRRRREEEE"), "FA Cup 2019 row");
     row = season_cups_row("eng_fa_cup", 2099);
