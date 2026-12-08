@@ -1015,7 +1015,10 @@ static int draw_knockout(uint32_t cup, const SeasonChain *c, int ph, const Chain
     for (int i = 0; i < tn; i++) tday[i] = season_chain_abs(&s->tday[i], year) + (day[0] - season_chain_abs(&s->day[0], year));
     season_fifa_tie_days(rd32(g_mem, cup + 4), tday, tn);
     call_this(F_CUP_STAGE, obj, 15, args);
-    if (rt_unwinding) return 0;
+    if (rt_unwinding) {
+        season_fifa_tie_days(0, NULL, 0);               /* F384 review: no tie days left for a later tie */
+        return 0;
+    }
     wr32(g_mem, rd32(g_mem, cup + CUP_STAGES) + 4u * (uint32_t)s->stage, obj);
     game_free(seeds);
     game_free(list);

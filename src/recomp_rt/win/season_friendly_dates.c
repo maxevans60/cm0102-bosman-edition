@@ -1174,8 +1174,12 @@ static void tie_snap(uint32_t fix, uint32_t ret)
                             &out2);
     if (rt_unwinding) return;
     for (int k = 0; k < 2 && !rt_unwinding; k++) {          /* F382: the days that the legs keep or take */
+        if (!k && r <= 0) {     /* review: the first leg keeps its stored day, which 0x51cf13 can move to tomorrow */
+            cancel_friendlies(home, away, y, d, fix);
+            continue;
+        }
         int ly, lm, ld;
-        season_from_abs_day(k ? (r > 0 ? out2 : leg2) : (r > 0 ? out1 : leg1), &ly, &lm, &ld);
+        season_from_abs_day(k ? (r > 0 ? out2 : leg2) : out1, &ly, &lm, &ld);
         cancel_friendlies(home, away, ly, day_of_year(ly, lm, ld), fix);
     }
     if (rt_unwinding) return;
