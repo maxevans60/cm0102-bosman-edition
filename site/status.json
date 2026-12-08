@@ -3592,15 +3592,39 @@
    "version": "0.8.2"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-08",
    "id": "F392",
    "issues": [
     241
    ],
    "kind": "game",
-   "status": "open",
-   "summary": "The Campeonato Cearense of 2021 can end in June, later than in real life, when its clubs play many cup matches.",
+   "status": "fixed",
+   "summary": "The Campeonato Paulista and Cearense start on their real days in January, so their finals come in May, not June.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F393",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A first leg of a two-leg cup tie no longer moves past its second leg when it meets another match.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F394",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A state championship match moved by a continental group no longer moves again with each later matchday of that group.",
    "version": "0.8.2"
   }
  ],
@@ -3670,7 +3694,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 4,
+   "fixed": 7,
    "release": "0.8.3"
   },
   {
@@ -4123,9 +4147,9 @@
   }
  ],
  "totals": {
-  "fixed": 321,
-  "found": 330,
-  "open": 9,
+  "fixed": 324,
+  "found": 332,
+  "open": 8,
   "test_tool": 17,
   "turbo_only": 0
  },

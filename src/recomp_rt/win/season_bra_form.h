@@ -70,6 +70,9 @@ typedef struct {
      * in reputation order. */
     const char *field_cup;
     int field_cup_clubs;
+    /* F392: the day of the year (0 = 1 January) of the real first match (docs/research/bra-states/start-days.tsv); 0: none
+     * known, the first table starts on the class's template day. */
+    int start_day;
 } BraForm;
 
 /* What has been played. The game part fills a stage when it is complete. */

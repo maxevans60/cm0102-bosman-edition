@@ -8,6 +8,9 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
 - In the Campeonato Cearense of 2021 and 2022 and the Campeonato Baiano of 2002, 2013 and 2014, the clubs that play the Copa do Nordeste skip the first stage, as they did in real life. Before, the game left out its best-known clubs, so a Copa do Nordeste club could play both.
+- The Campeonato Paulista and the Campeonato Cearense start on their real days, mostly in the second half of January. Before, they started in late February, ran into the cup matches of their clubs and could end in June.
+- The first leg of a two-leg cup tie no longer moves past its second leg when it meets another match of one of its clubs.
+- A state championship match that a continental group moves keeps clear of that group's later matchdays. Before, it could move a week at a time with each matchday.
 
 ## 0.8.2 (pre-release)
 

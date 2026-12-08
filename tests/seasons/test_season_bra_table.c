@@ -162,9 +162,28 @@ static int field_cups(void)
     return bad;
 }
 
+/* F392: every Paulista and Cearense form has its real first match day (start-days.tsv), in January to March, except
+ * the Cearense of 2027, which no source dates yet. Returns the faults. */
+static int start_days(void)
+{
+    int bad = 0, seen = 0;
+    for (int i = 0; i < season_bra_form_count; i++) {
+        const BraForm *f = &season_bra_forms[i];
+        if (strcmp(f->uf, "sp") && strcmp(f->uf, "ce")) continue;
+        int undated = !strcmp(f->uf, "ce") && f->season + 1 == 2027;
+        if (undated ? f->start_day != 0 : f->start_day < 1 || f->start_day > 90) {
+            printf("%s %d: start day %d\n", f->uf, f->season + 1, f->start_day);
+            bad++;
+        }
+        seen += f->start_day > 0;
+    }
+    if (seen != 38) printf("%d Paulista and Cearense forms with a start day, want 38\n", seen), bad++;
+    return bad;
+}
+
 int main(void)
 {
-    int missed = bad_forms() + field_cups();
+    int missed = bad_forms() + field_cups() + start_days();
     for (int i = 0; i < season_bra_form_count; i++)
         for (int k = 0; k < 400; k++) {
             int before = fails;

@@ -533,6 +533,15 @@ static int form_rules(uint32_t obj, const BraForm *f)
     int n, rounds = plan_of(f, 0, &p, &n), day[BRA_ROUNDS_MAX];
     uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
     int from = readable(tmpl) ? (int16_t)rd16(g_mem, tmpl) : -1;
+    /* F392: the real first match day of the edition, not before FIRST_DAY. The class templates start the first table in
+     * the second half of February (the Paulista and the Cearense on days 48 to 50), the real editions mostly in the
+     * second half of January (start-days.tsv): the stages ran three to five weeks later than in real life, over the
+     * midweek rounds of the Copa do Brasil, the Copa do Nordeste and the continental cups of their clubs. Each clash moved
+     * a state match (add_fixture 0x5aa680, 0x5aa96e), and with no free day before the stage's last round
+     * find_new_fixture_date 0x5ab510 gave the old day + 2 (0x5aba50..0x5abac4), so a match moved up to 15 times and the
+     * stage, which waits for its last match, ended late: in a 2016 game (the 0.8.2 full chain, leg 2020) the Cearense
+     * final of 2021 came in June (real: 23 May; run-logs/083-bra-finals). */
+    if (readable(tmpl) && f->start_day > 0) from = f->start_day < FIRST_DAY ? FIRST_DAY : f->start_day;
     if (rounds < 1 || from < FIRST_DAY || from > 120 || !table_days(edition(obj), rounds, later_days(f), from, day) ||
         !season_bra_room(obj, BRA_STAGES_MAX) || !set_template(obj, day, rounds)) {
         if (!rt_unwinding)

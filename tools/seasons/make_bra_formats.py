@@ -158,9 +158,31 @@ def field_cups(good):
     return out
 
 
+START_DAYS = os.path.join(rows.FOLDER, "start-days.tsv")
+
+
+def start_days(good):
+    """{row id: day of the year, 0 = 1 January} of start-days.tsv (F392): the real first match day of the edition. A
+    line must name a row that the game plays, with its state and year, and a date d.m of January to March."""
+    import datetime
+    out = {}
+    played = {r["row"]: (uf, r) for uf, r, st in good}
+    for line in rows.read(START_DAYS, ["row", "uf", "year", "start", "source"]):
+        got = played.get(line["row"])
+        if not got or got[0] != line["uf"] or got[1]["year"] != line["year"]:
+            sys.exit(f"start-days.tsv: {line['row']} is not a played row of {line['uf']} {line['year']}")
+        d, m = (int(x) for x in line["start"].split("."))
+        if m not in (1, 2, 3) or not line["source"].strip():
+            sys.exit(f"start-days.tsv: {line['row']}: a start {line['start']} or no source")
+        y = int(line["year"])
+        out[line["row"]] = (datetime.date(y, m, d) - datetime.date(y, 1, 1)).days
+    return out
+
+
 def text():
     good, left = played_rows()
     cups = field_cups(good)
+    starts = start_days(good)
     out = ["/* Made by tools/seasons/make_bra_formats.py from docs/research/bra-states: do not edit by hand. */",
            '#include "season_bra_form.h"', "", "#include <string.h>", "", "const BraForm season_bra_forms[] = {"]
     for uf, r, st in good:
@@ -173,6 +195,8 @@ def text():
             f += [f".downs = {len(down)}", ".down = {" + ", ".join(ref(x, index) for x in down) + "}"]
         if any(s["level"] == "usual" for s in st):
             f.append(".usual = 1")
+        if r["row"] in starts:
+            f.append(f".start_day = {starts[r['row']]}")
         if r["row"] in cups:
             f += [f'.field_cup = "{cups[r["row"]][0]}"', f".field_cup_clubs = {cups[r['row']][1]}"]
         out += ["    {" + ", ".join(f) + ",", "     .stage = {"]
