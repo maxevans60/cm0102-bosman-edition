@@ -1,0 +1,52 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2007	A	table	all	10	1	0	-	-	-	-	-	-	-	-	the ten clubs play each other once, top 4 to the semi-finals
+2007	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Campinense v Sousa, Esporte v Nacional de Patos; better campaign plays for equal results
+2007	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	A	-	Nacional de Patos beat Sousa by a better group campaign after 2-2
+2007	B	table	all	10	1	0	-	-	-	-	-	-	-	-	second turn, the ten clubs again, top 4 to the semi-finals
+2007	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	better	B	-	Sousa v Treze, Atlético Cajazeirense v Nacional de Patos
+2007	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	B	-	Atlético Cajazeirense beat Treze by a better group campaign after 3-3
+2007	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	A+B	F1.w1!=F2.w1	turn winners meet in two games unless one club won both
+2011	A	table	all	10	2	0	-	-	-	-	-	-	-	-	round-robin home and away, bottom two relegated, top 4 to play-off
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	best records in the first stage are higher seeded, advancing in case of a draw
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	best records in the first stage advance in case of a draw
+2011	G	ties	A.1,F.w1	-	-	-	-	-	2	best	better	better	A	A.1!=F.w1	the two stage winners play two legs unless the same team won both
+2012	A	table	all	10	2	0	-	-	-	-	-	-	-	-	round-robin home and away, bottom two relegated, top 4 to play-off
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	best records in the first stage are higher seeded, advancing in case of a draw
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	best records in the first stage advance in case of a draw
+2012	G	ties	A.1,F.w1	-	-	-	-	-	2	best	better	better	A	A.1!=F.w1	the two stage winners play two legs unless the same team won both
+2015	A	table	all	10	2	0	-	-	-	-	-	-	-	-	ten teams home and away, top four to the second stage, bottom two relegated
+2015	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	the four qualifying teams home and away, the winner is champion
+2017	A	table	all	10	2	0	-	-	-	-	-	-	-	-	pontos corridos, turno e returno; top four advance, last two relegated
+2017	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	1st v 4th, 2nd v 3rd; better campaign at home second, plays for the draw
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	the final in the same form and criteria as the semi-final
+2018	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A plays group B home and away; group winners to the semi-finals
+2018	Q	ties	A.a2,A.a3,A.b2,A.b3	-	-	-	-	-	2	listed	better	better	A^	-	2nd v 3rd of each group; better at home second, plays for the draw
+2018	S	ties	A.a1,Q.w2,A.b1,Q.w1	-	-	-	-	-	2	listed	better	better	A^	-	Campinense v Serrano, Treze v Botafogo; same criteria as the second phase
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A^	-	the fourth phase repeats the same criteria
+2018	R	table	A.a4,A.a5,A.b4,A.b5	4	2	0	-	-	-	-	-	-	-	-	worst two of each group, home and away, last two relegated
+2019	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A plays group B home and away; top two of each group advance
+2019	S	ties	A.b1,A.b2,A.a1,A.a2	-	-	-	-	-	2	listed	better	usual	A	-	bracket: Campinense v Atlético Cajazeirense, Nacional de Patos v Botafogo
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	two legs; Campinense at home first, Botafogo at home second
+2020	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	chave A against chave B, turno e returno; two best of each group advance
+2020	S	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	2	listed	better	pens	A	-	equal points: goal difference in the tie, then penalties
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	equal points: goal difference in the tie, then penalties
+2021	A	table	all	8	1	0	-	-	-	-	-	-	-	-	eight clubs play once, top two to the semi-finals, 3rd-6th to the second phase
+2021	Q	ties	A.3,A.6,A.4,A.5	-	-	-	-	-	1	listed	better	pens	A	-	3rd v 6th, 4th v 5th in one match, higher placed at home
+2021	S	ties	A.1,Q.w2,A.2,Q.w1	-	-	-	-	-	1	listed	better	pens	A	-	1st v winner of 4th-5th, 2nd v winner of 3rd-6th
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	best record in the competition at home in the second leg
+2022	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	five clubs in each group play each other home and away
+2022	R	ties	A.a2,A.b3,A.b2,A.a3	-	-	-	-	-	1	listed	better	et-pens	A^	-	2nd A v 3rd B, 3rd A v 2nd B; extra time, then penalties
+2022	S	ties	A.a1,R.w2,A.b1,R.w1	-	-	-	-	-	2	listed	better	pens	A^	-	Botafogo v Nacional de Patos, Campinense v Sousa; level aggregate goes to penalties
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	level aggregate goes straight to penalties
+2023	A	table	all	10	1	0	-	-	-	-	-	-	-	-	ten clubs in one round, top four to the semi-finals, last two down
+2023	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	1st v 4th, 2nd v 3rd; two best at home second; level goes to penalties
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	level aggregate goes straight to penalties, no extra time
+2024	A	table	all	10	1	0	-	-	-	-	-	-	-	-	ten clubs in one round, top four to the semi-finals, last two down
+2024	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	1st v 4th, 2nd v 3rd; two best at home second; level goes to penalties
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	level aggregate goes straight to penalties, no extra time
+2025	A	table	all	10	1	0	-	-	-	-	-	-	-	-	ten clubs in one round, top four to the semi-finals, last two down
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	1st v 4th, 2nd v 3rd; two best at home second; level goes to penalties
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	level aggregate goes straight to penalties, no extra time
+2026	A	table	all	10	1	0	-	-	-	-	-	-	-	-	ten clubs in one round, top four to the semi-finals, last two down
+2026	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	1st v 4th, 2nd v 3rd; two best at home second; level goes to penalties
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	level aggregate goes straight to penalties, no extra time

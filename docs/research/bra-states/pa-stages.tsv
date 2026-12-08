@@ -1,0 +1,144 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2002	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	Taça ACLEP, 10 clubs, 9 matches each, top 4 to the main phase
+2002	B	table	@.1-4,A.1-4	8	2	0	-	-	-	-	-	-	-	-	eight clubs, 14 matches each
+2002	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Paysandu v Ananindeua, Tuna Luso v Remo, two matches
+2002	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	B	-	Tuna Luso 1-3 Paysandu, Paysandu 3-0 Tuna Luso
+2003	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	Taça ACLEP, 10 clubs, 9 matches each, top 4 go on
+2003	B	table	@.1-4,A.1-4	8	1	0	-	-	-	-	-	-	-	-	second phase, 8 clubs, 7 matches each, top 4 to the third phase
+2003	C	table	B.1-4	4	1	0	-	-	-	-	-	-	-	-	third phase, 4 clubs, 3 matches each
+2003	F	ties	C.1,C.2	-	-	-	-	-	2	listed	better	usual	C	-	Tuna Luso 2-1 Remo, Remo 4-0 Tuna Luso (RSSSF)
+2004	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	Taça ACLEP, 10 clubs, 9 matches each, top 4 go on
+2004	T1	table	@.1-4,A.1-4	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém, 8 clubs, 7 matches each
+2004	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Pará, the same 8 clubs, 7 matches each
+2004	F	ties	T1.1,T2.1	-	-	-	-	-	2	best	better	usual	*	T1.1!=T2.1	not played: Remo won both turns
+2005	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	Taça ACLEP, 10 clubs, 9 matches each, top 4 go on
+2005	T1	table	@.1-4,A.1-4	4+4	1	1	-	-	-	-	-	-	-	-	chaves A and B, 7 matches each club
+2005	F1	ties	T1.a1,T1.b1	-	-	-	-	-	1	listed	neutral	pens	T1	-	Remo 2-2 Paysandu, Paysandu on penalties
+2005	T2	table	T1.a1-4,T1.b1-4	4+4	1	1	-	-	-	-	-	-	-	-	second turn, the same chaves, 7 matches each club
+2005	F2	ties	T2.a1,T2.b1	-	-	-	-	-	1	listed	neutral	pens	T2	-	Paysandu 0-0 Remo, penalties 4-3
+2005	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	*	F1.w1!=F2.w1	not played: Paysandu won both turns
+2006	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	first stage, 10 clubs, top 4 qualify, two relegated
+2006	T1	table	@.1-4,A.1-4	4+4	1	1	-	-	-	-	-	-	-	-	Taça Cidade de Belém, groups A and B, 7 matches each club
+2006	F1	ties	T1.a1,T1.b1	-	-	-	-	-	1	listed	neutral	pens	T1	-	Remo 0-0 Paysandu 3-4 (pen)
+2006	T2	table	T1.a1-4,T1.b1-4	4+4	1	1	-	-	-	-	-	-	-	-	Taça Estado do Pará, the same groups
+2006	F2	ties	T2.a1,T2.b1	-	-	-	-	-	1	listed	neutral	pens	T2	-	Ananindeua 1-1 Castanhal, pen 7-6
+2006	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	pens	*	F1.w1!=F2.w1	Paysandu 2-1, Ananindeua 3-2, pen 1-4
+2007	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	10 equipes disputam 6 vagas; os dois últimos caem
+2007	T1	table	@.1-4,A.1-6	10	1	0	-	-	-	-	-	-	-	-	first turn, jogos somente de ida, top 4 to the semi-finals
+2007	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	single match: Tuna Luso 1-1 Remo, Tuna went on
+2007	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	usual	T1	-	single match: Ananindeua 0-1 Tuna Luso
+2007	T2	table	T1.1-10	10	1	0	-	-	-	-	-	-	-	-	second turn, top 4 to the semi-finals
+2007	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	single match: Remo 1-0 Abaeté, Ananindeua 1-6 Paysandu
+2007	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	T2	-	single match: Paysandu 0-2 Remo
+2007	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	usual	-	F1.w1!=F2.w1	Remo 4-1 Tuna Luso, Tuna Luso 1-1 Remo
+2010	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	1ª fase preliminar, 10 clubes, 45 jogos, top 4
+2010	T1	table	@.1-4,A.1-4	8	1	0	-	-	-	-	-	-	-	-	first stage, 8 clubs, 7 matches each
+2010	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	unique match: Remo 2-2 São Raimundo, Remo went on
+2010	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Paysandu 4-2 Remo, Remo 3-3 Paysandu
+2010	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	second stage, 8 clubs, 7 matches each
+2010	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	unique match: Remo 2-2 Paysandu, Remo went on
+2010	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Remo 2-1 Águia, Águia 2-0 Remo
+2010	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	usual	-	F1.w1!=F2.w1	Águia 1-0 Paysandu, Paysandu 3-1 Águia
+2011	A	table	@.7-14	8	1	0	-	-	-	-	-	-	-	-	Taça ACLEP, 8 clubs, one round, two places
+2011	T1	table	@.1-6,A.1-2	8	1	0	-	-	-	-	-	-	-	-	first turn, 8 clubs, 7 matches each, top 4
+2011	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Cametá 4-1 Remo, Remo 3-3 Cametá
+2011	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Cametá 1-2 Paysandu, Paysandu 3-2 Cametá
+2011	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	second turn, 7 matches each, top 4
+2011	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	São Raimundo 3-2 Cametá, Cametá 3-0
+2011	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Cametá 1-2 Independente, Independente 2-2 Cametá
+2011	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	pens	-	F1.w1!=F2.w1	Independente 2-2 Paysandu, Paysandu 3-3 Independente, pen 0-3
+2012	A	table	@.7-14	8	1	0	-	-	-	-	-	-	-	-	Taça ACLEP: top 2 qualify, bottom 2 are relegated
+2012	T1	table	@.1-6,A.1-2	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém: top 4 are stage semifinalists
+2012	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	better	T1	-	Tuna 4-1 Cametá, Cametá 3-0 Tuna; Cametá went on
+2012	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Cametá 4-1 Águia, Águia 3-1 Cametá
+2012	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Pará: top 4 are stage semifinalists
+2012	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	better	T2	-	Remo qualified due to better campaign
+2012	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Águia 0-1 Remo, Remo 2-0 Águia
+2012	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	*	F1.w1!=F2.w1	Cametá 2-1 Remo, Remo 2-2 Cametá
+2008	A	table	@.6-14	9	1	0	-	-	-	-	-	-	-	-	top 5 qualify for Second Stage; bottom 2 are relegated
+2008	T1	table	@.1-5,A.1-5	10	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém, ida only, top 4 to the semi-finals
+2008	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	Ananindeua 1-1 Castanhal: qualified due to better campaign
+2008	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	neutral	better	*	-	Ananindeua 2-2 Águia, played in Belém, Águia better overall
+2008	T2	table	T1.1-10	10	1	0	-	-	-	-	-	-	-	-	Taça Estado do Pará, volta only, top 4 to the semi-finals
+2008	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	Remo and Paysandu qualified due to better overall campaign
+2008	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	neutral	better	T2	-	single match: Paysandu 2-3 Remo
+2008	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	*	F1.w1!=F2.w1	Águia 1-1 Remo, Remo 2-1 Águia
+2009	A	table	@.5-14	10	1	0	-	-	-	-	-	-	-	-	preliminary phase, 10 clubs, one round, 4 places
+2009	T1	table	@.1-4,A.1-4	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém, ida only, top 4 to the semi-finals
+2009	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	cruzamento olímpico, one match, better campaign plays for the draw
+2009	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	T1	-	two matches, better campaign plays for two equal results
+2009	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Pará, volta only, top 4 to the semi-finals
+2009	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	cruzamento olímpico, one match, better campaign plays for the draw
+2009	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	T2	-	two matches, better campaign plays for two equal results
+2009	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	usual	-	F1.w1!=F2.w1	São Raimundo 1-6 Paysandu, Paysandu 3-2 São Raimundo
+2013	A	table	@.7-14	8	1	0	-	-	-	-	-	-	-	-	first stage, 8 teams, single round-robin, two worst relegated
+2013	T1	table	@.1-6,A.1-2	8	1	0	-	-	-	-	-	-	-	-	first round, round-robin, four best to the playoff
+2013	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Paragominas 2-2 Remo, Remo 2-0; Paysandu at home second
+2013	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	*	-	Paysandu 1-1 Remo, Remo 1-2 Paysandu
+2013	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	second round, round-robin, four best to the playoff
+2013	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Tuna 0-0 Paragominas, Paragominas 2-1 Tuna
+2013	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Remo 1-0 Paragominas, Paragominas 3-1 Remo
+2013	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	usual	-	F1.w1!=F2.w1	Paragominas 0-4 Paysandu, Paysandu 3-1 Paragominas
+2014	A	table	@.7-14	8	1	0	-	-	-	-	-	-	-	-	first stage, 8 teams, single round-robin, two worst relegated
+2014	T1	table	@.1-6,A.1-2	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém, round-robin, four best
+2014	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Paragominas 1-1 Paysandu, Paysandu 2-2 Paragominas, Paysandu went on
+2014	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	*	-	Paysandu 0-0 Remo, Remo 1-1 Paysandu, Remo won
+2014	T2	table	T1.1-8	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Pará, round-robin, four best
+2014	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	São Francisco 0-1 Paysandu, Paysandu 3-0
+2014	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	Remo 2-2 Paysandu, Paysandu 3-3 Remo, Paysandu won
+2014	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	first	usual	-	F1.w1!=F2.w1	Paysandu 1-4 Remo, Remo 0-2 Paysandu
+2015	A	table	@.7-16	5+5	1	0	-	-	-	-	-	-	-	-	two groups of five, play each other once, top two go on
+2015	T1	table	@.1-6,A.a1-2,A.b1-2	5+5	1	0	-	-	-	-	-	-	-	-	first round: the clubs play each other within their group
+2015	S1	ties	T1.a1,T1.b2,T1.b1,T1.a2	-	-	-	-	-	1	listed	better	usual	T1^	-	Parauapebas 1-0 Cametá, Tapajós 1-2 Independente
+2015	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	pens	T1	-	Independente 0-0 Parauapebas, penalties 7-6
+2015	T2	table	T1.a1-5,T1.b1-5	5+5	0	1	-	-	-	-	-	-	-	-	second round: clubs play the clubs of the other group
+2015	S2	ties	T2.a1,T2.b2,T2.b1,T2.a2	-	-	-	-	-	1	listed	better	pens	T2^	-	Remo 1-0 Paragominas, Paysandu 0-0 Parauapebas, penalties 4-3
+2015	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	T2	-	Remo 2-1 Paysandu
+2015	F	ties	F1.w1,F2.w1	-	-	-	-	-	1	listed	first	usual	-	F1.w1!=F2.w1	Independente 0-2 Remo
+2016	T1	table	all	5+5	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Belém: two groups, within the group, ida only
+2016	S1	ties	T1.a1,T1.b2,T1.b1,T1.a2	-	-	-	-	-	1	listed	better	pens	T1^	-	1st of A1 v 2nd of A2 at home, no return match; shoot-outs
+2016	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	pens	T1	-	Paysandu 1-1 Remo, penalties 4-1
+2016	T2	table	T1.a1-5,T1.b1-5	5+5	0	1	-	-	-	-	-	-	-	-	second round: clubs play the clubs of the other group
+2016	S2	ties	T2.a1,T2.b2,T2.b1,T2.a2	-	-	-	-	-	1	listed	better	pens	T2^	-	São Raimundo 1-1 Cametá, Cametá on penalties 4-2
+2016	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	T2	-	São Francisco 3-0 Cametá
+2016	F	ties	F1.w1,F2.w1	-	-	-	-	-	1	listed	first	usual	-	F1.w1!=F2.w1	Paysandu 2-1 São Francisco
+2017	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A1 plays group A2, home and away
+2017	S	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	2	listed	better	pens	A	-	Independente 2-0 Remo, Remo 3-1, Remo on penalties
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	the 1st of the first phase at home in the second leg
+2018	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A1 plays group A2, home and away
+2018	S	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	2	listed	better	pens	A	-	Tied 2-2 on aggregate, Paysandu won on penalties
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	the 1st of the first phase at home in the second leg
+2019	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A1 plays group A2, home and away
+2019	S	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	2	listed	better	usual	A	-	Bragantino 0-1 Remo, Remo 0-0 Bragantino
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	the 1st of the first phase at home in the second leg
+2020	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A1 plays group A2 home and away, 10 matches each
+2020	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	saldo de gols no confronto, then disputa de pênaltis
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	saldo de gols no confronto, then disputa de pênaltis
+2021	A	table	all	4+4+4	0	1	-	-	-	-	-	-	-	-	three groups of four, each team faces the 8 of the other groups
+2021	Q	ties	A.a1-2,A.b1-2,A.c1-2,A.r3.1,A.r3.2	-	-	-	-	-	2	best	better	usual	A	-	Águia v Remo, Bragantino v Paysandu, Castanhal v Independente, Itupiranga v Tuna
+2021	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Tied 2-2 on aggregate, Tuna Luso won on penalties
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Tuna 4-2 Paysandu, Paysandu 4-1 Tuna
+2022	A	table	all	4+4+4	0	1	-	-	-	-	-	-	-	-	three groups of four, each team faces the 8 of the other groups
+2022	Q	ties	A.r3.2,A.a1,A.a2,A.c2,A.b2,A.b1,A.r3.1,A.c1	-	-	-	-	-	2	listed	better	usual	A	-	Tapajós v Paysandu, Águia v Castanhal, Bragantino v Tuna, Caeté v Remo
+2022	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	Tied 2-2 on aggregate, Remo won on penalties
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Remo 3-0 Paysandu, Paysandu 3-1 Remo
+2023	A	table	all	4+4+4	0	1	-	-	-	-	-	-	-	-	each team faces the 8 of the other groups; eight best overall
+2023	Q	ties	A.1-8	-	-	-	-	-	2	best	better	usual	A	-	Caeté v Remo, São Francisco v Cametá, Tuna v Paysandu, Castanhal v Águia
+2023	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Tied 2-2 on aggregate, Águia de Marabá won on penalties
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Tied 2-2 on aggregate, Águia de Marabá won on penalties
+2024	A	table	all	4+4+4	0	1	-	-	-	-	-	-	-	-	each team faces the 8 of the other groups; eight best overall
+2024	Q	ties	A.1-8	-	-	-	-	-	2	best	better	pens	A	-	1° x 8°, 2° x 7°, 3° x 6°, 4° x 5°; four best at home
+2024	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	winner D x winner G, winner E x winner F; draw: penalties
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	draw after 180 minutes: penalties
+2025	A	table	all	4+4+4	0	1	-	-	-	-	-	-	-	-	each team faces the 8 of the other groups; eight best overall
+2025	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	1	listed	better	pens	A	-	Castanhal 3-3 Tuna Luso, Tuna on penalties
+2025	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	1	listed	better	usual	A	-	Remo 2-1 Tuna Luso, Paysandu 3-1 Águia
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Tied 3-3 on aggregate, Remo won on penalties
+2026	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	two groups of six, teams face those of the other group
+2026	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	1	listed	better	pens	A	-	Águia 1-1 Remo, Remo on penalties
+2026	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	1	listed	better	usual	A	-	Cametá 2-3 Remo, Paysandu 1-0 Castanhal
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Remo 1-2 Paysandu, Paysandu 0-0 Remo
+2027	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	two groups of six, teams face those of the other group
+2027	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	1	listed	better	pens	A	-	same form as 2026
+2027	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	1	listed	better	usual	A	-	same form as 2026
+2027	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	finals home and away

@@ -1,0 +1,80 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2002	A	table	all	10	2	0	-	-	-	-	-	-	-	-	18 matches each, top 4 qualify, bottom 2 relegated
+2002	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Estrela 1-0, 1-3 Alegrense
+2002	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	Rio Branco 0-0, 1-1: Alegrense champions
+2003	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	first stage, 45 matches
+2003	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	second stage, 45 matches
+2003	C	table	T1.1,T2.1,*.next,*.next	4	2	0	-	-	-	-	-	-	-	-	stage winners and best overall record, home and away
+2004	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	first stage, stage champions qualified
+2004	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	second stage, winners go on
+2004	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	T1+T2	T1.1!=T2.1	no final needed, as Serra won both stages
+2005	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	first stage, 36 matches
+2005	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	second stage, 36 matches
+2005	S	ties	T1.1,T2.1,*.next,*.next	-	-	-	-	-	2	best	better	better	T1+T2	-	Estrela do Norte qualified due to better season record
+2005	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	T1+T2	-	Estrela 3-2, 2-4 Serra
+2006	A	table	all	5+5	1	0	-	-	-	-	-	-	-	-	two groups of five, single round, winners go on
+2006	F1	ties	A.a1,A.b1	-	-	-	-	-	2	listed	better	usual	A	-	Linhares 1-2, 1-2 Estrela do Norte
+2006	B	table	A.a1-5,A.b1-5	5+5	0	1	-	-	-	-	-	-	-	-	second stage, groups A and B, 25 matches
+2006	F2	ties	B.a1,B.b1	-	-	-	-	-	2	listed	better	better	B	-	won due to better record on previous phase
+2006	FF	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	A+B	F1.w1!=F2.w1	Estrela 1-1, 1-3 Vitória
+2007	A	table	all	5+5	1	0	-	-	-	-	-	-	-	-	two groups of five, single round, winners go on
+2007	F1	ties	A.a1,A.b1	-	-	-	-	-	2	listed	better	usual	A	-	Vilavelhense 1-3 1-1 Jaguaré
+2007	B	table	A.a1-5,A.b1-5	5+5	0	1	-	-	-	-	-	-	-	-	second stage, group against group, 25 matches
+2007	F2	ties	B.a1,B.b1	-	-	-	-	-	2	listed	better	usual	B	-	Linhares 1-0 1-0 Atlético Colatinense
+2007	FF	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	A+B	F1.w1!=F2.w1	Linhares 1-0 0-0 Jaguaré
+2008	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; bottom 2 are relegated
+2008	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Serra qualified due to better overall campaign
+2008	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Rio Bananal 2-1, 0-2 Serra
+2009	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; bottom 2 are relegated
+2009	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Vilavelhense 1-0, 0-2 São Mateus
+2009	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Rio Branco 2-1, São Mateus awarded 2-0
+2010	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; bottom club is relegated
+2010	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	both qualified due to better overall campaign
+2010	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Rio Branco 1-0, 0-0 Vitória
+2011	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; no relegation
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	São Mateus 2-0, 2-1 Rio Branco
+2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	1-1 and 2-0 São Mateus, both in Colatina
+2012	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; bottom 2 are relegated
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Vitória 1-1, 1-1 Aracruz: Aracruz went through
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Conilon 2-1, 1-4 Aracruz
+2013	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 are semifinalists; bottom 2 are relegated
+2013	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Real Noroeste 2-0, 2-4 Aracruz: Aracruz went through
+2013	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Desportiva 1-1, 2-1 Aracruz
+2014	A	table	all	9	2	0	-	-	-	-	-	-	-	-	all 9 teams face each other twice, bottom one relegated
+2014	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Castelo 2-0, 1-3 Linhares: Linhares went through
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	higher-ranked team has the advantage of the draw
+2015	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	top 3 of each group to the second stage
+2015	R	table	A.a4,A.a5,A.b4,A.b5	4	2	0	-	-	-	-	-	-	-	-	relegation group, bottom two relegated
+2015	B	table	A.a1-3,A.b1-3	6	2	0	-	-	-	-	-	-	-	-	semifinal stage, top 2 are finalists
+2015	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	Desportiva 0-1, 1-1 Rio Branco
+2016	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	top 3 of each group to the second stage
+2016	R	table	A.a4,A.a5,A.b4,A.b5	4	2	0	-	-	-	-	-	-	-	-	relegation group, bottom 2 relegated
+2016	B	table	A.a1-3,A.b1-3	6	2	0	-	-	-	-	-	-	-	-	second stage, top 2 are league finalists
+2016	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	Espírito Santo 0-1, 0-1 Desportiva
+2017	A	table	all	10	1	0	-	-	-	-	-	-	-	-	first phase, single round
+2017	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Doze 0-0 0-0 Espírito Santo: Doze through
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Doze 2-2, 1-2 Atlético Itapemirim
+2021	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 8 to the quarter-finals; bottom 2 relegated
+2021	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	Rio Branco/VNI and Rio Branco/VTA qualified due to better campaign
+2021	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Vitória 1-1 Real Noroeste, pen. 2-4
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Rio Branco/VNI 1-1 Real Noroeste, pen. 7-8
+2022	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 8 to the quarter-finals; bottom 2 relegated
+2022	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	quartas de final, ida e volta
+2022	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Serra 0-2 Real Noroeste, P.K (3-5)
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Vitória 0-0, 0-1 Real Noroeste
+2023	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 8 to the quarter-finals; bottom 2 relegated
+2023	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	teams with best campaign qualify if aggregate is level
+2023	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Vitória 2-0 Nova Venécia, pen. 7-8
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Nova Venécia 0-0, 1-3 Real Noroeste
+2024	A	table	all	10	1	0	-	-	-	-	-	-	-	-	best eight to the quarter-finals, last two relegated
+2024	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	advantage of the draw only in the quarterfinals
+2024	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	usual	A	-	Rio Branco 4-2 Porto Vitória
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Rio Branco 2-2 Rio Branco-VN, pens 3-2
+2025	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 8 to the quarter-finals; bottom 2 relegated
+2025	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	Rio Branco VNI 0 (3) X (4) 0 Vitória
+2025	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	usual	A	-	Porto Vitória 0-1, 2-0 Vitória
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Porto Vitória 1-0, 0-2 Rio Branco
+2026	A	table	all	10	1	0	-	-	-	-	-	-	-	-	best eight to the quarter-finals, last two relegated
+2026	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	Real Noroeste 2-1, 0-1 Serra: Serra through
+2026	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	pens	A	-	Vitória 5-5 Porto Vitória, pens 4-5
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Porto Vitória 3-1, 1-2 Serra
