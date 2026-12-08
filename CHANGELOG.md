@@ -9,7 +9,7 @@ This release makes days pass faster again with the same game and fixes faults in
 - Days pass faster and the game makes the same decisions. Parts of the match engine, team selection and the AI transfer search now run as native code. On a Mac, 60 days of a season with every nation loaded took 319 seconds in 0.8.1 and take 267 seconds in 0.8.2, with the same save at the end.
 - The Copa Sul-Sudeste no longer stops at the end of 2027/28 and holds up the Brazilian league.
 - A new game with changing rules on no longer plays cups whose matches fall before its start date, with clubs and a winner that the game made up. A 2026 game, for example, played the Brazilian regional cups and the Supercopa do Brasil of February to June 2026 before its first day. The game now starts with the next edition of each such cup.
-- A super cup that finds no clubs at its season change, such as the Supercopa Argentina of 2013 in some 2010 games, is no longer left with an empty club list. A save made after that change stopped with the Cup..cpp 5246 box.
+- A super cup that finds no clubs at its season change, such as the Supercopa Argentina of 2013 in some 2010 games, is no longer left with an empty club list. A save made after that change stopped with the Cup..cpp 5246 box, and with no save the final stopped with the match_eng..cpp 612 box.
 - Gold Cup qualifying of 2024 and 2026 draws every tie, so no nation gets a bye.
 - Players of a club that still has a final or play-off after its league season ends keep training until the club's last match. Before, they lost fitness as if on holiday (issue 225).
 - A player on loan keeps his work permit renewal. The matches he played on loan counted as missed games (issue 203).
