@@ -158,6 +158,7 @@ def run_leg(o, work, save, days):
             fails.append(f"the program ended with code {p.returncode}")
         if not os.path.exists(os.path.join(user, smoke_run.SAVE_NAME)):
             fails.append(f"no save after {days} game days")
+    fails += [f"failed draw: {line}" for line in rrc.failed_lines(err)]
     return fails, (time.time() - t0) / 60
 
 

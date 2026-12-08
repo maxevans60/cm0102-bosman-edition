@@ -154,7 +154,8 @@ def at_end(err, end):
         return False
     text = open(err, errors="replace").read()
     d = re.findall(r"date (\d+)/(\d+)", text)
-    return bool(d) and int(d[-1][1]) == end and int(d[-1][0]) >= STOP_DAY and "message box from" not in text
+    return bool(d) and int(d[-1][1]) == end and int(d[-1][0]) >= STOP_DAY and "message box from" not in text \
+        and "FAILED (" not in text
 
 
 def legs(keep):

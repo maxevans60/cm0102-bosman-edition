@@ -410,6 +410,10 @@ if(NOT WIN32)
     target_include_directories(season_league_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_league COMMAND season_league_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
     set_tests_properties(season_league PROPERTIES FIXTURES_REQUIRED rules_table)
+    # F389: the parts of the rules report; a chain leg writes none of earlier seasons.
+    add_executable(season_report_part_test tests/seasons/test_season_report_part.c)
+    target_include_directories(season_report_part_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_report_part COMMAND season_report_part_test)
     # The meetings of the J1 and K League tables (0.7.2 league sizes, slice 14).
     add_executable(season_sizes_asia_test tests/seasons/test_season_sizes_asia.c
         src/recomp_rt/win/season_sizes_asia_rows.c src/recomp_rt/win/season_league.c src/recomp_rt/win/season_rules.c
@@ -872,6 +876,8 @@ if(NOT WIN32)
     add_test(NAME fanout_run COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/fanout_run_test.py")
     # The box report and the turbo triage (speed track H1), without a game: tests/seasons/box_report_test.py.
     add_test(NAME box_report COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/box_report_test.py")
+    # F387: a FAILED line (a draw that the game could not make) fails every verdict of a run.
+    add_test(NAME season_failed_draw COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/failed_draw_test.py")
     # The state audit (track H6b, layer L4) on planted faults, without a game: tests/audit/state_audit_test.py.
     add_test(NAME state_audit COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/state_audit_test.py")
     # The cross-season audit of the players on planted faults, without a game: tests/audit/cross_season_test.py.

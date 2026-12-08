@@ -6,7 +6,7 @@ Usage:
         [--faults <faults.tsv>] [--new-rows <draft.tsv>] [<triage.tsv>...]
 
 A run folder is any folder of soak runs, fan-out runs or bench runs. The script walks it and reads every log file
-(.txt, .log, .out or no extension) for four kinds of line, all anchored at the start of the line:
+(.txt, .log, .out or no extension) for five kinds of line, all anchored at the start of the line:
 
     box     "recomp: message box from 0x<address>: <title>: <text>" (waits.c, RECOMP_SCREEN_LOG), the text may run
             over several lines, "recomp: message box stack: ..." follows (soak_run.BOX)
@@ -14,10 +14,12 @@ A run folder is any folder of soak runs, fan-out runs or bench runs. The script 
     fatal   a line of rt_fatal (src/recomp_rt/rt.c): "recomp: call to 0, which is not a recompiled function
             (from 0x51f968)", "recomp: unhandled exception ..." and the others in FATAL below
     check   "recomp: check failed: <name>: <detail>" (the daily checks of track H4, RECOMP_CHECKS=1)
+    failed  "recomp: <module>: <file> <year>: FAILED (<why>), ..." (a draw that the game could not make, F387;
+            rules_report_check.FAILED_LINE). The address column holds the module.
 
 The events are grouped by kind, address and text. The address is the one in the line (the caller of a box or of a
-call to 0), or the check name for a check. In the text of a group, numbers are replaced by # for net and check
-lines, so that "entry 4 waits" and "entry 9 waits" are one group. The table has one row for each group, the
+call to 0), or the check name for a check. In the text of a group, numbers are replaced by # for net, check and
+failed lines, so that "entry 4 waits" and "entry 9 waits" are one group. The table has one row for each group, the
 largest first: count, first run (the oldest log file), season, date, stack (of the sample), the sample log and
 line, and the triage mark when a triage.tsv (box_triage.py) lies in the scanned folders.
 
@@ -28,7 +30,8 @@ The season is the one that starts in July of that date.
 
 The fault register docs/faults/faults.tsv (or --faults) marks each group in the column Register: the id and status of
 the known fault ("F012 (fixed)") or NEW. A row matches when the event's address is in its box_address cell and its
-box_text is in the event's text (an empty box_text matches by address). --new-rows writes draft rows for the NEW
+box_text is in the event's text (an empty box_text matches by address). A failed line matches a row whose box_text
+holds its text, with the years left out. --new-rows writes draft rows for the NEW
 groups in the register's columns: id, cause and fix blank, how_found from the run folder.
 
 The ctest box_report plays no game: tests/seasons/box_report_test.py runs the functions of this file.
@@ -139,6 +142,9 @@ def parse_log(path, run=None):
         elif line.startswith(CHECK):
             name, _, detail = line[len(CHECK):].partition(": ")
             ev = dict(kind="check", addr=name.strip(), text=one_line(detail), stack=[], end=i + 1)
+        elif sr.rrc.FAILED_LINE.match(line):
+            m = sr.rrc.FAILED_LINE.match(line)
+            ev = dict(kind="failed", addr=m.group(1), text=one_line(m.group(2)), stack=[], end=i + 1)
         elif FATAL.match(line):
             msg = line[len("recomp: "):]
             addr = fatal_address(msg)
@@ -169,7 +175,7 @@ def parse_log(path, run=None):
 
 def kind_numbers(kind):
     """The kinds whose numbers are not part of the group (the rows, clubs and days of a net or check line)."""
-    return kind in ("net", "check")
+    return kind in ("net", "check", "failed")
 
 
 def log_files(root):
@@ -268,6 +274,10 @@ def known_fault(event, register):
     addr = event["addr"].lower()
     text = one_line(event["text"]).lower()
     for row in register:
+        if event["kind"] == "failed":           # no address: the row quotes the line, of any year
+            if number_free(text) in number_free(one_line(row.get("box_text", "")).lower()):
+                return row
+            continue
         where = row.get("box_address", "").lower()
         want = one_line(row.get("box_text", "")).lower()
         addr_ok = addr != "-" and bool(re.search(re.escape(addr) + r"(?![0-9a-f])", where))
@@ -338,7 +348,7 @@ def render(groups, n_logs, roots, marks=None, title="Box report", register=None)
            f"Scanned {n_logs} log files under: " + ", ".join(f"`{r}`" for r in roots) + ".",
            f"Found {total} events in {len(groups)} groups.", ""]
     if not groups:
-        out.append("No message box, season change net line, fatal line or failed check in these logs.")
+        out.append("No message box, season change net line, fatal line, failed check or FAILED line in these logs.")
         return "\n".join(out) + "\n"
     out += ["| Kind | Address | Text | Count | Runs | First run | Season | Date | Stack | Sample | Triage | Register |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
