@@ -7,6 +7,10 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
+- The AFC Champions League qualifying of 2014 to 2027/28 and the preliminary rounds of ACL Two play the real fixed pairs, with the club of the higher-ranked nation at home. Before, the game drew the pairs and the home club by chance.
+- In the AFC Champions League quarter-finals of 2010 to 2013, two clubs of a nation with three or more clubs left can meet, as Seongnam and Suwon did in 2010. Only a nation with exactly two clubs is kept apart.
+- ACL Two 2027/28 has the clubs of its new slot list: one direct club for each of the ten top nations of each region, and a short preliminary round.
+- The Copa Sudamericana of 2002 to 2008 plays the real bracket from the first knockout round, with the real home club of each first leg. From 2005 to 2007 the round of 16 has four Argentina v Brazil ties, and in 2007 and 2008 two clubs of one nation in the semi-finals meet there.
 
 ## 0.8.2 (pre-release)
 

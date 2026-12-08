@@ -3578,6 +3578,30 @@
    "status": "fixed",
    "summary": "The format test expects the last known Gold Cup and OFC Nations Cup form for their future editions, as the game plays them.",
    "version": ""
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F420",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The AFC Champions League qualifying and the ACL Two preliminary rounds play the real fixed pairs with the real home clubs.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F421",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Copa Sudamericana of 2002 to 2008 plays its real bracket, with the real home clubs and the Argentina v Brazil round of 16.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3646,7 +3670,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 3,
+   "fixed": 5,
    "release": "0.8.3"
   },
   {
@@ -4099,8 +4123,8 @@
   }
  ],
  "totals": {
-  "fixed": 320,
-  "found": 328,
+  "fixed": 322,
+  "found": 330,
   "open": 8,
   "test_tool": 17,
   "turbo_only": 0
