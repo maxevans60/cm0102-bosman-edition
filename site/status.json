@@ -3640,6 +3640,30 @@
    "version": "0.8.2"
   },
   {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F400",
+   "issues": [
+    176
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Danish Super Cup of October 2001 was missing in a 2001 game with changing rules on; the first edition came in 2002.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F401",
+   "issues": [
+    174
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The KNVB Cup of 2003/04 played the wrong early rounds; the six clubs in Europe now enter in the round of 16.",
+   "version": "0.7.4"
+  },
+  {
    "fixed_in": "0.8.3",
    "found": "2026-12-06",
    "id": "F420",
@@ -3782,7 +3806,7 @@
    "release": "0.8.3"
   },
   {
-   "fixed": 3,
+   "fixed": 5,
    "release": "not recorded"
   }
  ],
@@ -4231,8 +4255,8 @@
   }
  ],
  "totals": {
-  "fixed": 327,
-  "found": 336,
+  "fixed": 329,
+  "found": 338,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0

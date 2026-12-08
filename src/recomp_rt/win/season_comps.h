@@ -124,6 +124,11 @@ int season_comps_next_edition(const char *comp, int s);
  * once the clubs of both groups are known), with its name. 0 when it is made already or make gives none. */
 uint32_t season_comps_make_late(const SeasonCompDef *d, int season);
 
+/* F400: makes a def's object for the start season of a 2001 game with changing rules on, which runs no entry hook
+ * of its start season (season_change.h, "The start season"). 0 when the entry is not in the game, the table does not
+ * hold the competition in that season, or it is made already. */
+uint32_t season_comps_make_start(const SeasonCompDef *d, int season);
+
 /* The season whose change made the object (the entry hook, which writes "The X is played for the first time."
  * or "The X is played again."),
  * or 0: not a def's object, or made at a load or before this run's season changes (0.6.2 item 135). */
