@@ -1104,6 +1104,20 @@ REAL_RESERVES = {("new_por_lge_cup", "por_second", 2019): 2, ("new_por_lge_cup",
 RESERVES_WHY = "a step short by exactly the reserve sides of the Segunda Liga above the real count (F380)"
 
 
+STATE_SHORT_WHY = "the database holds fewer clubs of the state than the row: the form of 0.7.3 (F415)"
+
+
+def state_short(rid, file, season, game, comps):
+    """F415: 1 for a Brazilian state championship row of a real form (make_bra_formats.keys) that the game played in the
+    form of 0.7.3 because the data holds fewer clubs of the state than the row (season_bra_champ.c form_rules): the
+    game's key has no form and the edition holds fewer clubs than the row."""
+    row = make_format_table.BRA_KEYS.get(rid)
+    if not row or "form:" in game:
+        return False
+    held = [c["clubs"] for c in comps if c["season"] == season and c["file"] == file and c["phase"] == "start"]
+    return bool(held) and max(held) < row[2]
+
+
 def reserves_short(file, season, want, game, comps, clubs):
     """F380: 1 when the game's key of a Taça da Liga row differs from the table's only by steps that are short ("n/K12"),
     and the clubs missing from them are exactly the reserve sides (names ending " B", which the cup leaves out) of the
@@ -1249,6 +1263,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             status, BELOW_ACCEPTED[r["id"]] = "accepted", True
         elif line is not None and reserves_short(file, season, want, game, comps, clubs):
             status, BELOW_ACCEPTED[r["id"]] = "accepted", RESERVES_WHY
+        elif line is not None and state_short(r["id"], file, season, game, comps):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", STATE_SHORT_WHY
         else:
             status = "FAIL"
         before = seen.get(r["id"])

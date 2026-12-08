@@ -176,8 +176,9 @@ def text():
 
 
 def keys():
-    """{row id: (key, status)} of the rows that the game plays: done, or level (compared, never counted as done)."""
-    return {r["row"]: ("table form:" + shape(st), r["status"]) for uf, r, st in played_rows()[0] if r["status"] != "part"}
+    """{row id: (key, status, clubs)} of the rows that the game plays: done, or level (compared, never counted as done)."""
+    return {r["row"]: ("table form:" + shape(st), r["status"], int(r["clubs"])) for uf, r, st in played_rows()[0]
+            if r["status"] != "part"}
 
 
 def not_exact_text():
