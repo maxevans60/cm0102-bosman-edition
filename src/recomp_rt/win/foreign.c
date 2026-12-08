@@ -29,6 +29,7 @@
  * the colour (tests/smoke/foreign_run.py). */
 #include "win.h"
 #include "options.h"
+#include "foreign_limits.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -224,7 +225,7 @@ static int counts(uint32_t person, uint32_t club)
     uint32_t nation = rd32(g_mem, club + 0x53);
     if (rule != RULE_NONE) {
         uint32_t a[3] = {person, nation, 1};
-        int foreign = call_cdecl(IS_FOREIGN, 3, a) != 0;
+        int foreign = !foreign_canada_domestic(person, nation) && call_cdecl(IS_FOREIGN, 3, a) != 0;  /* issue 239 */
         result = rule == RULE_FOREIGN ? foreign : foreign && !call_cdecl(IS_EU, 2, a);
     }
     memcpy(g_mem + SCRATCH, saved, SCRATCH_SIZE);

@@ -85,6 +85,8 @@
 #include "season_jap_vision.h"
 #include "season_den_groups.h"
 #include "season_change.h"
+#include "season_cup_forms_game.h"
+#include "season_tie_legs.h"
 #include "season_names.h"
 #include "fixture_season_end.h"
 #include "duty_log.h"
@@ -457,7 +459,137 @@ static int same_day_keeps(uint32_t fix, uint32_t ret)
     return 1;
 }
 
+/* Test log (RECOMP_CLASH_LOG, names joined by ","): a fixture whose competition's long name (record +4) holds one of
+ * the names. clash_log_fix prints the competition, round code (+0x30), date, clubs and priority (+0x3a). It only
+ * reads memory. */
+static int clash_log_match(uint32_t fix)
+{
+    static const char *want;
+    static int read;
+    if (!read) want = getenv("RECOMP_CLASH_LOG"), read = 1;
+    if (!want || !*want || !readable(fix)) return 0;
+    uint32_t rec = rd32(g_mem, fix + FIX_COMP);
+    if (!readable(rec)) return 0;
+    const char *name = win_str(rec + 4);
+    for (const char *w = want; *w;) {
+        size_t len = strcspn(w, ",");
+        char part[64];
+        if (len && len < sizeof part) {
+            memcpy(part, w, len);
+            part[len] = 0;
+            if (strstr(name, part)) return 1;
+        }
+        w += len + (w[len] == ',');
+    }
+    return 0;
+}
+
+static void clash_log_fix(uint32_t f)
+{
+    uint32_t rec = rd32(g_mem, f + FIX_COMP), h = rd32(g_mem, f + FIX_HOME), w = rd32(g_mem, f + FIX_AWAY);
+    fprintf(stderr, "%.40s code %d day %d/%d prio %d %.30s v %.30s", readable(rec) ? win_str(rec + 4) : "?",
+            (int16_t)rd16(g_mem, f + FIX_CODE), (int16_t)rd16(g_mem, f + FIX_DAY), (int16_t)rd16(g_mem, f + FIX_YEAR),
+            (int8_t)g_mem[f + FIX_PRIORITY], readable(h) ? win_str(h + 4) : "?", readable(w) ? win_str(w + 4) : "?");
+}
+
+static void new_date_body(void);
 RT_WRAP(005ab510, fixture_new_date)
+{
+    uint32_t fix = rt_arg(0), ret = rd32(g_mem, cpu.esp), today = rd32(g_mem, TODAY);
+    int logged = clash_log_match(fix);
+    int y0 = logged ? (int16_t)rd16(g_mem, fix + FIX_YEAR) : 0, d0 = logged ? (int16_t)rd16(g_mem, fix + FIX_DAY) : 0;
+    new_date_body();
+    if (!logged || rt_unwinding) return;
+    fprintf(stderr, "recomp: clash log: new date from %08x on day %d/%d: ", ret, (int16_t)today, (int16_t)(today >> 16));
+    clash_log_fix(fix);
+    fprintf(stderr, " (was day %d/%d)\n", d0, y0);
+}
+
+/* ---- A state match and the later rounds of a league stage that is being made (F394) ----
+ *
+ * League::create_fixtures 0x6835c0 stores a stage's fixtures round by round (add_fixture at 0x683a55). A stored match
+ * of lower priority that one of them meets is moved (0x5aaa25, find_new_fixture_date 0x5ab510) to the first day that
+ * is free then, and the next round, not stored yet, can lie on the day before it. In a 2016 game (Brazil, start 2016,
+ * run-logs/083-bra-finals/fix2-bra2016) the Copa Sudamericana group of Ceará, made on day 103 of 2021 with matches on
+ * days 109 to 144, one a week, moved the Cearense semi-final Icasa v Ceará from day 110 to 117, 124, 131, 138, 145
+ * and 159, one day after each matchday as it was stored, and the final came on 12 June (real: 23 May). So while a
+ * stage stores its fixtures, a match of a Brazilian state championship that it moves and whose club plays in the
+ * stage does not take a day within one day of a round of the stage: it takes the first later day that is free and
+ * keeps that distance (find_fixture_clashes 0x5ad780 with the argument 0, as add_fixture asks), when one comes
+ * within LEAGUE_ROUND_SEARCH days. The league: rounds at +0xba (0x41 bytes: day +0, year offset +2 on the year
+ * +0x40), count +0xa9 (0x6837b1..0x6837cf, 0x6839f8..0x683a10); its table at +0xb1, rows of 0x3b with the club at
+ * +0, count +0x3e. Changing rules only. */
+#define LEAGUE_ROUND_SEARCH 60
+static uint32_t making_league;
+
+uint32_t season_fixtures_league_begin(uint32_t league)
+{
+    uint32_t outer = making_league;
+    making_league = league;
+    return outer;
+}
+
+void season_fixtures_league_end(uint32_t outer) { making_league = outer; }
+
+static int state_match(uint32_t rec)
+{
+    uint32_t table = rd32(g_mem, COMP_OBJECTS);
+    if (!readable(rec) || !readable(table)) return 0;
+    int32_t id = (int32_t)rd32(g_mem, rec);
+    if (id < 0 || id > 0xffff) return 0;
+    uint32_t obj = rd32(g_mem, table + 4u * (uint32_t)id);
+    return readable(obj) && !strncmp(season_change_file(obj), "bra_reg_", 8);
+}
+
+static int in_league(uint32_t league, uint32_t club)
+{
+    uint32_t t = rd32(g_mem, league + 0xb1u);
+    int n = (int16_t)rd16(g_mem, league + 0x3eu);
+    for (int i = 0; readable(t) && club && i < n && i < 64; i++)
+        if (rd32(g_mem, t + 0x3bu * (uint32_t)i) == club) return 1;
+    return 0;
+}
+
+/* 1 when day d of year y lies within one day of a round of the league. */
+static int near_round(uint32_t league, int y, int d)
+{
+    uint32_t r = rd32(g_mem, league + 0xbau);
+    int n = (int16_t)rd16(g_mem, league + 0xa9u), base = (int16_t)rd16(g_mem, league + 0x40u);
+    long at = season_cup_forms_day_of(y, d);
+    for (int i = 0; readable(r) && i < n && i < 64; i++) {
+        uint32_t e = r + 0x41u * (uint32_t)i;
+        long rd = season_cup_forms_day_of(base + (int16_t)rd16(g_mem, e + 2u), (int16_t)rd16(g_mem, e));
+        if (rd - at <= 1 && at - rd <= 1) return 1;
+    }
+    return 0;
+}
+
+static void clear_of_rounds(uint32_t manager, uint32_t fix, uint32_t ret)
+{
+    uint32_t league = making_league;
+    if (ret != 0x005aaa2au || !readable(league) || !season_changing_rules() || !state_match(rd32(g_mem, fix + FIX_COMP)) ||
+        (!in_league(league, rd32(g_mem, fix + FIX_HOME)) && !in_league(league, rd32(g_mem, fix + FIX_AWAY))))
+        return;
+    int y = (int16_t)rd16(g_mem, fix + FIX_YEAR), d = (int16_t)rd16(g_mem, fix + FIX_DAY);
+    uint8_t slice = g_mem[fix + FIX_SLICE];
+    if (!near_round(league, y, d)) return;
+    for (int k = 1, ty = y, td = d; k <= LEAGUE_ROUND_SEARCH && !rt_unwinding; k++) {
+        if (++td >= days_in(ty)) td = 0, ty++;
+        if (near_round(league, ty, td)) continue;
+        if (free_day(manager, fix, ty, td)) {
+            fprintf(stderr, "recomp: fixtures: a match of %.40s moves to day %d of %d, clear of the rounds of a stage "
+                            "being made (the clash move gave day %d of %d)\n", win_str(rd32(g_mem, fix + FIX_COMP) + 4),
+                    td, ty, d, y);
+            return;
+        }
+    }
+    if (rt_unwinding) return;
+    wr16(g_mem, fix + FIX_YEAR, (uint16_t)y);              /* none: the original's day */
+    wr16(g_mem, fix + FIX_DAY, (uint16_t)d);
+    g_mem[fix + FIX_SLICE] = slice;
+}
+
+static void new_date_body(void)
 {
     uint32_t fix = rt_arg(0), manager = cpu.ecx, ret = rd32(g_mem, cpu.esp);
     if (same_day_keeps(fix, ret)) {
@@ -480,6 +612,8 @@ RT_WRAP(005ab510, fixture_new_date)
     uint8_t slice = g_mem[fix + FIX_SLICE];
     uint16_t legs = rd16(g_mem, LEG_CHECKS);
     o_005ab510();
+    if (rt_unwinding) return;
+    clear_of_rounds(manager, fix, ret);                     /* F394 */
     if (rt_unwinding) return;
     uint32_t rec = rd32(g_mem, fix + FIX_COMP);
     int last = update_day(rec);
@@ -505,6 +639,10 @@ RT_WRAP(005ab510, fixture_new_date)
     /* A leg stays before the other leg of its tie (item 90; the bounds above are later days). */
     int variant = leg_variant(fix);                         /* 3 a first leg, 4 a second leg */
     int leg_year = year, leg_day, leg = variant == 3 && other_leg(fix, year, day, 1, &leg_day) && !rt_unwinding;
+    /* F393: a first leg that Cup::create_tie_fixtures stores now, before its second leg: the second leg's day. */
+    if (!leg && variant == 3 && !rt_unwinding && season_tie_first_leg_bound(fix, &leg_year, &leg_day) &&
+        before(year, day, leg_year, leg_day))
+        leg = 1;
     int prev_year = year, prev_day, prev = variant == 4 && !rt_unwinding && other_leg(fix, year, day, 0, &prev_day);
     if (rt_unwinding) return;
     if (test_mode())
@@ -890,10 +1028,32 @@ static int same_round_tie(uint32_t a, uint32_t b)
            national_club(bh) && national_club(bw) && bh != ah && bh != aw && bw != ah && bw != aw;
 }
 
+/* Test log (RECOMP_CLASH_LOG): each call of find_fixture_clashes 0x5ad780 (by its return address: 0x5aa89f the clash
+ * test of add_fixture, 0x5ae533 and 0x5ae5b0 resolve_same_day_clash) whose fixture or a listed clash is of a named
+ * competition: the fixture, the top severity, and each clash (list head +2, node: fixture +0, next +6). It only reads. */
+static void clash_log_list(uint32_t ret, uint32_t fix, uint32_t list, uint32_t sev)
+{
+    int hit = clash_log_match(fix);
+    for (uint32_t node = readable(list) ? rd32(g_mem, list + 2) : 0, k = 0; !hit && readable(node) && k < 4000;
+         node = rd32(g_mem, node + 6), k++)
+        hit = clash_log_match(rd32(g_mem, node));
+    if (!hit) return;
+    fprintf(stderr, "recomp: clash log: clashes from %08x: ", ret);
+    clash_log_fix(fix);
+    fprintf(stderr, ": severity %d", readable(sev) ? (int32_t)rd32(g_mem, sev) : -1);
+    for (uint32_t node = readable(list) ? rd32(g_mem, list + 2) : 0, k = 0; readable(node) && k < 40;
+         node = rd32(g_mem, node + 6), k++) {
+        fprintf(stderr, " | ");
+        if (readable(rd32(g_mem, node))) clash_log_fix(rd32(g_mem, node));
+    }
+    fputc('\n', stderr);
+}
+
 RT_WRAP(005ad780, nat_qual_clashes)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), fix = rt_arg(0), sev = rt_arg(1);
     o_005ad780();
+    if (!rt_unwinding && readable(fix)) clash_log_list(ret, fix, cpu.eax, sev);
     if (rt_unwinding || ret != 0x005aa89fu || !season_changing_rules() || !readable(fix) || !readable(sev)) return;
     uint32_t list = cpu.eax, rec = rd32(g_mem, fix + FIX_COMP_REC);
     if (!readable(list) || (int32_t)rd32(g_mem, sev) != 20 || !season_nat_qual_record(rec) ||

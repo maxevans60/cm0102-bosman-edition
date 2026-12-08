@@ -24,6 +24,21 @@ int main(void)
         if (!foreign_limit_call(limit_calls[i] + 5)) failures += printf("FAIL not lifted: 0x%x\n", limit_calls[i]) > 0;
     for (int i = 0; i < N(other_calls); i++)
         if (foreign_limit_call(other_calls[i] + 5)) failures += printf("FAIL lifted: 0x%x\n", other_calls[i]) > 0;
+    /* Issue 239: the match squad counts. */
+    static const uint32_t squad_calls[] = {0x8cf937, 0x8cf955, 0x6e89c8, 0x6e89f0, 0x6e8b3b, 0x6e8b63, 0x6e8c84,
+                                           0x6e8ca0, 0x6e910b, 0x6e912b, 0x484da1, 0x484e17, 0x484272, 0x487b74};
+    for (int i = 0; i < N(squad_calls); i++)
+        if (!foreign_squad_call(squad_calls[i] + 5) || foreign_limit_call(squad_calls[i] + 5))
+            failures += printf("FAIL squad call: 0x%x\n", squad_calls[i]) > 0;
+    for (int i = 0; i < N(limit_calls); i++)
+        if (foreign_squad_call(limit_calls[i] + 5)) failures += printf("FAIL squad call: 0x%x\n", limit_calls[i]) > 0;
+    static const struct { const char *name; int y, want; } mls[] = {
+        {"Toronto FC", 2006, 0}, {"Toronto FC", 2007, 1}, {"Toronto Lynx", 2007, 0}, {"Vancouver Whitecaps", 2010, 0},
+        {"Vancouver Whitecaps FC", 2011, 1}, {"Montreal Impact", 2011, 0}, {"Montr\xe9" "al Impact", 2012, 1},
+        {"CF Montr\xe9" "al", 2021, 1}, {"Club de Foot Montr\xe9" "al", 2021, 1}, {"Columbus Crew", 2020, 0}, {"Inter Miami CF", 2026, 0}};
+    for (int i = 0; i < N(mls); i++)
+        if (foreign_mls_canada(mls[i].name, mls[i].y) != mls[i].want)
+            failures += printf("FAIL mls canada: %s %d\n", mls[i].name, mls[i].y) > 0;
     printf("%d limit calls, %d other calls, %d failures\n", N(limit_calls), N(other_calls), failures);
     return failures != 0;
 }

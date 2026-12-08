@@ -4,10 +4,29 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+- A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
+- The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
 - With changing rules on, 14 national cups play their real rounds and entrant counts in each season from 2002/03: the FA Cup, the League Cup and the FA Trophy, the Coupe de France and the Coupe de la Ligue, the Portuguese, Polish, Croatian, Finnish, Welsh, Korean and Brazilian cups, the FAI Cup and the US Open Cup. Before, each kept one form in every season.
+- The National League Cup of 2026/27 plays its quarter-finals on 19 January, its semi-finals on 9 February and its final on 16 March 2027. Before, it played them on the days of 2025/26.
+- The Welsh League Cup is not played in 2026/27 and 2027/28, because the Welsh FA removed it from the calendar.
+- When you terminate the contract of a player who has a transfer offer with part-exchange players, his open offers are withdrawn first, as for a player that a computer club releases. Before, a later step of such an offer could crash the original game (issue 132).
+- The AFC Champions League qualifying of 2014 to 2027/28 and the preliminary rounds of ACL Two play the real fixed pairs, with the club of the higher-ranked nation at home. Before, the game drew the pairs and the home club by chance.
+- In the AFC Champions League quarter-finals of 2010 to 2013, two clubs of a nation with three or more clubs left can meet, as Seongnam and Suwon did in 2010. Only a nation with exactly two clubs is kept apart.
+- ACL Two 2027/28 has the clubs of its new slot list: one direct club for each of the ten top nations of each region, and a short preliminary round.
+- The Copa Sudamericana of 2002 to 2008 plays the real bracket from the first knockout round, with the real home club of each first leg. From 2005 to 2007 the round of 16 has four Argentina v Brazil ties, and in 2007 and 2008 two clubs of one nation in the semi-finals meet there.
+- A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended plays on: the group of three teams finishes when the game is loaded, and the next Gold Cups are played.
+- With changing rules on, Canadian players no longer count as foreign players at Toronto FC (from 2007), Vancouver Whitecaps (from 2011) and CF Montréal (from 2012). They still count as foreign at the clubs in the United States.
+- The Recopa Sudamericana uses the rules of each edition: away goals and no extra time from 2005 to 2007, extra time and no away goals from 2008. Before, every edition went straight to penalties.
+- The Australia Cup draws as the real one did: from 2014 to 2019 the top four A-League clubs each meet a state club in the round of 32, and in 2021 the first two rounds are drawn in four zones. A state club plays at home against an A-League club, and Wellington Phoenix and Auckland FC always play away.
+- The A-League play-off for the Australia Cup pairs 9th v 12th and 10th v 11th (2025: 10th v 13th and 11th v 12th), at the higher-placed club in 2021 and 2022 and at a neutral ground from 2023. Some Australia Cup rounds moved to their real days, and the 2026 Victorian play-off takes two Victorian clubs.
+- The 2007/08 A-League grand final is played at a neutral ground, as it was at the Sydney Football Stadium.
+- In the Campeonato Cearense of 2021 and 2022 and the Campeonato Baiano of 2002, 2013 and 2014, the clubs that play the Copa do Nordeste skip the first stage, as they did in real life. Before, the game left out its best-known clubs, so a Copa do Nordeste club could play both.
+- The Campeonato Paulista and the Campeonato Cearense start on their real days, mostly in the second half of January. Before, they started in late February, ran into the cup matches of their clubs and could end in June.
+- The first leg of a two-leg cup tie no longer moves past its second leg when it meets another match of one of its clubs.
+- A state championship match that a continental group moves keeps clear of that group's later matchdays. Before, it could move a week at a time with each matchday.
 
 ## 0.8.2 (pre-release)
 

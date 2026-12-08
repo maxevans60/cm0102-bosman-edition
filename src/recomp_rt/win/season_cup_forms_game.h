@@ -12,6 +12,8 @@ long season_cup_forms_today(void);
 long season_cup_forms_day_of(int year, int day0);
 /* 1 when the game holds clubs for the edition (4 or more). */
 int season_cup_forms_ready(const char *file, int edition, uint32_t rec);
+/* F391: the clubs of the state uf that the edition would take (its pick, in order), at most max; 0 for a cup with no form. */
+int season_cup_forms_state_clubs(const char *file, int edition, const char *uf, uint32_t *out, int max);
 /* After the class's picker: the club list. After create_round_table (the table in cpu.eax): the edition's set-up. */
 int season_cup_forms_teams(uint32_t cup, const char *file);
 int season_cup_forms_rounds(uint32_t cup, const char *file, uint32_t count_ptr);

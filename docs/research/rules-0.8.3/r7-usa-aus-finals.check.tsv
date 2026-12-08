@@ -1,0 +1,112 @@
+id	field	value	source1	source2	status	note
+arg-usa-217	playoffs	8 clubs, the two conference winners seeded 1 and 2	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.rsssf.org/tablesu/usa02.html	agree	
+arg-usa-217	format	points series: win 3, draw 1, first to 5 points, at most three games	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.mlssoccer.com/news/audi-mls-cup-playoffs-how-format-has-evolved-1996	agree	oursportscentral (team releases) also says first-to-five points series: https://www.oursportscentral.com/services/releases/rapids-force-game-3-with-1-0-win-over-dallas/n-1975613
+arg-usa-217	format	game 1 and game 3 at the higher seed, game 2 at the lower seed	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.rsssf.org/tablesu/usa02.html	agree	Wikipedia boxes list the away club first, the stadium fields give the hosts
+arg-usa-217	format	a level game: sudden-death period, then a draw	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.mlssoccer.com/news/audi-mls-cup-playoffs-how-format-has-evolved-1996	agree	
+arg-usa-217	format	the sudden-death period of a game is 10 minutes	https://www.mlssoccer.com/news/audi-mls-cup-playoffs-how-format-has-evolved-1996	none	found	Wikipedia gives no length
+arg-usa-217	format	clubs level on points after three games: a further sudden-death period	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	none	found	RSSSF has no series rule
+arg-usa-217	format	Dallas v Colorado game 3 and series winner	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.rsssf.org/tablesu/usa02.html	disagree	Wikipedia: 1-1, then Colorado won the series sudden death 1-0. RSSSF: Dallas 2-1 after sudden death. Settled value: Colorado went on, because RSSSF's own semi-final has Los Angeles v Colorado. The game 3 score stays not settled (no third publisher found)
+arg-usa-217	format	fixed bracket: 1/8 v 4/5 and 2/7 v 3/6	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.rsssf.org/tablesu/usa02.html	agree	
+arg-usa-217	format	MLS Cup 2002 at Gillette Stadium, Foxborough, 1-0 after sudden death	https://en.wikipedia.org/wiki/2002_Major_League_Soccer_season	https://www.rsssf.org/tablesu/usa02.html	agree	
+arg-usa-238	playoffs	18 clubs: top 9 of each conference	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-238	format	wild card 8 v 9, one match at the higher seed	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	a level wild card match goes straight to penalties	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	round one best of three: game 1 and 3 at the higher seed, game 2 at the lower seed	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	a level round one game goes straight to penalties, no aggregate	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	fixed bracket 1/8/9 v 4/5 and 2/7 v 3/6	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	conference semi-finals and finals one match at the higher seed, extra time and penalties	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-238	format	MLS Cup at the finalist higher in the Supporters' Shield table	https://en.wikipedia.org/wiki/2023_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2023 page says the format is as 2023
+arg-usa-239	playoffs	18 clubs: top 9 of each conference	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	wild card 8 v 9, one match at the higher seed	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	a level wild card match goes straight to penalties	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	round one best of three: game 1 and 3 at the higher seed, game 2 at the lower seed	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	a level round one game goes straight to penalties, no aggregate	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	fixed bracket 1/8/9 v 4/5 and 2/7 v 3/6	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	conference semi-finals and finals one match at the higher seed, extra time and penalties	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-239	format	MLS Cup at the finalist higher in the Supporters' Shield table	https://en.wikipedia.org/wiki/2024_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-240	playoffs	18 clubs: top 9 of each conference	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-240	format	wild card 8 v 9, one match at the higher seed	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	a level wild card match goes straight to penalties	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	round one best of three: game 1 and 3 at the higher seed, game 2 at the lower seed	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	a level round one game goes straight to penalties, no aggregate	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	fixed bracket 1/8/9 v 4/5 and 2/7 v 3/6	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	conference semi-finals and finals one match at the higher seed, extra time and penalties	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-240	format	MLS Cup at the finalist higher in the Supporters' Shield table	https://en.wikipedia.org/wiki/2025_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	found	the MLS page read is for 2024; the 2025 page says the format is as 2023
+arg-usa-241	playoffs	18 clubs: top 9 of each conference	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/major-league-soccer-announces-audi-2026-mls-cup-playoffs-schedule	agree	
+arg-usa-241	format	wild card 8 v 9, one match at the higher seed	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/major-league-soccer-announces-audi-2026-mls-cup-playoffs-schedule	agree	
+arg-usa-241	format	a level wild card match goes straight to penalties	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	none	found	the 2026 MLS pages do not say
+arg-usa-241	format	round one best of three: game 1 and 3 at the higher seed, game 2 at the lower seed	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2026-mls-cup-playoffs-key-dates-schedule-information	agree	
+arg-usa-241	format	a level round one game goes straight to penalties, no aggregate	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	none	found	the 2026 MLS pages do not say
+arg-usa-241	format	fixed bracket 1/8/9 v 4/5 and 2/7 v 3/6	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/audi-2024-mls-cup-playoffs-what-should-you-know	agree	
+arg-usa-241	format	conference semi-finals and finals one match at the higher seed, extra time and penalties	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/major-league-soccer-announces-audi-2026-mls-cup-playoffs-schedule	agree	
+arg-usa-241	format	MLS Cup at the finalist higher in the Supporters' Shield table	https://en.wikipedia.org/wiki/2026_MLS_Cup_playoffs	https://www.mlssoccer.com/news/major-league-soccer-announces-audi-2026-mls-cup-playoffs-schedule	agree	
+arg-usa-242	playoffs	top 8 of each conference	https://www.mlssoccer.com/2027mlssprintseason/news/2027-mls-sprint-season-schedule-unveiled	https://thescore.com/us_fed/news/3503481	agree	
+arg-usa-242	format	single-elimination bracket in each conference, the conference champions meet in MLS Cup	https://www.mlssoccer.com/2027mlssprintseason/news/2027-mls-sprint-season-schedule-unveiled	https://thescore.com/us_fed/news/3503481	agree	
+arg-usa-242	format	MLS Cup 2027 on Memorial Day weekend	https://www.mlssoccer.com/2027mlssprintseason/news/2027-mls-sprint-season-schedule-unveiled	https://en.wikipedia.org/wiki/2027_Major_League_Soccer_season	agree	
+arg-usa-242	format	hosts, re-seeding and extra time of 2027	none	none	no second source	not known: not announced
+arg-usa-243	playoffs	16: five division winners and the 11 best others, fixed bracket by the single table	https://www.mlssoccer.com/news/mls-announces-new-competition-format-for-the-2027-28-mls-season	https://www.insideworldfootball.com/2026/12/04/mls-unveils-divisional-format-and-16-team-play-off-for-switch-to-autumn-summer-calendar/	agree	
+arg-usa-243	format	first round and quarter-finals two legs on aggregate	https://www.mlssoccer.com/news/mls-announces-new-competition-format-for-the-2027-28-mls-season	https://www.nbcsportsbayarea.com/soccer/mls-new-competition-format-postseason-2027-28/1985362/	agree	
+arg-usa-243	format	semi-finals and MLS Cup one match at the higher seed	https://www.mlssoccer.com/news/mls-announces-new-competition-format-for-the-2027-28-mls-season	none	found	
+arg-usa-243	format	level two-leg tie: extra time or straight penalties, not decided	https://www.nbcsportsbayarea.com/soccer/mls-new-competition-format-postseason-2027-28/1985362/	none	found	
+aus-jap-kor-28	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2005–06_A-League	https://www.rsssf.org/tablesa/aus06.html	agree	
+aus-jap-kor-28	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2005–06_A-League	https://www.rsssf.org/tablesa/aus06.html	agree	
+aus-jap-kor-28	format	grand final ground: Sydney Football Stadium	https://en.wikipedia.org/wiki/2005–06_A-League	https://www.rsssf.org/tablesa/aus06.html	agree	
+aus-jap-kor-29	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2006–07_A-League	https://www.rsssf.org/tablesa/aus07.html	agree	
+aus-jap-kor-29	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2006–07_A-League	https://www.rsssf.org/tablesa/aus07.html	agree	
+aus-jap-kor-29	format	grand final ground: Telstra Dome	https://en.wikipedia.org/wiki/2006–07_A-League	none	found	
+aus-jap-kor-30	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2007–08_A-League	https://www.rsssf.org/tablesa/aus08.html	agree	
+aus-jap-kor-30	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2007–08_A-League	https://www.rsssf.org/tablesa/aus08.html	agree	
+aus-jap-kor-30	format	grand final ground: Sydney Football Stadium	https://en.wikipedia.org/wiki/2007–08_A-League	https://myfootball.com.au/news/sydney-football-stadium-host-grand-final	agree	2007/08: neutral ground chosen by FFA
+aus-jap-kor-31	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2008–09_A-League	https://www.rsssf.org/tablesa/aus09.html	agree	
+aus-jap-kor-31	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2008–09_A-League	https://www.rsssf.org/tablesa/aus09.html	agree	
+aus-jap-kor-31	format	grand final ground: Telstra Dome	https://en.wikipedia.org/wiki/2008–09_A-League	none	found	
+aus-jap-kor-32	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2009–10_A-League	https://www.rsssf.org/tablesa/aus2010.html	agree	
+aus-jap-kor-32	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2009–10_A-League	https://www.rsssf.org/tablesa/aus2010.html	agree	
+aus-jap-kor-32	format	grand final ground: Etihad Stadium	https://en.wikipedia.org/wiki/2009–10_A-League	https://www.rsssf.org/tablesa/aus2010.html	agree	
+aus-jap-kor-33	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2010–11_A-League	https://www.rsssf.org/tablesa/aus2011.html	agree	
+aus-jap-kor-33	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2010–11_A-League	https://www.rsssf.org/tablesa/aus2011.html	agree	
+aus-jap-kor-33	format	grand final ground: Suncorp Stadium	https://en.wikipedia.org/wiki/2010–11_A-League	https://www.rsssf.org/tablesa/aus2011.html	agree	
+aus-jap-kor-34	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2011–12_A-League	https://www.rsssf.org/tablesa/aus2012.html	agree	
+aus-jap-kor-34	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2011–12_A-League	https://www.rsssf.org/tablesa/aus2012.html	agree	
+aus-jap-kor-34	format	grand final ground: Suncorp Stadium	https://en.wikipedia.org/wiki/2011–12_A-League	https://www.rsssf.org/tablesa/aus2012.html	agree	
+aus-jap-kor-35	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2012–13_A-League	https://www.rsssf.org/tablesa/aus2013.html	agree	
+aus-jap-kor-35	format	grand final ground: Allianz Stadium	https://en.wikipedia.org/wiki/2012–13_A-League	none	found	
+aus-jap-kor-36	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2013–14_A-League	https://www.rsssf.org/tablesa/aus2014.html	agree	
+aus-jap-kor-36	format	grand final ground: Suncorp Stadium	https://en.wikipedia.org/wiki/2013–14_A-League	none	found	
+aus-jap-kor-37	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2014–15_A-League	https://www.rsssf.org/tablesa/aus2015.html	agree	
+aus-jap-kor-37	format	grand final ground: AAMI Park	https://en.wikipedia.org/wiki/2014–15_A-League	https://www.rsssf.org/tablesa/aus2015.html	agree	
+aus-jap-kor-38	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2015–16_A-League	https://www.rsssf.org/tablesa/aus2016.html	agree	
+aus-jap-kor-38	format	grand final ground: Adelaide Oval	https://en.wikipedia.org/wiki/2015–16_A-League	none	found	
+aus-jap-kor-39	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2016–17_A-League	https://www.rsssf.org/tablesa/aus2017.html	agree	
+aus-jap-kor-39	format	grand final ground: Allianz Stadium	https://en.wikipedia.org/wiki/2016–17_A-League	none	found	
+aus-jap-kor-40	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2017–18_A-League	https://www.rsssf.org/tablesa/aus2018.html	agree	
+aus-jap-kor-40	format	grand final ground: McDonald Jones Stadium	https://en.wikipedia.org/wiki/2017–18_A-League	https://www.rsssf.org/tablesa/aus2018.html	agree	
+aus-jap-kor-41	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2018–19_A-League	https://www.rsssf.org/tablesa/aus2019.html	agree	
+aus-jap-kor-41	format	grand final ground: Optus Stadium	https://en.wikipedia.org/wiki/2018–19_A-League	none	found	
+aus-jap-kor-42	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2020_A-League_finals_series	https://www.rsssf.org/tablesa/aus2020.html	agree	
+aus-jap-kor-42	format	grand final ground: Bankwest Stadium	https://en.wikipedia.org/wiki/2020_A-League_finals_series	https://www.rsssf.org/tablesa/aus2020.html	agree	
+aus-jap-kor-43	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2021_A-League_finals_series	https://www.rsssf.org/tablesa/aus2021.html	agree	
+aus-jap-kor-43	format	grand final ground: AAMI Park	https://en.wikipedia.org/wiki/2021_A-League_finals_series	https://www.rsssf.org/tablesa/aus2021.html	agree	
+aus-jap-kor-44	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2022_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2022.html	agree	
+aus-jap-kor-44	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2022_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2022.html	agree	
+aus-jap-kor-44	format	grand final ground: AAMI Park	https://en.wikipedia.org/wiki/2022_A-League_Men_finals_series	none	found	
+aus-jap-kor-45	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2023_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2023.html	agree	
+aus-jap-kor-45	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2023_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2023.html	agree	
+aus-jap-kor-45	format	grand final ground: CommBank Stadium	https://en.wikipedia.org/wiki/2023_A-League_Men_Grand_Final	https://www.rsssf.org/tablesa/aus2023.html	agree	2022/23: neutral, APL Sydney decision
+aus-jap-kor-46	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2024_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2024.html	agree	
+aus-jap-kor-46	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2024_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2024.html	agree	
+aus-jap-kor-46	format	grand final ground: Central Coast Stadium	https://en.wikipedia.org/wiki/2024_A-League_Men_finals_series	none	found	
+aus-jap-kor-47	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2025_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2025.html	agree	
+aus-jap-kor-47	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2025_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2025.html	agree	
+aus-jap-kor-47	format	grand final ground: AAMI Park	https://en.wikipedia.org/wiki/2025_A-League_Men_finals_series	none	found	
+aus-jap-kor-48	format	ties, pairs and results of the finals series	https://en.wikipedia.org/wiki/2026_A-League_Men_finals_series	https://aleagues.com.au/news/a-leagues-finals-series-dates-structure-how-does-it-work-2025-26/	agree	aleagues gives the structure, Wikipedia the results
+aus-jap-kor-48	format	which club has the first leg of each two-leg tie	https://en.wikipedia.org/wiki/2026_A-League_Men_finals_series	none	found	
+aus-jap-kor-48	format	grand final ground: Go Media Stadium	https://en.wikipedia.org/wiki/2026_A-League_Men_finals_series	none	found	
+aus-jap-kor-28	format	away goals in two-leg ties, then extra time and penalties	https://en.wikipedia.org/wiki/2005–06_A-League	none	found	no later page names the rule
+aus-jap-kor-42	format	all finals at Bankwest Stadium, Sydney (COVID-19 hub)	https://en.wikipedia.org/wiki/2020_A-League_finals_series	https://www.rsssf.org/tablesa/aus2020.html	agree	RSSSF names the ground of the final only
+aus-jap-kor-44	format	no away goals in the two-leg semi-finals	https://en.wikipedia.org/wiki/2022_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2022.html	agree	inference from the scores: RSSSF shows 0-0 and 2-1 after extra time, Wikipedia the 1-1 after 90 minutes
+aus-jap-kor-46	format	no away goals in the two-leg semi-finals	https://en.wikipedia.org/wiki/2024_A-League_Men_finals_series	https://www.rsssf.org/tablesa/aus2024.html	agree	inference from the scores (1-1 after 90 minutes, extra time followed)
+aus-jap-kor-48	format	2025/26 structure as before, highest placed finalist hosts the grand final	https://en.wikipedia.org/wiki/2026_A-League_Men_finals_series	https://aleagues.com.au/news/a-leagues-finals-series-dates-structure-how-does-it-work-2025-26/	agree	
+aus-jap-kor-49	format	top six qualify for the 2026/27 finals	https://en.wikipedia.org/wiki/2026–27_A-League_Men	none	found	the A-Leagues fixture page gives only the grand final weekend
+aus-jap-kor-49	format	grand final on the weekend of 3 to 6 June 2027	https://aleagues.com.au/news/aleague-men-2026-2027-fixture-list-revealed-key-dates-fixture-information/	none	found	
+aus-jap-kor-50	format	2027/28 finals format	none	none	no second source	not known: not announced

@@ -2,10 +2,12 @@
  * fixtures, the season has a champion and its clubs down, all different, and the match days fit 14 January to 10 May.
  * The stages run in waves (F122), as the game makes them. */
 #include "season_bra_form.h"
+#include "season_cup_forms.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define DAYS 33     /* Sundays and Wednesdays of 14 January to 10 May: 33 or 34 */
 
@@ -125,9 +127,63 @@ static int bad_forms(void)
     return missed;
 }
 
+/* F391: a form whose first places of the field are the clubs of a cup (field_cup) names as many clubs as the cup's
+ * edition of the same year takes from the state (its S sources, as season_cup_forms_state_clubs picks them first), and
+ * its first stage leaves those places out (they enter later, as the real exemption did). The Cearense of 2021 (row
+ * bra-668): two clubs, the Copa do Nordeste 2021 takes <SCE.2. Returns the faults. */
+static int field_cups(void)
+{
+    int bad = 0, seen = 0;
+    for (int i = 0; i < season_bra_form_count; i++) {
+        const BraForm *f = &season_bra_forms[i];
+        if (!f->field_cup) continue;
+        seen++;
+        const CupForm *c = season_cup_form(f->field_cup, f->season + 1);
+        int places = 0;
+        for (int k = 0; c && k < c->steps; k++)
+            for (int x = 0; x < c->step[k].srcs; x++) {
+                const CupFormSrc *src = &c->step[k].src[x];
+                for (int y = 0; src->kind == 'S' && y < src->state_count; y++)
+                    if (!strncasecmp(src->states[y], f->uf, 2)) places += src->count;
+            }
+        if (!c || places != f->field_cup_clubs) {
+            printf("%s %d: %s takes %d clubs of the state, the form names %d\n", f->uf, f->season + 1, f->field_cup, places,
+                   f->field_cup_clubs);
+            bad++;
+        }
+        const BraStage *a = &f->stage[0];
+        for (int k = 0; k < a->from_count; k++)
+            if (a->from[k].stage == BRA_FIELD && a->from[k].what == BRA_PLACE && a->from[k].a <= f->field_cup_clubs) {
+                printf("%s %d: the first stage takes @.%d, a club of %s\n", f->uf, f->season + 1, a->from[k].a, f->field_cup);
+                bad++;
+            }
+    }
+    if (seen != 5) printf("%d forms with a field cup, want 5 (field-cups.tsv)\n", seen), bad++;
+    return bad;
+}
+
+/* F392: every Paulista and Cearense form has its real first match day (start-days.tsv), in January to March, except
+ * the Cearense of 2027, which no source dates yet. Returns the faults. */
+static int start_days(void)
+{
+    int bad = 0, seen = 0;
+    for (int i = 0; i < season_bra_form_count; i++) {
+        const BraForm *f = &season_bra_forms[i];
+        if (strcmp(f->uf, "sp") && strcmp(f->uf, "ce")) continue;
+        int undated = !strcmp(f->uf, "ce") && f->season + 1 == 2027;
+        if (undated ? f->start_day != 0 : f->start_day < 1 || f->start_day > 90) {
+            printf("%s %d: start day %d\n", f->uf, f->season + 1, f->start_day);
+            bad++;
+        }
+        seen += f->start_day > 0;
+    }
+    if (seen != 38) printf("%d Paulista and Cearense forms with a start day, want 38\n", seen), bad++;
+    return bad;
+}
+
 int main(void)
 {
-    int missed = bad_forms();
+    int missed = bad_forms() + field_cups() + start_days();
     for (int i = 0; i < season_bra_form_count; i++)
         for (int k = 0; k < 400; k++) {
             int before = fails;

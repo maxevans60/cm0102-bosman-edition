@@ -132,6 +132,8 @@ int season_uefa_league_fixed_taken(void)
 void o_006835c0(void);
 void season_fifa_stage_begin(uint32_t league);  /* season_friendly_dates.c */
 void season_fifa_stage_end(void);
+uint32_t season_fixtures_league_begin(uint32_t league);  /* fixture_season_end.c */
+void season_fixtures_league_end(uint32_t outer);
 
 /* League::create_fixtures, thiscall () returning 1 or 0. Only the league phase stage that is being made gets the
  * list; every other league runs as it is. The one wrap of 0x6835c0: slice 21b's cup that waits for ever makes no
@@ -167,7 +169,9 @@ RT_WRAP(006835c0, league_create_fixtures)
         if (arg) wr32(g_mem, league + 0xea, arg);
     }
     season_fifa_stage_begin(league);        /* O259: a qualifier's FIFA day stays within its stage */
+    uint32_t outer = season_fixtures_league_begin(league);     /* F394: fixture_season_end.c */
     o_006835c0();
+    season_fixtures_league_end(outer);
     season_arg_second_zone_fixtures_end();
     season_subgroups_fixtures_end();
     season_jap_vision_fixtures_end();
