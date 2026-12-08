@@ -3578,6 +3578,18 @@
    "status": "fixed",
    "summary": "The format test expects the last known Gold Cup and OFC Nations Cup form for their future editions, as the game plays them.",
    "version": ""
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F435",
+   "issues": [
+    132
+   ],
+   "kind": "game",
+   "status": "open",
+   "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -4100,8 +4112,8 @@
  ],
  "totals": {
   "fixed": 320,
-  "found": 328,
-  "open": 8,
+  "found": 329,
+  "open": 9,
   "test_tool": 17,
   "turbo_only": 0
  },
