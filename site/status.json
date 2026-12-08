@@ -3620,6 +3620,54 @@
    "version": "0.8.3"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F391",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Cearense of 2021 and 2022 and the Baiano of 2002, 2013 and 2014, the Copa do Nordeste clubs skip the first stage, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F392",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Campeonato Paulista and Cearense start on their real days in January, so their finals no longer run into June.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F393",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A first leg of a two-leg cup tie no longer moves past its second leg when it meets another match.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F394",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A state championship match moved by a continental group no longer moves again with each later matchday of that group.",
+   "version": "0.8.2"
+  },
+  {
    "fixed_in": "",
    "found": "2026-12-08",
    "id": "F395",
@@ -3802,7 +3850,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 8,
+   "fixed": 12,
    "release": "0.8.3"
   },
   {
@@ -4255,8 +4303,8 @@
   }
  ],
  "totals": {
-  "fixed": 329,
-  "found": 338,
+  "fixed": 333,
+  "found": 342,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0

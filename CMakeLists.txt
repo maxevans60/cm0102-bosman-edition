@@ -755,7 +755,9 @@ if(NOT WIN32)
     target_include_directories(season_bra_form_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_bra_form COMMAND season_bra_form_test)
     add_executable(season_bra_form_table_test tests/seasons/test_season_bra_table.c
-        src/recomp_rt/win/season_bra_form.c src/recomp_rt/win/season_bra_form_table.c)
+        src/recomp_rt/win/season_bra_form.c src/recomp_rt/win/season_bra_form_table.c
+        src/recomp_rt/win/season_cup_forms.c src/recomp_rt/win/season_cup_forms_rows.c
+        src/recomp_rt/win/season_cup_forms_clubs.c)
     target_include_directories(season_bra_form_table_test PRIVATE src/recomp_rt/win)
     add_executable(season_bra_pick_test tests/seasons/test_season_bra_pick.c src/recomp_rt/win/season_bra_pick.c)
     target_include_directories(season_bra_pick_test PRIVATE src/recomp_rt/win)

@@ -22,6 +22,10 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - The Australia Cup draws as the real one did: from 2014 to 2019 the top four A-League clubs each meet a state club in the round of 32, and in 2021 the first two rounds are drawn in four zones. A state club plays at home against an A-League club, and Wellington Phoenix and Auckland FC always play away.
 - The A-League play-off for the Australia Cup pairs 9th v 12th and 10th v 11th (2025: 10th v 13th and 11th v 12th), at the higher-placed club in 2021 and 2022 and at a neutral ground from 2023. Some Australia Cup rounds moved to their real days, and the 2026 Victorian play-off takes two Victorian clubs.
 - The 2007/08 A-League grand final is played at a neutral ground, as it was at the Sydney Football Stadium.
+- In the Campeonato Cearense of 2021 and 2022 and the Campeonato Baiano of 2002, 2013 and 2014, the clubs that play the Copa do Nordeste skip the first stage, as they did in real life. Before, the game left out its best-known clubs, so a Copa do Nordeste club could play both.
+- The Campeonato Paulista and the Campeonato Cearense start on their real days, mostly in the second half of January. Before, they started in late February, ran into the cup matches of their clubs and could end in June.
+- The first leg of a two-leg cup tie no longer moves past its second leg when it meets another match of one of its clubs.
+- A state championship match that a continental group moves keeps clear of that group's later matchdays. Before, it could move a week at a time with each matchday.
 
 ## 0.8.2 (pre-release)
 
