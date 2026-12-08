@@ -3582,6 +3582,138 @@
   {
    "fixed_in": "0.8.3",
    "found": "2026-12-08",
+   "id": "F387",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test tools passed a run in which a cup draw failed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F388",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check passed a competition whose draw failed when its format row was still open.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F389",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "A test report of a season played from a loaded save listed false format faults.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F390",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check accepted a Taça da Liga round that was short of clubs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F391",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Cearense of 2021 and 2022 and the Baiano of 2002, 2013 and 2014, the Copa do Nordeste clubs skip the first stage, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F392",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Campeonato Paulista and Cearense start on their real days in January, so their finals no longer run into June.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F393",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A first leg of a two-leg cup tie no longer moves past its second leg when it meets another match.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F394",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A state championship match moved by a continental group no longer moves again with each later matchday of that group.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F395",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The National League Cup 2026/27 knockout rounds play on their real days.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F396",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Welsh League Cup is not played in 2026/27 and 2027/28.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F400",
+   "issues": [
+    176
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Danish Super Cup of October 2001 was missing in a 2001 game with changing rules on; the first edition came in 2002.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F401",
+   "issues": [
+    174
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The KNVB Cup of 2003/04 played the wrong early rounds; the six clubs in Europe now enter in the round of 16.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
    "id": "F410",
    "issues": [
     188
@@ -3637,6 +3769,78 @@
    "kind": "game",
    "status": "open",
    "summary": "In the 2015 J1 championship final the game can decide a level tie on away goals scored in extra time, where the real rule goes to penalties.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F420",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The AFC Champions League qualifying and the ACL Two preliminary rounds play the real fixed pairs with the real home clubs.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F421",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Copa Sudamericana of 2002 to 2008 plays its real bracket, with the real home clubs and the Argentina v Brazil round of 16.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F422",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended now plays on, and the next Gold Cups are played.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F423",
+   "issues": [
+    239
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With changing rules on, Canadian players no longer count as foreign players at the Canadian clubs of the MLS.",
+   "version": "0.1.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F424",
+   "issues": [
+    192
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Australia Cup draws its rounds and chooses its home clubs as the real cup did.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F435",
+   "issues": [
+    132
+   ],
+   "kind": "game",
+   "status": "open",
+   "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
    "version": "0.8.2"
   }
  ],
@@ -3706,11 +3910,11 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 7,
+   "fixed": 16,
    "release": "0.8.3"
   },
   {
-   "fixed": 1,
+   "fixed": 5,
    "release": "not recorded"
   }
  ],
@@ -4159,10 +4363,10 @@
   }
  ],
  "totals": {
-  "fixed": 324,
-  "found": 333,
-  "open": 9,
-  "test_tool": 17,
+  "fixed": 337,
+  "found": 347,
+  "open": 10,
+  "test_tool": 21,
   "turbo_only": 0
  },
  "updated": "2026-12-08"

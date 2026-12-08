@@ -84,6 +84,11 @@ def wait_for_room():
         time.sleep(30)
 
 
+def first_failed(log):
+    """The first FAILED line of a log (a draw that the game could not make, rules_report_check.FAILED_LINE), or None."""
+    return next(iter(rrc.failed_lines(log)), None)
+
+
 def first_box(log):
     try:
         with open(log, encoding="latin-1") as f:
@@ -259,6 +264,8 @@ def main(argv):
             result = f"code {code}"
         elif save_days and not os.path.exists(saved):
             result = "no save"
+        elif first_failed(os.path.join(work, "stderr.txt")):
+            result, box = "failed draw", first_failed(os.path.join(work, "stderr.txt"))
         with open(summary, "a") as f:
             f.write(f"{leg}\t{season}/{(season + 1) % 100:02d}\t{result}\t{took:.0f}\t{box or ''}\n")
         print(f"leg {leg} ({season}/{(season + 1) % 100:02d}): {result} after {took:.0f} s{': ' + box if box else ''}",

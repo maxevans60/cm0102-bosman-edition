@@ -254,6 +254,8 @@ def log_findings(log):
                     out.append(("box", m.group(0) if m else line[:60], line))
                 elif line.startswith(sr.NET):
                     out.append(("net", line[len(sr.NET):].strip()[:60], line))
+                elif sr.rrc.FAILED_LINE.match(line):
+                    out.append(("failed", sr.rrc.FAILED_LINE.match(line).group(2)[:60], line))
                 elif line.startswith(CHECK):
                     name = line[len(CHECK):].partition(": ")[0]
                     out.append(("check", name, line))
@@ -338,8 +340,9 @@ def run_leg(o, leg, work):
         code, took, box = sr.new_game_leg(oo, work, None)
     log = os.path.join(work, "stderr.txt")
     net = sr.first_net(log)
-    result = "box" if box else "net" if net else "ok" if code == 0 else f"code {code}"
-    return dict(result=result, seconds=took, cpu=RUSAGE.get(log, 0.0), box=box or net or "")
+    drawn = sr.first_failed(log)
+    result = "box" if box else "net" if net else f"code {code}" if code != 0 else "failed draw" if drawn else "ok"
+    return dict(result=result, seconds=took, cpu=RUSAGE.get(log, 0.0), box=box or net or drawn or "")
 
 
 def make_checkpoints(o, shards):
@@ -521,7 +524,8 @@ def measure(o, sets, year, turbos):
             code, took, box = _load_with_turbo(oo, work, ck, t)
             heap, clubs = heap_and_clubs(work)
             res = "box" if box else "net" if sr.first_net(os.path.join(work, "stderr.txt")) else \
-                "ok" if code == 0 else f"code {code}"
+                f"code {code}" if code != 0 else \
+                "failed draw" if sr.first_failed(os.path.join(work, "stderr.txt")) else "ok"
             rows.append((name, nations, t, "season", res, took, RUSAGE.get(os.path.join(work, "stderr.txt"), 0), heap, clubs))
             if res == "ok":
                 shutil.rmtree(os.path.join(work, "user"), ignore_errors=True)

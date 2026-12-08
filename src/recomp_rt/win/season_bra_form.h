@@ -65,6 +65,14 @@ typedef struct {
     BraRef down[8];
     int downs;
     int usual;                      /* 1: status level, a level rule is not proved */
+    /* F391: the cup (a file name of season_new_cups.c) whose clubs of the state are the first field_cup_clubs places of
+     * the field ("@.1" up), as the real exemption named them (docs/research/bra-states/field-cups.tsv); NULL: the field
+     * in reputation order. */
+    const char *field_cup;
+    int field_cup_clubs;
+    /* F392: the day of the year (0 = 1 January) of the real first match (docs/research/bra-states/start-days.tsv); 0: none
+     * known, the first table starts on the class's template day. */
+    int start_day;
 } BraForm;
 
 /* What has been played. The game part fills a stage when it is complete. */

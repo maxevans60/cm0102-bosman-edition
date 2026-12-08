@@ -101,6 +101,8 @@ int main(void)
         fin_plan_aus("top four, page play-off system, grand final", y, &p);
         tie("a-league page 2006 to 2008", &p, 0, win, lose, 1, 0, 2);
         tie("a-league page 2006 to 2008", &p, 1, win, lose, y == 2007 ? 2 : 3, y == 2007 ? 3 : 2, 2);
+        /* Issue 192: the 2007/08 grand final at the Sydney Football Stadium, a neutral ground. */
+        same("a-league page grand final ground", p.tie[3].host, y == 2007 ? FIN_NEUTRAL : FIN_HOST_A);
     }
 
     /* A-League 2009/10 to 2011/12: the double chance of six with one-match elimination finals. */
