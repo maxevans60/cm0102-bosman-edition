@@ -4,6 +4,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+- A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
+- The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.

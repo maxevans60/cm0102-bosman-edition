@@ -3578,6 +3578,30 @@
    "status": "fixed",
    "summary": "The format test expects the last known Gold Cup and OFC Nations Cup form for their future editions, as the game plays them.",
    "version": ""
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F400",
+   "issues": [
+    176
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Danish Super Cup of October 2001 was missing in a 2001 game with changing rules on; the first edition came in 2002.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F401",
+   "issues": [
+    174
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The KNVB Cup of 2003/04 played the wrong early rounds; the six clubs in Europe now enter in the round of 16.",
+   "version": "0.7.4"
   }
  ],
  "fixed_per_release": [
@@ -3650,7 +3674,7 @@
    "release": "0.8.3"
   },
   {
-   "fixed": 1,
+   "fixed": 3,
    "release": "not recorded"
   }
  ],
@@ -4099,8 +4123,8 @@
   }
  ],
  "totals": {
-  "fixed": 320,
-  "found": 328,
+  "fixed": 322,
+  "found": 330,
   "open": 8,
   "test_tool": 17,
   "turbo_only": 0
