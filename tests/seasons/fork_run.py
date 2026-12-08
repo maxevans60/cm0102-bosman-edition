@@ -115,6 +115,8 @@ def check_children(keep, children):
             result = row.get("result", "no result")
         elif not md5:
             result = "no save"
+        elif sr.first_failed(log):
+            result, box = "failed draw", sr.first_failed(log)
         rows.append((k, row.get("seed", ""), result, row.get("seconds", ""), md5, box or ""))
     return rows
 

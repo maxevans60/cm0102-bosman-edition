@@ -3580,6 +3580,46 @@
    "version": ""
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F387",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test tools passed a run in which a cup draw failed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F388",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check passed a competition whose draw failed when its format row was still open.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F389",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "A test report of a season played from a loaded save listed false format faults.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F390",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check accepted a Taça da Liga round that was short of clubs.",
+   "version": "0.8.3"
+  },
+  {
    "fixed_in": "",
    "found": "2026-12-08",
    "id": "F395",
@@ -4122,7 +4162,7 @@
   "fixed": 322,
   "found": 330,
   "open": 8,
-  "test_tool": 17,
+  "test_tool": 21,
   "turbo_only": 0
  },
  "updated": "2026-12-08"
