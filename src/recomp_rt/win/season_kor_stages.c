@@ -120,7 +120,7 @@ static int stage_row(int season)
 {
     const SeasonRule *r = season_rules_row_of("kor_league", season);
     return r && r->season == season && r->split_text && !strcmp(r->split_text, "two stages") && r->playoffs_text &&
-           strstr(r->playoffs_text, "the two stage winners and the top two of the overall table") != NULL;
+           strstr(r->playoffs_text, "the two stage winners and the two best other clubs of the overall table") != NULL;
 }
 
 /* A season of the championship play-off of the top six (aus-jap-kor-330 to -334). */

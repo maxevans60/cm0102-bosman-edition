@@ -532,6 +532,12 @@ BY_HAND = {
 
 # The same for long texts, by their start.
 BY_START = {
+    # Japan and Korea, 0.8.3 (R5, issues 188 and 189): the rows now carry the full bracket and level rules.
+    "championship stage of 3 to 5 clubs (stage winners and the top three overall)": ("-", "-", "title", "ok"),
+    "same-rank clubs of the two regions play two-legged ties": ("-", "-", "title", "partial: ties of the regions (needs the split kind)"),
+    "same-rank clubs of the four groups play single-match knockout ties": ("-", "-", "title", "partial: ties of the groups (needs the split kind)"),
+    "championship: the two stage winners and the two best other clubs of the overall table": ("-", "-", "title", "ok"),
+    "championship play-off of the top six, a ladder": ("-", "-", "title", "ok"),
     # Portugal: the 16th of each zone plays to stay in the division (liguilha, poule).
     "16th of each zone to a three-club play-off": ("-", "16", "-", "partial: the places of each zone"),
     # Denmark: the relegation ties of the qualifying groups of a split season.

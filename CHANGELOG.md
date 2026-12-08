@@ -4,6 +4,10 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+- The J2 promotion play-off final of 2022/23 is played at the ground of the higher-placed club, as in real life. Before, it was played at a neutral ground.
+- The J.League Cup of 2026 has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final. Before, it played the 2025 rounds.
+- The Croatian leagues send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13. The Druga HNL play-off of 2005/06 is played, and the 5th of 2008/09 plays the Prva HNL 12th.
+- The Greek second tier plays a relegation group of the 13th to 16th in 2010/11 and sends 3 clubs down in 2004/05.
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
 - The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.

@@ -133,6 +133,7 @@ const SeasonCupRow season_cup_rows[] = {
     {"jap_j_cup", 2022, 4, "GLLE", {20, 8, 0, 0}, {{5, 2, 1, 3, 0}}, "The J.League Cup now has five groups of four and no byes. The group winners and the three best runners-up go to the quarter-finals.", 0},
     {"jap_j_cup", 2023, 7, "EEELLLE", {34, 23, 0, 0, 3, 0, 0}, {{0}}, "The J.League Cup is now for all 60 J.League clubs: knockout rounds, a play-off round, then the prime round.", 0},
     {"jap_j_cup", 2024, 7, "EEELLLE", {54, 1, 0, 1, 4, 0, 0}, {{0}}, "The J.League Cup first round now gives seven winners. One club in Asia joins them in the play-off round, and four clubs enter in the prime round.", 0},
+    {"jap_j_cup", 2025, 7, "EEEELLE", {44, 10, 0, 4, 2, 0, 0}, {{0}}, "The J.League Cup now has four knockout rounds before the quarter-finals. Four clubs in Asia join in round 4 and two more in the quarter-finals.", 0},
     {"kor_league_cup", 2004, 1, "G", {13}, {{1, 1, 1, 0, 0, 0, 0, 1}}, "The K League Cup is one table of 13 clubs now. Each club meets each other once, and the first of the table wins the cup.", 0, "11/7 15/7 18/7 22/7 25/7 28/7 1/8 4/8 8/8 11/8 14/8 18/8 21/8"},
     {"kor_league_cup", 2005, 1, "G", {13}, {{1, 1, 1, 0, 0, 0, 0, 1}}, "The K League Cup is one table of 13 clubs again, from March to May.", 0, "6/3 9/3 13/3 16/3 20/3 2/4 9/4 16/4 23/4 27/4 1/5 5/5 8/5"},
     {"kor_league_cup", 2006, 1, "G", {14}, {{1, 1, 1, 0, 0, 0, 0, 1}}, "The K League Cup is one table of 14 clubs now.", 0, "14/5 17/5 20/5 24/5 27/5 31/5 3/6 6/6 15/7 19/7 22/7 26/7 29/7"},
@@ -267,4 +268,4 @@ const SeasonCupRow season_cup_rows[] = {
     {"wel_lge_cup", 2024, 6, "PPPPPP", {32, 16, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 48 clubs.", 0, "20/7 3/8 17/9 22/10 30/11 28/2", 4},
     {"wel_lge_cup", 2025, 6, "PPPPPP", {28, 18, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 46 clubs.", 0, "19/7 2/8 10/9 4/11 6/12 28/2", 4},
 };
-const int season_cup_row_count = 263;
+const int season_cup_row_count = 264;
