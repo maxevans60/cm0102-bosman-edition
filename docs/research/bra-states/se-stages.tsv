@@ -1,4 +1,12 @@
 year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2005	A	table	all	10	2	0	-	-	-	-	-	-	-	-	ten clubs home and away, the last two relegated
+2006	A	table	all	10	2	0	-	-	-	-	-	-	-	-	18 rounds of 5 matches, Pirambu champions
+2009	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 to the second stage; the winner goes to the final
+2009	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	winners are finalists, home and away
+2009	F	ties	A.1,B.1	-	-	-	-	-	2	best	better	usual	A+B	A.1!=B.1	Sergipe 2-1 Confiança, Confiança 2-0 Sergipe
+2010	A	table	all	10	2	0	-	-	-	-	-	-	-	-	top 4 to the second stage; the winner goes to the final
+2010	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	winners are finalists, home and away
+2010	F	ties	A.1,B.1	-	-	-	-	-	2	best	better	usual	A+B	A.1!=B.1	champion for winning both stages; final not played
 2011	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
 2011	SA	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	2	listed	better	better	A^	-	cruzamento olímpico; group winners at home second, level tie to the group winner
 2011	FA	ties	SA.w1,SA.w2	-	-	-	-	-	2	best	better	pens	A^	-	2-2, 1-1, River Plate won on penalties 5-4
@@ -16,6 +24,9 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2013	A	table	all	10	2	0	-	-	-	-	-	-	-	-	ten clubs home and away, top 4 to the semi-finals
 2013	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Confiança 2-1, 1-2 River Plate: River Plate (2nd) through
 2013	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	River Plate 0-0, 2-3 Sergipe; better campaign at home second
+2014	A	table	all	10	2	0	-	-	-	-	-	-	-	-	second phase, ten clubs home and away, 18 rounds
+2014	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Estanciano 2-0 Confiança, Confiança 3-1 Estanciano: Confiança (2nd) through
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Socorrense 0-2 Confiança, Confiança 2-1 Socorrense
 2015	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	group A against group B home and away, top 2 of each group
 2015	B	table	A.a1,A.a2,A.b1,A.b2	4	2	0	-	-	-	-	-	-	-	-	quadrangular semi-final home and away, top 2 to the final
 2015	F	ties	B.1,B.2	-	-	-	-	-	2	best	better	better	A+B	-	better index of both stages at home second and champion if level

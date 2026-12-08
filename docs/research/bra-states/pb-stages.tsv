@@ -1,4 +1,32 @@
 year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	10	1	0	-	-	-	-	-	-	-	-	first stage, ten clubs once, top 4 to the semi-finals
+2003	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	América 0-1, Sousa 1-2: Sousa qualified due to better 1st phase record
+2003	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Atlético 1-1, Sousa 0-2 Atlético: Atlético won the 1st stage
+2003	B	table	all	10	1	0	-	-	-	-	-	-	-	-	second stage, ten clubs once, top 4 to the semi-finals
+2003	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Atlético 3-1, 1-2 América; Treze 1-1, 0-4 Botafogo
+2003	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Atlético 0-0, Botafogo 2-0 Atlético: Botafogo won the 2nd stage
+2003	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	A+B	F1.w1!=F2.w1	championship finals between stage winners: Atlético 0-1, Botafogo 2-1
+2004	A	table	all	9	1	0	-	-	-	-	-	-	-	-	first stage, nine clubs once, top 4 qualified
+2004	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Botafogo 0-1, 2-3 Treze; Atlético 1-2, 1-4 Campinense
+2004	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Treze 2-1, 0-2 Campinense: Campinense won First Stage
+2004	B	table	all	9	1	0	-	-	-	-	-	-	-	-	second stage, nine clubs once, top 4 qualified
+2004	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Treze 1-0, 1-1 Campinense; Sousa 1-1, 1-5 Botafogo
+2004	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Treze 2-2, 1-0 Botafogo: Treze won 2nd Stage
+2004	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	*	F1.w1!=F2.w1	championship finals: Campinense 2-1, 2-2 Treze
+2005	A	table	all	8	1	0	-	-	-	-	-	-	-	-	first stage, eight clubs once, top 4 qualified
+2005	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Atlético 3-1, 0-2 Botafogo: Botafogo qualified due to better 1st phase record
+2005	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Treze 3-0, 2-1 Botafogo
+2005	B	table	all	8	1	0	-	-	-	-	-	-	-	-	second stage, eight clubs once, top 4 qualified
+2005	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Treze 1-0, 1-1 Nacional/P; Campinense 1-0, 0-0 Botafogo
+2005	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Treze 3-1, 3-0 Campinense
+2005	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	A+B	F1.w1!=F2.w1	Treze are the 2005 champions since they won both stages
+2006	A	table	all	9	1	0	-	-	-	-	-	-	-	-	first stage, nine clubs once, top 4 qualify
+2006	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	*	-	Treze 3-3, 2-2 Nacional/P: Treze qualified due to better overall record
+2006	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	*	-	Botafogo 1-0, 1-2 Treze: Treze stage champions due to better overall record
+2006	B	table	all	9	1	0	-	-	-	-	-	-	-	-	second stage, nine clubs once, top 4 qualify
+2006	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	better	*	-	Botafogo qualified due to better overall campaign after 1-0, 1-2
+2006	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	*	-	Botafogo 2-0, 2-3 Treze: Botafogo stage champions on goal difference
+2006	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	*	F1.w1!=F2.w1	winners are finalists; if Treze wins, no Final needed. Botafogo 2-1, 1-2 Treze
 2007	A	table	all	10	1	0	-	-	-	-	-	-	-	-	the ten clubs play each other once, top 4 to the semi-finals
 2007	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Campinense v Sousa, Esporte v Nacional de Patos; better campaign plays for equal results
 2007	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	better	A	-	Nacional de Patos beat Sousa by a better group campaign after 2-2
@@ -6,6 +34,22 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2007	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	better	B	-	Sousa v Treze, Atlético Cajazeirense v Nacional de Patos
 2007	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	B	-	Atlético Cajazeirense beat Treze by a better group campaign after 3-3
 2007	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	A+B	F1.w1!=F2.w1	turn winners meet in two games unless one club won both
+2008	A	table	all	10	1	0	-	-	-	-	-	-	-	-	first stage, ten clubs once, top 4 to stage semifinals
+2008	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Queimadense 1-2, 2-4 Sousa; Treze 1-1, 2-1 Campinense
+2008	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Treze 2-1, 0-0 Sousa: Treze win First Stage
+2008	B	table	all	10	1	0	-	-	-	-	-	-	-	-	second stage, ten clubs once, top 4 to stage semifinals
+2008	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Botafogo 2-4, 1-0 Sousa; Nacional 2-4, 1-4 Campinense
+2008	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Campinense 2-0, 0-0 Sousa: Campinense win Second Stage
+2008	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	A+B	F1.w1!=F2.w1	league finals: Treze 0-3, 0-2 Campinense
+2009	A	table	all	8	1	0	-	-	-	-	-	-	-	-	first stage, eight clubs once, top 4 to stage semifinals
+2009	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Sousa 1-0, 1-1 Nacional; Treze 2-0, 1-2 Campinense
+2009	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Sousa 2-1, 1-0 Treze: Sousa win First Stage
+2009	B	table	all	8	1	0	-	-	-	-	-	-	-	-	second stage, eight clubs once, top 4 to stage semifinals
+2009	S2	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Campinense 2-3, 1-3 Sousa; Queimadense 0-2, 1-0 Treze
+2009	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	B	-	Sousa 2-0, 0-2 Treze: Treze wins due to better First Phase campaign
+2009	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	A+B	F1.w1!=F2.w1	league finals: Sousa 1-1, 2-1 Treze
+2010	A	table	all	10	2	0	-	-	-	-	-	-	-	-	ten clubs home and away; top 4 to the final stage, last 2 relegated
+2010	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	final stage of four, home and away; the winner is champion
 2011	A	table	all	10	2	0	-	-	-	-	-	-	-	-	round-robin home and away, bottom two relegated, top 4 to play-off
 2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	best records in the first stage are higher seeded, advancing in case of a draw
 2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	best records in the first stage advance in case of a draw

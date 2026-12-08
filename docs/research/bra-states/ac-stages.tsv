@@ -6,6 +6,13 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2005	T1	table	all	6	1	0	-	-	-	-	-	-	-	-	Francisco Euzébio Trophy - Winners are Finalists
 2005	T2	table	all	6	1	0	-	-	-	-	-	-	-	-	Eliézio Pinheiro Mansour Trophy - Winners are Finalists
 2005	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Rio Branco 1-1 Adesg, Rio Branco 0-0 Adesg; Rio Branco champions
+2006	A	table	all	4+4	1	0	-	-	-	-	-	-	-	-	First Stage, Group A and Group B, 3 rounds, top 2 qualified
+2006	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	first	usual	A^	-	Rio Branco 2-1 Independência, Adesg 3-2 Andirá
+2006	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	first	pens	A^	-	Rio Branco 1-1 Adesg (pen. 7-8)
+2006	B	table	A.a1-4,A.b1-4	4+4	0	1	-	-	-	-	-	-	-	-	Second Stage: 4 rounds, group A plays group B
+2006	S2	ties	B.b1,B.a2,B.b2,B.a1	-	-	-	-	-	1	listed	first	usual	B^	-	Adesg 4-0 Vasco da Gama, Independência 1-0 Rio Branco
+2006	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	first	usual	B^	-	Adesg 3-0 Independência
+2006	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	If Adesg wins, no Final needed
 2007	T1	table	all	7	1	0	-	-	-	-	-	-	-	-	Winners are finalists, 6 matches each
 2007	T2	table	all	7	1	0	-	-	-	-	-	-	-	-	Winners are finalists, 6 matches each
 2007	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	no final: Rio Branco won both
@@ -30,9 +37,30 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2017	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	First Stage, 7 matches each, Rio Branco campeão do 1º Turno
 2017	T2	table	T1.1-6	6	1	0	-	-	-	-	-	-	-	-	Second Stage, 6 clubs, 5 matches each, Atlético campeão do 2º Turno
 2017	F	ties	T1.1,T2.1	-	-	-	-	-	2	listed	better	usual	*	T1.1!=T2.1	Rio Branco 1-0 Atlético, Atlético 3-1 Rio Branco
+2019	A	table	all	5+5	0	1	-	-	-	-	-	-	-	-	1º turno: grupo A contra o grupo B; 5 matches each
+2019	S1	ties	A.a1,A.a2,A.b1,A.b2	-	-	-	-	-	1	listed	first	pens	A^	-	Atlético 2-2 Independência [Pen 4-2]; Galvez 3-2 Plácido de Castro
+2019	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	first	pens	A^	-	Atlético 1-1 Galvez [Pen 4-5]
+2019	B	table	A.a1-5,A.b1-5	5+5	1	0	-	-	-	-	-	-	-	-	2º Turno dentro do próprio grupo; 4 matches each
+2019	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	first	usual	B^	-	Atlético 1-0 Galvez, Vasco da Gama 0-1 Rio Branco
+2019	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	first	pens	B^	-	Atlético 0-0 Rio Branco [Pen 4-3]
+2019	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	second	pens	*	F1.w1!=F2.w1	Galvez 1-1 Atlético, Atlético 1-1 Galvez [Pen 5-4]
+2020	A	table	all	5+4	1	0	-	-	-	-	-	-	-	-	No primeiro turno, duelam dentro do grupo
+2020	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	better	pens	A^	-	melhor campanha mando; jogo único; empate: pênaltis
+2020	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	first	pens	A^	-	Atlético 0-4 Galvez; Finais dos turnos em jogo único, pênaltis
+2020	B	table	A.a1-5,A.b1-4	5+4	0	1	-	-	-	-	-	-	-	-	no segundo turno, enfrentam as equipes da outra chave
+2020	S2	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	1	listed	better	pens	B^	-	Rio Branco 2-0 Plácido de Castro, Galvez 2-1 Náuas
+2020	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	first	pens	B^	-	Rio Branco 0-2 Galvez
+2020	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	pens	*	F1.w1!=F2.w1	empate de pontos e saldo de gols do confronto: pênaltis
 2021	A	table	all	9	1	0	-	-	-	-	-	-	-	-	Primeira Fase, 8 matches each, top 4
 2021	B	table	A.1-4	4	1	0	-	-	-	-	-	-	-	-	Segunda Fase, 3 matches each, no points carried
 2021	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	SC Humaitá 1-0 Rio Branco, then Rio Branco v SC Humaitá
+2022	A	table	all	6+5	1	0	-	-	-	-	-	-	-	-	1º Turno: dois grupos, jogam entre si em turno único
+2022	C	table	A.a1-3,A.b1-3	6	1	0	-	-	-	-	-	-	-	-	três melhores de cada grupo; hexagonal (Grupo C) em turno único
+2023	A	table	all	6+5	1	0	-	-	-	-	-	-	-	-	No 1º Turno jogam entre si no respectivo grupo
+2023	C	table	A.a1-3,A.b1-3	6	1	0	-	-	-	-	-	-	-	-	três melhores de cada grupo; Hexagonal (Grupo C) em turno único
+2024	A	table	all	6+5	1	0	-	-	-	-	-	-	-	-	Art. 6: grupo A com 6, grupo B com 5, jogarão entre si
+2024	P	ties	A.a5,A.b4	-	-	-	-	-	1	listed	first	pens	A^	-	Art. 8: 5º do Grupo A vs 4º do Grupo B, jogo único, pênaltis
+2024	C	table	A.a1-3,A.b1-3	6	1	0	-	-	-	-	-	-	-	-	Art. 7: grupo C, zero pontos; maior número de pontos campeã
 2025	A	table	all	8	1	0	-	-	-	-	-	-	-	-	Art. 6: pontos corridos; 1º a 4º à 2ª fase; 7 matches each
 2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	pens	A	-	Art. 7: jogo único, pênaltis; 1º vs 4º, 2º vs 3º
 2025	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	first	pens	A	-	Final: única partida, pênaltis; Galvez 1-3 Independência

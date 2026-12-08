@@ -71,3 +71,12 @@ Each row has a `clubs:` or `down:` note. The second-source check agrees with all
 4. Home side of the final by all matches (`*`) in pb 2023, 2024 and 2026. Recommended: yes, the rows move to done.
 5. A second pass on the rows with no page when rsssfbrasil.com answers again. Recommended: yes.
 6. Third-place matches that give only a Copa do Brasil place (se 2026, sc 2026): leave them out. Recommended: yes.
+
+## Build of 8 December 2026 (G5)
+
+- The 16 states reach the game: `make_bra_formats.py` reads `ALL_STATES` and `season_bra_champ.c` knows all 24 (fault F415).
+- Second pass (decision 5) with rsssfbrasil.com answering again: al, se, rn, pb, mt, ms, ma, es, df, rs, ac and to.
+- Five rows that the research read but the engine cannot play are open with the engine reason; their stages are in
+  `bra-states/engine-blocked.tsv` (sc 2026 bonus points; rn 2016, pi 2013, pi 2015 level et-better; ms 2011 better club
+  through with the second leg drawn by lot).
+- All 24 states before: 159 done, 245 level, 4 part, 216 open. After: 169 done, 262 level, 4 part, 189 open of 624.

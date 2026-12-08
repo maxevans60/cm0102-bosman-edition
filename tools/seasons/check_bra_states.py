@@ -14,6 +14,7 @@ Exit 0: no fault.
 import csv
 import os
 import re
+import unicodedata
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,8 +29,8 @@ STATES = {
     "rs": ("bra_reg_gaucho", "Gaúcho"), "pr": ("bra_reg_parana", "Paranaense"), "ba": ("bra_reg_bahia", "Baiano"),
     "pe": ("bra_reg_pern", "Pernambucano"), "ce": ("bra_reg_northeast", "Cearense"),
 }
-# The other 16 states, researched for 0.8.3 (issue 191). The checker reads them; make_bra_formats.py does not
-# (it reads STATES only), so their rows do not reach the game until the build round moves them into STATES.
+# The other 16 states, researched for 0.8.3 (issue 191). make_bra_formats.py reads ALL_STATES, so their rows reach the
+# game (season_bra_champ.c STATE lists all 24).
 MORE_STATES = {
     "sc": ("bra_reg_santa", "Catarinense"), "mt": ("bra_reg_central", "Mato-Grossense"),
     "go": ("bra_reg_goias", "Goiano"), "pa": ("bra_reg_north", "Paraense"), "rn": ("new", "Potiguar"),
@@ -41,6 +42,7 @@ ALL_STATES = {**STATES, **MORE_STATES}
 ROW_COLUMNS = ["row", "year", "clubs", "status", "reason", "champion", "down", "matches", "src", "note"]
 STAGE_COLUMNS = ["year", "stage", "kind", "from", "groups", "in", "out", "carry", "bonus", "legs", "pair", "home",
                  "level", "rank", "when", "ev"]
+GROUP_COLUMNS = ["year", "stage", "group", "clubs"]      # <uf>-groups.tsv (0.8.3): the groups that the page names
 STATUS = ("done", "level", "part", "open")
 KINDS = ("table", "ties")
 PAIR = ("listed", "best")
@@ -292,14 +294,69 @@ def rules_rows(uf):
                 r["comp"] == f"{word} state championship" and int(r["real_season"]) <= LAST_YEAR]
 
 
+# Words that say what kind of club it is, not which: left out when a name of the page meets a name of the game.
+NAME_STOP = {"ec", "fc", "sc", "ac", "cr", "ce", "se", "ad", "aa", "ca", "cs", "ff", "esporte", "clube", "club",
+             "futebol", "sport", "sociedade", "esportiva", "associacao", "atletica", "de", "do", "da", "dos", "das", "e"}
+
+
+def name_key(text):
+    """A club name as the game compares it (season_bra_form_name_group): ASCII, lower case, the words of NAME_STOP and a
+    state code in brackets left out, the words joined by one space."""
+    t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"\([a-z]{2}\)", " ", t)
+    return " ".join(w for w in re.findall(r"[a-z0-9]+", t) if w not in NAME_STOP)
+
+
+def groups_of(uf):
+    """{year: [line]} of <uf>-groups.tsv, or {} when the state has none."""
+    path = os.path.join(FOLDER, f"{uf}-groups.tsv")
+    out = {}
+    for g in read(path, GROUP_COLUMNS) if os.path.exists(path) else []:
+        out.setdefault(g["year"], []).append(g)
+    return out
+
+
+def check_groups(r, stages_in, lines):
+    """The faults of the named groups of a row: the first stage, a table of all clubs in groups; each group once, at most
+    its size of names, each name once in the row (by its key)."""
+    if not lines:
+        return []
+    if r["status"] == "open":
+        return ["an open row has no named groups"]
+    a = stages_in[0] if stages_in else None
+    if not a or a["kind"] != "table" or a["from"] != "all" or "+" not in a["groups"]:
+        return ["named groups: the first stage must be a table of all clubs in groups"]
+    sizes, seen, keys, faults = group_sizes(a["groups"]), set(), set(), []
+    for g in lines:
+        if g["stage"] != a["stage"] or len(g["group"]) != 1 or not "a" <= g["group"] < chr(97 + len(sizes)) or g["group"] in seen:
+            faults.append(f"named groups: stage {g['stage']} group {g['group']!r}")
+            continue
+        seen.add(g["group"])
+        names = [x.strip() for x in g["clubs"].split(";")]
+        if not all(names) or len(names) > sizes[ord(g["group"]) - 97]:
+            faults.append(f"named groups: group {g['group']}: {len(names)} names for {sizes[ord(g['group']) - 97]} places")
+        for x in names:
+            k = name_key(x)
+            if not k or k in keys:
+                faults.append(f"named groups: name {x!r} (key {k!r}) is empty or twice")
+            keys.add(k)
+    if "groups named" not in r["note"]:
+        faults.append("note: 'groups named by the page' and its rule, if any")
+    return faults
+
+
 def check_state(uf):
     rows = read(os.path.join(FOLDER, f"{uf}-rows.tsv"), ROW_COLUMNS)
     stages = read(os.path.join(FOLDER, f"{uf}-stages.tsv"), STAGE_COLUMNS)
+    named = groups_of(uf)
     faults = []
     want = {r["id"]: r for r in rules_rows(uf)}
     if [r["row"] for r in rows] != list(want):
         faults.append(f"{uf}: the rows are not {list(want)[0]} to {list(want)[-1]} in order")
     years = {r["year"] for r in rows}
+    for y in named:
+        if y not in years:
+            faults.append(f"{uf} {y}: named groups of a year with no row")
     for s in stages:
         if s["year"] not in years:
             faults.append(f"{uf} {s['year']}: a stage of a year with no row")
@@ -308,6 +365,8 @@ def check_state(uf):
         if w and w["real_season"] != r["year"]:
             faults.append(f"{uf} {r['year']}: {r['row']} is {w['real_season']}")
         faults += [f"{uf} {r['year']}: {x}" for x in check_row(r, [dict(s) for s in stages if s["year"] == r["year"]])]
+        faults += [f"{uf} {r['year']}: {x}" for x in check_groups(r, [s for s in stages if s["year"] == r["year"]],
+                                                                     named.get(r["year"], []))]
         if w and r["status"] != "open":
             down = len(expand(r["down"])) if r["down"] != "-" else 0
             if w["clubs"] != "unknown" and w["clubs"] != r["clubs"] and "clubs:" not in r["note"]:
@@ -368,6 +427,16 @@ def self_test():
     assert any("condition of its own" in x for x in run({"matches": "132", "down": "-"}, a, b, fin, g2))
     g3 = dict(f, stage="G", rank="F", **{"from": "A.1,B.2"})
     assert any("counts a stage with a condition" in x for x in run({"matches": "132", "down": "-"}, a, b, fin, g3))
+    assert name_key("Rio Branco FC (AC)") == "rio branco" and name_key("São Raimundo EC") == "sao raimundo"
+    gr = dict(a, groups="6+6", out="1", **{"in": "0"})
+    gl = [{"year": "2014", "stage": "A", "group": "a", "clubs": "Rio Branco ; Vasco"},
+          {"year": "2014", "stage": "A", "group": "b", "clubs": "Atlético"}]
+    nr = dict(row, note="groups named by the page")
+    assert check_groups(nr, [gr], gl) == []
+    assert check_groups(dict(row), [gr], gl)
+    assert check_groups(nr, [a], gl)
+    assert check_groups(nr, [gr], gl + [dict(gl[1], group="c")])
+    assert check_groups(nr, [gr], [dict(gl[0], clubs="Vasco ; Vasco EC")])
     print("self-test ok")
 
 

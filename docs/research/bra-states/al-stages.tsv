@@ -1,4 +1,32 @@
 year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2003	A	table	all	8	2	0	-	-	-	-	-	-	-	-	14 rounds, top four qualified, CSA last and relegated
+2003	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	CRB 3-1 Corinthians, Corinthians 2-1 CRB; Bom Jesus 2-2 ASA, ASA 2-1
+2003	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	CRB 1-4 ASA, ASA 1-2 CRB; ASA are the 2003 champions
+2007	A	table	all	10	2	0	-	-	-	-	-	-	-	-	Copa Alagoas, 18 rounds; Coruripe first stage winners; CSE relegated
+2007	B	table	A.1-6	6	2	0	-	-	-	-	-	-	-	-	Copa Maceió hexagonal of the first six, ten rounds
+2007	F	ties	A.1,B.1	-	-	-	-	-	2	listed	first	usual	-	A.1!=B.1	first stage winners are already qualified to Championship Decision
+2008	A	table	all	4+5	2	0	-	-	-	-	-	-	-	-	First Stage, Group A and Group B, home and away
+2008	S1	ties	A.b1,A.a2,A.a1,A.b2	-	-	-	-	-	2	listed	first	usual	A^	-	ASA 3-0 Igaci, Igaci 1-1 ASA; CSA 1-2 Corinthians, Corinthians 1-0 CSA
+2008	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	listed	better	usual	A^	-	ASA 1-2 Corinthians, Corinthians 0-3 ASA
+2008	B	table	A.a1-4,A.b1-5	4+5	1	1	-	-	-	-	-	-	-	-	Second Stage: 8 matches each, tables by group
+2008	S2	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	listed	better	better	B^	-	CRB 1-1 ASA, ASA 2-2 CRB; ASA (group winners) in the final
+2008	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	listed	better	usual	B^	-	CSA 3-0 ASA, ASA 1-2 CSA
+2008	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	second	usual	*	F1.w1!=F2.w1	ASA 1-2 CSA, CSA 2-2 ASA; CSA champions
+2009	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	First Stage - First Phase: groups of 5, 8 matches each
+2009	S1	ties	A.b1,A.a2,A.a1,A.b2	-	-	-	-	-	2	listed	better	better	A^	-	Ipanema 3-1 ASA, ASA 3-1 Ipanema; ASA in the final
+2009	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	listed	second	usual	A^	-	ASA 1-2 Corinthians, Corinthians 1-2 ASA (ASA campeão do 1º turno)
+2009	B	table	A.a1-5,A.b1-5	5+5	0	2	-	-	-	-	-	-	-	-	Second Stage: 10 matches each, group A against group B
+2009	S2	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	listed	better	usual	B^	-	Coruripe 1-0 Corinthians, Corinthians 1-2 Coruripe; ASA 1-0, 2-1 Igaci
+2009	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	listed	better	better	B^	-	Coruripe 0-0 ASA, ASA 2-2 Coruripe (ASA campeão do 2o. turno)
+2009	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	ASA champions of both turns; no final
+2010	A	table	all	10	2	0	-	-	-	-	-	-	-	-	18 rounds; Murici finalists; União and Penedense relegated
+2010	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Corinthians 1-2 Murici, Murici 2-1; Coruripe 0-3 ASA, ASA 2-3
+2010	P	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	ASA 3-2 Murici, Murici 0-1 ASA; ASA win Second Stage
+2010	F	ties	A.1,P.w1	-	-	-	-	-	2	listed	second	usual	-	A.1!=P.w1	league finals: Murici 2-0 ASA, ASA 1-2 Murici
+2011	A	table	all	10	2	0	-	-	-	-	-	-	-	-	1a Fase home and away, the 4 best to the 2a Fase
+2011	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Corinthians 2-5 ASA, 1-1; Murici 4-2 Coruripe, Coruripe 3-1 Murici
+2011	P	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Coruripe 1-0 ASA, ASA 1-0 Coruripe, penalties 5-6
+2011	F	ties	A.1,P.w1	-	-	-	-	-	2	listed	second	usual	-	A.1!=P.w1	final between the 1a Fase and 2a Fase champions: ASA 6-2, 4-3
 2012	A	table	all	10	1	0	-	-	-	-	-	-	-	-	first round, nine matches each, top four to the semi-finals
 2012	S1	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Murici 1-1 CRB, CRB 5-0 Murici at the Rei Pelé
 2012	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	et-pens	A	-	CRB 2-2 ASA, Geovani 108', penalties 4-2
@@ -12,11 +40,22 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2014	B	table	@.1,A.1,A.5,A.2,A.8,@.2,A.3,A.4,A.7,A.6	5+5	0	2	-	-	-	-	-	-	-	-	Copa Maceió: two groups of 5, group against group twice
 2014	S	ties	B.a1,B.a2,B.b1,B.b2	-	-	-	-	-	2	listed	better	better	B	-	CRB 2-0 ASA, CRB 0-2 ASA: CRB through, no shoot-out
 2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	B	-	Coruripe 2-1 CRB, CRB 0-0 Coruripe at the Rei Pelé
+2016	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	First Stage: 10 matches each, group A against group B
+2016	B	table	A.a1-3,A.b1-3	6	1	0	-	-	-	-	-	-	-	-	Os 3 primeiros por grupo passam à Segunda Fase; hexagonal once
+2016	R	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	Relegation tournament: os 2 últimos são rebaixados
+2016	S	ties	B.1,B.4,B.2,B.3	-	-	-	-	-	2	listed	better	usual	B	-	Murici 2-2 CSA, CSA 2-1 Murici; CRB 2-0 Coruripe, Coruripe 1-0 CRB
+2016	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	better	usual	B	-	CRB 2-0 CSA (first leg)
 2017	A	table	all	5+5	0	2	-	-	-	-	-	-	-	-	each team plays the other group twice, 10 games each
 2017	H	table	A.a1-3,A.b1-3	6	1	0	-	-	-	-	-	-	-	-	Hexagonal: each team plays the others once, top four on
 2017	R	table	A.a4-5,A.b4-5	4	2	0	-	-	-	-	-	-	-	-	four teams play each other twice, bottom two relegated
 2017	S	ties	H.1,H.4,H.2,H.3	-	-	-	-	-	2	listed	better	usual	H	-	1 vs. 4, 2 vs. 3, over two legs on aggregate
 2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	better record over first phase, hexagonal, semi-finals hosts second leg
+2018	A	table	all	9	1	0	-	-	-	-	-	-	-	-	nine clubs, eight matches each, top four on, two relegated
+2018	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Coruripe v CRB 1-2, 0-2; ASA v CSA 1-0, 1-2
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	CSA 0-1 CRB, CRB 0-2 CSA at the Rei Pelé
+2019	A	table	all	8	1	0	-	-	-	-	-	-	-	-	8 times em turno único, quatro melhores avançam, último rebaixado
+2019	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	persistindo a igualdade na Semifinal avança o time de melhor campanha
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	na Final o título é decidido na disputa de pênaltis
 2021	A	table	all	9	1	0	-	-	-	-	-	-	-	-	9 clubs, eight matches each, top four on, bottom two down
 2021	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Aliança 0-1 CRB, CRB 2-1 Aliança at the Rei Pelé
 2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	tied 1-1 on aggregate, CSA won on penalties
@@ -26,6 +65,12 @@ year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
 2023	A	table	all	8	1	0	-	-	-	-	-	-	-	-	single round-robin, top four to the semi-finals, bottom team relegated
 2023	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	best overall performance hosts second leg; tied: penalty shoot-out
 2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	best overall performance hosts second leg; tied: penalty shoot-out
+2024	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, top four qualified, Cruzeiro relegated
+2024	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Murici 1-2 CRB, CRB 3-0; CSE 1-1 ASA, ASA 2-0
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	ASA 0-1 CRB, CRB 3-1 ASA at the Rei Pelé
+2025	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, top four qualified, Igaci relegated
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	ASA 1-0 CSA, CSA 1-0 ASA, penalties 2-3
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	ASA 2-2 CRB, CRB 2-1 ASA
 2026	A	table	all	8	1	0	-	-	-	-	-	-	-	-	single round-robin, top four to the semi-finals, bottom team relegated
 2026	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	best overall performance hosts second leg; tied: penalty shoot-out
 2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	best overall performance hosts second leg; tied: penalty shoot-out

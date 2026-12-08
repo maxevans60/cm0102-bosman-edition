@@ -700,7 +700,40 @@ static void test_waves(void) {
     CHECK(l.apart[3] >> 2 & 1 && !(l.apart[3] >> 1 & 1));    /* the losers of 1 by their tie */
 }
 
+/* Named groups (0.8.3): the keys, the meeting of names and the deal. */
+static void test_named(void) {
+    char k[64];
+    season_bra_form_name_key("Rio Branco FC (AC)", k, sizeof k);
+    CHECK(!strcmp(k, "rio branco"));
+    season_bra_form_name_key("S\xe3o Raimundo EC", k, sizeof k);
+    CHECK(!strcmp(k, "sao raimundo"));
+    season_bra_form_name_key("Associa\xe7\xe3o Atl\xe9tica Ponte Preta", k, sizeof k);
+    CHECK(!strcmp(k, "ponte preta"));
+    CHECK(season_bra_form_name_meets("nacional", "nacional") == 2);
+    CHECK(season_bra_form_name_meets("nacional", "nacional fast") == 1);
+    CHECK(season_bra_form_name_meets("fast", "nacional fast") == 1);
+    CHECK(season_bra_form_name_meets("fast nacional", "nacional fast") == 0);
+    CHECK(season_bra_form_name_meets("", "nacional") == 0);
+
+    BraStage s;
+    memset(&s, 0, sizeof s);
+    s.kind = BRA_TABLE, s.all = 1, s.groups = 2, s.size[0] = 3, s.size[1] = 3;
+    char keys[6][64] = {"a1", "nacional fast", "c3", "nacional", "e5", "f6"};
+    int g[6];
+    season_bra_form_deal(&s, 6, (const char (*)[64])keys, g);        /* no names: a b b a a b, the deal of 0.7.4 */
+    CHECK(g[0] == 0 && g[1] == 1 && g[2] == 1 && g[3] == 0 && g[4] == 0 && g[5] == 1);
+    s.named = "nacional;f6|a1";
+    season_bra_form_deal(&s, 6, (const char (*)[64])keys, g);
+    /* the same key first (club 3, not club 1, takes "nacional"), then the others over the free places */
+    CHECK(g[3] == 0 && g[5] == 0 && g[0] == 1);
+    CHECK(g[1] == 0 && g[2] == 1 && g[4] == 1);
+    s.named = "fast|c3;e5;f6;a1";           /* more names than places: group b takes three of them */
+    season_bra_form_deal(&s, 6, (const char (*)[64])keys, g);
+    CHECK(g[1] == 0 && g[2] == 1 && g[4] == 1 && g[5] == 1 && g[0] == 0 && g[3] == 0);
+}
+
 int main(void) {
+    test_named();
     test_waves();
     test_tie_days();
     test_overall();

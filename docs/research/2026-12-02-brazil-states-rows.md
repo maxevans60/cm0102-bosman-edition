@@ -47,6 +47,23 @@ A first stage is always a table, in most rows of `all`. When clubs enter later, 
 
 The game plays the stages in the order of the file, except that stages which can share no club and need nothing of each other start together (F122, `season_bra_form_wave` in `season_bra_form.h`): in the Carioca from 2021 the Taça Rio (`T` of `A.5-8`) starts with the semi-finals (`S` of `A.1-4`), and the two finals start together. A stage needs every stage that its `from`, `when`, `carry`, `bonus` and `rank` read, and `*` reads every stage before it. Write the stages in the order in which they were played, and for a stage that ran alongside another one, use references that keep the clubs of the two apart (`A.1-4` and `A.5-8`).
 
+## Named groups (0.8.3, issue 191)
+
+When the page names the clubs of each group of the first stage and gives no rule for them, write the stage as usual
+(a table of `all` with `groups` such as `5+5`) and add the groups to `<uf>-groups.tsv`:
+
+| Column | Value |
+|---|---|
+| `year` | the year of the row |
+| `stage` | the first stage's id |
+| `group` | `a` for the first group, `b`, ... |
+| `clubs` | the club names as the page gives them, separated by ` ; ` |
+
+The row's note says `groups named by the page`. The game puts each club of its field whose name meets a name of the
+list in that group, and deals the other clubs of the field over the free places as it does for any group stage. A
+name meets a game name when its words (ASCII, lower case, without words such as EC, FC, Esporte, Clube, de and a state
+code in brackets) stand in the same order in the game's name. Only the first stage can have named groups.
+
 ## References
 
 | Reference | Meaning |
