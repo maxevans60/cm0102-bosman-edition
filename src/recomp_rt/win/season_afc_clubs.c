@@ -4,7 +4,10 @@
  * 2002-03, 2009 to 2012, 2021 and 2022 with the qualifying pages). The year of a row is the object's (the start year of
  * the season). The clubs of a nation are in the order of their places: the group or league stage first, then the later
  * round of the qualifying before the earlier one, in the order of the page. A disqualified club of 2006 and 2007 has no
- * place (the page's form). 2021 and 2022: the entrants before the withdrawals (the form of the row). */
+ * place (the page's form). 2021 and 2022: the entrants before the withdrawals (the form of the row). 0.8.3 (F420): the two
+ * play-off clubs of Thailand of 2021, 2022 and 2023-24 in the order of the real ties (season_club_chain_rows.c pairs them
+ * in the order of the places); Japan 2026-27: the first three of J1 2025, the special season's champion, then the ACL Two
+ * holder (r7-afc.md item 8). */
 #include "season_afc_clubs.h"
 
 #include <string.h>
@@ -115,14 +118,14 @@ static const struct { char cup; int year; const char *clubs; } rows[] = {
                "IRN Persepolis;Tractor;Esteghlal;Foolad|UAE Sharjah;Al-Ahli Dubai;Al-Wahda;Al-Ain|"
                "IRQ Al-Shorta;Al-Zawraa;Al-Quwa|UZB Pakhtakor;AGMK|JOR Al-Wehdat|IND FC Goa|TJK Istiklol|"
                "CHN Jiangsu;Guangzhou;Beijing Guoan;Shanghai Port|JPN Kawasaki;Gamba;Nagoya;Cerezo|"
-               "KOR Jeonbuk;Ulsan;Pohang;Daegu|THA BG Pathum;Port FC;Chiangrai;Ratchaburi|"
+               "KOR Jeonbuk;Ulsan;Pohang;Daegu|THA BG Pathum;Port FC;Ratchaburi;Chiangrai|"
                "AUS Sydney FC;Melbourne City;Brisbane Roar|PHI Ceres;Kaya|VIE Viettel|MAS Johor|SIN Tampines|"
                "HKG Kitchee|MYA Shan United"},
     {'A', 2021, "QAT Al-Sadd;Lekhwiya;Al-Rayyan;Gharafa|KSA Al-Hilal;Al-Faisaly;Al-Shabab;Al-Taawoun|"
                "IRN Foolad;Sepahan|UAE Al-Jazira;Al-Ahli Dubai;Baniyas;Sharjah|IRQ Al-Quwa;Al-Zawraa|"
                "UZB Pakhtakor;Nasaf|JOR Al-Wehdat|IND Mumbai City|TJK Istiklol|TKM Ahal|SYR Al-Jaish|"
                "CHN Shandong;Shanghai Port;Guangzhou;Changchun|JPN Kawasaki;Urawa;Yokohama Marinos;Kobe|"
-               "KOR Jeonbuk;Jeonnam;Ulsan;Daegu|THA BG Pathum;Chiangrai;Buriram;Port FC|"
+               "KOR Jeonbuk;Jeonnam;Ulsan;Daegu|THA BG Pathum;Chiangrai;Port FC;Buriram|"
                "AUS Melbourne City;Sydney FC;Melbourne Victory|PHI Ceres;Kaya|VIE Hoang Anh|MAS Johor|SIN Lion City|"
                "HKG Kitchee|MYA Shan United"},
     {'A', 2023, "KSA Al-Hilal;Al-Ittihad;Al-Fayha;Al-Nassr|IRN Persepolis;Nassaji;Sepahan;Tractor|"
@@ -130,7 +133,7 @@ static const struct { char cup; int year; const char *clubs; } rows[] = {
                "UAE Al-Ain;Sharjah;Al-Ahli Dubai|JOR Al-Faisaly;Al-Wehdat|TJK Istiklol|IRQ Al-Quwa|TKM Ahal|"
                "IND Mumbai City|BAN Bashundhara|OMA Al-Seeb|KOR Ulsan;Jeonbuk;Pohang;Incheon|"
                "JPN Yokohama Marinos;Kofu;Kawasaki;Urawa|CHN Wuhan Three;Shandong;Zhejiang;Shanghai Port|"
-               "THA Buriram;Bangkok University;BG Pathum;Port FC|HKG Kitchee;Lee Man;Rangers|VIE Hanoi T&T;Haiphong|"
+               "THA Buriram;Bangkok University;Port FC;BG Pathum|HKG Kitchee;Lee Man;Rangers|VIE Hanoi T&T;Haiphong|"
                "PHI Kaya|MAS Johor|AUS Melbourne City|SIN Lion City|IDN Bali United"},
     {'A', 2024, "UAE Al-Ain;Al-Wasl;Al-Ahli Dubai|KSA Al-Hilal;Al-Nassr;Al-Ahli Jeddah|QAT Al-Sadd;Al-Rayyan;Gharafa|"
                "IRN Persepolis;Esteghlal;Sepahan|UZB Pakhtakor|IRQ Al-Shorta|JPN Kobe;Kawasaki;Yokohama Marinos|"
@@ -142,7 +145,7 @@ static const struct { char cup; int year; const char *clubs; } rows[] = {
                "THA Buriram;Bangkok University|AUS Melbourne City|MAS Johor"},
     {'A', 2026, "KSA Al-Ahli Jeddah;Al-Nassr;Al-Hilal;Al-Qadsiah;Al-Ittihad|"
                "UAE Al-Ain;Al-Ahli Dubai;Al-Wasl;Al-Jazira|QAT Al-Sadd;Gharafa;Al-Shamal|IRN Esteghlal;Tractor|"
-               "UZB Neftchi;Pakhtakor|IRQ Al-Quwa|JOR Al-Hussein|JPN Kashima;Kobe;Kashiwa;Kyoto;Gamba|"
+               "UZB Neftchi;Pakhtakor|IRQ Al-Quwa|JOR Al-Hussein|JPN Kashima;Kashiwa;Kyoto;Kobe;Gamba|"
                "KOR Jeonbuk;Daejeon;Pohang;Gangwon|THA Buriram;Port FC;Ratchaburi|CHN Shanghai Port;Beijing Guoan|"
                "AUS Newcastle;Adelaide United|MAS Johor|VIE Cong An"},
     {'B', 2024, "KSA Al-Taawoun|QAT Al-Wakrah|IRN Tractor|UAE Sharjah|UZB Nasaf|IRQ Al-Quwa|JOR Al-Hussein;Al-Wehdat|"

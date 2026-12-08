@@ -87,6 +87,13 @@ int season_club_plan_rounds(const char *comp, const SeasonClubEdition *e, int n,
 /* The day of the second leg after the first: 7, or for one round of two legs the days of the edition. */
 int season_club_second_leg(const SeasonClubEdition *e, const SeasonClubRound *r, int count);
 
+/* The level rule of a round of two legs of comp in calendar year y (issue 193, R1 R2): *first the rule flags of the
+ * first leg (+0xd: 4 no away goals), *second those of the second leg (+0xf: 1 penalties, 2 extra time), as the
+ * Libertadores (0x4c343e..0x4c346a: 4 and 1). The Recopa Sudamericana: away goals and penalties with no extra time in
+ * 2005 to 2007 (the 2005 and 2007 regulations; 2006 inference), no away goals, extra time and penalties from 2008
+ * (2010 to 2012 by the 2011 regulation, aggregate from 2013; 2008 and 2009 inference, decision D5). */
+void season_club_two_legs(const char *comp, int y, int *first, int *second);
+
 /* The row of comp in season s with a "places:" text: the latest such row up to s, NULL when none. */
 const SeasonRule *season_club_places_row(const char *comp, int s);
 

@@ -84,6 +84,19 @@ int main(int argc, char **argv)
         return 2;
     }
 
+    /* Issue 193 R1 R2: the Recopa's level rule; every other cup keeps the Libertadores' 4 and 1. */
+    {
+        static const struct { const char *comp; int y, first, second; } want[] = {
+            {"recopa", 2004, 4, 1}, {"recopa", 2005, 0, 1}, {"recopa", 2007, 0, 1}, {"recopa", 2008, 4, 3},
+            {"recopa", 2013, 4, 3}, {"recopa", 2027, 4, 3}, {"sudamericana", 2006, 4, 1}, {"suruga", 2010, 4, 1}};
+        for (size_t i = 0; i < sizeof want / sizeof want[0]; i++) {
+            int a, b;
+            season_club_two_legs(want[i].comp, want[i].y, &a, &b);
+            CHECK(a == want[i].first && b == want[i].second, "%s %d: legs %d %d, want %d %d", want[i].comp, want[i].y, a,
+                  b, want[i].first, want[i].second);
+        }
+    }
+
     /* Q2: the four cups every year after the table (faults 7 and 11). */
     every_year(&sudamericana, 2027);
     every_year(&recopa, 2027);
