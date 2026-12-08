@@ -3602,6 +3602,42 @@
    "status": "fixed",
    "summary": "The Copa Sudamericana of 2002 to 2008 plays its real bracket, with the real home clubs and the Argentina v Brazil round of 16.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F422",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended now plays on, and the next Gold Cups are played.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F423",
+   "issues": [
+    239
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With changing rules on, Canadian players no longer count as foreign players at the Canadian clubs of the MLS.",
+   "version": "0.1.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F424",
+   "issues": [
+    192
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Australia Cup draws its rounds and chooses its home clubs as the real cup did.",
+   "version": "0.7.4"
   }
  ],
  "fixed_per_release": [
@@ -3670,7 +3706,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 5,
+   "fixed": 8,
    "release": "0.8.3"
   },
   {
@@ -4123,8 +4159,8 @@
   }
  ],
  "totals": {
-  "fixed": 322,
-  "found": 330,
+  "fixed": 325,
+  "found": 333,
   "open": 8,
   "test_tool": 17,
   "turbo_only": 0

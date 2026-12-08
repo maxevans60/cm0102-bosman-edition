@@ -272,6 +272,8 @@ void season_nl_path_round(uint32_t rec, int round, SeasonNlDate d, int campaign,
 
 /* Part b (season_gold_cup.c): the CONCACAF Gold Cup and the Finalissima. */
 int season_gold_cup_of(uint32_t self);           /* 1 for the Gold Cup object (by its record) in a season game */
+void season_gold_cup_loaded(uint32_t obj);       /* F422: after League::load, a stale group A count back to -1 */
+int season_gold_cup_matches_stale(int matches, int meetings, int clubs);   /* F422, pure */
 int season_gold_cup_teams(uint32_t self);        /* its teams in the edition it holds (12 or 16), else 0 */
 int season_gold_cup_groups(uint32_t self);       /* its groups: 4 in 2002, 2003 and with 16 teams, else 3 */
 int season_gold_cup_third(uint32_t self);        /* 1 when its edition has a third place match */

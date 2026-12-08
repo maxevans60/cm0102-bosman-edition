@@ -11,6 +11,12 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - In the AFC Champions League quarter-finals of 2010 to 2013, two clubs of a nation with three or more clubs left can meet, as Seongnam and Suwon did in 2010. Only a nation with exactly two clubs is kept apart.
 - ACL Two 2027/28 has the clubs of its new slot list: one direct club for each of the ten top nations of each region, and a short preliminary round.
 - The Copa Sudamericana of 2002 to 2008 plays the real bracket from the first knockout round, with the real home club of each first leg. From 2005 to 2007 the round of 16 has four Argentina v Brazil ties, and in 2007 and 2008 two clubs of one nation in the semi-finals meet there.
+- A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended plays on: the group of three teams finishes when the game is loaded, and the next Gold Cups are played.
+- With changing rules on, Canadian players no longer count as foreign players at Toronto FC (from 2007), Vancouver Whitecaps (from 2011) and CF Montréal (from 2012). They still count as foreign at the clubs in the United States.
+- The Recopa Sudamericana uses the rules of each edition: away goals and no extra time from 2005 to 2007, extra time and no away goals from 2008. Before, every edition went straight to penalties.
+- The Australia Cup draws as the real one did: from 2014 to 2019 the top four A-League clubs each meet a state club in the round of 32, and in 2021 the first two rounds are drawn in four zones. A state club plays at home against an A-League club, and Wellington Phoenix and Auckland FC always play away.
+- The A-League play-off for the Australia Cup pairs 9th v 12th and 10th v 11th (2025: 10th v 13th and 11th v 12th), at the higher-placed club in 2021 and 2022 and at a neutral ground from 2023. Some Australia Cup rounds moved to their real days, and the 2026 Victorian play-off takes two Victorian clubs.
+- The 2007/08 A-League grand final is played at a neutral ground, as it was at the Sydney Football Stadium.
 
 ## 0.8.2 (pre-release)
 
