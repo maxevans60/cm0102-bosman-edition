@@ -32,4 +32,13 @@ void season_cup_forms_day(void);
 int season_cup_forms_news_edition(const char *file, int s);
 int season_cup_forms_starting(void);
 
+/* 0.8.3 (issue 173): the age tie-break of the Taça da Liga groups (season_cup_ages.c). */
+void season_cup_ages_reset(void);
+int season_cup_ages_needed(void);
+void season_cup_ages_match(uint32_t fixture, uint32_t md);
+void season_cup_ages_sort(uint32_t stage);
+double season_cup_ages_mean(uint32_t stage, uint32_t club);
+int season_cup_ages_write(const char *host);
+int season_cup_ages_read(const char *host);
+
 #endif

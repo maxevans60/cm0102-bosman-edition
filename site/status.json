@@ -3749,6 +3749,18 @@
   },
   {
    "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F408",
+   "issues": [
+    173
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Taça da Liga groups from 2015/16, level clubs were not ranked by the average age of their players, as the real rules say.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
    "found": "2026-12-06",
    "id": "F420",
    "issues": [
@@ -3886,7 +3898,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 15,
+   "fixed": 16,
    "release": "0.8.3"
   },
   {
@@ -4339,8 +4351,8 @@
   }
  ],
  "totals": {
-  "fixed": 336,
-  "found": 345,
+  "fixed": 337,
+  "found": 346,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0
