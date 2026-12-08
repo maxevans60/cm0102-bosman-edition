@@ -3482,6 +3482,16 @@
   {
    "fixed_in": "0.8.2",
    "found": "2026-12-07",
+   "id": "F377",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A test game could stop with an error before the Supercopa Argentina final when the cup had found no clubs.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-07",
    "id": "F378",
    "issues": [],
    "kind": "test tool",
@@ -3552,7 +3562,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 16,
+   "fixed": 17,
    "release": "0.8.2"
   },
   {
@@ -4005,8 +4015,8 @@
   }
  ],
  "totals": {
-  "fixed": 315,
-  "found": 323,
+  "fixed": 316,
+  "found": 324,
   "open": 8,
   "test_tool": 13,
   "turbo_only": 0
