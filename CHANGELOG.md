@@ -4,6 +4,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+- With inflation on, a game that starts in a later season gives each club its cash at the money level of that season. Before, clubs kept the cash of 2001 while wages and fees rose, so a rich club could not afford good players.
 - A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
 - The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.

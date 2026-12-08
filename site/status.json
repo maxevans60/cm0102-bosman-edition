@@ -3772,6 +3772,18 @@
    "version": "0.7.4"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F430",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, a later start season gives clubs their cash at the money level of that season, so they can pay the higher wages and fees.",
+   "version": "0.8.0"
+  },
+  {
    "fixed_in": "",
    "found": "2026-12-08",
    "id": "F435",
@@ -3850,7 +3862,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 12,
+   "fixed": 13,
    "release": "0.8.3"
   },
   {
@@ -4303,8 +4315,8 @@
   }
  ],
  "totals": {
-  "fixed": 333,
-  "found": 342,
+  "fixed": 334,
+  "found": 343,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0

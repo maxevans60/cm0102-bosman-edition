@@ -416,6 +416,34 @@ static void first_wages(void)
     CHECK(rd32(g_mem, NEWC + 0x0cu) == 40000 && rd32(g_mem, PEOPLE + 0x4eu) == 40000, "a later contract: no second factor");
 }
 
+/* Issue 240: the first balance from the database cash. The sites 0x59633c and 0x5963b1 (tools/recomp/inflation.py)
+ * give the cash plus its random tenth through rt_infl_income_d, as the table balance at 0x596509: every season database
+ * holds its cash at the level of 2001 (docs/research/2026-12-08-inflation-start-level.md). */
+static double first_balance(double cash, double random_part) { return rt_infl_income_d(cash + random_part); }
+
+static void first_cash(void)
+{
+    start_year = 2001;
+    date(170, 2001);
+    CHECK(first_balance(10000000.0, 480188.0) == 10480188.0 && first_balance(-24500000.0, 0.0) == -24500000.0,
+          "2001/02: the database cash");
+    for (int y = 2002; y <= INFL_LAST; y++) {
+        start_year = y;
+        date(170, y);
+        double inc = infl_factor(INFL_INCOME, y);
+        CHECK(near(first_balance(25000000.0, -1818308.0), 23181692.0 * inc, 1e-12), "a later start: the income level");
+        CHECK(near(first_balance(-4000000.0, 0.0), -4000000.0 * inc, 1e-12), "a debt too");
+        CHECK(inc >= infl_factor(INFL_WAGE, y), "the cash grows at least as much as the wages");
+    }
+    start_year = 2026;
+    date(170, 2026);
+    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 7.0,
+          "2026/27: Everton's 25m at the income level of 2026");
+    option_on = 0;
+    CHECK(first_balance(25000000.0, -1818308.0) == 23181692.0, "the option off: the database cash");
+    option_on = 1;
+}
+
 int main(void)
 {
     g_mem = calloc(1, 0xb00000);
@@ -424,6 +452,7 @@ int main(void)
     limits();
     frames();
     first_wages();
+    first_cash();
     if (!failed) printf("inflation: ok\n");
     return failed != 0;
 }
