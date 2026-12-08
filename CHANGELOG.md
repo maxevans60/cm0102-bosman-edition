@@ -9,6 +9,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
 - The National League Cup of 2026/27 plays its quarter-finals on 19 January, its semi-finals on 9 February and its final on 16 March 2027. Before, it played them on the days of 2025/26.
 - The Welsh League Cup is not played in 2026/27 and 2027/28, because the Welsh FA removed it from the calendar.
+- When you terminate the contract of a player who has a transfer offer with part-exchange players, his open offers are withdrawn first, as for a player that a computer club releases. Before, a later step of such an offer could crash the original game (issue 132).
 
 ## 0.8.2 (pre-release)
 

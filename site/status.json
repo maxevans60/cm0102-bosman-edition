@@ -3638,6 +3638,18 @@
    "status": "fixed",
    "summary": "The Welsh League Cup is not played in 2026/27 and 2027/28.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F435",
+   "issues": [
+    132
+   ],
+   "kind": "game",
+   "status": "open",
+   "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -4160,8 +4172,8 @@
  ],
  "totals": {
   "fixed": 322,
-  "found": 330,
-  "open": 8,
+  "found": 331,
+  "open": 9,
   "test_tool": 21,
   "turbo_only": 0
  },
