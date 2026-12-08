@@ -323,6 +323,14 @@ static uint32_t block_table(const Layout *L, const Plan *P, int i, const int16_t
         /* The names of the bracket's rounds (name function 0x4b4850): the quarter-finals of both brackets, then their
          * semi-finals and path finals as semi-finals, the superfinal as the final. */
         if (p->bracket) code = i == L->n - 1 ? 150 : p->bracket <= 3 ? 120 : 130;
+        if (p->bracket) {
+            /* The draw of a bracket round is the open draw, so that season_cup_engine_drawn sets its ties: Cup's draw of a
+             * round 0x51c420 calls the seeded draw 0x51d2d0 for +0x0d bit 0x400 (0x51c4c7..0x51c4df), 0x51d9f0 for +0x0b
+             * bit 4 (0x51c5d4..0x51c5dd) and the open draw randomize_round_teams 0x51e220 only without both and without
+             * 0x200 (0x51c5e4..0x51c5f1). The class round that the record copies may hold either. */
+            g_mem[at + 0x0b] = (uint8_t)(g_mem[at + 0x0b] & ~4u);
+            wr16(g_mem, at + 0x0d, (uint16_t)(rd16(g_mem, at + 0x0d) & ~0x600u));
+        }
         wr16(g_mem, at + 0x07, (uint16_t)code);
         wr16(g_mem, at + 0x09, (uint16_t)r);
         g_mem[at + 0x17] = (uint8_t)(code >= 120 ? 6 : 4);
