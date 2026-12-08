@@ -1593,6 +1593,13 @@ def format_self_test():
     got = fc(s, c + c2, rows)[0]
     if any("gre-pol-cro-75" in x or "gre-pol-cro-129" in x for x in got):
         bad.append(f"Super League 2 of 2021/22 with a row per group fails: {got}")
+    # F385 (Q248): the Gold Cup of 2027 and the OFC Nations Cup of 2028, formats not known yet, take the form of the
+    # latest earlier row; the Copa América of 2028 (no such rule in the game) keeps "comp".
+    shapes = {t["row"]: t["shape"] for t in make_format_table.format_rows(rows)}
+    for rid, want in (("int-continental-280", shapes.get("int-continental-258")),
+                      ("int-continental-296", shapes.get("int-continental-252")), ("int-continental-297", "comp")):
+        if shapes.get(rid) != want:
+            bad.append(f"Q248 form of {rid}: {shapes.get(rid)!r}, want {want!r}")
     # F380: the Taça da Liga of 2019/20 one club short, with three reserve sides in the Segunda Liga (the real two).
     taca = "cup cupgroups:4 form:11/K12l1P,K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4"
     for reserves, ok in ((3, True), (2, False), (4, False)):
