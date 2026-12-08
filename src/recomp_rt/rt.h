@@ -483,7 +483,6 @@ uint32_t rt_infl_days_pay(uint32_t days, uint32_t wage);    /* days x wage, at m
 double rt_infl_fee_d(double v);
 double rt_infl_wage_d(double v);
 double rt_infl_income_d(double v);
-double rt_infl_cash_d(double v);           /* a first balance from the database cash (infl_cash_now) */
 uint32_t rt_infl_pending(uint32_t v);       /* a pending fee inside get_transfer_budget, in 2001 pounds */
 /* Rule option "Hide private bids" (0.8.0 slice 6, win/private_bids.c, tools/recomp/private_bids.py at 0x8ce052): 1 for
  * the private bid of a computer club with the option on. */

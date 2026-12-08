@@ -352,9 +352,8 @@ static void frames(void)
     option_on = 1;
 }
 
-/* A new game: the database wages go from the level of their season database to the level of the start season, once
- * (issue 240). Person 0 is a player, 1 is staff with a kept wage of 1, 2 has no wage, 3 a wage above 15 x the rating,
- * 4 the highest one that the test keeps. */
+/* A new game: the database wages go to the level of the start season, once. Person 0 is a player, 1 is staff with a
+ * kept wage of 1, 2 has no wage, 3 a wage above 15 x the rating, 4 the highest one that the test keeps. */
 static const int32_t db_wage[5] = { 700, 1, 0, 15001, 15000 };
 
 static void new_game(int season, int loaded)
@@ -368,24 +367,20 @@ static void new_game(int season, int loaded)
     f_004c7560();
 }
 
-/* The wages of data at the level data, played at the level now. A wage is kept when it is at most 15 x the rating in
- * 2001 pounds (0x85eb84). */
-static int wages_are(double now, double data)
+static int wages_are(double w)
 {
     int ok = 1;
     for (uint32_t i = 0; i < 5; i++) {
         uint32_t field = rd32(g_mem, PEOPLE + i * 0x6eu + 0x4eu), paid = rd32(g_mem, NEWC + i * 0x50u + 0x0cu);
-        int64_t base = infl_div(db_wage[i], data), want = now == data ? db_wage[i] : infl_mul(base, now);
-        int kept = base > 0 && base <= 15000;
-        ok &= (int64_t)(int32_t)field == want && (int64_t)(int32_t)paid == (kept ? want : infl_mul(2000, now));
+        int kept = db_wage[i] && db_wage[i] <= 15000;
+        ok &= (int32_t)field == llround(db_wage[i] * w) && (int32_t)paid == llround((kept ? db_wage[i] : 2000) * w);
     }
     return ok;
 }
 
 static void first_wages(void)
 {
-    double w = infl_factor(INFL_WAGE, 2026), d26 = infl_data_level(INFL_WAGE, 2026);
-    double w06 = infl_factor(INFL_WAGE, 2006), d06 = infl_data_level(INFL_WAGE, 2006);
+    double w = infl_factor(INFL_WAGE, 2026);
     memset(g_mem + PEOPLE, 0, 5 * 0x6eu);
     wr32(g_mem, 0xae23bcu, PEOPLE);
     wr32(g_mem, 0xae2364u, 5);
@@ -396,26 +391,20 @@ static void first_wages(void)
         wr32(g_mem, STATES + i * 0x4fu, 0xffffffffu), wr32(g_mem, STATES + i * 0x4fu + 4u, 0xffffffffu);
         for (uint32_t k = 0; k < 0x50u; k += 4) wr32(g_mem, NEWC + i * 0x50u + k, 0);
     }
-    CHECK(infl_data_level(INFL_WAGE, 2001) == 1.0 && infl_data_level(INFL_INCOME, 2001) == 1.0, "the data of 2001: 1");
-    CHECK(infl_data_level(INFL_WAGE, 1990) == 1.0 && infl_data_level(INFL_WAGE, 2100) == d26, "before and after the table");
-    for (int y = 2001; y <= INFL_LAST; y++)
-        CHECK(infl_data_level(INFL_WAGE, y) > 0.5 && infl_data_level(INFL_INCOME, y) > 0.5, "a level of each season");
     new_game(2001, 1);
-    CHECK(wages_are(1.0, 1.0), "2001/02: the database wages");
+    CHECK(wages_are(1.0), "2001/02: the database wages");
     new_game(2026, 1);
-    CHECK(wages_are(w, d26) && near(w, 7.08, 0.005), "2026/27: from the level of its data to the wage factor");
+    CHECK(wages_are(w) && near(w, 7.08, 0.005), "2026/27: the wage factor once");
     new_game(2026, 0);
-    CHECK(wages_are(w, d26), "a second new game on the same data: once");
+    CHECK(wages_are(w), "a second new game on the same data: once");
     new_game(2010, 0);
-    CHECK(wages_are(infl_factor(INFL_WAGE, 2010), d26), "the same data in another season: its factor once");
+    CHECK(wages_are(infl_factor(INFL_WAGE, 2010)), "the same data in another season: its factor once");
     option_on = 0;
     new_game(2026, 0);
-    CHECK(wages_are(d26, d26), "the same data with the option off: the database wages");
-    new_game(2006, 1);
-    CHECK(wages_are(1.0, 1.0), "the option off: the database wages");
+    CHECK(wages_are(1.0), "the same data with the option off: the database wages");
+    new_game(2026, 1);
+    CHECK(wages_are(1.0), "the option off: the database wages");
     option_on = 1;
-    new_game(2006, 1);
-    CHECK(wages_are(w06, d06), "2006/07: from the level of its data");
     new_game(2026, 1);
     /* A wage in a running game: the wage that sign_contract wrote does not scale. */
     wr32(g_mem, PEOPLE + 0x4eu, 40000);
@@ -427,26 +416,31 @@ static void first_wages(void)
     CHECK(rd32(g_mem, NEWC + 0x0cu) == 40000 && rd32(g_mem, PEOPLE + 0x4eu) == 40000, "a later contract: no second factor");
 }
 
-/* The first balance from the database cash (0x59633c, 0x5963b1): at the club income level of the start season over the
- * level of the data (issue 240). */
+/* Issue 240: the first balance from the database cash. The sites 0x59633c and 0x5963b1 (tools/recomp/inflation.py)
+ * give the cash plus its random tenth through rt_infl_income_d, as the table balance at 0x596509: every season database
+ * holds its cash at the level of 2001 (docs/research/2026-12-08-inflation-start-level.md). */
+static double first_balance(double cash, double random_part) { return rt_infl_income_d(cash + random_part); }
+
 static void first_cash(void)
 {
     start_year = 2001;
     date(170, 2001);
-    CHECK(infl_cash_now() == 1.0 && rt_infl_cash_d(25000000.0) == 25000000.0, "2001/02: the database cash");
+    CHECK(first_balance(10000000.0, 480188.0) == 10480188.0 && first_balance(-24500000.0, 0.0) == -24500000.0,
+          "2001/02: the database cash");
     for (int y = 2002; y <= INFL_LAST; y++) {
         start_year = y;
         date(170, y);
-        double f = infl_factor(INFL_INCOME, y) / infl_data_level(INFL_INCOME, y);
-        CHECK(near(infl_cash_now(), f, 1e-12) && near(rt_infl_cash_d(-4000000.0), -4000000.0 * f, 1e-12),
-              "a later season: the income factor over the level of the data, also for a debt");
+        double inc = infl_factor(INFL_INCOME, y);
+        CHECK(near(first_balance(25000000.0, -1818308.0), 23181692.0 * inc, 1e-12), "a later start: the income level");
+        CHECK(near(first_balance(-4000000.0, 0.0), -4000000.0 * inc, 1e-12), "a debt too");
+        CHECK(inc >= infl_factor(INFL_WAGE, y), "the cash grows at least as much as the wages");
     }
     start_year = 2026;
     date(170, 2026);
-    double wage_bill = infl_wage_now() / infl_data_level(INFL_WAGE, 2026), cash = infl_cash_now();
-    CHECK(cash >= wage_bill * 0.999, "2026/27: the cash grows at least as much as the wages");
+    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 7.0,
+          "2026/27: Everton's 25m at the income level of 2026");
     option_on = 0;
-    CHECK(infl_cash_now() == 1.0 && rt_infl_cash_d(25000000.0) == 25000000.0, "the option off: the database cash");
+    CHECK(first_balance(25000000.0, -1818308.0) == 23181692.0, "the option off: the database cash");
     option_on = 1;
 }
 
