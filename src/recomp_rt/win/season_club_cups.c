@@ -297,8 +297,10 @@ static uint32_t round_table(const ClubCup *k, uint32_t obj, int *rounds)
         wr16(g_mem, t + 0x1c, (uint32_t)r[i].fresh);
         wr16(g_mem, t + 0x1e, (uint32_t)r[i].first);
         if (r[i].legs == 2) {                                   /* as the Libertadores, 0x4c343e..0x4c346a */
-            wr16(g_mem, t + 0x0d, 4);
-            wr16(g_mem, t + 0x0f, 1);
+            int first, second;                                  /* the Recopa's own rule (issue 193, R1 R2) */
+            season_club_two_legs(k->def->comp, e.year, &first, &second);
+            wr16(g_mem, t + 0x0d, (uint32_t)first);
+            wr16(g_mem, t + 0x0f, (uint32_t)second);
             g_mem[t + 0x21] = 2;
             g_mem[t + 0x22] = (uint8_t)season_club_second_leg(&e, &r[i], count);
         } else {

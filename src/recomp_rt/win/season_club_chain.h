@@ -31,9 +31,11 @@
  *   (tie i: seed i + 1 against seed 16 - i, the higher seed at home in the second leg): V the first half of the sources
  *   has the even seeds and meets the rest, v the first half meets the rest, e any club meets any; mix the places of the
  *   ties are drawn; res the groups (and the winners of a phase) come in the order of their results; own two clubs of
- *   one nation in the semi-finals meet;
+ *   one nation in the semi-finals meet (with rule b the pairs 1 and 2, 3 and 4; else 1 and 4, 2 and 3), ownc as own, and two
+ *   clubs of CONCACAF count as one nation (0.8.3, F421: Copa Sudamericana 2008); p (0.8.3, F420) as n, but only a nation
+ *   with exactly two clubs in the step keeps them apart (AFC quarter-finals 2010 to 2013);
  *   sources: <f new clubs for the places left, <ARG4 new clubs of a nation, <H1 the holder, <w the winners of the
- *   phase before, <w1 of phase 1, <w1.3 of its tie 3 (<l0.2 the loser of tie 2 of phase 0), <g1.2 the second places of phase 1, <l the losers of the phase before, <b1.2x3 the best 3 second
+ *   phase before, <w1 of phase 1, <w1.3 of its tie 3, a club of that tie's zone (0.8.3) (<l0.2 the loser of tie 2 of phase 0), <g1.2 the second places of phase 1, <l the losers of the phase before, <b1.2x3 the best 3 second
  *   places of each zone, <t1.8 the first 8 of each table, <X8 the third places of the Copa Libertadores groups, <Q4
  *   the losers of its last qualifying stage, <A2/1 the qualifying losers of the AFC Champions League, 2 in the West and
  *   1 in the East. A step with zones takes new clubs for the places that its sources leave open; its nations are those
@@ -68,7 +70,7 @@ typedef struct {
     char zone;                          /* 0 none, 'z' both with their own counts, 'W', 'E' */
     char rule;                          /* 0 b d N n s x t S D P U B h R c Y Z F T V v e */
     int8_t neutral, meetings, pens, no_away, record;
-    int8_t mix, res, own;
+    int8_t mix, res, own;               /* own 2: ownc */
     int16_t west, east, all;            /* ties or groups (L: the columns of a zone in each) */
     int8_t size;                        /* clubs a group or column */
     int8_t sizes[CHAIN_SIZES], size_count;

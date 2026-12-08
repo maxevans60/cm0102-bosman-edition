@@ -7,6 +7,13 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* F422 (season_gold_cup_loaded): a count of matches of each team that League::check_complete 0x689ad0 made for
+ * another club count ((k - 1) x meetings, k != clubs). */
+int season_gold_cup_matches_stale(int matches, int meetings, int clubs)
+{
+    return clubs >= 2 && meetings > 0 && matches > 0 && matches % meetings == 0 && matches / meetings + 1 != clubs;
+}
+
 int season_nl_weekday(int day, int month, int year)
 {
     static const int t[12] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};

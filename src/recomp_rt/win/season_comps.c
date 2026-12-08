@@ -548,6 +548,14 @@ uint32_t season_comps_make_late(const SeasonCompDef *d, int season)
     return 0;
 }
 
+/* F400: a def's object in the start season of a 2001 game with changing rules on, at the end of the new game
+ * (season_new_cups.c, new_game). Only with its entry in the game and the table holding it in that season. */
+uint32_t season_comps_make_start(const SeasonCompDef *d, int season)
+{
+    if (!d || !season_comps_on() || !entry_in_game(d->entry) || season_comps_def_held(d, season) != 1) return 0;
+    return season_comps_make_late(d, season);
+}
+
 int season_comps_made_in(uint32_t comp)
 {
     for (int i = 0; i < season_comp_def_count && i < MAX_DEFS; i++)

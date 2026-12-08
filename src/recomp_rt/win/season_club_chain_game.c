@@ -903,16 +903,31 @@ static void home_by_seed(uint32_t cup, const SeasonChain *c, const ChainStep *s,
     }
 }
 
-/* Semi-finals with own: two clubs of one nation meet (2010 to 2015). The winners of ties 1 and 4, 2 and 3 else. */
-static void own_meet(Entrant *e, int n)
+/* Semi-finals with own: two clubs of one nation meet (2007, 2008, 2010 to 2015). The pairs of the rule: with b the clubs
+ * 1 and 2, 3 and 4 (0.8.3, F421: 2007 and 2008); else the winners of ties 1 and 4, 2 and 3. ownc (2008): two clubs of
+ * CONCACAF count as one nation. */
+static uint32_t own_key(const ChainStep *s, uint32_t club)
 {
-    if (n != 4 || nation_of(e[0].club) == nation_of(e[3].club) || nation_of(e[1].club) == nation_of(e[2].club)) return;
+    static const char *const concacaf[] = {"MEX", "USA", "CRC", "HON", "CAN", "GUA", "SLV", "PAN", "NCA", "BLZ", "PUR",
+                                           "TRI", "JAM", "HAI", "GUY", "DOM", "SUR"};
+    uint32_t x = nation_of(club);
+    for (size_t i = 0; s->own == 2 && x && i < sizeof concacaf / sizeof concacaf[0]; i++)
+        if (x == season_chain_nation(concacaf[i])) return 1;
+    return x;
+}
+
+static void own_meet(const ChainStep *s, Entrant *e, int n)
+{
+    int b1 = s->rule == 'b', p0 = b1 ? 1 : 3, q0 = b1 ? 2 : 1, q1 = b1 ? 3 : 2;   /* the pairs (0, p0) and (q0, q1) */
+    if (n != 4 || own_key(s, e[0].club) == own_key(s, e[p0].club) || own_key(s, e[q0].club) == own_key(s, e[q1].club)) return;
     for (int a = 0; a < 4; a++)
         for (int b = a + 1; b < 4; b++) {
-            if (nation_of(e[a].club) != nation_of(e[b].club)) continue;
-            Entrant x[4] = {e[a], e[0], e[0], e[b]};
-            for (int i = 0, at = 1; i < 4; i++)
-                if (i != a && i != b) x[at++] = e[i];
+            if (own_key(s, e[a].club) != own_key(s, e[b].club)) continue;
+            Entrant x[4];
+            int rest[2], m = 0;
+            for (int i = 0; i < 4; i++)
+                if (i != a && i != b) rest[m++] = i;
+            x[0] = e[a], x[p0] = e[b], x[q0] = e[rest[0]], x[q1] = e[rest[1]];
             memcpy(e, x, sizeof x);
             return;
         }
@@ -947,7 +962,7 @@ static int draw_knockout(uint32_t cup, const SeasonChain *c, int ph, const Chain
             Entrant t = e[k];
             e[k] = e[k - 1], e[k - 1] = t;
         }
-    if (s->own) own_meet(e, n);
+    if (s->own) own_meet(s, e, n);
     for (int i = 0; i < n; i++)
         nation[i] = e[i].club ? (int)nation_of(e[i].club) : -1 - i, group[i] = e[i].group,
         zone[i] = e[i].zone ? e[i].zone : season_chain_zone(e[i].club, y);

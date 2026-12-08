@@ -99,6 +99,9 @@ def one_run(o, work):
         f.write("\n".join(lines) + "\n")
     end = md5(os.path.join(work, "user", smoke_run.SAVE_NAME))
     result = "box" if box else ("ok" if code == 0 else f"code {code}")
+    drawn = sr.first_failed(os.path.join(work, "stderr.txt"))
+    if result == "ok" and drawn:
+        result, box = "failed draw", drawn
     k = kinds(lines)
     with open(os.path.join(work, "result.txt"), "w") as f:
         f.write(f"{result}\t{took:.0f} s\t{len(lines)} lines\tend save {end}\n{box or ''}\n")

@@ -371,3 +371,11 @@ const SeasonRule *season_club_places_row(const char *comp, int s)
     }
     return best;
 }
+
+void season_club_two_legs(const char *comp, int y, int *first, int *second)
+{
+    *first = 4, *second = 1;
+    if (!comp || strcmp(comp, "recopa")) return;
+    if (y >= 2005 && y <= 2007) *first = 0;
+    if (y >= 2008) *second = 1 | 2;
+}

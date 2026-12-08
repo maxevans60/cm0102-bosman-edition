@@ -23,7 +23,6 @@ CUPS = ("bel_fa_cup", "den_cup", "gre_cup", "hol_cup", "ita_cup", "jap_emp_cup",
 LAST = 2026             # the last season with a page
 UNCHECKED = {
     ("gre_cup", 2022): "the page's rounds do not add up (withdrawn clubs): open",
-    ("hol_cup", 2003): "one winner of round 1 withdrew (41 ties, then 20): the engine has no withdrawal: open",
     ("hol_cup", 2016): "the page gives no preliminary rounds: the split of 103 is an inference, open",
     ("hol_cup", 2020): "the rounds of COVID-19 (byes of excluded amateur clubs) are not played: open",
     ("ita_cup", 2005): "audit A read the page (2005/06, 2006/07)",
