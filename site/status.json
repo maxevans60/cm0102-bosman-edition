@@ -3498,6 +3498,16 @@
    "status": "fixed",
    "summary": "The format test of a 2025 start read the wrong report line for the Argentine leagues, the Brazilian regional cups of 2026 and the Finnish League Cup. The game was right.",
    "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.2",
+   "found": "2026-12-08",
+   "id": "F385",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In some games the AFC Champions League of 2008/09 to 2010/11 ended after its first qualifying round, because the club of India had the wrong zone in the draw.",
+   "version": "0.8.2"
   }
  ],
  "fixed_per_release": [
@@ -3562,7 +3572,7 @@
    "release": "0.8.1"
   },
   {
-   "fixed": 17,
+   "fixed": 18,
    "release": "0.8.2"
   },
   {
@@ -4015,11 +4025,11 @@
   }
  ],
  "totals": {
-  "fixed": 316,
-  "found": 324,
+  "fixed": 317,
+  "found": 325,
   "open": 8,
   "test_tool": 13,
   "turbo_only": 0
  },
- "updated": "2026-12-07"
+ "updated": "2026-12-08"
 }

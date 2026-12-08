@@ -20,6 +20,7 @@ This release makes days pass faster again with the same game and fixes faults in
 - The history of a competition with no stats, such as the Spanish Lower Division, opens without the file_llist..CPP 554 box.
 - The J1 and J2 leagues no longer stop after 2022 when a J2 play-off semi-final moves past the draw of the final.
 - In games of older databases, the Copa do Nordeste goes on after 2025, and the AFC Champions League Two of 2026/27 fills all its places.
+- The AFC Champions League of 2008/09 to 2010/11 puts the club of India in the West of the qualifying play-off, as in the real editions. With the places of older databases now filled, its draw had failed and the cup ended after the first round.
 - The rules table says that the Copa de la Liga Profesional was not held in 2026/27 and 2027/28.
 - Opening the Bosman Edition Options box and moving between its tabs no longer changes the game. Before, the box left the memory of the game in another order, so the same game could save different club and staff history.
 

@@ -481,6 +481,9 @@ int season_afc_cup_place(char cup, const char *code, int y)
 char season_afc_moved(const char *code, const char *long_name, const char *short_name, int y)
 {
     /* 2011: Al-Ain played the East final of the qualifying. 2012 and 2013: Bunyodkor was in an East group. */
+    /* F385: the club of India played the West final of the qualifying of 2009 (Sharjah v Dempo), 2010 (Al-Wahda v
+     * Churchill Brothers) and 2011 (Al-Sadd v Dempo), though India is an East nation until 2016 (0x40b950). */
+    if (y >= 2008 && y <= 2010 && !strcmp(code, "IND")) return 'W';
     if (y == 2010 && !strcmp(code, "UAE") && season_afc_match("UAE", "Al-Ain", long_name, short_name)) return 'E';
     if ((y == 2011 || y == 2012) && !strcmp(code, "UZB") && season_afc_match("UZB", "Bunyodkor", long_name, short_name))
         return 'E';

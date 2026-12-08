@@ -327,6 +327,20 @@ static void afc(void)
     CHECK(season_afc_moved("UAE", "Al Ain", "Al Ain", 2010) == 'E' && !season_afc_moved("UAE", "Al Wahda (UAE)", "Al Wahda (UAE)", 2010) &&
           season_afc_moved("UZB", "FC Bunyodkor", "Bunyodkor", 2012) == 'E' && !season_afc_moved("UZB", "FC Bunyodkor", "Bunyodkor", 2013),
           "West clubs in the East");
+    /* F385: India played the West of the qualifying of 2008 to 2010. Phase 1 of 2010 (K1/1: the winners of phase 0, one
+     * of each zone, IND1 and UAE1, Al-Ain in the East) has a West tie only with the club of India in the West. */
+    CHECK(season_afc_moved("IND", "Mohun Bagan", "Mohun Bagan", 2008) == 'W' && season_afc_moved("IND", "Dempo", "Dempo", 2010) == 'W' &&
+          !season_afc_moved("IND", "Dempo", "Dempo", 2007) && !season_afc_moved("IND", "Dempo", "Dempo", 2011) &&
+          !season_afc_moved("IND", "Dempo", "Dempo", 2013), "F385: India in the West 2008 to 2010");
+    {
+        int nat[4] = {0, 1, 2, 3}, grp[4] = {-1, -1, -1, -1}, out[4];
+        char zn[4] = {'W', 'E', 0, 0};
+        zn[2] = season_afc_moved("IND", "Mohun Bagan Athletic Club", "Mohun Bagan", 2010);
+        zn[3] = season_afc_moved("UAE", "Al Ain", "Al Ain", 2010);
+        if (!zn[2]) zn[2] = 'E';                        /* the nation's own zone (season_chain_zone) */
+        CHECK(season_chain_pairs(0, 1, 1, 4, nat, zn, grp, 0, rnd, NULL, out), "F385: 2010 phase 1 has a tie in each zone");
+        for (int k = 0; k < 2; k++) CHECK(zn[out[2 * k]] == zn[out[2 * k + 1]], "F385: 2010 phase 1 zones");
+    }
     CHECK(season_afc_cup_place('A', "JPN", 2017) == 1 && season_afc_cup_place('A', "KOR", 2025) == -1 &&
           season_afc_cup_place('B', "KOR", 2025) == 0 && season_afc_cup_place('A', "AUS", 2017) == -1, "cup places");
     CHECK(season_afc_last_year('A', "SIN", 2027) == 2023 && season_afc_last_year('A', "SIN", 2022) == 2021, "last year");

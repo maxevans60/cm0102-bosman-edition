@@ -21,7 +21,8 @@ void season_afc_plain(const char *name, char *out, size_t n);
 /* The place (from 0) that the winner of the nation's cup has, or -1. */
 int season_afc_cup_place(char cup, const char *code, int y);
 
-/* 'E' for a West club that played in the East in year y, else 0. */
+/* The zone of a club that played outside its nation's zone in the edition of year y ('E' or 'W'), else 0. F385: India
+ * played in the West of the qualifying of the editions 2008 to 2010 (2009 to 2011). */
 char season_afc_moved(const char *code, const char *long_name, const char *short_name, int y);
 
 #endif

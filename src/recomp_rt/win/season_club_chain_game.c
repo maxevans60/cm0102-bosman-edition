@@ -316,8 +316,9 @@ char season_chain_zone(uint32_t club, int y)
     if (!readable(nation)) return 0;
     int32_t id = (int32_t)rd32(g_mem, nation);
     if (id < 0) return 0;
-    if (y >= 2010 && y <= 2012) {                       /* slice i1: a West club in the East */
-        const char *code = nation == season_chain_nation("UAE") ? "UAE" : nation == season_chain_nation("UZB") ? "UZB" : NULL;
+    if (y >= 2008 && y <= 2012) {                       /* slice i1: a West club in the East; F385: India in the West */
+        const char *code = nation == season_chain_nation("UAE") ? "UAE" : nation == season_chain_nation("UZB") ? "UZB"
+                         : nation == season_chain_nation("IND") ? "IND" : NULL;
         char moved = code ? season_afc_moved(code, win_str(club + 4), win_str(club + 0x38), y) : 0;
         if (moved) return moved;
     }
