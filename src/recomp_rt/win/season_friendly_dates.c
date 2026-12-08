@@ -1068,17 +1068,62 @@ static struct {
     int year, day;                              /* the second leg's planned day; year 0: none */
 } tie_next;
 
+/* F393: the second leg's day while Cup::create_tie_fixtures stores the first leg of a two-leg tie (any tie, from its
+ * first leg's add_fixture to its second leg's). create_tie_fixtures dates the second leg from the round record (its day
+ * +3 and year offset +5, plus the gap +0x22, 0x51d13c..0x51d184), not from the day that add_fixture gave the first
+ * leg, so a first leg that the clash move took past that day (add_fixture 0x5aa680, 0x5aa96e, find_new_fixture_date
+ * 0x5ab510) came after its second leg. The season-end rule bounds a leg by its other leg only when that leg is stored
+ * (item 90, fixture_season_end.c other_leg), and the first leg is stored first. In a 2016 game (the 0.8.2 full chain,
+ * leg 2020, with F391) the Copa Libertadores qualifying tie Ceará v Santa Cruz of 6 and 13 April 2021 (days 95 and
+ * 102) met a Copa do Nordeste match of Ceará on day 96 (severity 8, the tie's priority 4); its first leg went to day
+ * 109, was added again on days 113, 120, 127 and 134, and each add moved a state match of Ceará
+ * (run-logs/083-bra-finals/leg2020-fix). Real ties keep their legs in order. year 0: none. */
+static struct { uint32_t rec, home, away; int year, day; } first_leg;
+
+int season_tie_first_leg_bound(uint32_t fix, int *year, int *day)
+{
+    if (!first_leg.year || rd32(g_mem, fix + 0x14) != first_leg.rec || rd32(g_mem, fix + 0x1c) != first_leg.home ||
+        rd32(g_mem, fix + 0x20) != first_leg.away)
+        return 0;
+    *year = first_leg.year, *day = first_leg.day;
+    return 1;
+}
+
 void season_fifa_tie_begin(uint32_t cup, int round, uint32_t *saved_cup, int *saved_round)
 {
     *saved_cup = tie_cup, *saved_round = tie_round;
     tie_cup = cup, tie_round = round;
     tie_next.year = 0;
+    first_leg.year = 0;
 }
 
 void season_fifa_tie_end(uint32_t cup, int round)
 {
     tie_cup = cup, tie_round = round;
     tie_next.year = 0;
+    first_leg.year = 0;
+}
+
+/* The second leg's day of the tie whose first leg fix is (round tie_round of tie_cup), from the round record as
+ * create_tie_fixtures dates it, or the day that tie_snap planned for it. */
+static void plan_first_leg(uint32_t fix)
+{
+    first_leg.year = 0;
+    uint32_t rounds = readable(tie_cup) ? rd32(g_mem, tie_cup + CUP_ROUNDS) : 0;
+    int count = readable(tie_cup) ? (int16_t)rd16(g_mem, tie_cup + 0x3c) : 0;
+    if (!readable(rounds) || tie_round < 0 || tie_round >= count) return;
+    uint32_t rr = rounds + CUP_ROUND_SIZE * (uint32_t)tie_round;
+    if (g_mem[rr + 0x21] != 2) return;
+    first_leg.rec = rd32(g_mem, fix + 0x14), first_leg.home = rd32(g_mem, fix + 0x1c), first_leg.away = rd32(g_mem, fix + 0x20);
+    if (tie_next.year) {
+        first_leg.year = tie_next.year, first_leg.day = tie_next.day;
+        return;
+    }
+    long leg2 = season_abs_day((int16_t)rd16(g_mem, tie_cup + 0x40) + (int8_t)g_mem[rr + 5], 1, 1) +
+                (int16_t)rd16(g_mem, rr + 3) + g_mem[rr + 0x22];
+    int y, m, d;
+    season_from_abs_day(leg2, &y, &m, &d);
+    first_leg.year = y, first_leg.day = day_of_year(y, m, d);
 }
 
 static int tie_free(long a, long b, void *ctx)
@@ -1208,7 +1253,9 @@ static void tie_snap(uint32_t fix, uint32_t ret)
 void season_fifa_snap_fixture(uint32_t fix, uint32_t ret)
 {
     if (ret == TIE_FIRST_LEG || ret == TIE_SECOND_LEG) {
+        first_leg.year = 0;
         if (season_game_changes() && readable(fix)) tie_snap(fix, ret);
+        if (ret == TIE_FIRST_LEG && season_game_changes() && readable(fix) && !rt_unwinding) plan_first_leg(fix);
         return;
     }
     static const uint32_t calls[] = {0x00683a5au, 0x00683df3u, 0x009225c6u};

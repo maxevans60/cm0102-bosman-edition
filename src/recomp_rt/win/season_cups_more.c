@@ -442,8 +442,9 @@ static const SeasonCupGroups group_formats[] = {
       {1, CUP_PENALTIES, 9, 0, 1, 0}, {1, CUP_PENALTIES, 3, 11, 0, 0}},
      0, {0, 0, 0}, 1, 1, 1, 3, 1, 0},
     /* The National League Cup (C19): four groups of four National League clubs and four under-21 sides. The days are the
-     * day of most matches of each match day and the rounds' days of the season pages; 2026/27 has no knockout days yet,
-     * those of 2025/26 stand (inference). */
+     * day of most matches of each match day and the rounds' days of the season pages. 2026/27 (0.8.3, issue 167): the
+     * knockout days are those of the premierleague.com explainer, the Tuesday of each pair (19 January, 9 February and
+     * 16 March 2027), as the group days are Tuesdays; 2027/28 carries them (inference). */
     {"new_conf_cup", 2024, 4, 0, 1, 2, 0, 8, {{1, 9, 0}, {5, 10, 0}, {3, 11, 0}, {21, 0, 1}},
      {{1, CUP_PENALTIES, 29, 3, 1, 0}, {1, CUP_PENALTIES, 1, 3, 1, 0}, {1, CUP_PENALTIES, 25, 1, 1, 0}},
      0, {19, 8, 0}, 1, 2, 0, 0, 1, 0},
@@ -451,7 +452,7 @@ static const SeasonCupGroups group_formats[] = {
      {{1, CUP_PENALTIES, 17, 2, 1, 0}, {1, CUP_PENALTIES, 17, 1, 1, 0}, {1, CUP_PENALTIES, 27, 0, 1, 0}},
      0, {14, 6, 0}, 1, 2, 0, 0, 1, 0},
     {"new_conf_cup", 2026, 4, 0, 1, 2, 0, 8, {{18, 7, 0}, {8, 8, 0}, {13, 9, 0}, {3, 10, 0}},
-     {{1, CUP_PENALTIES, 17, 2, 1, 0}, {1, CUP_PENALTIES, 17, 1, 1, 0}, {1, CUP_PENALTIES, 27, 0, 1, 0}},
+     {{1, CUP_PENALTIES, 16, 2, 1, 0}, {1, CUP_PENALTIES, 9, 1, 1, 0}, {1, CUP_PENALTIES, 19, 0, 1, 0}},
      0, {5, 7, 0}, 1, 2, 0, 0, 1, 0},
     {"tur_cup", 2005, 0},   /* 0.7.4 slice 23: the cup engine plays the groups of 2005/06 to 2010/11 (tur.tsv) */
     {"tur_cup", 2011, 0},

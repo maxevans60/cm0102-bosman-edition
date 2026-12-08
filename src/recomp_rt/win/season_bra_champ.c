@@ -49,6 +49,7 @@
 #include "season_bra_states.h"
 #include "season_change.h"
 #include "season_comps.h"
+#include "season_cup_forms_game.h"
 #include "season_po_plan.h"
 #include "season_po_shapes.h"
 #include "season_playoffs.h"
@@ -278,7 +279,7 @@ static int field_known(uint32_t obj, int state)
 }
 
 /* The n clubs of the state's field, the highest reputation first, or fewer. */
-static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
+static int field_clubs(uint32_t obj, int state, uint32_t *out, int n)
 {
     if (STATE[state].region) {       /* a region or new object: the clubs of its state (season_bra_states.c) */
         uint32_t all[64], back[BRA_CLUBS_MAX];
@@ -297,6 +298,45 @@ static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
     qsort(picks, (size_t)k, sizeof picks[0], by_reputation);
     for (int i = 0; i < k; i++) out[i] = picks[i].club;
     return k;
+}
+
+/* F391: the field of an edition whose real exemption took the clubs of a cup (BraForm field_cup): the clubs of the state
+ * that the cup's edition of the same year takes come first, in the cup's order, so they are "@.1" up; the rest keep the
+ * reputation order. The Cearense of 2021 (row bra-668) left Ceará and Fortaleza out of its first stage as the clubs of
+ * the Copa do Nordeste 2021 (docs/research/bra-states/field-cups.tsv). The reputation order made "@.1" and "@.2" the
+ * two best-known clubs, and in a 2016 game (the 0.8.2 full chain, leg 2020) those were Ceará and Icasa: Fortaleza,
+ * which the Copa do Nordeste took as the Ceará champion of the game (season_cup_forms_game.c state_place), played
+ * the first stage too. Its state matches met its Copa do Nordeste and Copa do Brasil ties (Wednesdays and
+ * Saturdays, find_fixture_clashes 0x5ad780 severities 8 and 4) and add_fixture 0x5aa680 moved them (0x5aa96e) in
+ * steps of two days (find_new_fixture_date 0x5ab510 finds no free day before the stage's last round and takes the old
+ * day + 2, 0x5aba50..0x5abac4): the first stage ended on day 86 in place of 73, the second stage met the Copa
+ * Libertadores and Copa Sudamericana ties of Ceará and Fortaleza, and the final came after 1 June
+ * (run-logs/083-bra-finals). A cup club that is not in the field keeps no place; with no cup clubs the order is the
+ * reputation order. */
+static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
+{
+    int m = field_clubs(obj, state, out, n);
+    const BraForm *f = row_form(obj);
+    if (rt_unwinding || !f || !f->field_cup || f->field_cup_clubs < 1) return m;
+    uint32_t cup[16];
+    int k = season_cup_forms_state_clubs(f->field_cup, edition(obj), STATE[state].uf, cup, 16), front = 0;
+    if (rt_unwinding) return 0;
+    for (int i = 0; i < k && front < f->field_cup_clubs; i++)
+        for (int j = front; j < m; j++) {
+            if (out[j] != cup[i]) continue;
+            memmove(out + front + 1, out + front, sizeof out[0] * (size_t)(j - front));
+            out[front++] = cup[i];
+            break;
+        }
+    static uint32_t logged_obj;
+    static int logged_year;
+    if (front && (logged_obj != obj || logged_year != edition(obj))) {
+        logged_obj = obj, logged_year = edition(obj);
+        fprintf(stderr, "recomp: brazil states: %s %d: the clubs of %s first:", f->uf, edition(obj), f->field_cup);
+        for (int i = 0; i < front; i++) fprintf(stderr, "%s %s", i ? "," : "", win_str(out[i] + 4));
+        fputc('\n', stderr);
+    }
+    return m;
 }
 
 /* The championship record (club +0x60) holds the n clubs that play the edition, the lower record the others: the exchange
@@ -512,6 +552,15 @@ static int form_rules(uint32_t obj, const BraForm *f)
     int n, rounds = plan_of(f, 0, &p, &n), day[BRA_ROUNDS_MAX];
     uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
     int from = readable(tmpl) ? (int16_t)rd16(g_mem, tmpl) : -1;
+    /* F392: the real first match day of the edition, not before FIRST_DAY. The class templates start the first table in
+     * the second half of February (the Paulista and the Cearense on days 48 to 50), the real editions mostly in the
+     * second half of January (start-days.tsv): the stages ran three to five weeks later than in real life, over the
+     * midweek rounds of the Copa do Brasil, the Copa do Nordeste and the continental cups of their clubs. Each clash moved
+     * a state match (add_fixture 0x5aa680, 0x5aa96e), and with no free day before the stage's last round
+     * find_new_fixture_date 0x5ab510 gave the old day + 2 (0x5aba50..0x5abac4), so a match moved up to 15 times and the
+     * stage, which waits for its last match, ended late: in a 2016 game (the 0.8.2 full chain, leg 2020) the Cearense
+     * final of 2021 came in June (real: 23 May; run-logs/083-bra-finals). */
+    if (readable(tmpl) && f->start_day > 0) from = f->start_day < FIRST_DAY ? FIRST_DAY : f->start_day;
     if (rounds < 1 || from < FIRST_DAY || from > 120 || !table_days(edition(obj), rounds, later_days(f), from, day) ||
         !season_bra_room(obj, BRA_STAGES_MAX) || !set_template(obj, day, rounds)) {
         if (!rt_unwinding)

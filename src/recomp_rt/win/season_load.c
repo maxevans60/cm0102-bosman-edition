@@ -18,6 +18,7 @@
 #include "season_divisions.h"
 #include "season_split.h"
 #include "season_jap_vision.h"
+#include "season_nl.h"
 #include "../rt_host.h"
 
 #include <stdlib.h>
@@ -62,4 +63,5 @@ RT_WRAP(00687b10, league_load)
     if (!rt_unwinding && cpu.eax) season_subgroups_loaded(obj);    /* the table order of a subgroups season (S14) */
     if (!rt_unwinding && cpu.eax) season_jap_vision_loaded(obj);   /* the table order of Japan 2026 (slice 22) */
     if (!rt_unwinding && cpu.eax) season_den2_loaded(obj);         /* the Danish 2nd Divisions (slice 15b) */
+    if (!rt_unwinding && cpu.eax) season_gold_cup_loaded(obj);     /* F422: a stale Gold Cup group A count */
 }

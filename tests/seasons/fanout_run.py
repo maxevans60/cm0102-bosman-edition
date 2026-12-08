@@ -418,8 +418,16 @@ def run_leg(o, leg, work):
         result = f"code {code}"
     elif days is not None and not os.path.exists(save):
         result = "no save"
+    elif sr.first_failed(os.path.join(work, "stderr.txt")):          # F387
+        result, box = "failed draw", sr.first_failed(os.path.join(work, "stderr.txt"))
     return dict(result=result, seconds=took, box=box or "", md5=md5_of(save) if os.path.exists(save) else None,
                 save=save)
+
+
+def hands_on(result, keep_going):
+    """True when a leg's save becomes the next checkpoint (--handoff). A failed draw (F387) ends one cup and the game
+    runs on, so a --keep-going sweep plays the later years from its save. The leg and the run still fail."""
+    return result == "ok" or (result == "failed draw" and bool(keep_going))
 
 
 def read_reports(keep, years):
@@ -608,7 +616,8 @@ def fanout(o):
         results[leg.year] = dict(r, begin=begins[leg.year] - t0, end=end - t0, match=match)
         print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: {r['result']} after {r['seconds']:.0f} s"
               f"{': ' + r['box'] if r['box'] else ''} (save matches next checkpoint: {match})", flush=True)
-        if r["result"] == "ok" and cp_name(leg.year + 1) not in os.listdir(folder) and leg.save_days is not None:
+        if hands_on(r["result"], o.get("keep_going")) and cp_name(leg.year + 1) not in os.listdir(folder) \
+                and leg.save_days is not None:
             sr.copy_save(r["save"], nxt)                       # --handoff: this save is the next checkpoint
             with open(os.path.join(folder, "sources.tsv"), "a") as f:
                 f.write(f"{leg.year + 1}\tsave of the fan-out leg {leg.year} ({os.path.basename(o['program'])})\t"

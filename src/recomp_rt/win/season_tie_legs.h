@@ -26,4 +26,8 @@ int season_tie_legs(long leg1, long leg2, long first, long draw, SeasonStageFifa
 /* F384: the day of each tie of a step of one match in tie order (n 0 clears it), season_friendly_dates.c. */
 void season_fifa_tie_days(uint32_t rec, const long *day, int n);
 
+/* F393: 1 with the second leg's day in *year and *day while Cup::create_tie_fixtures stores the first leg fix of a
+ * two-leg tie (season_friendly_dates.c). */
+int season_tie_first_leg_bound(uint32_t fix, int *year, int *day);
+
 #endif
