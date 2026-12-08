@@ -87,8 +87,9 @@ static void rows(const char *dir, const char *nation, const char *forms)
         }
     }
     fclose(f);
-    /* 10 of gre_prm; 2009, and both groups of 2013, 2014 and 2021; both groups of 2001 to 2004. */
-    same(nation, 0, held, greek ? 17 : 8);
+    /* 10 of gre_prm; 2009 and 2010 (0.8.3), and both groups of 2013, 2014 and 2021; both groups of 2001 to 2005
+     * (2005 since 0.8.3). */
+    same(nation, 0, held, greek ? 18 : 10);
 }
 
 int main(int argc, char **argv)
