@@ -1244,7 +1244,26 @@ static void new_after(const SeasonChange *c)
         season_change_news("The %s is not played in the %d/%02d season.", name, s, (s + 1) % 100);
 }
 
-const SeasonRuleKind season_kind_new_cups = {"new_cups", NULL, NULL, NULL, NULL, new_before, new_after};
+/* F400 (issue 176): a game that starts in 2001 runs no entry hook of its start season (season_change.h, "The start
+ * season"), so the module never made a new cup whose 2001/02 edition the table holds: the Danish Super Cup of
+ * 7 October 2001 (row den-swe-6, season_cups_more.c) was missing, and the cup came first in 2002. With changing rules
+ * on, the end of the new game makes each such cup now, when its first match is still to come (new_make). The cup is
+ * not complete, so the season pass does not start it again before its match (0x5d5ccb). With changing rules off
+ * (the base game) no kind runs at all. Only the Danish Super Cup has such an edition (no other row of 2001 of the
+ * new cups holds clubs). */
+static void new_game(int start)
+{
+    if (start != SEASON_RULE_FIRST || !season_changing_rules() || !season_game()) return;
+    for (int i = 0; i < season_comp_def_count && !rt_unwinding; i++) {
+        const SeasonCompDef *d = season_comp_defs[i];
+        if (!d || d->held != new_held || season_cup_form_is(d->file) || season_new_cup_held(d->file, start) != 1)
+            continue;
+        if (season_comps_make_start(d, start))
+            fprintf(stderr, "recomp: new cups: %s %d made at the end of the new game\n", d->file, start);
+    }
+}
+
+const SeasonRuleKind season_kind_new_cups = {"new_cups", new_game, NULL, NULL, NULL, new_before, new_after};
 
 /* ---- The late start of the All-Ireland cup ----
  *
