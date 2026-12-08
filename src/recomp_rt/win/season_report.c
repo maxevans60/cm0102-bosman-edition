@@ -272,6 +272,16 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
                 key);
         if (*phase == 'e')
             fprintf(stderr, "recomp: format %d/%02d %s (%s): %s\n", season, (season + 1) % 100, file, name, key);
+        /* F379: a cup or other competition notes its key under the season of the rules row that its edition plays,
+         * often after the line of that season (a final in June after the end line of 1 June, two editions in one
+         * season, an edition whose qualifying starts a year early, a Gold Cup drawn in June). So each object writes
+         * the key of each noted season around the report's, and the check reads the key of a cup or competition row
+         * (the Gold Cup and the OFC Nations Cup are League objects) at the last report that holds its season's notes. */
+        for (int s = season - 2; s <= season + 1; s++) {
+            if (!season_shape_has(obj, s)) continue;
+            season_shape_key(obj, file, c->kind, s, key, sizeof key);
+            fprintf(f, "formatnote\t%d\t%s\t%s\t%s\t%d\t%s\n", season, phase, slot, file, s, key);
+        }
     }
     if (sweep_on) sweep_comp(f, season, phase, file, c, obj);
 }

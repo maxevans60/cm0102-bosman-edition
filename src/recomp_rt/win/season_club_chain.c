@@ -99,6 +99,14 @@ static int read_step(const char **p, ChainStep *s, int phase)
         if (!strncmp(q, "@E:", 3)) {
             q += 3;
             if (!dates(&q, s->day_e, &s->days_e)) return 0;
+        } else if (!strncmp(q, "@t", 2)) {         /* F384: the day of each tie */
+            q += 2;
+            if (!dates(&q, s->tday, &s->tdays)) return 0;
+            int first = 0;
+            for (int i = 1; i < s->tdays; i++)
+                if (s->tday[i].year * 400 + s->tday[i].month * 32 + s->tday[i].day <
+                    s->tday[first].year * 400 + s->tday[first].month * 32 + s->tday[first].day) first = i;
+            s->day[0] = s->tday[first], s->days = 1;
         } else if (*q == '@') {
             q++;
             if (!dates(&q, s->day, &s->days)) return 0;
@@ -136,6 +144,7 @@ static int read_step(const char **p, ChainStep *s, int phase)
     *p = q;
     if (s->all < 1 || s->days < 1) return 0;
     if (s->kind == 'K' && s->days > 2) return 0;
+    if (s->tdays && (s->kind != 'K' || s->tdays != s->all || s->zone)) return 0;
     if (s->kind != 'K' && s->size < 2) return 0;
     if (s->kind == 'L' && (s->size != 4 || s->days != 8 || (s->days_e && s->days_e != 8))) return 0;
     return !s->size_count || (s->kind == 'G' && s->size_count == s->all);

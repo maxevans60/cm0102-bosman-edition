@@ -305,6 +305,26 @@ def format_rows(rows=None, items=None):
                     "kind": kind_of(r, encoded), "shape": shape_of(r, encoded),
                     "item": ",".join(x["item"] for x in mine) or "-", "slice": ",".join(slices) or "-",
                     "status": status})
+    # F386 (Q248): a row of the Gold Cup or the OFC Nations Cup whose format is not known yet (its format text says
+    # "unknown") plays on the form of the latest earlier row that has one, as the game does: the Gold Cup of 2027
+    # plays the qualifying chain row of 2026 (season_club_chain_rows.c, GQ 2026) and the groups of season_gold_cup.c,
+    # the OFC Nations Cup of 2028 keeps the form of 2024 (season_nat_qual.c host_rows: after the table the last row's
+    # form stays). So its key takes that form. Other competitions keep "comp": the game has no such rule for them.
+    Q248_FORM = {("new", "CONCACAF Gold Cup"), ("oceania_nations", "OFC Nations Cup")}
+    last_form = {}
+    by_id = {r["id"]: r for r in rows}
+    for t in sorted(out, key=lambda x: x["season"]):
+        r = by_id.get(t["row"])
+        if not r or t["kind"] != "comp":
+            continue
+        key = (r["comp_file"], r["comp"])
+        if key not in Q248_FORM:
+            continue
+        if t["shape"].startswith("comp form:"):
+            last_form[key] = t["shape"]
+        elif t["shape"] == "comp" and "unknown" in (r.get("format_text") or r.get("format") or "").lower() \
+                and key in last_form:
+            t["shape"] = last_form[key]
     for it in items:
         if it["item"] not in used:
             for y in sorted(it["years"]):

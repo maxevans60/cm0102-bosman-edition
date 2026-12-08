@@ -3500,6 +3500,66 @@
    "version": "0.8.1"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F379",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test read cup and competition keys from the wrong report line. The game was right.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F380",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test now accepts a Taça da Liga round that is one club short because of an extra reserve side in the second division.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F381",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test read a second division of two groups with a rule per group as one division of groups.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F382",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F383",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A Gold Cup with a group of three teams finishes and the next Gold Cup is played.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F384",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw.",
+   "version": "0.8.1"
+  },
+  {
    "fixed_in": "0.8.2",
    "found": "2026-12-08",
    "id": "F385",
@@ -3508,6 +3568,16 @@
    "status": "fixed",
    "summary": "In some games the AFC Champions League of 2008/09 to 2010/11 ended after its first qualifying round, because the club of India had the wrong zone in the draw.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F386",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test expects the last known Gold Cup and OFC Nations Cup form for their future editions, as the game plays them.",
+   "version": ""
   }
  ],
  "fixed_per_release": [
@@ -3574,6 +3644,10 @@
   {
    "fixed": 18,
    "release": "0.8.2"
+  },
+  {
+   "fixed": 3,
+   "release": "0.8.3"
   },
   {
    "fixed": 1,
@@ -4025,10 +4099,10 @@
   }
  ],
  "totals": {
-  "fixed": 317,
-  "found": 325,
+  "fixed": 320,
+  "found": 328,
   "open": 8,
-  "test_tool": 13,
+  "test_tool": 17,
   "turbo_only": 0
  },
  "updated": "2026-12-08"

@@ -18,6 +18,7 @@
 #include "season_nat_qual.h"
 #include "season_ofc_champ.h"
 #include "season_shape.h"
+#include "season_tie_legs.h"
 #include "season_uefa_days.h"
 #include "season_uefa_league.h"
 
@@ -1007,6 +1008,12 @@ static int draw_knockout(uint32_t cup, const SeasonChain *c, int ph, const Chain
                          season_nat_qual_is(cup) ? 4u : 2u, 0,          /* the kind +0x42, 4 national sides (0x5e1bfc) */
                         
                          0x14, 1, 0, 0, seeds};
+    /* F384: a step of one match with @t gives each tie its own day (the tie route of season_friendly_dates.c takes
+     * them in tie order while Cup::create_tie_fixtures stores the first legs), moved as the step's first day. */
+    long tday[CHAIN_DAYS];
+    int tn = legs == 1 && s->tdays == n / 2 ? s->tdays : 0;
+    for (int i = 0; i < tn; i++) tday[i] = season_chain_abs(&s->tday[i], year) + (day[0] - season_chain_abs(&s->day[0], year));
+    season_fifa_tie_days(rd32(g_mem, cup + 4), tday, tn);
     call_this(F_CUP_STAGE, obj, 15, args);
     if (rt_unwinding) return 0;
     wr32(g_mem, rd32(g_mem, cup + CUP_STAGES) + 4u * (uint32_t)s->stage, obj);
@@ -1015,6 +1022,7 @@ static int draw_knockout(uint32_t cup, const SeasonChain *c, int ph, const Chain
     game_free(table);
     uint32_t r0[1] = {0};
     if (!rt_unwinding) call_this(F_SET_UP_ROUND, obj, 1, r0);
+    season_fifa_tie_days(0, NULL, 0);
     if (rt_unwinding) return 0;
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)s->stage);
     fprintf(stderr, "recomp: club chain: %s %d phase %d: %d ties of %d legs (round %d, %s%c, level %d) %d.%d.%d:", c->file, year, ph,

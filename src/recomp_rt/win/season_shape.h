@@ -78,5 +78,7 @@ void season_shape_set_on(int on);
 /* The key that the game built for a competition object in a season (season_report.c). kind is that of
  * SeasonCompKind (season_rules.h). */
 void season_shape_key(uint32_t comp, const char *file, int kind, int season, char *out, size_t n);
+/* 1 when the object has a note of that season (F379: the report writes the key of each noted season of a cup). */
+int season_shape_has(uint32_t comp, int season);
 
 #endif
