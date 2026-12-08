@@ -76,7 +76,11 @@ Each row has a `clubs:` or `down:` note. The second-source check agrees with all
 
 - The 16 states reach the game: `make_bra_formats.py` reads `ALL_STATES` and `season_bra_champ.c` knows all 24 (fault F415).
 - Second pass (decision 5) with rsssfbrasil.com answering again: al, se, rn, pb, mt, ms, ma, es, df, rs, ac and to.
-- Five rows that the research read but the engine cannot play are open with the engine reason; their stages are in
-  `bra-states/engine-blocked.tsv` (sc 2026 bonus points; rn 2016, pi 2013, pi 2015 level et-better; ms 2011 better club
-  through with the second leg drawn by lot).
-- All 24 states before: 159 done, 245 level, 4 part, 216 open. After: 169 done, 262 level, 4 part, 189 open of 624.
+- Named groups (decision 2, recommended answer taken): `<uf>-groups.tsv`, the format in `2026-12-02-brazil-states-rows.md`.
+  The game puts the clubs whose names meet the list in their groups (`season_bra_form_deal`).
+- Nine rows that the research read but the engine cannot play are open with the engine reason; their stages are in
+  `bra-states/engine-blocked.tsv`: sc 2026 bonus points; rn 2016, pi 2013, pi 2015 level et-better; ms 2011 better club
+  through with the second leg drawn by lot; es 2003, 2005 a fourth place with no rule when one club wins both turns;
+  rn 2013, ms 2009 more match days than the game's state season. es 2006, 2007 now name the first final's winner as the
+  champion when the last final is not played.
+- All 24 states before: 159 done, 245 level, 4 part, 216 open. After: 171 done, 284 level, 4 part, 165 open of 624.
