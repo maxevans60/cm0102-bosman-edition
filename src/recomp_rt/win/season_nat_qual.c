@@ -601,6 +601,18 @@ long season_nat_qual_last_day(int gold, int finals)
     return s ? season_chain_abs(&s->day[s->days - 1], start) : 0;
 }
 
+/* F461: a game that starts in 2001 runs no entry hook of its start season (season_change.h, "The start season"), and the
+ * objects of the qualifying are made only in an entry hook (season_comps.c comps_entry), so the OFC qualifying of
+ * March 2002 was never made and the finals of 2002 had no qualifying (as F400 for the Danish Super Cup). With changing
+ * rules on, the end of a 2001 new game makes each qualifying object whose first match is still to come (season_comps_make_start;
+ * the object is not complete, so the season pass does not start it before its match, as for F400). */
+void season_nat_qual_new_game(void)
+{
+    for (int c = 0; c < NATQ_COMPS && !rt_unwinding; c++)
+        if (season_comps_make_start(def_of(c), season_start_year()))
+            fprintf(stderr, "recomp: national qualifying: %s made at the end of the new game\n", def_of(c)->file);
+}
+
 /* ---- The finals of Africa and Asia (slice 29c, C36) ---- */
 
 #define COMPS 0xadadfcu                 /* competition objects by key id ([0xadadfc][key], 0x90fc89) */

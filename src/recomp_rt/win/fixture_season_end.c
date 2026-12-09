@@ -992,7 +992,13 @@ RT_WRAP(005aac70, fixture_moved_news)
  * (the call at 0x5aa89a) and every clash of the new fixture is a tie of the same national qualifying competition, of
  * the same round (+0x30) and day, between four other national sides, with severity 20, the list is freed as add_fixture
  * frees it (0x68d040, 0x944c94 at 0x5aa8d4..0x5aa8da) and there is no clash. Every other clash, of any severity or
- * competition, stays the original's. Changing rules only. */
+ * competition, stays the original's. Changing rules only.
+ *
+ * F462: the same holds for the matches of a group (round +0x30 below 10: the day's number in the group). The OFC
+ * qualifying of 2002 and 2004 plays groups of 5 at one ground, two matches a day in each group (rows new_ofc_qual,
+ * "G1x5 P neu"). With the clash each match went to a day of its own (3 to 25 May 2004 for 20 matches), after the
+ * 19 May on which the finals' draw takes the winners, so the draw found groups that were not over, took none, and
+ * the finals had no qualifying form. */
 #define F_LIST_FREE 0x0068d040u                 /* LLIST destructor, thiscall */
 #define F_DELETE 0x00944c94u                    /* operator delete, cdecl */
 #define FIX_COMP_REC 0x14u
@@ -1057,7 +1063,7 @@ RT_WRAP(005ad780, nat_qual_clashes)
     if (rt_unwinding || ret != 0x005aa89fu || !season_changing_rules() || !readable(fix) || !readable(sev)) return;
     uint32_t list = cpu.eax, rec = rd32(g_mem, fix + FIX_COMP_REC);
     if (!readable(list) || (int32_t)rd32(g_mem, sev) != 20 || !season_nat_qual_record(rec) ||
-        (int16_t)rd16(g_mem, fix + FIX_ROUND) < 10 || !national_club(rd32(g_mem, fix + FIX_HOME_SIDE)) ||
+        !national_club(rd32(g_mem, fix + FIX_HOME_SIDE)) ||
         !national_club(rd32(g_mem, fix + FIX_AWAY_SIDE)))
         return;
     int n = 0;
@@ -1078,7 +1084,7 @@ RT_WRAP(005ad780, nat_qual_clashes)
     cpu = saved;
     cpu.eax = 0;
     wr32(g_mem, sev, 0);
-    fprintf(stderr, "recomp: national qualifying: %.40s round %d on day %d of %d: %d tie%s at the same ground, no clash\n",
+    fprintf(stderr, "recomp: national qualifying: %.40s round %d on day %d of %d: %d match%s at the same ground, no clash\n",
             win_str(rec + 4), (int16_t)rd16(g_mem, fix + FIX_ROUND), (int16_t)rd16(g_mem, fix + FIX_DAY_W),
-            (int16_t)rd16(g_mem, fix + FIX_YEAR_W), n, n == 1 ? "" : "s");
+            (int16_t)rd16(g_mem, fix + FIX_YEAR_W), n, n == 1 ? "" : "es");
 }

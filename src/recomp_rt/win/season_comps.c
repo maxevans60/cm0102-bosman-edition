@@ -8,6 +8,7 @@
 #include "season_rules.h"
 #include "season_uefa.h"
 #include "season_divisions.h"
+#include "season_nat_qual.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -581,7 +582,13 @@ static void comps_after(const SeasonChange *c)
     }
 }
 
-const SeasonRuleKind season_kind_comps = {"comps", NULL, NULL, NULL, comps_entry, NULL, comps_after};
+/* F461: the qualifying of the national finals in the start season of a 2001 game (season_nat_qual_new_game). */
+static void comps_new_game(int start)
+{
+    if (start == SEASON_RULE_FIRST && season_changing_rules() && season_comps_on()) season_nat_qual_new_game();
+}
+
+const SeasonRuleKind season_kind_comps = {"comps", comps_new_game, NULL, NULL, comps_entry, NULL, comps_after};
 
 void season_bra_champ_reset(void);     /* 0.7.4 slice 21c */
 void season_bra_states_reset(void);    /* slice 20e: season_bra_states.h */

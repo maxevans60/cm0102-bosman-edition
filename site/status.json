@@ -4000,23 +4000,23 @@
    "version": "0.7.2"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-09",
    "id": "F461",
    "issues": [],
    "kind": "game",
-   "status": "open",
-   "summary": "The OFC Nations Cup qualifying of 2002 is not played in a game that starts in 2001.",
+   "status": "fixed",
+   "summary": "The OFC Nations Cup qualifying of 2002 is played in a game that starts in 2001.",
    "version": "0.7.4"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-09",
    "id": "F462",
    "issues": [],
    "kind": "game",
-   "status": "open",
-   "summary": "The OFC Nations Cup qualifying groups of 2004 never finish, so the finals do not use their winners.",
+   "status": "fixed",
+   "summary": "The OFC Nations Cup qualifying groups of 2004 play on their days, so the finals use their winners.",
    "version": "0.7.4"
   },
   {
@@ -4038,6 +4038,36 @@
    "status": "fixed",
    "summary": "The format check listed the Belgian second division of 2008/09 as a fault.",
    "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F470",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test check of the OFC Nations Cup 2004 counted the qualifying matches as the final group and reported a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F471",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "A player who moved clubs on 1 July could stay in the squad of his old club, and later a match of that club could stop with a message box.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F472",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The 2027 Gold Cup can start before the qualifying winners are known in some games.",
+   "version": "0.8.3"
   },
   {
    "fixed_in": "0.8.3",
@@ -4226,7 +4256,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 29,
+   "fixed": 32,
    "release": "0.8.3"
   },
   {
@@ -4679,10 +4709,10 @@
   }
  ],
  "totals": {
-  "fixed": 350,
-  "found": 361,
-  "open": 11,
-  "test_tool": 37,
+  "fixed": 353,
+  "found": 363,
+  "open": 10,
+  "test_tool": 38,
   "turbo_only": 0
  },
  "updated": "2026-12-09"
