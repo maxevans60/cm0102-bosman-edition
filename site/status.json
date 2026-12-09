@@ -3928,6 +3928,56 @@
    "status": "fixed",
    "summary": "The format check listed three editions that run over two seasons as repeated.",
    "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F460",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The format check listed the Irish short season of 2002/03 as a fault.",
+   "version": "0.7.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F461",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "The OFC Nations Cup qualifying of 2002 is not played in a game that starts in 2001.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F462",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "The OFC Nations Cup qualifying groups of 2004 never finish, so the finals do not use their winners.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F463",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The format check listed the Turkish regional groups of 2002/03 to 2004/05 as a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F464",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Belgian second division of 2008/09 as a fault.",
+   "version": "0.7.4"
   }
  ],
  "fixed_per_release": [
@@ -3996,7 +4046,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 20,
+   "fixed": 22,
    "release": "0.8.3"
   },
   {
@@ -4449,10 +4499,10 @@
   }
  ],
  "totals": {
-  "fixed": 341,
-  "found": 350,
-  "open": 9,
-  "test_tool": 26,
+  "fixed": 343,
+  "found": 354,
+  "open": 11,
+  "test_tool": 27,
   "turbo_only": 0
  },
  "updated": "2026-12-09"

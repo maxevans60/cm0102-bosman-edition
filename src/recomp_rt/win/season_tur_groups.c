@@ -776,7 +776,9 @@ static void note_shape(uint32_t self)
     if (e && rd32(g_mem, self + OBJ_STAGE_COUNT) != CLASS_SLOTS) {
         char text[96];
         season_shape_structure(self, s, e->kind == TUR_B_ZONES ? "zones" : "groups");
-        season_shape_ladder(self, s, season_tur_b_ladder(e));
+        /* F463: the three regional groups of 2002/03 to 2004/05 have no play-off (the group winners go up): no ladder
+         * piece, where the note said "ladder:0" and the key differed from the row's "zones". */
+        if (season_tur_b_ladder(e) > 0) season_shape_ladder(self, s, season_tur_b_ladder(e));
         season_tur_b_text(e, text, sizeof text);
         season_shape_form(self, s, *text ? text : NULL);
         return;

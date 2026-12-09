@@ -141,7 +141,10 @@ def count(places):
 # A play-off or play-out that the up or down text names, where the playoffs column gives none ("3: last direct + two
 # play-out losers"): the row then has that piece with no count. Not in a split season: there a section of the split
 # plays it (the relegation play-off of the Pro League, encode_leagues.py SPLIT_FORM_BY_HAND).
-TEXT_PLAYOFF = re.compile(r"play-?offs?|play-?outs?|promoci[oó]n|barrage|test match", re.I)
+# F464: "third division final round" is the Belgian second division's relegation play-out of 2008/09 (row hol-bel-100: its
+# 15th to 17th; the game plays it, item X24, the class takes one second-division club 0x423a80), as the play-off texts
+# of rows 2007 and 2009. The "second division final round" of the First Division rows is another thing (item X16).
+TEXT_PLAYOFF = re.compile(r"play-?offs?|play-?outs?|promoci[oó]n|barrage|test match|third division final round", re.I)
 
 
 def read_forms(path=FORMS):
