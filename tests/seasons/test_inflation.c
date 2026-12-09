@@ -55,6 +55,13 @@ void o_004d0c60(void)
     int32_t clause = (int32_t)rd32(g_mem, CONTRACTS + 0x21u), v = 10000000;
     cpu.eax = (uint32_t)(clause_case && clause < v ? clause : v);
 }
+/* As 0x85fc50: the signing-on fee +0x08 is a fifth of the value (0x85ffe2), in 2001 pounds inside the frame. */
+void o_0085fc50(void)
+{
+    wr32(g_mem, cpu.ecx + 0x08u, 2000000u);
+    wr32(g_mem, cpu.ecx + 0x0cu, 5000u);
+    cpu.eax = 5000u;
+}
 void o_0085e960(void)
 {
     uint32_t c = cpu.ecx, wage = rd32(g_mem, person + 0x4eu);
@@ -99,7 +106,7 @@ void o_0059cfa0(void)
 }
 void o_0043f620(void) { wr32(g_mem, cpu.ecx, cpu.eax = 1000000); }
 #define STUB(a) void o_00##a(void) { }
-STUB(840d80) STUB(84b230) STUB(4d1600) STUB(862720) STUB(85fc50) STUB(597db0) STUB(5987c0) STUB(48ea40) STUB(59af40)
+STUB(840d80) STUB(84b230) STUB(4d1600) STUB(862720) STUB(597db0) STUB(5987c0) STUB(48ea40) STUB(59af40)
 STUB(59b7e0) STUB(59dd40) STUB(59e050) STUB(59e5a0) STUB(59e940) STUB(59f300) STUB(59fe10) STUB(6a8810) STUB(6aca50)
 STUB(43f720)
 void o_004c0720(void) { seen = (int64_t)rd64(g_mem, FIN); }
@@ -447,6 +454,29 @@ static void first_cash(void)
     option_on = 1;
 }
 
+/* Issue 240: the signing-on fee that set_to_desired_contract 0x85fc50 writes comes out at today's fee level. */
+void f_0085fc50(void);
+static void sign_on_fee(void)
+{
+    for (int y = 2001; y <= INFL_LAST; y += 5) {
+        start_year = y;
+        date(200, y);
+        for (uint32_t k = 0; k < 0x50u; k += 4) wr32(g_mem, NEWC + k, 0);
+        cpu.esp = STACK, cpu.ecx = NEWC;
+        arg(0, STAFF), arg(1, CLUB);
+        f_0085fc50();
+        int64_t fee = (int32_t)rd32(g_mem, NEWC + 0x08u), wage = (int32_t)rd32(g_mem, NEWC + 0x0cu);
+        CHECK(fee == infl_mul(2000000, infl_factor(INFL_FEE, y)) && wage == infl_mul(5000, infl_factor(INFL_WAGE, y)),
+              "the signing-on fee at the fee level, the wage at the wage level");
+    }
+    option_on = 0;
+    date(200, 2026);
+    cpu.esp = STACK, cpu.ecx = NEWC;
+    f_0085fc50();
+    CHECK(rd32(g_mem, NEWC + 0x08u) == 2000000u, "the option off: the original's fee");
+    option_on = 1;
+}
+
 int main(void)
 {
     g_mem = calloc(1, 0xb00000);
@@ -456,6 +486,7 @@ int main(void)
     frames();
     first_wages();
     first_cash();
+    sign_on_fee();
     if (!failed) printf("inflation: ok\n");
     return failed != 0;
 }

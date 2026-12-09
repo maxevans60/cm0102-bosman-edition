@@ -10,6 +10,8 @@
  *                 rows): the shifted data. careers.tsv is right here only: from the first turn the staff history
  *                 rows no longer point at the staff rows (season_dates.c log_careers);
  *   start-<Y>     at the first human turn of the game (Y the start year), before the rules report of that turn;
+ *   turn-<Y>      instead of start-<Y>, at the first human turn of a game loaded a year or more after its start (Y the
+ *                 year of the game date); such a run writes no end-<Y> of a season that ended before it;
  *   end-<Y>       at the first human turn on or after 1 June of Y + 1, the day of the rules report's end report
  *                 (season_report.c), so one dump for each season that ends in a soak.
  * tests/audit/state_audit.py reads the folders. Each folder holds:
@@ -37,7 +39,8 @@
  *   done.txt      written last, so a dump cut short by a crash shows.
  *
  * Money (issue 240): clubs.tsv also holds the database cash +0x65 and the balance of the club's finance record (+0,
- * int64; empty before the FinanceTable exists). staff.tsv also holds the database wage +0x4e, the value +0x52 and the
+ * int64; empty before the FinanceTable exists) and this year's block of the record (+0x110: the int64 sums of players
+ * bought and sold, then the 16 int32 lines +0x10 to +0x4c, joined by '.'). staff.tsv also holds the database wage +0x4e, the value +0x52 and the
  * weekly wage +0xc of the main contract.
  *
  * staff.tsv also holds "positions": the 11 position and side ratings of the player data +0x0f to +0x19 (goalkeeper,
@@ -122,7 +125,7 @@ static int write_clubs(const char *dir)
 {
     FILE *f = open_in(dir, "clubs.tsv");
     if (!f) return 0;
-    fprintf(f, "row\tid\tname\tnation_id\tnation\tdivision_id\tdivision\treputation\tcash\tbalance\n");
+    fprintf(f, "row\tid\tname\tnation_id\tnation\tdivision_id\tdivision\treputation\tcash\tbalance\tyear_block\n");
     uint32_t table = rd32(g_mem, CLUB_TABLE);
     int32_t n = (int32_t)rd32(g_mem, CLUB_COUNT), out = 0;
     char name[64];
@@ -133,7 +136,12 @@ static int write_clubs(const char *dir)
         id_name(f, rd32(g_mem, c + 0x57));
         fprintf(f, "\t%d\t%d\t", (int16_t)rd16(g_mem, c + 0x80), (int32_t)rd32(g_mem, c + CLUB_CASH));
         uint32_t fin = rd32(g_mem, FINANCES), recs = readable(fin) ? rd32(g_mem, fin) : 0;
-        if (readable(recs)) fprintf(f, "%lld", (long long)(int64_t)rd64(g_mem, recs + rd32(g_mem, c) * FINANCE_SIZE));
+        if (readable(recs)) {
+            uint32_t r = recs + rd32(g_mem, c) * FINANCE_SIZE, y = r + 0x110u;     /* this year's block */
+            fprintf(f, "%lld\t%lld.%lld", (long long)(int64_t)rd64(g_mem, r), (long long)(int64_t)rd64(g_mem, y),
+                    (long long)(int64_t)rd64(g_mem, y + 8u));
+            for (uint32_t k = 0x10u; k < 0x50u; k += 4u) fprintf(f, ".%d", (int32_t)rd32(g_mem, y + k));
+        } else fprintf(f, "\t");
         fprintf(f, "\n");
         out++;
     }
@@ -299,8 +307,13 @@ void state_dump_turn(void)
     int y = 0, m = 0, d = 0;
     if (!win_game_date(&y, &m, &d)) return;
     if (!started) {
+        /* A game loaded in a later season (a fan-out leg) writes turn-<year> and no end dump of a season that ended
+         * before this run: before 0.8.3 every leg wrote start-<start year> and, at its next turn in July, end-<Y> of
+         * the season before, over the dumps of the leg that played them (issue 240). */
+        int later = y * 12 + m >= (season_start_year() + 1) * 12 + 7;
         started = 1;
-        dump("start", season_start_year());
+        last_end = m >= 6 ? y - 1 : y - 2;
+        dump(later ? "turn" : "start", later ? y : season_start_year());
         return;
     }
     /* The end of a season: the first human turn from 1 June to 31 July of the next year (season_report_turn). */
