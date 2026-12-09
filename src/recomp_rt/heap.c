@@ -349,6 +349,14 @@ static uint32_t list_alloc(uint32_t size, uint32_t want)
         fprintf(stderr, "recomp: heap full: a block of %u bytes (caller %#x), the largest free span %u bytes, %u spans, "
                 "free below the top %u MB, top %u MB\n", size, cpu.esp ? rd32(g_mem, cpu.esp) : 0, most, large_count,
                 rt_heap_free_bytes() >> 20, (heap_top - RT_HEAP_BASE) >> 20);
+        /* The caller above is inside the CRT malloc. The words of the stack that look like return addresses of
+         * the game's code follow, for the search of the real caller (issue 242). */
+        fprintf(stderr, "recomp: heap full: stack:");
+        for (uint32_t k = 0, n = 0; cpu.esp && k < 256 && n < 16; k++) {
+            uint32_t v = rd32(g_mem, cpu.esp + 4 * k);
+            if (v >= 0x401000u && v < 0x960000u) fprintf(stderr, " %#x", v), n++;
+        }
+        fprintf(stderr, "\n");
         rt_fatal("heap full");
     }
     h_set(a, size, room, MAGIC_USED);
