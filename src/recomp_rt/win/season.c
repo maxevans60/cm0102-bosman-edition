@@ -459,6 +459,7 @@ int season_save_refused(const char *winpath, int full)
     return bad;
 }
 
+void schema_dump_loaded(void);         /* schema_dump.c */
 void o_0082a9c0(void);
 
 /* The load of a saved game, cdecl (path): nonzero when the game is loaded. The season comes from the save
@@ -473,6 +474,7 @@ RT_WRAP(0082a9c0, load_game)
         player_log_reset();
         season_cup_ages_reset();
         o_0082a9c0();
+        if (!rt_unwinding && cpu.eax) schema_dump_loaded();     /* RECOMP_SCHEMA_DUMP (test runs): ends here */
         if (!rt_unwinding && cpu.eax) {
             game_on = 1;
             rt_squad_twice_repair();            /* F322 (original_faults.c) */
@@ -550,6 +552,7 @@ RT_WRAP(0082a9c0, load_game)
                 rules ? "on" : "off");
     o_0082a9c0();
     if (rt_unwinding) return;
+    if (cpu.eax) schema_dump_loaded();          /* RECOMP_SCHEMA_DUMP (test runs): ends here */
     if (cpu.eax) {
         game_on = 1;
         rt_squad_twice_repair();                /* F322 (original_faults.c) */
