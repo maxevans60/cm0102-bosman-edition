@@ -36,14 +36,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SCHEMA_VERSION 1
-#define MAX_FIELDS 64
+/* Version 2 (slice 3): the table preferences gained its save part, which
+   changes a value of version 1. EDITOR_VERSION is the first Bosman Editor
+   release that reads this version (user story 18 names it). */
+#define SCHEMA_VERSION 2
+#define EDITOR_VERSION "0.2.0"
+#define MAX_FIELDS 128
 
 static const char *const type_names[] = {
     [DB_TYPE_S8] = "s8",     [DB_TYPE_U8] = "u8",     [DB_TYPE_S16] = "s16",
     [DB_TYPE_U16] = "u16",   [DB_TYPE_S32] = "s32",   [DB_TYPE_U32] = "u32",
     [DB_TYPE_F64] = "f64",   [DB_TYPE_TEXT] = "text", [DB_TYPE_DATE] = "date",
-    [DB_TYPE_LINK] = "link",
+    [DB_TYPE_LINK] = "link", [DB_TYPE_S64] = "s64",  [DB_TYPE_F32] = "f32",
 };
 
 /* The records: one layout each. */
@@ -69,6 +73,112 @@ static const struct {
     {"comp_history", DB_COMP_HISTORY},
     {"city", DB_CITY},
     {"preferences", DB_PREFERENCES},
+    /* Slice 3: the save part records */
+    {"finance", DB_FORM_FINANCE},
+    {"contract", DB_FORM_CONTRACT},
+    {"squad_status_offer", DB_FORM_SQUAD_STATUS_OFFER},
+    {"decision_date", DB_FORM_DECISION_DATE},
+    {"contract_offer", DB_FORM_CONTRACT_OFFER},
+    {"player_search", DB_FORM_PLAYER_SEARCH},
+    {"search_result", DB_FORM_SEARCH_RESULT},
+    {"player_search_tail", DB_FORM_PLAYER_SEARCH_TAIL},
+    {"scout_club_table", DB_FORM_SCOUT_CLUB_TABLE},
+    {"scout_club_slot", DB_FORM_SCOUT_CLUB_SLOT},
+    {"scout_request", DB_FORM_SCOUT_REQUEST},
+    {"selected_lists", DB_FORM_SELECTED_LISTS},
+};
+
+/* Slice 3: notes on records whose bytes hold more than one value. */
+static const struct {
+    const char *record, *note;
+} record_notes[] = {
+    {"contract", "staff -1: a free slot, its other bytes are old. type_and_flags: bits 0 to 5 the type "
+     "(1 rolling, 2 normal, 3 expired, 4 free, 5 trial, 6 loan), bit 6 reserves, bit 7 part-time. A "
+     "loan is a second contract of the same staff. Each clause byte: 0 none, 1 in the contract, 2 "
+     "triggered; release_clause_fee is the fee of the clause that is set. transfer_status: bit 0 "
+     "transfer listed, bit 1 loan listed, bit 3 listed at his own request. squad_status_and_fluency: "
+     "high 4 bits the squad status (0 none, 1 key, 2 first team, 3 rotation, 4 backup, 5 prospect, 6 "
+     "youngster, 7 not needed), low 4 bits the fluency 0 to 10 in the club nation's language. Bonus "
+     "-1: none. Money is in pounds a week for wage"},
+    {"contract_offer", "bytes 0 to 79 are a contract, its club the club that offers. state: 0 pending, "
+     "2 agreed"},
+    {"player_search", "scout_first_name to scout_born are old bytes when scout is -1. unknown_1c2 is "
+     "old bytes in a new game"},
+    {"search_result", "a player of a list: the staff row and the name rows and birth date of that "
+     "staff record. flags: bit 0 removed, bit 1 own squad. note_rating 255: no note"},
+};
+
+/*
+ * Slice 3: the save parts that are not one record after the other. A part is
+ * a row of sections. A section holds:
+ *   value     one value of that type, or
+ *   record    records of that layout: count of that type comes first, or
+ *             rows is a fixed number, or count_field names a field of an
+ *             earlier section of the same group ("section.field").
+ *   group     the sections of a group repeat count times.
+ *   if_field  the section is there only when that field ("section.field")
+ *             is at least if_at_least.
+ */
+typedef struct section {
+    const char *name;
+    const char *value;
+    const char *record;
+    const char *count;
+    s32 rows;
+    const char *count_field;
+    const char *if_field;
+    s32 if_at_least;
+    const struct section *group;
+    s32 group_count;
+    const char *note;
+} section_t;
+
+static const section_t contract_sections[] = {
+    {"squad_status_offers", .record = "squad_status_offer", .count = "u32",
+     .note = "[M+0x28], count [M+0x2c], M = [0xae1050]"},
+    {"contracts", .record = "contract", .count = "u32", .note = "[M+0], count [M+8]; a staff's "
+     "contract index is at [0xae2d0c] + staff * 0x4f (+0 the contract, +4 the loan)"},
+    {"decision_dates", .record = "decision_date", .count = "u32", .note = "[M+0xc], count [M+0x14]"},
+    {"current_decision", .value = "u32", .note = "the first decision date not yet done, [M+0x18]"},
+    {"offers", .record = "contract_offer", .count = "u16", .note = "the list at [M+0x34]"},
+    {"held_offers", .record = "contract_offer", .count = "u16", .note = "the list at [M+0x38]"},
+    {"version", .value = "u8", .note = "1. A part without it is from an older game (0x4dc000)"},
+};
+
+static const section_t search_sections[] = {
+    {"search", .record = "player_search", .rows = 1},
+    {"results", .record = "search_result", .count_field = "search.results_count"},
+    {"tail", .record = "player_search_tail", .rows = 1},
+    {"club_table", .record = "scout_club_table", .rows = 1, .if_field = "search.assigned_club",
+     .if_at_least = 0},
+    {"club_slots", .record = "scout_club_slot", .rows = 50, .if_field = "search.assigned_club",
+     .if_at_least = 0},
+};
+
+static const section_t scout_sections[] = {
+    {"searches", .count = "s32", .group = search_sections,
+     .group_count = (s32)(sizeof(search_sections) / sizeof(search_sections[0])),
+     .note = "10 lists for each of the 16 human managers: search m * 10 + k belongs to staff row "
+     "staff rows - 16 + m. k 0 is the short list, 1 player search, 2 staff search, 3 to 9 scouts "
+     "(0x7f69a9, 0x7f6a05)"},
+    {"requests", .record = "scout_request", .count = "s32", .note = "sorted by player, then club"},
+    {"selected_lists", .record = "selected_lists", .rows = 1,
+     .note = "the list (0 to 9) each human manager has open"},
+};
+
+static const struct {
+    const char *part;
+    const section_t *sections;
+    s32 count;
+    const char *note;
+} sectioned_parts[] = {
+    {"contract.dat", contract_sections, (s32)(sizeof(contract_sections) / sizeof(contract_sections[0])),
+     "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The load sets contract.staff to the staff "
+     "row that links to it, cuts a loan that ends after the contract to the contract's end, and "
+     "frees a loan with no contract"},
+    {"scout_manager.dat", scout_sections, (s32)(sizeof(scout_sections) / sizeof(scout_sections[0])),
+     "SCOUT_MANAGER (read 0x7f7bb0, write 0x7f8020). The short list of a human manager is search "
+     "m * 10 of the searches"},
 };
 
 /*
@@ -109,10 +219,16 @@ static const struct {
     {"comp_history", "comp_history", {DB_COMP_HISTORY, DB_NATION_COMP_HISTORY}, "comp_history",
      {"club_comp_history.dat", "nation_comp_history.dat"}},
     {"city", "city", {DB_CITY, NONE}, "city", {"city.dat"}},
-    {"preferences", NULL, {NONE, NONE}, NULL, {NULL},
-     "The load builds it: row n holds preferences_clubs and preferences_staff of staff_file "
-     "record n of the database (0x52caa1), and staff row n links to it. The save part "
-     "Preferences.dat is not described yet."},
+    {"preferences", NULL, {NONE, NONE}, "preferences", {"Preferences.dat"},
+     "The load of a database builds it: row n holds preferences_clubs and preferences_staff of "
+     "staff_file record n (0x52caa1), and staff row n links to it. A save holds the rows in "
+     "Preferences.dat (read 0x54fc10, write 0x54fd00), and index.dat of the save lists that part "
+     "as table id 22."},
+    /* Slice 3: the save parts with one record per row */
+    {"finance", NULL, {NONE, NONE}, "finance", {"finance.dat"},
+     "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. "
+     "Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, "
+     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old."},
 };
 
 #define COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
@@ -157,7 +273,12 @@ static void put_record(s32 r, bool last)
     db_schema_field_t f[MAX_FIELDS];
     s32 size, n = database_schema_fields(records[r].form, f, MAX_FIELDS, &size);
 
-    put("    \"%s\": {\n      \"size\": %d,\n      \"fields\": [\n", records[r].name, size);
+    put("    \"%s\": {\n      \"size\": %d,\n", records[r].name, size);
+    for (s32 i = 0; i < COUNT(record_notes); i++) {
+        if (strcmp(record_notes[i].record, records[r].name) == 0)
+            put("      \"note\": \"%s\",\n", record_notes[i].note);
+    }
+    put("      \"fields\": [\n");
     for (s32 i = 0; i < n; i++) {
         put("        {\"name\": \"%s\", \"offset\": %d, \"size\": %d, \"type\": \"%s\", \"count\": %d",
             f[i].name, f[i].offset, f[i].size, type_names[f[i].type], f[i].count);
@@ -234,6 +355,28 @@ static void put_ratings(void)
     put("        ]\n      }");
 }
 
+static void put_sections(const section_t *sec, s32 n, s32 indent)
+{
+    for (s32 i = 0; i < n; i++) {
+        const section_t *c = &sec[i];
+
+        put("%*s{\"name\": \"%s\"", indent, "", c->name);
+        if (c->value) put(", \"value\": \"%s\"", c->value);
+        if (c->count) put(", \"count\": \"%s\"", c->count);
+        if (c->rows) put(", \"rows\": %d", c->rows);
+        if (c->count_field) put(", \"count_field\": \"%s\"", c->count_field);
+        if (c->record) put(", \"record\": \"%s\"", c->record);
+        if (c->if_field) put(", \"if_field\": \"%s\", \"if_at_least\": %d", c->if_field, c->if_at_least);
+        if (c->note) put(", \"note\": \"%s\"", c->note);
+        if (c->group) {
+            put(", \"group\": [\n");
+            put_sections(c->group, c->group_count, indent + 2);
+            put("%*s]", indent, "");
+        }
+        put("}%s\n", i + 1 < n ? "," : "");
+    }
+}
+
 static void write_schema(void)
 {
     s32 table_ids = 0;
@@ -241,6 +384,7 @@ static void write_schema(void)
     out_len = 0;
     put("{\n");
     put("  \"schema_version\": %d,\n", SCHEMA_VERSION);
+    put("  \"editor_version\": \"%s\",\n", EDITOR_VERSION);
     put("  \"about\": \"The records of CM 01/02 Bosman Edition saves and databases. Generated from "
         "src/cm3/database.c by tools/schema/make_schema.c.\",\n");
     put("  \"byte_order\": \"little\",\n");
@@ -251,6 +395,8 @@ static void write_schema(void)
     put("    \"s16\": {\"size\": 2},\n    \"u16\": {\"size\": 2},\n");
     put("    \"s32\": {\"size\": 4},\n    \"u32\": {\"size\": 4},\n");
     put("    \"f64\": {\"size\": 8, \"note\": \"IEEE 754 double\"},\n");
+    put("    \"s64\": {\"size\": 8},\n");
+    put("    \"f32\": {\"size\": 4, \"note\": \"IEEE 754 single\"},\n");
     put("    \"text\": {\"size\": 1, \"note\": \"the text ends at the first 0 byte, and the bytes "
         "after it are not text. A text with no 0 byte fills the field (saves hold such competition "
         "names). An app writes a 0 byte after a text shorter than the field\"},\n");
@@ -365,7 +511,15 @@ static void write_schema(void)
         "0x81 or more is followed by one byte that comes b - 0x80 times\",\n");
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
         "BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and "
-        "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\"\n");
+        "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\",\n");
+    put("    \"sectioned_parts\": {\n");
+    for (s32 p = 0; p < COUNT(sectioned_parts); p++) {
+        put("      \"%s\": {\n        \"note\": \"%s\",\n        \"sections\": [\n",
+            sectioned_parts[p].part, sectioned_parts[p].note);
+        put_sections(sectioned_parts[p].sections, sectioned_parts[p].count, 10);
+        put("        ]\n      }%s\n", p + 1 < COUNT(sectioned_parts) ? "," : "");
+    }
+    put("    }\n");
     put("  }\n");
     put("}\n");
 }
@@ -389,7 +543,7 @@ static s32 check_layouts(void)
         }
         for (s32 i = 0; i < n; i++) {
             if (f[i].offset != end || !f[i].name || !f[i].name[0] || f[i].type < 0 ||
-                f[i].type > DB_TYPE_LINK || (f[i].type == DB_TYPE_LINK && !table_name(f[i].target))) {
+                f[i].type >= DB_TYPE_COUNT || (f[i].type == DB_TYPE_LINK && !table_name(f[i].target))) {
                 printf("FAIL  %s: field %d (%s) at %d, expected %d\n", records[r].name, i,
                        f[i].name ? f[i].name : "?", f[i].offset, end);
                 bad++;
@@ -426,6 +580,70 @@ static s32 check_layouts(void)
         printf("FAIL  database_check_layouts: %d tables\n", database_check_layouts());
         bad++;
     }
+    return bad;
+}
+
+/* Slice 3: each section of a sectioned part names a record of the list, or
+   a value type, and its count_field and if_field name an s32 field of an
+   earlier section of the same group. */
+static s32 record_form(const char *name)
+{
+    for (s32 r = 0; r < COUNT(records); r++) {
+        if (strcmp(records[r].name, name) == 0) return records[r].form;
+    }
+    return -1;
+}
+
+static s32 field_ref_ok(const section_t *sec, s32 upto, const char *ref)
+{
+    const char *dot = strchr(ref, '.');
+
+    if (!dot) return 0;
+    for (s32 i = 0; i < upto; i++) {
+        db_schema_field_t f[MAX_FIELDS];
+        s32 size, n;
+
+        if (!sec[i].record || strncmp(sec[i].name, ref, (size_t)(dot - ref)) != 0 ||
+            sec[i].name[dot - ref] || sec[i].rows != 1)
+            continue;
+        n = database_schema_fields(record_form(sec[i].record), f, MAX_FIELDS, &size);
+        for (s32 k = 0; k < n; k++) {
+            if (strcmp(f[k].name, dot + 1) == 0 && f[k].size == 4 && f[k].count == 1 &&
+                (f[k].type == DB_TYPE_S32 || f[k].type == DB_TYPE_LINK))
+                return 1;
+        }
+    }
+    return 0;
+}
+
+static s32 check_section_list(const char *part, const section_t *sec, s32 n)
+{
+    s32 bad = 0;
+
+    for (s32 i = 0; i < n; i++) {
+        const section_t *c = &sec[i];
+        s32 kinds = !!c->value + !!c->record + !!c->group;
+        s32 counts = !!c->count + !!c->rows + !!c->count_field;
+
+        if (kinds != 1 || (c->value && counts) || (!c->value && counts != 1) ||
+            (c->record && record_form(c->record) < 0) ||
+            (c->count_field && !field_ref_ok(sec, i, c->count_field)) ||
+            (c->if_field && !field_ref_ok(sec, i, c->if_field))) {
+            printf("FAIL  %s: section %s\n", part, c->name);
+            bad++;
+        }
+        if (c->group) bad += check_section_list(part, c->group, c->group_count);
+    }
+    return bad;
+}
+
+static s32 check_sections(void)
+{
+    s32 bad = 0;
+
+    for (s32 p = 0; p < COUNT(sectioned_parts); p++)
+        bad += check_section_list(sectioned_parts[p].part, sectioned_parts[p].sections,
+                                  sectioned_parts[p].count);
     return bad;
 }
 
@@ -561,7 +779,7 @@ int main(int argc, char **argv)
 {
     if (argc == 4 && strcmp(argv[1], "--dump-database") == 0) return dump_database(argv[2], argv[3]);
     if (argc == 2 && strcmp(argv[1], "--self-test") == 0) {
-        s32 bad = check_layouts() + check_staff_file();
+        s32 bad = check_layouts() + check_staff_file() + check_sections();
         printf("%s: %d layouts, %d failures\n", bad ? "FAIL" : "PASS", COUNT(records), bad);
         return bad ? 1 : 0;
     }
@@ -569,7 +787,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: make_schema --out <file> | --check <file> | --self-test\n");
         return 2;
     }
-    if (check_layouts() != 0) return 1;
+    if (check_layouts() != 0 || check_sections() != 0) return 1;
     write_schema();
     if (strcmp(argv[1], "--check") == 0) {
         size_t len;
