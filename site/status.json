@@ -3988,6 +3988,26 @@
    "status": "fixed",
    "summary": "The test check of the OFC Nations Cup 2004 counted the qualifying matches as the final group and reported a fault.",
    "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F471",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "A player who moved clubs on 1 July could stay in the squad of his old club, and later a match of that club could stop with a message box.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F472",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "The 2027 Gold Cup can start before the qualifying winners are known in some games.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4510,8 +4530,8 @@
  ],
  "totals": {
   "fixed": 345,
-  "found": 354,
-  "open": 9,
+  "found": 356,
+  "open": 11,
   "test_tool": 28,
   "turbo_only": 0
  },
