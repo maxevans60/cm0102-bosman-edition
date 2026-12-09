@@ -179,7 +179,11 @@ static int run_check(const char *site, const char *key64, const char *want, cons
     uint64_t took = hn_ms() - t0;
     printf("state %s after %llu ms (begin returned after %llu ms)\n", update_state_name(s), (unsigned long long)took,
            (unsigned long long)returned);
-    int ok = (int)s == state_of(want) && returned < 100 && took < UPDATE_TIMEOUT_MS + 1500;
+    /* UPDATE_TEST_SLOW=k: k times the slack, for the Windows build under wine in an emulated container. */
+    int slow = getenv("UPDATE_TEST_SLOW") ? atoi(getenv("UPDATE_TEST_SLOW")) : 1;
+    if (slow < 1) slow = 1;
+    int ok = (int)s == state_of(want) && returned < 100u * (unsigned)slow &&
+             took < UPDATE_TIMEOUT_MS + 1500u * (unsigned)slow;
     if (s == UC_OK) {
         printf("game %s, %d changes, editor %s\n", info.version, info.change_count, info.editor_version);
         if (strcmp(info.version, "0.9.9")) ok = 0;

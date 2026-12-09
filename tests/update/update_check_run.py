@@ -2,7 +2,7 @@
 """The update check against a local test site (game updates spec U2, Testing seam 1).
 
   update_check_run.py --sign-test <build/update_sig_test> --check-test <build/update_check_test>
-      [--runner "wine"]
+      [--runner "wine64"] [--site <folder of update_site.py> --key <its public key>]
 
 Makes the test site of update_site.py (signed with a test key), serves it on 127.0.0.1 and runs
 update_check_test fetch for each case: a good file (ok, and a kept copy that a second check uses with no fetch),
@@ -26,15 +26,17 @@ import update_site  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sign-test", required=True)
+    ap.add_argument("--sign-test")
     ap.add_argument("--check-test", required=True)
     ap.add_argument("--runner", default="")
+    ap.add_argument("--site", help="a site made by update_site.py (with --key), when this machine cannot sign")
+    ap.add_argument("--key")
     a = ap.parse_args()
     tmp = tempfile.mkdtemp(prefix="update-check-run-")
     failures = []
     try:
-        root = os.path.join(tmp, "site")
-        pk = update_site.make_site(a.sign_test, root)
+        root = a.site or os.path.join(tmp, "site")
+        pk = a.key or update_site.make_site(a.sign_test, root)
         srv, port = update_site.serve(root)
         site = "http://127.0.0.1:%d/" % port
         runner = shlex.split(a.runner)
