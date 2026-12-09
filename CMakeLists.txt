@@ -168,6 +168,15 @@ if(APPLE)
     )
 endif()
 
+# Game updates U2: the update check test in the Windows build too, for tests/update/update_check_run.py under wine.
+if(WIN32)
+    add_executable(update_check_test tests/update/test_update_check.c src/recomp_rt/win/update_check.c
+        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_win32.c
+        src/recomp_rt/host/win32.c)
+    target_include_directories(update_check_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    target_link_libraries(update_check_test PRIVATE update_sig mbedtls ws2_32 iphlpapi crypt32)
+endif()
+
 # Test of the settings file reader of the recompiled game: ctest, or build and run options_test.
 if(NOT WIN32)
     enable_testing()
@@ -186,6 +195,18 @@ if(NOT WIN32)
     add_test(NAME update_sparkle COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/test_update_files.py"
         --sign-test "$<TARGET_FILE:update_sig_test>" --verify-tool "$<TARGET_FILE:update_sig_tool>" --sparkle-only)
     set_tests_properties(update_sparkle PROPERTIES SKIP_RETURN_CODE 77)
+    # Game updates U2: the update check (update_check.c) on its own, then against a local test site with files signed
+    # by a test key (tests/update/update_site.py): a good file, a bad signature, a changed file, no signature, the
+    # wrong form, a timeout, no network and the kept copy of the day.
+    find_package(Threads REQUIRED)
+    add_executable(update_check_test tests/update/test_update_check.c src/recomp_rt/win/update_check.c
+        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_posix.c
+        src/recomp_rt/host/posix.c)
+    target_include_directories(update_check_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    target_link_libraries(update_check_test PRIVATE update_sig mbedtls Threads::Threads)
+    add_test(NAME update_check COMMAND update_check_test)
+    add_test(NAME update_check_site COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/update_check_run.py"
+        --sign-test "$<TARGET_FILE:update_sig_test>" --check-test "$<TARGET_FILE:update_check_test>")
     # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)
@@ -1351,6 +1372,11 @@ if(EXISTS "${CM0102_EXE}")
     endif()
     # The secure connection of online play (src/recomp_rt/win/secure.c).
     target_link_libraries(cm0102_recomp PRIVATE mbedtls)
+    # Game updates U2: update_sig.c (a runtime file) checks update.json with Monocypher's Ed25519.
+    target_sources(cm0102_recomp PRIVATE "${monocypher_SOURCE_DIR}/src/monocypher.c"
+        "${monocypher_SOURCE_DIR}/src/optional/monocypher-ed25519.c")
+    target_include_directories(cm0102_recomp PRIVATE "${monocypher_SOURCE_DIR}/src"
+        "${monocypher_SOURCE_DIR}/src/optional")
 else()
     message(STATUS "cm0102_recomp: ${CM0102_EXE} not found, so the recompiled game is not built")
 endif()

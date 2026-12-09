@@ -253,7 +253,7 @@ SAME_SAVE_RUNS = [
              "match_columns": "off", "condition_colours": "off", "save_backups": "off", "remember_window": "off",
              "squad_views": "off", "attribute_groups": "off", "foreign_colours": "off", "any_club_finances": "off",
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
-             "squad_numbers_99": "off"}),
+             "squad_numbers_99": "off", "check_updates": "off"}),
     ("foreign-on", {"faster_days": "off", "foreign_colours": "on"}),
     ("foreign-off", {"faster_days": "off", "foreign_colours": "off"}),
     ("any-finances-on", {"faster_days": "off", "any_club_finances": "on"}),
@@ -272,6 +272,10 @@ SAME_SAVE_RUNS = [
     # Squad numbers 1 to 99 (issue 140): off is the original. On is compared only in a saved game (SQUAD_ON_RUN).
     ("squad99-off", {"faster_days": "off", "squad_numbers_99": "off"}),
     ("online-off", {"faster_days": "off", "online_play": "off"}),
+    # Game updates U2: the check at start fetches and checks a signed update.json from a local test site (the version
+    # of this build, no editor: no notice), on its own thread. It must not change the game.
+    ("updates-on", {"faster_days": "off", "check_updates": "on", "_update": "quiet"}),
+    ("updates-off", {"faster_days": "off", "check_updates": "off", "_update": "quiet"}),
     # Idle CPU (#58) has no option: a test-only variable turns the sleep of an idle pass off.
     ("sleep-off", {"faster_days": "off", "_env": {"RECOMP_IDLE_SLEEP": "0"}}),
     # Open item 192 has no option: the trim to 50 seasons acts in every game, and keeps all with this variable.
@@ -468,6 +472,8 @@ MATCH_RUNS = [
     ("rules-off", {"changing_rules": "off"}),
     ("online-on", {"online_play": "on"}),
     ("online-off", {"online_play": "off"}),
+    ("updates-on", {"check_updates": "on", "_update": "quiet"}),
+    ("updates-off", {"check_updates": "off", "_update": "quiet"}),
     ("squad99-on", {"squad_numbers_99": "on"}),
     ("squad99-off", {"squad_numbers_99": "off"}),
     ("sleep-off", {"_env": {"RECOMP_IDLE_SLEEP": "0"}}),
@@ -492,6 +498,23 @@ SLEEP_DANGER_RUN = ("sleep-force", {"_env": {"RECOMP_IDLE_SLEEP": "force",
                                              "RECOMP_ORIGINAL_FAULTS": "keep:match_numbers"}})
 
 SAVE_NAME = "samesave.sav"
+
+_update_site = {}
+
+
+def update_site_env(program, case):
+    """Game updates U2: the environment of a run that checks a local test site (tests/update/update_site.py), signed
+    with a test key that build/update_sig_test makes. One site for all runs, served on a thread of this script."""
+    if "port" not in _update_site:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "update"))
+        import update_site
+        folder = tempfile.mkdtemp(prefix="cm0102-update-site-")
+        sign_test = os.path.join(os.path.dirname(os.path.abspath(program)), "update_sig_test")
+        _update_site["key"] = update_site.make_site(sign_test, folder)
+        _update_site["server"], _update_site["port"] = update_site.serve(folder)
+    return {"RECOMP_UPDATE_URL": "http://127.0.0.1:%d/%s/" % (_update_site["port"], case),
+            "RECOMP_UPDATE_KEY": _update_site["key"]}
+
 INTRO_CLICK = "1000 click 400 300"
 # The settings screen (build 0x823950) of a first start. Its clicks wait for it: on a slow machine (the
 # Windows build under wine in an emulated container) the screen came after 8 s, the clicks missed it, and
@@ -696,9 +719,12 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
     def play(name, options, work):
         steps_of_run = options.get("_steps", steps)        # a run may have its own steps and environment
         extra_env = with_set_keep(options.get("_env", {}))
+        if options.get("_update"):                         # game updates U2: the local test site (update_site.py)
+            extra_env = dict(extra_env, **update_site_env(run_program, options["_update"]))
         run_program = options.get("_program", program)     # and its own build (--ref-build)
         user_sub = options.get("_user_sub", "")              # and a folder between the run and its user folder
-        options = {k: v for k, v in options.items() if k not in ("_steps", "_env", "_program", "_user_sub", "_against")}
+        options = {k: v for k, v in options.items()
+                   if k not in ("_steps", "_env", "_program", "_user_sub", "_against", "_update")}
         run = os.path.join(work, name)
         user, home, shots = (os.path.join(run, d) for d in (os.path.join(user_sub, "user"), "home", "shots"))
         for d in (user, home, shots):

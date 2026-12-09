@@ -109,6 +109,13 @@ static const OptionDef defs[OPT_COUNT] = {
         "clean_sheets = on counts the clean sheets of goalkeepers from now on and shows them in the column CS of their statistics, in place of the shots on target percentage. The counts go into the saved game."},
     [OPT_SCOUT_RATING] = {"scout_rating", KIND_SWITCH, "off", NULL,
         "scout_rating = on keeps the stars of the last scout report on each player from now on and shows them on the profile. The ratings go into the saved game."},
+    /* Game updates U2: read at start (update_notice.c). The two texts are written by the notice, not by a row. */
+    [OPT_CHECK_UPDATES] = {"check_updates", KIND_SWITCH, "on", NULL,
+        "check_updates = on looks once a day at start for a new Bosman Edition or Bosman Editor and shows a notice on the start screen. It sends no player data and never changes a game. off never contacts the project site."},
+    [OPT_SKIP_VERSION] = {"skip_version", KIND_TEXT, "", NULL,
+        "skip_version = the version of the last Skip this version of the update notice. The notice names only a newer version. Empty: none skipped."},
+    [OPT_EDITOR_SEEN] = {"editor_seen", KIND_TEXT, "", NULL,
+        "editor_seen = the last Bosman Editor version that the update notice named. It names each version once."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},

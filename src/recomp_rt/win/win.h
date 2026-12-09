@@ -200,6 +200,11 @@ int options_screen_widget_before(void);        /* at each widget create: 1 for t
 void options_screen_widget_after(void);        /* after that create: adds the Bosman Edition Options item */
 int options_screen_zone_time(void);            /* 1 while the box takes its game memory from the zone (heap.c) */
 int win_heap_zone_time(void);                  /* rt_heap_zone: the player search or the box (playersearch.c) */
+/* The update notice (update_notice.c, game updates U2). */
+void update_notice_start(void);                /* at start: the update check on its own thread */
+int update_notice_want(void);                  /* Setup Game's input with no click: 1 when it pushed the notice */
+uint32_t update_notice_build_fn(void);         /* the build function of the notice, for the wait state "update" */
+int update_notice_zone_time(void);             /* 1 while the notice takes its game memory from the zone (heap.c) */
 uint32_t win_press_count(void);                /* user32.c: the count of mouse presses so far */
 void win_sharp_picture_changed(void);          /* user32.c: applies the option sharp_picture at once */
 void win_picture_way(char *out, size_t n);    /* user32.c: how the picture is scaled now, for the display report */
