@@ -63,6 +63,7 @@
  * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342): the table has no
  * row before 2002 and every entry tests season_code_on(). RECOMP_CUPS=off turns it off (the test switch of slice 21). */
 #include "win.h"
+#include "../rt_host.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_cups.h"
@@ -938,13 +939,32 @@ static int build_ko(uint32_t self, const LeagueCup *k)
 
 /* A season of the class after an engine season: the class's stage count again; the copy of last season's knockout in
  * the class's slot is gone (start_new_season deleted it as slot 0, 0x63f42f). A season of phases (slice 23) leaves an
- * array of CUP_ENGINE_STAGE_SLOTS slots, more than the class's. */
+ * array of CUP_ENGINE_STAGE_SLOTS slots, more than the class's.
+ * Issue 242: the array must hold the class's slots before the count says so. A load between the season start and the
+ * draw (+0x30 -1, after_constructor) keeps the array that League::load_from_temp_file makes, of the saved +0x2c
+ * slots (0x688e53): 1 after a knockout season, 4 in the player's game. The class's groups (create_group_stage 0x5f4220 for stages 0 to
+ * 0x12, which writes (+0xc)[stage] at 0x5f43d1) and build_ko (the class's knockout slot 0x13) then wrote past its end,
+ * into the next block of the heap: in the player's game the stage count +0x2c of the Johan Cruyff Shield, which its
+ * next load read as a count of 0x75458b70 stages ("heap full" at 0x520c8a, Cup::load_from_disk). */
 static void groups_again(uint32_t self, const LeagueCup *k)
 {
     if ((int32_t)rd32(g_mem, self + COMP_STAGE_COUNT) == k->slots) return;
     int was_ko = ko_layout(self);
+    uint32_t stages = rd32(g_mem, self + COMP_STAGES), want = 4u * (uint32_t)k->slots;
+    if (readable(stages) && rt_is_block(stages) && rt_block_size(stages) < want) {
+        uint32_t old = rt_block_size(stages), grown = game_malloc(want);
+        if (rt_unwinding) return;
+        if (!grown) return;                     /* no room: the count stays at the slots that the array has */
+        memcpy(g_mem + grown, g_mem + stages, old);
+        wr32(g_mem, self + COMP_STAGES, grown);
+        game_free(stages);
+        if (rt_unwinding) return;
+        stages = grown;
+        char what[80];
+        snprintf(what, sizeof what, "the stage array grows from %u to %d slots", old / 4u, k->slots);
+        log_line(self, what);
+    }
     wr32(g_mem, self + COMP_STAGE_COUNT, (uint32_t)k->slots);
-    uint32_t stages = rd32(g_mem, self + COMP_STAGES);
     if (was_ko && readable(stages)) wr32(g_mem, stages + 4u * (uint32_t)k->ko_slot, 0);
 }
 

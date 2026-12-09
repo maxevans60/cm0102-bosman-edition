@@ -4138,6 +4138,26 @@
    "status": "fixed",
    "summary": "The format check listed the U.S. Open Cup of 2021/22 as a fault.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F485",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A save made after the KNVB Cup draw could not be loaded when the game had been loaded shortly before the draw.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F486",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A game loaded shortly before the KNVB Cup draw could crash on the day of the draw.",
+   "version": "0.8.0"
   }
  ],
  "fixed_per_release": [
@@ -4206,7 +4226,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 27,
+   "fixed": 29,
    "release": "0.8.3"
   },
   {
@@ -4659,8 +4679,8 @@
   }
  ],
  "totals": {
-  "fixed": 348,
-  "found": 359,
+  "fixed": 350,
+  "found": 361,
   "open": 11,
   "test_tool": 37,
   "turbo_only": 0
