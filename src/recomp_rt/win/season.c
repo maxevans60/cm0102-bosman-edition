@@ -57,6 +57,7 @@ static int rules_now;                          /* changing rules of the game tha
 static int new_year = SEASON_FIRST_YEAR;        /* the season of the next new game */
 static int new_rules = -1;                      /* -1: the option changing_rules */
 static int game_on;                             /* 1 from a made or loaded game to free_game_data */
+static int game_seen;                           /* 1 from the first made or loaded game of this run (update_notice.c) */
 
 #define GAME_DATE 0xae2c90u        /* the game date: s16 day of the year, s16 year, u32 leap year */
 #define DATE_SET 0x0054a130u       /* Date::set, thiscall (day 1 to 31, month 0 to 11, year, weekday or -1) */
@@ -130,6 +131,7 @@ uint32_t rt_season_text_format(uint32_t original)
 
 int season_start_year(void) { return (int)rt_season_year; }
 int season_game_on(void) { return game_on; }
+int season_game_seen(void) { return game_seen; }
 int season_changing_rules(void) { return rules_now; }
 /* Slice 26: the changing rules of the next new game, as create_game sets them (below). */
 int season_next_rules(void)
@@ -476,7 +478,7 @@ RT_WRAP(0082a9c0, load_game)
         o_0082a9c0();
         if (!rt_unwinding && cpu.eax) schema_dump_loaded();     /* RECOMP_SCHEMA_DUMP (test runs): ends here */
         if (!rt_unwinding && cpu.eax) {
-            game_on = 1;
+            game_on = game_seen = 1;
             rt_squad_twice_repair();            /* F322 (original_faults.c) */
         }
         return;
@@ -554,7 +556,7 @@ RT_WRAP(0082a9c0, load_game)
     if (rt_unwinding) return;
     if (cpu.eax) schema_dump_loaded();          /* RECOMP_SCHEMA_DUMP (test runs): ends here */
     if (cpu.eax) {
-        game_on = 1;
+        game_on = game_seen = 1;
         rt_squad_twice_repair();                /* F322 (original_faults.c) */
         season_shape_load(found ? host : NULL);     /* the format-row check: the notes of the save, by slot */
         season_change_loaded();
@@ -594,7 +596,7 @@ RT_WRAP(00828110, create_game)
     o_00828110();
     season_change_creating(0);
     if (!rt_unwinding && cpu.eax) {
-        game_on = 1;
+        game_on = game_seen = 1;
         season_change_new_game();
     } else if (!rt_unwinding) {
         rules_reset();                          /* no game was made */

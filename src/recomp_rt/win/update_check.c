@@ -199,7 +199,8 @@ int update_parse(const char *json, size_t len, UpdateInfo *out)
     /* Nothing after the object but white space. */
     Js rest = all;
     if (value(&rest, 0) || peek(&rest) != -1) return -1;
-    if (end - top[0] < 1 || top[0][0] != '1' || (end - top[0] > 1 && isdigit((unsigned char)top[0][1]))) return -1;
+    /* The schema is the number 1 alone: not 1.5, 1e3 or 10. */
+    if (end - top[0] < 2 || top[0][0] != '1' || !strchr(" \t\r\n,}", top[0][1])) return -1;
 
     static const char *const game_keys[] = {"version", "date", "summary", "changes", "release_page", "downloads",
                                             NULL};
@@ -339,7 +340,7 @@ static UcState get(const char *base, const char *prefix, const char *name, uint6
     if (!ms) return UC_TIMEOUT;
     lobby_http(base, "GET", path, NULL, NULL, ms, a);      /* not the lobby: the result word does not apply */
     if (a->status == 200) return UC_OK;
-    if (!left_ms(until)) return UC_TIMEOUT;
+    if (left_ms(until) < 100) return UC_TIMEOUT;           /* lobby_http stops a little before the limit */
     fprintf(stderr, "recomp: update: %s%s: %s %d\n", base, path, a->status ? "status" : "no answer", a->status);
     return UC_NO_NETWORK;
 }

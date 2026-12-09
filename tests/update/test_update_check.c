@@ -81,6 +81,8 @@ static void test_parse(void)
     /* Each of these breaks the form. */
     CHECK(parse_with("\"schema\": 1", "\"schema\": 2") < 0);
     CHECK(parse_with("\"schema\": 1", "\"schema\": 10") < 0);
+    CHECK(parse_with("\"schema\": 1", "\"schema\": 1.5") < 0);
+    CHECK(parse_with("\"schema\": 1", "\"schema\": 1e3") < 0);
     CHECK(parse_with("0.9.9\",\n    \"date", "0.9.9-rc1\",\n    \"date") < 0);
     CHECK(parse_with("tag/v0.9.9", "tag/v0.9.8") < 0);
     CHECK(parse_with("https://github.com/maxevans60/cm0102", "https://evil.example/maxevans60/cm0102") < 0);
@@ -164,7 +166,8 @@ static int run_check(const char *site, const char *key64, const char *want, cons
     }
     char tmp[256];
     if (!folder) {
-        snprintf(tmp, sizeof tmp, "/tmp/update-check-test-%d", (int)getpid());
+        const char *t = getenv("TMPDIR");
+        snprintf(tmp, sizeof tmp, "%s/update-check-test-%d", t && *t ? t : ".", (int)getpid());
         folder = tmp;
     }
     uint64_t t0 = hn_ms();

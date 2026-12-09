@@ -175,6 +175,7 @@ if(WIN32)
         src/recomp_rt/host/win32.c)
     target_include_directories(update_check_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(update_check_test PRIVATE update_sig mbedtls ws2_32 iphlpapi crypt32)
+    target_link_options(update_check_test PRIVATE -static)     # no libwinpthread-1.dll next to it, as the game
 endif()
 
 # Test of the settings file reader of the recompiled game: ctest, or build and run options_test.

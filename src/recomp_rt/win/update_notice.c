@@ -78,7 +78,6 @@ static uint32_t scratch;            /* runtime memory for one text and the colum
 static int busy;                    /* the box is pushed, built or takes an input */
 static uint32_t build_addr;         /* the build function of the box in game memory, 0 before the first push */
 static int shown;                   /* the notice opened in this run */
-static int game_seen;               /* a game was made or loaded in this run */
 static int show_game, show_editor;
 static UpdateInfo info;
 static uint32_t handled_press = 0xffffffffu;
@@ -313,8 +312,7 @@ int update_notice_want(void)
     uint32_t poll = waits_poll_count(), node = rd32(g_mem, TOP_NODE);
     steady = poll == last_poll + 1 && node && rd32(g_mem, node) == SETUP_BUILD ? steady + 1 : 0;
     last_poll = poll;
-    if (season_game_on()) game_seen = 1;
-    if (shown || game_seen || steady < STEADY_POLLS || net_session_hosting() || net_session_joined()) return 0;
+    if (shown || season_game_seen() || steady < STEADY_POLLS || net_session_hosting() || net_session_joined()) return 0;
     if (update_check_poll(&info) != UC_OK) return 0;
     shown = 1;                                    /* one decision a run, whatever it is */
     update_decide(&info, CM0102_VERSION, options_string(OPT_SKIP_VERSION), options_string(OPT_EDITOR_SEEN), &show_game,

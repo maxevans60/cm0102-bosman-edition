@@ -56,10 +56,11 @@ def main():
                  ("file changed after the signature", "changed", "bad-signature", None),
                  ("no signature file", "nosig", "bad-signature", None),
                  ("signed file in the wrong form", "badform", "bad-form", None),
-                 ("timeout", "slow", "timeout", None)]
+                 ("timeout", "slow", "timeout", None), ("timeout on the signature file", "slowsig", "timeout", None)]
         for name, case, want, folder in cases:
-            run(name, ["fetch", site + case + "/", pk, want] + ([folder] if folder else []))
-        run("no network", ["fetch", "http://127.0.0.1:%d/good/" % update_site.free_port(), pk, "no-network"])
+            run(name, ["fetch", site + case + "/", pk, want, folder or os.path.join(tmp, "kept-" + case)])
+        run("no network", ["fetch", "http://127.0.0.1:%d/good/" % update_site.free_port(), pk, "no-network",
+                           os.path.join(tmp, "kept-nonet")])
         run("the kept copy", ["cached", site + "good/", pk, kept])
         # The second start of the day uses the kept copy: no fetch from a server that is gone.
         srv.shutdown()
