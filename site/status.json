@@ -4188,6 +4188,36 @@
    "status": "fixed",
    "summary": "A game loaded shortly before the KNVB Cup draw could crash on the day of the draw.",
    "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F495",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The expected-file check listed a FAI Cup entry count that is correct for a game with changing rules off.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F496",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The expected-file check listed a Taça de Portugal entry count that is correct for a game with changing rules off.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F497",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The U.S. Open Cup of 2021/22 holds 98 clubs, not the real 103, because the database lacks clubs.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4712,7 +4742,7 @@
   "fixed": 353,
   "found": 363,
   "open": 10,
-  "test_tool": 38,
+  "test_tool": 41,
   "turbo_only": 0
  },
  "updated": "2026-12-09"
