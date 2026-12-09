@@ -4,6 +4,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+This release brings inflation closer to real football money, gives 14 national cups and all 24 Brazilian state championships their real form in each season, and fixes a save that could not be loaded after a cup draw.
+
 - Inflation follows real football money more closely. Player values and fees now follow the highest real transfer fees of each summer, and wages after 2016 follow the pay of one player, not the total of the league. In 2026/27 the top values are about £90m, not £200m, and the top Premier League wages about £380,000 a week, not £670,000.
 - With inflation on, a game that starts in a later season gives each club its cash at the money level of that season. Before, clubs kept the cash of 2001 while wages and fees rose, so a rich club could not afford good players.
 - The J2 promotion play-off final of 2022/23 is played at the ground of the higher-placed club, as in real life. Before, it was played at a neutral ground.
