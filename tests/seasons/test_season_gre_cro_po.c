@@ -87,8 +87,9 @@ static void rows(const char *dir, const char *nation, const char *forms)
         }
     }
     fclose(f);
-    /* 10 of gre_prm; 2009, and both groups of 2013, 2014 and 2021; both groups of 2001 to 2004. */
-    same(nation, 0, held, greek ? 17 : 8);
+    /* 10 of gre_prm; 2009 and 2010 (0.8.3), and both groups of 2013, 2014 and 2021; both groups of 2001 to 2005
+     * (2005 since 0.8.3). */
+    same(nation, 0, held, greek ? 18 : 10);
 }
 
 int main(int argc, char **argv)
@@ -142,13 +143,20 @@ int main(int argc, char **argv)
     /* A changed text has no form. */
     same("changed text", 2013, season_gre_po_form("gre_second", 2013, "none"), GRE_PO_NONE);
     same("changed text", 2003, season_cro_po_form(2003, "none"), 0);
-    /* 2005/06: the ties were cancelled (row gre-pol-cro-356), so no tie and no form text. */
+    /* 2005/06 (rows gre-pol-cro-356, -383): the rows give the form of 2004/05 (0.8.3, issue 156, decision P1-1), so the
+     * ties are played. A row with the text "none" keeps form 3 (no ties, no form text). */
     CroPoPlan cp;
     char ct[CRO_PO_TEXT];
     same("2005/06", 2005, season_cro_po_form(2005, "none"), 3);
     same("2005/06 plan", 2005, season_cro_po_plan(2005, 3, &cp), 0);
     same("2005/06 text", 2005, season_cro_po_text(2005, 3, ct), 0);
-    same("2005/06 old text", 2005, season_cro_po_form(2005, "1st of play-off group: promotion play-off"), 0);
+    same("2005/06 text of 2004/05", 2005, season_cro_po_form(2005, "1st of play-off group: promotion play-off"), 2);
+    same("2005/06 plan of 2004/05", 2005, season_cro_po_plan(2005, 2, &cp), 1);
+    same("2005/06 form text", 2005, season_cro_po_text(2005, 2, ct), 1);
+    same("2005/06 form text value", 2005, strcmp(ct, "N1vS1.2f,LvA11.2a"), 0);
+    same("2010/11 play-out group", 2010,
+         season_gre_po_form("gre_second", 2010, "3rd-6th: promotion play-off group (one place); 13th-16th: relegation play-out group (one place)"),
+         GRE_PO_2009);
     static const int counts[] = {0, 2, 3, 3, 4, 3};
     for (int f = GRE_PO_NONE; f <= GRE_PO_2021; f++) same("stage count", f, season_gre_po_count((GrePoForm)f), counts[f]);
     /* 14 weekly rounds and the tie; 10 weekly rounds. The weekly rounds start at most 8 days after the last round. */

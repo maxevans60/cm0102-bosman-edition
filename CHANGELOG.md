@@ -6,6 +6,10 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 - Inflation follows real football money more closely. Player values and fees now follow the highest real transfer fees of each summer, and wages after 2016 follow the pay of one player, not the total of the league. In 2026/27 the top values are about £90m, not £200m, and the top Premier League wages about £380,000 a week, not £670,000.
 - With inflation on, a game that starts in a later season gives each club its cash at the money level of that season. Before, clubs kept the cash of 2001 while wages and fees rose, so a rich club could not afford good players.
+- The J2 promotion play-off final of 2022/23 is played at the ground of the higher-placed club, as in real life. Before, it was played at a neutral ground.
+- The J.League Cup of 2026 has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final. Before, it played the 2025 rounds.
+- The Croatian leagues send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13. The Druga HNL play-off of 2005/06 is played, and the 5th of 2008/09 plays the Prva HNL 12th.
+- The Greek second tier plays a relegation group of the 13th to 16th in 2010/11 and sends 3 clubs down in 2004/05.
 - A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
 - The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.
 - A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.

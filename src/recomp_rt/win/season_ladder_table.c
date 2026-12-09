@@ -117,16 +117,18 @@ const SeasonLadder season_ladder_rows[] = {
      * place (the rows' text; the 2016 final was at Cerezo Osaka, 4th, against Fagiano Okayama, 6th). */
     {"jap_j2", 2015, 2016, "3rd to 6th: single-match semi-finals", 4, 3, 1, LADDER_AT_HIGHER, HIGH, HIGH, HIGH, 0, 0,
      0, NULL, -1, 0, 0, 0, 0},
-    /* J2 2023 (row aus-jap-kor-238, season 2022/23, item X19): the final at Japan National Stadium ("2023 J2 League").
+    /* J2 2023 (row aus-jap-kor-238, season 2022/23, item X19, issue 188): the J.League rules of 20 December 2022 put
+     * the semi-finals and the final at the higher place. Tokyo Verdy, 3rd, chose the Japan National Stadium as its own
+     * ground (club notice of 14 November 2023), so the final is still at the higher place and not at a neutral ground.
      * J1 sends 1 down and takes 3 up that year (it grows to 20): season_ladder_rules has that exception. */
-    {"jap_j2", 2022, 2022, "a final at a neutral ground", 4, 3, 1, LADDER_NEUTRAL, HIGH, HIGH, HIGH, 0, 0, 0, NULL, -1,
-     0, 0, 0, 0},
+    {"jap_j2", 2022, 2022, "3rd to 6th play-off, single matches", 4, 3, 1, LADDER_AT_HIGHER, HIGH, HIGH, HIGH, 0, 0, 0,
+     NULL, -1, 0, 0, 0, 0},
     /* P53. J2 2024, 2025 and 2026/27 (rows aus-jap-kor-239, -240, -242): the final at the higher place (2024 Okayama,
      * 5th, hosted Sendai, 6th; 2025 at JEF United, 3rd; "2024 J2 League", "2025 J2 League"). The 2025/26 row (the
      * special season, S05) has another text and plays no ladder; the 2027/28 row's texts are unknown. */
-    {"jap_j2", 2023, 2024, "3rd to 6th play-off, single matches; winner promoted", 4, 3, 1, LADDER_AT_HIGHER, HIGH,
+    {"jap_j2", 2023, 2024, "3rd to 6th play-off, single matches", 4, 3, 1, LADDER_AT_HIGHER, HIGH,
      HIGH, HIGH, 0, 0, 0, NULL, -1, 0, 0, 0, 0},
-    {"jap_j2", 2026, 2026, "3rd to 6th play-off, single matches; winner promoted", 4, 3, 1, LADDER_AT_HIGHER, HIGH,
+    {"jap_j2", 2026, 2026, "3rd to 6th play-off, single matches", 4, 3, 1, LADDER_AT_HIGHER, HIGH,
      HIGH, HIGH, 0, 0, 0, NULL, -1, 0, 0, 0, 0},
 };
 

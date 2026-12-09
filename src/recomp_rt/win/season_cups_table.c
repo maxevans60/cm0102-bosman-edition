@@ -205,6 +205,7 @@ const SeasonCupRow season_cup_rows[] = {
     {"jap_j_cup", 2022, 4, "GLLE", {20, 8, 0, 0}, {{5, 2, 1, 3, 0}}, "The J.League Cup now has five groups of four and no byes. The group winners and the three best runners-up go to the quarter-finals.", 0},
     {"jap_j_cup", 2023, 7, "EEELLLE", {34, 23, 0, 0, 3, 0, 0}, {{0}}, "The J.League Cup is now for all 60 J.League clubs: knockout rounds, a play-off round, then the prime round.", 0},
     {"jap_j_cup", 2024, 7, "EEELLLE", {54, 1, 0, 1, 4, 0, 0}, {{0}}, "The J.League Cup first round now gives seven winners. One club in Asia joins them in the play-off round, and four clubs enter in the prime round.", 0},
+    {"jap_j_cup", 2025, 7, "EEEELLE", {44, 10, 0, 4, 2, 0, 0}, {{0}}, "The J.League Cup now has four knockout rounds before the quarter-finals. Four clubs in Asia join in round 4 and two more in the quarter-finals.", 0},
     {"kor_fa_cup", 2002, 7, "EEEEEEE", {8, 28, 4, 6, 0, 0, 0}, {{0}}, "The Korean FA Cup now has 46 clubs in 7 rounds. Level ties go to extra time and penalties.", 0, "25/9 2/10 9/10 23/10 6/11 13/11 27/11"},
     {"kor_fa_cup", 2003, 6, "EEEEEE", {32, 16, 0, 0, 0, 0}, {{0}}, "The Korean FA Cup now has 48 clubs in 6 rounds. Level ties go to extra time and penalties.", 0},
     {"kor_fa_cup", 2004, 6, "EEEEEE", {30, 17, 0, 0, 0, 0}, {{0}}, "The Korean FA Cup now has 47 clubs in 6 rounds. Level ties go to extra time and penalties.", 0},
@@ -442,4 +443,4 @@ const SeasonCupRow season_cup_rows[] = {
     {"wel_lge_cup", 2024, 6, "PPPPPP", {32, 16, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 48 clubs.", 0, "20/7 3/8 17/9 22/10 30/11 28/2", 4},
     {"wel_lge_cup", 2025, 6, "PPPPPP", {28, 18, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 46 clubs.", 0, "19/7 2/8 10/9 4/11 6/12 28/2", 4},
 };
-const int season_cup_row_count = 438;
+const int season_cup_row_count = 439;

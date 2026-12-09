@@ -3762,6 +3762,66 @@
   {
    "fixed_in": "0.8.3",
    "found": "2026-12-08",
+   "id": "F410",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J2 promotion play-off final of 2023 is now played at the ground of the higher-placed club, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F411",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J.League Cup of 2026 now has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F412",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Croatian leagues now send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F413",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Greek second tier plays a relegation group of the 13th to 16th in 2010/11, and the 2004/05 season sends 3 clubs down.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F414",
+   "issues": [
+    188
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Checked that the 2015 J1 championship final does not count away goals scored in extra time. It does not, so nothing changed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
    "id": "F415",
    "issues": [],
    "kind": "game",
@@ -4046,7 +4106,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 22,
+   "fixed": 26,
    "release": "0.8.3"
   },
   {
@@ -4499,10 +4559,10 @@
   }
  ],
  "totals": {
-  "fixed": 343,
-  "found": 354,
+  "fixed": 347,
+  "found": 358,
   "open": 11,
-  "test_tool": 27,
+  "test_tool": 28,
   "turbo_only": 0
  },
  "updated": "2026-12-09"
