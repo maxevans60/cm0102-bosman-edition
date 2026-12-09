@@ -132,12 +132,23 @@ A game that starts later and a game played on from 2001 stay in step: both take 
 
 ### Balance check (9 December 2026)
 
-One turbo 6 chain from a new 2016/17 game to the end of 2026/27 with inflation on and one with it off, each from its own new 2016 checkpoint (`run-logs/083-g8-inflation/bal-on`, `bal-off`, `balance_cmp.py`). The measure: each club's balance over its yearly wage bill (52 x the weekly wages of its contracts), clubs of the top divisions of the five big nations, at the end of the season (1 June).
+One turbo 6 chain from a new 2016/17 game to the end of 2026/27 with inflation on and one with it off, each from its own new 2016 checkpoint (`run-logs/083-g8-inflation/bal-on`, `bal-off`, `balance_cmp.py`; the first pair, before F432 and F433, is `bal1-on`, `bal1-off`). The measure: each club's balance over its yearly wage bill (52 x the weekly wages of its contracts), clubs of the top divisions of the five big nations, at 1 June. The finance lines of the year (finance record +0x110) are compared with `finance_cmp.py`.
 
-| End of | Median, on | Median, off | Ratio | Top 10, on | Top 10, off | Ratio |
-|---|---|---|---|---|---|---|
-| 2016/17 | 1.44 | 1.13 | 1.27 | 2.90 | 2.96 | 0.98 |
-| 2021/22 | 1.85 | 1.70 | 1.09 | 5.55 | 4.01 | 1.38 |
-| 2026/27 | 2.57 | 1.94 | 1.32 | 12.62 | 6.31 | 2.00 |
+Two faults were found and fixed:
 
-With inflation on the clubs gather more cash against their wages than with it off, and the richest clubs twice as much by 2027. Income and wages now take the same factor, so the cause is elsewhere: a sum that the frames miss or scale at the wrong factor, or the fee factor below the income factor. It is not yet found. One chain each, so part of the gap can be chance.
+- F432: the signing-on fee (contract +0x08) that `set_to_desired_contract` 0x85fc50 sets inside its frame stayed in 2001 pounds. In 2016/17 the clubs paid 251m with the option on and 261m with it off. Now 631m: the fee factor of 2016/17 (2.61) times the sum with the option off, within 10%.
+- F433 (test tool): each fan-out leg wrote its first dump as start-<start year> and an end-<Y> dump of the season before in July, over the dumps of the leg that played it. The first pair's end-<Y> dumps held July of Y + 1.
+
+After the fixes:
+
+| End of | Median, on / off | Ratio | Top 10, on / off | Ratio |
+|---|---|---|---|---|
+| 2016/17 | 0.60 / 0.39 | 1.55 | 1.80 / 1.86 | 0.97 |
+| 2017/18 | 1.25 / 1.07 | 1.16 | 3.50 / 2.68 | 1.30 |
+| 2021/22 | 1.53 / 1.44 | 1.06 | 4.74 / 4.21 | 1.13 |
+| 2024/25 | 1.78 / 1.64 | 1.09 | 7.29 / 5.83 | 1.25 |
+| 2025/26 | 1.98 / 1.74 | 1.14 | 8.48 / 5.50 | 1.54 |
+| 2026/27 | 2.10 / 1.94 | 1.08 | 10.10 / 6.31 | 1.60 |
+
+- The median stays within 16% from 2017/18. In 2016/17 the median with the option off is small (0.39), so a few million make a large ratio. The fee factor of 2016/17 (2.61) is below the wage factor (3.77), so transfers and signing-on fees cost less against wages in that season.
+- The top 10 is within 25% to 2024/25 and 1.54 to 1.60 after. Every finance line of 2025/26 is within 10% of the off sum times the wage factor, but wages paid are 6% lower (0.94), as in every season. The richest clubs differ between the two chains (Arsenal 18.9 years of wages with the option on, not in the top 10 with it off), so the two games have drifted apart. One chain each cannot tell this from a cause. Not resolved: a second pair of chains, or a look at the wage floor of 55 (0x8626e0) and the amateur regen cap of 5,000 (0x7a6fb3), which are not scaled and lower the wages paid.
