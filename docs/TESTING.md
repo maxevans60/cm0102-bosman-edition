@@ -68,6 +68,7 @@ A release needs all of these on the release head:
 - the platform checks and the package checks of the release script, with the Mac build signed and notarised (`MAC_SIGN_ID`, `MAC_NOTARY_PROFILE`)
 - the dry run of `tools/release/make_release.sh`
 - `tools/release/update_dry_run.sh`: the update step with Sparkle's `sign_update` and a test key, then the check tool. The dry run of `make_release.sh` also writes the update files with the keychain key into `build/release-<version>/update-preview`
+- the update check and notice (game updates U2) on each platform: `ctest -R update` (the check against a local test site signed with a test key), `tests/update/update_game_run.py <game> <clean files> <out> --sign-test build/update_sig_test` (the notice in the game; step times of `RECOMP_SCRIPT` count from the last wait), and in a linux/amd64 container `tests/update/update_wine.sh` (the Windows build) and `tests/update/update_linux.sh`. `RECOMP_UPDATE_URL` (a local address only) and `RECOMP_UPDATE_KEY` are the test switches (Q668)
 
 For 0.8.1 the dry run used `--no-run-set`. The chained sweeps took the place of the 34-row release set of 0.7.1, which the second part of this page still describes. Max approves every publish.
 

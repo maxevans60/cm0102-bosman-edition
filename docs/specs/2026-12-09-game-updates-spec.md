@@ -71,8 +71,8 @@ Merge danger: one-way door, because every later game trusts the public key built
 Blocked by: U1
 Delivers: the start-screen notice on all three platforms, the Options box row, Skip this version, and the Bosman Editor line.
 Merge danger: two-way door. Blast radius: the start screen.
-- [ ] The tests of seam 1 pass on Mac, Windows and Linux.
-- [ ] The same-save check passes.
+- [x] The tests of seam 1 pass on Mac, Windows and Linux (U2 build, 9 December: `ctest -R update`, `tests/update/update_game_run.py`, and `update_wine.sh` and `update_linux.sh` in a linux/amd64 container). Seam 1's "changed download" is a SHA-256 check of a download, so it is tested in U4 (its box below); U2 tests a changed update.json.
+- [x] The same-save check passes (updates-on and updates-off: a new game, start.sav, prematch.sav and the match check). A notice that opens and closes changes later days, as any screen does: the same-save rule compares the same steps with the option on and off.
 
 ### U3. Mac Update now
 Blocked by: U2
