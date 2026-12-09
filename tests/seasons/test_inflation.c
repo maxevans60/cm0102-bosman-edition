@@ -55,6 +55,13 @@ void o_004d0c60(void)
     int32_t clause = (int32_t)rd32(g_mem, CONTRACTS + 0x21u), v = 10000000;
     cpu.eax = (uint32_t)(clause_case && clause < v ? clause : v);
 }
+/* As 0x85fc50: the signing-on fee +0x08 is a fifth of the value (0x85ffe2), in 2001 pounds inside the frame. */
+void o_0085fc50(void)
+{
+    wr32(g_mem, cpu.ecx + 0x08u, 2000000u);
+    wr32(g_mem, cpu.ecx + 0x0cu, 5000u);
+    cpu.eax = 5000u;
+}
 void o_0085e960(void)
 {
     uint32_t c = cpu.ecx, wage = rd32(g_mem, person + 0x4eu);
@@ -99,7 +106,7 @@ void o_0059cfa0(void)
 }
 void o_0043f620(void) { wr32(g_mem, cpu.ecx, cpu.eax = 1000000); }
 #define STUB(a) void o_00##a(void) { }
-STUB(840d80) STUB(84b230) STUB(4d1600) STUB(862720) STUB(85fc50) STUB(597db0) STUB(5987c0) STUB(48ea40) STUB(59af40)
+STUB(840d80) STUB(84b230) STUB(4d1600) STUB(862720) STUB(597db0) STUB(5987c0) STUB(48ea40) STUB(59af40)
 STUB(59b7e0) STUB(59dd40) STUB(59e050) STUB(59e5a0) STUB(59e940) STUB(59f300) STUB(59fe10) STUB(6a8810) STUB(6aca50)
 STUB(43f720)
 void o_004c0720(void) { seen = (int64_t)rd64(g_mem, FIN); }
@@ -148,8 +155,9 @@ static void table(void)
         CHECK(infl_factor(k, 2100) == infl_factor(k, INFL_LAST), "flat after the last row");
     }
     CHECK(infl_factor(INFL_WAGE, 2002) == 1.084, "the first rise");
-    CHECK(near(infl_factor(INFL_WAGE, 2024), 6.28, 0.01) && near(infl_factor(INFL_WAGE, 2026), 7.06, 0.01), "wages");
-    CHECK(near(infl_factor(INFL_FEE, 2024), 7.17, 0.01) && near(infl_factor(INFL_FEE, 2026), 8.43, 0.01), "fees");
+    CHECK(near(infl_factor(INFL_WAGE, 2024), 3.97, 0.01) && near(infl_factor(INFL_WAGE, 2026), 4.03, 0.01), "wages");
+    CHECK(near(infl_factor(INFL_FEE, 2024), 3.64, 0.01) && near(infl_factor(INFL_FEE, 2026), 3.93, 0.01), "fees");
+    CHECK(infl_factor(INFL_FEE, 2007) == 1.0 && infl_factor(INFL_WAGE, 2007) > 1.0, "fees stay to 2007, wages rise");
     for (int y = 2001; y <= 2030; y++)
         CHECK(infl_factor(INFL_INCOME, y) >= infl_factor(INFL_WAGE, y), "income at least the wages");
     CHECK(near(infl_factor(INFL_INCOME, 2002), 1.10, 0.0001), "income above wages in 2002/03");
@@ -168,11 +176,11 @@ static void limits(void)
     CHECK(infl_sum(INFL_FEE, INT32_MAX, f) == INT32_MAX && infl_sum(INFL_FEE, -INT32_MAX, f) == -INT32_MAX, "never less");
     CHECK(infl_sum(INFL_FEE, INT32_MIN, 1.0) == INT32_MIN, "the lowest sum");
     CHECK(infl_sum(INFL_WAGE, 250000, w) < INFL_WAGE_CAP, "the highest demand is below the cap");
-    CHECK(infl_sum(INFL_WAGE, 300000, w) == INFL_WAGE_CAP, "the wage cap");
+    CHECK(infl_sum(INFL_WAGE, 500000, w) == INFL_WAGE_CAP, "the wage cap");
     CHECK((int64_t)INFL_WAGE_CAP * 100 < INT32_MAX && 50 * 52 * 800000LL < INT32_MAX, "percentages and a year of wages");
     CHECK(infl_sum(INFL_WAGE, 100000, w) < INFL_WAGE_CAP, "a wage of 100,000 is below the cap");
     CHECK(4 * (int64_t)INFL_SUM_CAP < INT32_MAX, "four sums add up in 32 bits");
-    CHECK(infl_mul(20000000000LL, f) > 160000000000LL && infl_mul(-5, 1.0) == -5, "balances are 64-bit");
+    CHECK(infl_mul(20000000000LL, f) > 75000000000LL && infl_mul(-5, 1.0) == -5, "balances are 64-bit");
     int32_t last = 0;
     for (int32_t v = 0; v < 400000000; v += 1234567) {
         int32_t r = infl_sum(INFL_FEE, v, f);
@@ -227,8 +235,10 @@ static void frames(void)
     date(180, 2002);
     CHECK(!infl_on() && value() == 10000000, "30 June 2002: the original's value");
     date(181, 2002);
-    CHECK(value() == 10520000, "1 July 2002: 5.2% more");
+    CHECK(infl_on() && value() == 10000000, "1 July 2002: wages rise, fees not yet");
     CHECK(rt_infl_income((uint32_t)-1000) == (uint32_t)-1100, "a negative constant");
+    date(182, 2008);
+    CHECK(value() == 12450000, "1 July 2008: fees 24.5% more");
 
     /* A start in 2026/27. */
     start_year = 2026;
@@ -242,7 +252,7 @@ static void frames(void)
     clause_case = 0;
 
     /* 0x85e960 alone scales no wage: the field is at today's level (0x4c7560). */
-    for (int32_t wage = 1; wage <= 100000; wage += 37) {
+    for (int32_t wage = 1; wage <= 60000; wage += 37) {      /* 15 x 1,000 in 2001 pounds (the stub) */
         contract(wage);
         if ((int32_t)rd32(g_mem, NEWC + 0x0cu) != wage || (int32_t)rd32(g_mem, STAFF + 0x4eu) != wage) {
             CHECK(0, "a wage at today's level comes out as it is");
@@ -394,7 +404,7 @@ static void first_wages(void)
     new_game(2001, 1);
     CHECK(wages_are(1.0), "2001/02: the database wages");
     new_game(2026, 1);
-    CHECK(wages_are(w) && near(w, 7.08, 0.005), "2026/27: the wage factor once");
+    CHECK(wages_are(w) && near(w, 4.03, 0.005), "2026/27: the wage factor once");
     new_game(2026, 0);
     CHECK(wages_are(w), "a second new game on the same data: once");
     new_game(2010, 0);
@@ -437,10 +447,33 @@ static void first_cash(void)
     }
     start_year = 2026;
     date(170, 2026);
-    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 7.0,
+    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 4.0,
           "2026/27: Everton's 25m at the income level of 2026");
     option_on = 0;
     CHECK(first_balance(25000000.0, -1818308.0) == 23181692.0, "the option off: the database cash");
+    option_on = 1;
+}
+
+/* Issue 240: the signing-on fee that set_to_desired_contract 0x85fc50 writes comes out at today's fee level. */
+void f_0085fc50(void);
+static void sign_on_fee(void)
+{
+    for (int y = 2001; y <= INFL_LAST; y += 5) {
+        start_year = y;
+        date(200, y);
+        for (uint32_t k = 0; k < 0x50u; k += 4) wr32(g_mem, NEWC + k, 0);
+        cpu.esp = STACK, cpu.ecx = NEWC;
+        arg(0, STAFF), arg(1, CLUB);
+        f_0085fc50();
+        int64_t fee = (int32_t)rd32(g_mem, NEWC + 0x08u), wage = (int32_t)rd32(g_mem, NEWC + 0x0cu);
+        CHECK(fee == infl_mul(2000000, infl_factor(INFL_FEE, y)) && wage == infl_mul(5000, infl_factor(INFL_WAGE, y)),
+              "the signing-on fee at the fee level, the wage at the wage level");
+    }
+    option_on = 0;
+    date(200, 2026);
+    cpu.esp = STACK, cpu.ecx = NEWC;
+    f_0085fc50();
+    CHECK(rd32(g_mem, NEWC + 0x08u) == 2000000u, "the option off: the original's fee");
     option_on = 1;
 }
 
@@ -453,6 +486,7 @@ int main(void)
     frames();
     first_wages();
     first_cash();
+    sign_on_fee();
     if (!failed) printf("inflation: ok\n");
     return failed != 0;
 }

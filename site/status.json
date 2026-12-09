@@ -3832,6 +3832,42 @@
    "version": "0.8.0"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F431",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, player values, fees and wages follow real football money: in 2026/27 the top values are about £90m and the top Premier League wages about £380,000 a week.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F432",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, signing-on fees rise with transfer fees. Before, clubs paid signing-on fees of 2001 and gathered cash.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F433",
+   "issues": [
+    240
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Test runs only: the state dumps of season legs carry the right season.",
+   "version": "0.8.0"
+  },
+  {
    "fixed_in": "",
    "found": "2026-12-08",
    "id": "F435",
@@ -3950,7 +3986,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 17,
+   "fixed": 19,
    "release": "0.8.3"
   },
   {
@@ -4403,10 +4439,10 @@
   }
  ],
  "totals": {
-  "fixed": 338,
-  "found": 347,
+  "fixed": 340,
+  "found": 349,
   "open": 9,
-  "test_tool": 25,
+  "test_tool": 26,
   "turbo_only": 0
  },
  "updated": "2026-12-09"
