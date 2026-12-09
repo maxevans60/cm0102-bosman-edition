@@ -1138,12 +1138,15 @@ def cup_form_line(keys, dates, season, slot, file, line):
 
 # F380: the reserve sides of the Segunda Liga in the real season of a Taça da Liga row, which cannot enter the cup
 # (Liga Portugal 2: Benfica B and Porto B in 2019/20, 2021/22 and 2023/24; en.wikipedia.org 2019-20 LigaPro,
-# 2021-22 Liga Portugal 2, 2023-24 Liga Portugal 2). A game that keeps more of them in the division has a shorter step.
-REAL_RESERVES = {("new_por_lge_cup", "por_second", 2019): 2, ("new_por_lge_cup", "por_second", 2021): 2,
+# 2021-22 Liga Portugal 2, 2023-24 Liga Portugal 2; 2007/08: the 16 first-round clubs of en.wikipedia.org 2007-08 Taca da
+# Liga were all first teams, and the base data keeps Porto B in the division). A game that keeps more of them in the division has a shorter step.
+REAL_RESERVES = {("new_por_lge_cup", "por_second", 2007): 0,      # F482: the 16 first-round clubs of 2007/08 were all first teams
+                 ("new_por_lge_cup", "por_second", 2019): 2, ("new_por_lge_cup", "por_second", 2021): 2,
                  ("new_por_lge_cup", "por_second", 2023): 2}
 RESERVES_WHY = "a step short by exactly the reserve sides of the Segunda Liga above the real count (F380)"
 
 
+REGION_KEPT = {"bra_reg_central": 15}      # the clubs of the original region object (F475)
 STATE_SHORT_WHY = "the database holds fewer clubs of the state than the row: the form of 0.7.3 (F415)"
 
 
@@ -1154,8 +1157,15 @@ def state_short(rid, file, season, game, comps):
     row = make_format_table.BRA_KEYS.get(rid)
     if not row or "form:" in game:
         return False
-    held = [c["clubs"] for c in comps if c["season"] == season and c["file"] == file and c["phase"] == "start"]
-    return bool(held) and max(held) < row[2]
+    # F475 to F478: a new object (the Acriano of 2001/02) has no start line in its first season: its end line counts too.
+    held = [c["clubs"] for c in comps if c["season"] == season and c["file"] == file]
+    if not held:
+        return False
+    # F475 to F477: the Mato-Grossense is the original's region object (BraRegCentral, 15 clubs of several states) while the
+    # database holds fewer than 4 clubs of Mato Grosso (season_bra_states.c: "too few clubs of MT for its format"). The
+    # object then keeps the region's clubs, so its count is the region's, not the state's. A state with 4 or more clubs
+    # has its own count (season_bra_states.c plan), so only the count of the region itself shows the kept region.
+    return max(held) < row[2] or (file in REGION_KEPT and all(h == REGION_KEPT[file] for h in held) and row[2] < REGION_KEPT[file])
 
 
 def reserves_short(file, season, want, game, comps, clubs):
@@ -1333,8 +1343,11 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             EDITION_NOT_HELD.append(r["id"])
             continue                                   # F442: the object never held the edition of this late row
         line = keys.get((season, pick["phase"], slot))
-        note = noted_line(slot, file, r["season"]) if t["kind"] != "league" else None
         forms = file in make_format_table.make_new_cup_forms.KEYS
+        # F484: a cup of the cup table notes its key under the year of its edition (season_shape_cup, +0x40), and a
+        # calendar-year row Y is the real edition Y + 1: the note of the row is the one of its edition.
+        noted = int(real) if real.isdigit() and not forms and t["shape"].startswith("cup") else r["season"]
+        note = noted_line(slot, file, noted) if t["kind"] != "league" else None
         edition = r["season"] + form_shift(file, r["season"] + 1) if forms else None
         if note is not None and forms and earlier_edition(keys, note, slot, edition):
             # F379 review: the note was written before the row's edition was set up, so it holds the form of the
@@ -1685,6 +1698,26 @@ def format_self_test():
                            (short.replace(",K2l1P", ""), 2012, False), (short + " title:8", 2012, False)):
         if make_format_table.make_new_cup_forms.short_ok("Argentina", "cup", 2012, key, start) != ok:
             bad.append(f"short_ok({key!r}, {start}) is not {ok}")
+    # F475 to F478: a state row that the database cannot play. The Mato-Grossense keeps the region's 15 clubs; the
+    # Acriano has an end line only in its first season; a form in the key, or a club count of the row, is no exception.
+    def comp(file, clubs, phase="start"):
+        return {"season": 2001, "file": file, "phase": phase, "clubs": clubs}
+    for rid, file, game, comps, ok in (
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 15)], True),
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 12)], False),
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 15), comp("bra_reg_central", 13, "end")], False),
+            ("bra-514", "bra_reg_central", "table form:g12m60", [comp("bra_reg_central", 15)], False),
+            ("bra-946", "new_acriano_state_championship", "table", [comp("new_acriano_state_championship", 5, "end")], True),
+            ("bra-946", "new_acriano_state_championship", "table", [comp("new_acriano_state_championship", 6, "end")], False),
+            ("bra-946", "new_acriano_state_championship", "table", [], False)):
+        if bool(state_short(rid, file, 2001, game, comps)) != ok:
+            bad.append(f"state_short({rid}, {game!r}, {[c['clubs'] for c in comps]}) is not {ok}")
+    # F484: a calendar-year row Y reads the cup table at its real year Y + 1; a winter row reads it at its season.
+    cups = {"x": [(2019, 8, [1], 0), (2022, 7, [1], 0)]}
+    for real, want in (("2022", "cup rounds:7"), ("2021–22", "cup rounds:8"), ("2021", "cup rounds:8")):
+        got = make_format_table.cup_shape({"comp_file": "x", "season": "2021", "real_season": real}, cups)
+        if got != want:
+            bad.append(f"cup_shape(season 2021, real {real}) is {got!r}, not {want!r}")
     # F378: the lines of a 2025 start. A calendar-year Argentine row 2025 (real 2026) is edition 2026, the end line;
     # the start line holds edition 2025 (row 2024) with no note of its own.
     def lines_of(file, slot, lines, dates=None):

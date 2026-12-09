@@ -4038,6 +4038,106 @@
    "status": "fixed",
    "summary": "The format check listed the Belgian second division of 2008/09 as a fault.",
    "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F475",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F476",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F477",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2006/07 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F478",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Acre championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F479",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Copa do Nordeste of 2002/03 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F480",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL North of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F481",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL South of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F482",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Taca da Liga of 2007/08 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F483",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The CONCACAF Gold Cup of 2017 now waits for its qualifying play-off when a clash moves a leg.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F484",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the U.S. Open Cup of 2021/22 as a fault.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4106,7 +4206,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 26,
+   "fixed": 27,
    "release": "0.8.3"
   },
   {
@@ -4559,10 +4659,10 @@
   }
  ],
  "totals": {
-  "fixed": 347,
-  "found": 358,
+  "fixed": 348,
+  "found": 359,
   "open": 11,
-  "test_tool": 28,
+  "test_tool": 37,
   "turbo_only": 0
  },
  "updated": "2026-12-09"

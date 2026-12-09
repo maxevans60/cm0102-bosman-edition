@@ -265,9 +265,11 @@ def cup_shape(r, cups=None):
     engine row with group stages adds cupgroups:G (0.7.4 slice 23)."""
     cups = CUP_ROWS if cups is None else cups
     latest = None
+    real = str(r.get("real_season", ""))
+    year = int(real) if real.isdigit() else int(r["season"])      # a calendar-year row Y is the real edition Y + 1
     for f in r["comp_file"].split(";"):
         for season, rounds, entry, groups in cups.get(f, []):
-            if season <= int(r["season"]) and (latest is None or season > latest[0]):
+            if season <= year and (latest is None or season > latest[0]):
                 latest = (season, rounds, entry, groups)
     if latest and latest[2]:
         return f"cup rounds:{latest[1]}" + (f" cupgroups:{latest[3]}" if latest[3] else "")
