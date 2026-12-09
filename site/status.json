@@ -4060,12 +4060,12 @@
    "version": "0.8.3"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-09",
    "id": "F472",
    "issues": [],
    "kind": "game",
-   "status": "open",
+   "status": "fixed",
    "summary": "The 2027 Gold Cup can start before the qualifying winners are known in some games.",
    "version": "0.8.3"
   },
@@ -4236,7 +4236,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 29,
+   "fixed": 30,
    "release": "0.8.3"
   },
   {
@@ -4689,9 +4689,9 @@
   }
  ],
  "totals": {
-  "fixed": 350,
+  "fixed": 351,
   "found": 361,
-  "open": 11,
+  "open": 10,
   "test_tool": 38,
   "turbo_only": 0
  },
