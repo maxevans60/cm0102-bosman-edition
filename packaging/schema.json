@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
-  "editor_version": "0.2.0",
-  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c.",
+  "schema_version": 1,
+  "editor_version": "0.1.0",
+  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c. Version rule: an app of schema_version n reads every file of version n and ignores keys it does not know. Within one version a later game release only adds: keys, records, tables, table ids, parts at the end of a table's parts, save parts and sectioned parts. A table, part or record whose layout is not known has no key, never null, so a later layout is an addition. Notes and this text may change. Any other change (a field's name, offset, size, type, count or target, a section, a value) raises schema_version.",
   "byte_order": "little",
   "text_encoding": "windows-1252",
   "types": {
@@ -744,12 +744,10 @@
       "save": {"record": "name", "parts": ["common_names.dat"]}
     },
     "staff_history": {
-      "database": {"record": "staff_history", "table_ids": [17]},
-      "save": null
+      "database": {"record": "staff_history", "table_ids": [17]}
     },
     "staff_comp_history": {
-      "database": {"record": "staff_comp_history", "table_ids": [18]},
-      "save": null
+      "database": {"record": "staff_comp_history", "table_ids": [18]}
     },
     "comp_history": {
       "database": {"record": "comp_history", "table_ids": [19, 20]},
@@ -761,12 +759,10 @@
     },
     "preferences": {
       "note": "The load of a database builds it: row n holds preferences_clubs and preferences_staff of staff_file record n (0x52caa1), and staff row n links to it. A save holds the rows in Preferences.dat (read 0x54fc10, write 0x54fd00), and index.dat of the save lists that part as table id 22.",
-      "database": null,
       "save": {"record": "preferences", "parts": ["Preferences.dat"]}
     },
     "finance": {
       "note": "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old.",
-      "database": null,
       "save": {"record": "finance", "parts": ["finance.dat"]}
     }
   },

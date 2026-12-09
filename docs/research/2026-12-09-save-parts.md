@@ -8,10 +8,13 @@ Code: the save part records in `src/cm3/database.c` (section "Save part records"
 
 - `schema.json` now describes four more save parts: `Preferences.dat`, `finance.dat`, `contract.dat` and
   `scout_manager.dat`. Each field below names the code that reads or writes it.
-- The schema version is 2. The table `preferences` gained its save part, and version 1 (0.8.3) holds `"save": null`
-  for it, so the change breaks a promise of version 1 (`tests/schema/version_check.py`). The file also gains
-  `editor_version` ("0.2.0"), the first Bosman Editor release that reads version 2. Bosman Editor 0.1.0 reads
-  version 1 only.
+- The schema version stays 1 (Max, 9 December): slice 3 ships in 0.8.3, which is not published, so version 1 may
+  still change and `tests/schema/released/schema-v1.json` is the new file. `editor_version` is "0.1.0", the first
+  Bosman Editor release that reads version 1.
+- The version rule changed so that a later layout is an addition, not a break. A table or part whose save layout is
+  not known leaves its key out; the file holds no null. Within one version a release only adds keys, records, tables,
+  table ids, parts and sectioned parts, and may change notes. `tests/schema/version_check.py` checks this, and the
+  rule is in the file's own `about` text (`VERSION_RULE` in make_schema.c).
 - `contract.dat` and `scout_manager.dat` are not one record after the other. The schema describes them in the new
   key `save.sectioned_parts`: a row of sections, each a value, a count and its records, or a group that repeats.
   `save.sectioned_parts_note` says how an app reads them.

@@ -45,7 +45,7 @@ sys.path.insert(0, os.path.join(REPO, "tests", "seasons"))
 import savfile  # noqa: E402
 
 SKIP = 77
-KNOWN_VERSIONS = (1, 2)
+KNOWN_VERSIONS = (1,)
 # The pointer of a part that is not the first of its table (schema_dump.c), by part name.
 # The tables whose id field equals the row, counted across the parts (start.sav and cp-2008.sav: every row).
 ID_IS_ROW = {"club", "colour", "continent", "nation", "stadium", "staff", "official", "player", "staff_comp",
@@ -258,7 +258,7 @@ def check(schema, sav, mem):
     # The rows of each table in the save, for the link targets.
     save_rows = {}
     for name, t in tables.items():
-        if t["save"]:
+        if t.get("save"):
             size = records[t["save"]["record"]]["size"]
             save_rows[name] = sum(sav.member(p).size // size for p in t["save"]["parts"])
     links = {}
@@ -266,7 +266,7 @@ def check(schema, sav, mem):
         if name in mem:
             links[name] = Link(mem[name], max(mem[name]["count"], save_rows.get(name, 0)))
     for name, t in tables.items():
-        if not t["save"]:
+        if not t.get("save"):
             continue
         record = records[t["save"]["record"]]
         size = record["size"]

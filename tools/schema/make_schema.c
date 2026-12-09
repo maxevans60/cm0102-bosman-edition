@@ -25,9 +25,12 @@
  * change to anything that a released file of the same version holds (a
  * field's name, offset, size, type, count or target, a table, a part, a rule)
  * needs SCHEMA_VERSION + 1, and naming unknown bytes is such a change: it
- * removes an unknown_* field. Only new keys, records, tables and parts keep
- * the version. tests/schema/version_check.py enforces this against the
- * released files in tests/schema/released/.
+ * removes an unknown_* field. New keys, records, tables, table ids, parts at
+ * the end of a table and save parts keep the version, and so do notes. So a
+ * table or part whose layout is not known leaves its key out (never null):
+ * a later layout is then a new key (VERSION_RULE below, in the file's about
+ * text). tests/schema/version_check.py enforces this against the released
+ * files in tests/schema/released/.
  */
 #include "database.h"
 
@@ -36,11 +39,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Version 2 (slice 3): the table preferences gained its save part, which
-   changes a value of version 1. EDITOR_VERSION is the first Bosman Editor
-   release that reads this version (user story 18 names it). */
-#define SCHEMA_VERSION 2
-#define EDITOR_VERSION "0.2.0"
+/* EDITOR_VERSION is the first Bosman Editor release that reads this schema
+   version (user story 18 names it). */
+#define SCHEMA_VERSION 1
+#define EDITOR_VERSION "0.1.0"
+#define VERSION_RULE                                                                       \
+    "Version rule: an app of schema_version n reads every file of version n and ignores keys it does "  \
+    "not know. Within one version a later game release only adds: keys, records, tables, table ids, "    \
+    "parts at the end of a table's parts, save parts and sectioned parts. A table, part or record whose " \
+    "layout is not known has no key, never null, so a later layout is an addition. Notes and this text "  \
+    "may change. Any other change (a field's name, offset, size, type, count or target, a section, a "   \
+    "value) raises schema_version."
 #define MAX_FIELDS 128
 
 static const char *const type_names[] = {
@@ -394,7 +403,7 @@ static void write_schema(void)
     put("  \"schema_version\": %d,\n", SCHEMA_VERSION);
     put("  \"editor_version\": \"%s\",\n", EDITOR_VERSION);
     put("  \"about\": \"The records of CM 01/02 Bosman Edition saves and databases. Generated from "
-        "src/cm3/database.c by tools/schema/make_schema.c.\",\n");
+        "src/cm3/database.c by tools/schema/make_schema.c. %s\",\n", VERSION_RULE);
     put("  \"byte_order\": \"little\",\n");
     put("  \"text_encoding\": \"windows-1252\",\n");
 
@@ -429,27 +438,30 @@ static void write_schema(void)
 
     put("  \"tables\": {\n");
     for (s32 t = 0; t < COUNT(tables); t++) {
-        put("    \"%s\": {\n", tables[t].name);
-        if (tables[t].note) put("      \"note\": \"%s\",\n", tables[t].note);
-        put("      \"database\": ");
-        if (tables[t].file_record) {
-            put("{\"record\": \"%s\", \"table_ids\": [%d", tables[t].file_record, tables[t].ids[0]);
-            if (tables[t].ids[1] != NONE) put(", %d", tables[t].ids[1]);
-            put("]},\n");
-        } else {
-            put("null,\n");
+        /* A table with no database file or no known save part leaves that key out (VERSION_RULE). */
+        const char *sep = "\n";
+
+        put("    \"%s\": {", tables[t].name);
+        if (tables[t].note) {
+            put("%s      \"note\": \"%s\"", sep, tables[t].note);
+            sep = ",\n";
         }
-        put("      \"save\": ");
+        if (tables[t].file_record) {
+            put("%s      \"database\": {\"record\": \"%s\", \"table_ids\": [%d", sep, tables[t].file_record,
+                tables[t].ids[0]);
+            if (tables[t].ids[1] != NONE) put(", %d", tables[t].ids[1]);
+            put("]}");
+            sep = ",\n";
+        }
         if (tables[t].save_record) {
-            put("{\"record\": \"%s\", \"parts\": [\"%s\"", tables[t].save_record, tables[t].parts[0]);
+            put("%s      \"save\": {\"record\": \"%s\", \"parts\": [\"%s\"", sep, tables[t].save_record,
+                tables[t].parts[0]);
             if (tables[t].parts[1]) put(", \"%s\"", tables[t].parts[1]);
             put("]");
             if (strcmp(tables[t].name, "player") == 0) put_ratings();
-            put("}\n");
-        } else {
-            put("null\n");
+            put("}");
         }
-        put("    }%s\n", t + 1 < COUNT(tables) ? "," : "");
+        put("\n    }%s\n", t + 1 < COUNT(tables) ? "," : "");
     }
     put("  },\n");
 
