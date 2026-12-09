@@ -408,7 +408,16 @@ def not_played(r):
 
 # 0.7.4 slice 22: the leagues of a short calendar move play two seasons of one edition (season_calendar_move.h): the
 # season of 2026 (row 2025/26) and the season 2026/27 of Japan are both edition 2026.
-REPEATED_EDITIONS = {("jap_j1", 2026), ("jap_j2", 2026)}
+# F443: three more editions that two seasons of the report both show, each played once (checked in the
+# 0.8.3 turbo chain, run-logs/083-fmt-new):
+# - Argentina 2016: the 2016 transition tournament (16 clubs, in the game's season 2015) and the 2016/17 season (season
+#   2016) both hold edition 2016 (rows arg-usa-16 and arg-usa-43; a continuous 2001 game of 0.8.2 has the same lines);
+# - Russia 2011: the long 2011/12 season of two rows (rus-tur-10 and rus-tur-11, March 2011 to May 2012) is one edition
+#   across the seasons 2010 and 2011; the next edition is set up in 2012;
+# - Finland 2019: the 2020 season began on 1 July 2020 (the pandemic), after the end line of 1 June 2020, so that line
+#   still holds edition 2019. The edition 2019 played once (27 matches a club).
+REPEATED_EDITIONS = {("jap_j1", 2026), ("jap_j2", 2026), ("arg_prm", 2016), ("arg_second", 2016), ("rus_prm", 2011),
+                     ("rus_first", 2011), ("fin_prm", 2019), ("fin_first", 2019)}
 
 # The calendar-year leagues whose start report (1 August) is not read by league_stalls: they hold the year before at
 # 1 August and move on by the end of the season (run 8b, 2019 start: arg_prm 2020 at the 2021/22 start, 2021 at its end).
@@ -1163,14 +1172,53 @@ def reserves_short(file, season, want, game, comps, clubs):
     return short == reserves - REAL_RESERVES[keyed[0]]
 
 
+# F441: a cup played before the season in which its league is cut. The Finnish League Cup of 2011 (row nor-fin-100) had
+# 14 clubs, the Veikkausliiga of 2010. Two of them lost their licences after the cup, so the league of 2011 has 12
+# clubs (row nor-fin-97). The game sets the cup up after the season change and takes the clubs that are in the league
+# then. (cup file, source league file, season): the real size of the first step.
+LICENCE_CUT = {("new_fin_lge_cup", "fin_prm", 2010): 14}
+LICENCE_CUT_WHY = "a first step short by exactly the clubs that the league lost to its cut before its season (F441)"
+
+
+def licence_cut_short(file, season, want, game, comps):
+    """F441: 1 when the game's key of a cup of LICENCE_CUT differs from the table's only by a short first step ("n/G..."),
+    and the clubs missing are exactly the real size of the step less the clubs of the source league at the start of
+    the next season, from the report's comp lines. Another step, another count or another piece fails as in any row."""
+    keyed = [k for k in LICENCE_CUT if k[0] == file and k[2] == season]
+    if not keyed:
+        return False
+    gp = dict(p.partition(":")[::2] for p in game.split()[1:])
+    steps = gp.get("form", "").split(",")
+    n, _, key = steps[0].partition("/")
+    if not key or not n.isdigit() or any("/" in step for step in steps[1:]):
+        return False
+    plain = " ".join(w if not w.startswith("form:") else "form:" + ",".join(x.split("/", 1)[-1] for x in steps)
+                     for w in game.split())
+    if not make_format_table.same(want, plain):
+        return False
+    league = next((c["clubs"] for c in comps if c["season"] == season + 1 and c["phase"] == "start"
+                   and c["file"] == keyed[0][1]), None)
+    return league is not None and LICENCE_CUT[keyed[0]] - int(n) > 0 and int(n) == league
+
+
+# Leagues whose relegation play-off is against the division below, which the game holds only as an extra division that
+# the player switches on (RECOMP_TEST_EXTRA): Division 1 under Superettan (P39) and the third tier under the Portuguese
+# Segunda Liga (P22, P23). A run with no such division (the all-nations fan-out) has no club to play it (F440).
+PLAYOUT_VS_EXTRA = {"swe_first", "por_second"}
+
+
 def no_division_below(c, want, game):
     """1 when the game's key differs from the row only by a relegation play-off of one club (playout:1) and the run
     holds no division below this league (the comp line's below is -1). One club of the division can only play a club
     of the division below, so with no such division in the game the play-off is one against a division outside the
     game, which the game does not play (L5). Example: the 2. Bundesliga's 16th against the 3. Liga's 3rd (P04), when
     the run has no German regional divisions (the 3. Liga comes only with them, season_divisions.c
-    season_divisions_rules). Every other piece is compared as in any row."""
-    if c.get("kind") != "league" or c.get("below") != -1 or "playout:1" not in want.split():
+    season_divisions_rules). The leagues of PLAYOUT_VS_EXTRA excuse a play-off of any count, since their play-off is
+    against the extra division below (F440). Every other piece is compared as in any row."""
+    if c.get("kind") != "league" or c.get("below") != -1:
+        return False
+    if "playout:1" not in want.split() and not (c.get("file") in PLAYOUT_VS_EXTRA and
+                                                any(w.split(":")[0] == "playout" for w in want.split())):
         return False
     if any(w.split(":")[0] == "playout" for w in game.split()):
         return False
@@ -1181,6 +1229,21 @@ def form_failed(key):
     """True when a shape key says that the game could not make the edition's draw ("form:failed",
     season_club_chain_game.c failed)."""
     return any(w.startswith("form:") and "failed" in w[len("form:"):].split(",") for w in key.split())
+
+
+EDITION_NOT_HELD = []   # F442: rows of late ties whose edition the object of the run never held
+
+
+def edition_not_held(t, r, comps, file, slot, season):
+    """F442: 1 when the row is one of late ties (shape "form:late:...", the play-out of a Nations League in March after
+    the finals) whose real edition is earlier than every edition that the object of its slot holds in the run up to
+    that season. A game that starts in 2022 makes the Nations League at its first edition after the start (2024,
+    season_nl.c first_edition), so the play-out of 2022-23 (row int-continental-245) is not in it. Not a game fault."""
+    m = re.match(r"^(\d{4})", str(r.get("real_season", "")))
+    if t["kind"] != "comp" or "form:late:" not in t["shape"] or not m:
+        return False
+    years = [c["year"] for c in comps if c["file"] == file and c["slot"] == slot and c["season"] <= season]
+    return bool(years) and min(years) > int(m.group(1))
 
 
 def format_check(seasons, comps, rows=None, nations=None, edits=None, release=False, items=None, clubs=None):
@@ -1205,6 +1268,7 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
     keys = {(f["season"], f["phase"], f["slot"]): f for f in FORMAT_LINES if "lost" not in f}
     dates = {(s["season"], s["phase"]): s.get("date", "") for s in seasons}
     LATE_NOT_COMPARED.clear()
+    EDITION_NOT_HELD.clear()
     by_season_file = collections.defaultdict(list)
     for r in rows:
         for f in row_files(r):
@@ -1251,6 +1315,9 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
         if pick is None and "end" not in phases:
             continue                                   # the season has no end line in the report (yet)
         pick = pick or phases["end"]
+        if edition_not_held(t, r, comps, file, slot, season):
+            EDITION_NOT_HELD.append(r["id"])
+            continue                                   # F442: the object never held the edition of this late row
         line = keys.get((season, pick["phase"], slot))
         note = noted_line(slot, file, r["season"]) if t["kind"] != "league" else None
         forms = file in make_format_table.make_new_cup_forms.KEYS
@@ -1295,6 +1362,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             status, BELOW_ACCEPTED[r["id"]] = "accepted", True
         elif line is not None and reserves_short(file, season, want, game, comps, clubs):
             status, BELOW_ACCEPTED[r["id"]] = "accepted", RESERVES_WHY
+        elif line is not None and licence_cut_short(file, season, want, game, comps):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", LICENCE_CUT_WHY
         else:
             status = "FAIL"
         before = seen.get(r["id"])
@@ -1332,6 +1401,9 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
               and t["shape"] not in FORMAT_SKIP and nation_in(t["nation"], nations) and t["row"] not in seen]
     lines.append(f"  not compared: {len(absent)} rows with no competition of their edition in the game, or no end "
                  f"line yet (the rules report checks the competitions)")
+    if EDITION_NOT_HELD:
+        lines.append(f"  not compared: {', '.join(sorted(set(EDITION_NOT_HELD)))}: late ties of an edition that the "
+                     f"object of the run never held (a start after it, F442)")
     if LATE_NOT_COMPARED:
         lines.append(f"  not compared: {', '.join(sorted(set(LATE_NOT_COMPARED)))}: the run ends before the last step "
                      f"of the edition (its form is noted at that draw)")
@@ -1437,6 +1509,14 @@ def format_self_test():
     s, c = run_of("eng_prm", 2010, [2010, 2011, 2012, 2013])
     if fc(s, c, rows)[0]:
         bad.append("eng_prm 2010 to 2013 moving on fails")
+    for file, first, editions in (("arg_prm", 2015, [2016, 2016]), ("rus_prm", 2010, [2011, 2011]),
+                                  ("fin_prm", 2018, [2019, 2019])):         # F443: editions that span two seasons
+        s, c = run_of(file, first, editions)
+        if any("repeats edition" in x for x in fc(s, c, rows)[0]):
+            bad.append(f"{file} {first}: the known repeated edition {editions[0]} fails: {fc(s, c, rows)[0]}")
+    s, c = run_of("arg_prm", 2016, [2017, 2017])
+    if not any("arg_prm: the format line of season 2017 repeats edition 2017" in x for x in fc(s, c, rows)[0]):
+        bad.append("arg_prm 2017 repeated is not a failure")
     s, c = run_of("eng_prm", 2010, [2010, 2010, 2010, 2010])
     got = fc(s, c, rows)[0]
     if not any("eng_prm: the format line of season 2011 repeats edition 2010" in x for x in got):
@@ -1510,6 +1590,15 @@ def format_self_test():
     # The 2. Bundesliga's play-off against the 3. Liga (P04) in a run without the German regional divisions (no
     # division below): accepted only for playout:1, only with no playout in the game and below -1 (2017 to 2020 sweep).
     lg = {"kind": "league", "below": -1}
+    sw = dict(lg, file="swe_first")
+    for c_, want, game, ok in ((sw, "table ladder:1 playout:2", "table ladder:1", True),
+                               (dict(sw, below=40), "table ladder:1 playout:2", "table ladder:1", False),
+                               (dict(sw, file="swe_prm"), "table ladder:1 playout:2", "table ladder:1", False),
+                               (dict(sw, file="por_second"), "table ladder playout", "table ladder:1", True),
+                               (sw, "table ladder:1 playout:2", "table ladder:2", False),
+                               (sw, "table ladder:1", "table ladder:1", False)):
+        if bool(no_division_below(c_, want, game)) != ok:
+            bad.append(f"no_division_below({c_}, {want!r}, {game!r}) is not {ok}")
     for c_, want, game, ok in ((lg, "table ladder:1 playout:1", "table ladder:1", True),
                                (dict(lg, below=31), "table ladder:1 playout:1", "table ladder:1", False),
                                (lg, "table ladder:1 playout:2", "table ladder:1", False),
@@ -1678,6 +1767,25 @@ def format_self_test():
         cl = [{"season": 2019, "phase": "start", "division": 47, "club": i, "name": n} for i, n in enumerate(names)]
         if not any("por-170" in x for x in format_check(s, c, rows, clubs=cl)[0]):
             bad.append(f"Taça da Liga 2019/20 as {key!r} with {reserves} reserve sides is accepted")
+    # F442: the late ties of the Nations League in March 2024 (row int-continental-245, edition 2022-23) are compared only
+    # when the object of the run held an edition up to 2022 (a start in 2022 makes its first edition 2024).
+    for year, ok in ((2024, True), (2022, False)):
+        s, c = lines_of("new_uefa_nations_league", "t445", [(2023, "start", year, "table ladder:1"),
+                                                            (2023, "end", year, "table ladder:1")])
+        failed = format_check(s, c, rows)[0]
+        if any("int-continental-245" in x for x in failed) == ok:
+            bad.append(f"late ties of 2023/24 with an object of edition {year}: failed {failed}")
+    # F441: the Finnish League Cup of 2010/11 with 12 of its 14 clubs, in a run whose Veikkausliiga has 12 clubs in 2011.
+    fin = "cup cupgroups:2 form:%sG2x7m1,K8l1Po,K4l1P,K2l1P rounds:3"
+    for key, league, ok in ((fin % "12/", 12, True), (fin % "12/", 14, False), (fin % "13/", 12, False),
+                            (fin % "11/", 12, False), (fin % "", 12, True)):
+        s, c = lines_of("new_fin_lge_cup", "t495", [(2010, "start", 2010, key), (2010, "end", 2010, key)])
+        c.append({"season": 2011, "phase": "start", "slot": "t114", "file": "fin_prm", "year": 2011, "name": "x",
+                  "clubs": league})
+        failed, got = format_check(s, c, rows)
+        passed = not any("nor-fin-100" in x for x in failed)
+        if passed != ok:
+            bad.append(f"Liigacup 2010/11 as {key!r} with {league} league clubs: accepted {passed}, want {ok}: {failed}")
     # F379 review: a run that ends before edition 2019 of the Copa Verde (row bra-261 of 2018/19) is set up: the
     # formatnote line of season 2018 holds the form of edition 2018. The row is not compared, whatever that form is.
     want = "cup form:K16l2P,K16l2Ps,K8l2P,K4l2P,K2l2P rounds:5"
