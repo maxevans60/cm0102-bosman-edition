@@ -15,6 +15,11 @@ One new game, Tier A, England's leagues (the national sides of every nation play
 save loaded and on to 31 December 2008, so the final is made before the save and played after the load, and the class
 moves on to the next edition of the table (2008: one group of 4, home and away, ofc_2008_run.py).
 
+Before the group of 6 the game plays the qualifying (rows new_ofc_qual, slice 28c): two groups of 5 on 7, 10, 13, 16 and
+19 May 2004, 20 matches (F462: at one ground two matches a day clashed and went to days of their own, after the draw of
+the group of 6). The group of 6 is Australia, New Zealand and the four winners (the log line of draw_six). The 12-team
+and start-date failures of this check before 0.8.3 were the qualifying's 20 matches counted as the group of 6.
+
 The checks: each leg ends with code 0 and shows no message box; the 2004 edition's matches from May to June are one
 round robin of 6 teams (15 matches, each pair once) from 29 May to 6 June 2004; its later matches are two, from 9 and
 12 October 2004, between two teams of the group, home and away, the group's second at home in the first (the log
@@ -42,6 +47,8 @@ END = datetime.date(2008, 12, 31)
 GROUP = (datetime.date(2004, 5, 29), datetime.date(2004, 6, 6))
 LEGS = (datetime.date(2004, 10, 9), datetime.date(2004, 10, 12))
 LATE = 21
+WINNERS = re.compile(r"oceania_nations 2004: the group of 6 holds the qualifying winners (.*)$")
+QUAL = (datetime.date(2004, 5, 7), datetime.date(2004, 5, 19))
 FINAL = re.compile(r"oceania_nations 2004: final of two legs .*club (-?\d+) \(second, home first\) v club (-?\d+)")
 
 
@@ -52,7 +59,13 @@ def late(day, real):
 def edition_2004(save):
     """(group fixtures, October fixtures, history row or None, names) of the OFC Nations Cup of 2004 in a save."""
     game = history_check.Game(save)
-    ids = {cid for cid, c in game.comps.items() if c["name"].startswith(("OFC", "Oceania Nations"))}
+    named = {cid: c["name"] for cid, c in game.comps.items() if c["name"].startswith(("OFC", "Oceania Nations"))}
+    ids = {cid for cid, n in named.items() if "Qualifying" not in n}
+    qids = set(named) - ids
+    qual = sorted(f for cid in qids for f in history_check.fixtures(game).get(cid, [])
+                  if f[0] >= datetime.date(2004, 1, 1).toordinal())       # the qualifying of 2002 is in the list too
+    qual02 = sorted(f for cid in qids for f in history_check.fixtures(game).get(cid, [])
+                    if f[0] < datetime.date(2004, 1, 1).toordinal())
     fx = sorted(f for cid in ids for f in history_check.fixtures(game).get(cid, []))
     group = [f for f in fx if datetime.date(2004, 5, 1).toordinal() <= f[0] <= datetime.date(2004, 6, 30).toordinal()]
     final = [f for f in fx if datetime.date(2004, 7, 1).toordinal() <= f[0] <= datetime.date(2004, 12, 31).toordinal()]
@@ -64,12 +77,33 @@ def edition_2004(save):
     def name(t):
         return game.nations.get(game.clubs.get(t, ("", -1))[1], ("", ""))[0] or str(t)
 
-    return group, final, row, name, between, later, row08
+    return group, final, row, name, between, later, row08, qual, qual02
 
 
-def check(group, final, row, name, between, later, row08, finalists):
+def check(group, final, row, name, between, later, row08, qual, qual02, finalists, winners):
     fails = []
     teams = {t for _, h, a in group for t in (h, a)}
+    # The qualifying of May 2004 (slice 28c, F462): two groups of 5, each pair once, 20 matches on the days of the row
+    # (7, 10, 13, 16 and 19 May: two matches a day in each group at one ground), and its four winners play the group of 6
+    # with Australia and New Zealand.
+    qteams = {t for _, h, a in qual for t in (h, a)}
+    qpairs = collections.Counter(frozenset((h, a)) for _, h, a in qual)
+    qdays = sorted({d for d, _, _ in qual})
+    print(f"      qualifying: {len(qual)} matches, {len(qteams)} teams, days {[datetime.date.fromordinal(d).strftime('%d.%m') for d in qdays]}")
+    if len(qual) != 20 or len(qteams) != 10 or any(n != 1 for n in qpairs.values()):
+        fails.append(f"the qualifying is not two round robins of 5: {len(qteams)} teams, {len(qual)} matches, "
+                     f"pairs {sorted(qpairs.values())}")
+    if len(qdays) != 5 or datetime.date.fromordinal(qdays[-1]) > QUAL[1]:
+        fails.append(f"the qualifying does not play on 5 days to {QUAL[1]}: {len(qdays)} days")
+    # F461: the qualifying of March 2002 (one group of 5, 10 matches on 9, 12, 14, 16 and 18 March) is made in a 2001 start.
+    t02 = {t for _, h, a in qual02 for t in (h, a)}
+    print(f"      qualifying 2002: {len(qual02)} matches, {len(t02)} teams")
+    if len(qual02) != 10 or len(t02) != 5:
+        fails.append(f"the qualifying of 2002 is not one round robin of 5: {len(t02)} teams, {len(qual02)} matches")
+    got = sorted(name(t) for t in teams)
+    want = sorted(set(winners) | {"Australia", "New Zealand"})
+    if got != want:
+        fails.append(f"the group of 6 is {got}, the qualifying winners (log) and the two others are {want}")
     pairs = collections.Counter(frozenset((h, a)) for _, h, a in group)
     first, last = (datetime.date.fromordinal(group[0][0]), datetime.date.fromordinal(group[-1][0])) if group else (
         None, None)
@@ -118,10 +152,14 @@ def main(argv):
     code, took, box = soak_run.new_game_leg(o, work, (PAUSE - START).days)
     fails = []
     finalists = None
+    winners = []
     try:
         with open(os.path.join(work, "stderr.txt"), errors="replace") as f:
-            m = next((m for m in map(FINAL.search, f) if m), None)
+            lines = f.readlines()
+        m = next((m for m in map(FINAL.search, lines) if m), None)
         finalists = m and (int(m.group(1)), int(m.group(2)))
+        w = next((m for m in map(WINNERS.search, lines) if m), None)
+        winners = w.group(1).strip().split(", ") if w else []
     except OSError:
         pass
     print(f"      log: final {finalists} (second, first)")
@@ -139,7 +177,7 @@ def main(argv):
         fails.append("no save after the days")
     else:
         print(f"      run {took:.0f} s")
-        fails += check(*edition_2004(save), finalists)
+        fails += check(*edition_2004(save), finalists, winners)
     for f in fails:
         print("FAIL ", f)
     print("PASS" if not fails else f"FAILED: {len(fails)}")
