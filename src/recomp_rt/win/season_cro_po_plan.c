@@ -9,15 +9,16 @@ int season_cro_po_form(int season, const char *playoffs_text)
 {
     if (!playoffs_text) return 0;
     if (season == 2001) return strstr(playoffs_text, "1st: promotion play-off") ? 1 : 0;
-    if (season >= 2002 && season <= 2004)
-        return strstr(playoffs_text, "1st of play-off group: promotion play-off") ? 2 : 0;
+    /* 0.8.3 (issue 156, R8 decision P1-1): the rows of 2005/06 give the form of 2004/05, because the real ties were cancelled
+     * by a licence (an outcome, Q272). A row with the text "none" still has form 3 (no ties). */
+    if (season >= 2002 && season <= 2005 && strstr(playoffs_text, "1st of play-off group: promotion play-off")) return 2;
     if (season == 2005) return !strcmp(playoffs_text, "none") ? 3 : 0;
     return 0;
 }
 
 /* First legs of the winners' tie: 28 May 2003 at Inker Zapresic (South), 12 May 2004 at Medimurje (North), 24 May 2005 at
  * Cibalia (North). Of the tie with the 11th: 10 June 2003 at Pomorac (Prva HNL), 21 May 2004 at Medimurje (Druga HNL), 1
- * June 2005 at Medimurje (Prva HNL). 2001/02: both at the Druga HNL clubs (15 May 2002). 2005/06 has no tie (form 3). */
+ * June 2005 at Medimurje (Prva HNL). 2001/02: both at the Druga HNL clubs (15 May 2002). 2005/06 plays the form of 2004/05. */
 int season_cro_po_plan(int season, int form, CroPoPlan *p)
 {
     memset(p, 0, sizeof *p);

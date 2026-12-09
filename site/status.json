@@ -3762,6 +3762,66 @@
   {
    "fixed_in": "0.8.3",
    "found": "2026-12-08",
+   "id": "F410",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J2 promotion play-off final of 2023 is now played at the ground of the higher-placed club, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F411",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J.League Cup of 2026 now has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F412",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Croatian leagues now send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F413",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Greek second tier plays a relegation group of the 13th to 16th in 2010/11, and the 2004/05 season sends 3 clubs down.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F414",
+   "issues": [
+    188
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Checked that the 2015 J1 championship final does not count away goals scored in extra time. It does not, so nothing changed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
    "id": "F415",
    "issues": [],
    "kind": "game",
@@ -4008,6 +4068,106 @@
    "status": "open",
    "summary": "The 2027 Gold Cup can start before the qualifying winners are known in some games.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F475",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F476",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F477",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2006/07 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F478",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Acre championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F479",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Copa do Nordeste of 2002/03 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F480",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL North of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F481",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL South of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F482",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Taca da Liga of 2007/08 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F483",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The CONCACAF Gold Cup of 2017 now waits for its qualifying play-off when a clash moves a leg.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F484",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the U.S. Open Cup of 2021/22 as a fault.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4076,7 +4236,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 24,
+   "fixed": 29,
    "release": "0.8.3"
   },
   {
@@ -4529,10 +4689,10 @@
   }
  ],
  "totals": {
-  "fixed": 345,
-  "found": 356,
+  "fixed": 350,
+  "found": 361,
   "open": 11,
-  "test_tool": 28,
+  "test_tool": 38,
   "turbo_only": 0
  },
  "updated": "2026-12-09"

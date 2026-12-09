@@ -797,6 +797,10 @@ static void qual_update(void)                               /* slot 5, thiscall 
         uint32_t obj = cpu.ecx;
         next_edition(obj);
         if (!rt_unwinding) refresh(obj);
+        /* F483: the finals' draw waits for a qualifying tie that a clash moved past its day. */
+        const SeasonChain *pc = rt_unwinding ? NULL : playing(obj);
+        if (pc && which(obj) == NATQ_C_GOLD && pc->step[pc->phases - 1][0].kind == 'K' && !season_chain_decided(obj, pc, pc->phases - 1))
+            season_gold_cup_hold_draw(season_chain_today(), season_nat_qual_last_day(1, year_of(obj)));
         if (rt_unwinding) return;
         cpu = saved;
     }

@@ -15,6 +15,9 @@ static const struct {
 } FORMS[] = {
     {"gre_prm", 2007, 2016, GRE_PO_EUROPE, "2nd-5th: European play-off mini-league"},
     {"gre_second", 2009, 2009, GRE_PO_2009, "13th-16th: relegation play-out group"},
+    /* 0.8.3 (issue 156, R8 decision P1-3): 2010/11 plays the groups of 2009/10 (the real play-outs were cancelled after the
+     * demotions, an outcome, Q272). */
+    {"gre_second", 2010, 2010, GRE_PO_2009, "13th-16th: relegation play-out group"},
     {"gre_second", 2013, 2013, GRE_PO_2013, "top 4 of each group: promotion play-off round of 8"},
     {"gre_second", 2014, 2014, GRE_PO_2014, "top 3 of each group: promotion play-off round of 6"},
     {"gre_second", 2021, 2021, GRE_PO_2021, "group winners: title and promotion play-off"},
