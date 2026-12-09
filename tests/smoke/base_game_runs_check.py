@@ -4,7 +4,8 @@ season-code-off and kinds-base are defined for the base game (start 2001, changi
 data set that starts in its own season, compare_saves must first prove that the normal game is in that season, then
 print n/a for those two runs. A check whose runs are all n/a fails, and every other case compares them as before.
 The saves here are small containers of version 1 (tools/save/savfile.py) with or without the part bosman_season.dat
-(season.c). expected_season reads a small table of the form of databases-signatures.tsv.
+(season.c), and with or without the schema mark bosman_schema.dat (editor_parts.h), which only runs of another build
+may differ in. expected_season reads a small table of the form of databases-signatures.tsv.
 
 Run: python3 -I tests/smoke/base_game_runs_check.py (ctest same_save_base_game)."""
 import contextlib
@@ -64,6 +65,10 @@ def main():
             "2025-other": [("general.dat", b"y" * 40), ("bosman_season.dat", season_part(2025, 0))],
             "base-other": [("general.dat", b"y" * 40)],
             "rules-on": [general, ("bosman_season.dat", season_part(2001, 1))],
+            # 0.8.4: the schema mark of a build (BUILD_MARK_PARTS), and a save of 0.8.3 without it.
+            "mark-a": [general, ("bosman_schema.dat", b"A" * 44)],
+            "mark-b": [general, ("bosman_schema.dat", b"B" * 44)],
+            "mark-b-other": [("general.dat", b"y" * 40), ("bosman_schema.dat", b"B" * 44)],
         }.items():
             saves[key] = os.path.join(work, key + ".sav")
             write_save(saves[key], parts)
@@ -117,6 +122,21 @@ def main():
         expect("custom game with changing rules on: the base-game runs are n/a", "n/a   season-code-off" in text, text)
 
         smoke_run.CUSTOM_DB = None
+        # The schema mark: runs of two builds may differ in it (and one may lack it), runs of one build may not, and a
+        # run of another build that differs in a part of the game still fails.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            n = smoke_run.compare_saves([("normal", {}), ("same-build", {}), ("ref-build", {}), ("ref-083", {}),
+                                         ("ref-other", {})],
+                                        {"normal": saves["mark-a"], "same-build": saves["mark-b"],
+                                         "ref-build": saves["mark-b"], "ref-083": saves["base"],
+                                         "ref-other": saves["mark-b-other"]},
+                                        {k: None for k in ("normal", "same-build", "ref-build", "ref-083", "ref-other")},
+                                        builds={"normal": "new", "same-build": "new", "ref-build": "old",
+                                                "ref-083": "old", "ref-other": "old"})
+        text = out.getvalue()
+        expect("the schema mark: only another build may differ in it", n == 2 and "FAIL  same-build" in text and
+               "ok    ref-build" in text and "ok    ref-083" in text and "FAIL  ref-other" in text, text)
         n, text = compare([("normal", "2025"), ("season-code-off", "base-other"), ("kinds-base", "2025-other")],
                           saves, None)
         expect("no custom data set: the base-game runs are compared as before", n == 2 and "n/a" not in text, text)

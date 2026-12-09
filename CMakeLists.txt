@@ -1121,9 +1121,17 @@ if(EXISTS "${CM0102_EXE}")
     set_tests_properties(schema_save_parts PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     # The save parts of Bosman Editor in the game (spec slice 2): a save of 0.8.3 loads, each new save holds the schema
     # mark (read through packaging/schema.json), and the edited part shows in the error box and the display report and
-    # stays in the next save. Four games at once, about a minute. Skips (77) without start.sav.
+    # stays in the next save, also with the season code off. Five games at once, about a minute. Skips (77) without
+    # start.sav.
+    # CM0102_OLD_PROGRAM: a cm0102_recomp of 0.8.3. When set, the test also loads a save with both parts in it, which
+    # must load and save there (0.8.3 ignores parts it does not know).
+    set(CM0102_OLD_PROGRAM "" CACHE FILEPATH "A cm0102_recomp of 0.8.3, for the test editor_parts_game")
+    set(EDITOR_PARTS_OLD "")
+    if(CM0102_OLD_PROGRAM)
+        set(EDITOR_PARTS_OLD --old "${CM0102_OLD_PROGRAM}")
+    endif()
     add_test(NAME editor_parts_game COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/editor_parts_check.py"
-        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}")
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ${EDITOR_PARTS_OLD})
     set_tests_properties(editor_parts_game PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT

@@ -184,32 +184,40 @@ static int part_needed(void)
 }
 
 static int add_part(const char *host);
-/* The parts of the runtime in a save: the schema mark and the edited part of Bosman Editor (editor_parts.c, in every
- * save from 0.8.4, also with the season code off), then, each only when it is needed, the season part, the rule options
- * part (rules.c), the part of the real new players (real_players.c), the player log (player_log.c) and the cup ages.
- * The mark goes first, so a save that had the season part as its last part still has it last
- * (tests/seasons/season_core_run.py replaces it there).
+/* The parts of the runtime in a save, each only when it is needed: the season part, the rule options part (rules.c),
+ * the part of the real new players (real_players.c), the player log (player_log.c) and the cup ages; then, in every
+ * save from 0.8.4 and also with the season code off, the schema mark and the edited part of Bosman Editor
+ * (editor_parts.c). They come last, so a container near its 999 parts (save_part.c) gives its last rows to the parts
+ * that the game needs to load, as before 0.8.4.
  * 0 on success, 1 when the season part could not be added, 2 when the rule options part could not, 3 when the part
  * of the real new players could not, 4 when the player log could not, 5 when the cup ages could not (0.8.3), 6 when the
- * schema mark or the edited part could not (0.8.4). */
+ * schema mark could not (0.8.4), 7 when the edited part could not. */
 static int add_parts(const char *host)
 {
+    if (season_code_on()) {
+        if (part_needed() && add_part(host)) return 1;
+        if (rules_part_needed() && rules_write(host)) return 2;
+        if (real_players_part_needed() && real_players_write(host)) return 3;
+        if (player_log_needed() && player_log_write(host)) return 4;
+        if (season_cup_ages_needed() && season_cup_ages_write(host)) return 5;     /* 0.8.3 */
+    }
     int mark = editor_parts_write(host);
-    if (!season_code_on()) return mark ? 6 : 0;
-    if (part_needed() && add_part(host)) return 1;
-    if (rules_part_needed() && rules_write(host)) return 2;
-    if (real_players_part_needed() && real_players_write(host)) return 3;
-    if (player_log_needed() && player_log_write(host)) return 4;
-    if (season_cup_ages_needed() && season_cup_ages_write(host)) return 5;     /* 0.8.3 */
-    return mark ? 6 : 0;
+    return mark == 2 ? 7 : mark ? 6 : 0;
 }
 
-/* A save without the schema mark or the edited part is whole: the game loads it, and Bosman Editor reads it as a save
- * of 0.8.3. Only the log says so. */
-static void mark_failed(const char *path)
+/* Results 6 and 7 of add_parts: the save is whole and loads. Without the schema mark Bosman Editor reads it as a save
+ * with no known schema version (the log says so). Without the edited part the game would no longer show that the save
+ * is edited, so the player gets a box: the save of an edited game is then the one place where the mark is lost. */
+static void marks_failed(const char *path, int failed)
 {
-    fprintf(stderr, "cm0102_recomp: the schema mark%s could not be added to the save %s.\n",
-            editor_parts_edited()->edited ? " or the edited part" : "", path);
+    if (failed == 6) {
+        fprintf(stderr, "cm0102_recomp: the schema mark could not be added to the save %s.\n", path);
+        return;
+    }
+    fprintf(stderr, "cm0102_recomp: the edited part of Bosman Editor could not be added to the save %s.\n", path);
+    season_box("Save Game", "The game is saved, but the mark that Bosman Editor changed this game could not be "
+               "written into it.");
+    if (!rt_unwinding) cpu.eax = 1;             /* the box went through rt_callback */
 }
 
 static int read_at(int fd, int64_t at, void *buf, uint32_t n)
@@ -281,8 +289,9 @@ int season_of_save(const char *host, int *year)
 
 void o_0082e430(void);
 
-/* 1 while the original's save 0x82e430 runs; part_added when the part is in its file (save_last_part). */
-static int saving, part_added;
+/* 1 while the original's save 0x82e430 runs; part_added when the part is in its file (save_last_part);
+ * last_marks_failed: 6 or 7 when only the schema mark or the edited part failed there (add_parts). */
+static int saving, part_added, last_marks_failed;
 
 void o_008395b0(void);
 
@@ -299,7 +308,10 @@ RT_WRAP(008395b0, save_last_part)
     snprintf(path, sizeof path, "%.1023s", win_str(rt_arg(0)));
     o_008395b0();
     if (rt_unwinding || !saving) return;
-    if (win_existing_file(path, host, sizeof host) && !add_parts(host)) part_added = 1;
+    if (!win_existing_file(path, host, sizeof host)) return;
+    int failed = add_parts(host);
+    if (failed == 6 || failed == 7) last_marks_failed = failed;    /* the other parts are in: no second add */
+    if (!failed || failed == 6 || failed == 7) part_added = 1;
 }
 
 /* A save above 4 GB fails (files.c, win_save_begin): the box says so, the result is that of a failed save. */
@@ -324,15 +336,20 @@ RT_WRAP(0082e430, save_game)
     char path[1024];
     snprintf(path, sizeof path, "%.1023s", win_str(rt_arg(0)));
     if (!season_code_on()) {                    /* only the schema mark and the edited part (add_parts) */
-        saving = 1, part_added = 0;
+        saving = 1, part_added = 0, last_marks_failed = 0;
         o_0082e430();
         saving = 0;
-        if (save_too_big() || rt_unwinding || cpu.eax != 1 || part_added) return;
+        if (save_too_big() || rt_unwinding || cpu.eax != 1) return;
+        if (part_added) {
+            if (last_marks_failed) marks_failed(path, last_marks_failed);
+            return;
+        }
         char host[2048];
-        if (!win_existing_file(path, host, sizeof host) || add_parts(host)) mark_failed(path);
+        int failed = win_existing_file(path, host, sizeof host) ? add_parts(host) : 6;
+        if (failed) marks_failed(path, failed);
         return;
     }
-    saving = 1, part_added = 0;
+    saving = 1, part_added = 0, last_marks_failed = 0;
     season_calendar_log_entry("save");
     season_move_log_entries("save");
     o_0082e430();
@@ -342,15 +359,19 @@ RT_WRAP(0082e430, save_game)
         char shapes_host[2048];
         if (win_existing_file(path, shapes_host, sizeof shapes_host)) season_shape_save(shapes_host);
     }
-    if (cpu.eax != 1 || part_added) return;
+    if (cpu.eax != 1) return;
+    if (part_added) {
+        if (last_marks_failed) marks_failed(path, last_marks_failed);
+        return;
+    }
     /* A part is not in the file yet: a save that did not reach its last part, or an add that failed. */
     char host[2048];
     int failed = win_existing_file(path, host, sizeof host) ? add_parts(host) : part_needed() ? 1 :
                  rules_part_needed() ? 2 : real_players_part_needed() ? 3 : player_log_needed() ? 4 :
                  season_cup_ages_needed() ? 5 : 6;
     if (!failed) return;
-    if (failed == 6) {                          /* the save is whole without them (0.8.4) */
-        mark_failed(path);
+    if (failed == 6 || failed == 7) {           /* the save is whole without them (0.8.4) */
+        marks_failed(path, failed);
         return;
     }
     if (failed == 5) {                          /* a tie-break only: the save is whole without it (0.8.3) */
@@ -502,7 +523,7 @@ RT_WRAP(0082a9c0, load_game)
             game_on = 1;
             rt_squad_twice_repair();            /* F322 (original_faults.c) */
             editor_box_test();                  /* RECOMP_TEST_EDITOR_BOX (waits.c) */
-        } else if (!rt_unwinding) {
+        } else {                                /* a failed or unwound load: no edited game */
             editor_parts_reset();
         }
         return;
@@ -578,7 +599,10 @@ RT_WRAP(0082a9c0, load_game)
                 rules ? "on" : "off");
     editor_parts_load(found ? host : NULL);     /* 0.8.4: the edited part of Bosman Editor; it never refuses a load */
     o_0082a9c0();
-    if (rt_unwinding) return;
+    if (rt_unwinding) {
+        editor_parts_reset();                   /* the display report must not show an edited game that did not load */
+        return;
+    }
     if (cpu.eax) schema_dump_loaded();          /* RECOMP_SCHEMA_DUMP (test runs): ends here */
     if (cpu.eax) {
         game_on = 1;

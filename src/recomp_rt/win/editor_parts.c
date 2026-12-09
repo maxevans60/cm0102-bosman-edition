@@ -104,11 +104,12 @@ int editor_parts_write(const char *host)
     int bad = save_part_add(host, EDITOR_MARK_PART, mark, sizeof mark) ? 1 : 0;
     if (!now.edited) return bad;
     if (raw) return save_part_add(host, EDITOR_EDITED_PART, raw, raw_size) ? 2 : bad;
-    /* A part that could not be read: the save keeps a mark of version 1 with app "unknown". */
+    /* A part that could not be read: the save keeps a part of version 1 with app "unknown", count 1 and schema 0. */
     uint8_t fresh[EDITOR_EDITED_SIZE];
     memset(fresh, 0, sizeof fresh);
     put32(fresh, EDITOR_EDITED_VERSION);
     put32(fresh + 4, EDITOR_EDITED_SIZE);
     snprintf((char *)fresh + EDITOR_EDITED_APP_AT, EDITOR_EDITED_APP_SIZE, "unknown");
+    put32(fresh + EDITOR_EDITED_COUNT_AT, 1);
     return save_part_add(host, EDITOR_EDITED_PART, fresh, sizeof fresh) ? 2 : bad;
 }

@@ -575,15 +575,19 @@ static void put_editor_parts(void)
     put("    \"schema_mark\": {\"part\": \"%s\", \"field\": \"schema_version\", \"note\": \"from 0.8.4 the "
         "game writes this part into every save. Its schema_version is the schema version of the game that wrote the "
         "save: an app refuses a save whose version it does not know. A save with no such part comes from 0.8.3 or "
-        "earlier, and an app reads it with the schema file that the player names.\"},\n", EDITOR_MARK_PART);
+        "earlier (or, rarely, from a later game that could not add it), and an app reads it with the schema file that "
+        "the player names.\"},\n", EDITOR_MARK_PART);
     put("    \"edited_part\": {\"part\": \"%s\", \"note\": \"Bosman Editor adds or replaces this part in each "
         "save it changes, with the part version %u and its own release, count and schema version. Any part of this "
         "name marks the save as edited: the game then says so in its error box and display report, and writes the "
-        "same bytes into each later save of that game. The game never makes the part itself, except for a part it "
-        "could not read: it writes a part of version 1 with the app 'unknown' in its place.\"},\n",
+        "same bytes into each later save of that game; a save that 0.8.3 or earlier writes again has no such part. "
+        "The game never makes the part itself, except for a part it could not read: it writes a part of version 1 "
+        "with the app 'unknown', the count 1 and the schema version 0 in its place.\"},\n",
         EDITOR_EDITED_PART, EDITOR_EDITED_VERSION);
     put("    \"own_parts\": {\n");
-    put("      \"note\": \"Parts that the Bosman Edition adds to a save. The original game never reads a part "
+    put("      \"note\": \"The parts of the Bosman Edition that Bosman Editor reads or writes. The game adds other "
+        "parts of its own (bosman_season.dat and others), which this file does not describe. The original game never "
+        "reads a part "
         "whose name does not end in .tmp unless it asks for it by name, so 0.8.3 loads a save with these parts. "
         "Each starts with its part version and its length; a later version only adds fields after these and makes "
         "the length larger, so a reader takes the fields it knows that lie inside the length.\",\n");
@@ -607,7 +611,8 @@ static void put_editor_parts(void)
     put("        {\"name\": \"edit_count\", \"offset\": %u, \"size\": 4, \"type\": \"u32\", \"count\": 1, "
         "\"note\": \"the times Bosman Editor wrote the save, 1 or more\"},\n", EDITOR_EDITED_COUNT_AT);
     put("        {\"name\": \"schema_version\", \"offset\": %u, \"size\": 4, \"type\": \"u32\", "
-        "\"count\": 1, \"note\": \"the schema version that Bosman Editor used for the last change\"}\n",
+        "\"count\": 1, \"note\": \"the schema version that Bosman Editor used for the last change, 0 when not "
+        "known\"}\n",
         EDITOR_EDITED_SCHEMA_AT);
     put("      ]}\n");
     put("    },\n");

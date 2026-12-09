@@ -223,6 +223,7 @@ static int lng_count_box(void) { return rd32(g_mem, cpu.esp) == rt_site_lng_coun
  * edited shows the box as before. */
 #define ERROR_TITLE 0x009870e0u
 #define ERROR_BOX_ROOM 600u
+#define ERROR_BOX_DEPTH 4u         /* a box inside a box gets its own text, up to this depth */
 #define MESSAGE_BOX 0x005e8290u
 
 /* The stack place of the text argument that now points to the marked text, or 0. */
@@ -231,8 +232,10 @@ static uint32_t edited_box_text(void)
     const EditorEdited *e = editor_parts_edited();
     uint32_t text = rt_arg(1);
     if (!e->edited || rt_arg(0) != ERROR_TITLE || !text) return 0;
-    static uint32_t marked;
-    if (!marked) marked = win_static_alloc(ERROR_BOX_ROOM);
+    static uint32_t texts[ERROR_BOX_DEPTH];
+    uint32_t depth = in_box < (int)ERROR_BOX_DEPTH ? (uint32_t)in_box : ERROR_BOX_DEPTH - 1;
+    if (!texts[depth]) texts[depth] = win_static_alloc(ERROR_BOX_ROOM);
+    uint32_t marked = texts[depth];
     /* Every 32-bit address lies inside g_mem (rt_init maps 4 GB and a page): the copy stops at 400 bytes. */
     char original[401];
     snprintf(original, sizeof original, "%.400s", (const char *)(g_mem + text));

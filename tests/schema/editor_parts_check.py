@@ -13,6 +13,8 @@ of it with an edited part, as Bosman Editor writes it (app release 0.2.0-test, 2
                  the display report: neither says "edited".
     edited-box   the same with the edited save: the box text and the display report say that the save is edited.
     edited-save  the edited save loads, and the save that the game writes holds the same edited part and the mark.
+    off-save     the same with the season code off (RECOMP_SEASON_CODE=off), which has its own save and load paths.
+The game release in each mark must be the version of CMakeLists.txt (project VERSION).
 --old <program>: one more run, after the others: a game of another build (0.8.3) loads the save of edited-save, which
 holds both parts, and saves. It must load and save with no box: 0.8.3 ignores the parts it does not know.
 --keep <folder> keeps the user folders of the runs (the picture of the box is edited-box/shots/box.bmp).
@@ -90,6 +92,13 @@ def read_mark(sch, path):
     return version, release
 
 
+def release():
+    """The version of the game build (project VERSION in CMakeLists.txt), which the mark holds."""
+    import re
+    text = open(os.path.join(REPO, "CMakeLists.txt")).read()
+    return re.search(r"^project\([^)]*VERSION\s+([0-9.]+)", text, re.M).group(1)
+
+
 def play(program, game, work, name, save, env, steps):
     run = os.path.join(work, name)
     user, shots = os.path.join(run, "user"), os.path.join(run, "shots")
@@ -146,6 +155,7 @@ def main(argv):
             "plain-box": (source, {"RECOMP_TEST_EDITOR_BOX": "1"}, box_steps),
             "edited-box": (edited, {"RECOMP_TEST_EDITOR_BOX": "1"}, box_steps),
             "edited-save": (edited, {"RECOMP_SAVE_AFTER_DAYS": "0"}, save_steps),
+            "off-save": (edited, {"RECOMP_SAVE_AFTER_DAYS": "0", "RECOMP_SEASON_CODE": "off"}, save_steps),
         }
         with concurrent.futures.ThreadPoolExecutor(len(runs)) as pool:
             jobs = {n: pool.submit(play, program, game, work, n, *v) for n, v in runs.items()}
@@ -154,7 +164,7 @@ def main(argv):
             print(f"run   {n}: code {g['code']} in {g['took']:.0f} s")
 
         # The saves: a save without the mark loads (0.8.3 and before), and each new save holds the mark.
-        for n in ("plain-save", "edited-save"):
+        for n in ("plain-save", "edited-save", "off-save"):
             g = got[n]
             if not os.path.exists(g["saved"]):
                 fails.append(f"{n}: the game did not load and save (code {g['code']}): {g['log'][-600:]}")
@@ -164,9 +174,9 @@ def main(argv):
             mark = read_mark(sch, g["saved"])
             if mark is None:
                 fails.append(f"{n}: the new save holds no {sch['save']['schema_mark']['part']}")
-            elif mark[0] != sch["schema_version"] or not mark[1]:
+            elif mark[0] != sch["schema_version"] or mark[1] != release():
                 fails.append(f"{n}: the mark gives schema version {mark[0]} and release '{mark[1]}', the schema file "
-                             f"{sch['schema_version']}")
+                             f"{sch['schema_version']} and CMakeLists.txt {release()}")
             else:
                 print(f"ok    {n}: the new save holds schema version {mark[0]} (game {mark[1]}), read through the "
                       f"schema file")
@@ -175,13 +185,15 @@ def main(argv):
                 fails.append(f"plain-save: a save that is not edited got {part}")
             else:
                 print(f"ok    plain-save: the save of 0.8.3 loaded, and its new save holds no {part}")
-        if os.path.exists(got["edited-save"]["saved"]):
-            s = savfile.Sav(got["edited-save"]["saved"])
+        for n in ("edited-save", "off-save"):
+            if not os.path.exists(got[n]["saved"]):
+                continue
+            s = savfile.Sav(got[n]["saved"])
             have = s.read_member(part) if any(m.name == part for m in s.real_members()) else None
             if have != part_bytes:
-                fails.append(f"edited-save: the new save does not hold the same {part} ({have!r})")
+                fails.append(f"{n}: the new save does not hold the same {part} ({have!r})")
             else:
-                print(f"ok    edited-save: the new save holds the same {part}")
+                print(f"ok    {n}: the new save holds the same {part}")
 
         # The reports: the error box and the display report.
         want_box = f"{BOX_TEXT} - edited save (Bosman Editor {APP})"

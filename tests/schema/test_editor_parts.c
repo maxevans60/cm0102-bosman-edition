@@ -217,7 +217,8 @@ static void test_damaged_carry(const char *dir)
     if (data) {
         EditorEdited back;
         editor_edited_parse(data, size, &back);
-        CHECK(back.edited && !back.damaged && !strcmp(back.app, "unknown"), "fresh part: app %s", back.app);
+        CHECK(back.edited && !back.damaged && !strcmp(back.app, "unknown") && back.count == 1 && back.schema == 0,
+              "fresh part: app %s count %u schema %u", back.app, back.count, back.schema);
     }
     free(data);
     editor_parts_reset();

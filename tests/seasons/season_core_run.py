@@ -122,17 +122,17 @@ def read_part(path):
 
 
 def replace_part(src, dst, data):
-    """Writes dst: the save src with the bytes of its season part replaced by data (any length). The runtime
-    adds the part at the end of the file, so the new bytes go there and its row gets the new size."""
+    """Writes dst: the save src with the bytes of its season part replaced by data (any length). The new bytes go at
+    the end of the file and the part's row points to them with the new size, as the runtime's own replace does
+    (save_part_add). From 0.8.4 the schema mark follows the season part, so the old bytes stay where they are."""
     blob = bytearray(open(src, "rb").read())
     sav = savfile.Sav(src)
     m = sav.member(PART)
-    if m.offset != max(x.offset for x in sav.real_members()):
-        raise ValueError("the season part is not the last part")
     raw = savfile.encode(data) if sav.compressed else data
-    struct.pack_into("<i", blob, 12 + m.index * savfile.ENTRY_SIZE + 4, len(data))
+    row = 12 + m.index * savfile.ENTRY_SIZE
+    struct.pack_into("<II", blob, row, len(blob), len(data))
     with open(dst, "wb") as f:
-        f.write(bytes(blob[:m.offset]) + raw)
+        f.write(bytes(blob) + raw)
 
 
 def new_game_steps():
