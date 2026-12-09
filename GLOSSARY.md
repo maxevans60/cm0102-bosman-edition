@@ -44,6 +44,14 @@ _Avoid_: mod pack, starter kit
 One numbered version of the Bosman Edition, published with a tag and the downloads for Mac and Windows.
 _Avoid_: build, drop
 
+**Update file**:
+The file `update.json` on the project site, signed in `update.json.sig`. It names the newest release, its changes, the address and SHA-256 of each download, and the newest Bosman Editor. From 0.8.4 the game reads it at its start. The Mac app reads `appcast.xml`, signed the same way, through Sparkle.
+_Avoid_: manifest, feed (alone), version file
+
+**Update key**:
+The ed25519 key pair that signs the update files. The private key stays in the keychain of Max's Mac. The public key is built into the game (`src/recomp_rt/win/update_key.h`), and every game from 0.8.4 trusts only it.
+_Avoid_: signing key (alone), Sparkle key
+
 **Download**:
 The file that a player gets from a release: the recompiled game with the clean files, ready to start.
 _Avoid_: package, installer, bundle

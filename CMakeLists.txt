@@ -27,6 +27,25 @@ FetchContent_Declare(mbedtls
     ${MBEDTLS_FETCH_EXTRA})
 FetchContent_MakeAvailable(mbedtls)
 
+# The update file signatures (game updates spec, Q658): Monocypher 4.0.3 (BSD-2-Clause or CC0), for standard Ed25519
+# (src/optional/monocypher-ed25519.c), because mbedTLS 3.6 has no Ed25519. For a build with no download, unpack the
+# release and pass -DFETCHCONTENT_SOURCE_DIR_MONOCYPHER=<its folder>.
+FetchContent_Declare(monocypher
+    URL https://github.com/LoupVaillant/Monocypher/releases/download/4.0.3/monocypher-4.0.3.tar.gz
+    URL_HASH SHA256=8cc9bc341a66249016db9bd70e9142d8d0aef9945973744b1ac05dbc55d8ee66
+    ${MBEDTLS_FETCH_EXTRA})
+FetchContent_MakeAvailable(monocypher)
+add_library(update_sig STATIC src/recomp_rt/win/update_sig.c
+    "${monocypher_SOURCE_DIR}/src/monocypher.c" "${monocypher_SOURCE_DIR}/src/optional/monocypher-ed25519.c")
+target_include_directories(update_sig PUBLIC src/recomp_rt/win
+    "${monocypher_SOURCE_DIR}/src" "${monocypher_SOURCE_DIR}/src/optional")
+# The check tool of the update files (tools/release/update_files.py check): the game's own check on the files of
+# the site. A cross build cannot run it.
+if(NOT CMAKE_CROSSCOMPILING)
+    add_executable(update_sig_tool tools/release/update_sig_tool.c)
+    target_link_libraries(update_sig_tool PRIVATE update_sig)
+endif()
+
 add_executable(cm0102
     src/main.c
     src/demo.c
@@ -156,6 +175,14 @@ if(NOT WIN32)
         src/recomp_rt/host/posix.c)
     target_include_directories(options_test PRIVATE src/recomp_rt/win)
     add_test(NAME options COMMAND options_test)
+    # Game updates U1: the update file signatures with a test key pair made in the test (never the real key), and
+    # the writer and check tool of the update files (tools/release/update_files.py) on a test site.
+    add_executable(update_sig_test tests/update/test_update_sig.c)
+    target_link_libraries(update_sig_test PRIVATE update_sig)
+    add_test(NAME update_sig COMMAND update_sig_test)
+    add_test(NAME update_files COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/test_update_files.py"
+        --sign-test "$<TARGET_FILE:update_sig_test>" --verify-tool "$<TARGET_FILE:update_sig_tool>")
+    set_tests_properties(update_files PROPERTIES SKIP_RETURN_CODE 77)
     # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)
