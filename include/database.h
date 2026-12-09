@@ -238,9 +238,18 @@ struct staff {
                                   and 15 both, 14 none */
     cm_date_t date_joined;     /* +0x3e: the date of the last club move (0x53c190); data: Henry 3.8.1999 */
     cm_date_t contract_end;    /* +0x46: read by the contract set-up 0x4c7560 */
-    s32 i4e;                   /* +0x4e */
-    s32 i52;                   /* +0x52 */
-    u8 unknown_56[8];          /* +0x56 */
+    s32 wage;                  /* +0x4e: read by 0x85eb75, written by sign_contract 0x4d002f */
+    s32 value;                 /* +0x52: transfer value, set by 0x4d0c60 */
+    /* +0x56..+0x5d: personality, 1 to 20 (0x543540 case 9 reads +0x58; 0x4190d0;
+       docs/research/2026-12-02-hidden-attributes-0.8.0.md). */
+    u8 adaptability;           /* +0x56 */
+    u8 ambition;               /* +0x57 */
+    u8 determination;          /* +0x58 */
+    u8 loyalty;                /* +0x59 */
+    u8 pressure;               /* +0x5a */
+    u8 professionalism;        /* +0x5b */
+    u8 sportsmanship;          /* +0x5c */
+    u8 temperament;            /* +0x5d */
     u8 b5e;                    /* +0x5e */
     u8 b5f;                    /* +0x5f reserve rows 6. Manager rows: 0
                                   free, 5 being made, 1 human manager */
@@ -265,7 +274,11 @@ struct official {
 /* Non-player data, 68 bytes (DAT_00ae23c0, count DAT_00ae2368). */
 struct non_player {
     s32 id;                    /* +0x00 */
-    s16 unknown_04[5];         /* +0x04 */
+    s16 current_ability;       /* +0x04: manager_options.c, 0x537f75 */
+    s16 potential_ability;     /* +0x06 */
+    s16 home_reputation;       /* +0x08: 0x5407e0 scope 2 */
+    s16 current_reputation;    /* +0x0a: 0x5407e0 scope 0 */
+    s16 world_reputation;      /* +0x0c: 0x5407e0 scope 4 */
     u8 unknown_0e[21];         /* +0x0e */
     staff_t *staff[8];         /* +0x23 */
     u8 unknown_43;             /* +0x43 */
@@ -275,8 +288,70 @@ struct non_player {
 struct player {
     s32 id;                    /* +0x00 */
     u8 unknown_04;             /* +0x04 */
-    s16 unknown_05[5];         /* +0x05 */
-    u8 unknown_0f[55];         /* +0x0f */
+    s16 current_ability;       /* +0x05: 0x5d6220, 0x549c30 */
+    s16 potential_ability;     /* +0x07: 0x5d6220 */
+    s16 home_reputation;       /* +0x09: 0x778ed0, 0x5407e0 scope 2 */
+    s16 current_reputation;    /* +0x0b: 0x5402f0, 0x5407e0 scope 0 */
+    s16 world_reputation;      /* +0x0d: 0x5407e0 scope 4 */
+    /* +0x0f..+0x1a: position and side ratings 1 to 20 (0x5b7d20, 0x6e2f20;
+       docs/research/2026-10-15-assistant-pick-inventory.md). */
+    u8 goalkeeper;             /* +0x0f */
+    u8 sweeper;                /* +0x10 */
+    u8 defender;               /* +0x11 */
+    u8 defensive_midfielder;   /* +0x12 */
+    u8 midfielder;             /* +0x13 */
+    u8 attacking_midfielder;   /* +0x14 */
+    u8 attacker;               /* +0x15 */
+    u8 wing_back;              /* +0x16 */
+    u8 right_side;             /* +0x17 */
+    u8 left_side;              /* +0x18 */
+    u8 centre;                 /* +0x19 */
+    u8 free_role;              /* +0x1a */
+    /* +0x1b..+0x44: 42 attribute bytes, 1 to 20, some relative to current
+       ability (0x543540, 0x544380; docs/research/2026-10-21-goalkeeper-attributes.md). */
+    u8 acceleration;           /* +0x1b */
+    u8 aggression;             /* +0x1c */
+    u8 agility;                /* +0x1d */
+    u8 anticipation;           /* +0x1e */
+    u8 balance;                /* +0x1f */
+    u8 bravery;                /* +0x20 */
+    u8 consistency;            /* +0x21 */
+    u8 corners;                /* +0x22 */
+    u8 crossing;               /* +0x23 */
+    u8 decisions;              /* +0x24 */
+    u8 dirtiness;              /* +0x25 */
+    u8 dribbling;              /* +0x26 */
+    u8 finishing;              /* +0x27 */
+    u8 flair;                  /* +0x28 */
+    u8 free_kicks;             /* +0x29 */
+    u8 handling;               /* +0x2a */
+    u8 heading;                /* +0x2b */
+    u8 important_matches;      /* +0x2c */
+    u8 injury_proneness;       /* +0x2d */
+    u8 jumping;                /* +0x2e */
+    u8 leadership;             /* +0x2f */
+    u8 left_foot;              /* +0x30 */
+    u8 long_shots;             /* +0x31 */
+    u8 marking;                /* +0x32 */
+    u8 movement;               /* +0x33 */
+    u8 natural_fitness;        /* +0x34 */
+    u8 one_on_ones;            /* +0x35 */
+    u8 pace;                   /* +0x36 */
+    u8 passing;                /* +0x37 */
+    u8 penalties;              /* +0x38 */
+    u8 positioning;            /* +0x39 */
+    u8 reflexes;               /* +0x3a */
+    u8 right_foot;             /* +0x3b */
+    u8 stamina;                /* +0x3c */
+    u8 strength;               /* +0x3d */
+    u8 tackling;               /* +0x3e */
+    u8 teamwork;               /* +0x3f */
+    u8 technique;              /* +0x40 */
+    u8 throw_ins;              /* +0x41 */
+    u8 versatility;            /* +0x42 */
+    u8 vision;                 /* +0x43 */
+    u8 work_rate;              /* +0x44 */
+    u8 unknown_45;             /* +0x45 */
 };
 
 /* Staff comp, 101 bytes (DAT_00ae23e0, count DAT_00ae2388). */
