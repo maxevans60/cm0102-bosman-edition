@@ -112,6 +112,31 @@ add_executable(port_driver
 target_include_directories(port_driver PRIVATE include ${SDL2_INCLUDE_DIRS})
 target_link_libraries(port_driver PRIVATE ${SDL2_LIBRARIES})
 
+# The schema file of Bosman Editor (tools/schema/make_schema.c, GLOSSARY.md "Schema file"): made from the record
+# tables of the hand port's database.c, with the hand port's code. The build writes build/schema.json. The shipped copy is
+# packaging/schema.json, which the release puts in the game folder of each download: the test schema_file fails
+# when it differs from the tables, and the target schema_update writes it. A cross build cannot run the tool.
+if(NOT CMAKE_CROSSCOMPILING)
+    get_target_property(MAKE_SCHEMA_SOURCES port_driver SOURCES)
+    list(FILTER MAKE_SCHEMA_SOURCES EXCLUDE REGEX "^tests/")
+    add_executable(make_schema tools/schema/make_schema.c ${MAKE_SCHEMA_SOURCES})
+    target_include_directories(make_schema PRIVATE include ${SDL2_INCLUDE_DIRS})
+    target_link_libraries(make_schema PRIVATE ${SDL2_LIBRARIES})
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/schema.json"
+        COMMAND make_schema --out "${CMAKE_BINARY_DIR}/schema.json"
+        DEPENDS make_schema
+        COMMENT "Writing schema.json"
+        VERBATIM)
+    add_custom_target(schema ALL DEPENDS "${CMAKE_BINARY_DIR}/schema.json")
+    add_custom_target(schema_update
+        COMMAND make_schema --out "${CMAKE_SOURCE_DIR}/packaging/schema.json"
+        COMMENT "Writing packaging/schema.json: review the diff, it is a one-way door for released apps"
+        VERBATIM)
+    enable_testing()
+    add_test(NAME schema_layouts COMMAND make_schema --self-test)
+    add_test(NAME schema_file COMMAND make_schema --check "${CMAKE_SOURCE_DIR}/packaging/schema.json")
+endif()
+
 if(APPLE)
     set_target_properties(cm0102 PROPERTIES
         MACOSX_BUNDLE TRUE
@@ -1052,6 +1077,14 @@ if(EXISTS "${CM0102_EXE}")
     # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
     # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
+    # The schema file against the game's own load of a save (Bosman Editor slice 1): the save of the 0.8.3 OFC work
+    # (run-logs/083-ofc/cp-2008.sav copied to test-fixtures, a 2008 game) read through packaging/schema.json, compared with the tables
+    # that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP). Skips (77) when the save is missing.
+    set(CM0102_SCHEMA_SAVE "/Users/max/Projects/cm0102/test-fixtures/schema-cp-2008.sav" CACHE FILEPATH
+        "Save for the test schema_save")
+    add_test(NAME schema_save COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" "${CM0102_SCHEMA_SAVE}")
+    set_tests_properties(schema_save PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
         "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")

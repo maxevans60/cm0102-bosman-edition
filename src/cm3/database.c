@@ -96,15 +96,27 @@ typedef struct {
     s8 target;       /* -1: bytes */
     u8 count;
     u8 nation_link;  /* linked by database_load_nations */
+    u8 type;         /* enum db_type, for the schema file */
+    const char *name; /* the name of the struct member, for the schema file */
 } db_field_t;
 
-#define RAW(T, off, f) {off, sizeof(((T *)0)->f), offsetof(T, f), -1, 1, 0}
+/* The type of a member, from its C type. An array has the type of its
+   elements, but for char, which is text. */
+#define DB_TYPE_OF(x)                                                              \
+    _Generic((x), char *: DB_TYPE_TEXT, signed char: DB_TYPE_S8,                    \
+             unsigned char: DB_TYPE_U8, unsigned char *: DB_TYPE_U8,              \
+             short: DB_TYPE_S16, short *: DB_TYPE_S16,                            \
+             unsigned short: DB_TYPE_U16, int: DB_TYPE_S32, unsigned int: DB_TYPE_U32, \
+             double: DB_TYPE_F64, double *: DB_TYPE_F64, cm_date_t: DB_TYPE_DATE)
+
+#define RAW(T, off, f)                                                             \
+    {off, sizeof(((T *)0)->f), offsetof(T, f), -1, 1, 0, DB_TYPE_OF(((T *)0)->f), #f}
 #define PTRS(T, off, f, table)                                                     \
     {off, sizeof(((T *)0)->f) / sizeof(void *) * 4, offsetof(T, f), table,         \
-     sizeof(((T *)0)->f) / sizeof(void *), 0}
+     sizeof(((T *)0)->f) / sizeof(void *), 0, DB_TYPE_LINK, #f}
 #define PTR_EARLY(T, off, f, table)                                                \
     {off, sizeof(((T *)0)->f) / sizeof(void *) * 4, offsetof(T, f), table,         \
-     sizeof(((T *)0)->f) / sizeof(void *), 1}
+     sizeof(((T *)0)->f) / sizeof(void *), 1, DB_TYPE_LINK, #f}
 
 static const db_field_t continent_fields[] = {
     RAW(continent_t, 0x00, id), RAW(continent_t, 0x04, name), RAW(continent_t, 0x1e, unknown_1e),
@@ -233,6 +245,31 @@ static const db_field_t city_fields[] = {
 static const db_field_t preferences_fields[] = {
     RAW(preferences_t, 0x00, id), PTRS(preferences_t, 0x04, clubs, DB_CLUB),
     PTRS(preferences_t, 0x1c, staff, DB_STAFF),
+};
+
+/*
+ * The 157-byte staff record of the file, for the schema file only.
+ * convert_staff (0x52caa1) reads it: 0x00..0x60 as the 110-byte record,
+ * twelve ids at 0x61 that go to the preferences row of the staff row, the
+ * player at 0x91 and the non-player at 0x99. It does not read 0x95.
+ */
+#define FILE_PTRS(off, n, name, table) {off, (n) * 4, 0, table, n, 0, DB_TYPE_LINK, name}
+#define FILE_BYTES(off, n, name) {off, n, 0, -1, 1, 0, DB_TYPE_U8, name}
+static const db_field_t staff_file_fields[] = {
+    RAW(staff_t, 0x00, id), PTRS(staff_t, 0x04, first_name, DB_FIRST_NAME),
+    PTRS(staff_t, 0x08, second_name, DB_SECOND_NAME),
+    PTRS(staff_t, 0x0c, common_name, DB_COMMON_NAME), RAW(staff_t, 0x10, born),
+    RAW(staff_t, 0x18, age), PTRS(staff_t, 0x1a, nation, DB_NATION),
+    PTRS(staff_t, 0x1e, nation2, DB_NATION), RAW(staff_t, 0x22, b22), RAW(staff_t, 0x23, b23),
+    PTRS(staff_t, 0x24, national_club, DB_CLUB), RAW(staff_t, 0x28, national_job),
+    RAW(staff_t, 0x29, d29), RAW(staff_t, 0x31, d31), PTRS(staff_t, 0x39, club, DB_CLUB),
+    RAW(staff_t, 0x3d, club_job), RAW(staff_t, 0x3e, date_joined), RAW(staff_t, 0x46, contract_end),
+    RAW(staff_t, 0x4e, i4e), RAW(staff_t, 0x52, i52), RAW(staff_t, 0x56, unknown_56),
+    RAW(staff_t, 0x5e, b5e), RAW(staff_t, 0x5f, b5f), RAW(staff_t, 0x60, b60),
+    FILE_PTRS(0x61, 6, "preferences_clubs", DB_CLUB),
+    FILE_PTRS(0x79, 6, "preferences_staff", DB_STAFF),
+    PTRS(staff_t, 0x91, player, DB_PLAYER), FILE_BYTES(0x95, 4, "unknown_95"),
+    PTRS(staff_t, 0x99, non_player, DB_NON_PLAYER),
 };
 
 /* A table: its layout and its two globals. */
@@ -415,6 +452,57 @@ s32 database_check_layouts(void)
         if (end != layout->size) bad++;
     }
     return bad;
+}
+
+static s32 type_size(s32 type)
+{
+    switch (type) {
+    case DB_TYPE_S8: case DB_TYPE_U8: case DB_TYPE_TEXT: return 1;
+    case DB_TYPE_S16: case DB_TYPE_U16: return 2;
+    case DB_TYPE_F64: case DB_TYPE_DATE: return 8;
+    default: return 4;
+    }
+}
+
+static u32 reader_formats(s32 table);
+
+u32 database_schema_formats(s32 table)
+{
+    if (table == DB_STAFF) return 1u << 1;                    /* read_staff_file */
+    if (table < 0 || table >= DB_PREFERENCES || table == DB_STAFF_B) return 0;
+    return reader_formats(table);
+}
+
+s32 database_schema_fields(s32 form, db_schema_field_t *out, s32 max, s32 *record_size)
+{
+    const db_field_t *fields;
+    s32 n;
+
+    if (form == DB_FORM_STAFF_FILE) {
+        fields = staff_file_fields;
+        n = (s32)(sizeof(staff_file_fields) / sizeof(staff_file_fields[0]));
+        *record_size = DB_STAFF_FILE_SIZE;
+    } else if (form >= 0 && form < DB_TABLE_IDS && layouts[form].fields) {
+        fields = layouts[form].fields;
+        n = layouts[form].field_count;
+        *record_size = layouts[form].size;
+    } else {
+        return -1;
+    }
+    for (s32 i = 0; i < n && i < max; i++) {
+        const db_field_t *f = &fields[i];
+        db_schema_field_t *o = &out[i];
+
+        o->name = f->name;
+        o->offset = f->file;
+        o->size = f->size;
+        o->type = f->type;
+        o->target = f->target;
+        o->native = f->native;
+        o->count = f->target >= 0 ? f->count
+                   : f->type == DB_TYPE_TEXT ? 1 : f->size / type_size(f->type);
+    }
+    return n;
 }
 
 void database_record_bytes(s32 table, s32 row, u8 *out)
@@ -945,6 +1033,44 @@ static bool read_tables(const char *data_dir, s32 *step)
     return true;
 }
 
+/* One 157-byte staff record of the file (one pass of the loop at 0x52caa1):
+   the staff row and its preferences row. */
+void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32 row)
+{
+    dst->id = get_s32(src);
+    dst->first_name = DB_FROM_ID(get_s32(src + 0x04));
+    dst->second_name = DB_FROM_ID(get_s32(src + 0x08));
+    dst->common_name = DB_FROM_ID(get_s32(src + 0x0c));
+    memcpy(&dst->born, src + 0x10, sizeof(dst->born));
+    memcpy(&dst->age, src + 0x18, sizeof(dst->age));
+    dst->nation = DB_FROM_ID(get_s32(src + 0x1a));
+    dst->nation2 = DB_FROM_ID(get_s32(src + 0x1e));
+    dst->b22 = src[0x22];
+    dst->b23 = src[0x23];
+    dst->club = DB_FROM_ID(get_s32(src + 0x39));
+    dst->club_job = (s8)src[0x3d];
+    memcpy(&dst->date_joined, src + 0x3e, sizeof(dst->date_joined));
+    memcpy(&dst->contract_end, src + 0x46, sizeof(dst->contract_end));
+    dst->national_club = DB_FROM_ID(get_s32(src + 0x24));
+    dst->national_job = (s8)src[0x28];
+    memcpy(&dst->d29, src + 0x29, sizeof(dst->d29));
+    memcpy(&dst->d31, src + 0x31, sizeof(dst->d31));
+    dst->i4e = get_s32(src + 0x4e);
+    dst->i52 = get_s32(src + 0x52);
+    memcpy(dst->unknown_56, src + 0x56, sizeof(dst->unknown_56));
+    dst->b5e = src[0x5e];
+    dst->b5f = src[0x5f];
+    dst->player = DB_FROM_ID(get_s32(src + 0x91));
+    dst->prefs = DB_FROM_ID(row);
+    dst->non_player = DB_FROM_ID(get_s32(src + 0x99));
+    dst->b60 = src[0x60];
+    p->id = row;
+    for (s32 k = 0; k < 6; k++) {
+        p->clubs[k] = DB_FROM_ID(get_s32(src + 0x61 + 4 * k));
+        p->staff[k] = DB_FROM_ID(get_s32(src + 0x79 + 4 * k));
+    }
+}
+
 /*
  * 0x52caa1: the 157-byte staff records become 110-byte records, and their
  * twelve ints at 0x61 become the preferences table, one row per staff row,
@@ -958,42 +1084,8 @@ static bool convert_staff(void)
     g_preferences = table_alloc(g_preference_count, sizeof(preferences_t));
     if (!g_preferences) return false;
     for (s32 i = 0; i < g_staff_file_count; i++) {
-        const u8 *src = g_staff_file + (size_t)i * DB_STAFF_FILE_SIZE;
-        staff_t *dst = &g_staff[i];
-        preferences_t *p = &g_preferences[i];
-
-        dst->id = get_s32(src);
-        dst->first_name = DB_FROM_ID(get_s32(src + 0x04));
-        dst->second_name = DB_FROM_ID(get_s32(src + 0x08));
-        dst->common_name = DB_FROM_ID(get_s32(src + 0x0c));
-        memcpy(&dst->born, src + 0x10, sizeof(dst->born));
-        memcpy(&dst->age, src + 0x18, sizeof(dst->age));
-        dst->nation = DB_FROM_ID(get_s32(src + 0x1a));
-        dst->nation2 = DB_FROM_ID(get_s32(src + 0x1e));
-        dst->b22 = src[0x22];
-        dst->b23 = src[0x23];
-        dst->club = DB_FROM_ID(get_s32(src + 0x39));
-        dst->club_job = (s8)src[0x3d];
-        memcpy(&dst->date_joined, src + 0x3e, sizeof(dst->date_joined));
-        memcpy(&dst->contract_end, src + 0x46, sizeof(dst->contract_end));
-        dst->national_club = DB_FROM_ID(get_s32(src + 0x24));
-        dst->national_job = (s8)src[0x28];
-        memcpy(&dst->d29, src + 0x29, sizeof(dst->d29));
-        memcpy(&dst->d31, src + 0x31, sizeof(dst->d31));
-        dst->i4e = get_s32(src + 0x4e);
-        dst->i52 = get_s32(src + 0x52);
-        memcpy(dst->unknown_56, src + 0x56, sizeof(dst->unknown_56));
-        dst->b5e = src[0x5e];
-        dst->b5f = src[0x5f];
-        dst->player = DB_FROM_ID(get_s32(src + 0x91));
-        dst->prefs = DB_FROM_ID(i);
-        dst->non_player = DB_FROM_ID(get_s32(src + 0x99));
-        dst->b60 = src[0x60];
-        p->id = i;
-        for (s32 k = 0; k < 6; k++) {
-            p->clubs[k] = DB_FROM_ID(get_s32(src + 0x61 + 4 * k));
-            p->staff[k] = DB_FROM_ID(get_s32(src + 0x79 + 4 * k));
-        }
+        database_staff_from_file(g_staff_file + (size_t)i * DB_STAFF_FILE_SIZE, &g_staff[i],
+                                 &g_preferences[i], i);
     }
     for (s32 i = 1; i <= g_db_index_header[1]; i++) {           /* 0x52d037 */
         preferences_t *p = &g_preferences[g_preference_count - i];

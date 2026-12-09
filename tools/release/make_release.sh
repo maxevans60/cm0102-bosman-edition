@@ -157,6 +157,11 @@ python3 -I "$REPO/tools/real_players/check_list.py"
 for t in real_players real_player_clubs real_player_nations; do
     cp "$REPO/docs/research/real-players-0.8.0/$t.tsv" "$STAGE/Seasons/$t.tsv"
 done
+# The schema file of Bosman Editor (GLOSSARY.md "Schema file", tools/schema/make_schema.c): in the game folder of all
+# three downloads. The ctest schema_file proves it matches the record tables of this checkout.
+python3 -I -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("schema_version") != 1)' \
+    "$REPO/packaging/schema.json" || { echo "make_release.sh: packaging/schema.json is not a schema file of version 1." >&2; exit 1; }
+cp "$REPO/packaging/schema.json" "$STAGE/schema.json"
 GAME="$STAGE"
 MANIFEST="$OUT/manifest-download.tsv"
 {
@@ -172,6 +177,8 @@ MANIFEST="$OUT/manifest-download.tsv"
         printf '%s\t%s\tSeasons/%s.tsv\n' "$(shasum -a 256 "$STAGE/Seasons/$t.tsv" | cut -d ' ' -f 1)" \
             "$(wc -c < "$STAGE/Seasons/$t.tsv" | tr -d ' ')" "$t"
     done
+    printf '%s\t%s\tschema.json\n' "$(shasum -a 256 "$STAGE/schema.json" | cut -d ' ' -f 1)" \
+        "$(wc -c < "$STAGE/schema.json" | tr -d ' ')"
 } > "$MANIFEST"
 CHECK_ARGS=(--manifest "$MANIFEST")
 if [ "$STAGE_ONLY" = 1 ]; then

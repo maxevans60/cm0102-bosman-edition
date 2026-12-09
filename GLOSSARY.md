@@ -202,6 +202,28 @@ _Avoid_: database version, data pack, DB
 The box that shows how far a long step has gone, such as "Loading database".
 _Avoid_: loading screen
 
+### Bosman Editor
+
+**Schema file**:
+The file `schema.json` in the game folder of each download from 0.8.3. It lists every record and save part that the game describes, with field names, offsets, sizes, types, the table that each link points to, and a schema version. tools/schema/make_schema.c makes it from the record tables of the hand port, and the ctest schema_file fails when the shipped copy `packaging/schema.json` differs.
+_Avoid_: schema (alone), format file, data map
+
+**Bosman Editor**:
+The separate app that reads saves and databases through the schema file. It has its own repo, version and downloads.
+_Avoid_: the editor (alone), CM Scout, cm0102ed
+
+**Scout mode**:
+The part of Bosman Editor that searches and only reads.
+_Avoid_: scout tool, viewer
+
+**Edit mode**:
+The part of Bosman Editor that changes a save or a database. It writes the result to a new file or folder.
+_Avoid_: editor mode, live editor
+
+**Edited part**:
+The part that Bosman Editor adds to a save it changes. The game's reports show it.
+_Avoid_: edit flag, edit mark
+
 ### Seasons
 
 **Season**:

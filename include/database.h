@@ -475,6 +475,42 @@ void database_record_bytes(s32 table, s32 row, u8 *out);
 s32 database_check_layouts(void);
 
 /*
+ * The record layouts for the schema file (schema.json, tools/schema/
+ * make_schema.c). A form is a table id of enum db_table, or
+ * DB_FORM_STAFF_FILE for the 157-byte staff record of the file.
+ * database_schema_fields writes up to `max` fields in offset order and
+ * returns their number, or -1 for a form with no layout. `native` is the
+ * offset of the member in the struct; a field of the staff file form that
+ * is not in staff_t has 0. The member name is the field name of the file.
+ */
+enum db_type {
+    DB_TYPE_S8, DB_TYPE_U8, DB_TYPE_S16, DB_TYPE_U16, DB_TYPE_S32, DB_TYPE_U32,
+    DB_TYPE_F64, DB_TYPE_TEXT, DB_TYPE_DATE, DB_TYPE_LINK
+};
+#define DB_FORM_STAFF_FILE DB_TABLE_IDS
+
+typedef struct {
+    const char *name;
+    s32 offset;
+    s32 size;
+    s32 type;     /* enum db_type */
+    s32 count;    /* elements: 1 for text, the ids of a link field */
+    s32 target;   /* the table of a link field, else -1 */
+    s32 native;
+} db_schema_field_t;
+
+s32 database_schema_fields(s32 form, db_schema_field_t *out, s32 max, s32 *record_size);
+
+/* The formats of index.dat (bit 1: format 1, bit 2: format 2) whose
+   records of a table have the layout of database_schema_fields: the staff
+   file form for DB_STAFF. 0 for a table that no file holds. */
+u32 database_schema_formats(s32 table);
+
+/* One 157-byte staff record of the file as the loader converts it
+   (0x52caa1): the staff row and the preferences row of number `row`. */
+void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32 row);
+
+/*
  * For database.c and database_links.c only: FUN_00549f70 with weekday -1
  * for a valid day (1..31) and month (0..11), and the switch of
  * database_record_bytes to pointers after the id pass.
