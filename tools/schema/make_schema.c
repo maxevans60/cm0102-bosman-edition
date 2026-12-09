@@ -193,9 +193,11 @@ static void put_formats(u32 mask)
  * 0x543923). The formula is the one of 0x544380 and of each case:
  * x = 10 + 0.05 (2 raw + ability), rating = trunc(clamp((x + 0.1 x^2) / 3
  * + 0.5, 1, 20)), constants 0x9688b0, 0x967888, 0x967880, 0x968a80,
- * 0x968968, 0x967890 and 0x968ea8; 0x945640 truncates. One on ones,
- * penalties and throw ins are not shown: they are cells of the shift, and
- * 0x544380 converts one on ones.
+ * 0x968968, 0x967890 and 0x968ea8; 0x945640 truncates. 0x543540 shows 15
+ * of the 18. One on ones, penalties and throw ins are cells of the same
+ * shift that the original never shows. The Bosman Edition's hidden page
+ * shows one on ones through 0x544380 (groups.c). For penalties and throw
+ * ins the rule is an inference: no code of the original converts them.
  */
 static const struct {
     const char *name;
@@ -216,7 +218,9 @@ static void put_ratings(void)
         "ability (0x538bc0, 0x543540). The game shows each as a rating: x = base + scale (raw_factor "
         "raw + a), rating = trunc(clamp((x + square x x) times + add, min, max)). a is the field "
         "ability, or ability times scaled_ability when the field's scaled_when holds for the field "
-        "named in when_field. A database holds the ratings 0 to 20 themselves, 0 for random.\",\n");
+        "named in when_field. The game's profile shows 15 of these fields this way (0x543540). One on ones, "
+        "penalties and throw ins are relative bytes of the same kind that the original never shows: the rule for "
+        "them is an inference. A database holds the ratings 0 to 20 themselves, 0 for random.\",\n");
     put("        \"type\": \"s8\", \"ability\": \"current_ability\", \"when_field\": \"goalkeeper\",\n");
     put("        \"base\": 10, \"scale\": 0.05, \"raw_factor\": 2, \"square\": 0.1, "
         "\"times\": 0.3333333333333333, \"add\": 0.5, \"min\": 1, \"max\": 20, "

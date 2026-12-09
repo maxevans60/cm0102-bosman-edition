@@ -240,7 +240,7 @@ struct staff {
     cm_date_t contract_end;    /* +0x46: read by the contract set-up 0x4c7560 */
     s32 wage;                  /* +0x4e: read by 0x85eb75, written by sign_contract 0x4d002f */
     s32 value;                 /* +0x52: transfer value, set by 0x4d0c60 */
-    /* +0x56..+0x5d: personality, 1 to 20 (0x543540 case 9 reads +0x58; 0x4190d0;
+    /* +0x56..+0x5d: personality, 1 to 20 (0x543540 reads +0x58 for attribute 10, jump index 9; 0x4190d0;
        docs/research/2026-12-02-hidden-attributes-0.8.0.md). */
     u8 adaptability;           /* +0x56 */
     u8 ambition;               /* +0x57 */
@@ -275,7 +275,7 @@ struct official {
 struct non_player {
     s32 id;                    /* +0x00 */
     s16 current_ability;       /* +0x04: manager_options.c, 0x537f75 */
-    s16 potential_ability;     /* +0x06 */
+    s16 potential_ability;     /* +0x06: written at 0x537f75..0x538005 (docs/research/2026-12-02-manager-options-0.8.0.md) */
     s16 home_reputation;       /* +0x08: 0x5407e0 scope 2 */
     s16 current_reputation;    /* +0x0a: 0x5407e0 scope 0 */
     s16 world_reputation;      /* +0x0c: 0x5407e0 scope 4 */
