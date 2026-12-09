@@ -148,7 +148,7 @@ static void table(void)
         CHECK(infl_factor(k, 2100) == infl_factor(k, INFL_LAST), "flat after the last row");
     }
     CHECK(infl_factor(INFL_WAGE, 2002) == 1.084, "the first rise");
-    CHECK(near(infl_factor(INFL_WAGE, 2024), 4.81, 0.01) && near(infl_factor(INFL_WAGE, 2026), 5.69, 0.01), "wages");
+    CHECK(near(infl_factor(INFL_WAGE, 2024), 3.97, 0.01) && near(infl_factor(INFL_WAGE, 2026), 4.03, 0.01), "wages");
     CHECK(near(infl_factor(INFL_FEE, 2024), 3.64, 0.01) && near(infl_factor(INFL_FEE, 2026), 3.93, 0.01), "fees");
     CHECK(infl_factor(INFL_FEE, 2007) == 1.0 && infl_factor(INFL_WAGE, 2007) > 1.0, "fees stay to 2007, wages rise");
     for (int y = 2001; y <= 2030; y++)
@@ -169,7 +169,7 @@ static void limits(void)
     CHECK(infl_sum(INFL_FEE, INT32_MAX, f) == INT32_MAX && infl_sum(INFL_FEE, -INT32_MAX, f) == -INT32_MAX, "never less");
     CHECK(infl_sum(INFL_FEE, INT32_MIN, 1.0) == INT32_MIN, "the lowest sum");
     CHECK(infl_sum(INFL_WAGE, 250000, w) < INFL_WAGE_CAP, "the highest demand is below the cap");
-    CHECK(infl_sum(INFL_WAGE, 400000, w) == INFL_WAGE_CAP, "the wage cap");
+    CHECK(infl_sum(INFL_WAGE, 500000, w) == INFL_WAGE_CAP, "the wage cap");
     CHECK((int64_t)INFL_WAGE_CAP * 100 < INT32_MAX && 50 * 52 * 800000LL < INT32_MAX, "percentages and a year of wages");
     CHECK(infl_sum(INFL_WAGE, 100000, w) < INFL_WAGE_CAP, "a wage of 100,000 is below the cap");
     CHECK(4 * (int64_t)INFL_SUM_CAP < INT32_MAX, "four sums add up in 32 bits");
@@ -245,7 +245,7 @@ static void frames(void)
     clause_case = 0;
 
     /* 0x85e960 alone scales no wage: the field is at today's level (0x4c7560). */
-    for (int32_t wage = 1; wage <= 85000; wage += 37) {      /* 15 x 1,000 in 2001 pounds (the stub) */
+    for (int32_t wage = 1; wage <= 60000; wage += 37) {      /* 15 x 1,000 in 2001 pounds (the stub) */
         contract(wage);
         if ((int32_t)rd32(g_mem, NEWC + 0x0cu) != wage || (int32_t)rd32(g_mem, STAFF + 0x4eu) != wage) {
             CHECK(0, "a wage at today's level comes out as it is");
@@ -397,7 +397,7 @@ static void first_wages(void)
     new_game(2001, 1);
     CHECK(wages_are(1.0), "2001/02: the database wages");
     new_game(2026, 1);
-    CHECK(wages_are(w) && near(w, 5.69, 0.005), "2026/27: the wage factor once");
+    CHECK(wages_are(w) && near(w, 4.03, 0.005), "2026/27: the wage factor once");
     new_game(2026, 0);
     CHECK(wages_are(w), "a second new game on the same data: once");
     new_game(2010, 0);

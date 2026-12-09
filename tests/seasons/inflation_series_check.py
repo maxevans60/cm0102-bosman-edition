@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Issue 240 (0.8.3): the growth table of src/recomp_rt/win/inflation_table.c against the real money of football.
 The reference indices (2001/02 = 1.00) and their sources are in docs/research/2026-12-08-inflation-start-level.md:
-- wages: Premier League wage bill (Deloitte) to 2016/17, then x the pay of one Premier League player (Spotrac: the
-  geometric mean of the top 10 and the median wage, 2016/17 = 1, never falling);
+- wages: Premier League wage bill (Deloitte) to 2015/16; from 2016/17 the level at which the English top division of
+  the season database gets the real Premier League pay (Spotrac): the geometric mean of the top 10 and the median
+  ratio of game to real is 1;
 - fees: the mean of the 10 highest fees of each summer in pounds (Transfermarkt, ECB rates), over three summers, never
   below 1 and never falling;
 - club income: Premier League club income (Deloitte); the game takes the higher of it and the wage level.
@@ -15,9 +16,9 @@ TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "sr
 REFERENCE = {   # season: (wages, fees, club income)
     2006: (1.38, 1.00, 1.35),
     2011: (2.36, 1.47, 2.08),
-    2016: (3.56, 2.61, 3.98),
-    2021: (4.81, 3.64, 4.86),
-    2026: (5.72, 3.93, 6.51),
+    2016: (3.77, 2.61, 3.98),
+    2021: (3.89, 3.64, 4.86),
+    2026: (4.03, 3.93, 6.51),
 }
 
 

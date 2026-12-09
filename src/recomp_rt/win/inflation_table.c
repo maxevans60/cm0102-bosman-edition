@@ -4,8 +4,9 @@
  * The rise in July at the start of each season, in tenths of a percent. 2001/02 is the base. No series falls. The
  * sources and the method are in docs/research/2026-12-08-inflation-start-level.md, and the reference figures are in
  * tests/seasons/inflation_series_check.py:
- * - wages: the Premier League wage bill (Deloitte) to 2016/17, then the pay of one player, the geometric mean of the
- *   top 10 and the median Premier League wage (Spotrac);
+ * - wages: the Premier League wage bill (Deloitte) to 2015/16; from 2016/17 the level at which the English top
+ *   division of the season database gets the real Premier League pay (Spotrac): the geometric mean of the top 10 and
+ *   the median ratio is 1 in 2016/17, 2021/22 and 2026/27, with even yearly steps between;
  * - fees: the mean of the 10 highest transfer fees of each summer in pounds (Transfermarkt, ECB rates), over three
  *   summers;
  * - club income: Premier League club income (Deloitte), as in 0.8.0.
@@ -30,17 +31,17 @@ static const struct { short wage, fee, income; } rise[INFL_LAST - INFL_FIRST] = 
     { 67, 144, 291 },
     { 68, 70, 28 },
     { 121, 15, 86 },    /* 2015/16 */
-    { 92, 334, 252 },
-    { 0, 201, 58 },
-    { 208, 159, 69 },   /* 2018/19 */
-    { 50, 0, 0 },
-    { 64, 0, 0 },
-    { 0, 0, 59 },       /* 2021/22 */
-    { 5, 0, 110 },
-    { 0, 0, 43 },
-    { 0, 0, 78 },       /* 2024/25 */
-    { 60, 0, 91 },
-    { 117, 79, 1 },     /* 2026/27 */
+    { 161, 334, 252 },
+    { 6, 201, 58 },
+    { 7, 159, 69 },   /* 2018/19 */
+    { 6, 0, 0 },
+    { 6, 0, 0 },
+    { 6, 0, 59 },       /* 2021/22 */
+    { 7, 0, 110 },
+    { 7, 0, 43 },
+    { 7, 0, 78 },       /* 2024/25 */
+    { 7, 0, 91 },
+    { 8, 79, 1 },     /* 2026/27 */
 };
 
 double infl_factor(int kind, int season)

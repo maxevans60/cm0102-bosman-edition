@@ -101,30 +101,31 @@ What they show:
 
 `src/recomp_rt/win/inflation_table.c`, 2001/02 = 1.00. No series falls.
 
-- Wages: the 0.8.0 rises to 2016/17 (the wage bill, the only series before 2016). From 2017/18, the 2016/17 level times the pay of one player: the geometric mean of the Spotrac top 10 and median indices, never falling. 1.38 in 2006, 2.36 in 2011, 3.55 in 2016, 4.78 in 2021, 5.69 in 2026 (was 7.08).
+- Wages: the 0.8.0 rises to 2015/16 (the wage bill, the only series before 2016). From 2016/17 the factor at which the English top division of the season database gets the real Premier League pay: the geometric mean of the top 10 ratio and the median ratio (game over real) is 1.00 in 2016/17, 2021/22 and 2026/27, with even yearly steps between. The factor is the square root of (real top 10 x real median) over (database top 10 x database median): 3.77 in 2016, 3.89 in 2021, 4.03 in 2026 (was 7.08). The 2011 point is left out: Spotrac lists 29 players for 2011/12. 1.38 in 2006 and 2.36 in 2011 as before. A first fit (the pay of one player from the 2016 bill level) gave 5.69 in 2026 and ran high in both measures (lead review of 496e90ce3).
 - Fees: the mean of the top 10 fees of three summers (the summer before, the summer, the summer after), over the same mean for 2001, never below 1 and never falling. 1.00 to 2007/08, 1.47 in 2011, 2.61 in 2016, 3.64 in 2021, 3.93 in 2026 (was 8.45).
 - Club income: unchanged (Premier League income), and still at least the wage level. 1.38 in 2006, 2.36 in 2011, 4.02 in 2016, 4.81 in 2021, 6.56 in 2026.
 - From 2002/03 to 2007/08 fees stay at 1.00 while wages and income rise, so the frames now open when any factor is above 1 (`infl_on`, inflation_frame.c). Before, they opened only on the fee factor.
 
 ### Real against game
 
-The game: a new game for each start year with inflation on and the new table (`run-logs/083-g8-inflation/on2/`; 2001 is the game with the option off, `off/`). Values: the top 10 of the five big nations' top divisions. Wages: the main contracts of the English top division. Game sums are the game's own, real sums as above.
+The game: a new game for each start year with inflation on and the new table (`run-logs/083-g8-inflation/on2/`, wages of 2016 to 2026 from `on3/`; 2001 is the game with the option off, `off/`). Values: the top 10 of the five big nations' top divisions. Wages: the main contracts of the English top division. Game sums are the game's own, real sums as above.
 
 | Season | Top 10 fees, real | Top 10 values, game | Ratio | PL top 10 wage, real | Game | Ratio | PL median wage, real | Game | Ratio | Top club income index, real | Game income factor | Ratio |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2001/02 | 27.8m | 20.8m | 0.75 | no list | 62,400 | | no list | 5,000 | | 1.00 | 1.00 | 1.00 |
 | 2006/07 | 16.7m | 17.8m | 1.07 | no list | 140,000 | | no list | 6,900 | | 1.67 | 1.38 | 0.83 |
 | 2011/12 | 28.1m | 25.5m | 0.91 | 138,233 (partial) | 118,000 | 0.85 | 60,000 (partial) | 24,600 | 0.41 | 2.89 | 2.36 | 0.82 |
-| 2016/17 | 48.5m | 53.9m | 1.11 | 218,000 | 272,000 | 1.25 | 30,000 | 21,300 | 0.71 | 4.13 | 4.02 | 0.97 |
-| 2021/22 | 62.2m | 62.1m | 1.00 | 340,738 | 420,000 | 1.23 | 33,038 | 40,700 | 1.23 | 4.34 | 4.81 | 1.11 |
-| 2026/27 | 98.1m | 93.2m | 0.95 | 337,500 | 539,000 | 1.60 | 50,000 | 62,600 | 1.25 | 6.92 | 6.56 | 0.95 |
+| 2016/17 | 48.5m | 53.9m | 1.11 | 218,000 | 289,000 | 1.33 | 30,000 | 22,600 | 0.75 | 4.13 | 4.02 | 0.97 |
+| 2021/22 | 62.2m | 62.1m | 1.00 | 340,738 | 341,000 | 1.00 | 33,038 | 33,000 | 1.00 | 4.34 | 4.81 | 1.11 |
+| 2026/27 | 98.1m | 93.2m | 0.95 | 337,500 | 381,000 | 1.13 | 50,000 | 44,300 | 0.89 | 6.92 | 6.56 | 0.95 |
 
 With the 0.8.0 table the 2026/27 row was 200.8m against 98.1m (2.05), 670,000 against 337,500 (1.98) and 77,900 against 50,000 (1.56).
 
 Where a ratio is more than 25% away from 1, the reason:
 
 - Values in 2001 (0.75): the original's own level, which the option cannot change (factor 1.00 in 2001/02). A value is below the fee: the asking price is 1.5 to 2 times the value (0x4d1600), so the fees that the game pays are near the real ones.
-- Top 10 wage in 2026 (1.60) and the medians of 2011 and 2016 (0.41, 0.71): the season databases. They all hold wages at the 2001 level, but each differs: the English top 10 is 76,700 in the 2016 data and 94,600 in the 2026 data, and the English median is 5,000 to 13,412. The growth table is one series for every database, so it cannot correct one database. The 2011 real figures cover 29 players only.
+- Top 10 wage and median in 2016 (1.33, 0.75) and the 2011 median (0.41): the season databases. They all hold wages at the 2001 level, but each differs: the English top 10 is 76,700 in the 2016 data and 94,600 in the 2026 data, and the English median is 5,000 to 13,412. The growth table is one series for every database, so it cannot correct one database. The 2011 real figures cover 29 players only.
 - Top club income in 2006 and 2011 (0.83, 0.82, inside 25%): the top clubs grew faster than the Premier League then. The table follows the league, because one series serves every club.
+- Club income against wages: income keeps the Premier League series (6.56 in 2026/27) while the pay of one player grows to 4.03. Real clubs spent the difference on larger squads, staff and more transfers, which the game does not have. In a long game with inflation on, clubs may therefore gather more cash than in 2001. Not measured: no season was played.
 
 A game that starts later and a game played on from 2001 stay in step: both take the same factor of the season, and the start of a later season applies it once (F430).
