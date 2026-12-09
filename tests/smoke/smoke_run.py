@@ -800,7 +800,8 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
             season_want = season_of_save(save) if save else expected_season(CUSTOM_DB)
         failed = failed_runs + dropped
         if len(saved_runs) > 1 or not failed:          # with every other run lost, there is nothing to compare
-            failed += compare_saves(saved_runs, saves, against, allowed, required, rows, season_want)
+            builds = {name: options.get("_program", program) for name, options in saved_runs}
+            failed += compare_saves(saved_runs, saves, against, allowed, required, rows, season_want, builds)
         result["failed"] = bool(failed)
     print("PASS" if not failed else "FAIL")
     return 1 if failed else 0
@@ -829,10 +830,18 @@ def sample_run(name, pid, folder):
         print(f"      {ln}")
 
 
-def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, season_want=None):
+# The schema mark of Bosman Editor (0.8.4, src/recomp_rt/win/editor_parts.h): every save of a build from 0.8.4 holds
+# it, with the build's release and schema version, and no save of 0.8.3 or before does. Its bytes never depend on the
+# game or on where memory sits, so it is not in LAYOUT_PARTS. Only a run of another build (--ref-build, ref-0.5.0)
+# may differ in it; two runs of one build must hold the same mark.
+BUILD_MARK_PARTS = ("bosman_schema.dat",)
+
+
+def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, season_want=None, builds=None):
     """Compares the save of each run with the save of its reference (compare_runs) and prints a line for each run.
     Returns the count of failures. season_want: with --custom-db, the (start year, changing rules) that the normal
-    game must have (expected_season). A check in which no run is compared fails."""
+    game must have (expected_season). builds: {run name: program}; a run of another program than its reference may
+    differ in BUILD_MARK_PARTS. A check in which no run is compared fails."""
     failed = 0
     first = runs[0][0]
     if all(against.get(name) == "" for name, _ in runs[1:]):
@@ -876,6 +885,12 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
         if merged:      # a save of 0.6.2 or later with merged parts (slice 13): compare the files
             a, b = save_files(saves[base]), save_files(saves[name])
         differ = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+        if builds and builds.get(name) != builds.get(base):
+            marks = [k for k in differ if k in BUILD_MARK_PARTS]
+            differ = [k for k in differ if k not in BUILD_MARK_PARTS]
+            if marks and not differ:
+                print(f"ok    {name}: the save differs from {base} only in the mark of its build: {', '.join(marks)}")
+                continue
         if merged and open(saves[base], "rb").read(8) != open(saves[name], "rb").read(8):
             differ.append("the file header (version and flags)")
         if merged and not differ:

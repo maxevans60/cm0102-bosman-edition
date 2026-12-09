@@ -225,8 +225,12 @@ The part of Bosman Editor that changes a save or a database. It writes the resul
 _Avoid_: editor mode, live editor
 
 **Edited part**:
-The part that Bosman Editor adds to a save it changes. The game's reports show it.
+The part `bosman_edited.dat` that Bosman Editor adds to a save it changes. From 0.8.4 the game shows it in the error box and the display report, and writes it into each later save of that game.
 _Avoid_: edit flag, edit mark
+
+**Schema mark**:
+The part `bosman_schema.dat` that the game writes into every save from 0.8.4. It holds the schema version and the release of the game that wrote the save. A save with no schema mark comes from 0.8.3 or earlier.
+_Avoid_: version stamp, save version
 
 ### Seasons
 

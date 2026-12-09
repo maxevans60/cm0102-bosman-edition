@@ -401,6 +401,8 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
     }
 }
 
+static void put_editor_parts(void);     /* slice 2, below */
+
 static void write_schema(void)
 {
     s32 table_ids = 0;
@@ -537,6 +539,7 @@ static void write_schema(void)
     put("    \"compressed_versions\": [2, 4],\n");
     put("    \"compression\": \"run length, part by part: a byte below 0x81 is itself; a byte b of "
         "0x81 or more is followed by one byte that comes b - 0x80 times\",\n");
+    put_editor_parts();                   /* slice 2: the parts of Bosman Editor */
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
         "BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and "
         "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\",\n");
@@ -557,6 +560,57 @@ static void write_schema(void)
     put("    }\n");
     put("  }\n");
     put("}\n");
+}
+
+/* The save parts of Bosman Editor (slice 2 of the spec, 0.8.4): the schema mark and the edited part. Their
+   layouts come from src/recomp_rt/win/editor_parts.h, the header that the game writes them with. Each key ends with
+   a comma: the call stands before the last key of "save". */
+#include "../../src/recomp_rt/win/editor_parts.h"
+
+_Static_assert(EDITOR_SCHEMA_VERSION == SCHEMA_VERSION,
+               "the game writes EDITOR_SCHEMA_VERSION (editor_parts.h) into each save: raise it with SCHEMA_VERSION");
+
+static void put_editor_parts(void)
+{
+    put("    \"schema_mark\": {\"part\": \"%s\", \"field\": \"schema_version\", \"note\": \"from 0.8.4 the "
+        "game writes this part into every save. Its schema_version is the schema version of the game that wrote the "
+        "save: an app refuses a save whose version it does not know. A save with no such part comes from 0.8.3 or "
+        "earlier, and an app reads it with the schema file that the player names.\"},\n", EDITOR_MARK_PART);
+    put("    \"edited_part\": {\"part\": \"%s\", \"note\": \"Bosman Editor adds or replaces this part in each "
+        "save it changes, with the part version %u and its own release, count and schema version. Any part of this "
+        "name marks the save as edited: the game then says so in its error box and display report, and writes the "
+        "same bytes into each later save of that game. The game never makes the part itself, except for a part it "
+        "could not read: it writes a part of version 1 with the app 'unknown' in its place.\"},\n",
+        EDITOR_EDITED_PART, EDITOR_EDITED_VERSION);
+    put("    \"own_parts\": {\n");
+    put("      \"note\": \"Parts that the Bosman Edition adds to a save. The original game never reads a part "
+        "whose name does not end in .tmp unless it asks for it by name, so 0.8.3 loads a save with these parts. "
+        "Each starts with its part version and its length; a later version only adds fields after these and makes "
+        "the length larger, so a reader takes the fields it knows that lie inside the length.\",\n");
+    put("      \"%s\": {\"size\": %u, \"fields\": [\n", EDITOR_MARK_PART, EDITOR_MARK_SIZE);
+    put("        {\"name\": \"part_version\", \"offset\": 0, \"size\": 4, \"type\": \"u32\", \"count\": 1, "
+        "\"note\": \"%u\"},\n", EDITOR_MARK_VERSION);
+    put("        {\"name\": \"length\", \"offset\": 4, \"size\": 4, \"type\": \"u32\", \"count\": 1},\n");
+    put("        {\"name\": \"schema_version\", \"offset\": %u, \"size\": 4, \"type\": \"u32\", "
+        "\"count\": 1},\n", EDITOR_MARK_SCHEMA_AT);
+    put("        {\"name\": \"game_release\", \"offset\": %u, \"size\": %u, \"type\": \"text\", "
+        "\"count\": 1, \"note\": \"the game release that wrote the save, for example 0.8.4\"}\n",
+        EDITOR_MARK_GAME_AT, EDITOR_MARK_GAME_SIZE);
+    put("      ]},\n");
+    put("      \"%s\": {\"size\": %u, \"fields\": [\n", EDITOR_EDITED_PART, EDITOR_EDITED_SIZE);
+    put("        {\"name\": \"part_version\", \"offset\": 0, \"size\": 4, \"type\": \"u32\", \"count\": 1, "
+        "\"note\": \"%u\"},\n", EDITOR_EDITED_VERSION);
+    put("        {\"name\": \"length\", \"offset\": 4, \"size\": 4, \"type\": \"u32\", \"count\": 1},\n");
+    put("        {\"name\": \"app_release\", \"offset\": %u, \"size\": %u, \"type\": \"text\", "
+        "\"count\": 1, \"note\": \"the Bosman Editor release that made the last change\"},\n",
+        EDITOR_EDITED_APP_AT, EDITOR_EDITED_APP_SIZE);
+    put("        {\"name\": \"edit_count\", \"offset\": %u, \"size\": 4, \"type\": \"u32\", \"count\": 1, "
+        "\"note\": \"the times Bosman Editor wrote the save, 1 or more\"},\n", EDITOR_EDITED_COUNT_AT);
+    put("        {\"name\": \"schema_version\", \"offset\": %u, \"size\": 4, \"type\": \"u32\", "
+        "\"count\": 1, \"note\": \"the schema version that Bosman Editor used for the last change\"}\n",
+        EDITOR_EDITED_SCHEMA_AT);
+    put("      ]}\n");
+    put("    },\n");
 }
 
 /* Checks */
