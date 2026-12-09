@@ -75,17 +75,23 @@ typedef struct {
     int32_t count;
 } blob_t;
 
-static void blob_add(blob_t *b, const void *src, size_t n)
+static int blob_failed;          /* a section that did not fit in memory: the dump is not written */
+
+static int blob_add(blob_t *b, const void *src, size_t n)
 {
     if (b->len + n > b->room) {
         size_t room = (b->len + n) * 2 + 4096;
         uint8_t *p = realloc(b->bytes, room);
-        if (!p) return;
+        if (!p) {
+            blob_failed = 1;
+            return 0;
+        }
         b->bytes = p;
         b->room = room;
     }
     memcpy(b->bytes + b->len, src, n);
     b->len += n;
+    return 1;
 }
 
 /* One table of the dump from a buffer: a line in tables.tsv and <name>.bin (':' and '/' become '_'). */
@@ -176,6 +182,12 @@ static void dump_scouts(FILE *list, const char *dir)
         head.count++;
         uint32_t res = rd32(g_mem, s + 0x1ee);
         int32_t rn = (int32_t)rd32(g_mem, s + 0x1f6);
+        if (rn > (int32_t)rd32(g_mem, s + 0x1f2)) {          /* more results than the load made room for */
+            fprintf(stderr, "recomp: schema dump: search %d holds %d results, room for %d\n", i, rn,
+                    (int32_t)rd32(g_mem, s + 0x1f2));
+            blob_failed = 1;
+            rn = 0;
+        }
         if (res && rn > 0) {
             blob_add(&results, g_mem + res, (size_t)rn * 0x2d);
             results.count += rn;
@@ -240,11 +252,11 @@ static void write_dump(const char *dir)
     host_mkdir(dir);
     FILE *list = open_in(dir, "tables.tsv", "w");
     if (!list) return;
-    fprintf(list, "name\taddress\tcount\tsize\tbytes\n");
+    fprintf(list, "name\taddress\tcount\tsize\tbytes\tlinks\n");
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++) {
         uint32_t base = rd32(g_mem, tables[i].table);
         int32_t count = (int32_t)rd32(g_mem, tables[i].count);
-        fprintf(list, "%s\t%u\t%d\t%u\t%s\n", tables[i].name, base, count, tables[i].size,
+        fprintf(list, "%s\t%u\t%d\t%u\t%s\tpointers\n", tables[i].name, base, count, tables[i].size,
                 tables[i].bytes ? tables[i].bytes : tables[i].name);
         if (tables[i].bytes || !base || count <= 0) continue;
         char name[64];
@@ -278,6 +290,10 @@ static void write_dump(const char *dir)
     dump_scouts(list, dir);
     fclose(list);
     write_shown(dir);
+    if (blob_failed) {          /* no done.txt: the check fails instead of comparing a part dump */
+        fprintf(stderr, "recomp: schema dump: a save part section could not be dumped\n");
+        return;
+    }
     FILE *f = open_in(dir, "done.txt", "w");
     if (f) {
         fprintf(f, "done\n");

@@ -342,7 +342,7 @@ static const db_field_t finance_fields[] = {
     PART(0x010, 4, DB_TYPE_S32, "highest_wage"),            /* 0x598426 */
     PART(0x014, 4, DB_TYPE_S32, "max_wage_floor"),          /* 0x598340, 0x596ba7 */
     PART(0x018, 4, DB_TYPE_S32, "season_tickets_sold"),     /* 0x599b65 */
-    PART(0x01c, 4, DB_TYPE_U8, "unknown_1c"),               /* 0x596787 sets 0 */
+    PART(0x01c, 4, DB_TYPE_U32, "unknown_1c"),              /* 0x596274, 0x596787 set 0 */
     FINANCE_BLOCK(0x020, "last_month_"),
     FINANCE_BLOCK(0x070, "this_month_"),
     FINANCE_BLOCK(0x0c0, "last_season_"),
@@ -417,7 +417,7 @@ static const db_field_t contract_offer_fields[] = {
     PART(0x59, 4, DB_TYPE_S32, "transfer_slot"),            /* 0x4cc738, 0x8c61e0 */
     PART(0x5d, 4, DB_TYPE_S32, "unknown_5d"),               /* 0x4cc73b */
     PART(0x61, 1, DB_TYPE_U8, "job"),                       /* 0x4cc73e */
-    PART(0x62, 1, DB_TYPE_U8, "live"),                      /* 0x4cc757, 0x4cc975 */
+    PART(0x62, 1, DB_TYPE_U8, "unknown_62"),                /* 0x4cc757 0 for a loan, 0x4cc975 1 */
     PART(0x63, 4, DB_TYPE_S32, "unknown_63"),               /* 0x4ccac3 */
     PART(0x67, 4, DB_TYPE_S32, "unknown_67"),               /* 0x4ccace */
     PART(0x6b, 4, DB_TYPE_S32, "unknown_6b"),               /* 0x4ccacb */

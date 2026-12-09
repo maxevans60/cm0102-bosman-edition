@@ -390,7 +390,7 @@
         {"name": "highest_wage", "offset": 16, "size": 4, "type": "s32", "count": 1},
         {"name": "max_wage_floor", "offset": 20, "size": 4, "type": "s32", "count": 1},
         {"name": "season_tickets_sold", "offset": 24, "size": 4, "type": "s32", "count": 1},
-        {"name": "unknown_1c", "offset": 28, "size": 4, "type": "u8", "count": 4},
+        {"name": "unknown_1c", "offset": 28, "size": 4, "type": "u32", "count": 1},
         {"name": "last_month_players_bought", "offset": 32, "size": 8, "type": "s64", "count": 1},
         {"name": "last_month_players_sold", "offset": 40, "size": 8, "type": "s64", "count": 1},
         {"name": "last_month_other_costs", "offset": 48, "size": 4, "type": "s32", "count": 1},
@@ -561,7 +561,7 @@
         {"name": "transfer_slot", "offset": 89, "size": 4, "type": "s32", "count": 1},
         {"name": "unknown_5d", "offset": 93, "size": 4, "type": "s32", "count": 1},
         {"name": "job", "offset": 97, "size": 1, "type": "u8", "count": 1},
-        {"name": "live", "offset": 98, "size": 1, "type": "u8", "count": 1},
+        {"name": "unknown_62", "offset": 98, "size": 1, "type": "u8", "count": 1},
         {"name": "unknown_63", "offset": 99, "size": 4, "type": "s32", "count": 1},
         {"name": "unknown_67", "offset": 103, "size": 4, "type": "s32", "count": 1},
         {"name": "unknown_6b", "offset": 107, "size": 4, "type": "s32", "count": 1}
@@ -569,7 +569,7 @@
     },
     "player_search": {
       "size": 498,
-      "note": "scout_first_name to scout_born are old bytes when scout is -1. unknown_1c2 is old bytes in a new game",
+      "note": "scout_first_name to scout_born are old bytes when scout is -1. unknown_1c2 is old bytes in a new game. results_count must not pass results_capacity: the load makes room for results_capacity results and reads results_count (0x7b1e68, 0x7b1f24), and a capacity of 0 or less makes it skip the results that the save wrote. The game grows the capacity by 250 (0x7af939)",
       "fields": [
         {"name": "manager", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
         {"name": "slot", "offset": 4, "size": 1, "type": "u8", "count": 1},
@@ -828,9 +828,10 @@
     "compressed_versions": [2, 4],
     "compression": "run length, part by part: a byte below 0x81 is itself; a byte b of 0x81 or more is followed by one byte that comes b - 0x80 times",
     "merged_parts": "a part whose name ends in .parts holds other parts: the 8 bytes BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.",
+    "sectioned_parts_note": "a part of sectioned_parts is a row of sections, read in order. A section with value is one value of that type. A section with record holds records of that layout: count names the type of a count that comes first in the part, rows is a fixed number, count_field (section.field) is a field of the one record of an earlier section of the same group. A section with group repeats its sections count times; count_field and if_field refer to the same repeat. if_field and if_at_least: the section is in the part only when that field is at least that number. optional: the part may end before the section. The bytes of a part end with its last section",
     "sectioned_parts": {
       "contract.dat": {
-        "note": "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The load sets contract.staff to the staff row that links to it, cuts a loan that ends after the contract to the contract's end, and frees a loan with no contract",
+        "note": "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The sections are those of saves from game version 3.9.68 on; older saves have other layouts (0x4db648, 0x4db8a2). The load sets contract.staff to the staff row that links to it, cuts a loan that ends after the contract to the contract's end, and frees a loan with no contract",
         "sections": [
           {"name": "squad_status_offers", "count": "u32", "record": "squad_status_offer", "note": "[M+0x28], count [M+0x2c], M = [0xae1050]"},
           {"name": "contracts", "count": "u32", "record": "contract", "note": "[M+0], count [M+8]; a staff's contract index is at [0xae2d0c] + staff * 0x4f (+0 the contract, +4 the loan)"},
@@ -838,11 +839,11 @@
           {"name": "current_decision", "value": "u32", "note": "the first decision date not yet done, [M+0x18]"},
           {"name": "offers", "count": "u16", "record": "contract_offer", "note": "the list at [M+0x34]"},
           {"name": "held_offers", "count": "u16", "record": "contract_offer", "note": "the list at [M+0x38]"},
-          {"name": "version", "value": "u8", "note": "1. A part without it is from an older game (0x4dc000)"}
+          {"name": "version", "value": "u8", "optional": true, "note": "1. A part without it is from an older game (0x4dc000)"}
         ]
       },
       "scout_manager.dat": {
-        "note": "SCOUT_MANAGER (read 0x7f7bb0, write 0x7f8020). The short list of a human manager is search m * 10 of the searches",
+        "note": "SCOUT_MANAGER (read 0x7f7bb0, write 0x7f8020). The short list of a human manager is search m * 10 of the searches. The sections are those of saves from game version 3.9.68 on; the load reads older saves without some search fields and with 44-byte results (0x7b1ada, 0x7b1b37, 0x7b1c2f, 0x7b1f15)",
         "sections": [
           {"name": "searches", "count": "s32", "note": "10 lists for each of the 16 human managers: search m * 10 + k belongs to staff row staff rows - 16 + m. k 0 is the short list, 1 player search, 2 staff search, 3 to 9 scouts (0x7f69a9, 0x7f6a05)", "group": [
             {"name": "search", "rows": 1, "record": "player_search"},

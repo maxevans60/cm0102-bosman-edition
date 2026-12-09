@@ -103,7 +103,9 @@ static const struct {
     {"contract_offer", "bytes 0 to 79 are a contract, its club the club that offers. state: 0 pending, "
      "2 agreed"},
     {"player_search", "scout_first_name to scout_born are old bytes when scout is -1. unknown_1c2 is "
-     "old bytes in a new game"},
+     "old bytes in a new game. results_count must not pass results_capacity: the load makes room for "
+     "results_capacity results and reads results_count (0x7b1e68, 0x7b1f24), and a capacity of 0 or less "
+     "makes it skip the results that the save wrote. The game grows the capacity by 250 (0x7af939)"},
     {"search_result", "a player of a list: the staff row and the name rows and birth date of that "
      "staff record. flags: bit 0 removed, bit 1 own squad. note_rating 255: no note"},
 };
@@ -118,6 +120,7 @@ static const struct {
  *   group     the sections of a group repeat count times.
  *   if_field  the section is there only when that field ("section.field")
  *             is at least if_at_least.
+ *   optional  the part may end before this section.
  */
 typedef struct section {
     const char *name;
@@ -130,6 +133,7 @@ typedef struct section {
     s32 if_at_least;
     const struct section *group;
     s32 group_count;
+    s32 optional;             /* the part may end before this section */
     const char *note;
 } section_t;
 
@@ -142,7 +146,7 @@ static const section_t contract_sections[] = {
     {"current_decision", .value = "u32", .note = "the first decision date not yet done, [M+0x18]"},
     {"offers", .record = "contract_offer", .count = "u16", .note = "the list at [M+0x34]"},
     {"held_offers", .record = "contract_offer", .count = "u16", .note = "the list at [M+0x38]"},
-    {"version", .value = "u8", .note = "1. A part without it is from an older game (0x4dc000)"},
+    {"version", .value = "u8", .optional = 1, .note = "1. A part without it is from an older game (0x4dc000)"},
 };
 
 static const section_t search_sections[] = {
@@ -173,12 +177,15 @@ static const struct {
     const char *note;
 } sectioned_parts[] = {
     {"contract.dat", contract_sections, (s32)(sizeof(contract_sections) / sizeof(contract_sections[0])),
-     "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The load sets contract.staff to the staff "
+     "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The sections are those of saves from game "
+     "version 3.9.68 on; older saves have other layouts (0x4db648, 0x4db8a2). The load sets contract.staff to the staff "
      "row that links to it, cuts a loan that ends after the contract to the contract's end, and "
      "frees a loan with no contract"},
     {"scout_manager.dat", scout_sections, (s32)(sizeof(scout_sections) / sizeof(scout_sections[0])),
      "SCOUT_MANAGER (read 0x7f7bb0, write 0x7f8020). The short list of a human manager is search "
-     "m * 10 of the searches"},
+     "m * 10 of the searches. The sections are those of saves from game version 3.9.68 on; the load "
+     "reads older saves without some search fields and with 44-byte results (0x7b1ada, 0x7b1b37, "
+     "0x7b1c2f, 0x7b1f15)"},
 };
 
 /*
@@ -367,6 +374,7 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
         if (c->count_field) put(", \"count_field\": \"%s\"", c->count_field);
         if (c->record) put(", \"record\": \"%s\"", c->record);
         if (c->if_field) put(", \"if_field\": \"%s\", \"if_at_least\": %d", c->if_field, c->if_at_least);
+        if (c->optional) put(", \"optional\": true");
         if (c->note) put(", \"note\": \"%s\"", c->note);
         if (c->group) {
             put(", \"group\": [\n");
@@ -512,6 +520,13 @@ static void write_schema(void)
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
         "BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and "
         "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\",\n");
+    put("    \"sectioned_parts_note\": \"a part of sectioned_parts is a row of sections, read in order. A section "
+        "with value is one value of that type. A section with record holds records of that layout: count "
+        "names the type of a count that comes first in the part, rows is a fixed number, count_field "
+        "(section.field) is a field of the one record of an earlier section of the same group. A section "
+        "with group repeats its sections count times; count_field and if_field refer to the same repeat. "
+        "if_field and if_at_least: the section is in the part only when that field is at least that number. "
+        "optional: the part may end before the section. The bytes of a part end with its last section\",\n");
     put("    \"sectioned_parts\": {\n");
     for (s32 p = 0; p < COUNT(sectioned_parts); p++) {
         put("      \"%s\": {\n        \"note\": \"%s\",\n        \"sections\": [\n",
@@ -607,7 +622,7 @@ static s32 field_ref_ok(const section_t *sec, s32 upto, const char *ref)
             sec[i].name[dot - ref] || sec[i].rows != 1)
             continue;
         n = database_schema_fields(record_form(sec[i].record), f, MAX_FIELDS, &size);
-        for (s32 k = 0; k < n; k++) {
+        for (s32 k = 0; k < n && k < MAX_FIELDS; k++) {
             if (strcmp(f[k].name, dot + 1) == 0 && f[k].size == 4 && f[k].count == 1 &&
                 (f[k].type == DB_TYPE_S32 || f[k].type == DB_TYPE_LINK))
                 return 1;

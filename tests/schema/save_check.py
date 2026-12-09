@@ -312,7 +312,11 @@ def check(schema, sav, mem):
             first += rows
     failures += check_sectioned(schema, sav, mem, links)
     if "sectioned_parts" in schema["save"]:
-        failures += check_meanings(schema, sav)
+        try:
+            failures += check_meanings(schema, sav)
+        except (KeyError, ValueError, IndexError, struct.error) as e:
+            print(f"FAIL  meaning: the checks cannot read the parts: {type(e).__name__} {e}")
+            failures += 1
     print("PASS" if not failures else f"FAIL: {failures} parts differ")
     return 0 if not failures else 1
 
@@ -342,6 +346,8 @@ def read_sections(schema, part, data):
             path = prefix + sec["name"]
             entry = out.setdefault(path, {"sec": sec, "data": bytearray(), "count": 0})
             if sec.get("if_field") and field_value(seen, sec["if_field"]) < sec["if_at_least"]:
+                continue
+            if sec.get("optional") and at == len(data):
                 continue
             if "value" in sec:
                 n = struct.calcsize(VALUE_TYPES[sec["value"]])

@@ -14,6 +14,7 @@ Code: the save part records in `src/cm3/database.c` (section "Save part records"
   version 1 only.
 - `contract.dat` and `scout_manager.dat` are not one record after the other. The schema describes them in the new
   key `save.sectioned_parts`: a row of sections, each a value, a count and its records, or a group that repeats.
+  `save.sectioned_parts_note` says how an app reads them.
 - The game still loads a `.pls` file into the Short List (section 6). It has no limit on the number of players.
 - The test reads all four parts of three saves through the schema and compares them with the game's memory after
   `load_game_data` 0x82a9c0. It also checks the meaning of the fields against the staff records and the ranges that
@@ -60,7 +61,7 @@ One record of 0x167 bytes per club row (club.dat rows, then nat_club.dat rows). 
 | 0x010 | s32 | highest_wage | 0x59837b, 0x598426 |
 | 0x014 | s32 | max_wage_floor | init 0x596830; 0x598340 raises it when the board grants wage funds (0x6a91b0); 0x596ba7 |
 | 0x018 | s32 | season_tickets_sold | 0x599b65, 0x599bd9; cleared 0x59bfe0 |
-| 0x01c | u8[4] | unknown_1c | init sets 0 (0x596787); no reader found |
+| 0x01c | u32 | unknown_1c | init writes 0 as one dword (0x596274, 0x596787); no reader found |
 | 0x020 | block | last_month_* | copied from this month at the month change (0x59cc02) |
 | 0x070 | block | this_month_* | written by each income and cost function; cleared after the copy (0x59cc11) |
 | 0x0c0 | block | last_season_* | copied from this season at season end (0x59cef7) |
@@ -165,7 +166,7 @@ staff link staff +0 (0x4cda22, -1 when done), date +4 (0x4dc91b), time_slice s8 
 
 Bytes 0 to 0x4f are a contract (load 0x4dbdc8), its club the club that offers. Then state u8 +0x50 (0 pending, 2
 agreed; 0x4cc707, 0x4cca55), offer_date +0x51 (0x4cc71e), transfer_slot s32 +0x59 (0x4cc738, 0x8c61e0), unknown_5d
-+0x5d (0x4cc73b), job u8 +0x61 (0x4cc73e), live u8 +0x62 (0x4cc757), unknown_63, unknown_67, unknown_6b s32 (0x4ccac3;
++0x5d (0x4cc73b), job u8 +0x61 (0x4cc73e), unknown_62 u8 (0 for a loan at 0x4cc757, set to 1 at 0x4cc975), unknown_63, unknown_67, unknown_6b s32 (0x4ccac3;
 the last two are old stack bytes when unknown_63 is -1).
 
 ## 5. scout_manager.dat
@@ -184,7 +185,13 @@ Search m * 10 + k belongs to the human manager in staff row (staff rows - 16 + m
 The save writes a search field by field (0x7b2360, read 0x7b17e0). The memory object has two pointers more (the club
 table +0x170, the results +0x1ee) and two pairs in another order. File to memory: 0x000-0x16f same, 0x170-0x187 at
 +4, 0x188 at 0x190, 0x18c same, 0x190-0x1a0 at +4, 0x1a1 at 0x1ad, 0x1a9 at 0x1a5, 0x1b1-0x1e9 at +4, 0x1ea-0x1f1 at
-+8. The tail is memory +0x1fa. The load reads old result records of 0x2c bytes for saves up to 0x3e032 (0x7b1f6b).
++8. The tail is memory +0x1fa. The load reads old result records of 0x2c bytes for saves up to 0x3e032 (0x7b1f15, 0x7b1f6b), and leaves out
+next_opposition and assignment_start up to 0x3e010 (0x7b1ada, 0x7b1c2f) and unknown_19d and unknown_1a1 up to 0x3e039
+(0x7b1b37). The schema describes the current layout only.
+
+The load makes room for results_capacity results (0x7b1e68) and reads results_count of them (0x7b1f24). With a
+capacity of 0 or less it reads none, but the save writes results_count of them (0x7b294c). So results_count must not
+pass results_capacity. The game grows the capacity by 250 (0x7af939).
 
 ### Search head, 0x1f2 bytes
 
@@ -287,6 +294,10 @@ club link club +0, player link staff +4 (0x7f94ad), last_report date +8 (0x7f94d
 
 - Fields named unknown_* have no proven meaning. The club table slots and the search filters are byte blocks.
 - assigned_comp is an s32 without a target: I did not prove its table.
-- A swap of two fields that the meaning checks do not cover (two finance block fields, for example) still passes the
-  test: the load copies bytes, so the compare proves place and size only. The finance block names rest on the screen
-  rows and writer functions cited above.
+- A swap of two fields of one size that the meaning checks do not cover still passes the test: the load copies bytes,
+  so the compare proves place and size only. The review of 9 December found these: the this_month and last_month
+  blocks of finance, goal_bonus and assist_bonus, happiness and unknown_3a, current_rating and potential_rating. Those
+  names rest on the code cited above, not on the test.
+- The club table of a search is there when assigned_club is above -1 (0x7b2277, 0x7b2b4d), so the schema says "at
+  least 0". No save checked holds assigned_club 0, so the test does not cover that limit.
+- The version byte at the end of contract.dat is an optional section: a part from an older game ends without it.
