@@ -53,8 +53,8 @@ int update_version_parse(const char *s, int v[3]);
 /* <0, 0 or >0. A version that does not parse is lower than every version that does. */
 int update_version_cmp(const char *a, const char *b);
 
-/* Reads a checked update.json: 0 when it has the form of update_files.py check_update_json (schema 1, the version,
- * the release pages of both products), else -1. */
+/* Reads a checked update.json: 0 when it has the form of update_files.py check_update_json (schema 1 and the game
+ * alone, the version, the release page of the game), else -1. */
 int update_parse(const char *json, size_t len, UpdateInfo *out);
 
 /* 1 when the notice shows: info's version is newer than current and than skip (Skip this version). Pre-releases

@@ -45,7 +45,7 @@ One numbered version of the Bosman Edition, published with a tag and the downloa
 _Avoid_: build, drop
 
 **Update file**:
-The file `update.json` on the project site, signed in `update.json.sig`. It names the newest release, its changes, the address and SHA-256 of each download, and the newest Bosman Editor. From 0.8.4 the game reads it at its start. The Mac app reads `appcast.xml`, signed the same way, through Sparkle.
+The file `update.json` on the project site, signed in `update.json.sig`. It names the newest release, its changes, and the address and SHA-256 of each download. It names nothing else (Q655). From 0.8.4 the game reads it at its start. The Mac app reads `appcast.xml`, signed the same way, through Sparkle.
 _Avoid_: manifest, feed (alone), version file
 
 **Update key**:

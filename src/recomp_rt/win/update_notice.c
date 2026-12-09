@@ -6,7 +6,8 @@
  *
  * The notice is a box of the game's widgets over the start screen (Setup Game, database.c), in the style of the
  * Bosman Edition Options box (options_screen.c): a band across the middle of the screen with "Bosman Edition X is
- * out", the summary and the changes of update.json, and the buttons Update now (only when update_now_available, U3 and U4), Download (the release page), Later and Skip this version.
+ * out", the summary and the changes of update.json, and the buttons Update now (only when update_now_available, U3
+ * and U4), Download (the release page), Later and Skip this version.
  * Setup Game's input pushes it (update_notice_want) at its first poll with no click after the check passed, once a
  * run. It never shows in a game or a network game: not once a game was made or loaded in this run, not while this
  * computer hosts or joins.

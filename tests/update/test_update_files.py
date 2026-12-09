@@ -90,6 +90,15 @@ def main():
         expect("write", 0, write + sign + chk)
         expect("check", 0, ["check", "--site", site, "--files", out] + chk)
         doc = json.load(open(os.path.join(site, "update.json")))
+        # Q655: update.json names the game only. The check refuses a file with an editor entry.
+        sys.path.insert(0, os.path.dirname(TOOL))
+        import update_files
+        for extra in ({"editor": None}, {"editor": {"version": "1.1.0", "page": "x"}}):
+            try:
+                update_files.check_update_json(update_files.update_json_bytes(dict(doc, **extra)))
+                failures.append("check_update_json accepted %r" % extra)
+            except update_files.Fail as ex:
+                print("ok: check refuses %r (%s)" % (list(extra), ex))
         g = doc["game"]
         if len(g["changes"]) != 6 or g["changes"][0] != "One fix." or g["changes"][1] != "Two fixes, on two lines." \
                 or set(doc) != {"schema", "game"} or g["summary"] != "This release fixes things & adds <things>.":
@@ -136,7 +145,7 @@ def main():
         expect("an older version is refused", 1, old + sign + chk, "no downgrade")
         # A site whose update.json was changed is not written over without --replace-unverified.
         flip(os.path.join(site, "update.json"), 40)
-        expect("write refuses a changed update.json in the site", 1, write + sign + chk)
+        expect("write refuses a changed update.json in the site", 1, write + sign + chk, "--replace-unverified")
 
         # Live site and release checks (write_update_files.sh --published), with file:// in place of https://.
         fix = os.path.join(site, "update.json")
