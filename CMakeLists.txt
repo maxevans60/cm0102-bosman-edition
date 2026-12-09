@@ -1107,6 +1107,11 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME schema_save_start COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
         $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" start.sav)
     set_tests_properties(schema_save_start PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    # Slice 3: a played save whose contract.dat and scout_manager.dat hold every section (short list results, scout
+    # requests, a club table, a squad status offer, held offers).
+    add_test(NAME schema_save_parts COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ofc-2008-old-setup.sav)
+    set_tests_properties(schema_save_parts PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
         "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")

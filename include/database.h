@@ -560,9 +560,30 @@ s32 database_check_layouts(void);
  */
 enum db_type {
     DB_TYPE_S8, DB_TYPE_U8, DB_TYPE_S16, DB_TYPE_U16, DB_TYPE_S32, DB_TYPE_U32,
-    DB_TYPE_F64, DB_TYPE_TEXT, DB_TYPE_DATE, DB_TYPE_LINK
+    DB_TYPE_F64, DB_TYPE_TEXT, DB_TYPE_DATE, DB_TYPE_LINK,
+    DB_TYPE_S64, DB_TYPE_F32,      /* slice 3: the save parts */
+    DB_TYPE_COUNT
 };
 #define DB_FORM_STAFF_FILE DB_TABLE_IDS
+
+/* Save part records (Bosman Editor slice 3): no database file and no
+   struct of the hand port holds them, so their fields have native 0.
+   docs/research/2026-12-09-save-parts.md cites each field. */
+enum db_save_form {
+    DB_FORM_FINANCE = DB_FORM_STAFF_FILE + 1,
+    DB_FORM_CONTRACT,
+    DB_FORM_SQUAD_STATUS_OFFER,
+    DB_FORM_DECISION_DATE,
+    DB_FORM_CONTRACT_OFFER,
+    DB_FORM_PLAYER_SEARCH,
+    DB_FORM_SEARCH_RESULT,
+    DB_FORM_PLAYER_SEARCH_TAIL,
+    DB_FORM_SCOUT_CLUB_TABLE,
+    DB_FORM_SCOUT_CLUB_SLOT,
+    DB_FORM_SCOUT_REQUEST,
+    DB_FORM_SELECTED_LISTS,
+    DB_FORM_SAVE_FIRST = DB_FORM_FINANCE,
+};
 
 typedef struct {
     const char *name;

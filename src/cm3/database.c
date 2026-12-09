@@ -301,6 +301,234 @@ static const db_field_t staff_file_fields[] = {
     PTRS(staff_t, 0x99, non_player, DB_NON_PLAYER),
 };
 
+/*
+ * Save part records (Bosman Editor slice 3). No database file and no
+ * struct of the hand port holds them, so a field gives its offset in the
+ * part only. docs/research/2026-12-09-save-parts.md cites each field to the
+ * code of cm0102.exe 3.9.68 that reads or writes it.
+ */
+#define PART(off, n, type, name) {off, n, 0, -1, 1, 0, type, name}
+#define PART_LINKS(off, n, name, table) {off, (n) * 4, 0, table, n, 0, DB_TYPE_LINK, name}
+
+/* One of the four money blocks of a finance record (0x50 bytes): this month
+   +0x70, last month +0x20, this season +0x110, last season +0xc0. The
+   income and cost functions add each amount to this month and this season;
+   the finance screen (0x463949..0x466cec) shows each row of all four. */
+#define FINANCE_BLOCK(o, p)                                                        \
+    PART(o + 0x00, 8, DB_TYPE_S64, p "players_bought"),     /* 0x599890 */         \
+    PART(o + 0x08, 8, DB_TYPE_S64, p "players_sold"),       /* 0x599800 */         \
+    PART(o + 0x10, 4, DB_TYPE_S32, p "other_costs"),        /* 0x5999e0 */         \
+    PART(o + 0x14, 4, DB_TYPE_S32, p "interest_paid"),      /* 0x59c606 */         \
+    PART(o + 0x18, 4, DB_TYPE_S32, p "league_fines"),       /* 0x599850 */         \
+    PART(o + 0x1c, 4, DB_TYPE_S32, p "ground_maintenance"), /* 0x59c40b */         \
+    PART(o + 0x20, 4, DB_TYPE_S32, p "wages"),              /* 0x599920 */         \
+    PART(o + 0x24, 4, DB_TYPE_S32, p "dividends"),          /* 0x59dcf2 */         \
+    PART(o + 0x28, 4, DB_TYPE_S32, p "bonuses"),            /* 0x599960 */         \
+    PART(o + 0x2c, 4, DB_TYPE_S32, p "signing_on_fees"),    /* 0x5998e0 */         \
+    PART(o + 0x30, 4, DB_TYPE_S32, p "gate_receipts"),      /* 0x59ada4 */         \
+    PART(o + 0x34, 4, DB_TYPE_S32, p "other_income"),       /* 0x59c801 */         \
+    PART(o + 0x38, 4, DB_TYPE_S32, p "prize_money"),        /* 0x5999a0 */         \
+    PART(o + 0x3c, 4, DB_TYPE_S32, p "season_tickets"),     /* 0x599d69 */         \
+    PART(o + 0x40, 4, DB_TYPE_S32, p "interest_received"),  /* 0x59c543 */         \
+    PART(o + 0x44, 4, DB_TYPE_S32, p "investments"),        /* 0x59c893 */         \
+    PART(o + 0x48, 4, DB_TYPE_S32, p "tv_revenue"),         /* 0x5987c0 */         \
+    PART(o + 0x4c, 4, DB_TYPE_S32, p "merchandising")       /* 0x599dc6 */
+
+/* finance.dat: one record per club row (load 0x59b2a0, save 0x59b3b0). */
+static const db_field_t finance_fields[] = {
+    PART(0x000, 8, DB_TYPE_S64, "balance"),                 /* 0x5961d0, 0x5987e1 */
+    PART_LINKS(0x008, 1, "club", DB_CLUB),                  /* 0x59625a */
+    PART(0x00c, 4, DB_TYPE_S32, "weekly_wage_bill"),        /* 0x598370 */
+    PART(0x010, 4, DB_TYPE_S32, "highest_wage"),            /* 0x598426 */
+    PART(0x014, 4, DB_TYPE_S32, "max_wage_floor"),          /* 0x598340, 0x596ba7 */
+    PART(0x018, 4, DB_TYPE_S32, "season_tickets_sold"),     /* 0x599b65 */
+    PART(0x01c, 4, DB_TYPE_U32, "unknown_1c"),              /* 0x596274, 0x596787 set 0 */
+    FINANCE_BLOCK(0x020, "last_month_"),
+    FINANCE_BLOCK(0x070, "this_month_"),
+    FINANCE_BLOCK(0x0c0, "last_season_"),
+    FINANCE_BLOCK(0x110, "this_season_"),
+    PART(0x160, 4, DB_TYPE_F32, "season_ticket_ratio"),     /* 0x599c4b */
+    PART(0x164, 1, DB_TYPE_S8, "season_ticket_sale_step"),  /* 0x599b70 */
+    PART(0x165, 1, DB_TYPE_U8, "crisis_state"),             /* 0x59ed70 */
+    PART(0x166, 1, DB_TYPE_S8, "finance_pressure"),         /* 0x59f16c */
+};
+
+/* contract.dat (CONTRACT_MANAGER load 0x4db5c0, save 0x4dc3a0). The
+   staff contract: constructor 0x85e410, copy 0x4cc810. type_and_flags:
+   bits 0-5 the type (1 rolling, 2 normal, 3 expired, 4 free, 5 trial,
+   6 loan), bit 6 reserves (0x4cbe6a), bit 7 part-time (0x85f758).
+   transfer_status: 1 transfer listed (0x5444f2), 2 loan listed (0x5445e1),
+   8 listed at his request (0x544651). squad_status_and_fluency: high
+   nibble the squad status (0x867f6f), low nibble the fluency (0x85ea33). */
+#define CONTRACT_FIELDS                                                            \
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),                 /* 0x4dbbde, 0x4cf5a0 */ \
+    PART_LINKS(0x04, 1, "club", DB_CLUB),                   /* 0x4cf644 */           \
+    PART(0x08, 4, DB_TYPE_S32, "signing_on_fee"),           /* 0x4e0c42 */           \
+    PART(0x0c, 4, DB_TYPE_S32, "wage"),                     /* 0x4d0c59 */           \
+    PART(0x10, 4, DB_TYPE_S32, "goal_bonus"),               /* 0x85f7d0 */           \
+    PART(0x14, 4, DB_TYPE_S32, "assist_bonus"),             /* 0x85f7d0 */           \
+    PART(0x18, 4, DB_TYPE_S32, "clean_sheet_bonus"),        /* 0x85f7d0 */           \
+    PART(0x1c, 1, DB_TYPE_U8, "clause_non_promotion"),      /* 0x867a11 */           \
+    PART(0x1d, 1, DB_TYPE_U8, "clause_minimum_fee"),        /* 0x867a24, 0x85f7a0 */ \
+    PART(0x1e, 1, DB_TYPE_U8, "clause_non_playing"),        /* 0x867a37 */           \
+    PART(0x1f, 1, DB_TYPE_U8, "clause_relegation"),         /* 0x867a4a */           \
+    PART(0x20, 1, DB_TYPE_U8, "clause_manager_job"),        /* 0x867a5d */           \
+    PART(0x21, 4, DB_TYPE_S32, "release_clause_fee"),       /* 0x85ef11 */           \
+    PART(0x25, 8, DB_TYPE_DATE, "start_date"),              /* 0x85ebf6 */           \
+    PART(0x2d, 8, DB_TYPE_DATE, "end_date"),                /* 0x85ec8d */           \
+    PART(0x35, 1, DB_TYPE_U8, "type_and_flags"),            /* 0x85ebb0, 0x85e685 */ \
+    PART(0x36, 4, DB_TYPE_S32, "unknown_36"),               /* 0x85e4de */           \
+    PART(0x3a, 1, DB_TYPE_S8, "unknown_3a"),                /* 0x4c7904 */           \
+    PART(0x3b, 2, DB_TYPE_U16, "unknown_3b"),               /* 0x85e454 */           \
+    PART(0x3d, 1, DB_TYPE_S8, "unknown_3d"),                /* 0x4caac5 */           \
+    PART(0x3e, 1, DB_TYPE_U8, "unknown_3e"),                /* 0x4cab95 */           \
+    PART(0x3f, 1, DB_TYPE_U8, "unknown_3f"),                /* 0x4caba0 */           \
+    PART(0x40, 4, DB_TYPE_U32, "event_flags"),              /* 0x8676f0 */           \
+    PART(0x44, 1, DB_TYPE_S8, "happiness"),                 /* 0x4cb1c5 */           \
+    PART(0x45, 4, DB_TYPE_U32, "grievance_flags"),          /* 0x8674e0, 0x4cb16f */ \
+    PART(0x49, 1, DB_TYPE_U8, "leaving_on_free"),           /* 0x4c8a4d */           \
+    PART(0x4a, 4, DB_TYPE_S32, "unknown_4a"),               /* 0x85e44e */           \
+    PART(0x4e, 1, DB_TYPE_U8, "transfer_status"),           /* 0x5444f2 */           \
+    PART(0x4f, 1, DB_TYPE_U8, "squad_status_and_fluency")   /* 0x867f6f, 0x85ea33 */
+
+static const db_field_t contract_fields[] = {CONTRACT_FIELDS};
+
+static const db_field_t squad_status_offer_fields[] = {   /* add_talks_record 0x4c9f60 */
+    PART_LINKS(0x00, 1, "player", DB_STAFF),                /* 0x4ca11e */
+    PART_LINKS(0x04, 1, "club", DB_CLUB),                   /* 0x4ca135 */
+    PART_LINKS(0x08, 1, "manager", DB_STAFF),               /* 0x4ca191 */
+    PART(0x0c, 8, DB_TYPE_DATE, "date"),                    /* 0x4ca154 */
+    PART(0x14, 1, DB_TYPE_S8, "promised_squad_status"),     /* 0x4ca179, 0x4dd267 */
+};
+
+static const db_field_t decision_date_fields[] = {
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),                 /* 0x4cda22 */
+    PART(0x04, 8, DB_TYPE_DATE, "date"),                    /* 0x4dc91b */
+    PART(0x0c, 1, DB_TYPE_S8, "time_slice"),                /* 0x4dc954 */
+    PART(0x0d, 1, DB_TYPE_U8, "type"),                      /* 0x4cda41, 0x4cd8b6 */
+};
+
+/* A contract offer: a staff contract (bytes 0x00-0x4f, load 0x4dbdc8) and
+   the offer (add_contract_offer 0x4cc6f0). */
+static const db_field_t contract_offer_fields[] = {
+    CONTRACT_FIELDS,
+    PART(0x50, 1, DB_TYPE_U8, "state"),                     /* 0x4cc707, 0x4cca55 */
+    PART(0x51, 8, DB_TYPE_DATE, "offer_date"),              /* 0x4cc71e */
+    PART(0x59, 4, DB_TYPE_S32, "transfer_slot"),            /* 0x4cc738, 0x8c61e0 */
+    PART(0x5d, 4, DB_TYPE_S32, "unknown_5d"),               /* 0x4cc73b */
+    PART(0x61, 1, DB_TYPE_U8, "job"),                       /* 0x4cc73e */
+    PART(0x62, 1, DB_TYPE_U8, "unknown_62"),                /* 0x4cc757 0 for a loan, 0x4cc975 1 */
+    PART(0x63, 4, DB_TYPE_S32, "unknown_63"),               /* 0x4ccac3 */
+    PART(0x67, 4, DB_TYPE_S32, "unknown_67"),               /* 0x4ccace */
+    PART(0x6b, 4, DB_TYPE_S32, "unknown_6b"),               /* 0x4ccacb */
+};
+
+/* scout_manager.dat (SCOUT_MANAGER load 0x7f7bb0, save 0x7f8020). A search
+   (PLAYER_SEARCH) is written field by field (0x7b2360, read 0x7b17e0): this
+   head, its results, the tail, and the club table when assigned_club is a
+   row. The memory object (0x2b0 bytes) has two pointers more and two pairs
+   in another order. */
+static const db_field_t player_search_fields[] = {
+    PART_LINKS(0x000, 1, "manager", DB_STAFF),              /* 0x7b23b2, 0x7ae570 */
+    PART(0x004, 1, DB_TYPE_U8, "slot"),                     /* 0x7ae640 */
+    PART(0x005, 4, DB_TYPE_U32, "magic"),                   /* 0x7ae422, 0x7b2d7b */
+    PART(0x009, 1, DB_TYPE_U8, "file_version"),             /* 0x7ae42e, 0x7b2dc7 */
+    PART(0x00a, 1, DB_TYPE_U8, "list_type"),                /* 0x7ae6e0, 0x7f6a23 */
+    PART(0x00b, 101, DB_TYPE_TEXT, "title"),                /* 0x7f6a2f, 0x7aead2 */
+    PART(0x070, 201, DB_TYPE_TEXT, "owner_name"),           /* 0x7ae780 */
+    PART(0x139, 51, DB_TYPE_TEXT, "lock_password"),         /* 0x7ae7d0, 0x80f046 */
+    PART(0x16c, 4, DB_TYPE_U32, "game_seed"),               /* 0x7ae442 */
+    PART_LINKS(0x170, 1, "scout_first_name", DB_FIRST_NAME),   /* 0x7ae8c5 */
+    PART_LINKS(0x174, 1, "scout_second_name", DB_SECOND_NAME), /* 0x7ae8be */
+    PART_LINKS(0x178, 1, "scout_common_name", DB_COMMON_NAME), /* 0x7ae8b1 */
+    PART_LINKS(0x17c, 1, "scout", DB_STAFF),                /* 0x7ae8a7, 0x7af030 */
+    PART(0x180, 8, DB_TYPE_DATE, "scout_born"),             /* 0x7ae8b7 */
+    PART_LINKS(0x188, 1, "assigned_club", DB_CLUB),         /* 0x7af050, 0x7b3d50 */
+    PART_LINKS(0x18c, 1, "assigned_nation", DB_NATION),     /* 0x7af09e */
+    PART(0x190, 1, DB_TYPE_S8, "assigned_region"),          /* 0x7af0ad */
+    PART(0x191, 4, DB_TYPE_S32, "assigned_comp"),           /* 0x7af0bc */
+    PART(0x195, 4, DB_TYPE_S32, "youth_search"),            /* 0x7af0cb */
+    PART(0x199, 4, DB_TYPE_S32, "next_opposition"),         /* 0x7af0da */
+    PART(0x19d, 4, DB_TYPE_S32, "unknown_19d"),             /* 0x7ae48b, 0x7b0328 */
+    PART(0x1a1, 8, DB_TYPE_DATE, "unknown_1a1"),            /* 0x7aeb11, 0x7b5e11 */
+    PART(0x1a9, 8, DB_TYPE_DATE, "assignment_start"),       /* 0x7b5de2 */
+    PART(0x1b1, 1, DB_TYPE_U8, "unknown_1b1"),              /* 0x7aeb1c, 0x7b5bbb */
+    PART(0x1b2, 8, DB_TYPE_DATE, "unknown_1b2"),            /* 0x7aec54 */
+    PART(0x1ba, 8, DB_TYPE_DATE, "unknown_1ba"),            /* 0x7aec87 */
+    PART(0x1c2, 40, DB_TYPE_S32, "unknown_1c2"),            /* 0x7b01f2 */
+    PART(0x1ea, 4, DB_TYPE_S32, "results_capacity"),        /* 0x7b28bd, 0x7af939 */
+    PART(0x1ee, 4, DB_TYPE_S32, "results_count"),           /* 0x7b2909 */
+};
+
+/* One result of a search, also the entry of a .pls file (0x7b3046). */
+static const db_field_t search_result_fields[] = {
+    PART_LINKS(0x00, 1, "first_name", DB_FIRST_NAME),       /* 0x7e49d7, 0x53ea21 */
+    PART_LINKS(0x04, 1, "second_name", DB_SECOND_NAME),     /* 0x7e49e8 */
+    PART_LINKS(0x08, 1, "common_name", DB_COMMON_NAME),     /* 0x7e49fa */
+    PART_LINKS(0x0c, 1, "staff", DB_STAFF),                 /* 0x7e4a0c, 0x7bce50 */
+    PART(0x10, 8, DB_TYPE_DATE, "born"),                    /* 0x7e4a0e */
+    PART(0x18, 8, DB_TYPE_DATE, "date_added"),              /* 0x7af7ed */
+    PART(0x20, 1, DB_TYPE_U8, "flags"),                     /* 0x7af709, 0x7b11d1 */
+    PART(0x21, 4, DB_TYPE_S32, "current_rating"),           /* 0x7bce80 */
+    PART(0x25, 4, DB_TYPE_S32, "potential_rating"),         /* 0x7bceb0 */
+    PART(0x29, 1, DB_TYPE_U8, "unknown_29"),                /* 0x7af5d5 */
+    PART(0x2a, 1, DB_TYPE_U8, "unknown_2a"),                /* 0x7af5db */
+    PART(0x2b, 1, DB_TYPE_U8, "unknown_2b"),                /* 0x7af5e1 */
+    PART(0x2c, 1, DB_TYPE_U8, "note_rating"),               /* 0x7af82a, 0x7afa07 */
+};
+
+static const db_field_t player_search_tail_fields[] = {
+    PART(0x00, 0x99, DB_TYPE_U8, "filters"),                /* 0x7b29a9, 0x806450 */
+    PART(0x99, 0x11, DB_TYPE_U8, "unknown_99"),             /* 0x7b29f5 */
+    PART(0xaa, 4, DB_TYPE_S32, "results_cache_dirty"),      /* 0x7b2a40, 0x7afa4b */
+    PART(0xae, 4, DB_TYPE_S32, "locked"),                   /* 0x7b2a8c, 0x7b3638 */
+    PART(0xb2, 4, DB_TYPE_S32, "unknown_b2"),               /* 0x7b2ad5 */
+};
+
+/* The club table of a search with an assigned club (write 0x7b2b69, read
+   0x7b22b1): a word, then 50 slots (find_or_claim_player_slot 0x7bd71b). */
+static const db_field_t scout_club_table_fields[] = {
+    PART(0x00, 4, DB_TYPE_U32, "unknown_0"),
+};
+
+static const db_field_t scout_club_slot_fields[] = {
+    PART_LINKS(0x000, 1, "staff", DB_STAFF),                /* 0x7bd729, -1 free */
+    PART(0x004, 0x19e, DB_TYPE_U8, "unknown_4"),            /* 0x7bd830 */
+};
+
+static const db_field_t scout_request_fields[] = {         /* add_scout_request 0x7f94c0 */
+    PART_LINKS(0x00, 1, "club", DB_CLUB),
+    PART_LINKS(0x04, 1, "player", DB_STAFF),                /* 0x7f94ad */
+    PART(0x08, 8, DB_TYPE_DATE, "last_report"),             /* 0x7f94d9, 0x7f9668 */
+    PART(0x10, 1, DB_TYPE_U8, "report_count"),              /* 0x7f966d */
+};
+
+static const db_field_t selected_lists_fields[] = {
+    PART(0x00, 16, DB_TYPE_U8, "selected_list"),            /* 0x7f7f71, 0x7f81c5 */
+};
+
+/* The save part records, by form (enum db_save_form). */
+#define SAVE_LAYOUT(form, size, fields) {form, size, fields, sizeof(fields) / sizeof(fields[0])}
+static const struct {
+    s32 form;
+    s32 size;
+    const db_field_t *fields;
+    s32 field_count;
+} save_layouts[] = {
+    SAVE_LAYOUT(DB_FORM_FINANCE, 0x167, finance_fields),
+    SAVE_LAYOUT(DB_FORM_CONTRACT, 0x50, contract_fields),
+    SAVE_LAYOUT(DB_FORM_SQUAD_STATUS_OFFER, 0x15, squad_status_offer_fields),
+    SAVE_LAYOUT(DB_FORM_DECISION_DATE, 0x0e, decision_date_fields),
+    SAVE_LAYOUT(DB_FORM_CONTRACT_OFFER, 0x6f, contract_offer_fields),
+    SAVE_LAYOUT(DB_FORM_PLAYER_SEARCH, 0x1f2, player_search_fields),
+    SAVE_LAYOUT(DB_FORM_SEARCH_RESULT, 0x2d, search_result_fields),
+    SAVE_LAYOUT(DB_FORM_PLAYER_SEARCH_TAIL, 0xb6, player_search_tail_fields),
+    SAVE_LAYOUT(DB_FORM_SCOUT_CLUB_TABLE, 4, scout_club_table_fields),
+    SAVE_LAYOUT(DB_FORM_SCOUT_CLUB_SLOT, 0x1a2, scout_club_slot_fields),
+    SAVE_LAYOUT(DB_FORM_SCOUT_REQUEST, 0x11, scout_request_fields),
+    SAVE_LAYOUT(DB_FORM_SELECTED_LISTS, 16, selected_lists_fields),
+};
+
 /* A table: its layout and its two globals. */
 typedef struct {
     s32 size;              /* record size of the original */
@@ -488,7 +716,7 @@ static s32 type_size(s32 type)
     switch (type) {
     case DB_TYPE_S8: case DB_TYPE_U8: case DB_TYPE_TEXT: return 1;
     case DB_TYPE_S16: case DB_TYPE_U16: return 2;
-    case DB_TYPE_F64: case DB_TYPE_DATE: return 8;
+    case DB_TYPE_F64: case DB_TYPE_DATE: case DB_TYPE_S64: return 8;
     default: return 4;
     }
 }
@@ -511,6 +739,17 @@ s32 database_schema_fields(s32 form, db_schema_field_t *out, s32 max, s32 *recor
         fields = staff_file_fields;
         n = (s32)(sizeof(staff_file_fields) / sizeof(staff_file_fields[0]));
         *record_size = DB_STAFF_FILE_SIZE;
+    } else if (form >= DB_FORM_SAVE_FIRST) {
+        fields = NULL;
+        n = 0;
+        for (size_t i = 0; i < sizeof(save_layouts) / sizeof(save_layouts[0]); i++) {
+            if (save_layouts[i].form == form) {
+                fields = save_layouts[i].fields;
+                n = save_layouts[i].field_count;
+                *record_size = save_layouts[i].size;
+            }
+        }
+        if (!fields) return -1;
     } else if (form >= 0 && form < DB_TABLE_IDS && layouts[form].fields) {
         fields = layouts[form].fields;
         n = layouts[form].field_count;

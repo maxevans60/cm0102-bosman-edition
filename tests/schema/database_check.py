@@ -131,7 +131,7 @@ def check_folder(schema, make_schema, data):
                 problems.append(f"{e['file']} table id {tid} field {name}: {n} of {e['count']} records differ")
         # The rows of a table with two table ids follow one another.
         for name, t in schema["tables"].items():
-            if t["database"] and len(t["database"]["table_ids"]) == 2:
+            if t.get("database") and len(t["database"]["table_ids"]) == 2:
                 a, b = t["database"]["table_ids"]
                 arows, asize, adata = port[a]
                 brows, _, bdata = port[b]
