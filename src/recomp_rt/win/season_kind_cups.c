@@ -325,6 +325,66 @@ RT_WRAP(007ecc40, cups_sco_chal_cup)
     if (!rt_unwinding) table_made(self, stage, count);
 }
 
+/* 0.8.3 G7 (issue 142): the Cup classes of the R8 cup research (docs/research/r8-083). create_round_table is slot +0x3c of
+ * each vtable and returns no table for a stage other than 0xff (the cmp al, 0xff after the prologue): PorCup 0x7cdc40 in vtable 0x96e650, 0x7cdc4a; WelCup 0x9246e0 in 0x970ee0, 0x9246ea; KorFaCup 0x66a720 in 0x96cd30, 0x66a72a; UsaOpenCup 0x90b170 in 0x970998, 0x90b17a; PolCup 0x7c8040 in 0x96e2c0, 0x7c804a; BraCup 0x427700 in 0x967cf8, 0x42770a; CroCup 0x517740 in 0x9692e0, 0x51774a.
+ * Slot 10 (+0x28) of each vtable is Cup's 0x5a8f60. The FAI Cup (IreChalCup 0x634360) has its wrap in
+ * season_calendar_game.c, which calls season_kind_cups_table before it moves the dates. */
+void o_007cdc40(void);
+RT_WRAP(007cdc40, cups_por_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_007cdc40();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_009246e0(void);
+RT_WRAP(009246e0, cups_wel_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_009246e0();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_0066a720(void);
+RT_WRAP(0066a720, cups_kor_fa_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_0066a720();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_0090b170(void);
+RT_WRAP(0090b170, cups_usa_open_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_0090b170();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_007c8040(void);
+RT_WRAP(007c8040, cups_pol_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_007c8040();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_00427700(void);
+RT_WRAP(00427700, cups_bra_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_00427700();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
+void o_00517740(void);
+RT_WRAP(00517740, cups_cro_cup)
+{
+    uint32_t self = cpu.ecx, stage = rt_arg(0) & 0xffu, count = rt_arg(1);
+    o_00517740();
+    if (!rt_unwinding) table_made(self, stage, count);
+}
+
 void o_0063ec50(void);
 RT_WRAP(0063ec50, cups_ita_cup)
 {
