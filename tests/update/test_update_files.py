@@ -9,6 +9,7 @@ update_sig_test signs like Sparkle's sign_update, so the test needs no Sparkle. 
 once more with the real sign_update and the same test key. Exit 0 when all pass, 1 on a failure.
 """
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -47,6 +48,8 @@ def main():
     ap.add_argument("--sign-test", required=True)
     ap.add_argument("--verify-tool", required=True)
     ap.add_argument("--sparkle")
+    ap.add_argument("--sparkle-only", action="store_true",
+                    help="exit 77 (skipped) when Sparkle's tools are missing, for the ctest update_sparkle")
     a = ap.parse_args()
     tmp = tempfile.mkdtemp(prefix="update-files-test-")
     try:
@@ -143,6 +146,42 @@ def main():
                                                           "https://github.com/maxevans60/bosman-editor/releases/tag/"
                                                           "v0.2.1"] + sign + chk, "signature")
 
+        # Live site and release checks (write_update_files.sh --published), with file:// in place of https://.
+        fix = os.path.join(site, "update.json")
+        flip(fix, 40)  # undo the change above
+        expect("site good again", 0, ["check", "--site", site] + chk)
+        live_url = "file://" + site + "/"
+        site3 = os.path.join(tmp, "site3")
+        newer = ["write", "--site", site3, "--version", "0.8.5", "--notes", notes] + dl
+        expect("write 0.8.5 to a second site", 0, newer + sign + chk)
+        expect("live site newer is refused", 1, ["write", "--site", os.path.join(tmp, "site4"), "--version", "0.8.3",
+                                                 "--notes", notes] + dl + sign + chk + ["--live", "file://" + site3 + "/"],
+               "the live site already offers 0.8.5")
+        expect("live editor entry is kept", 0, ["write", "--site", os.path.join(tmp, "site5"), "--version", "0.8.4",
+                                                "--notes", notes] + dl + sign + chk + ["--live", live_url])
+        if json.load(open(os.path.join(tmp, "site5", "update.json")))["editor"]["version"] != "0.2.0":
+            failures.append("the live editor entry was not kept")
+        expect("older editor version refused", 1, write + sign + chk + ["--editor-version", "0.1.0", "--editor-page",
+               "https://github.com/maxevans60/bosman-editor/releases/tag/v0.1.0"], "newer than 0.1.0")
+        sums = os.path.join(tmp, "SHA256SUMS")
+        with open(sums, "w") as f:
+            for n in names.values():
+                f.write("%s  %s\n" % (hashlib.sha256(open(os.path.join(out, n), "rb").read()).hexdigest(), n))
+        expect("release sums match", 0, write + sign + chk + ["--release-sums", sums])
+        lines = open(sums).read().splitlines()
+        lines[1] = "0" * 64 + lines[1][64:]
+        open(sums, "w").write("\n".join(lines) + "\n")
+        expect("release sums differ", 1, write + sign + chk + ["--release-sums", sums], "SHA256SUMS")
+        # A site signed with an old key (after a key change) stops a write, unless --replace-unverified.
+        old_key = ["--sign-update", a.sign_test, "--ed-key-file", key2]
+        site6 = os.path.join(tmp, "site6")
+        expect("write with the old key", 0, ["write", "--site", site6, "--version", "0.8.3", "--notes", notes] + dl
+               + old_key + ["--verify-tool", a.verify_tool, "--public-key", pk2])
+        w6 = ["write", "--site", site6, "--version", "0.8.4", "--notes", notes] + dl + sign + chk
+        expect("old-key site stops the write", 1, w6, "--replace-unverified")
+        expect("old-key site with --replace-unverified", 0, w6 + ["--replace-unverified"])
+        expect("check after the key change", 0, ["check", "--site", site6] + chk)
+
         # The real sign_update with the test key, when Sparkle's tools are here.
         sp = a.sparkle or os.environ.get("SPARKLE_DIR") or os.path.join(REPO, "build", "sparkle-2.10.1")
         real = os.path.join(sp, "bin", "sign_update")
@@ -157,8 +196,11 @@ def main():
                 failures.append("Sparkle's own check of appcast.xml failed: " + v.stdout)
             else:
                 print("ok   Sparkle's own check of appcast.xml")
+        elif a.sparkle_only:
+            print("skip: no Sparkle tools at %s (tools/release/get_sparkle.sh)" % real)
+            return 77
         else:
-            print("skip the write with Sparkle's sign_update (no %s)" % real)
+            print("skip the write with Sparkle's sign_update (no %s): see the test update_sparkle" % real)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     for f in failures:

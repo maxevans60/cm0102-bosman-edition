@@ -182,7 +182,10 @@ if(NOT WIN32)
     add_test(NAME update_sig COMMAND update_sig_test)
     add_test(NAME update_files COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/test_update_files.py"
         --sign-test "$<TARGET_FILE:update_sig_test>" --verify-tool "$<TARGET_FILE:update_sig_tool>")
-    set_tests_properties(update_files PROPERTIES SKIP_RETURN_CODE 77)
+    # update_sparkle: the same with Sparkle's own sign_update (tools/release/get_sparkle.sh); skipped without it.
+    add_test(NAME update_sparkle COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/test_update_files.py"
+        --sign-test "$<TARGET_FILE:update_sig_test>" --verify-tool "$<TARGET_FILE:update_sig_tool>" --sparkle-only)
+    set_tests_properties(update_sparkle PROPERTIES SKIP_RETURN_CODE 77)
     # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)

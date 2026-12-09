@@ -37,7 +37,7 @@ Q653 and Q654 were settled with Max on 9 December. The rest are taken as recomme
 - Q663. Windows: the game downloads the new `Setup.exe` to the temp folder, checks its SHA-256 against the signed `update.json`, runs it with `/S` and quits. The installer starts the game when it ends. The installer needs administrator rights (`RequestExecutionLevel admin`, Program Files), so Windows asks the player. Authenticode signing waits until after 0.8.4.
 - Q664. Linux: the notice and a Download button that opens the release page. AppImage self-update is out of scope.
 - Q665. Pre-releases are never offered. No downgrade and no rollback: the release page keeps older versions.
-- Q666. Release order: `make_release.sh` publishes the GitHub release first, then writes and signs `update.json` and `appcast.xml` into `site/` and pushes the site, so the notice never points at a missing file. A Bosman Editor release updates the editor entry of `update.json` the same way (a push to the game repo, with Max's yes).
+- Q666. Release order: `make_release.sh` publishes the GitHub release first, then writes and signs `update.json` and `appcast.xml` into `site/`, so the notice never points at a missing file. The files must match the live release (its SHA256SUMS). The push of main that publishes the site follows with Max's yes, as every push does (U1 build, 9 December). A Bosman Editor release updates the editor entry of `update.json` the same way (a push to the game repo, with Max's yes).
 - Q667. Saves: an update never touches the user folder (`~/Library/Application Support/cm0102`, `%APPDATA%`, the XDG data folder). Saves of the old version load in the new one, as today.
 - Q668. A test-only setting points the check at a local address, for tests. It is never an Options box row.
 - Q669. Key setup: Max runs one command on his Mac to make the key pair. Claude never sees the private key.
@@ -62,9 +62,10 @@ None. Q655 and Q657 to Q669 are taken as recommended and Max may change them.
 Blocked by: none
 Delivers: the ed25519 key pair (Max runs the command), `make_release.sh` writes and signs `update.json` and `appcast.xml` after the GitHub release, and the site publishes them. A small tool checks a published file.
 Merge danger: one-way door, because every later game trusts the public key built into it. Blast radius: all updates.
-- [ ] A dry run writes both files, signed, and the check tool accepts them.
-- [ ] The private key is in no file of any repo.
-- [ ] This spec is copied to `docs/specs/` in the game repo on the slice branch.
+- [x] A dry run writes both files, signed, and the check tool accepts them.
+- [x] The private key is in no file of any repo.
+- [x] This spec is copied to `docs/specs/` in the game repo on the slice branch.
+- [ ] Max made the key pair, and `tools/release/set_update_key.sh` built the public key into `src/recomp_rt/win/update_key.h`.
 
 ### U2. Update check and notice
 Blocked by: U1

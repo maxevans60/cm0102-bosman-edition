@@ -250,6 +250,21 @@ static void test_feed_signatures(void)
     m = sign_feed(copy, n + xlen, sizeof copy, sk);
     CHECK(update_feed_check(copy, m, pk) == UPDATE_SIG_FORMAT);
     CHECK(update_feed_check(buf, n, NULL) == UPDATE_SIG_NO_KEY);
+    /* The length line: a leading zero or too many digits is the wrong form, a wrong number fails. */
+    {
+        char *len_at = strstr((char *)buf, "length: ") + 8;
+        char text[64];
+        const char *lens[] = {"0", "1", "99999999999999", NULL};
+        snprintf(text, sizeof text, "0%zu\n-->\n", xlen);
+        memcpy(copy, buf, (size_t)(len_at - (char *)buf));
+        memcpy(copy + (len_at - (char *)buf), text, strlen(text));
+        CHECK(update_feed_check(copy, (size_t)(len_at - (char *)buf) + strlen(text), pk) == UPDATE_SIG_FORMAT);
+        for (i = 0; lens[i]; i++) {
+            snprintf(text, sizeof text, "%s\n-->\n", lens[i]);
+            memcpy(copy + (len_at - (char *)buf), text, strlen(text));
+            CHECK(update_feed_check(copy, (size_t)(len_at - (char *)buf) + strlen(text), pk) != UPDATE_SIG_OK);
+        }
+    }
 }
 
 /* RFC 8032, section 7.1, test 1 and test 2: the game's check is standard Ed25519, the same as Sparkle's. */

@@ -132,6 +132,11 @@ if [ "$STAGE_ONLY" = 0 ] && [ "$PRERELEASE" = 0 ]; then
             echo "make_release.sh: the keychain update key $KEYCHAIN_KEY is not the game's key $UPDATE_KEY." >&2; exit 2
         fi
         echo "make_release.sh: update key $UPDATE_KEY (keychain item $UPDATE_ACCOUNT)"
+        # The update files in site/ must pass with this key now, or the write after the publish stops.
+        if [ -f "$REPO/site/update.json" ]; then
+            python3 -I "$REPO/tools/release/update_files.py" check --site "$REPO/site" --verify-tool "$REPO/build/update_sig_tool" ||
+                { echo "make_release.sh: site/update.json fails the check (above). After a key change, see write_update_files.sh --replace-unverified." >&2; exit 2; }
+        fi
     fi
 fi
 
@@ -300,10 +305,12 @@ if [ "$PRERELEASE" = 1 ]; then
     echo "make_release.sh: a test release (--prerelease): no update files, so no game offers it (Q665)."
     exit 0
 fi
-"$REPO/tools/release/write_update_files.sh" --version "$VERSION" --out "$OUT" || {
+"$REPO/tools/release/write_update_files.sh" --version "$VERSION" --out "$OUT" --published || {
     echo "make_release.sh: the release is live, but the update files failed (above). Fix the cause and run:" >&2
-    echo "  tools/release/write_update_files.sh --version $VERSION --out $OUT" >&2
+    echo "  tools/release/write_update_files.sh --version $VERSION --out $OUT --published" >&2
     exit 1
 }
-echo "make_release.sh: site/update.json, update.json.sig and appcast.xml are signed and checked. Commit them and"
-echo "push main: the site workflow publishes them, and the games of 0.8.4 and later then offer $VERSION."
+echo "make_release.sh: site/update.json, update.json.sig and appcast.xml are signed and checked against the live release."
+echo "Commit them and, with Max's yes, push main: the site workflow publishes them, and the games of 0.8.4 and later"
+echo "then offer $VERSION. Then check the live files:"
+echo "  python3 tools/release/update_files.py check --site https://maxevans60.github.io/cm0102-bosman-edition/ --online"

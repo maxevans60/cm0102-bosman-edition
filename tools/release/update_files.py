@@ -39,6 +39,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 
@@ -101,8 +102,11 @@ class Signer:
             raise Fail("no sign_update at %s: run tools/release/get_sparkle.sh" % self.tool)
         if args.ed_key_file:
             key = os.path.realpath(args.ed_key_file)
-            if os.path.commonpath([key, os.path.realpath(REPO)]) == os.path.realpath(REPO):
-                raise Fail("the key file %s is inside the repo: a private key never goes in a repo" % key)
+            inside = subprocess.run(["git", "-C", os.path.dirname(key), "rev-parse", "--show-toplevel"],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+            if inside or os.path.commonpath([key, os.path.realpath(REPO)]) == os.path.realpath(REPO):
+                raise Fail("the key file %s is inside the repo or another git repo: a private key never goes in a "
+                           "repo" % key)
             self.key_args = ["--ed-key-file", key]
         else:
             self.key_args = ["--account", key_account()]
@@ -329,13 +333,50 @@ def check_folder(folder, verifier, files_dir=None, online=False):
     return doc
 
 
-def read_signed_existing(site, verifier):
-    """The update.json already in the site, only when its signature is good."""
+def read_signed_existing(site, verifier, replace_unverified=False):
+    """The update.json already in the site, only when its signature is good. With replace_unverified, a file that
+    fails (signed with an old key after a key change) counts as absent."""
     j = os.path.join(site, "update.json")
     if not os.path.exists(j):
         return None
-    verifier.file(j, j + ".sig")
-    return check_update_json(open(j, "rb").read())
+    try:
+        verifier.file(j, j + ".sig")
+        return check_update_json(open(j, "rb").read())
+    except Fail as ex:
+        if replace_unverified:
+            print("update_files: WARNING: ignoring %s (%s)" % (j, ex), file=sys.stderr)
+            return None
+        raise Fail("%s; after a change of the update key give --replace-unverified" % ex)
+
+
+def read_live(url, verifier):
+    """The update.json on the live site, only when its signature is good. None when the site has none yet."""
+    tmp = tempfile.mkdtemp(prefix="update-live-")
+    try:
+        base = url.rstrip("/") + "/"
+        for f in ("update.json", "update.json.sig"):
+            try:
+                with urllib.request.urlopen(base + f, timeout=30) as r, open(os.path.join(tmp, f), "wb") as out:
+                    out.write(r.read(4 << 20))
+            except urllib.error.HTTPError as ex:
+                if ex.code == 404 and f == "update.json":
+                    return None
+                raise Fail("%s%s: %s" % (base, f, ex))
+            except OSError as ex:
+                raise Fail("%s%s: %s" % (base, f, ex))
+        return read_signed_existing(tmp, verifier)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def read_sums(path):
+    """A SHA256SUMS file of the release (make_release.sh): name to SHA-256."""
+    sums = {}
+    for line in open(path, encoding="utf-8"):
+        m = re.match(r"^([0-9a-f]{64}) [ *]?(\S+)$", line.strip())
+        if m:
+            sums[m.group(2)] = m.group(1)
+    return sums
 
 
 def install(tmp, site):
@@ -350,14 +391,22 @@ def cmd_write(args):
     verifier, signer = Verifier(args), Signer(args)
     site = os.path.abspath(args.site)
     os.makedirs(site, exist_ok=True)
-    old = read_signed_existing(site, verifier)
-    if old and version_tuple(old["game"]["version"]) > version_tuple(args.version):
-        raise Fail("the site already offers %s, newer than %s (no downgrade, Q665)" % (old["game"]["version"],
-                                                                                         args.version))
+    old = read_signed_existing(site, verifier, args.replace_unverified)
+    live = read_live(args.live, verifier) if args.live else None
+    for name, doc in (("the site", old), ("the live site", live)):
+        if doc and version_tuple(doc["game"]["version"]) > version_tuple(args.version):
+            raise Fail("%s already offers %s, newer than %s (no downgrade, Q665)" % (name, doc["game"]["version"],
+                                                                                       args.version))
     if bool(args.editor_version) != bool(args.editor_page):
         raise Fail("give --editor-version and --editor-page together")
-    editor = {"version": args.editor_version, "page": args.editor_page} if args.editor_version else \
-        (old["editor"] if old else None)
+    # The newest editor entry of the local and the live file: a Bosman Editor release may be live only.
+    editors = [d["editor"] for d in (old, live) if d and d["editor"]]
+    editor = max(editors, key=lambda e: version_tuple(e["version"])) if editors else None
+    if args.editor_version:
+        if editor and version_tuple(editor["version"]) > version_tuple(args.editor_version):
+            raise Fail("update.json already names Bosman Editor %s, newer than %s" % (editor["version"],
+                                                                                       args.editor_version))
+        editor = {"version": args.editor_version, "page": args.editor_page}
     summary, changes = read_notes(args.notes)
     out_dir = os.path.dirname(os.path.abspath(args.mac))
     if any(os.path.dirname(os.path.abspath(getattr(args, p))) != out_dir for p in PLATFORMS):
@@ -368,6 +417,12 @@ def cmd_write(args):
         name = os.path.basename(path)
         downloads[p] = {"name": name, "url": download_url(args.version, name), "sha256": sha256(path),
                         "size": os.path.getsize(path)}
+    if args.release_sums:
+        # The SHA256SUMS of the live release: the signed file must name the bytes that GitHub serves.
+        sums = read_sums(args.release_sums)
+        for p in PLATFORMS:
+            if sums.get(downloads[p]["name"]) != downloads[p]["sha256"]:
+                raise Fail("%s differs from the SHA256SUMS of the release" % downloads[p]["name"])
     game = {"version": args.version, "date": args.date or datetime.date.today().isoformat(), "summary": summary,
             "changes": changes, "release_page": release_page(args.version), "downloads": downloads}
     doc = {"schema": 1, "game": game, "editor": editor}
@@ -459,6 +514,10 @@ def main():
         w.add_argument("--" + p, required=True)
     w.add_argument("--editor-version")
     w.add_argument("--editor-page")
+    w.add_argument("--live", help="the live site, e.g. " + SITE_URL + ": no downgrade, and keep its editor entry")
+    w.add_argument("--release-sums", help="the SHA256SUMS of the live release")
+    w.add_argument("--replace-unverified", action="store_true",
+                   help="treat an update.json in --site that fails the check as absent (after a key change)")
     e = sub.add_parser("editor")
     common(e, True)
     e.add_argument("--version", required=True)

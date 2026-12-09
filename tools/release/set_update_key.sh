@@ -31,7 +31,8 @@ if [ -n "$OLD" ] && [ "$REPLACE" = 0 ]; then
     exit 1
 fi
 SPARKLE="$("$REPO/tools/release/get_sparkle.sh")"
-FROM_KEYCHAIN="$("$SPARKLE/bin/generate_keys" --account "$ACCOUNT" -p)"
+FROM_KEYCHAIN="$("$SPARKLE/bin/generate_keys" --account "$ACCOUNT" -p)" ||
+    { echo "set_update_key.sh: no keychain item for the account $ACCOUNT ($FROM_KEYCHAIN). Run generate_keys first." >&2; exit 1; }
 if [ "$FROM_KEYCHAIN" != "$KEY" ]; then
     echo "set_update_key.sh: the keychain item $ACCOUNT has the public key $FROM_KEYCHAIN, not $KEY. Stopped." >&2
     exit 1
