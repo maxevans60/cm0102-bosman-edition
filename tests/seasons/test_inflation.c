@@ -440,7 +440,7 @@ static void first_cash(void)
     }
     start_year = 2026;
     date(170, 2026);
-    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 6.0,
+    CHECK(near(first_balance(25000000.0, 0.0), 25000000.0 * infl_income_now(), 1e-12) && infl_income_now() > 4.0,
           "2026/27: Everton's 25m at the income level of 2026");
     option_on = 0;
     CHECK(first_balance(25000000.0, -1818308.0) == 23181692.0, "the option off: the database cash");

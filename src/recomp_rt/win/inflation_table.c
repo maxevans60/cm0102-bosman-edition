@@ -9,7 +9,9 @@
  *   the median ratio is 1 in 2016/17, 2021/22 and 2026/27, with even yearly steps between;
  * - fees: the mean of the 10 highest transfer fees of each summer in pounds (Transfermarkt, ECB rates), over three
  *   summers;
- * - club income: Premier League club income (Deloitte), as in 0.8.0.
+ * - club income: Premier League club income (Deloitte) to 2015/16, as in 0.8.0. From 2016/17 it follows the wage
+ *   level (the income column is 0, and the higher of the two counts): real clubs spent the rest of their growth on
+ *   squads and staff that the game does not have, and in the game the balance of income against wages counts.
  * Club income takes the higher of its own level and the wage level of the season, so that a club can pay its squad.
  * One table for every nation. The seasons after the last row keep its level. */
 #include "inflation.h"
@@ -31,17 +33,17 @@ static const struct { short wage, fee, income; } rise[INFL_LAST - INFL_FIRST] = 
     { 67, 144, 291 },
     { 68, 70, 28 },
     { 121, 15, 86 },    /* 2015/16 */
-    { 161, 334, 252 },
-    { 6, 201, 58 },
-    { 7, 159, 69 },   /* 2018/19 */
+    { 161, 334, 0 },
+    { 6, 201, 0 },
+    { 7, 159, 0 },   /* 2018/19 */
     { 6, 0, 0 },
     { 6, 0, 0 },
-    { 6, 0, 59 },       /* 2021/22 */
-    { 7, 0, 110 },
-    { 7, 0, 43 },
-    { 7, 0, 78 },       /* 2024/25 */
-    { 7, 0, 91 },
-    { 8, 79, 1 },     /* 2026/27 */
+    { 6, 0, 0 },       /* 2021/22 */
+    { 7, 0, 0 },
+    { 7, 0, 0 },
+    { 7, 0, 0 },       /* 2024/25 */
+    { 7, 0, 0 },
+    { 8, 79, 0 },     /* 2026/27 */
 };
 
 double infl_factor(int kind, int season)
