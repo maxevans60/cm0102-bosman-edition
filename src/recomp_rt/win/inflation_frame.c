@@ -38,7 +38,10 @@ static double factor(int kind)
     return factors[kind];
 }
 
-int infl_on(void) { return factor(INFL_FEE) != 1.0; }
+int infl_on(void)
+{
+    return factor(INFL_FEE) != 1.0 || factor(INFL_WAGE) != 1.0 || factor(INFL_INCOME) != 1.0;    /* fees stay to 2007 */
+}
 
 double infl_income_now(void) { return factor(INFL_INCOME); }
 

@@ -1,0 +1,41 @@
+#!/usr/bin/env python3
+"""Issue 240 (0.8.3): the growth table of src/recomp_rt/win/inflation_table.c against the real money of football.
+The reference indices (2001/02 = 1.00) and their sources are in docs/research/2026-12-08-inflation-start-level.md:
+- wages: Premier League wage bill (Deloitte) to 2016/17, then x the pay of one Premier League player (Spotrac: the
+  geometric mean of the top 10 and the median wage, 2016/17 = 1, never falling);
+- fees: the mean of the 10 highest fees of each summer in pounds (Transfermarkt, ECB rates), over three summers, never
+  below 1 and never falling;
+- club income: Premier League club income (Deloitte); the game takes the higher of it and the wage level.
+Each factor must be within 3 percent of its reference."""
+import os
+import re
+import sys
+
+TABLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "recomp_rt", "win", "inflation_table.c")
+REFERENCE = {   # season: (wages, fees, club income)
+    2006: (1.38, 1.00, 1.35),
+    2011: (2.36, 1.47, 2.08),
+    2016: (3.56, 2.61, 3.98),
+    2021: (4.81, 3.64, 4.86),
+    2026: (5.72, 3.93, 6.51),
+}
+
+
+def factors(season):
+    text = open(TABLE).read().split("rise[", 1)[1]
+    rise = [tuple(int(x) for x in m) for m in re.findall(r"\{\s*(\d+),\s*(\d+),\s*(\d+)\s*\}", text)]
+    w = f = i = 1.0
+    for y in range(2001, min(season, 2001 + len(rise))):
+        a, b, c = rise[y - 2001]
+        w, f, i = w * (1 + a / 1000), f * (1 + b / 1000), i * (1 + c / 1000)
+    return w, f, i
+
+
+failed = 0
+for season, ref in REFERENCE.items():
+    for name, got, want in zip(("wages", "fees", "income"), factors(season), ref):
+        if abs(got / want - 1) > 0.03:
+            print("FAIL %d %s: %.3f against %.2f" % (season, name, got, want))
+            failed += 1
+print("inflation series: ok" if not failed else "inflation series: %d failed" % failed)
+sys.exit(1 if failed else 0)

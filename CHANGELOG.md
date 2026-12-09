@@ -4,6 +4,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.3 (pre-release)
 
+- Inflation follows real football money more closely. Player values and fees now follow the highest real transfer fees of each summer, and wages after 2016 follow the pay of one player, not the total of the league. In 2026/27 the top values are about £90m, not £200m, and top wages about £500,000 a week, not £670,000.
 - With inflation on, a game that starts in a later season gives each club its cash at the money level of that season. Before, clubs kept the cash of 2001 while wages and fees rose, so a rich club could not afford good players.
 - A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
 - The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.

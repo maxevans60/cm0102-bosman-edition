@@ -3784,6 +3784,18 @@
    "version": "0.8.0"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F431",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, player values, fees and wages follow real football money: in 2026/27 the top values are about £90m and the top wages about £500,000 a week.",
+   "version": "0.8.0"
+  },
+  {
    "fixed_in": "",
    "found": "2026-12-08",
    "id": "F435",
@@ -3862,7 +3874,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 13,
+   "fixed": 14,
    "release": "0.8.3"
   },
   {
@@ -4315,11 +4327,11 @@
   }
  ],
  "totals": {
-  "fixed": 334,
-  "found": 343,
+  "fixed": 335,
+  "found": 344,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0
  },
- "updated": "2026-12-08"
+ "updated": "2026-12-09"
 }
