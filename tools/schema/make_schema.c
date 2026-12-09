@@ -181,6 +181,59 @@ static void put_formats(u32 mask)
     put("]");
 }
 
+/*
+ * The player attributes that a save holds relative to the current ability.
+ * When a game starts, 0x538bc0 turns cells 14 to 31 of the attribute vector
+ * (0x53a610) into this form, and the save keeps it. The profile getter
+ * 0x543540 shows such a byte as a rating 1 to 20. Each read is movsx (s8).
+ * The ability is the current ability (+0x05), or a tenth of it
+ * (0x967880) for some attributes of a goalkeeper: rating 20 at +0x0f
+ * (cmp 0x14 at 0x5436db and the cases after it, 0x5442f0 for finishing),
+ * or for handling and reflexes a goalkeeper rating below 15 (0x5437ca,
+ * 0x543923). The formula is the one of 0x544380 and of each case:
+ * x = 10 + 0.05 (2 raw + ability), rating = trunc(clamp((x + 0.1 x^2) / 3
+ * + 0.5, 1, 20)), constants 0x9688b0, 0x967888, 0x967880, 0x968a80,
+ * 0x968968, 0x967890 and 0x968ea8; 0x945640 truncates. 0x543540 shows 15
+ * of the 18. One on ones, penalties and throw ins are cells of the same
+ * shift that the original never shows. The Bosman Edition's hidden page
+ * shows one on ones through 0x544380 (groups.c). For penalties and throw
+ * ins the rule is an inference: no code of the original converts them.
+ */
+static const struct {
+    const char *name;
+    const char *scaled_when; /* NULL, or the condition on the goalkeeper rating */
+} rating_fields[] = {
+    {"anticipation", NULL}, {"crossing", "\"equals\": 20"}, {"decisions", NULL},
+    {"dribbling", "\"equals\": 20"}, {"finishing", "\"equals\": 20"}, {"handling", "\"below\": 15"},
+    {"heading", NULL}, {"long_shots", NULL}, {"marking", "\"equals\": 20"},
+    {"movement", "\"equals\": 20"}, {"one_on_ones", NULL}, {"passing", NULL}, {"penalties", NULL},
+    {"positioning", NULL}, {"reflexes", "\"below\": 15"}, {"tackling", NULL}, {"throw_ins", NULL},
+    {"vision", "\"equals\": 20"},
+};
+
+static void put_ratings(void)
+{
+    put(", \"ratings\": {\n");
+    put("        \"note\": \"In a save, these attribute bytes are s8 and relative to the current "
+        "ability (0x538bc0, 0x543540). The game shows each as a rating: x = base + scale (raw_factor "
+        "raw + a), rating = trunc(clamp((x + square x x) times + add, min, max)). a is the field "
+        "ability, or ability times scaled_ability when the field's scaled_when holds for the field "
+        "named in when_field. The game's profile shows 15 of these fields this way (0x543540). One on ones, "
+        "penalties and throw ins are relative bytes of the same kind that the original never shows: the rule for "
+        "them is an inference. A database holds the ratings 0 to 20 themselves, 0 for random.\",\n");
+    put("        \"type\": \"s8\", \"ability\": \"current_ability\", \"when_field\": \"goalkeeper\",\n");
+    put("        \"base\": 10, \"scale\": 0.05, \"raw_factor\": 2, \"square\": 0.1, "
+        "\"times\": 0.3333333333333333, \"add\": 0.5, \"min\": 1, \"max\": 20, "
+        "\"scaled_ability\": 0.1,\n");
+    put("        \"fields\": [\n");
+    for (s32 i = 0; i < COUNT(rating_fields); i++) {
+        put("          {\"name\": \"%s\"", rating_fields[i].name);
+        if (rating_fields[i].scaled_when) put(", \"scaled_when\": {%s}", rating_fields[i].scaled_when);
+        put("}%s\n", i + 1 < COUNT(rating_fields) ? "," : "");
+    }
+    put("        ]\n      }");
+}
+
 static void write_schema(void)
 {
     s32 table_ids = 0;
@@ -236,7 +289,9 @@ static void write_schema(void)
         if (tables[t].save_record) {
             put("{\"record\": \"%s\", \"parts\": [\"%s\"", tables[t].save_record, tables[t].parts[0]);
             if (tables[t].parts[1]) put(", \"%s\"", tables[t].parts[1]);
-            put("]}\n");
+            put("]");
+            if (strcmp(tables[t].name, "player") == 0) put_ratings();
+            put("}\n");
         } else {
             put("null\n");
         }
@@ -351,6 +406,20 @@ static s32 check_layouts(void)
         if (end != size) {
             printf("FAIL  %s: the fields cover %d of %d bytes\n", records[r].name, end, size);
             bad++;
+        }
+        /* The ratings of the player table name 1-byte fields of the player record, and the
+           ability and goalkeeper fields that their formula reads. */
+        if (strcmp(records[r].name, "player") != 0) continue;
+        for (s32 j = -2; j < COUNT(rating_fields); j++) {
+            const char *want = j == -2 ? "current_ability" : j == -1 ? "goalkeeper" : rating_fields[j].name;
+            s32 found = 0;
+            for (s32 i = 0; i < n; i++) {
+                if (strcmp(f[i].name, want) == 0 && f[i].size == (j == -2 ? 2 : 1)) found = 1;
+            }
+            if (!found) {
+                printf("FAIL  player ratings: no field %s of its size\n", want);
+                bad++;
+            }
         }
     }
     if (database_check_layouts() != 0) {

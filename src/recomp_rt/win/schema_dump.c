@@ -10,6 +10,7 @@
  *                 history, have lines of their own with the same bytes file as their array)
  *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address), 0
  *                 or an id, as the load left it.
+ *   shown.bin     31 bytes a staff row: attributes 1 to 31 as the profile shows them (write_shown).
  *   done.txt      written last.
  * The pointers and counts are the globals of include/database.h (DAT_00ae23a4 and the rest), which the original's load
  * sets for a save as for a new game. */
@@ -60,6 +61,30 @@ static FILE *open_in(const char *dir, const char *name, const char *mode)
     return f;
 }
 
+/* shown.bin: for each staff row, 31 bytes: attributes 1 to 31 as the player's profile shows them, from the getter
+ * 0x543540 (staff, player data, attribute), which the profile 0x87a510 calls for its cells. 0 for a row with no
+ * player data. Bosman Editor's search test compares its ratings with these. */
+static void write_shown(const char *dir)
+{
+    uint32_t staff = rd32(g_mem, 0xae23bcu);
+    int32_t count = (int32_t)rd32(g_mem, 0xae2364u);
+    if (!staff || count <= 0) return;
+    FILE *f = open_in(dir, "shown.bin", "wb");
+    if (!f) return;
+    for (int32_t r = 0; r < count; r++) {
+        uint32_t s = staff + (uint32_t)r * 0x6eu, player = rd32(g_mem, s + 0x61);
+        uint8_t row[31] = {0};
+        for (uint32_t k = 1; player && k <= 31; k++) {
+            uint32_t a[3] = {s, player, k};
+            Cpu saved = cpu;
+            row[k - 1] = (uint8_t)rt_callback(0x543540u, 3, a);
+            if (!rt_unwinding) cpu = saved;
+        }
+        fwrite(row, 1, sizeof row, f);
+    }
+    fclose(f);
+}
+
 static void write_dump(const char *dir)
 {
     host_mkdir(dir);
@@ -80,6 +105,7 @@ static void write_dump(const char *dir)
         fclose(f);
     }
     fclose(list);
+    write_shown(dir);
     FILE *f = open_in(dir, "done.txt", "w");
     if (f) {
         fprintf(f, "done\n");

@@ -178,7 +178,10 @@ static const db_field_t staff_fields[] = {
     PTRS(staff_t, 0x24, national_club, DB_CLUB), RAW(staff_t, 0x28, national_job),
     RAW(staff_t, 0x29, d29), RAW(staff_t, 0x31, d31), PTRS(staff_t, 0x39, club, DB_CLUB),
     RAW(staff_t, 0x3d, club_job), RAW(staff_t, 0x3e, date_joined), RAW(staff_t, 0x46, contract_end),
-    RAW(staff_t, 0x4e, i4e), RAW(staff_t, 0x52, i52), RAW(staff_t, 0x56, unknown_56),
+    RAW(staff_t, 0x4e, wage), RAW(staff_t, 0x52, value), RAW(staff_t, 0x56, adaptability),
+    RAW(staff_t, 0x57, ambition), RAW(staff_t, 0x58, determination), RAW(staff_t, 0x59, loyalty),
+    RAW(staff_t, 0x5a, pressure), RAW(staff_t, 0x5b, professionalism),
+    RAW(staff_t, 0x5c, sportsmanship), RAW(staff_t, 0x5d, temperament),
     RAW(staff_t, 0x5e, b5e), RAW(staff_t, 0x5f, b5f), RAW(staff_t, 0x60, b60),
     PTRS(staff_t, 0x61, player, DB_PLAYER), PTRS(staff_t, 0x65, prefs, DB_PREFERENCES),
     PTRS(staff_t, 0x69, non_player, DB_NON_PLAYER), RAW(staff_t, 0x6d, b6d),
@@ -192,14 +195,37 @@ static const db_field_t official_fields[] = {
 };
 
 static const db_field_t non_player_fields[] = {
-    RAW(non_player_t, 0x00, id), RAW(non_player_t, 0x04, unknown_04),
+    RAW(non_player_t, 0x00, id), 
+    RAW(non_player_t, 0x04, current_ability), RAW(non_player_t, 0x06, potential_ability), RAW(non_player_t, 0x08, home_reputation), RAW(non_player_t, 0x0a, current_reputation), RAW(non_player_t, 0x0c, world_reputation),
     RAW(non_player_t, 0x0e, unknown_0e), PTRS(non_player_t, 0x23, staff, DB_STAFF),
     RAW(non_player_t, 0x43, unknown_43),
 };
 
 static const db_field_t player_fields[] = {
-    RAW(player_t, 0x00, id), RAW(player_t, 0x04, unknown_04), RAW(player_t, 0x05, unknown_05),
-    RAW(player_t, 0x0f, unknown_0f),
+    RAW(player_t, 0x00, id), RAW(player_t, 0x04, unknown_04), RAW(player_t, 0x05, current_ability),
+    RAW(player_t, 0x07, potential_ability), RAW(player_t, 0x09, home_reputation),
+    RAW(player_t, 0x0b, current_reputation), RAW(player_t, 0x0d, world_reputation),
+    RAW(player_t, 0x0f, goalkeeper), RAW(player_t, 0x10, sweeper), RAW(player_t, 0x11, defender),
+    RAW(player_t, 0x12, defensive_midfielder), RAW(player_t, 0x13, midfielder),
+    RAW(player_t, 0x14, attacking_midfielder), RAW(player_t, 0x15, attacker),
+    RAW(player_t, 0x16, wing_back), RAW(player_t, 0x17, right_side),
+    RAW(player_t, 0x18, left_side), RAW(player_t, 0x19, centre), RAW(player_t, 0x1a, free_role),
+    RAW(player_t, 0x1b, acceleration), RAW(player_t, 0x1c, aggression),
+    RAW(player_t, 0x1d, agility), RAW(player_t, 0x1e, anticipation), RAW(player_t, 0x1f, balance),
+    RAW(player_t, 0x20, bravery), RAW(player_t, 0x21, consistency), RAW(player_t, 0x22, corners),
+    RAW(player_t, 0x23, crossing), RAW(player_t, 0x24, decisions), RAW(player_t, 0x25, dirtiness),
+    RAW(player_t, 0x26, dribbling), RAW(player_t, 0x27, finishing), RAW(player_t, 0x28, flair),
+    RAW(player_t, 0x29, free_kicks), RAW(player_t, 0x2a, handling), RAW(player_t, 0x2b, heading),
+    RAW(player_t, 0x2c, important_matches), RAW(player_t, 0x2d, injury_proneness),
+    RAW(player_t, 0x2e, jumping), RAW(player_t, 0x2f, leadership), RAW(player_t, 0x30, left_foot),
+    RAW(player_t, 0x31, long_shots), RAW(player_t, 0x32, marking), RAW(player_t, 0x33, movement),
+    RAW(player_t, 0x34, natural_fitness), RAW(player_t, 0x35, one_on_ones),
+    RAW(player_t, 0x36, pace), RAW(player_t, 0x37, passing), RAW(player_t, 0x38, penalties),
+    RAW(player_t, 0x39, positioning), RAW(player_t, 0x3a, reflexes),
+    RAW(player_t, 0x3b, right_foot), RAW(player_t, 0x3c, stamina), RAW(player_t, 0x3d, strength),
+    RAW(player_t, 0x3e, tackling), RAW(player_t, 0x3f, teamwork), RAW(player_t, 0x40, technique),
+    RAW(player_t, 0x41, throw_ins), RAW(player_t, 0x42, versatility), RAW(player_t, 0x43, vision),
+    RAW(player_t, 0x44, work_rate), RAW(player_t, 0x45, unknown_45),
 };
 
 static const db_field_t staff_comp_fields[] = {
@@ -264,7 +290,10 @@ static const db_field_t staff_file_fields[] = {
     PTRS(staff_t, 0x24, national_club, DB_CLUB), RAW(staff_t, 0x28, national_job),
     RAW(staff_t, 0x29, d29), RAW(staff_t, 0x31, d31), PTRS(staff_t, 0x39, club, DB_CLUB),
     RAW(staff_t, 0x3d, club_job), RAW(staff_t, 0x3e, date_joined), RAW(staff_t, 0x46, contract_end),
-    RAW(staff_t, 0x4e, i4e), RAW(staff_t, 0x52, i52), RAW(staff_t, 0x56, unknown_56),
+    RAW(staff_t, 0x4e, wage), RAW(staff_t, 0x52, value), RAW(staff_t, 0x56, adaptability),
+    RAW(staff_t, 0x57, ambition), RAW(staff_t, 0x58, determination), RAW(staff_t, 0x59, loyalty),
+    RAW(staff_t, 0x5a, pressure), RAW(staff_t, 0x5b, professionalism),
+    RAW(staff_t, 0x5c, sportsmanship), RAW(staff_t, 0x5d, temperament),
     RAW(staff_t, 0x5e, b5e), RAW(staff_t, 0x5f, b5f), RAW(staff_t, 0x60, b60),
     FILE_PTRS(0x61, 6, "preferences_clubs", DB_CLUB),
     FILE_PTRS(0x79, 6, "preferences_staff", DB_STAFF),
@@ -897,9 +926,16 @@ static void blank_staff(staff_t *s, s32 row)
     s->club_job = 0;
     date_default(&s->date_joined);
     date_default(&s->contract_end);
-    s->i4e = 0;
-    s->i52 = 0;
-    memset(s->unknown_56, 0, sizeof(s->unknown_56));
+    s->wage = 0;
+    s->value = 0;
+    s->adaptability = 0;
+    s->ambition = 0;
+    s->determination = 0;
+    s->loyalty = 0;
+    s->pressure = 0;
+    s->professionalism = 0;
+    s->sportsmanship = 0;
+    s->temperament = 0;
     s->b5e = 0;
     s->b60 = 0;
     s->player = DB_FROM_ID(-1);
@@ -909,7 +945,8 @@ static void blank_staff(staff_t *s, s32 row)
 static void blank_non_player(non_player_t *np, s32 row)
 {
     np->id = row;
-    memset(np->unknown_04, 0, sizeof(np->unknown_04));
+    np->current_ability = np->potential_ability = 0;
+    np->home_reputation = np->current_reputation = np->world_reputation = 0;
     memset(np->unknown_0e, 0, sizeof(np->unknown_0e));
     for (s32 k = 0; k < 8; k++) np->staff[k] = DB_FROM_ID(-1);
     np->unknown_43 = 0;
@@ -1055,9 +1092,16 @@ void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32
     dst->national_job = (s8)src[0x28];
     memcpy(&dst->d29, src + 0x29, sizeof(dst->d29));
     memcpy(&dst->d31, src + 0x31, sizeof(dst->d31));
-    dst->i4e = get_s32(src + 0x4e);
-    dst->i52 = get_s32(src + 0x52);
-    memcpy(dst->unknown_56, src + 0x56, sizeof(dst->unknown_56));
+    dst->wage = get_s32(src + 0x4e);
+    dst->value = get_s32(src + 0x52);
+    dst->adaptability = src[0x56];
+    dst->ambition = src[0x57];
+    dst->determination = src[0x58];
+    dst->loyalty = src[0x59];
+    dst->pressure = src[0x5a];
+    dst->professionalism = src[0x5b];
+    dst->sportsmanship = src[0x5c];
+    dst->temperament = src[0x5d];
     dst->b5e = src[0x5e];
     dst->b5f = src[0x5f];
     dst->player = DB_FROM_ID(get_s32(src + 0x91));
