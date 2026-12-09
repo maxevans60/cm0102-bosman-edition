@@ -9,7 +9,7 @@
 #   --out          the folder with the three downloads and notes.md (make_release.sh writes them)
 #   --site         default site/ of this checkout
 #   --published    the GitHub release v<v> is live: the downloads must match its SHA256SUMS, the live site must not
-#                  offer a newer version (its editor entry is kept), and the download addresses must answer with
+#                  offer a newer version, and the download addresses must answer with
 #                  the signed sizes. make_release.sh gives it after the publish.
 #   --replace-unverified  an update.json in --site that fails the check counts as absent (only after a key change)
 #   --ed-key-file  a test key outside the repo, with its --public-key: for the dry run (update_dry_run.sh) only.

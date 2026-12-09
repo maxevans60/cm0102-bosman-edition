@@ -9,12 +9,11 @@ Serves the test site of update_site.py on 127.0.0.1 (a test key, never the real 
 RECOMP_UPDATE_URL and RECOMP_UPDATE_KEY (Q668). Each run starts a new user folder and goes to the start screen:
 
   good-<mode>   a newer version: the notice opens on the start screen (picture band.bmp), Later closes it, the
-                start screen takes clicks again. The kept copy and editor_seen are written.
+                start screen takes clicks again. The kept copy is written.
   skip          Skip this version: settings.txt gets skip_version = 0.9.9; a second start with the same user folder
                 uses the kept copy (no fetch) and shows no notice.
   download      Download logs the release page of 0.9.9 (a scripted run opens no browser) and closes the notice.
-  editor        update.json names the version of the game and a new Bosman Editor: the notice has the editor line
-                only (picture editor.bmp).
+  quiet         update.json names the version of the game: no notice.
   badsig, changed, nosig, badform, timeout, nonet
                 a bad signature, a file changed after the signature, no signature, a signed file in the wrong form,
                 a server that never answers and a port where nothing listens: no notice, the start screen as normal.
@@ -44,10 +43,8 @@ import smoke_run  # noqa: E402
 
 TO_SETUP = fixtures.LOAD_STEPS[:fixtures.LOAD_STEPS.index("wait setup") + 1]
 # The buttons of the band (update_notice.c): y 428 to 458; Download, Later, Skip this version in columns of
-# 26, 20 and 34 parts of x 136 to 663; with the editor line, its button at the right of y BOX_Y2 - 42 - 36.
+# 26, 20 and 34 parts of x 136 to 663.
 DOWNLOAD, LATER, SKIP = "click 222 443", "click 373 443", "click 551 443"
-CLOSE = "click 400 443"
-EDITOR_ONLY = "click 579 398"                 # the Bosman Editor button of a band with no game line
 NOTICE = [
     "wait update 20000",
     "1500 dump {d}/band.bmp",
@@ -66,8 +63,7 @@ def runs(slow):
         r["good-" + mode] = ("good", [], NOTICE + ["2500 " + LATER] + AFTER, mode)
     r["skip"] = ("good", [], NOTICE + ["2500 " + SKIP, "wait setup", "1000 quit"], "widescreen")
     r["download"] = ("good", [], NOTICE + ["2500 " + DOWNLOAD, "wait setup", "1000 quit"], "widescreen")
-    r["editor"] = ("same", [], ["wait update 20000", "1500 dump {d}/editor.bmp", "2500 " + EDITOR_ONLY, "4000 " + CLOSE, "wait setup",
-                                "1000 quit"], "widescreen")
+    r["quiet"] = ("quiet", [], NO_NOTICE, "widescreen")
     for case in ("badsig", "changed", "nosig", "badform"):
         r[case] = (case, [], NO_NOTICE, "widescreen")
     r["timeout"] = ("slow", [], NO_NOTICE, "widescreen")
@@ -150,7 +146,7 @@ def main():
     with ThreadPoolExecutor(max_workers=a.jobs) as ex:
         results = list(ex.map(one, names))
 
-    want_state = {"good": "ok", "same": "ok", "badsig": "bad signature", "changed": "bad signature",
+    want_state = {"good": "ok", "quiet": "ok", "badsig": "bad signature", "changed": "bad signature",
                   "nosig": "bad signature", "badform": "bad form", "slow": "timeout", "nonet": "no network"}
     for name, code, log, user, second in results:
         case = all_runs[name][0]
@@ -167,24 +163,19 @@ def main():
         if m:
             check(int(m.group(2)) <= 5000 + 1500 * a.slow, "%s: the check ends within its limit (%s ms)" % (
                 name, m.group(2)))
-        want_open = name.startswith("good") or name in ("skip", "download", "editor")
+        want_open = name.startswith("good") or name in ("skip", "download")
         check(opened == want_open, "%s: notice %s" % (name, "opened" if want_open else "not opened"))
-        if want_open and name != "editor":
+        if want_open:
             kept = os.path.join(user, "update", "update.json")
             check(os.path.exists(kept) and os.path.exists(kept + ".sig"), "%s: the kept copy" % name)
-            check(re.search(r"(?m)^editor_seen = 1\.1\.0$", open(os.path.join(user, "settings.txt")).read()),
-                  "%s: editor_seen = 1.1.0" % name)
         if name.startswith("good"):
             check("recomp: update: Later" in log, "%s: Later closes the notice" % name)
             check(os.path.exists(os.path.join(out, name, "options.bmp")), "%s: the start screen works after" % name)
         if name == "download":
             check("recomp: update: open https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.9 "
                   "(not opened)" in log, "download: the release page of 0.9.9")
-        if name == "editor":
-            check("recomp: update: open https://github.com/maxevans60/bosman-editor/releases/tag/v1.1.0 (not opened)"
-                  in log, "editor: the Bosman Editor button names its release page")
-            check("game %s" % update_site.game_version() in log and "no notice; editor 1.1.0: notice" in log,
-                  "editor: the editor line only")
+        if name == "quiet":
+            check("game %s" % update_site.game_version() in log and "): no notice" in log, "quiet: no notice")
         if name == "skip":
             s = open(os.path.join(user, "settings.txt")).read()
             check(re.search(r"(?m)^skip_version = 0\.9\.9$", s), "skip: skip_version = 0.9.9")

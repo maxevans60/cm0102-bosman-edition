@@ -186,14 +186,12 @@ static int members(Js o, const char *const *keys, const char **at)
 
 static Js at_value(const char *p, const char *end) { return (Js){p, end}; }
 
-static int is_null(const char *p, const char *end) { return end - p >= 4 && !memcmp(p, "null", 4); }
-
 int update_parse(const char *json, size_t len, UpdateInfo *out)
 {
     memset(out, 0, sizeof *out);
     const char *end = json + len;
-    static const char *const top_keys[] = {"schema", "game", "editor", NULL};
-    const char *top[3];
+    static const char *const top_keys[] = {"schema", "game", NULL};     /* the game only (Q655) */
+    const char *top[2];
     Js all = at_value(json, end);
     if (members(all, top_keys, top)) return -1;
     /* Nothing after the object but white space. */
@@ -235,29 +233,14 @@ int update_parse(const char *json, size_t len, UpdateInfo *out)
     Js d = at_value(g[5], end);
     if (peek(&d) != '{') return -1;                                  /* the downloads: U3 and U4 read them */
 
-    if (!is_null(top[2], end)) {
-        static const char *const ed_keys[] = {"version", "page", NULL};
-        const char *e[2];
-        if (members(at_value(top[2], end), ed_keys, e)) return -1;
-        s = at_value(e[0], end);
-        if (string(&s, out->editor_version, sizeof out->editor_version) ||
-            update_version_parse(out->editor_version, (int[3]){0}) != 0)
-            return -1;
-        s = at_value(e[1], end);
-        if (string(&s, page, sizeof page)) return -1;
-        snprintf(out->editor_page, sizeof out->editor_page, "%s%s", UPDATE_EDITOR_PAGE, out->editor_version);
-        if (strcmp(page, out->editor_page)) return -1;
-    }
     return 0;
 }
 
-void update_decide(const UpdateInfo *info, const char *current, const char *skip, const char *editor_seen,
-                   int *show_game, int *show_editor)
+int update_decide(const UpdateInfo *info, const char *current, const char *skip)
 {
     int v[3];
-    *show_game = update_version_parse(current, v) == 0 && update_version_cmp(info->version, current) > 0 &&
-                 update_version_cmp(info->version, skip) > 0;
-    *show_editor = info->editor_version[0] && update_version_cmp(info->editor_version, editor_seen) > 0;
+    return update_version_parse(current, v) == 0 && update_version_cmp(info->version, current) > 0 &&
+           update_version_cmp(info->version, skip) > 0;
 }
 
 /* ---- addresses ---- */
@@ -482,8 +465,7 @@ static void check_thread(void *unused)
     uint64_t started = hn_ms();
     UcState s = update_cache_read(job.folder, job.site, job.key, job.now, UPDATE_CACHE_SECONDS, &info);
     if (s == UC_OK) {
-        fprintf(stderr, "recomp: update: the kept copy of today: game %s, editor %s\n", info.version,
-                info.editor_version[0] ? info.editor_version : "none");
+        fprintf(stderr, "recomp: update: the kept copy of today: game %s\n", info.version);
     } else {
         char *json, *sig;
         size_t jn, sn;
@@ -495,7 +477,7 @@ static void check_thread(void *unused)
         fprintf(stderr, "recomp: update: check %s in %llu ms", update_state_name(s),
                 (unsigned long long)(hn_ms() - started));
         if (s == UC_OK)
-            fprintf(stderr, ": game %s, editor %s", info.version, info.editor_version[0] ? info.editor_version : "none");
+            fprintf(stderr, ": game %s", info.version);
         fprintf(stderr, "\n");
     }
     hn_lock();

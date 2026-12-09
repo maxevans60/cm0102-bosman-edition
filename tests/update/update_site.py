@@ -9,8 +9,7 @@ that update_sig_test makes (never the real key), in one folder for each case:
   changed/   one byte of update.json changed after the signature
   nosig/     no update.json.sig (404)
   badform/   a signed file that is not in the form of update_files.py
-  same/      a good file that names the version of the game and a new Bosman Editor (the editor line only)
-  quiet/     a good file with the version of the game and no Bosman Editor (no notice: the same-save runs)
+  quiet/     a good file that names the version of the game (no notice: the same-save runs)
   slow/      the server takes the connection and never answers (the timeout)
   slowsig/   update.json comes at once, update.json.sig never (the limit covers both files)
 
@@ -33,13 +32,13 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, os.path.join(REPO, "tools", "release"))
 import update_files  # noqa: E402
 
-CASES = ("good", "badsig", "changed", "nosig", "badform", "same", "quiet", "slow", "slowsig")
+CASES = ("good", "badsig", "changed", "nosig", "badform", "quiet", "slow", "slowsig")
 CHANGES = ["Fixes the late Paulista finals.", "A notice on the start screen when a new version is out.",
            "Saves of 0.8.3 load as before.", "Text with an accent: Atlético, and a long line that runs on past "
            "the width of the band so that it wraps onto a second line of its own."]
 
 
-def doc_for(version, editor):
+def doc_for(version):
     names = {"mac": "CM-01-02-Bosman-Edition-%s-mac.dmg" % version,
              "windows": "CM0102-Bosman-Edition-%s-Setup.exe" % version,
              "linux": "CM0102-Bosman-Edition-%s-x86_64.AppImage" % version}
@@ -48,9 +47,7 @@ def doc_for(version, editor):
     game = {"version": version, "date": "2026-12-20", "summary": "Bosman Edition %s fixes the faults of the "
             "last release." % version, "changes": CHANGES, "release_page": update_files.release_page(version),
             "downloads": downloads}
-    ed = {"version": editor, "page": "https://github.com/%s/releases/tag/v%s" % (update_files.EDITOR_REPO, editor)} \
-        if editor else None
-    return {"schema": 1, "game": game, "editor": ed}
+    return {"schema": 1, "game": game}
 
 
 def sign(sign_test, key, path):
@@ -69,7 +66,7 @@ def game_version():
     return m.group(1)
 
 
-def make_site(sign_test, out, version="0.9.9", current=None, editor="1.1.0"):
+def make_site(sign_test, out, version="0.9.9", current=None):
     """Writes the cases into out. Returns the test public key (base64)."""
     current = current or game_version()
     os.makedirs(out, exist_ok=True)
@@ -79,8 +76,7 @@ def make_site(sign_test, out, version="0.9.9", current=None, editor="1.1.0"):
     for case in CASES:
         d = os.path.join(out, case)
         os.makedirs(d, exist_ok=True)
-        data = update_files.update_json_bytes(doc_for(current if case in ("same", "quiet") else version,
-                                                       None if case == "quiet" else editor))
+        data = update_files.update_json_bytes(doc_for(current if case == "quiet" else version))
         if case != "badform":
             update_files.check_update_json(data)     # the same form as the release writes
         else:

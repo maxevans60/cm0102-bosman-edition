@@ -145,7 +145,7 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 
 `MAC_SIGN_ID` names a "Developer ID Application" identity in the keychain. `tools/mac/make_app.sh` signs the app and the .dmg with it. `MAC_NOTARY_PROFILE` names a notarytool profile. With it, the script notarises and staples the .dmg. `make_release.sh` passes both to the package check. Without them the signature is ad hoc.
 
-The update key (game updates spec, Q658) is the keychain item of Sparkle's `generate_keys` for the account in `src/recomp_rt/win/update_key.h`. The public key is built into the game by `tools/release/set_update_key.sh`. `make_release.sh` stops before any build when the two differ. `tools/release/get_sparkle.sh` fetches Sparkle's tools into `build/sparkle-<version>`. After a publish, commit the update files in `site/` and push main. `tools/release/update_files.py check --site https://maxevans60.github.io/cm0102-bosman-edition/ --online` checks the published files with the game's key. A Bosman Editor release runs `update_files.py editor` (Q666).
+The update key (game updates spec, Q658) is the keychain item of Sparkle's `generate_keys` for the account in `src/recomp_rt/win/update_key.h`. The public key is built into the game by `tools/release/set_update_key.sh`. `make_release.sh` stops before any build when the two differ. `tools/release/get_sparkle.sh` fetches Sparkle's tools into `build/sparkle-<version>`. After a publish, commit the update files in `site/` and push main. `tools/release/update_files.py check --site https://maxevans60.github.io/cm0102-bosman-edition/ --online` checks the published files with the game's key.
 
 ## Measured times
 

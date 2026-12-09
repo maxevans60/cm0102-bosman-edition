@@ -28,8 +28,7 @@ static const char *GOOD =
     "{\n  \"schema\": 1,\n  \"game\": {\n    \"version\": \"0.9.9\",\n    \"date\": \"2026-12-20\",\n"
     "    \"summary\": \"Fixes \\\"things\\\" \\u00e9 \\u4e2d.\",\n    \"changes\": [\"One.\", \"Two\"],\n"
     "    \"release_page\": \"https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.9\",\n"
-    "    \"downloads\": {\"mac\": {\"name\": \"a\", \"url\": \"b\", \"sha256\": \"c\", \"size\": 1}}\n  },\n"
-    "  \"editor\": {\"version\": \"1.1.0\", \"page\": \"https://github.com/maxevans60/bosman-editor/releases/tag/v1.1.0\"}\n}\n";
+    "    \"downloads\": {\"mac\": {\"name\": \"a\", \"url\": \"b\", \"sha256\": \"c\", \"size\": 1}}\n  }\n}\n";
 
 static int parse_text(const char *s, UpdateInfo *i) { return update_parse(s, strlen(s), i); }
 
@@ -74,10 +73,9 @@ static void test_parse(void)
     CHECK(!strcmp(i.summary, "Fixes \"things\" \xe9 ?."));
     CHECK(i.change_count == 2 && !strcmp(i.changes[1], "Two"));
     CHECK(!strcmp(i.page, "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.9"));
-    CHECK(!strcmp(i.editor_version, "1.1.0"));
-    CHECK(!strcmp(i.editor_page, "https://github.com/maxevans60/bosman-editor/releases/tag/v1.1.0"));
-    CHECK(parse_with("\"editor\": {\"version\": \"1.1.0\", \"page\": "
-                     "\"https://github.com/maxevans60/bosman-editor/releases/tag/v1.1.0\"}", "\"editor\": null") == 0);
+    /* Q655: update.json names the game only. A file with any other entry, such as an editor, is refused. */
+    CHECK(parse_with("\"schema\": 1,", "\"schema\": 1, \"editor\": null,") < 0);
+    CHECK(parse_with("  }\n}\n", "  },\n  \"editor\": {\"version\": \"1.1.0\"}\n}\n") < 0);
     /* Each of these breaks the form. */
     CHECK(parse_with("\"schema\": 1", "\"schema\": 2") < 0);
     CHECK(parse_with("\"schema\": 1", "\"schema\": 10") < 0);
@@ -86,7 +84,6 @@ static void test_parse(void)
     CHECK(parse_with("0.9.9\",\n    \"date", "0.9.9-rc1\",\n    \"date") < 0);
     CHECK(parse_with("tag/v0.9.9", "tag/v0.9.8") < 0);
     CHECK(parse_with("https://github.com/maxevans60/cm0102", "https://evil.example/maxevans60/cm0102") < 0);
-    CHECK(parse_with("bosman-editor/releases/tag/v1.1.0", "bosman-editor/releases/tag/v1.0.0") < 0);
     CHECK(parse_with("\"date\"", "\"extra\": 1, \"date\"") < 0);
     CHECK(parse_with("\"changes\": [\"One.\", \"Two\"]", "\"changes\": [\"\"]") < 0);
     CHECK(parse_with("\"changes\": [\"One.\", \"Two\"]", "\"changes\": [\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"]") < 0);
@@ -102,23 +99,13 @@ static void test_parse(void)
 static void test_decide(void)
 {
     UpdateInfo i;
-    int g, e;
     CHECK(parse_text(GOOD, &i) == 0);
-    update_decide(&i, "0.8.4", "", "", &g, &e);
-    CHECK(g == 1 && e == 1);
-    update_decide(&i, "0.9.9", "", "1.1.0", &g, &e);
-    CHECK(g == 0 && e == 0);
-    update_decide(&i, "1.0.0", "", "1.0.9", &g, &e);
-    CHECK(g == 0 && e == 1);                     /* no downgrade */
-    update_decide(&i, "0.8.4", "0.9.9", "", &g, &e);
-    CHECK(g == 0);                               /* Skip this version */
-    update_decide(&i, "0.8.4", "0.9.8", "", &g, &e);
-    CHECK(g == 1);                               /* a skip of an older version */
-    update_decide(&i, "dev", "", "1.1.0", &g, &e);
-    CHECK(g == 0 && e == 0);
-    i.editor_version[0] = 0;
-    update_decide(&i, "0.8.4", "", "", &g, &e);
-    CHECK(e == 0);
+    CHECK(update_decide(&i, "0.8.4", "") == 1);
+    CHECK(update_decide(&i, "0.9.9", "") == 0);
+    CHECK(update_decide(&i, "1.0.0", "") == 0);        /* no downgrade */
+    CHECK(update_decide(&i, "0.8.4", "0.9.9") == 0);   /* Skip this version */
+    CHECK(update_decide(&i, "0.8.4", "0.9.8") == 1);   /* a skip of an older version */
+    CHECK(update_decide(&i, "dev", "") == 0);
 }
 
 static void test_text_and_urls(void)
@@ -188,7 +175,7 @@ static int run_check(const char *site, const char *key64, const char *want, cons
     int ok = (int)s == state_of(want) && returned < 100u * (unsigned)slow &&
              took < UPDATE_TIMEOUT_MS + 1500u * (unsigned)slow;
     if (s == UC_OK) {
-        printf("game %s, %d changes, editor %s\n", info.version, info.change_count, info.editor_version);
+        printf("game %s, %d changes\n", info.version, info.change_count);
         if (strcmp(info.version, "0.9.9")) ok = 0;
     }
     if (!ok) printf("FAIL: want %s\n", want);

@@ -92,7 +92,7 @@ def main():
         doc = json.load(open(os.path.join(site, "update.json")))
         g = doc["game"]
         if len(g["changes"]) != 6 or g["changes"][0] != "One fix." or g["changes"][1] != "Two fixes, on two lines." \
-                or doc["editor"] is not None or g["summary"] != "This release fixes things & adds <things>.":
+                or set(doc) != {"schema", "game"} or g["summary"] != "This release fixes things & adds <things>.":
             failures.append("update.json content: %r" % doc)
         appcast = open(os.path.join(site, "appcast.xml")).read()
         if "&lt;things&gt;" not in appcast or "sparkle:edSignature=" not in appcast:
@@ -128,23 +128,15 @@ def main():
         open(d, "wb").write(keep)
         expect("check after the restores", 0, ["check", "--site", site, "--files", out] + chk)
 
-        # A Bosman Editor release changes only the editor entry, signed again; the next game release keeps it.
-        expect("editor", 0, ["editor", "--site", site, "--version", "0.2.0", "--page",
-                             "https://github.com/maxevans60/bosman-editor/releases/tag/v0.2.0"] + sign + chk)
-        expect("check after editor", 0, ["check", "--site", site] + chk, "editor 0.2.0")
-        expect("editor with a wrong page fails", 1, ["editor", "--site", site, "--version", "0.3.0", "--page",
-                                                     "https://example.com/x"] + sign + chk)
-        expect("check after the failed editor", 0, ["check", "--site", site] + chk, "editor 0.2.0")
-        expect("write again keeps the editor", 0, write + sign + chk)
-        expect("check after the second write", 0, ["check", "--site", site] + chk, "editor 0.2.0")
+        # The same version written again (Q655: update.json names the game only).
+        expect("write again", 0, write + sign + chk)
+        expect("check after the second write", 0, ["check", "--site", site] + chk, "game 0.8.4")
         # No downgrade (Q665).
         old = ["write", "--site", site, "--version", "0.8.3", "--notes", notes] + dl
         expect("an older version is refused", 1, old + sign + chk, "no downgrade")
-        # A site whose update.json was changed is not signed again by editor.
+        # A site whose update.json was changed is not written over without --replace-unverified.
         flip(os.path.join(site, "update.json"), 40)
-        expect("editor refuses a changed update.json", 1, ["editor", "--site", site, "--version", "0.2.1", "--page",
-                                                          "https://github.com/maxevans60/bosman-editor/releases/tag/"
-                                                          "v0.2.1"] + sign + chk, "signature")
+        expect("write refuses a changed update.json in the site", 1, write + sign + chk)
 
         # Live site and release checks (write_update_files.sh --published), with file:// in place of https://.
         fix = os.path.join(site, "update.json")
@@ -157,12 +149,10 @@ def main():
         expect("live site newer is refused", 1, ["write", "--site", os.path.join(tmp, "site4"), "--version", "0.8.3",
                                                  "--notes", notes] + dl + sign + chk + ["--live", "file://" + site3 + "/"],
                "the live site already offers 0.8.5")
-        expect("live editor entry is kept", 0, ["write", "--site", os.path.join(tmp, "site5"), "--version", "0.8.4",
-                                                "--notes", notes] + dl + sign + chk + ["--live", live_url])
-        if json.load(open(os.path.join(tmp, "site5", "update.json")))["editor"]["version"] != "0.2.0":
-            failures.append("the live editor entry was not kept")
-        expect("older editor version refused", 1, write + sign + chk + ["--editor-version", "0.1.0", "--editor-page",
-               "https://github.com/maxevans60/bosman-editor/releases/tag/v0.1.0"], "newer than 0.1.0")
+        expect("live site of the same version", 0, ["write", "--site", os.path.join(tmp, "site5"), "--version",
+                                                    "0.8.4", "--notes", notes] + dl + sign + chk + ["--live", live_url])
+        if set(json.load(open(os.path.join(tmp, "site5", "update.json")))) != {"schema", "game"}:
+            failures.append("update.json of site5 names more than the game")
         sums = os.path.join(tmp, "SHA256SUMS")
         with open(sums, "w") as f:
             for n in names.values():

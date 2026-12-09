@@ -8,8 +8,7 @@ src/recomp_rt/win/update_key.h), and the check uses the game's own code and its 
 (build/update_sig_tool). This script never reads the private key.
 
   update_files.py write --site <dir> --version <v> --notes <notes.md> --mac <dmg> --windows <Setup.exe>
-      --linux <AppImage> [--date <yyyy-mm-dd>] [--editor-version <v> --editor-page <url>] <signing> <checking>
-  update_files.py editor --site <dir> --version <v> --page <url> <signing> <checking>
+      --linux <AppImage> [--date <yyyy-mm-dd>] <signing> <checking>
   update_files.py check --site <dir or https URL> [--files <dir>] [--online] <checking>
 
   <signing>   [--sign-update <path>] [--ed-key-file <file>]. Default: Sparkle's sign_update of
@@ -18,10 +17,9 @@ src/recomp_rt/win/update_key.h), and the check uses the game's own code and its 
   <checking>  --verify-tool <build/update_sig_tool> [--public-key <base64>]. Default: the key built into the game.
 
 write: make_release.sh runs it after the GitHub release is live (Q666). It writes the three files into a new folder
-in --site, signs them, checks them with the game's key and only then moves them into --site. It keeps the editor
-entry of the update.json already in --site when that file's signature is good and no --editor-* is given. It refuses
-a version lower than the one in --site (Q665, no downgrade).
-editor: a Bosman Editor release changes the editor entry of update.json and signs it again (Q666, Q655).
+in --site, signs them, checks them with the game's key and only then moves them into --site. It refuses a version
+lower than the one in --site (Q665, no downgrade). update.json names the game only: the game never mentions Bosman
+Editor (Q655, Max, 9 December).
 check: checks the signatures with the game's key, the form of update.json and that appcast.xml names the Mac
 download of update.json. --files <dir> also checks the SHA-256, size and Sparkle signature of the downloads in
 <dir>. --online also asks GitHub for each download address (status 200 and the size).
@@ -45,7 +43,6 @@ import xml.etree.ElementTree as ET
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GH_REPO = "maxevans60/cm0102-bosman-edition"
-EDITOR_REPO = "maxevans60/bosman-editor"
 SITE_URL = "https://maxevans60.github.io/cm0102-bosman-edition/"
 SPARKLE_VERSION = "2.10.1"
 SPARKLE_NS = "http://www.andymatuschak.org/xml-namespaces/sparkle"
@@ -236,8 +233,8 @@ def check_update_json(data):
         doc = json.loads(data.decode("ascii"))
     except (UnicodeDecodeError, ValueError) as e:
         raise Fail("update.json is not ASCII JSON: %s" % e)
-    if not isinstance(doc, dict) or doc.get("schema") != 1 or set(doc) != {"schema", "game", "editor"}:
-        raise Fail("update.json: needs exactly schema 1, game and editor")
+    if not isinstance(doc, dict) or doc.get("schema") != 1 or set(doc) != {"schema", "game"}:
+        raise Fail("update.json: needs exactly schema 1 and game")
     g = doc["game"]
     keys = {"version", "date", "summary", "changes", "release_page", "downloads"}
     if not isinstance(g, dict) or set(g) != keys:
@@ -266,13 +263,6 @@ def check_update_json(data):
             raise Fail("update.json: downloads.%s sha256 is not 64 hex digits" % p)
         if not isinstance(e["size"], int) or isinstance(e["size"], bool) or e["size"] <= 0:
             raise Fail("update.json: downloads.%s size is not a positive number" % p)
-    ed = doc["editor"]
-    if ed is not None:
-        if not isinstance(ed, dict) or set(ed) != {"version", "page"}:
-            raise Fail("update.json: editor needs exactly version and page, or null")
-        version_tuple(ed["version"])
-        if ed["page"] != "https://github.com/%s/releases/tag/v%s" % (EDITOR_REPO, ed["version"]):
-            raise Fail("update.json: editor page is not the release page of Bosman Editor %s" % ed["version"])
     return doc
 
 
@@ -397,16 +387,6 @@ def cmd_write(args):
         if doc and version_tuple(doc["game"]["version"]) > version_tuple(args.version):
             raise Fail("%s already offers %s, newer than %s (no downgrade, Q665)" % (name, doc["game"]["version"],
                                                                                        args.version))
-    if bool(args.editor_version) != bool(args.editor_page):
-        raise Fail("give --editor-version and --editor-page together")
-    # The newest editor entry of the local and the live file: a Bosman Editor release may be live only.
-    editors = [d["editor"] for d in (old, live) if d and d["editor"]]
-    editor = max(editors, key=lambda e: version_tuple(e["version"])) if editors else None
-    if args.editor_version:
-        if editor and version_tuple(editor["version"]) > version_tuple(args.editor_version):
-            raise Fail("update.json already names Bosman Editor %s, newer than %s" % (editor["version"],
-                                                                                       args.editor_version))
-        editor = {"version": args.editor_version, "page": args.editor_page}
     summary, changes = read_notes(args.notes)
     out_dir = os.path.dirname(os.path.abspath(args.mac))
     if any(os.path.dirname(os.path.abspath(getattr(args, p))) != out_dir for p in PLATFORMS):
@@ -425,7 +405,7 @@ def cmd_write(args):
                 raise Fail("%s differs from the SHA256SUMS of the release" % downloads[p]["name"])
     game = {"version": args.version, "date": args.date or datetime.date.today().isoformat(), "summary": summary,
             "changes": changes, "release_page": release_page(args.version), "downloads": downloads}
-    doc = {"schema": 1, "game": game, "editor": editor}
+    doc = {"schema": 1, "game": game}
     tmp = tempfile.mkdtemp(prefix=".update-new-", dir=site)
     try:
         j = os.path.join(tmp, "update.json")
@@ -447,34 +427,6 @@ def cmd_write(args):
           % (args.version, site))
 
 
-def cmd_editor(args):
-    version_tuple(args.version)
-    verifier, signer = Verifier(args), Signer(args)
-    site = os.path.abspath(args.site)
-    old = read_signed_existing(site, verifier)
-    if not old:
-        raise Fail("%s has no update.json: a game release writes it first" % site)
-    if old["editor"] and version_tuple(old["editor"]["version"]) > version_tuple(args.version):
-        raise Fail("update.json already names Bosman Editor %s, newer than %s" % (old["editor"]["version"],
-                                                                                   args.version))
-    old["editor"] = {"version": args.version, "page": args.page}
-    tmp = tempfile.mkdtemp(prefix=".update-new-", dir=site)
-    try:
-        j = os.path.join(tmp, "update.json")
-        with open(j, "wb") as f:
-            f.write(update_json_bytes(old))
-        check_update_json(open(j, "rb").read())
-        with open(j + ".sig", "w") as f:
-            f.write(signer.sign_file(j) + "\n")
-        shutil.copy2(os.path.join(site, "appcast.xml"), os.path.join(tmp, "appcast.xml"))
-        check_folder(tmp, verifier)
-        os.unlink(os.path.join(tmp, "appcast.xml"))
-        install(tmp, site)
-    finally:
-        shutil.rmtree(tmp, ignore_errors=True)
-    print("update_files: update.json names Bosman Editor %s, signed and checked" % args.version)
-
-
 def cmd_check(args):
     verifier = Verifier(args)
     if re.match(r"^https://", args.site):
@@ -489,8 +441,7 @@ def cmd_check(args):
             shutil.rmtree(tmp, ignore_errors=True)
     else:
         doc = check_folder(args.site, verifier, args.files, args.online)
-    print("update_files: %s passes: game %s, editor %s" % (args.site, doc["game"]["version"],
-                                                              doc["editor"]["version"] if doc["editor"] else "none"))
+    print("update_files: %s passes: game %s" % (args.site, doc["game"]["version"]))
 
 
 def main():
@@ -512,23 +463,17 @@ def main():
     w.add_argument("--notes", required=True)
     for p in PLATFORMS:
         w.add_argument("--" + p, required=True)
-    w.add_argument("--editor-version")
-    w.add_argument("--editor-page")
-    w.add_argument("--live", help="the live site, e.g. " + SITE_URL + ": no downgrade, and keep its editor entry")
+    w.add_argument("--live", help="the live site, e.g. " + SITE_URL + ": no downgrade")
     w.add_argument("--release-sums", help="the SHA256SUMS of the live release")
     w.add_argument("--replace-unverified", action="store_true",
                    help="treat an update.json in --site that fails the check as absent (after a key change)")
-    e = sub.add_parser("editor")
-    common(e, True)
-    e.add_argument("--version", required=True)
-    e.add_argument("--page", required=True)
     c = sub.add_parser("check")
     common(c, False)
     c.add_argument("--files")
     c.add_argument("--online", action="store_true")
     args = ap.parse_args()
     try:
-        {"write": cmd_write, "editor": cmd_editor, "check": cmd_check}[args.cmd](args)
+        {"write": cmd_write, "check": cmd_check}[args.cmd](args)
     except Fail as ex:
         print("update_files: FAILED: %s" % ex, file=sys.stderr)
         return 1

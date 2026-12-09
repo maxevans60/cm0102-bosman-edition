@@ -1,4 +1,4 @@
-/* The update notice (game updates spec U2, Q653, Q655, Q659 to Q661, Q665, Q668).
+/* The update notice (game updates spec U2, Q653, Q659 to Q661, Q665, Q668).
  *
  * At start (update_notice_start, from main.c after the settings are read) the runtime starts the update check
  * (update_check.c) on its own thread, when the option check_updates is on. A scripted test run (RECOMP_SCRIPT) checks
@@ -6,16 +6,14 @@
  *
  * The notice is a box of the game's widgets over the start screen (Setup Game, database.c), in the style of the
  * Bosman Edition Options box (options_screen.c): a band across the middle of the screen with "Bosman Edition X is
- * out", the summary and the changes of update.json, the Bosman Editor line with its own button, and the buttons
- * Update now (only when update_now_available, U3 and U4), Download (the release page), Later and Skip this version.
+ * out", the summary and the changes of update.json, and the buttons Update now (only when update_now_available, U3 and U4), Download (the release page), Later and Skip this version.
  * Setup Game's input pushes it (update_notice_want) at its first poll with no click after the check passed, once a
  * run. It never shows in a game or a network game: not once a game was made or loaded in this run, not while this
  * computer hosts or joins.
  *
- * Skip this version writes skip_version, and the notice names only a newer version after that. The Bosman Editor
- * line shows once per editor release: the notice writes editor_seen when it opens. Download and the editor button
- * open the release page in the browser (SDL_OpenURL), only an address of update_check.h's two release pages; a
- * scripted run logs the address and opens nothing.
+ * Skip this version writes skip_version, and the notice names only a newer version after that. Download opens the
+ * release page in the browser (SDL_OpenURL), only an address under UPDATE_GAME_PAGE (update_check.h); a scripted run
+ * logs the address and opens nothing. The notice names the game only (Q655, Max, 9 December).
  *
  * Same game (Q152): the check reads no game memory and runs on its own thread. The box takes its game memory from
  * the zone (heap.c), as the Options box does, and its texts sit in runtime memory (win_static_alloc). A game started
@@ -52,7 +50,6 @@
 #define WIDGET_SIZE 0x18cu
 #define TEXT_TITLE 0xaebdeau        /* u16 colours of the Game Settings box */
 #define TEXT_LIGHT 0xae3154u
-#define TEXT_YELLOW 0xaebdecu
 #define BUTTON_COLOUR 0xae317eu
 #define BUTTON_TEXT 0xae3184u
 #define CLOSE 0xfffffff7u           /* -9: close the box (0x8259a0) */
@@ -64,7 +61,6 @@
 #define DOWNLOAD_ID 0x7d91u
 #define LATER_ID 0x7d92u
 #define SKIP_ID 0x7d93u
-#define EDITOR_ID 0x7d94u
 
 #define TEXT_SIZE 0x200u
 #define LINE_CHARS 92               /* characters of font 1 on a line of the band (about 5.5 pixels each) */
@@ -78,7 +74,6 @@ static uint32_t scratch;            /* runtime memory for one text and the colum
 static int busy;                    /* the box is pushed, built or takes an input */
 static uint32_t build_addr;         /* the build function of the box in game memory, 0 before the first push */
 static int shown;                   /* the notice opened in this run */
-static int show_game, show_editor;
 static UpdateInfo info;
 static uint32_t handled_press = 0xffffffffu;
 
@@ -144,19 +139,17 @@ static void button(int a, int column, const char *s, uint32_t id)
 static int band_lines(char lines[MAX_LINES][120])
 {
     int n = 0;
-    if (show_game) {
-        if (info.summary[0]) n += update_wrap(info.summary, LINE_CHARS, lines + n, MAX_LINES - n);
-        for (int i = 0; i < info.change_count && n < MAX_LINES; i++) {
-            char c[sizeof info.changes[0] + 4];
-            snprintf(c, sizeof c, "- %s", info.changes[i]);
-            int k = update_wrap(c, LINE_CHARS, lines + n, MAX_LINES - n);
-            for (int j = 1; j < k; j++) {                       /* the lines after the first line up under its text */
-                char t[120];
-                snprintf(t, sizeof t, "  %s", lines[n + j]);
-                memcpy(lines[n + j], t, sizeof t);
-            }
-            n += k;
+    if (info.summary[0]) n += update_wrap(info.summary, LINE_CHARS, lines + n, MAX_LINES - n);
+    for (int i = 0; i < info.change_count && n < MAX_LINES; i++) {
+        char c[sizeof info.changes[0] + 4];
+        snprintf(c, sizeof c, "- %s", info.changes[i]);
+        int k = update_wrap(c, LINE_CHARS, lines + n, MAX_LINES - n);
+        for (int j = 1; j < k; j++) {                           /* the lines after the first line up under its text */
+            char t[120];
+            snprintf(t, sizeof t, "  %s", lines[n + j]);
+            memcpy(lines[n + j], t, sizeof t);
         }
+        n += k;
     }
     return n;
 }
@@ -167,7 +160,7 @@ static void notice_build(void)
     busy++;
     char lines[MAX_LINES][120];
     int n = band_lines(lines);
-    int h = 50 + (n ? n * LINE_H + 12 : 0) + (show_editor ? 36 : 0) + 50;
+    int h = 50 + (n ? n * LINE_H + 12 : 0) + 50;
     int y2 = BOX_Y2, y1 = y2 - h;                               /* the buttons stay in one place */
     area(0, 0, 0x31f, 0x257, 1, NULL, 2, 0);                    /* the dark cover, as the Options box */
     uint32_t off[1] = {0};
@@ -176,39 +169,22 @@ static void notice_build(void)
     uint32_t box_colour = call(COLOUR, 4, c) & 0xffff, light = colour16(TEXT_LIGHT);
     area(BOX_X1, y1, BOX_X2, y2, 1, NULL, 0x30, box_colour);
     char title[64];
-    if (show_game) snprintf(title, sizeof title, "Bosman Edition %s is out", info.version);
-    else snprintf(title, sizeof title, "Bosman Editor %s is out", info.editor_version);
+    snprintf(title, sizeof title, "Bosman Edition %s is out", info.version);
     box_text(BOX_X1 + 10, y1 + 8, BOX_X2 - 10, y1 + 42, 0x30, colour16(TEXT_TITLE), 0xc, 4, colour16(BUTTON_TEXT),
              title);
     int y = y1 + 50;
     for (int i = 0; i < n; i++, y += LINE_H)
         box_text(BOX_X1 + 16, y, BOX_X2 - 16, y + LINE_H - 1, 1, 0, 1, 1, light, lines[i]);
-    if (n) y += 12;
-    if (show_editor) {
-        static const uint8_t weights_editor[] = {68, 32};
-        char line[80];
-        snprintf(line, sizeof line, show_game ? "Bosman Editor %s is out too." : "The scout and edit app for "
-                 "your databases.", info.editor_version);
-        int a = area(BOX_X1 + 16, y, BOX_X2 - 16, y + 28, 2, weights_editor, 1, 0);
-        uint32_t l[9] = {(uint32_t)a, 0, 0, 1, 0, 1, 1, colour16(TEXT_YELLOW), text(line)};
-        call_this(0x804100u, SCREENS, 9, l);                     /* CELL_LABEL: a plain text in a cell */
-        button(a, 1, "Bosman Editor", EDITOR_ID);
-        y += 36;
-    }
     /* The buttons. Update now is the hook of U3 and U4 (update_now.h). */
     const char *names[4];
     uint32_t ids[4];
     int k = 0;
-    if (show_game) {
-        if (update_now_available(&info)) names[k] = "Update now", ids[k++] = NOW_ID;
-        names[k] = "Download", ids[k++] = DOWNLOAD_ID;
-        names[k] = "Later", ids[k++] = LATER_ID;
-        names[k] = "Skip this version", ids[k++] = SKIP_ID;
-    } else {
-        names[k] = "Close", ids[k++] = LATER_ID;
-    }
-    static const uint8_t weights_buttons[4][4] = {{1}, {1, 1}, {26, 20, 34}, {24, 24, 18, 34}};
-    int b = area(BOX_X1 + 16, y2 - 42, BOX_X2 - 16, y2 - 12, k, weights_buttons[k - 1], 1, 0);
+    if (update_now_available(&info)) names[k] = "Update now", ids[k++] = NOW_ID;
+    names[k] = "Download", ids[k++] = DOWNLOAD_ID;
+    names[k] = "Later", ids[k++] = LATER_ID;
+    names[k] = "Skip this version", ids[k++] = SKIP_ID;
+    static const uint8_t weights_buttons[2][4] = {{26, 20, 34}, {24, 24, 18, 34}};
+    int b = area(BOX_X1 + 16, y2 - 42, BOX_X2 - 16, y2 - 12, k, weights_buttons[k - 3], 1, 0);
     for (int i = 0; i < k; i++) button(b, i, names[i], ids[i]);
     fprintf(stderr, "recomp: update: notice built, %d lines, buttons y %d to %d\n", n, y2 - 42, y2 - 12);
     busy--;
@@ -217,10 +193,8 @@ static void notice_build(void)
 
 static void open_page(const char *url)
 {
-    /* Only the two release pages of update_check.h (update_parse checked them). */
-    if (strncmp(url, UPDATE_GAME_PAGE, strlen(UPDATE_GAME_PAGE)) &&
-        strncmp(url, UPDATE_EDITOR_PAGE, strlen(UPDATE_EDITOR_PAGE)))
-        return;
+    /* Only a release page of the game (update_parse checked it). */
+    if (strncmp(url, UPDATE_GAME_PAGE, strlen(UPDATE_GAME_PAGE))) return;
     int opened = !getenv("RECOMP_SCRIPT") && SDL_OpenURL(url) == 0;
     fprintf(stderr, "recomp: update: open %s%s\n", url, opened ? "" : " (not opened)");
 }
@@ -249,9 +223,6 @@ static void notice_input(void)
             int ok = options_set(OPT_SKIP_VERSION, info.version);
             fprintf(stderr, "recomp: update: Skip this version %s%s\n", info.version, ok == 1 ? "" : " (not saved)");
             r = CLOSE;
-        } else if (id == EDITOR_ID) {
-            fprintf(stderr, "recomp: update: Bosman Editor\n");
-            open_page(info.editor_page);
         }
     }
     busy--;
@@ -315,13 +286,11 @@ int update_notice_want(void)
     if (shown || season_game_seen() || steady < STEADY_POLLS || net_session_hosting() || net_session_joined()) return 0;
     if (update_check_poll(&info) != UC_OK) return 0;
     shown = 1;                                    /* one decision a run, whatever it is */
-    update_decide(&info, CM0102_VERSION, options_string(OPT_SKIP_VERSION), options_string(OPT_EDITOR_SEEN), &show_game,
-                  &show_editor);
-    fprintf(stderr, "recomp: update: game %s (this %s, skipped %s): %s; editor %s: %s\n", info.version, CM0102_VERSION,
+    int show = update_decide(&info, CM0102_VERSION, options_string(OPT_SKIP_VERSION));
+    fprintf(stderr, "recomp: update: game %s (this %s, skipped %s): %s\n", info.version, CM0102_VERSION,
             options_string(OPT_SKIP_VERSION)[0] ? options_string(OPT_SKIP_VERSION) : "none",
-            show_game ? "notice" : "no notice", info.editor_version[0] ? info.editor_version : "none",
-            show_editor ? "notice" : "no notice");
-    if (!show_game && !show_editor) return 0;
+            show ? "notice" : "no notice");
+    if (!show) return 0;
     if (!scratch) scratch = win_static_alloc(TEXT_SIZE + 16);
     uint32_t p[5] = {update_notice_build_fn(), rt_host_fn("update_notice_input", notice_input), 1, 0, 0};
     rt_heap_zone = win_heap_zone_time;
@@ -332,7 +301,6 @@ int update_notice_want(void)
         fprintf(stderr, "recomp: update: notice not opened\n");
         return 0;
     }
-    if (show_editor) options_set(OPT_EDITOR_SEEN, info.editor_version);
     handled_press = win_press_count();
     fprintf(stderr, "recomp: update: notice opened\n");
     return 1;

@@ -1,4 +1,4 @@
-/* The update check (game updates spec U2, Q653, Q655, Q657 to Q661, Q665, Q668).
+/* The update check (game updates spec U2, Q653, Q657 to Q661, Q665, Q668).
  *
  * Once per start the game reads update.json and update.json.sig from the project site on a thread of its own
  * (update_check_begin), with the game's own secure connection (secure.c through lobby_http.c) and a limit of
@@ -24,7 +24,6 @@
 #define UPDATE_CACHE_SECONDS (24 * 60 * 60)
 #define UPDATE_CHANGES_MAX 6
 #define UPDATE_GAME_PAGE "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v"
-#define UPDATE_EDITOR_PAGE "https://github.com/maxevans60/bosman-editor/releases/tag/v"
 
 /* What update.json says, in code page 1252 (a character outside it becomes "?"). */
 typedef struct {
@@ -34,8 +33,6 @@ typedef struct {
     char changes[UPDATE_CHANGES_MAX][300];
     int change_count;
     char page[96];              /* the release page of the version (UPDATE_GAME_PAGE + version) */
-    char editor_version[16];    /* "" when update.json names no Bosman Editor */
-    char editor_page[96];
 } UpdateInfo;
 
 typedef enum {
@@ -60,11 +57,9 @@ int update_version_cmp(const char *a, const char *b);
  * the release pages of both products), else -1. */
 int update_parse(const char *json, size_t len, UpdateInfo *out);
 
-/* What the notice shows. show_game: info's version is newer than current and than skip (Skip this version).
- * show_editor: update.json names a Bosman Editor newer than editor_seen (once per app release, Q655). Pre-releases
- * never reach update.json (U1, Q665), and a current version that does not parse (a "dev" build) shows no game line. */
-void update_decide(const UpdateInfo *info, const char *current, const char *skip, const char *editor_seen,
-                   int *show_game, int *show_editor);
+/* 1 when the notice shows: info's version is newer than current and than skip (Skip this version). Pre-releases
+ * never reach update.json (U1, Q665), and a current version that does not parse (a "dev" build) shows nothing. */
+int update_decide(const UpdateInfo *info, const char *current, const char *skip);
 
 /* A site address: "http://" or "https://" host [":" port] "/" path... with a "/" at its end. base gets the scheme,
  * host and port, prefix the path (with both "/"). 0 when the address is not in that form. */

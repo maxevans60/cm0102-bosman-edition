@@ -273,7 +273,7 @@ SAME_SAVE_RUNS = [
     ("squad99-off", {"faster_days": "off", "squad_numbers_99": "off"}),
     ("online-off", {"faster_days": "off", "online_play": "off"}),
     # Game updates U2: the check at start fetches and checks a signed update.json from a local test site (the version
-    # of this build, no editor: no notice), on its own thread. It must not change the game.
+    # of this build: no notice), on its own thread. It must not change the game.
     ("updates-on", {"faster_days": "off", "check_updates": "on", "_update": "quiet"}),
     ("updates-off", {"faster_days": "off", "check_updates": "off", "_update": "quiet"}),
     # Idle CPU (#58) has no option: a test-only variable turns the sleep of an idle pass off.

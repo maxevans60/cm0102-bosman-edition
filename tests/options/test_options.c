@@ -247,21 +247,20 @@ int main(void)
     options_load(path);
     CHECK(!strcmp(options_string(OPT_GAME_PASSWORD), "Sunday 7"));
 
-    /* 5b4. Game updates U2: check_updates on by default, off from the file; skip_version and editor_seen empty, then
-     * the text that the notice writes, with its comment line in the file. */
+    /* 5b4. Game updates U2: check_updates on by default, off from the file; skip_version empty, then the text that the
+     * notice writes, with its comment line in the file. */
     put("");
     options_load(path);
     CHECK(options_bool(OPT_CHECK_UPDATES) == 1);
-    CHECK(options_string(OPT_SKIP_VERSION)[0] == 0 && options_string(OPT_EDITOR_SEEN)[0] == 0);
+    CHECK(options_string(OPT_SKIP_VERSION)[0] == 0);
     CHECK(has_one_line(get(), OPT_CHECK_UPDATES) && has_one_comment(get(), OPT_CHECK_UPDATES));
     CHECK(strstr(get(), "\ncheck_updates = on\n") != NULL);
     put("check_updates = off\n");
     options_load(path);
     CHECK(options_bool(OPT_CHECK_UPDATES) == 0);
     CHECK(options_set(OPT_SKIP_VERSION, "0.9.9") == 1);
-    CHECK(options_set(OPT_EDITOR_SEEN, "1.1.0") == 1);
     options_load(path);
-    CHECK(!strcmp(options_string(OPT_SKIP_VERSION), "0.9.9") && !strcmp(options_string(OPT_EDITOR_SEEN), "1.1.0"));
+    CHECK(!strcmp(options_string(OPT_SKIP_VERSION), "0.9.9"));
     CHECK(options_bool(OPT_CHECK_UPDATES) == 0 && has_one_comment(get(), OPT_SKIP_VERSION));
 
     /* 5c. changing_rules (0.6.0 slice 11): on by default, off when the file says so. A bad word keeps on. */
