@@ -208,6 +208,10 @@ _Avoid_: loading screen
 The file `schema.json` in the game folder of each download from 0.8.3. It lists every record and save part that the game describes, with field names, offsets, sizes, types, the table that each link points to, and a schema version. tools/schema/make_schema.c makes it from the record tables of the hand port, and the ctest schema_file fails when the shipped copy `packaging/schema.json` differs.
 _Avoid_: schema (alone), format file, data map
 
+**Link field**:
+A field of a record in the schema file that holds the row of a record in another table, or -1 for none. The game turns it into a pointer when it loads.
+_Avoid_: pointer (in a file), reference, foreign key
+
 **Bosman Editor**:
 The separate app that reads saves and databases through the schema file. It has its own repo, version and downloads.
 _Avoid_: the editor (alone), CM Scout, cm0102ed

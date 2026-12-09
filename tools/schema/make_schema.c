@@ -14,11 +14,20 @@
  *   make_schema --self-test      exit 1 when a layout does not cover its
  *                                record once, in order, or the staff file
  *                                form differs from the loader's conversion
+ *   make_schema --dump-database <data folder> <out folder>
+ *                                load the database files with the hand
+ *                                port's loader (database_read, before the id
+ *                                pass) and write each table's rows in the
+ *                                original's layout, for tests/schema/
+ *                                database_check.py
  *
- * A change of any layout, name or list changes the file. A change that an
- * app of schema version 1 cannot read (a field moved, renamed or removed, a
- * new type) needs SCHEMA_VERSION + 1. A new field over unknown bytes, a new
- * record or a new part keeps the version.
+ * Versions: an app of schema version n reads every file of version n. So a
+ * change to anything that a released file of the same version holds (a
+ * field's name, offset, size, type, count or target, a table, a part, a rule)
+ * needs SCHEMA_VERSION + 1, and naming unknown bytes is such a change: it
+ * removes an unknown_* field. Only new keys, records, tables and parts keep
+ * the version. tests/schema/version_check.py enforces this against the
+ * released files in tests/schema/released/.
  */
 #include "database.h"
 
@@ -75,19 +84,23 @@ static const struct {
     s32 ids[2];
     const char *save_record;  /* NULL: no known save part (slice 3) */
     const char *parts[2];
+    const char *note;
 } tables[] = {
     {"club", "club", {DB_CLUB, DB_NAT_CLUB}, "club", {"club.dat", "nat_club.dat"}},
     {"colour", "colour", {DB_COLOUR, NONE}, "colour", {"colour.dat"}},
     {"continent", "continent", {DB_CONTINENT, NONE}, "continent", {"continent.dat"}},
     {"nation", "nation", {DB_NATION, NONE}, "nation", {"nation.dat"}},
     {"stadium", "stadium", {DB_STADIUM, NONE}, "stadium", {"stadium.dat"}},
-    {"staff", "staff_file", {DB_STAFF, NONE}, "staff", {"staff.dat"}},
+    {"staff", "staff_file", {DB_STAFF, NONE}, "staff", {"staff.dat"},
+     "The database holds the 157-byte staff_file form, the save the 110-byte staff form that "
+     "the load makes from it (0x52caa1)."},
     {"official", "official", {DB_OFFICIAL, NONE}, "official", {"officials.dat"}},
     {"non_player", "non_player", {DB_NON_PLAYER, NONE}, "non_player", {"nonplayer.dat"}},
     {"player", "player", {DB_PLAYER, NONE}, "player", {"player.dat"}},
     {"staff_comp", "staff_comp", {DB_STAFF_COMP, NONE}, "staff_comp", {"staff_comp.dat"}},
     {"club_comp", "club_comp", {DB_CLUB_COMP, DB_NATION_COMP}, "club_comp",
-     {"club_comp.dat", "nation_comp.dat"}},
+     {"club_comp.dat", "nation_comp.dat"},
+     "In a save, nation_comp.dat holds the nation comps and then the 127 reserve rows."},
     {"first_name", "name", {DB_FIRST_NAME, NONE}, "name", {"first_names.dat"}},
     {"second_name", "name", {DB_SECOND_NAME, NONE}, "name", {"second_names.dat"}},
     {"common_name", "name", {DB_COMMON_NAME, NONE}, "name", {"common_names.dat"}},
@@ -96,7 +109,10 @@ static const struct {
     {"comp_history", "comp_history", {DB_COMP_HISTORY, DB_NATION_COMP_HISTORY}, "comp_history",
      {"club_comp_history.dat", "nation_comp_history.dat"}},
     {"city", "city", {DB_CITY, NONE}, "city", {"city.dat"}},
-    {"preferences", NULL, {NONE, NONE}, NULL, {NULL}},
+    {"preferences", NULL, {NONE, NONE}, NULL, {NULL},
+     "The load builds it: row n holds preferences_clubs and preferences_staff of staff_file "
+     "record n of the database (0x52caa1), and staff row n links to it. The save part "
+     "Preferences.dat is not described yet."},
 };
 
 #define COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
@@ -182,17 +198,20 @@ static void write_schema(void)
     put("    \"s16\": {\"size\": 2},\n    \"u16\": {\"size\": 2},\n");
     put("    \"s32\": {\"size\": 4},\n    \"u32\": {\"size\": 4},\n");
     put("    \"f64\": {\"size\": 8, \"note\": \"IEEE 754 double\"},\n");
-    put("    \"text\": {\"size\": 1, \"note\": \"the text ends at the first 0 byte; the field size "
-        "counts it, and the bytes after it are not text\"},\n");
+    put("    \"text\": {\"size\": 1, \"note\": \"the text ends at the first 0 byte, and the bytes "
+        "after it are not text. A text with no 0 byte fills the field (saves hold such competition "
+        "names). An app writes a 0 byte after a text shorter than the field\"},\n");
     put("    \"date\": {\"size\": 8, \"parts\": [\n");
     put("      {\"name\": \"day\", \"offset\": 0, \"type\": \"s16\", \"note\": \"day of the year, "
         "0 for 1 January\"},\n");
     put("      {\"name\": \"year\", \"offset\": 2, \"type\": \"u16\"},\n");
     put("      {\"name\": \"leap\", \"offset\": 4, \"type\": \"u32\", \"note\": \"not 0 in a leap "
         "year\"}\n    ]},\n");
-    put("    \"link\": {\"size\": 4, \"note\": \"s32: the row of a record in the target table, "
-        "counted from the first row of its first part. -1, or a row past the end of the table, "
-        "means no record. A field of count n holds n links\"}\n");
+    put("    \"link\": {\"size\": 4, \"note\": \"s32: the row of a record in the target table. The "
+        "rows of a table are the records of its parts, in the order listed, counted from 0. -1 "
+        "means no record. An app writes only -1 or a row. Other values are in some files; the "
+        "game keeps some of them and drops others, so an app reads them as no record and leaves "
+        "them as they are. A field of count n holds n links\"}\n");
     put("  },\n");
 
     put("  \"records\": {\n");
@@ -201,7 +220,9 @@ static void write_schema(void)
 
     put("  \"tables\": {\n");
     for (s32 t = 0; t < COUNT(tables); t++) {
-        put("    \"%s\": {\n      \"database\": ", tables[t].name);
+        put("    \"%s\": {\n", tables[t].name);
+        if (tables[t].note) put("      \"note\": \"%s\",\n", tables[t].note);
+        put("      \"database\": ");
         if (tables[t].file_record) {
             put("{\"record\": \"%s\", \"table_ids\": [%d", tables[t].file_record, tables[t].ids[0]);
             if (tables[t].ids[1] != NONE) put(", %d", tables[t].ids[1]);
@@ -222,14 +243,20 @@ static void write_schema(void)
     put("  },\n");
 
     put("  \"database\": {\n");
-    put("    \"note\": \"index.dat lists each table: its file, the byte offset of its first record, "
-        "the count and the format. A table id below names the record of each format listed.\",\n");
+    put("    \"note\": \"index.dat lists the tables: for each, its file, the byte offset of its first "
+        "record, the count, the table id and the format. Each table id is in at most one entry. "
+        "The records of a table id have the record layout below when its format is one of those "
+        "listed. A table's rows are the records of its table ids in the order of the tables "
+        "above.\",\n");
     put("    \"index_file\": \"index.dat\",\n");
     put("    \"index_header\": {\"size\": 8, \"fields\": [\n");
-    put("      {\"name\": \"unknown_0\", \"offset\": 0, \"size\": 4, \"type\": \"s32\", "
-        "\"count\": 1},\n");
-    put("      {\"name\": \"unknown_4\", \"offset\": 4, \"size\": 4, \"type\": \"s32\", "
-        "\"count\": 1}\n    ]},\n");
+    put("      {\"name\": \"reserve_nation_comps\", \"offset\": 0, \"size\": 4, \"type\": \"s32\", "
+        "\"count\": 1, \"note\": \"above 0: the entry of table id 16 is followed by this many more "
+        "club_comp records, which go to the reserve rows at the end of the club_comp table "
+        "(0x52bbd4)\"},\n");
+    put("      {\"name\": \"manager_rows\", \"offset\": 4, \"size\": 4, \"type\": \"s32\", "
+        "\"count\": 1, \"note\": \"the manager rows that the staff table already holds; the load adds "
+        "16 less this many (0x52898d)\"}\n    ]},\n");
     put("    \"index_entries\": %d,\n", DB_INDEX_ENTRIES);
     put("    \"index_entry\": {\"size\": %d, \"fields\": [\n", (s32)0x43);
     put("      {\"name\": \"file\", \"offset\": 0, \"size\": 51, \"type\": \"text\", \"count\": 1},\n");
@@ -281,7 +308,7 @@ static void write_schema(void)
         "0x81 or more is followed by one byte that comes b - 0x80 times\",\n");
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
         "BEPARTS1, a u32 count, then for each part a u32 name length, the name, a u32 size and "
-        "the bytes. The parts in the tables above are never merged.\"\n");
+        "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\"\n");
     put("  }\n");
     put("}\n");
 }
@@ -419,8 +446,49 @@ static char *read_file(const char *path, size_t *len)
     return buf;
 }
 
+/* The tables as the hand port's loader reads them, before the id pass: each
+   link holds the value of the file. tables.tsv: table id, rows, record size;
+   <table id>.bin: the rows in the original's layout. */
+static int dump_database(const char *data, const char *dir)
+{
+    char path[1200];
+    FILE *list;
+
+    if (!database_read(data)) {
+        printf("FAIL  the hand port's loader cannot read %s\n", data);
+        return 1;
+    }
+    snprintf(path, sizeof(path), "%s/tables.tsv", dir);
+    list = fopen(path, "w");
+    if (!list) {
+        printf("FAIL  cannot write %s\n", path);
+        return 1;
+    }
+    for (s32 table = 0; table < DB_TABLE_IDS; table++) {
+        s32 rows = 0, size = 0;
+        u8 *bytes;
+        FILE *f;
+
+        if (database_table_info(table, &rows, &size, NULL, 0) < 0) continue;
+        fprintf(list, "%d\t%d\t%d\n", table, rows, size);
+        bytes = malloc((size_t)(rows > 0 ? rows : 1) * (size_t)size);
+        if (!bytes) return 1;
+        for (s32 r = 0; r < rows; r++) database_record_bytes(table, r, bytes + (size_t)r * size);
+        snprintf(path, sizeof(path), "%s/%d.bin", dir, table);
+        f = fopen(path, "wb");
+        if (!f || fwrite(bytes, (size_t)size, (size_t)rows, f) != (size_t)rows || fclose(f) != 0) {
+            printf("FAIL  cannot write %s\n", path);
+            return 1;
+        }
+        free(bytes);
+    }
+    fclose(list);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 4 && strcmp(argv[1], "--dump-database") == 0) return dump_database(argv[2], argv[3]);
     if (argc == 2 && strcmp(argv[1], "--self-test") == 0) {
         s32 bad = check_layouts() + check_staff_file();
         printf("%s: %d layouts, %d failures\n", bad ? "FAIL" : "PASS", COUNT(records), bad);

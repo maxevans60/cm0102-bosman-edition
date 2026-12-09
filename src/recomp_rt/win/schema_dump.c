@@ -1,19 +1,22 @@
 /* Table dump for the check of the schema file (Bosman Editor slice 1, tests/schema/save_check.py). Test runs only:
- * without RECOMP_SCHEMA_DUMP the entry point returns 0 at once and changes nothing. It only reads the game's memory.
+ * without RECOMP_SCHEMA_DUMP the entry point returns at once and changes nothing. It only reads the game's memory.
  *
- * RECOMP_SCHEMA_DUMP=<folder>: at the first human turn (testrun.c), so after the load of a save by load_game_data
- * 0x82a9c0, the runtime writes for each table of the database the bytes of its rows as the game holds them, then the
- * program ends with code 0. The check reads the same save through schema.json and compares the two.
+ * RECOMP_SCHEMA_DUMP=<folder>: when the original's load of a save, load_game_data 0x82a9c0, returns with success
+ * (season.c load_game, before the repairs of the Bosman Edition that follow it), the runtime writes for each table of
+ * the database the bytes of its rows as the load left them, then the program ends with code 0. The check reads the
+ * same save through schema.json and compares the two.
  *   tables.tsv    name, the address of the first row, the row count, the record size (one line per table pointer
  *                 below; the pointers into a shared array, the national clubs, the nation comps and the nation comp
  *                 history, have lines of their own with the same bytes file as their array)
- *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address) or
- *                 an id, as the id pass resolve_database_indexes 0x5315a0 left it.
+ *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address), 0
+ *                 or an id, as the load left it.
  *   done.txt      written last.
  * The pointers and counts are the globals of include/database.h (DAT_00ae23a4 and the rest), which the original's load
  * sets for a save as for a new game. */
 #include "win.h"
 #include "../host.h"
+
+#include <SDL.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -57,16 +60,11 @@ static FILE *open_in(const char *dir, const char *name, const char *mode)
     return f;
 }
 
-/* 1 when the dump is written (the caller ends the program), else 0. */
-int schema_dump_turn(void)
+static void write_dump(const char *dir)
 {
-    static int done;
-    const char *dir = getenv("RECOMP_SCHEMA_DUMP");
-    if (done || !dir || !*dir) return 0;
-    done = 1;
     host_mkdir(dir);
     FILE *list = open_in(dir, "tables.tsv", "w");
-    if (!list) return 1;
+    if (!list) return;
     fprintf(list, "name\taddress\tcount\tsize\tbytes\n");
     for (size_t i = 0; i < sizeof tables / sizeof tables[0]; i++) {
         uint32_t base = rd32(g_mem, tables[i].table);
@@ -88,5 +86,15 @@ int schema_dump_turn(void)
         fclose(f);
     }
     fprintf(stderr, "recomp: schema dump written to %s\n", dir);
-    return 1;
+}
+
+/* Without RECOMP_SCHEMA_DUMP it returns at once. With it, it writes the dump and ends the program. */
+void schema_dump_loaded(void)
+{
+    const char *dir = getenv("RECOMP_SCHEMA_DUMP");
+    if (!dir || !*dir) return;
+    write_dump(dir);
+    if (rt_on_fatal) rt_on_fatal();
+    SDL_Quit();
+    exit(0);
 }

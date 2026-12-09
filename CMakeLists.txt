@@ -113,9 +113,11 @@ target_include_directories(port_driver PRIVATE include ${SDL2_INCLUDE_DIRS})
 target_link_libraries(port_driver PRIVATE ${SDL2_LIBRARIES})
 
 # The schema file of Bosman Editor (tools/schema/make_schema.c, GLOSSARY.md "Schema file"): made from the record
-# tables of the hand port's database.c, with the hand port's code. The build writes build/schema.json. The shipped copy is
-# packaging/schema.json, which the release puts in the game folder of each download: the test schema_file fails
-# when it differs from the tables, and the target schema_update writes it. A cross build cannot run the tool.
+# tables of the hand port's database.c, with the hand port's code. The build writes build/schema.json. The shipped
+# copy is packaging/schema.json, which the release puts in the game folder of each download: the test schema_file
+# fails when it differs from the tables, and the target schema_update writes it. schema_version: the file keeps the
+# promises of the released versions (tests/schema/released). schema_database: the data sets of the game folder read
+# through the schema, against the hand port's loader (skips without them). A cross build cannot run the tool.
 if(NOT CMAKE_CROSSCOMPILING)
     get_target_property(MAKE_SCHEMA_SOURCES port_driver SOURCES)
     list(FILTER MAKE_SCHEMA_SOURCES EXCLUDE REGEX "^tests/")
@@ -135,6 +137,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     enable_testing()
     add_test(NAME schema_layouts COMMAND make_schema --self-test)
     add_test(NAME schema_file COMMAND make_schema --check "${CMAKE_SOURCE_DIR}/packaging/schema.json")
+    add_test(NAME schema_version COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/version_check.py")
 endif()
 
 if(APPLE)
@@ -981,6 +984,13 @@ foreach(level RANGE 6)
     endif()
 endforeach()
 set(CM0102_EXE "${CM0102_EXE_DEFAULT}" CACHE FILEPATH "The player's cm0102.exe")
+if(TARGET make_schema)                  # schema_database (see make_schema above): the data sets of the game folder
+    get_filename_component(SCHEMA_GAME_DIR "${CM0102_EXE}" DIRECTORY)
+    add_test(NAME schema_database COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/database_check.py"
+        $<TARGET_FILE:make_schema> "${SCHEMA_GAME_DIR}/Data" "${SCHEMA_GAME_DIR}/Data-3.9.60"
+        "${SCHEMA_GAME_DIR}/Data-3.9.65")
+    set_tests_properties(schema_database PROPERTIES SKIP_RETURN_CODE 77)
+endif()
 if(EXISTS "$ENV{HOME}/.venvs/cm0102/bin/python")
     set(RECOMP_PYTHON_DEFAULT "$ENV{HOME}/.venvs/cm0102/bin/python")
 else()
@@ -1077,14 +1087,16 @@ if(EXISTS "${CM0102_EXE}")
     # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
     # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
-    # The schema file against the game's own load of a save (Bosman Editor slice 1): the save of the 0.8.3 OFC work
-    # (run-logs/083-ofc/cp-2008.sav copied to test-fixtures, a 2008 game) read through packaging/schema.json, compared with the tables
-    # that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP). Skips (77) when the save is missing.
-    set(CM0102_SCHEMA_SAVE "/Users/max/Projects/cm0102/test-fixtures/schema-cp-2008.sav" CACHE FILEPATH
-        "Save for the test schema_save")
+    # The schema file against the game's own load of a save (Bosman Editor slice 1): a 2008 checkpoint of the 0.8.3 OFC
+    # work (run-logs/083-ofc/cp-2008.sav and its .shapes, as schema-cp-2008.sav in the test fixtures folder) read
+    # through packaging/schema.json, compared with the tables that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP),
+    # and start.sav. Skips (77) when the save is missing.
     add_test(NAME schema_save COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
-        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" "${CM0102_SCHEMA_SAVE}")
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" schema-cp-2008.sav)
     set_tests_properties(schema_save PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    add_test(NAME schema_save_start COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" start.sav)
+    set_tests_properties(schema_save_start PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
         "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")

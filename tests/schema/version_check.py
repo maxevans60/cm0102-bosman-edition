@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""The schema file keeps every promise of its version (Bosman Editor slice 1, tools/schema/make_schema.c).
+
+Usage:
+    python3 tests/schema/version_check.py [<schema.json>]
+
+An app of schema version n reads every file of version n. tests/schema/released/ holds the schema file of each release
+that shipped a new version (schema-v1.json: the file of 0.8.3; until 0.8.3 is published, a change to
+packaging/schema.json may copy it there). When the checked file (default packaging/schema.json)
+has the version of a released file, everything in the released file must be in it unchanged: each key, each record
+with all its fields in order, each table, each table id and each part. New keys, records, tables and parts may be
+added. Any other change needs SCHEMA_VERSION + 1 in make_schema.c and a new file in tests/schema/released/ when that
+version ships. A version below the highest released one fails. Exit code 0 when the file keeps its promises, else 1.
+"""
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
+
+
+def contained(old, new, path, problems):
+    """Every part of old is in new, unchanged. A dict may gain keys; a list and a value must be equal."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        for k, v in old.items():
+            if k not in new:
+                problems.append(f"{path}.{k} is missing")
+            else:
+                contained(v, new[k], f"{path}.{k}", problems)
+    elif old != new:
+        problems.append(f"{path} changed: {json.dumps(old)[:120]} became {json.dumps(new)[:120]}")
+
+
+def main(argv):
+    path = argv[1] if len(argv) > 1 else os.path.join(REPO, "packaging", "schema.json")
+    new = json.load(open(path))
+    released = {}
+    for f in glob.glob(os.path.join(HERE, "released", "schema-v*.json")):
+        old = json.load(open(f))
+        released[old["schema_version"]] = (f, old)
+    if not released:
+        print("FAIL  no released schema file in tests/schema/released")
+        return 1
+    version = new.get("schema_version")
+    if version < max(released):
+        print(f"FAIL  {path} has version {version}, below the released version {max(released)}")
+        return 1
+    if version not in released:
+        print(f"PASS  {path} is version {version}, which no release has shipped yet")
+        return 0
+    f, old = released[version]
+    problems = []
+    contained(old, new, "schema", problems)
+    for p in problems[:20]:
+        print(f"FAIL  {p}")
+    if problems:
+        print(f"FAIL  {path} breaks version {version} ({os.path.basename(f)}): raise SCHEMA_VERSION in "
+              f"tools/schema/make_schema.c, or keep the released fields")
+        return 1
+    print(f"PASS  {path} keeps every promise of version {version} ({os.path.basename(f)})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

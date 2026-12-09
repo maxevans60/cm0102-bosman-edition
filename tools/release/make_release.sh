@@ -158,9 +158,12 @@ for t in real_players real_player_clubs real_player_nations; do
     cp "$REPO/docs/research/real-players-0.8.0/$t.tsv" "$STAGE/Seasons/$t.tsv"
 done
 # The schema file of Bosman Editor (GLOSSARY.md "Schema file", tools/schema/make_schema.c): in the game folder of all
-# three downloads. The ctest schema_file proves it matches the record tables of this checkout.
-python3 -I -c 'import json, sys; sys.exit(json.load(open(sys.argv[1])).get("schema_version") != 1)' \
-    "$REPO/packaging/schema.json" || { echo "make_release.sh: packaging/schema.json is not a schema file of version 1." >&2; exit 1; }
+# three downloads. It must match the record tables of this checkout and keep the promises of its version.
+cmake --build "$REPO/build" --target make_schema >/dev/null
+"$REPO/build/make_schema" --check "$REPO/packaging/schema.json" ||
+    { echo "make_release.sh: packaging/schema.json differs from the record tables (target schema_update)." >&2; exit 1; }
+python3 -I "$REPO/tests/schema/version_check.py" "$REPO/packaging/schema.json" ||
+    { echo "make_release.sh: packaging/schema.json breaks its schema version (above)." >&2; exit 1; }
 cp "$REPO/packaging/schema.json" "$STAGE/schema.json"
 GAME="$STAGE"
 MANIFEST="$OUT/manifest-download.tsv"

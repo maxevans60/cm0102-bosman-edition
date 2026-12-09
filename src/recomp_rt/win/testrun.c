@@ -58,7 +58,6 @@ void testrun_save_in(int days)
 void o_005cde40(void);
 void progress_log_end(void);
 void fork_turn(void);              /* RECOMP_FORK, RECOMP_RESEED (fork.c) */
-int schema_dump_turn(void);        /* RECOMP_SCHEMA_DUMP (schema_dump.c): 1 when the dump is written */
 
 /* RECOMP_SCREEN_LOG: a line with the game date at a human turn 7 or more game days after the last such line. The
  * screen log (waits.c) prints a line only when the screen changes, and the stall check of the test runs reads the
@@ -80,11 +79,6 @@ static void date_log_turn(void)
 RT_WRAP(005cde40, human_turn)
 {
     progress_log_end();            /* RECOMP_PROGRESS_LOG (display.c): the time of the last progress text */
-    if (schema_dump_turn()) {      /* RECOMP_SCHEMA_DUMP: the tables as the load left them, then the end */
-        if (rt_on_fatal) rt_on_fatal();
-        SDL_Quit();
-        exit(0);
-    }
     date_log_turn();
     checks_turn();                 /* RECOMP_CHECKS (checks.c, track H4): read only */
     holiday_next_turn();

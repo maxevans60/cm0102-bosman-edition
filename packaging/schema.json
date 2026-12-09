@@ -11,13 +11,13 @@
     "s32": {"size": 4},
     "u32": {"size": 4},
     "f64": {"size": 8, "note": "IEEE 754 double"},
-    "text": {"size": 1, "note": "the text ends at the first 0 byte; the field size counts it, and the bytes after it are not text"},
+    "text": {"size": 1, "note": "the text ends at the first 0 byte, and the bytes after it are not text. A text with no 0 byte fills the field (saves hold such competition names). An app writes a 0 byte after a text shorter than the field"},
     "date": {"size": 8, "parts": [
       {"name": "day", "offset": 0, "type": "s16", "note": "day of the year, 0 for 1 January"},
       {"name": "year", "offset": 2, "type": "u16"},
       {"name": "leap", "offset": 4, "type": "u32", "note": "not 0 in a leap year"}
     ]},
-    "link": {"size": 4, "note": "s32: the row of a record in the target table, counted from the first row of its first part. -1, or a row past the end of the table, means no record. A field of count n holds n links"}
+    "link": {"size": 4, "note": "s32: the row of a record in the target table. The rows of a table are the records of its parts, in the order listed, counted from 0. -1 means no record. An app writes only -1 or a row. Other values are in some files; the game keeps some of them and drops others, so an app reads them as no record and leaves them as they are. A field of count n holds n links"}
   },
   "records": {
     "club": {
@@ -325,6 +325,7 @@
       "save": {"record": "stadium", "parts": ["stadium.dat"]}
     },
     "staff": {
+      "note": "The database holds the 157-byte staff_file form, the save the 110-byte staff form that the load makes from it (0x52caa1).",
       "database": {"record": "staff_file", "table_ids": [6]},
       "save": {"record": "staff", "parts": ["staff.dat"]}
     },
@@ -345,6 +346,7 @@
       "save": {"record": "staff_comp", "parts": ["staff_comp.dat"]}
     },
     "club_comp": {
+      "note": "In a save, nation_comp.dat holds the nation comps and then the 127 reserve rows.",
       "database": {"record": "club_comp", "table_ids": [12, 16]},
       "save": {"record": "club_comp", "parts": ["club_comp.dat", "nation_comp.dat"]}
     },
@@ -377,16 +379,17 @@
       "save": {"record": "city", "parts": ["city.dat"]}
     },
     "preferences": {
+      "note": "The load builds it: row n holds preferences_clubs and preferences_staff of staff_file record n of the database (0x52caa1), and staff row n links to it. The save part Preferences.dat is not described yet.",
       "database": null,
       "save": null
     }
   },
   "database": {
-    "note": "index.dat lists each table: its file, the byte offset of its first record, the count and the format. A table id below names the record of each format listed.",
+    "note": "index.dat lists the tables: for each, its file, the byte offset of its first record, the count, the table id and the format. Each table id is in at most one entry. The records of a table id have the record layout below when its format is one of those listed. A table's rows are the records of its table ids in the order of the tables above.",
     "index_file": "index.dat",
     "index_header": {"size": 8, "fields": [
-      {"name": "unknown_0", "offset": 0, "size": 4, "type": "s32", "count": 1},
-      {"name": "unknown_4", "offset": 4, "size": 4, "type": "s32", "count": 1}
+      {"name": "reserve_nation_comps", "offset": 0, "size": 4, "type": "s32", "count": 1, "note": "above 0: the entry of table id 16 is followed by this many more club_comp records, which go to the reserve rows at the end of the club_comp table (0x52bbd4)"},
+      {"name": "manager_rows", "offset": 4, "size": 4, "type": "s32", "count": 1, "note": "the manager rows that the staff table already holds; the load adds 16 less this many (0x52898d)"}
     ]},
     "index_entries": 22,
     "index_entry": {"size": 67, "fields": [
@@ -438,6 +441,6 @@
     "stored_versions": [1, 3],
     "compressed_versions": [2, 4],
     "compression": "run length, part by part: a byte below 0x81 is itself; a byte b of 0x81 or more is followed by one byte that comes b - 0x80 times",
-    "merged_parts": "a part whose name ends in .parts holds other parts: the 8 bytes BEPARTS1, a u32 count, then for each part a u32 name length, the name, a u32 size and the bytes. The parts in the tables above are never merged."
+    "merged_parts": "a part whose name ends in .parts holds other parts: the 8 bytes BEPARTS1, a u32 count, then for each part a u32 name length, the name, a u32 size and the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above."
   }
 }

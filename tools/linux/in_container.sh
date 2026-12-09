@@ -118,8 +118,6 @@ bad += [p for p in want if p in have and (os.path.getsize(have[p]) != want[p][1]
 if bad:
     print("check: files differ from the manifest:", bad[:10]); sys.exit(1)
 print("check: %d game files match the manifest" % len(want))
-if "schema.json" in want:
-    print("check: the game folder holds the schema file schema.json")
 PY
 ls -la "/out/$NAME"
 
