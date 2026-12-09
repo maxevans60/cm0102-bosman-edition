@@ -171,6 +171,7 @@ def read_report(path, clubs=None):
     seasons, comps = [], []
     UEFA_LINES.clear()
     FORMAT_LINES.clear()
+    NOTE_LINES.clear()
     with open(path, encoding="latin-1") as f:
         lines = f.read().split("\n")
     if not lines or not lines[0].startswith("#bosman-rules-report\t2"):
@@ -193,6 +194,9 @@ def read_report(path, clubs=None):
                                "winner": cells[10] if len(cells) > 10 else "-"})
         elif cells[0] == "formatlost":                  # 0.7.4 slice 1: shape notes or keys that the game lost
             FORMAT_LINES.append({"lost": line})
+        elif cells[0] == "formatnote" and len(cells) == 7:   # F379: the key of a noted season of a cup or comp
+            NOTE_LINES.append({"season": int(cells[1]), "phase": cells[2], "slot": cells[3], "file": cells[4],
+                               "noted": int(cells[5]), "key": cells[6]})
         elif cells[0] == "format" and len(cells) == 7:   # 0.7.4 slice 1: the shape key that the game built
             FORMAT_LINES.append({"season": int(cells[1]), "phase": cells[2], "slot": cells[3], "file": cells[4],
                                  "year": int(cells[5]), "key": cells[6]})
@@ -404,11 +408,43 @@ def not_played(r):
 
 # 0.7.4 slice 22: the leagues of a short calendar move play two seasons of one edition (season_calendar_move.h): the
 # season of 2026 (row 2025/26) and the season 2026/27 of Japan are both edition 2026.
-REPEATED_EDITIONS = {("jap_j1", 2026), ("jap_j2", 2026)}
+# F443: three more editions that two seasons of the report both show, each played once (checked in the
+# 0.8.3 turbo chain, run-logs/083-fmt-new):
+# - Argentina 2016: the 2016 transition tournament (16 clubs, in the game's season 2015) and the 2016/17 season (season
+#   2016) both hold edition 2016 (rows arg-usa-16 and arg-usa-43; a continuous 2001 game of 0.8.2 has the same lines);
+# - Russia 2011: the long 2011/12 season of two rows (rus-tur-10 and rus-tur-11, March 2011 to May 2012) is one edition
+#   across the seasons 2010 and 2011; the next edition is set up in 2012;
+# - Finland 2019: the 2020 season began on 1 July 2020 (the pandemic), after the end line of 1 June 2020, so that line
+#   still holds edition 2019. The edition 2019 played once (27 matches a club).
+REPEATED_EDITIONS = {("jap_j1", 2026), ("jap_j2", 2026), ("arg_prm", 2016), ("arg_second", 2016), ("rus_prm", 2011),
+                     ("rus_first", 2011), ("fin_prm", 2019), ("fin_first", 2019)}
 
 # The calendar-year leagues whose start report (1 August) is not read by league_stalls: they hold the year before at
 # 1 August and move on by the end of the season (run 8b, 2019 start: arg_prm 2020 at the 2021/22 start, 2021 at its end).
 CALENDAR_START_FILES = {"arg_prm", "arg_second"}
+
+
+# F387: a draw that the game could not make. The club chains and the cup forms print
+# "recomp: <module>: <file> <year>: FAILED (<why>), the cup ends" (season_club_chain_game.c and
+# season_cup_forms_game.c, failed). The game runs on, so no box, exit code or stall shows it. Every verdict of a run
+# reads these lines.
+FAILED_LINE = re.compile(r"^recomp: ([^:]+): (.*\bFAILED \(.*)$")
+
+
+def failed_lines(log):
+    """The FAILED lines of a log file, in file order. A log that is not there gives none."""
+    try:
+        with open(log, encoding="latin-1") as f:
+            return [line.rstrip("\n") for line in f if "FAILED (" in line and FAILED_LINE.match(line.rstrip("\n"))]
+    except OSError:
+        return []
+
+
+def league_advance(reports):
+    """--league-advance: the league stalls of the reports, and the FAILED lines of the stderr.txt beside each one."""
+    comps = [c for path in reports for c in read_report(path)[1]]
+    logs = dict.fromkeys(os.path.join(os.path.dirname(os.path.abspath(p)), "stderr.txt") for p in reports)
+    return league_stalls(comps) + [f"{log}: {line}" for log in logs for line in failed_lines(log)]
 
 
 def league_stalls(comps, rows=None):
@@ -416,7 +452,7 @@ def league_stalls(comps, rows=None):
     comp lines of one or more reports, the legs of a soak in leg order. A division is a file of a table row with a
     numbered tier. Each object (its slot) holds a year at the end of each season (1 June). It must be later than at
     the end of the season before, unless the object waits for a later edition (its year is after the season). The
-    first value of a season is kept, because a loaded leg writes the state at the load under the season of the save.
+    first value of a season is kept (a report from before F389 has a loaded leg's state under the season before).
     A season with a start report (1 August) and no end report (the last season of a run that ends before June) is
     checked at its start, but only for an object that holds the season's own year at two or more other season starts
     of the run, and at all of them. Argentina's leagues move on around 1 August (some starts hold the year before),
@@ -1014,6 +1050,7 @@ def stuck_leagues(table, by_season_file, held_seasons, nations):
 
 
 BELOW_ACCEPTED = {}      # row id: True when no_division_below accepted it (the last format_check)
+NOTE_LINES = []         # F379: the formatnote lines of the last report read (the keys of noted seasons)
 LATE_NOT_COMPARED = []  # F378: rows of a cup of the cup forms whose edition draws its last step after the run ends
 
 
@@ -1033,6 +1070,45 @@ def cup_form_last_day(file, edition):
     year = edition + 1 if day.endswith("+") else edition
     d, m = (int(x) for x in day.rstrip("+").split(".")[:2])
     return f"{year:04d}-{m:02d}-{d:02d}"
+
+
+def form_shift(file, edition):
+    """The shift of the cup-forms row of an edition (new_cup_forms.tsv): edition E plays the rules row E - shift."""
+    shift = 0
+    for f, first, sh, _, _ in make_format_table.make_new_cup_forms.rows():
+        if f == file and first <= edition:
+            shift = sh
+    return shift
+
+
+def last_unfinished(dates, line, file, edition):
+    """F378: 1 when line is the run's last report, its key has no form, and the form of the edition (a cup of the cup
+    forms) has its last match day after that report: the run ends before the draw that notes the key."""
+    last = max(dates, key=lambda k: (k[0], k[1] == "end"), default=None)
+    if not last or (line["season"], line["phase"]) != last or "form:" in line["key"]:
+        return False
+    end = cup_form_last_day(file, edition)
+    return bool(end and dates.get(last) and end > dates[last])
+
+
+def noted_line(slot, file, row_season):
+    """F379: the formatnote line of the last report that holds the notes of a row's season for this object, or None.
+    A cup or other competition notes its key under the season of the rules row that its edition plays (season_shape.h),
+    and the key is complete only once the edition has drawn the steps that note it; the last report that holds that
+    season's notes has the most of it (a later edition drops or replaces only its own)."""
+    found = None
+    for n in NOTE_LINES:
+        if n["slot"] == slot and n["file"] == file and n["noted"] == row_season:
+            found = n
+    return found
+
+
+def earlier_edition(keys, note, slot, edition):
+    """True when the object held an edition before `edition` at the report of a formatnote line. The set-up of an
+    edition drops the form notes of both its seasons (season_cup_forms_game.c), and for a cup with shift 1 one of
+    them is the season of the edition before."""
+    line = keys.get((note["season"], note["phase"], slot))
+    return line is not None and 1900 <= line["year"] < edition
 
 
 def cup_form_line(keys, dates, season, slot, file, line):
@@ -1060,28 +1136,149 @@ def cup_form_line(keys, dates, season, slot, file, line):
     return best
 
 
+# F380: the reserve sides of the Segunda Liga in the real season of a Taça da Liga row, which cannot enter the cup
+# (Liga Portugal 2: Benfica B and Porto B in 2019/20, 2021/22 and 2023/24; en.wikipedia.org 2019-20 LigaPro,
+# 2021-22 Liga Portugal 2, 2023-24 Liga Portugal 2; 2007/08: the 16 first-round clubs of en.wikipedia.org 2007-08 Taca da
+# Liga were all first teams, and the base data keeps Porto B in the division). A game that keeps more of them in the division has a shorter step.
+REAL_RESERVES = {("new_por_lge_cup", "por_second", 2007): 0,      # F482: the 16 first-round clubs of 2007/08 were all first teams
+                 ("new_por_lge_cup", "por_second", 2019): 2, ("new_por_lge_cup", "por_second", 2021): 2,
+                 ("new_por_lge_cup", "por_second", 2023): 2}
+RESERVES_WHY = "a step short by exactly the reserve sides of the Segunda Liga above the real count (F380)"
+
+
+REGION_KEPT = {"bra_reg_central": 15}      # the clubs of the original region object (F475)
+STATE_SHORT_WHY = "the database holds fewer clubs of the state than the row: the form of 0.7.3 (F415)"
+
+
+def state_short(rid, file, season, game, comps):
+    """F415: 1 for a Brazilian state championship row of a real form (make_bra_formats.keys) that the game played in the
+    form of 0.7.3 because the data holds fewer clubs of the state than the row (season_bra_champ.c form_rules): the
+    game's key has no form and the edition holds fewer clubs than the row."""
+    row = make_format_table.BRA_KEYS.get(rid)
+    if not row or "form:" in game:
+        return False
+    # F475 to F478: a new object (the Acriano of 2001/02) has no start line in its first season: its end line counts too.
+    held = [c["clubs"] for c in comps if c["season"] == season and c["file"] == file]
+    if not held:
+        return False
+    # F475 to F477: the Mato-Grossense is the original's region object (BraRegCentral, 15 clubs of several states) while the
+    # database holds fewer than 4 clubs of Mato Grosso (season_bra_states.c: "too few clubs of MT for its format"). The
+    # object then keeps the region's clubs, so its count is the region's, not the state's. A state with 4 or more clubs
+    # has its own count (season_bra_states.c plan), so only the count of the region itself shows the kept region.
+    return max(held) < row[2] or (file in REGION_KEPT and all(h == REGION_KEPT[file] for h in held) and row[2] < REGION_KEPT[file])
+
+
+def reserves_short(file, season, want, game, comps, clubs):
+    """F380: 1 when the game's key of a Taça da Liga row differs from the table's only by a short first step ("n/K12",
+    the step that takes its clubs from the source division; F390), and the clubs missing from it are exactly the reserve sides (names ending " B", which the cup leaves out) of the
+    source division at the season's start above the real count (REAL_RESERVES). Read from the report's club lines."""
+    keyed = [k for k in REAL_RESERVES if k[0] == file and k[2] == season]
+    if not keyed or not clubs:
+        return False
+    division = keyed[0][1]
+    gp = dict(p.partition(":")[::2] for p in game.split()[1:])
+    steps = gp.get("form", "").split(",")
+    n, _, key = steps[0].partition("/")
+    m = re.match(r"^[KGC](\d+)", key)
+    if not m or not n.isdigit() or any("/" in step for step in steps[1:]):
+        return False
+    short = int(m.group(1)) - int(n)
+    if short <= 0:
+        return False
+    plain = " ".join(w if not w.startswith("form:") else "form:" + ",".join(x.split("/", 1)[-1] for x in steps)
+                     for w in game.split())
+    if not make_format_table.same(want, plain):
+        return False
+    rec = next((c["record"] for c in comps if c["season"] == season and c["phase"] == "start" and c["file"] == division),
+               None)
+    names = [c["name"] for c in clubs if c["season"] == season and c["phase"] == "start" and c["division"] == rec]
+    reserves = sum(1 for x in names if x.endswith(" B"))
+    return short == reserves - REAL_RESERVES[keyed[0]]
+
+
+# F441: a cup played before the season in which its league is cut. The Finnish League Cup of 2011 (row nor-fin-100) had
+# 14 clubs, the Veikkausliiga of 2010. Two of them lost their licences after the cup, so the league of 2011 has 12
+# clubs (row nor-fin-97). The game sets the cup up after the season change and takes the clubs that are in the league
+# then. (cup file, source league file, season): the real size of the first step.
+LICENCE_CUT = {("new_fin_lge_cup", "fin_prm", 2010): 14}
+LICENCE_CUT_WHY = "a first step short by exactly the clubs that the league lost to its cut before its season (F441)"
+
+
+def licence_cut_short(file, season, want, game, comps):
+    """F441: 1 when the game's key of a cup of LICENCE_CUT differs from the table's only by a short first step ("n/G..."),
+    and the clubs missing are exactly the real size of the step less the clubs of the source league at the start of
+    the next season, from the report's comp lines. Another step, another count or another piece fails as in any row."""
+    keyed = [k for k in LICENCE_CUT if k[0] == file and k[2] == season]
+    if not keyed:
+        return False
+    gp = dict(p.partition(":")[::2] for p in game.split()[1:])
+    steps = gp.get("form", "").split(",")
+    n, _, key = steps[0].partition("/")
+    if not key or not n.isdigit() or any("/" in step for step in steps[1:]):
+        return False
+    plain = " ".join(w if not w.startswith("form:") else "form:" + ",".join(x.split("/", 1)[-1] for x in steps)
+                     for w in game.split())
+    if not make_format_table.same(want, plain):
+        return False
+    league = next((c["clubs"] for c in comps if c["season"] == season + 1 and c["phase"] == "start"
+                   and c["file"] == keyed[0][1]), None)
+    return league is not None and LICENCE_CUT[keyed[0]] - int(n) > 0 and int(n) == league
+
+
+# Leagues whose relegation play-off is against the division below, which the game holds only as an extra division that
+# the player switches on (RECOMP_TEST_EXTRA): Division 1 under Superettan (P39) and the third tier under the Portuguese
+# Segunda Liga (P22, P23). A run with no such division (the all-nations fan-out) has no club to play it (F440).
+PLAYOUT_VS_EXTRA = {"swe_first", "por_second"}
+
+
 def no_division_below(c, want, game):
     """1 when the game's key differs from the row only by a relegation play-off of one club (playout:1) and the run
     holds no division below this league (the comp line's below is -1). One club of the division can only play a club
     of the division below, so with no such division in the game the play-off is one against a division outside the
     game, which the game does not play (L5). Example: the 2. Bundesliga's 16th against the 3. Liga's 3rd (P04), when
     the run has no German regional divisions (the 3. Liga comes only with them, season_divisions.c
-    season_divisions_rules). Every other piece is compared as in any row."""
-    if c.get("kind") != "league" or c.get("below") != -1 or "playout:1" not in want.split():
+    season_divisions_rules). The leagues of PLAYOUT_VS_EXTRA excuse a play-off of any count, since their play-off is
+    against the extra division below (F440). Every other piece is compared as in any row."""
+    if c.get("kind") != "league" or c.get("below") != -1:
+        return False
+    if "playout:1" not in want.split() and not (c.get("file") in PLAYOUT_VS_EXTRA and
+                                                any(w.split(":")[0] == "playout" for w in want.split())):
         return False
     if any(w.split(":")[0] == "playout" for w in game.split()):
         return False
     return make_format_table.same(make_format_table.without(want, "playout"), game)
 
 
-def format_check(seasons, comps, rows=None, nations=None, edits=None, release=False, items=None):
+def form_failed(key):
+    """True when a shape key says that the game could not make the edition's draw ("form:failed",
+    season_club_chain_game.c failed)."""
+    return any(w.startswith("form:") and "failed" in w[len("form:"):].split(",") for w in key.split())
+
+
+EDITION_NOT_HELD = []   # F442: rows of late ties whose edition the object of the run never held
+
+
+def edition_not_held(t, r, comps, file, slot, season):
+    """F442: 1 when the row is one of late ties (shape "form:late:...", the play-out of a Nations League in March after
+    the finals) whose real edition is earlier than every edition that the object of its slot holds in the run up to
+    that season. A game that starts in 2022 makes the Nations League at its first edition after the start (2024,
+    season_nl.c first_edition), so the play-out of 2022-23 (row int-continental-245) is not in it. Not a game fault."""
+    m = re.match(r"^(\d{4})", str(r.get("real_season", "")))
+    if t["kind"] != "comp" or "form:late:" not in t["shape"] or not m:
+        return False
+    years = [c["year"] for c in comps if c["file"] == file and c["slot"] == slot and c["season"] <= season]
+    return bool(years) and min(years) > int(m.group(1))
+
+
+def format_check(seasons, comps, rows=None, nations=None, edits=None, release=False, items=None, clubs=None):
     """The format-row check of a report: (failure texts, result lines). Each object of the report gets its row as
     differences() picks it (the row of its file and season, the k-th object the k-th row), and the format line of the
     phase whose edition plays that row (a calendar row: the line whose year is the real season). The game's key and
     the row's shape (tools/seasons/make_format_table.py) must be the same (make_format_table.same). A file with two
     or more objects that hold the season's edition plays "groups" (one object per group): their "table" counts as
     groups. A row that differs fails, unless its status is open (listed) or accepted under L5
-    (make_format_table.accepts: only the missing division's play-off may differ). nations: the rows of
+    (make_format_table.accepts: only the missing division's play-off may differ). A failed form (form_failed) fails
+    whatever the row's status: an open row excuses a form that differs, never a draw that failed (F388). nations: the rows of
     these nations only (the nation filter of a slice). edits: {row id: shape} for the test of a wrong row. release:
     an open row of the run fails too (L6: the release fails while any row is open). items: the items in place of the
     items file (the self-test)."""
@@ -1095,6 +1292,7 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
     keys = {(f["season"], f["phase"], f["slot"]): f for f in FORMAT_LINES if "lost" not in f}
     dates = {(s["season"], s["phase"]): s.get("date", "") for s in seasons}
     LATE_NOT_COMPARED.clear()
+    EDITION_NOT_HELD.clear()
     by_season_file = collections.defaultdict(list)
     for r in rows:
         for f in row_files(r):
@@ -1141,21 +1339,47 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
         if pick is None and "end" not in phases:
             continue                                   # the season has no end line in the report (yet)
         pick = pick or phases["end"]
+        if edition_not_held(t, r, comps, file, slot, season):
+            EDITION_NOT_HELD.append(r["id"])
+            continue                                   # F442: the object never held the edition of this late row
         line = keys.get((season, pick["phase"], slot))
-        if file in make_format_table.make_new_cup_forms.KEYS and line is not None:
+        forms = file in make_format_table.make_new_cup_forms.KEYS
+        # F484: a cup of the cup table notes its key under the year of its edition (season_shape_cup, +0x40), and a
+        # calendar-year row Y is the real edition Y + 1: the note of the row is the one of its edition.
+        noted = int(real) if real.isdigit() and not forms and t["shape"].startswith("cup") else r["season"]
+        note = noted_line(slot, file, noted) if t["kind"] != "league" else None
+        edition = r["season"] + form_shift(file, r["season"] + 1) if forms else None
+        if note is not None and forms and earlier_edition(keys, note, slot, edition):
+            # F379 review: the note was written before the row's edition was set up, so it holds the form of the
+            # edition before. A later line of the row's edition (set up, never noted) is compared in its place.
+            set_up = [x for x in keys.values() if x["slot"] == slot and x["file"] == file and x["year"] == edition]
+            if not set_up:
+                LATE_NOT_COMPARED.append(r["id"])
+                continue
+            note = max(set_up, key=lambda x: (x["season"], x["phase"] == "end"))
+        if note is not None:
+            line = note                                # F379: the key of the row's season at its last report
+            if forms and last_unfinished(dates, note, file, edition):
+                LATE_NOT_COMPARED.append(r["id"])
+                continue                               # the run ends before the edition's last step (F378)
+        elif forms and line is not None:
             line = cup_form_line(keys, dates, season, slot, file, line)
             if line is None:
                 LATE_NOT_COMPARED.append(r["id"])
                 continue                               # the run ends before the edition's last step (F378)
         game = line["key"] if line else "(no format line)"
         words = game.split()
-        if words and words[0] == "table" and live[(season, file)] >= 2:
+        # F379: a division whose groups each have their own row (Super League 2 North and South, 2021/22 and
+        # 2022/23: rows gre-pol-cro-75 and 129) plays one table per object; only a row for more objects is groups.
+        if words and words[0] == "table" and live[(season, file)] >= 2 and len(own) < live[(season, file)]:
             game = " ".join(["groups"] + words[1:])
         want = t["shape"].split()
         want = " ".join(w for w in want if w.split(":")[0] not in OPTIONAL_PIECES or w.split(":")[0] in game)
         ok = line is not None and (make_format_table.same(want, game) or make_format_table.make_new_cup_forms.short_ok(
             r["nation"], r["comp"], season, game, start))
-        if t["status"] == "open":
+        if form_failed(game):
+            status = "FAIL"                            # F388
+        elif t["status"] == "open":
             status = "open"
         elif ok:
             status = "ok"
@@ -1163,10 +1387,16 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             status = "accepted"
         elif line is not None and no_division_below(pick, want, game):
             status, BELOW_ACCEPTED[r["id"]] = "accepted", True
+        elif line is not None and reserves_short(file, season, want, game, comps, clubs):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", RESERVES_WHY
+        elif line is not None and licence_cut_short(file, season, want, game, comps):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", LICENCE_CUT_WHY
+        elif line is not None and state_short(r["id"], file, season, game, comps):
+            status, BELOW_ACCEPTED[r["id"]] = "accepted", STATE_SHORT_WHY
         else:
             status = "FAIL"
         before = seen.get(r["id"])
-        if not before or (before[0] in ("ok", "open") and not ok):
+        if not before or (before[0] in ("ok", "open") and not ok) or (status == "FAIL" and form_failed(game)):
             seen[r["id"]] = (status, game, t["shape"], ok, season, file)
     failed, lines = [], []
     failed += stuck_leagues(table, by_season_file, held_seasons, nations)
@@ -1175,7 +1405,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
             failed.append(f"{season}/{(season + 1) % 100:02d} {file} row {rid}: the game built {game!r}, "
                           f"the table gives {shape!r}")
         elif status == "accepted":
-            why = "no division below in the game, L5" if BELOW_ACCEPTED.get(rid) else table[rid]['status']
+            why = BELOW_ACCEPTED.get(rid)
+            why = why if isinstance(why, str) else "no division below in the game, L5" if why else table[rid]['status']
             lines.append(f"  ACCEPTED {season}/{(season + 1) % 100:02d} {file} row {rid} ({why}): "
                          f"game {game!r}, table {shape!r}")
     # The open rows of the run's seasons and nations, by item.
@@ -1199,6 +1430,9 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
               and t["shape"] not in FORMAT_SKIP and nation_in(t["nation"], nations) and t["row"] not in seen]
     lines.append(f"  not compared: {len(absent)} rows with no competition of their edition in the game, or no end "
                  f"line yet (the rules report checks the competitions)")
+    if EDITION_NOT_HELD:
+        lines.append(f"  not compared: {', '.join(sorted(set(EDITION_NOT_HELD)))}: late ties of an edition that the "
+                     f"object of the run never held (a start after it, F442)")
     if LATE_NOT_COMPARED:
         lines.append(f"  not compared: {', '.join(sorted(set(LATE_NOT_COMPARED)))}: the run ends before the last step "
                      f"of the edition (its form is noted at that draw)")
@@ -1212,7 +1446,8 @@ def format_check(seasons, comps, rows=None, nations=None, edits=None, release=Fa
 def format_main(report, last=None, nations=None, edits=None, release=False):
     """The format-row check of one report: the report holds every season to last, every class is known, and
     format_check passes. Prints the result lines; returns the failure texts."""
-    seasons, comps = read_report(report)
+    clubs = []
+    seasons, comps = read_report(report, clubs)
     failed = []
     if not seasons:
         return ["the report holds no season"]
@@ -1230,7 +1465,7 @@ def format_main(report, last=None, nations=None, edits=None, release=False):
     lost = [f["lost"] for f in FORMAT_LINES if "lost" in f]
     if lost:
         failed.append(f"the game lost shape notes or cut keys short (season_shape.h): {lost[-1]}")
-    fails, lines = format_check(seasons, comps, nations=nations, edits=edits, release=release)
+    fails, lines = format_check(seasons, comps, nations=nations, edits=edits, release=release, clubs=clubs)
     for line in lines:
         print(line)
     return failed + fails
@@ -1274,6 +1509,13 @@ def format_self_test():
         bad.append(f"the open row P01 (eng_first 2026) fails or is not listed: {failed} {lines}")
     if not fc(s, c, rows, release=True, items=opened)[0]:
         bad.append("with --release the open row P01 does not fail (L6)")
+    # F388: an open row excuses a form that differs, never a failed one.
+    for key in ("table form:failed", "table form:K2l1P,failed"):
+        s, c = report("eng_first", 2026, key)
+        failed = fc(s, c, rows, items=opened)[0]
+        if not any("eng_first row" in x and "failed" in x for x in failed):
+            bad.append(f"the open row P01 played as {key!r} does not fail: {failed}")
+    s, c = report("eng_first", 2026, "table ladder:4")
     # P01 done (0.7.4 slice 2): the play-off of four fails, the ladder of six passes.
     if not fc(s, c, rows)[0]:
         bad.append("eng_first 2026 played as 'table ladder:4' passes with P01 done")
@@ -1296,6 +1538,14 @@ def format_self_test():
     s, c = run_of("eng_prm", 2010, [2010, 2011, 2012, 2013])
     if fc(s, c, rows)[0]:
         bad.append("eng_prm 2010 to 2013 moving on fails")
+    for file, first, editions in (("arg_prm", 2015, [2016, 2016]), ("rus_prm", 2010, [2011, 2011]),
+                                  ("fin_prm", 2018, [2019, 2019])):         # F443: editions that span two seasons
+        s, c = run_of(file, first, editions)
+        if any("repeats edition" in x for x in fc(s, c, rows)[0]):
+            bad.append(f"{file} {first}: the known repeated edition {editions[0]} fails: {fc(s, c, rows)[0]}")
+    s, c = run_of("arg_prm", 2016, [2017, 2017])
+    if not any("arg_prm: the format line of season 2017 repeats edition 2017" in x for x in fc(s, c, rows)[0]):
+        bad.append("arg_prm 2017 repeated is not a failure")
     s, c = run_of("eng_prm", 2010, [2010, 2010, 2010, 2010])
     got = fc(s, c, rows)[0]
     if not any("eng_prm: the format line of season 2011 repeats edition 2010" in x for x in got):
@@ -1369,6 +1619,15 @@ def format_self_test():
     # The 2. Bundesliga's play-off against the 3. Liga (P04) in a run without the German regional divisions (no
     # division below): accepted only for playout:1, only with no playout in the game and below -1 (2017 to 2020 sweep).
     lg = {"kind": "league", "below": -1}
+    sw = dict(lg, file="swe_first")
+    for c_, want, game, ok in ((sw, "table ladder:1 playout:2", "table ladder:1", True),
+                               (dict(sw, below=40), "table ladder:1 playout:2", "table ladder:1", False),
+                               (dict(sw, file="swe_prm"), "table ladder:1 playout:2", "table ladder:1", False),
+                               (dict(sw, file="por_second"), "table ladder playout", "table ladder:1", True),
+                               (sw, "table ladder:1 playout:2", "table ladder:2", False),
+                               (sw, "table ladder:1", "table ladder:1", False)):
+        if bool(no_division_below(c_, want, game)) != ok:
+            bad.append(f"no_division_below({c_}, {want!r}, {game!r}) is not {ok}")
     for c_, want, game, ok in ((lg, "table ladder:1 playout:1", "table ladder:1", True),
                                (dict(lg, below=31), "table ladder:1 playout:1", "table ladder:1", False),
                                (lg, "table ladder:1 playout:2", "table ladder:1", False),
@@ -1439,6 +1698,26 @@ def format_self_test():
                            (short.replace(",K2l1P", ""), 2012, False), (short + " title:8", 2012, False)):
         if make_format_table.make_new_cup_forms.short_ok("Argentina", "cup", 2012, key, start) != ok:
             bad.append(f"short_ok({key!r}, {start}) is not {ok}")
+    # F475 to F478: a state row that the database cannot play. The Mato-Grossense keeps the region's 15 clubs; the
+    # Acriano has an end line only in its first season; a form in the key, or a club count of the row, is no exception.
+    def comp(file, clubs, phase="start"):
+        return {"season": 2001, "file": file, "phase": phase, "clubs": clubs}
+    for rid, file, game, comps, ok in (
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 15)], True),
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 12)], False),
+            ("bra-514", "bra_reg_central", "table", [comp("bra_reg_central", 15), comp("bra_reg_central", 13, "end")], False),
+            ("bra-514", "bra_reg_central", "table form:g12m60", [comp("bra_reg_central", 15)], False),
+            ("bra-946", "new_acriano_state_championship", "table", [comp("new_acriano_state_championship", 5, "end")], True),
+            ("bra-946", "new_acriano_state_championship", "table", [comp("new_acriano_state_championship", 6, "end")], False),
+            ("bra-946", "new_acriano_state_championship", "table", [], False)):
+        if bool(state_short(rid, file, 2001, game, comps)) != ok:
+            bad.append(f"state_short({rid}, {game!r}, {[c['clubs'] for c in comps]}) is not {ok}")
+    # F484: a calendar-year row Y reads the cup table at its real year Y + 1; a winter row reads it at its season.
+    cups = {"x": [(2019, 8, [1], 0), (2022, 7, [1], 0)]}
+    for real, want in (("2022", "cup rounds:7"), ("2021–22", "cup rounds:8"), ("2021", "cup rounds:8")):
+        got = make_format_table.cup_shape({"comp_file": "x", "season": "2021", "real_season": real}, cups)
+        if got != want:
+            bad.append(f"cup_shape(season 2021, real {real}) is {got!r}, not {want!r}")
     # F378: the lines of a 2025 start. A calendar-year Argentine row 2025 (real 2026) is edition 2026, the end line;
     # the start line holds edition 2025 (row 2024) with no note of its own.
     def lines_of(file, slot, lines, dates=None):
@@ -1482,6 +1761,100 @@ def format_self_test():
                     {(2027, "start"): "2027-08-01", (2027, "end"): "2028-06-01"})
     if not any("new_fin_lge_cup" in x for x in fc(s, c, rows)[0]):
         bad.append("Liigacup 2028 (final in March) with no form at the run's last line passes")
+    # F379: the Copa Verde of 2019 (row bra-261 of 2018/19) is played from July to November 2019, after both lines of
+    # 2018/19, which show the form of 2018. The formatnote line of the end of 2019/20 holds the key of its noted season.
+    old = "cup form:K4l2A,K16l2A,K8l2A,K4l2A,K2l2A rounds:5"
+    s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, old), (2018, "end", 2018, old)])
+    if not any("bra-261" in x for x in fc(s, c, rows)[0]):
+        bad.append("Copa Verde 2019 read from the lines of 2018/19 (the form of 2018) passes")
+    s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, old), (2018, "end", 2018, old)])
+    NOTE_LINES[:] = [{"season": 2019, "phase": "end", "slot": "t488", "file": "new_bra_verde", "noted": 2018,
+                      "key": "cup form:K16l2P,K16l2Ps,K8l2P,K4l2P,K2l2P rounds:5"}]
+    got = fc(s, c, rows)[0]
+    NOTE_LINES.clear()
+    if any("bra-261" in x for x in got):
+        bad.append(f"Copa Verde 2019 with its formatnote line fails: {got}")
+    # F381: Super League 2 of 2021/22 has two objects and a row for each (gre-pol-cro-75 and 129): each is a table.
+    greek = "table form:1x2.title.2N,loser.v13.2l ladder:1 title:2"
+    s, c = lines_of("gre_second", "t144", [(2021, "start", 2021, greek), (2021, "end", 2021, greek)])
+    s2, c2 = lines_of("gre_second", "t464", [(2021, "start", 2021, greek), (2021, "end", 2021, greek)])
+    FORMAT_LINES[:] = [dict(f, slot=sl) for sl in ("t144", "t464") for f in
+                       ({"season": 2021, "phase": p_, "slot": "", "file": "gre_second", "year": 2021, "key": greek}
+                        for p_ in ("start", "end"))]
+    got = fc(s, c + c2, rows)[0]
+    if any("gre-pol-cro-75" in x or "gre-pol-cro-129" in x for x in got):
+        bad.append(f"Super League 2 of 2021/22 with a row per group fails: {got}")
+    # F386 (Q248): the Gold Cup of 2027 and the OFC Nations Cup of 2028, formats not known yet, take the form of the
+    # latest earlier row; the Copa América of 2028 (no such rule in the game) keeps "comp".
+    shapes = {t["row"]: t["shape"] for t in make_format_table.format_rows(rows)}
+    for rid, want in (("int-continental-280", shapes.get("int-continental-258")),
+                      ("int-continental-296", shapes.get("int-continental-252")), ("int-continental-297", "comp")):
+        if shapes.get(rid) != want:
+            bad.append(f"Q248 form of {rid}: {shapes.get(rid)!r}, want {want!r}")
+    # F380: the Taça da Liga of 2019/20 one club short, with three reserve sides in the Segunda Liga (the real two).
+    taca = "cup cupgroups:4 form:11/K12l1P,K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4"
+    for reserves, ok in ((3, True), (2, False), (4, False)):
+        s, c = lines_of("new_por_lge_cup", "t500", [(2019, "start", 2019, taca), (2019, "end", 2019, taca)])
+        c.append({"season": 2019, "phase": "start", "slot": "t47", "file": "por_second", "year": 2019, "name": "x",
+                  "record": 47})
+        names = [f"Club {i} B" if i < reserves else f"Club {i}" for i in range(18)]
+        cl = [{"season": 2019, "phase": "start", "division": 47, "club": i, "name": n} for i, n in enumerate(names)]
+        failed, got = format_check(s, c, rows, clubs=cl)
+        passed = not any("por-170" in x for x in failed) and any("por-170" in x and "reserve sides" in x for x in got)
+        if passed != ok:
+            bad.append(f"Taça da Liga 2019/20 with {reserves} reserve sides: accepted {passed}, want {ok}: {failed}")
+    # F390: only the step that takes its clubs from the Segunda Liga (the first) may be short, and only by the
+    # reserve sides above the real count.
+    for key, reserves in (("cup cupgroups:4 form:K12l1P,23/K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4", 3),
+                          ("cup cupgroups:4 form:K12l1P,K24l1P,G4x4m1,K4l1Po,1/K2l1P rounds:4", 3),
+                          ("cup cupgroups:4 form:11/K12l1P,23/K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4", 4),
+                          ("cup cupgroups:4 form:11/K12l1P,K24l1P,G4x4m1,K4l1Po,K2l1P rounds:4", 4)):
+        s, c = lines_of("new_por_lge_cup", "t500", [(2019, "start", 2019, key), (2019, "end", 2019, key)])
+        c.append({"season": 2019, "phase": "start", "slot": "t47", "file": "por_second", "year": 2019, "name": "x",
+                  "record": 47})
+        names = [f"Club {i} B" if i < reserves else f"Club {i}" for i in range(18)]
+        cl = [{"season": 2019, "phase": "start", "division": 47, "club": i, "name": n} for i, n in enumerate(names)]
+        if not any("por-170" in x for x in format_check(s, c, rows, clubs=cl)[0]):
+            bad.append(f"Taça da Liga 2019/20 as {key!r} with {reserves} reserve sides is accepted")
+    # F442: the late ties of the Nations League in March 2024 (row int-continental-245, edition 2022-23) are compared only
+    # when the object of the run held an edition up to 2022 (a start in 2022 makes its first edition 2024).
+    for year, ok in ((2024, True), (2022, False)):
+        s, c = lines_of("new_uefa_nations_league", "t445", [(2023, "start", year, "table ladder:1"),
+                                                            (2023, "end", year, "table ladder:1")])
+        failed = format_check(s, c, rows)[0]
+        if any("int-continental-245" in x for x in failed) == ok:
+            bad.append(f"late ties of 2023/24 with an object of edition {year}: failed {failed}")
+    # F441: the Finnish League Cup of 2010/11 with 12 of its 14 clubs, in a run whose Veikkausliiga has 12 clubs in 2011.
+    fin = "cup cupgroups:2 form:%sG2x7m1,K8l1Po,K4l1P,K2l1P rounds:3"
+    for key, league, ok in ((fin % "12/", 12, True), (fin % "12/", 14, False), (fin % "13/", 12, False),
+                            (fin % "11/", 12, False), (fin % "", 12, True)):
+        s, c = lines_of("new_fin_lge_cup", "t495", [(2010, "start", 2010, key), (2010, "end", 2010, key)])
+        c.append({"season": 2011, "phase": "start", "slot": "t114", "file": "fin_prm", "year": 2011, "name": "x",
+                  "clubs": league})
+        failed, got = format_check(s, c, rows)
+        passed = not any("nor-fin-100" in x for x in failed)
+        if passed != ok:
+            bad.append(f"Liigacup 2010/11 as {key!r} with {league} league clubs: accepted {passed}, want {ok}: {failed}")
+    # F379 review: a run that ends before edition 2019 of the Copa Verde (row bra-261 of 2018/19) is set up: the
+    # formatnote line of season 2018 holds the form of edition 2018. The row is not compared, whatever that form is.
+    want = "cup form:K16l2P,K16l2Ps,K8l2P,K4l2P,K2l2P rounds:5"
+    for key in (old, want):
+        s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, key), (2018, "end", 2018, key)])
+        NOTE_LINES[:] = [{"season": 2018, "phase": "end", "slot": "t488", "file": "new_bra_verde", "noted": 2018,
+                          "key": key}]
+        failed, got = fc(s, c, rows)
+        NOTE_LINES.clear()
+        if any("bra-261" in x for x in failed) or not any("bra-261" in x and "last step" in x for x in got):
+            bad.append(f"Copa Verde 2019 not set up when the run ends ({key!r}) is compared: {failed} {got}")
+    # The same note in a run that goes on: the edition was set up later and its lines hold no form of it.
+    s, c = lines_of("new_bra_verde", "t488", [(2018, "start", 2018, old), (2018, "end", 2018, old),
+                                              (2019, "start", 2019, "cup rounds:5"), (2019, "end", 2019, "cup")])
+    NOTE_LINES[:] = [{"season": 2018, "phase": "end", "slot": "t488", "file": "new_bra_verde", "noted": 2018,
+                      "key": want}]
+    failed = fc(s, c, rows)[0]
+    NOTE_LINES.clear()
+    if not any("bra-261" in x for x in failed):
+        bad.append("Copa Verde 2019 set up and never noted passes on the note of edition 2018")
     for text in bad:
         print("FAIL  " + text)
     print("PASS" if not bad else f"FAILED: {len(bad)}")
@@ -1733,6 +2106,11 @@ def run(program, game, last, year, database, nations, extra, keep, timeout, opti
     print(f"run: code {code} after {time.time() - start:.0f} s, log {os.path.join(work, 'stderr.txt')}")
     if database:
         no_fallback(log_path, database)
+    drawn = failed_lines(log_path)
+    for line in drawn:
+        print(line)
+    if code == 0 and drawn:
+        code = "failed draw"            # F387: every caller of run() fails a code that is not 0
     return code, report
 
 
@@ -1829,8 +2207,7 @@ def main(argv):
         return 2
     update = "--update-expected" in argv
     if argv[1] == "--league-advance":
-        comps = [c for path in argv[2:] for c in read_report(path)[1]]
-        stalls = league_stalls(comps)
+        stalls = league_advance(argv[2:])
         for line in stalls:
             print(f"FAIL  {line}")
         print("PASS" if not stalls else f"FAILED: {len(stalls)}")
@@ -1885,8 +2262,9 @@ def main(argv):
             code, report = run(program, game, last, year, database, nations, extra, keep, timeout,
                                options_more={"changing_rules": rules}, start_only=start_only,
                                env_more={"RECOMP_SEASON_CHANGE_LOG": "1"} if rules == "on" else None)
-            failed = [] if code == 0 else [f"the run ended with code {code}"]
+            failed = [] if code in (0, "failed draw") else [f"the run ended with code {code}"]
             log = os.path.join(os.path.dirname(report), "stderr.txt")
+            failed += [f"failed draw: {line}" for line in failed_lines(log)]
             if os.path.exists(log):
                 with open(log, encoding="latin-1") as f:
                     failed += first_and_again(f.read())
@@ -1900,6 +2278,9 @@ def main(argv):
                 failed.append("the run wrote no report")
         finally:
             shutil.rmtree(unpacked, ignore_errors=True)
+    if argv[1] != "--run":          # F387: a report with the log of its run beside it (a leg folder)
+        log = os.path.join(os.path.dirname(os.path.abspath(argv[1])), "stderr.txt")
+        failed = [f"failed draw: {line}" for line in failed_lines(log)] + failed
     for text in failed:
         print("FAIL  " + text)
     print("PASS" if not failed else f"FAILED: {len(failed)}")

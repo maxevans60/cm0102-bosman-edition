@@ -96,7 +96,17 @@ void season_shape_transition(uint32_t comp, int season) { note(comp, season, "tr
 void season_shape_cup(uint32_t comp, int season, int rounds, int groups)
 {
     note(comp, season, "rounds", rounds, 0);
-    if (groups > 0) note(comp, season, "cupgroups", groups, 0);
+    if (groups > 0) {
+        note(comp, season, "cupgroups", groups, 0);
+        return;
+    }
+    /* F479: a later note of the same edition with no group step drops the groups of an earlier one (the Copa do Nordeste
+     * of 2002/03: the engine's row with groups, then the form K8,K8,K4,K2). */
+    for (int i = 0; shape_on && i < note_count; i++)
+        if (notes[i].comp == comp && notes[i].season == season && !strcmp(notes[i].word, "cupgroups")) {
+            notes[i] = notes[--note_count];
+            break;
+        }
 }
 
 void season_shape_fail(void) { lost += shape_on; }
@@ -107,6 +117,13 @@ const char *season_shape_form_of(uint32_t comp, int season)
         if (notes[i].comp == comp && notes[i].season == season && !strcmp(notes[i].word, "form"))
             return strncmp(notes[i].piece, "form:", 5) ? "" : notes[i].piece + 5;   /* "" when the form was dropped */
     return "";
+}
+
+int season_shape_has(uint32_t comp, int season)
+{
+    for (int i = 0; i < note_count; i++)
+        if (notes[i].comp == comp && notes[i].season == season) return 1;
+    return 0;
 }
 
 static int cmp_piece(const void *a, const void *b) { return strcmp(*(const char *const *)a, *(const char *const *)b); }

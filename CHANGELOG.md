@@ -2,6 +2,50 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.3 (pre-release)
+
+This release brings inflation closer to real football money, gives 14 national cups and all 24 Brazilian state championships their real form in each season, and fixes a save that could not be loaded after a cup draw.
+
+- Inflation follows real football money more closely. Player values and fees now follow the highest real transfer fees of each summer, and wages after 2016 follow the pay of one player, not the total of the league. In 2026/27 the top values are about £90m, not £200m, and the top Premier League wages about £380,000 a week, not £670,000.
+- With inflation on, a game that starts in a later season gives each club its cash at the money level of that season. Before, clubs kept the cash of 2001 while wages and fees rose, so a rich club could not afford good players.
+- The J2 promotion play-off final of 2022/23 is played at the ground of the higher-placed club, as in real life. Before, it was played at a neutral ground.
+- The J.League Cup of 2026 has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final. Before, it played the 2025 rounds.
+- The Croatian leagues send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13. The Druga HNL play-off of 2005/06 is played, and the 5th of 2008/09 plays the Prva HNL 12th.
+- The Greek second tier plays a relegation group of the 13th to 16th in 2010/11 and sends 3 clubs down in 2004/05.
+- A 2001 game with changing rules on plays the Danish Super Cup of October 2001. Before, the first edition was in 2002.
+- The KNVB Cup of 2003/04 starts with 80 clubs in round 1, and the six Dutch clubs in Europe enter in the round of 16.
+- A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it. Before, the 2017 play-off could finish after the draw of the finals.
+- The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw. Before, the 2023 finals could start with 13 teams.
+- The OFC Nations Cup qualifying groups of 5 play two matches a day at one ground on the real days, before the finals draw. Before, each match moved to a day of its own, and the finals of 2004 did not use the winners.
+- A 2001 game with changing rules on plays the OFC Nations Cup qualifying of March 2002. Before, the finals of 2002 had no qualifying.
+- A Gold Cup with a group of three teams finishes, and the next Gold Cup is played. Before, the Gold Cup could stop after 2023.
+- From 2022/23 the Russian Cup plays its real second stage. The 1sts and 2nds of the Premier League groups play an upper bracket, and the 3rds and the four winners of the regions path play a lower bracket. A club that loses in the upper bracket drops to the lower bracket, and the two bracket winners meet in a superfinal. Before, the 16 clubs played a straight knockout.
+- In the Russian Cup groups from 2020/21, a match level after 90 minutes goes to penalties. The winner gets 2 points and the loser 1.
+- The Russian Cup regions path has its real number of clubs in 2022/23, 2025/26 and 2026/27.
+- The Russian Premier League and First League play their two-legged play-off in 2019/20 and 2020/21 too. The real ties were in the rules of both seasons and were called off.
+- The Campeonato de Portugal quarter-finals of 2017/18 and 2018/19 are drawn, as in real life. Before, the clubs were seeded by their record.
+- In the Taça da Liga groups from 2015/16, two clubs level on points, goal difference and goals are ranked by the average age of the players they fielded in the group, the younger side first, as in the real rules.
+- With changing rules on, 14 national cups play their real rounds and entrant counts in each season from 2002/03: the FA Cup, the League Cup and the FA Trophy, the Coupe de France and the Coupe de la Ligue, the Portuguese, Polish, Croatian, Finnish, Welsh, Korean and Brazilian cups, the FAI Cup and the US Open Cup. Before, each kept one form in every season.
+- With changing rules on, the state championships of all 24 Brazilian states play their real form of each season (groups, knockouts, finals and relegation) where it is known. Before, only eight states did, and the other 16 played one fixed form. A state with too few clubs in the database keeps the fixed form.
+- The National League Cup of 2026/27 plays its quarter-finals on 19 January, its semi-finals on 9 February and its final on 16 March 2027. Before, it played them on the days of 2025/26.
+- The Welsh League Cup is not played in 2026/27 and 2027/28, because the Welsh FA removed it from the calendar.
+- When you terminate the contract of a player who has a transfer offer with part-exchange players, his open offers are withdrawn first, as for a player that a computer club releases. Before, a later step of such an offer could crash the original game (issue 132).
+- The AFC Champions League qualifying of 2014 to 2027/28 and the preliminary rounds of ACL Two play the real fixed pairs, with the club of the higher-ranked nation at home. Before, the game drew the pairs and the home club by chance.
+- In the AFC Champions League quarter-finals of 2010 to 2013, two clubs of a nation with three or more clubs left can meet, as Seongnam and Suwon did in 2010. Only a nation with exactly two clubs is kept apart.
+- ACL Two 2027/28 has the clubs of its new slot list: one direct club for each of the ten top nations of each region, and a short preliminary round.
+- The Copa Sudamericana of 2002 to 2008 plays the real bracket from the first knockout round, with the real home club of each first leg. From 2005 to 2007 the round of 16 has four Argentina v Brazil ties, and in 2007 and 2008 two clubs of one nation in the semi-finals meet there.
+- A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended plays on: the group of three teams finishes when the game is loaded, and the next Gold Cups are played.
+- With changing rules on, Canadian players no longer count as foreign players at Toronto FC (from 2007), Vancouver Whitecaps (from 2011) and CF Montréal (from 2012). They still count as foreign at the clubs in the United States.
+- A game loaded in the days before the KNVB Cup or Coppa Italia draw no longer damages the game at the draw. Before, the game could crash on the day of the draw, or a later save of it could not be loaded (issue 242). A save that already has this damage still does not load.
+- The Recopa Sudamericana uses the rules of each edition: away goals and no extra time from 2005 to 2007, extra time and no away goals from 2008. Before, every edition went straight to penalties.
+- The Australia Cup draws as the real one did: from 2014 to 2019 the top four A-League clubs each meet a state club in the round of 32, and in 2021 the first two rounds are drawn in four zones. A state club plays at home against an A-League club, and Wellington Phoenix and Auckland FC always play away.
+- The A-League play-off for the Australia Cup pairs 9th v 12th and 10th v 11th (2025: 10th v 13th and 11th v 12th), at the higher-placed club in 2021 and 2022 and at a neutral ground from 2023. Some Australia Cup rounds moved to their real days, and the 2026 Victorian play-off takes two Victorian clubs.
+- The 2007/08 A-League grand final is played at a neutral ground, as it was at the Sydney Football Stadium.
+- In the Campeonato Cearense of 2021 and 2022 and the Campeonato Baiano of 2002, 2013 and 2014, the clubs that play the Copa do Nordeste skip the first stage, as they did in real life. Before, the game left out its best-known clubs, so a Copa do Nordeste club could play both.
+- The Campeonato Paulista and the Campeonato Cearense start on their real days, mostly in the second half of January. Before, they started in late February, ran into the cup matches of their clubs and could end in June.
+- The first leg of a two-leg cup tie no longer moves past its second leg when it meets another match of one of its clubs.
+- A state championship match that a continental group moves keeps clear of that group's later matchdays. Before, it could move a week at a time with each matchday.
+
 ## 0.8.2 (pre-release)
 
 This release makes days pass faster again with the same game and fixes faults in long games, loans, work permits, fitness after the league season, old saves and some cups of older databases.

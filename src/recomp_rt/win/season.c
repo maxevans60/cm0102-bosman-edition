@@ -28,6 +28,7 @@
  * proof: docs/research/2026-10-17-season-save-part.md. */
 #include "win.h"
 #include "season.h"
+#include "season_cup_forms_game.h"
 #include "tier_a.h"
 #include "season_names.h"
 #include "season_change.h"
@@ -185,17 +186,19 @@ static int part_needed(void)
  * real new players (real_players.c) and the player log (player_log.c). */
 static int parts_needed(void)
 {
-    return part_needed() || rules_part_needed() || real_players_part_needed() || player_log_needed();
+    return part_needed() || rules_part_needed() || real_players_part_needed() || player_log_needed() ||
+           season_cup_ages_needed();
 }
 static int add_part(const char *host);
 /* 0 on success, 1 when the season part could not be added, 2 when the rule options part could not, 3 when the part
- * of the real new players could not, 4 when the player log could not. */
+ * of the real new players could not, 4 when the player log could not, 5 when the cup ages could not (0.8.3). */
 static int add_parts(const char *host)
 {
     if (part_needed() && add_part(host)) return 1;
     if (rules_part_needed() && rules_write(host)) return 2;
     if (real_players_part_needed() && real_players_write(host)) return 3;
-    return player_log_needed() && player_log_write(host) ? 4 : 0;
+    if (player_log_needed() && player_log_write(host)) return 4;
+    return season_cup_ages_needed() && season_cup_ages_write(host) ? 5 : 0;     /* 0.8.3 */
 }
 
 static int read_at(int fd, int64_t at, void *buf, uint32_t n)
@@ -328,8 +331,12 @@ RT_WRAP(0082e430, save_game)
     /* A part is not in the file yet: a save that did not reach its last part, or an add that failed. */
     char host[2048];
     int failed = win_existing_file(path, host, sizeof host) ? add_parts(host) : part_needed() ? 1 :
-                 rules_part_needed() ? 2 : real_players_part_needed() ? 3 : 4;
+                 rules_part_needed() ? 2 : real_players_part_needed() ? 3 : player_log_needed() ? 4 : 5;
     if (!failed) return;
+    if (failed == 5) {                          /* a tie-break only: the save is whole without it (0.8.3) */
+        fprintf(stderr, "cm0102_recomp: the cup ages could not be added to the save %s.\n", path);
+        return;
+    }
     if (failed == 4) {                          /* only display data: the save is whole without it */
         fprintf(stderr, "cm0102_recomp: the clean sheets and scout ratings could not be added to the save %s.\n", path);
         season_box("Save Game", "The game is saved, but the clean sheets and scout ratings could not be written into it.");
@@ -452,6 +459,7 @@ int season_save_refused(const char *winpath, int full)
     return bad;
 }
 
+void schema_dump_loaded(void);         /* schema_dump.c */
 void o_0082a9c0(void);
 
 /* The load of a saved game, cdecl (path): nonzero when the game is loaded. The season comes from the save
@@ -464,7 +472,9 @@ RT_WRAP(0082a9c0, load_game)
         rules_reset();
         real_players_reset();
         player_log_reset();
+        season_cup_ages_reset();
         o_0082a9c0();
+        if (!rt_unwinding && cpu.eax) schema_dump_loaded();     /* RECOMP_SCHEMA_DUMP (test runs): ends here */
         if (!rt_unwinding && cpu.eax) {
             game_on = 1;
             rt_squad_twice_repair();            /* F322 (original_faults.c) */
@@ -533,11 +543,16 @@ RT_WRAP(0082a9c0, load_game)
     else if (player_log_read(host) < 0)
         fprintf(stderr, "cm0102_recomp: the clean sheets and scout ratings of the save %s are damaged and left "
                 "out.\n", path);
+    /* 0.8.3: the ages of the Taça da Liga groups (season_cup_ages.c), a tie-break only: a damaged part is left out. */
+    if (!found) season_cup_ages_reset();
+    else if (season_cup_ages_read(host) < 0)
+        fprintf(stderr, "cm0102_recomp: the cup ages of the save %s are damaged and left out.\n", path);
     if (year != SEASON_FIRST_YEAR || rules)
         fprintf(stderr, "recomp: the save is a game of %d/%02d with changing rules %s\n", year, (year + 1) % 100,
                 rules ? "on" : "off");
     o_0082a9c0();
     if (rt_unwinding) return;
+    if (cpu.eax) schema_dump_loaded();          /* RECOMP_SCHEMA_DUMP (test runs): ends here */
     if (cpu.eax) {
         game_on = 1;
         rt_squad_twice_repair();                /* F322 (original_faults.c) */
@@ -551,6 +566,7 @@ RT_WRAP(0082a9c0, load_game)
         rules_reset();
         real_players_reset();
         player_log_reset();
+        season_cup_ages_reset();
         season_change_reset();
         caps_wide_reset();
     }
@@ -568,6 +584,7 @@ RT_WRAP(00828110, create_game)
     else rules_reset();
     real_players_reset();
     player_log_reset();
+    season_cup_ages_reset();
     season_change_reset();
     caps_wide_reset();
     season_dates_at_create();                   /* slice 11b: the dates of the loaded data fit this year */
@@ -598,6 +615,7 @@ RT_WRAP(0082ff40, free_game)
     rules_reset();
     real_players_reset();
     player_log_reset();
+    season_cup_ages_reset();
     season_change_reset();
     caps_wide_reset();
     o_0082ff40();

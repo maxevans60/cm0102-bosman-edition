@@ -20,7 +20,8 @@ Checks:
   8. A .dmg has an Applications link.
   9. With --manifest: every file in Resources/game matches the manifest (path, size, SHA-256) and no file
      is missing or extra. A manifest line holds a 64-character SHA-256, a size and a path, separated by
-     tabs, commas or spaces, in any order. Lines that start with # are ignored.
+     tabs, commas or spaces, in any order. Lines that start with # are ignored. The manifest must list
+     schema.json, the schema file of Bosman Editor (tools/release/make_release.sh).
  10. With --notarized (a .dmg only): the notarisation ticket is stapled to the .dmg (xcrun stapler validate),
      Gatekeeper accepts the .dmg (spctl -t open) and the app in it (spctl -t exec).
 
@@ -220,6 +221,8 @@ def check_app(app, version, want_archs, manifest, sign_id=None, notarized=False)
     if manifest:
         want = parse_manifest(manifest)
         check(bool(want), "manifest has %d entries" % len(want), "manifest %s has no entries" % manifest)
+        # The schema file of Bosman Editor (tools/release/make_release.sh puts it in the game folder).
+        check("schema.json" in want, "manifest holds schema.json", "manifest %s lacks schema.json" % manifest)
         have = {}
         for root, _, names in os.walk(game):
             for n in names:

@@ -1,0 +1,44 @@
+# Stages of rows that the research read and the engine cannot play yet (0.8.3, issue 191). The rows are open with
+# the reason in <uf>-rows.tsv; a later block moves the lines back into <uf>-stages.tsv and the row to its status here.
+uf	year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+ms	2011	A	table	all	8+8	2	0	-	-	-	-	-	-	-	-	top 4 to quarterfinals, two last of each group relegated
+ms	2011	Q	ties	A.a1,A.b4,A.b1,A.a4,A.a2,A.b3,A.b2,A.a3	-	-	-	-	-	2	listed	better	better	*	-	aggregate score tiebreak: points scored overall
+ms	2011	S	ties	Q.w1,Q.w3,Q.w2,Q.w4	-	-	-	-	-	2	listed	lot	better	*	-	Naviraiense 0-0 1-1 CENE: CENE through
+ms	2011	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	lot	better	*	-	CENE 3-1 0-2 Aquidauanense: CENE champions
+pi	2013	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Top 4 qualify for Semifinals, 14 matches each
+pi	2013	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	et-better	A	-	Ríver 1-2 Piauí (aet 0-0): Ríver qualified due to better campaign
+pi	2013	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Parnahyba 1-0 Ríver, Ríver 2-2 Parnahyba
+pi	2015	T1	table	all	6	1	0	-	-	-	-	-	-	-	-	os 4 primeiros classificam-se às semifinais de cada turno
+pi	2015	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	et-better	T1	-	River 3-0 Piauí; Caiçara 0-0 Parnahyba [Pro 0-2]
+pi	2015	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	et-better	*	-	River 3-0 Parnahyba (River campeão do 1º Turno)
+pi	2015	T2	table	all	6	1	0	-	-	-	-	-	-	-	-	second turn, 5 matches each
+pi	2015	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	et-better	T2	-	Flamengo 1-1 Parnahyba [Pro 1-1], Flamengo (1st) through
+pi	2015	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	et-better	*	-	River 1-1 Flamengo [Pro 0-0] (River campeão do 2º Turno e Piauiense)
+pi	2015	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	O vencedor de cada turno disputa a final
+rn	2016	A	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, one match each
+rn	2016	FA	ties	A.1,A.2	-	-	-	-	-	1	listed	neutral	et-better	A	-	one match at Arena das Dunas, extra time, 1st plays for the draw
+rn	2016	B	table	all	8	1	0	-	-	-	-	-	-	-	-	seven rounds, return matches
+rn	2016	FB	ties	B.1,B.2	-	-	-	-	-	1	listed	neutral	et-better	B	-	one match at Arena das Dunas, extra time, 1st plays for the draw
+rn	2016	F	ties	FA.w1,FB.w1	-	-	-	-	-	2	best	better	usual	A+B	FA.w1!=FB.w1	second match at home for the best index over both stages
+sc	2026	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	group A against group B, one round, six rounds
+sc	2026	D	table	A.a5-6,A.b5-6	4	2	0	-	A.r5.1:1	-	-	-	-	-	-	relegation quadrangular, six rounds, only the first stays
+sc	2026	Q	ties	A.a1,A.a4,A.b2,A.b3,A.b1,A.b4,A.a2,A.a3	-	-	-	-	-	2	listed	better	pens	*	-	1st v 4th and 2nd v 3rd of each group, better at home second
+sc	2026	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	usual	*	-	from the semi-finals the clubs of different groups meet
+sc	2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	two matches
+es	2003	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	first stage, 45 matches
+es	2003	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	second stage, 45 matches
+es	2003	C	table	T1.1,T2.1,*.next,*.next	4	2	0	-	-	-	-	-	-	-	-	stage winners and best overall record, home and away
+es	2005	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	first stage, 36 matches
+es	2005	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	second stage, 36 matches
+es	2005	S	ties	T1.1,T2.1,*.next,*.next	-	-	-	-	-	2	best	better	better	T1+T2	-	Estrela do Norte qualified due to better season record
+es	2005	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	T1+T2	-	Estrela 3-2, 2-4 Serra
+ms	2009	A	table	all	9+9	2	0	-	-	-	-	-	-	-	-	two groups of nine, home and away
+ms	2009	B	table	A.a1-5,A.b1-5	5+5	0	2	-	-	-	-	-	-	-	-	second phase, group against group, ten matches each
+ms	2009	C	table	B.1-4	4	2	0	-	-	-	-	-	-	-	-	quadrangular final
+ms	2009	F	ties	C.1,C.2	-	-	-	-	-	2	listed	better	usual	C	-	Naviraiense 0-0, 2-1 Ivinhema
+rn	2013	A	table	@.3-10	8	2	0	-	-	-	-	-	-	-	-	Copa FNF, eight clubs home and away, six go on, 8th relegated
+rn	2013	B	table	@.1-2,A.1-6	8	1	0	-	-	-	-	-	-	-	-	the six join ABC and América, one round (Copa RN)
+rn	2013	F1	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	B	-	final of the turn in two matches between 1st and 2nd
+rn	2013	C	table	B.1-8	8	1	0	-	-	-	-	-	-	-	-	second turn, Copa Cidade de Natal, return matches
+rn	2013	F2	ties	C.1,C.2	-	-	-	-	-	2	listed	better	usual	C	-	final of the turn in two matches between 1st and 2nd
+rn	2013	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	usual	B+C	F1.w1!=F2.w1	final between the two turn champions, two matches

@@ -49,6 +49,7 @@
 #include "season_bra_states.h"
 #include "season_change.h"
 #include "season_comps.h"
+#include "season_cup_forms_game.h"
 #include "season_po_plan.h"
 #include "season_po_shapes.h"
 #include "season_playoffs.h"
@@ -145,20 +146,34 @@ static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
     return r;
 }
 
-/* ---- The eight championships ---- */
+/* ---- The 24 championships ---- */
 
+/* region 1: an object that plays one state of a region (season_bra_states.c): the region objects of the Cearense, the
+ * Paraense and the Mato-Grossense and the 12 new objects of the North class. Its clubs come from season_bra_states.c and
+ * its record is not the state's own, so no club +0x60 is written. 0.8.3 (issue 191) adds the 16 states after the
+ * first eight: Santa Catarina (BraRegSanta 0x43b130) and Goiás (BraRegGoias 0x432b50), single-state classes as the
+ * first seven, and the region and new objects. */
+#define STATE_COUNT 24
 static const struct {
     const char *file, *uf;
-} STATE[8] = {
-    {"bra_reg_sp", "sp"}, {"bra_reg_rio", "rj"}, {"bra_reg_minas_gerais", "mg"}, {"bra_reg_gaucho", "rs"},
-    {"bra_reg_parana", "pr"}, {"bra_reg_bahia", "ba"}, {"bra_reg_pern", "pe"}, {"bra_reg_northeast", "ce"},
+    int region;
+} STATE[STATE_COUNT] = {
+    {"bra_reg_sp", "sp", 0}, {"bra_reg_rio", "rj", 0}, {"bra_reg_minas_gerais", "mg", 0}, {"bra_reg_gaucho", "rs", 0},
+    {"bra_reg_parana", "pr", 0}, {"bra_reg_bahia", "ba", 0}, {"bra_reg_pern", "pe", 0}, {"bra_reg_northeast", "ce", 1},
+    {"bra_reg_santa", "sc", 0}, {"bra_reg_goias", "go", 0}, {"bra_reg_north", "pa", 1}, {"bra_reg_central", "mt", 1},
+    {"new_maranhense_state_championship", "ma", 1}, {"new_amazonense_state_championship", "am", 1},
+    {"new_piauiense_state_championship", "pi", 1}, {"new_acriano_state_championship", "ac", 1},
+    {"new_potiguar_state_championship", "rn", 1}, {"new_paraibano_state_championship", "pb", 1},
+    {"new_alagoano_state_championship", "al", 1}, {"new_sergipano_state_championship", "se", 1},
+    {"new_brasiliense_state_championship", "df", 1}, {"new_capixaba_state_championship", "es", 1},
+    {"new_sul-mato-grossense_state_championship", "ms", 1}, {"new_tocantinense_state_championship", "to", 1},
 };
 
 static int state_index(uint32_t obj)
 {
     /* No rules table: nothing is known, and the base game stays the original (L2). */
     const char *f = readable(obj) && season_comps_on() && season_rules_count() ? season_change_file(obj) : NULL;
-    for (int i = 0; f && i < 8; i++)
+    for (int i = 0; f && i < STATE_COUNT; i++)
         if (!strcmp(f, STATE[i].file)) return i;
     return -1;
 }
@@ -215,7 +230,7 @@ static int number_of(const BraForm *f, const uint32_t *club, uint32_t c)
  * here: one call of the season change fills the list in the exchange and reads it in create_table (0x42a640 calls 0x42b130
  * at 0x42a669, then the state objects of the entry start, made after Série A at 0x832b1f..0x832fa5), so no save or load
  * comes between. The year tells the edition, and season_bra_champ_reset clears the list at a new game and a load. */
-static struct { int year, form, stay_n, down_n; uint32_t stay[BRA_CLUBS_MAX], down[BRA_CLUBS_MAX]; } last_field[8];
+static struct { int year, form, stay_n, down_n; uint32_t stay[BRA_CLUBS_MAX], down[BRA_CLUBS_MAX]; } last_field[STATE_COUNT];
 
 static int in_list(const uint32_t *list, int n, uint32_t c)
 {
@@ -264,9 +279,9 @@ static int field_known(uint32_t obj, int state)
 }
 
 /* The n clubs of the state's field, the highest reputation first, or fewer. */
-static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
+static int field_clubs(uint32_t obj, int state, uint32_t *out, int n)
 {
-    if (!strcmp(STATE[state].uf, "ce")) {       /* a region object: the clubs of Ceará (season_bra_states.c) */
+    if (STATE[state].region) {       /* a region or new object: the clubs of its state (season_bra_states.c) */
         uint32_t all[64], back[BRA_CLUBS_MAX];
         int k = season_bra_states_clubs(obj, all, 64), m = 0, j = 0, known = field_known(obj, state);
         for (int i = 0; i < k; i++) {
@@ -285,14 +300,53 @@ static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
     return k;
 }
 
+/* F391: the field of an edition whose real exemption took the clubs of a cup (BraForm field_cup): the clubs of the state
+ * that the cup's edition of the same year takes come first, in the cup's order, so they are "@.1" up; the rest keep the
+ * reputation order. The Cearense of 2021 (row bra-668) left Ceará and Fortaleza out of its first stage as the clubs of
+ * the Copa do Nordeste 2021 (docs/research/bra-states/field-cups.tsv). The reputation order made "@.1" and "@.2" the
+ * two best-known clubs, and in a 2016 game (the 0.8.2 full chain, leg 2020) those were Ceará and Icasa: Fortaleza,
+ * which the Copa do Nordeste took as the Ceará champion of the game (season_cup_forms_game.c state_place), played
+ * the first stage too. Its state matches met its Copa do Nordeste and Copa do Brasil ties (Wednesdays and
+ * Saturdays, find_fixture_clashes 0x5ad780 severities 8 and 4) and add_fixture 0x5aa680 moved them (0x5aa96e) in
+ * steps of two days (find_new_fixture_date 0x5ab510 finds no free day before the stage's last round and takes the old
+ * day + 2, 0x5aba50..0x5abac4): the first stage ended on day 86 in place of 73, the second stage met the Copa
+ * Libertadores and Copa Sudamericana ties of Ceará and Fortaleza, and the final came after 1 June
+ * (run-logs/083-bra-finals). A cup club that is not in the field keeps no place; with no cup clubs the order is the
+ * reputation order. */
+static int state_clubs(uint32_t obj, int state, uint32_t *out, int n)
+{
+    int m = field_clubs(obj, state, out, n);
+    const BraForm *f = row_form(obj);
+    if (rt_unwinding || !f || !f->field_cup || f->field_cup_clubs < 1) return m;
+    uint32_t cup[16];
+    int k = season_cup_forms_state_clubs(f->field_cup, edition(obj), STATE[state].uf, cup, 16), front = 0;
+    if (rt_unwinding) return 0;
+    for (int i = 0; i < k && front < f->field_cup_clubs; i++)
+        for (int j = front; j < m; j++) {
+            if (out[j] != cup[i]) continue;
+            memmove(out + front + 1, out + front, sizeof out[0] * (size_t)(j - front));
+            out[front++] = cup[i];
+            break;
+        }
+    static uint32_t logged_obj;
+    static int logged_year;
+    if (front && (logged_obj != obj || logged_year != edition(obj))) {
+        logged_obj = obj, logged_year = edition(obj);
+        fprintf(stderr, "recomp: brazil states: %s %d: the clubs of %s first:", f->uf, edition(obj), f->field_cup);
+        for (int i = 0; i < front; i++) fprintf(stderr, "%s %s", i ? "," : "", win_str(out[i] + 4));
+        fputc('\n', stderr);
+    }
+    return m;
+}
+
 /* The championship record (club +0x60) holds the n clubs that play the edition, the lower record the others: the exchange
  * 0x42b130 (its clubs up come from the lower record, 0x42b3f0..0x42b41c) and the class's create_table (the clubs with the
- * record in club order up to its count, 0x43cce4..0x43cd0f) count on it. Not for the Cearense, whose record is that of a
- * region. */
+ * record in club order up to its count, 0x43cce4..0x43cd0f) count on it. Not for a region or new object (STATE region 1),
+ * whose record is not the state's own. */
 static void record_holds(uint32_t obj, int state, int n)
 {
     uint32_t rec = rd32(g_mem, obj + OBJ_RECORD), low = lower_record(rec);
-    if (!strcmp(STATE[state].uf, "ce") || !readable(low)) return;
+    if (STATE[state].region || !readable(low)) return;
     int k = state_picks(obj, state);
     season_bra_pick_record(picks, k, field_known(obj, state), n);
     for (int i = 0; i < k; i++) wr32(g_mem, picks[i].club + CLUB_STATE_RECORD, picks[i].record ? rec : low);
@@ -304,8 +358,9 @@ static void record_holds(uint32_t obj, int state, int n)
 static void class_record(uint32_t obj, int state)
 {
     static const struct { const char *uf; int count; } CLASS[] = {{"sp", 16}, {"rj", 12}, {"mg", 12}, {"rs", 17},
-                                                                  {"pr", 12}, {"ba", 10}, {"pe", 10}};
-    for (int c = 0; c < 7; c++) {
+                                                                  {"pr", 12}, {"ba", 10}, {"pe", 10},
+                                                                  {"sc", 10}, {"go", 14}};
+    for (int c = 0; c < (int)(sizeof CLASS / sizeof CLASS[0]); c++) {
         if (strcmp(CLASS[c].uf, STATE[state].uf)) continue;
         int k = state_picks(obj, state), have = 0;
         for (int i = 0; i < k; i++) have += picks[i].record;
@@ -315,32 +370,36 @@ static void class_record(uint32_t obj, int state)
 }
 
 /* The club numbers: in pick order when the form enters the clubs one by one; in an equal deal over the groups when all
- * enter a first stage of groups (1st pick to group a, 2nd to b, ... and back). */
+ * enter a first stage of groups (1st pick to group a, 2nd to b, ... and back), after the clubs whose names meet the
+ * groups that the page names (0.8.3, season_bra_form_deal). */
 static void deal(const BraForm *f, uint32_t *club)
 {
     const BraStage *s = &f->stage[0];
     if (!s->all || s->groups < 2) return;
     uint32_t in[BRA_CLUBS_MAX];
-    int used[BRA_GROUPS_MAX] = {0}, first[BRA_GROUPS_MAX], g = 0, step = 1;
+    static char keys[BRA_CLUBS_MAX][64];
+    int used[BRA_GROUPS_MAX] = {0}, first[BRA_GROUPS_MAX], group[BRA_CLUBS_MAX];
     for (int i = 0, at = 0; i < s->groups; i++) first[i] = at, at += s->size[i];
     memcpy(in, club, sizeof in[0] * (size_t)f->clubs);
     for (int i = 0; i < f->clubs; i++) {
-        for (int tries = 0; used[g] >= s->size[g] && tries < 4 * s->groups; tries++) {
-            if (g + step < 0 || g + step >= s->groups) step = -step;
-            else g += step;
-        }
-        club[first[g] + used[g]++] = in[i];
-        if (g + step < 0 || g + step >= s->groups) step = -step;
-        else g += step;
+        keys[i][0] = 0;
+        if (s->named) season_bra_form_name_key(win_str(in[i] + 4), keys[i], sizeof keys[i]);
+    }
+    season_bra_form_deal(s, f->clubs, (const char (*)[64])keys, group);
+    for (int i = 0; i < f->clubs; i++) club[first[group[i]] + used[group[i]]++] = in[i];
+    if (s->named && logging()) {
+        fprintf(stderr, "recomp: brazil states: %s %d: named groups:", f->uf, f->season + 1);
+        for (int g = 0, k = 0; g < s->groups; g++, fputc(g < s->groups ? '|' : '\n', stderr))
+            for (int j = 0; j < s->size[g]; j++, k++) fprintf(stderr, " %.30s;", win_str(club[k] + 4));
     }
 }
 
 /* The objects whose set_up_rules took the form (create_table follows at once). */
-static struct { uint32_t obj; int year; } taken[8];
+static struct { uint32_t obj; int year; } taken[STATE_COUNT];
 
 static int took(uint32_t obj)
 {
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < STATE_COUNT; i++)
         if (taken[i].obj == obj && taken[i].year == edition(obj)) return 1;
     return 0;
 }
@@ -348,9 +407,9 @@ static int took(uint32_t obj)
 static void take(uint32_t obj, int on)
 {
     int at = -1;
-    for (int i = 0; i < 8; i++)
+    for (int i = 0; i < STATE_COUNT; i++)
         if (taken[i].obj == obj) at = i;
-    for (int i = 0; i < 8 && at < 0; i++)
+    for (int i = 0; i < STATE_COUNT && at < 0; i++)
         if (!taken[i].obj) at = i;
     if (at < 0) return;
     taken[at].obj = on ? obj : 0;
@@ -493,6 +552,15 @@ static int form_rules(uint32_t obj, const BraForm *f)
     int n, rounds = plan_of(f, 0, &p, &n), day[BRA_ROUNDS_MAX];
     uint32_t tmpl = rd32(g_mem, obj + OBJ_TEMPLATE);
     int from = readable(tmpl) ? (int16_t)rd16(g_mem, tmpl) : -1;
+    /* F392: the real first match day of the edition, not before FIRST_DAY. The class templates start the first table in
+     * the second half of February (the Paulista and the Cearense on days 48 to 50), the real editions mostly in the
+     * second half of January (start-days.tsv): the stages ran three to five weeks later than in real life, over the
+     * midweek rounds of the Copa do Brasil, the Copa do Nordeste and the continental cups of their clubs. Each clash moved
+     * a state match (add_fixture 0x5aa680, 0x5aa96e), and with no free day before the stage's last round
+     * find_new_fixture_date 0x5ab510 gave the old day + 2 (0x5aba50..0x5abac4), so a match moved up to 15 times and the
+     * stage, which waits for its last match, ended late: in a 2016 game (the 0.8.2 full chain, leg 2020) the Cearense
+     * final of 2021 came in June (real: 23 May; run-logs/083-bra-finals). */
+    if (readable(tmpl) && f->start_day > 0) from = f->start_day < FIRST_DAY ? FIRST_DAY : f->start_day;
     if (rounds < 1 || from < FIRST_DAY || from > 120 || !table_days(edition(obj), rounds, later_days(f), from, day) ||
         !season_bra_room(obj, BRA_STAGES_MAX) || !set_template(obj, day, rounds)) {
         if (!rt_unwinding)
@@ -526,7 +594,13 @@ RT_WRAP(004322d0, bra_rules_sp_rs_ce) { with_rules(o_004322d0); }
 RT_WRAP(0043a600, bra_rules_mg_rj) { with_rules(o_0043a600); }
 RT_WRAP(00437fc0, bra_rules_pr) { with_rules(o_00437fc0); }
 RT_WRAP(00439430, bra_rules_pe) { with_rules(o_00439430); }
-RT_WRAP(0043bc70, bra_rules_ba) { with_rules(o_0043bc70); }
+RT_WRAP(0043bc70, bra_rules_ba_sc) { with_rules(o_0043bc70); }
+/* BraRegCentral::set_up_rules 0x430ff0 and BraRegGoias::set_up_rules 0x433640 write the same fields as the others
+ * (+0x3c, +0xbe..+0xc7, +0xd9, the template +0xba from create_schedule -1 at 0x431082, 0x4336d3). */
+void o_00430ff0(void);
+void o_00433640(void);
+RT_WRAP(00430ff0, bra_rules_mt) { with_rules(o_00430ff0); }
+RT_WRAP(00433640, bra_rules_go) { with_rules(o_00433640); }
 
 /* ---- The table ---- */
 
@@ -575,6 +649,12 @@ RT_WRAP(00437ec0, bra_create_pr) { if (!season_bra_champ_create(cpu.ecx)) o_0043
 RT_WRAP(00439330, bra_create_pe) { if (!season_bra_champ_create(cpu.ecx)) o_00439330(); }
 RT_WRAP(0043a500, bra_create_rj) { if (!season_bra_champ_create(cpu.ecx)) o_0043a500(); }
 RT_WRAP(0043cc40, bra_create_sp) { if (!season_bra_champ_create(cpu.ecx)) o_0043cc40(); }
+/* BraRegGoias::create_table 0x433540 and BraRegSanta::create_table 0x43bb70 (thiscall, no argument, bool); the region
+ * objects' create_table is wrapped in season_bra_states.c, which calls season_bra_champ_create first. */
+void o_00433540(void);
+void o_0043bb70(void);
+RT_WRAP(00433540, bra_create_go) { if (!season_bra_champ_create(cpu.ecx)) o_00433540(); }
+RT_WRAP(0043bb70, bra_create_sc) { if (!season_bra_champ_create(cpu.ecx)) o_0043bb70(); }
 
 /* ---- The fixtures ---- */
 
@@ -1113,6 +1193,17 @@ RT_WRAP(00438230, bra_advance_pr) { with_advance(o_00438230); }
 RT_WRAP(00439680, bra_advance_pe) { with_advance(o_00439680); }
 RT_WRAP(0043a870, bra_advance_rj) { with_advance(o_0043a870); }
 RT_WRAP(0043cef0, bra_advance_sp) { with_advance(o_0043cef0); }
+/* The advance of BraRegNorth (0x436030: the Paraense and the 12 new objects), BraRegCentral 0x431240, BraRegGoias
+ * 0x4338a0 and BraRegSanta 0x43bec0: thiscall, no argument, as the others (ret at 0x4360aa, 0x4312ba, 0x43391a,
+ * 0x43bf3a). */
+void o_00436030(void);
+void o_00431240(void);
+void o_004338a0(void);
+void o_0043bec0(void);
+RT_WRAP(00436030, bra_advance_north) { with_advance(o_00436030); }
+RT_WRAP(00431240, bra_advance_mt) { with_advance(o_00431240); }
+RT_WRAP(004338a0, bra_advance_go) { with_advance(o_004338a0); }
+RT_WRAP(0043bec0, bra_advance_sc) { with_advance(o_0043bec0); }
 
 /* ---- The handlers that know the class's stages ---- */
 
@@ -1129,6 +1220,14 @@ RT_WRAP(00434d90, bra_result_halves)
 {
     if (plays_form(cpu.ecx)) rt_ret_stdcall(0, 6);
     else o_00434d90();
+}
+/* BraRegCentral::update_staff_records_for_status 0x4314e0 (Central and Goiás, vtable +0x44; ret 0x18 at 0x431519, as
+ * 0x430210 at 0x430249). */
+void o_004314e0(void);
+RT_WRAP(004314e0, bra_result_knockout)
+{
+    if (plays_form(cpu.ecx)) rt_ret_stdcall(0, 6);
+    else o_004314e0();
 }
 
 void o_00432770(void);
@@ -1218,6 +1317,18 @@ RT_WRAP(0043add0, bra_predicted_rj) { or_base(o_0043add0, F_BASE_PREDICTED); }
 RT_WRAP(0043d140, bra_predicted_sp) { or_base(o_0043d140, F_BASE_PREDICTED); }
 RT_WRAP(00432af0, bra_progress_final) { or_base(o_00432af0, F_BASE_PROGRESS); }
 RT_WRAP(004350d0, bra_progress_halves) { or_base(o_004350d0, F_BASE_PROGRESS); }
+/* set_predicted_positions of North 0x436280, Central 0x431610, Goiás 0x433b40, Santa 0x43c110 (no argument), and
+ * BraRegGoias::set_club_progress 0x433cf0 (Central and Goiás, ret 0x14 at 0x433d29, as 0x432af0 at 0x432b29). */
+void o_00436280(void);
+void o_00431610(void);
+void o_00433b40(void);
+void o_0043c110(void);
+void o_00433cf0(void);
+RT_WRAP(00436280, bra_predicted_north) { or_base(o_00436280, F_BASE_PREDICTED); }
+RT_WRAP(00431610, bra_predicted_mt) { or_base(o_00431610, F_BASE_PREDICTED); }
+RT_WRAP(00433b40, bra_predicted_go) { or_base(o_00433b40, F_BASE_PREDICTED); }
+RT_WRAP(0043c110, bra_predicted_sc) { or_base(o_0043c110, F_BASE_PREDICTED); }
+RT_WRAP(00433cf0, bra_progress_knockout) { or_base(o_00433cf0, F_BASE_PROGRESS); }
 
 /* ---- The exchange of the season change ---- */
 
@@ -1274,9 +1385,9 @@ RT_WRAP(0042b130, bra_state_exchange)
 {
     uint32_t table = rd32(g_mem, COMP_OBJECTS);
     int32_t slots = (int32_t)rd32(g_mem, COMP_SLOTS);
-    uint32_t obj[8], own[8][BRA_CLUBS_MAX];
-    int n[8], k = 0;
-    for (int32_t i = 0; season_changing_rules() && readable(table) && i < slots && k < 8; i++) {
+    uint32_t obj[STATE_COUNT], own[STATE_COUNT][BRA_CLUBS_MAX];
+    int n[STATE_COUNT], k = 0;
+    for (int32_t i = 0; season_changing_rules() && readable(table) && i < slots && k < STATE_COUNT; i++) {
         uint32_t o = rd32(g_mem, table + 4u * (uint32_t)i);
         if (!readable(o) || state_index(o) < 0 || !(n[k] = downs_last(o, own[k]))) continue;
         obj[k++] = o;

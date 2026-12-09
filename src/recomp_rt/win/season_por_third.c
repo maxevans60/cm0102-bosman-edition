@@ -105,6 +105,7 @@
 #define VT_POR_SECOND_B 0x0096e858u
 #define F_BY_POSITION 0x004b07d0u       /* the compare of set_predicted_positions (0x7d2dd9) */
 #define F_QSORT 0x00945333u             /* qsort, cdecl (base, count, width, compare) */
+#define F_RANDOM 0x0090cfc0u            /* utils_random, cdecl (range): 0 to range - 1 */
 #define F_SET_POSITION 0x004a2540u      /* thiscall on the object's +8 (club, place), ret 8 (0x7d2e05) */
 #define FILE_B "por_second_b"
 #define FILE_UP "por_second"
@@ -1058,11 +1059,20 @@ static int build_phase(uint32_t obj, PorForm f, int k, const int *first)
             /* 2017/18: the 5 winners and the best 3 runners-up; 2018/19: the top 2 of the 4 series. */
             int got = season_of(obj) == 2017 ? best_of(obj, 1, 3, e) : best_of(obj, 2, 0, e);
             if (got != 8 || !fits(obj, tie_days(2) + later_days(f, k))) return -1;
-            /* Seeds 1 v 8, 4 v 5, 2 v 7, 3 v 6, the lower seed at home first; the semi-finals pair the first two and the
-             * last two quarter-finals. */
-            static const int pair[4][2] = {{7, 0}, {4, 3}, {6, 1}, {5, 2}};
+            /* 0.8.3 (issue 173, decision 6 of the research of 7 December 2026): the real quarter-finals were drawn (the
+             * season pages, bracket of 2017-18 and 2018-19 Campeonato de Portugal). The game's random function
+             * utils_random 0x90cfc0 (cdecl (range): 0 to range - 1) draws the eight clubs in order: the first drawn
+             * of each pair at home first. The semi-finals pair the first two and the last two quarter-finals. */
+            for (int x = 7; x > 0; x--) {
+                uint32_t a[1] = {(uint32_t)(x + 1)};
+                int r = (int)call_cdecl(F_RANDOM, 1, a);
+                if (rt_unwinding) return -1;
+                if (r < 0 || r > x) r = 0;
+                uint32_t t = e[x];
+                e[x] = e[r], e[r] = t;
+            }
             for (int q = 0; q < 4; q++)
-                if (!tie(obj, i + q, e[pair[q][0]], e[pair[q][1]], 2, SEASON_PO_VENUE_HOME, "quarter-final")) return -1;
+                if (!tie(obj, i + q, e[2 * q], e[2 * q + 1], 2, SEASON_PO_VENUE_HOME, "quarter-final")) return -1;
             return 1;
         }
         if (!fits(obj, ko4_days())) return -1;

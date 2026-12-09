@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(cm0102-mac VERSION 0.8.2 LANGUAGES C)
+project(cm0102-mac VERSION 0.8.3 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 
@@ -111,6 +111,34 @@ add_executable(port_driver
 )
 target_include_directories(port_driver PRIVATE include ${SDL2_INCLUDE_DIRS})
 target_link_libraries(port_driver PRIVATE ${SDL2_LIBRARIES})
+
+# The schema file of Bosman Editor (tools/schema/make_schema.c, GLOSSARY.md "Schema file"): made from the record
+# tables of the hand port's database.c, with the hand port's code. The build writes build/schema.json. The shipped
+# copy is packaging/schema.json, which the release puts in the game folder of each download: the test schema_file
+# fails when it differs from the tables, and the target schema_update writes it. schema_version: the file keeps the
+# promises of the released versions (tests/schema/released). schema_database: the data sets of the game folder read
+# through the schema, against the hand port's loader (skips without them). A cross build cannot run the tool.
+if(NOT CMAKE_CROSSCOMPILING)
+    get_target_property(MAKE_SCHEMA_SOURCES port_driver SOURCES)
+    list(FILTER MAKE_SCHEMA_SOURCES EXCLUDE REGEX "^tests/")
+    add_executable(make_schema tools/schema/make_schema.c ${MAKE_SCHEMA_SOURCES})
+    target_include_directories(make_schema PRIVATE include ${SDL2_INCLUDE_DIRS})
+    target_link_libraries(make_schema PRIVATE ${SDL2_LIBRARIES})
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/schema.json"
+        COMMAND make_schema --out "${CMAKE_BINARY_DIR}/schema.json"
+        DEPENDS make_schema
+        COMMENT "Writing schema.json"
+        VERBATIM)
+    add_custom_target(schema ALL DEPENDS "${CMAKE_BINARY_DIR}/schema.json")
+    add_custom_target(schema_update
+        COMMAND make_schema --out "${CMAKE_SOURCE_DIR}/packaging/schema.json"
+        COMMENT "Writing packaging/schema.json: review the diff, it is a one-way door for released apps"
+        VERBATIM)
+    enable_testing()
+    add_test(NAME schema_layouts COMMAND make_schema --self-test)
+    add_test(NAME schema_file COMMAND make_schema --check "${CMAKE_SOURCE_DIR}/packaging/schema.json")
+    add_test(NAME schema_version COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/version_check.py")
+endif()
 
 if(APPLE)
     set_target_properties(cm0102 PROPERTIES
@@ -318,6 +346,8 @@ if(NOT WIN32)
         target_link_libraries(inflation_test PRIVATE m)
     endif()
     add_test(NAME inflation COMMAND inflation_test)
+    add_test(NAME inflation_sites COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/inflation_sites_check.py")
+    add_test(NAME inflation_series COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/inflation_series_check.py")
     add_executable(season_intl_rows_test tests/seasons/test_season_intl_rows.c src/recomp_rt/win/season_intl_rows.c)
     target_include_directories(season_intl_rows_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_intl_rows COMMAND season_intl_rows_test)
@@ -410,6 +440,10 @@ if(NOT WIN32)
     target_include_directories(season_league_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_league COMMAND season_league_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
     set_tests_properties(season_league PROPERTIES FIXTURES_REQUIRED rules_table)
+    # F389: the parts of the rules report; a chain leg writes none of earlier seasons.
+    add_executable(season_report_part_test tests/seasons/test_season_report_part.c)
+    target_include_directories(season_report_part_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_report_part COMMAND season_report_part_test)
     # The meetings of the J1 and K League tables (0.7.2 league sizes, slice 14).
     add_executable(season_sizes_asia_test tests/seasons/test_season_sizes_asia.c
         src/recomp_rt/win/season_sizes_asia_rows.c src/recomp_rt/win/season_league.c src/recomp_rt/win/season_rules.c
@@ -751,7 +785,9 @@ if(NOT WIN32)
     target_include_directories(season_bra_form_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_bra_form COMMAND season_bra_form_test)
     add_executable(season_bra_form_table_test tests/seasons/test_season_bra_table.c
-        src/recomp_rt/win/season_bra_form.c src/recomp_rt/win/season_bra_form_table.c)
+        src/recomp_rt/win/season_bra_form.c src/recomp_rt/win/season_bra_form_table.c
+        src/recomp_rt/win/season_cup_forms.c src/recomp_rt/win/season_cup_forms_rows.c
+        src/recomp_rt/win/season_cup_forms_clubs.c)
     target_include_directories(season_bra_form_table_test PRIVATE src/recomp_rt/win)
     add_executable(season_bra_pick_test tests/seasons/test_season_bra_pick.c src/recomp_rt/win/season_bra_pick.c)
     target_include_directories(season_bra_pick_test PRIVATE src/recomp_rt/win)
@@ -872,6 +908,8 @@ if(NOT WIN32)
     add_test(NAME fanout_run COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/fanout_run_test.py")
     # The box report and the turbo triage (speed track H1), without a game: tests/seasons/box_report_test.py.
     add_test(NAME box_report COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/box_report_test.py")
+    # F387: a FAILED line (a draw that the game could not make) fails every verdict of a run.
+    add_test(NAME season_failed_draw COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/failed_draw_test.py")
     # The state audit (track H6b, layer L4) on planted faults, without a game: tests/audit/state_audit_test.py.
     add_test(NAME state_audit COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/audit/state_audit_test.py")
     # The cross-season audit of the players on planted faults, without a game: tests/audit/cross_season_test.py.
@@ -956,6 +994,13 @@ foreach(level RANGE 6)
     endif()
 endforeach()
 set(CM0102_EXE "${CM0102_EXE_DEFAULT}" CACHE FILEPATH "The player's cm0102.exe")
+if(TARGET make_schema)                  # schema_database (see make_schema above): the data sets of the game folder
+    get_filename_component(SCHEMA_GAME_DIR "${CM0102_EXE}" DIRECTORY)
+    add_test(NAME schema_database COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/database_check.py"
+        $<TARGET_FILE:make_schema> "${SCHEMA_GAME_DIR}/Data" "${SCHEMA_GAME_DIR}/Data-3.9.60"
+        "${SCHEMA_GAME_DIR}/Data-3.9.65")
+    set_tests_properties(schema_database PROPERTIES SKIP_RETURN_CODE 77)
+endif()
 if(EXISTS "$ENV{HOME}/.venvs/cm0102/bin/python")
     set(RECOMP_PYTHON_DEFAULT "$ENV{HOME}/.venvs/cm0102/bin/python")
 else()
@@ -1052,6 +1097,21 @@ if(EXISTS "${CM0102_EXE}")
     # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
     # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
+    # The schema file against the game's own load of a save (Bosman Editor slice 1): a 2008 checkpoint of the 0.8.3 OFC
+    # work (run-logs/083-ofc/cp-2008.sav and its .shapes, as schema-cp-2008.sav in the test fixtures folder) read
+    # through packaging/schema.json, compared with the tables that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP),
+    # and start.sav. Skips (77) when the save is missing.
+    add_test(NAME schema_save COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" schema-cp-2008.sav)
+    set_tests_properties(schema_save PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    add_test(NAME schema_save_start COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" start.sav)
+    set_tests_properties(schema_save_start PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    # Slice 3: a played save whose contract.dat and scout_manager.dat hold every section (short list results, scout
+    # requests, a club table, a squad status offer, held offers).
+    add_test(NAME schema_save_parts COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ofc-2008-old-setup.sav)
+    set_tests_properties(schema_save_parts PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
         "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")

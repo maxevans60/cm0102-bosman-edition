@@ -12,6 +12,8 @@ long season_cup_forms_today(void);
 long season_cup_forms_day_of(int year, int day0);
 /* 1 when the game holds clubs for the edition (4 or more). */
 int season_cup_forms_ready(const char *file, int edition, uint32_t rec);
+/* F391: the clubs of the state uf that the edition would take (its pick, in order), at most max; 0 for a cup with no form. */
+int season_cup_forms_state_clubs(const char *file, int edition, const char *uf, uint32_t *out, int max);
 /* After the class's picker: the club list. After create_round_table (the table in cpu.eax): the edition's set-up. */
 int season_cup_forms_teams(uint32_t cup, const char *file);
 int season_cup_forms_rounds(uint32_t cup, const char *file, uint32_t count_ptr);
@@ -29,5 +31,14 @@ void season_cup_forms_day(void);
 /* The edition of the news of season s of the cup's entry (Q258), and 1 while a cup starts on its own day. */
 int season_cup_forms_news_edition(const char *file, int s);
 int season_cup_forms_starting(void);
+
+/* 0.8.3 (issue 173): the age tie-break of the Taça da Liga groups (season_cup_ages.c). */
+void season_cup_ages_reset(void);
+int season_cup_ages_needed(void);
+void season_cup_ages_match(uint32_t fixture, uint32_t md);
+void season_cup_ages_sort(uint32_t stage);
+double season_cup_ages_mean(uint32_t stage, uint32_t club);
+int season_cup_ages_write(const char *host);
+int season_cup_ages_read(const char *host);
 
 #endif

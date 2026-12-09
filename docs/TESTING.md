@@ -72,12 +72,15 @@ For 0.8.1 the dry run used `--no-run-set`. The chained sweeps took the place of 
 
 ## How to read the results
 
-Start with the box report. `tests/seasons/box_report.py <folders> --faults docs/faults/faults.tsv --out <report.md>` reads every log under the folders. It collects four kinds of line:
+Start with the box report. `tests/seasons/box_report.py <folders> --faults docs/faults/faults.tsv --out <report.md>` reads every log under the folders. It collects five kinds of line:
 
 - a message box, `recomp: message box from 0x<address>: ...`, with its stack
 - a season change net line, `recomp: season change net: ...`
 - a fatal line of the runtime, for example `recomp: call to 0, which is not a recompiled function (from 0x51f968)`
 - a failed daily check, `recomp: check failed: <name>: <detail>`
+- a failed draw, `recomp: <module>: <file> <year>: FAILED (<why>), the cup ends`
+
+A failed draw ends one cup and the game plays on, so no box, exit code or stall shows it. Every verdict of a run fails on the line: the fan-out, soak, sweep, fork, monkey and full-play results (`failed draw`), `rules_report_check.py --run` and every script that uses its `run()`, `--league-advance` and a report check of a leg folder (both read the `stderr.txt` beside the report), and the box report. A `--keep-going` fan-out still hands the leg's save on to the next year. The test is `failed_draw_test.py` (ctest `season_failed_draw`).
 
 It groups the lines by kind, address and text, largest group first. Each group gets its first run, season, game date, stack and a sample log. The Register column gives the id and status of a known fault, or NEW. `--new-rows <draft.tsv>` writes draft register rows for the NEW groups.
 
@@ -90,6 +93,8 @@ Then triage each box of a turbo run. `tests/seasons/box_triage.py <run folder> -
 The box report reads `triage.tsv` into its Triage column. A `turbo only` box can still point at real bad data. The 2011 box of `Database..cpp 17353` was turbo only, but its cause was in the setup data and needed a fix.
 
 Last, update the fault register. `docs/faults/README.md` gives its columns and how to add a row. Every new fault gets a row, a test and, if one fits, a daily check.
+
+A program that loads the save of a later season, such as a chain leg, writes its rules report from that season on. Reports from before 0.8.3 also hold two parts of earlier seasons with the state at the load. The `repeats edition` and `parts` lines of the format-row check on such a report are false. The test is ctest `season_report_part`.
 
 The fan-out keep folder holds `fanout.tsv` (one line a leg: result, seconds, first box, and whether the save matches the next checkpoint), `run-info.json` (the program, switches and seed) and one folder per leg. A leg that fails keeps its user folder. A leg that passes deletes it (300 MB each).
 
@@ -396,7 +401,9 @@ The season rules come from a table with one row per competition and season. `too
 
 The rules table is one file per nation, plus `continental.tsv` for the continental and international competitions (0.7.4, L18). The cup table is one file per nation in `tools/seasons/cup_formats/`.
 
-The format-row check (0.7.4) is the `--formats` mode of `rules_report_check.py`. It plays season jumps with changing rules on from the starts 2001, 2010, 2016 and 2025 to 2027/28, every nation and every extra division, four games at once. The game writes the shape key that it built for each competition and season. The check compares it with the shape key of the row's real form in the format table (`tools/seasons/make_format_table.py`). It fails on any row whose shape differs, accepts only the rows marked accepted under L5, and lists the open rows of each item with its slice. A slice runs it over its own nations with `--nations`. The shape keys, the calls that the shape code makes and the commands are in `docs/research/2026-12-01-format-shapes.md`.
+`tests/recomp/test_tie_away_goals.py <cm0102.exe>` (0.8.3) builds the original's tie result 0x51f2f0 alone and plays six made-up ties through it. It shows that the away goals rule reads the 90 minute goals, so extra time goals never decide on away goals (the 2015 J1 final rule, F414).
+
+The format-row check (0.7.4) is the `--formats` mode of `rules_report_check.py`. It plays season jumps with changing rules on from the starts 2001, 2010, 2016 and 2025 to 2027/28, every nation and every extra division, four games at once. The game writes the shape key that it built for each competition and season. The check compares it with the shape key of the row's real form in the format table (`tools/seasons/make_format_table.py`). It fails on any row whose shape differs, accepts only the rows marked accepted under L5, and lists the open rows of each item with its slice. An open row excuses a form that differs. It never excuses a failed form (`form:failed`). A slice runs it over its own nations with `--nations`. The shape keys, the calls that the shape code makes and the commands are in `docs/research/2026-12-01-format-shapes.md`.
 
 ## Database checks
 

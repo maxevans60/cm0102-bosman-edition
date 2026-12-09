@@ -238,9 +238,18 @@ struct staff {
                                   and 15 both, 14 none */
     cm_date_t date_joined;     /* +0x3e: the date of the last club move (0x53c190); data: Henry 3.8.1999 */
     cm_date_t contract_end;    /* +0x46: read by the contract set-up 0x4c7560 */
-    s32 i4e;                   /* +0x4e */
-    s32 i52;                   /* +0x52 */
-    u8 unknown_56[8];          /* +0x56 */
+    s32 wage;                  /* +0x4e: read by 0x85eb75, written by sign_contract 0x4d002f */
+    s32 value;                 /* +0x52: transfer value, set by 0x4d0c60 */
+    /* +0x56..+0x5d: personality, 1 to 20 (0x543540 reads +0x58 for attribute 10, jump index 9; 0x4190d0;
+       docs/research/2026-12-02-hidden-attributes-0.8.0.md). */
+    u8 adaptability;           /* +0x56 */
+    u8 ambition;               /* +0x57 */
+    u8 determination;          /* +0x58 */
+    u8 loyalty;                /* +0x59 */
+    u8 pressure;               /* +0x5a */
+    u8 professionalism;        /* +0x5b */
+    u8 sportsmanship;          /* +0x5c */
+    u8 temperament;            /* +0x5d */
     u8 b5e;                    /* +0x5e */
     u8 b5f;                    /* +0x5f reserve rows 6. Manager rows: 0
                                   free, 5 being made, 1 human manager */
@@ -265,7 +274,11 @@ struct official {
 /* Non-player data, 68 bytes (DAT_00ae23c0, count DAT_00ae2368). */
 struct non_player {
     s32 id;                    /* +0x00 */
-    s16 unknown_04[5];         /* +0x04 */
+    s16 current_ability;       /* +0x04: manager_options.c, 0x537f75 */
+    s16 potential_ability;     /* +0x06: written at 0x537f75..0x538005 (docs/research/2026-12-02-manager-options-0.8.0.md) */
+    s16 home_reputation;       /* +0x08: 0x5407e0 scope 2 */
+    s16 current_reputation;    /* +0x0a: 0x5407e0 scope 0 */
+    s16 world_reputation;      /* +0x0c: 0x5407e0 scope 4 */
     u8 unknown_0e[21];         /* +0x0e */
     staff_t *staff[8];         /* +0x23 */
     u8 unknown_43;             /* +0x43 */
@@ -275,8 +288,70 @@ struct non_player {
 struct player {
     s32 id;                    /* +0x00 */
     u8 unknown_04;             /* +0x04 */
-    s16 unknown_05[5];         /* +0x05 */
-    u8 unknown_0f[55];         /* +0x0f */
+    s16 current_ability;       /* +0x05: 0x5d6220, 0x549c30 */
+    s16 potential_ability;     /* +0x07: 0x5d6220 */
+    s16 home_reputation;       /* +0x09: 0x778ed0, 0x5407e0 scope 2 */
+    s16 current_reputation;    /* +0x0b: 0x5402f0, 0x5407e0 scope 0 */
+    s16 world_reputation;      /* +0x0d: 0x5407e0 scope 4 */
+    /* +0x0f..+0x1a: position and side ratings 1 to 20 (0x5b7d20, 0x6e2f20;
+       docs/research/2026-10-15-assistant-pick-inventory.md). */
+    u8 goalkeeper;             /* +0x0f */
+    u8 sweeper;                /* +0x10 */
+    u8 defender;               /* +0x11 */
+    u8 defensive_midfielder;   /* +0x12 */
+    u8 midfielder;             /* +0x13 */
+    u8 attacking_midfielder;   /* +0x14 */
+    u8 attacker;               /* +0x15 */
+    u8 wing_back;              /* +0x16 */
+    u8 right_side;             /* +0x17 */
+    u8 left_side;              /* +0x18 */
+    u8 centre;                 /* +0x19 */
+    u8 free_role;              /* +0x1a */
+    /* +0x1b..+0x44: 42 attribute bytes, 1 to 20, some relative to current
+       ability (0x543540, 0x544380; docs/research/2026-10-21-goalkeeper-attributes.md). */
+    u8 acceleration;           /* +0x1b */
+    u8 aggression;             /* +0x1c */
+    u8 agility;                /* +0x1d */
+    u8 anticipation;           /* +0x1e */
+    u8 balance;                /* +0x1f */
+    u8 bravery;                /* +0x20 */
+    u8 consistency;            /* +0x21 */
+    u8 corners;                /* +0x22 */
+    u8 crossing;               /* +0x23 */
+    u8 decisions;              /* +0x24 */
+    u8 dirtiness;              /* +0x25 */
+    u8 dribbling;              /* +0x26 */
+    u8 finishing;              /* +0x27 */
+    u8 flair;                  /* +0x28 */
+    u8 free_kicks;             /* +0x29 */
+    u8 handling;               /* +0x2a */
+    u8 heading;                /* +0x2b */
+    u8 important_matches;      /* +0x2c */
+    u8 injury_proneness;       /* +0x2d */
+    u8 jumping;                /* +0x2e */
+    u8 leadership;             /* +0x2f */
+    u8 left_foot;              /* +0x30 */
+    u8 long_shots;             /* +0x31 */
+    u8 marking;                /* +0x32 */
+    u8 movement;               /* +0x33 */
+    u8 natural_fitness;        /* +0x34 */
+    u8 one_on_ones;            /* +0x35 */
+    u8 pace;                   /* +0x36 */
+    u8 passing;                /* +0x37 */
+    u8 penalties;              /* +0x38 */
+    u8 positioning;            /* +0x39 */
+    u8 reflexes;               /* +0x3a */
+    u8 right_foot;             /* +0x3b */
+    u8 stamina;                /* +0x3c */
+    u8 strength;               /* +0x3d */
+    u8 tackling;               /* +0x3e */
+    u8 teamwork;               /* +0x3f */
+    u8 technique;              /* +0x40 */
+    u8 throw_ins;              /* +0x41 */
+    u8 versatility;            /* +0x42 */
+    u8 vision;                 /* +0x43 */
+    u8 work_rate;              /* +0x44 */
+    u8 unknown_45;             /* +0x45 */
 };
 
 /* Staff comp, 101 bytes (DAT_00ae23e0, count DAT_00ae2388). */
@@ -473,6 +548,63 @@ void database_record_bytes(s32 table, s32 row, u8 *out);
 /* The number of tables whose fields do not cover the record of the
    original once each, in order. 0 when the layouts are right. */
 s32 database_check_layouts(void);
+
+/*
+ * The record layouts for the schema file (schema.json, tools/schema/
+ * make_schema.c). A form is a table id of enum db_table, or
+ * DB_FORM_STAFF_FILE for the 157-byte staff record of the file.
+ * database_schema_fields writes up to `max` fields in offset order and
+ * returns their number, or -1 for a form with no layout. `native` is the
+ * offset of the member in the struct; a field of the staff file form that
+ * is not in staff_t has 0. The member name is the field name of the file.
+ */
+enum db_type {
+    DB_TYPE_S8, DB_TYPE_U8, DB_TYPE_S16, DB_TYPE_U16, DB_TYPE_S32, DB_TYPE_U32,
+    DB_TYPE_F64, DB_TYPE_TEXT, DB_TYPE_DATE, DB_TYPE_LINK,
+    DB_TYPE_S64, DB_TYPE_F32,      /* slice 3: the save parts */
+    DB_TYPE_COUNT
+};
+#define DB_FORM_STAFF_FILE DB_TABLE_IDS
+
+/* Save part records (Bosman Editor slice 3): no database file and no
+   struct of the hand port holds them, so their fields have native 0.
+   docs/research/2026-12-09-save-parts.md cites each field. */
+enum db_save_form {
+    DB_FORM_FINANCE = DB_FORM_STAFF_FILE + 1,
+    DB_FORM_CONTRACT,
+    DB_FORM_SQUAD_STATUS_OFFER,
+    DB_FORM_DECISION_DATE,
+    DB_FORM_CONTRACT_OFFER,
+    DB_FORM_PLAYER_SEARCH,
+    DB_FORM_SEARCH_RESULT,
+    DB_FORM_PLAYER_SEARCH_TAIL,
+    DB_FORM_SCOUT_CLUB_TABLE,
+    DB_FORM_SCOUT_CLUB_SLOT,
+    DB_FORM_SCOUT_REQUEST,
+    DB_FORM_SELECTED_LISTS,
+    DB_FORM_SAVE_FIRST = DB_FORM_FINANCE,
+};
+
+typedef struct {
+    const char *name;
+    s32 offset;
+    s32 size;
+    s32 type;     /* enum db_type */
+    s32 count;    /* elements: 1 for text, the ids of a link field */
+    s32 target;   /* the table of a link field, else -1 */
+    s32 native;
+} db_schema_field_t;
+
+s32 database_schema_fields(s32 form, db_schema_field_t *out, s32 max, s32 *record_size);
+
+/* The formats of index.dat (bit 1: format 1, bit 2: format 2) whose
+   records of a table have the layout of database_schema_fields: the staff
+   file form for DB_STAFF. 0 for a table that no file holds. */
+u32 database_schema_formats(s32 table);
+
+/* One 157-byte staff record of the file as the loader converts it
+   (0x52caa1): the staff row and the preferences row of number `row`. */
+void database_staff_from_file(const u8 *src, staff_t *dst, preferences_t *p, s32 row);
 
 /*
  * For database.c and database_links.c only: FUN_00549f70 with weekday -1

@@ -3500,6 +3500,66 @@
    "version": "0.8.1"
   },
   {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F379",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test read cup and competition keys from the wrong report line. The game was right.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F380",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test now accepts a Taça da Liga round that is one club short because of an extra reserve side in the second division.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F381",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test read a second division of two groups with a rule per group as one division of groups.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F382",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A Gold Cup qualifying tie no longer moves away from its dates because of friendlies that the game arranged next to it.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F383",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A Gold Cup with a group of three teams finishes and the next Gold Cup is played.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F384",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Gold Cup preliminary rounds of 2021 and 2023 play on their real days, three matches a day at one ground, before the finals draw.",
+   "version": "0.8.1"
+  },
+  {
    "fixed_in": "0.8.2",
    "found": "2026-12-08",
    "id": "F385",
@@ -3508,6 +3568,656 @@
    "status": "fixed",
    "summary": "In some games the AFC Champions League of 2008/09 to 2010/11 ended after its first qualifying round, because the club of India had the wrong zone in the draw.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F386",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format test expects the last known Gold Cup and OFC Nations Cup form for their future editions, as the game plays them.",
+   "version": ""
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F387",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test tools passed a run in which a cup draw failed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F388",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check passed a competition whose draw failed when its format row was still open.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F389",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "A test report of a season played from a loaded save listed false format faults.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F390",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check accepted a Taça da Liga round that was short of clubs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F391",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Cearense of 2021 and 2022 and the Baiano of 2002, 2013 and 2014, the Copa do Nordeste clubs skip the first stage, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F392",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Campeonato Paulista and Cearense start on their real days in January, so their finals no longer run into June.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F393",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A first leg of a two-leg cup tie no longer moves past its second leg when it meets another match.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F394",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A state championship match moved by a continental group no longer moves again with each later matchday of that group.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F395",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The National League Cup 2026/27 knockout rounds play on their real days.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F396",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Welsh League Cup is not played in 2026/27 and 2027/28.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F400",
+   "issues": [
+    176
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Danish Super Cup of October 2001 was missing in a 2001 game with changing rules on; the first edition came in 2002.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-07",
+   "id": "F401",
+   "issues": [
+    174
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The KNVB Cup of 2003/04 played the wrong early rounds; the six clubs in Europe now enter in the round of 16.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-02",
+   "id": "F405",
+   "issues": [
+    184
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "From 2022/23 the Russian Cup played its two paths as a straight knockout, with no upper and lower brackets.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F406",
+   "issues": [
+    184
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Russian Cup groups from 2020/21 a level match stayed a draw. It now goes to penalties, 2 points to the winner and 1 to the loser.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F407",
+   "issues": [
+    173
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Campeonato de Portugal quarter-finals of 2017/18 and 2018/19 were seeded. They are now drawn, as in real life.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F408",
+   "issues": [
+    173
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Taça da Liga groups from 2015/16, level clubs were not ranked by the average age of their players, as the real rules say.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F410",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J2 promotion play-off final of 2023 is now played at the ground of the higher-placed club, as in real life.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F411",
+   "issues": [
+    188
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The J.League Cup of 2026 now has the real rounds: four knockout rounds, then two-leg quarter-finals and semi-finals and a one-match final.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F412",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Croatian leagues now send the real number of clubs up and down in 2005/06, 2008/09, 2009/10 and 2012/13.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F413",
+   "issues": [
+    156
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Greek second tier plays a relegation group of the 13th to 16th in 2010/11, and the 2004/05 season sends 3 clubs down.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F414",
+   "issues": [
+    188
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Checked that the 2015 J1 championship final does not count away goals scored in extra time. It does not, so nothing changed.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F415",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The state championships of the other 16 Brazilian states play their real form of each season where the research found it.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F420",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The AFC Champions League qualifying and the ACL Two preliminary rounds play the real fixed pairs with the real home clubs.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-06",
+   "id": "F421",
+   "issues": [
+    193
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Copa Sudamericana of 2002 to 2008 plays its real bracket, with the real home clubs and the Argentina v Brazil round of 16.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F422",
+   "issues": [
+    241
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A game saved with 0.8.1 or 0.8.2 in which the 2023 Gold Cup never ended now plays on, and the next Gold Cups are played.",
+   "version": "0.8.1"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F423",
+   "issues": [
+    239
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With changing rules on, Canadian players no longer count as foreign players at the Canadian clubs of the MLS.",
+   "version": "0.1.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F424",
+   "issues": [
+    192
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Australia Cup draws its rounds and chooses its home clubs as the real cup did.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F430",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, a later start season gives clubs their cash at the money level of that season, so they can pay the higher wages and fees.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F431",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, player values, fees and wages follow real football money: in 2026/27 the top values are about £90m and the top Premier League wages about £380,000 a week.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F432",
+   "issues": [
+    240
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "With inflation on, signing-on fees rise with transfer fees. Before, clubs paid signing-on fees of 2001 and gathered cash.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F433",
+   "issues": [
+    240
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Test runs only: the state dumps of season legs carry the right season.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-08",
+   "id": "F435",
+   "issues": [
+    132
+   ],
+   "kind": "game",
+   "status": "open",
+   "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
+   "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F440",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check of a run without the Swedish and Portuguese extra divisions listed false faults for their relegation play-offs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F441",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Finnish League Cup of 2011 as a fault, because two of its 14 clubs left the league before the season.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F442",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check of a run that started in 2022 listed the Nations League play-out of 2024 as a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F443",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed three editions that run over two seasons as repeated.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F460",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The format check listed the Irish short season of 2002/03 as a fault.",
+   "version": "0.7.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F461",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The OFC Nations Cup qualifying of 2002 is played in a game that starts in 2001.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F462",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The OFC Nations Cup qualifying groups of 2004 play on their days, so the finals use their winners.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F463",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The format check listed the Turkish regional groups of 2002/03 to 2004/05 as a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F464",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Belgian second division of 2008/09 as a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F470",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The test check of the OFC Nations Cup 2004 counted the qualifying matches as the final group and reported a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-09",
+   "id": "F471",
+   "issues": [],
+   "kind": "game",
+   "status": "open",
+   "summary": "A player who moved clubs on 1 July could stay in the squad of his old club, and later a match of that club could stop with a message box.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F472",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The 2027 Gold Cup can start before the qualifying winners are known in some games.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F475",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F476",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F477",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Mato Grosso championship of 2006/07 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F478",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Acre championship of 2001/02 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F479",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Copa do Nordeste of 2002/03 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F480",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL North of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F481",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Druga HNL South of 2005/06 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F482",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Taca da Liga of 2007/08 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F483",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The CONCACAF Gold Cup of 2017 now waits for its qualifying play-off when a clash moves a leg.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F484",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the U.S. Open Cup of 2021/22 as a fault.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F485",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A save made after the KNVB Cup draw could not be loaded when the game had been loaded shortly before the draw.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F486",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A game loaded shortly before the KNVB Cup draw could crash on the day of the draw.",
+   "version": "0.8.0"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F495",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The expected-file check listed a FAI Cup entry count that is correct for a game with changing rules off.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F496",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The expected-file check listed a Taça de Portugal entry count that is correct for a game with changing rules off.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F497",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The U.S. Open Cup of 2021/22 holds 98 clubs, not the real 103, because the database lacks clubs.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -3576,7 +4286,11 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 1,
+   "fixed": 32,
+   "release": "0.8.3"
+  },
+  {
+   "fixed": 5,
    "release": "not recorded"
   }
  ],
@@ -4025,11 +4739,11 @@
   }
  ],
  "totals": {
-  "fixed": 317,
-  "found": 325,
-  "open": 8,
-  "test_tool": 13,
+  "fixed": 353,
+  "found": 363,
+  "open": 10,
+  "test_tool": 41,
   "turbo_only": 0
  },
- "updated": "2026-12-08"
+ "updated": "2026-12-09"
 }

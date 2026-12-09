@@ -38,7 +38,10 @@ static double factor(int kind)
     return factors[kind];
 }
 
-int infl_on(void) { return factor(INFL_FEE) != 1.0; }
+int infl_on(void)
+{
+    return factor(INFL_FEE) != 1.0 || factor(INFL_WAGE) != 1.0 || factor(INFL_INCOME) != 1.0;    /* fees stay to 2007 */
+}
 
 double infl_income_now(void) { return factor(INFL_INCOME); }
 
@@ -127,11 +130,15 @@ void infl_hold_finance(uint32_t fin, int kind)
 
 void infl_hold_contract(uint32_t contract)
 {
-    /* -1 in a bonus: none */
+    /* -1 in a bonus: none. +0x08 is the signing-on fee: set_to_desired_contract 0x85fc50 sets it to a fifth of the
+     * value (0x85ffc8..0x85ffe2) and steps it by reputation (0x86003d); sign_contract's callers pay it
+     * (pay_sign_on_fee 0x5998e0 from 0x8c39c4 and 0x8ca758). Issue 240: before 0.8.3 the frame did not hold it, so it
+     * stayed in 2001 pounds. */
     static const struct { uint32_t at; int kind; } sums[] = {
-        { 0x0cu, INFL_WAGE }, { 0x10u, INFL_WAGE }, { 0x14u, INFL_WAGE }, { 0x18u, INFL_WAGE }, { 0x21u, INFL_FEE },
+        { 0x08u, INFL_FEE }, { 0x0cu, INFL_WAGE }, { 0x10u, INFL_WAGE }, { 0x14u, INFL_WAGE }, { 0x18u, INFL_WAGE },
+        { 0x21u, INFL_FEE },
     };
-    for (int i = 0; i < 5; i++) hold(contract + sums[i].at, 0, sums[i].kind, 0);
+    for (int i = 0; i < 6; i++) hold(contract + sums[i].at, 0, sums[i].kind, 0);
 }
 
 /* A contract of which the code writes every sum: what comes out is new, also when it equals what went in. */

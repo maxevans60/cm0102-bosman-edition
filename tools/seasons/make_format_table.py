@@ -141,7 +141,10 @@ def count(places):
 # A play-off or play-out that the up or down text names, where the playoffs column gives none ("3: last direct + two
 # play-out losers"): the row then has that piece with no count. Not in a split season: there a section of the split
 # plays it (the relegation play-off of the Pro League, encode_leagues.py SPLIT_FORM_BY_HAND).
-TEXT_PLAYOFF = re.compile(r"play-?offs?|play-?outs?|promoci[oó]n|barrage|test match", re.I)
+# F464: "third division final round" is the Belgian second division's relegation play-out of 2008/09 (row hol-bel-100: its
+# 15th to 17th; the game plays it, item X24, the class takes one second-division club 0x423a80), as the play-off texts
+# of rows 2007 and 2009. The "second division final round" of the First Division rows is another thing (item X16).
+TEXT_PLAYOFF = re.compile(r"play-?offs?|play-?outs?|promoci[oó]n|barrage|test match|third division final round", re.I)
 
 
 def read_forms(path=FORMS):
@@ -262,9 +265,11 @@ def cup_shape(r, cups=None):
     engine row with group stages adds cupgroups:G (0.7.4 slice 23)."""
     cups = CUP_ROWS if cups is None else cups
     latest = None
+    real = str(r.get("real_season", ""))
+    year = int(real) if real.isdigit() else int(r["season"])      # a calendar-year row Y is the real edition Y + 1
     for f in r["comp_file"].split(";"):
         for season, rounds, entry, groups in cups.get(f, []):
-            if season <= int(r["season"]) and (latest is None or season > latest[0]):
+            if season <= year and (latest is None or season > latest[0]):
                 latest = (season, rounds, entry, groups)
     if latest and latest[2]:
         return f"cup rounds:{latest[1]}" + (f" cupgroups:{latest[3]}" if latest[3] else "")
@@ -305,6 +310,26 @@ def format_rows(rows=None, items=None):
                     "kind": kind_of(r, encoded), "shape": shape_of(r, encoded),
                     "item": ",".join(x["item"] for x in mine) or "-", "slice": ",".join(slices) or "-",
                     "status": status})
+    # F386 (Q248): a row of the Gold Cup or the OFC Nations Cup whose format is not known yet (its format text says
+    # "unknown") plays on the form of the latest earlier row that has one, as the game does: the Gold Cup of 2027
+    # plays the qualifying chain row of 2026 (season_club_chain_rows.c, GQ 2026) and the groups of season_gold_cup.c,
+    # the OFC Nations Cup of 2028 keeps the form of 2024 (season_nat_qual.c host_rows: after the table the last row's
+    # form stays). So its key takes that form. Other competitions keep "comp": the game has no such rule for them.
+    Q248_FORM = {("new", "CONCACAF Gold Cup"), ("oceania_nations", "OFC Nations Cup")}
+    last_form = {}
+    by_id = {r["id"]: r for r in rows}
+    for t in sorted(out, key=lambda x: x["season"]):
+        r = by_id.get(t["row"])
+        if not r or t["kind"] != "comp":
+            continue
+        key = (r["comp_file"], r["comp"])
+        if key not in Q248_FORM:
+            continue
+        if t["shape"].startswith("comp form:"):
+            last_form[key] = t["shape"]
+        elif t["shape"] == "comp" and "unknown" in (r.get("format_text") or r.get("format") or "").lower() \
+                and key in last_form:
+            t["shape"] = last_form[key]
     for it in items:
         if it["item"] not in used:
             for y in sorted(it["years"]):

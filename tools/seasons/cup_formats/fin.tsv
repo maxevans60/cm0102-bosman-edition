@@ -1,6 +1,20 @@
 file	season	rounds	types	entry	groups	sentence
+fin_cup	2002	10	E E E E E E E E E E	78 157 0 47 8 4 0 0 0 0	-	The Finnish Cup now has 294 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2003	9	E E E E E E E E E	278 1 58 0 0 0 0 0 0	-	The Finnish Cup now has 337 clubs in 9 rounds. Level ties go to extra time and penalties.
+fin_cup	2004	10	E E E E E E E E E E	148 174 0 62 2 0 0 0 0 0	-	The Finnish Cup now has 386 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2008	10	E E E E E E E E E E	100 210 0 47 0 4 0 0 0 0	-	The Finnish Cup now has 361 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2009	10	E E E E E E E E E E	102 213 0 28 9 4 0 0 0 0	-	The Finnish Cup now has 356 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2010	9	E E E E E E E E E	220 0 37 10 4 0 0 0 0	-	The Finnish Cup now has 271 clubs in 9 rounds. Level ties go to extra time and penalties.
+fin_cup	2011	10	E E E E E E E E E E	134 45 0 40 6 4 4 0 0 0	-	The Finnish Cup now has 233 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2012	10	E E E E E E E E E E	34 109 5 34 6 4 4 0 0 0	-	The Finnish Cup now has 196 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2013	9	E E E E E E E E E	70 31 39 4 4 4 0 0 0	-	The Finnish Cup now has 152 clubs in 9 rounds. Level ties go to extra time and penalties.
+fin_cup	2015	9	E E E E E E E E E	16 72 32 4 4 4 0 0 0	-	The Finnish Cup now has 132 clubs in 9 rounds. Level ties go to extra time and penalties.
+fin_cup	2016	9	E E E E E E E E E	14 73 0 32 6 0 0 0 0	-	The Finnish Cup now has 125 clubs in 9 rounds. Level ties go to extra time and penalties.
 fin_cup	2017	10	E E E E E G E E E E	12 56 1 0 0 26 6 5 0 0	g=5 m=1 p=2 x=1	The Finnish Cup now has a group stage: five groups of six after five early rounds. The group winners go to the quarter-finals.
 fin_cup	2019	5	G E E E E	22 16 0 0 0	g=4 m=1 p=4 up=2 uc=12 lp=2 low=1 pair=1	The Finnish Cup starts with groups now: two of Veikkausliiga clubs and two of the Ykkonen. Four clubs of the leagues below join them in the last 16.
 fin_cup	2020	5	G E E E E	24 16 0 0 0	g=4 m=1 p=4 up=2 uc=12 lp=2 low=1 pair=1	The Ykkonen groups of the Finnish Cup now have six clubs each.
 fin_cup	2021	5	G E E E E	24 10 3 0 0	g=6 m=1 p=2 x=2 up=3 uc=12 lp=1 low=1	The Finnish Cup now has six groups of four. The Veikkausliiga group winners go to the quarter-finals, ten clubs play for the other places.
-fin_cup	2022	7	. . . . . . .	-	-	The Finnish Cup changes its form again.
+fin_cup	2022	10	E E E E E E E E E E	52 206 0 50 2 4 0 0 0 0	-	The Finnish Cup now has 314 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2024	10	E E E E E E E E E E	140 170 0 48 2 4 0 0 0 0	-	The Finnish Cup now has 364 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2025	10	E E E E E E E E E E	248 116 0 52 0 4 0 0 0 0	-	The Finnish Cup now has 420 clubs in 10 rounds. Level ties go to extra time and penalties.
+fin_cup	2026	10	P P P P P P P P E E	242 119 0 52 0 4 0 0 0 0	-	The Finnish Cup now has 417 clubs in 10 rounds. Level ties go straight to penalties. Only the final has extra time.

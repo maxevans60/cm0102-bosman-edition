@@ -8,6 +8,7 @@
 #include "season_rules.h"
 #include "season_uefa.h"
 #include "season_divisions.h"
+#include "season_nat_qual.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -548,6 +549,14 @@ uint32_t season_comps_make_late(const SeasonCompDef *d, int season)
     return 0;
 }
 
+/* F400: a def's object in the start season of a 2001 game with changing rules on, at the end of the new game
+ * (season_new_cups.c, new_game). Only with its entry in the game and the table holding it in that season. */
+uint32_t season_comps_make_start(const SeasonCompDef *d, int season)
+{
+    if (!d || !season_comps_on() || !entry_in_game(d->entry) || season_comps_def_held(d, season) != 1) return 0;
+    return season_comps_make_late(d, season);
+}
+
 int season_comps_made_in(uint32_t comp)
 {
     for (int i = 0; i < season_comp_def_count && i < MAX_DEFS; i++)
@@ -573,7 +582,13 @@ static void comps_after(const SeasonChange *c)
     }
 }
 
-const SeasonRuleKind season_kind_comps = {"comps", NULL, NULL, NULL, comps_entry, NULL, comps_after};
+/* F461: the qualifying of the national finals in the start season of a 2001 game (season_nat_qual_new_game). */
+static void comps_new_game(int start)
+{
+    if (start == SEASON_RULE_FIRST && season_changing_rules() && season_comps_on()) season_nat_qual_new_game();
+}
+
+const SeasonRuleKind season_kind_comps = {"comps", comps_new_game, NULL, NULL, comps_entry, NULL, comps_after};
 
 void season_bra_champ_reset(void);     /* 0.7.4 slice 21c */
 void season_bra_states_reset(void);    /* slice 20e: season_bra_states.h */

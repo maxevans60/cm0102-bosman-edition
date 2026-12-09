@@ -2,3 +2,17 @@ file	season	rounds	types	entry	groups	dates	sentence
 pol_lge_cup	2006	4	G L L E	16 8 0 0	g=4 m=2 p=2	21/11 26/11 2/12 24/2 27/2 25/3 15/5:14 3/6:4 10/6	The Ekstraklasa Cup is held again: four groups of four top flight clubs, home and away. The top two go to two-leg quarter-finals.
 pol_lge_cup	2007	4	G L L E	16 8 0 0	g=4 m=2 p=2	18/9 2/10 23/10 13/11 27/11 4/12 26/2:7 18/3:28 17/5	-
 pol_lge_cup	2008	4	G L L E	16 8 0 0	g=4 m=2 p=2	3/9 7/9 7/10 12/10 18/11 25/11 24/3:7 21/4:7 13/5	-
+pol_cup	2002	7	E E E E L L L	8 28 16 0 0 0 0	-	10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5:7	The Polish Cup now has 52 clubs in 7 rounds. 3 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2003	7	E E E E L L L	4 30 16 0 0 0 0	-	10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5:7	The Polish Cup now has 50 clubs in 7 rounds. 3 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2004	7	E E G L L L L	16 36 10 16 0 0 0	g=8 m=2 p=2	-	The Polish Cup now has 62 clubs and a group stage of eight groups of four, home and away. The knockout rounds after it have two legs.
+pol_cup	2005	7	E E L L L L L	34 15 16 0 0 0 0	-	10/8 14/9 24/9:7 9/11:14 15/3:14 12/4:7 16/5:7	The Polish Cup now has 65 clubs in 7 rounds. 5 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2006	8	E E E E E L L E	6 25 18 16 0 0 0 0	-	1/8 10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5	The Polish Cup now has 65 clubs in 8 rounds. 2 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2009	8	E E E E E L L E	42 7 18 16 0 0 0 0	-	1/8 10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5	The Polish Cup now has 83 clubs in 8 rounds. 2 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2011	8	E E E E E L L E	34 11 18 16 0 0 0 0	-	1/8 10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5	The Polish Cup now has 79 clubs in 8 rounds. 2 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2012	8	E E E E E L L L	46 5 18 16 0 0 0 0	-	1/8 10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5:7	The Polish Cup now has 85 clubs in 8 rounds. 3 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2013	8	E E E E E L L E	48 4 18 16 0 0 0 0	-	1/8 10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5	The Polish Cup now has 86 clubs in 8 rounds. 2 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2015	7	E E E E L L E	40 12 16 0 0 0 0	-	10/8 14/9 24/9 9/11 15/3:14 12/4:7 16/5	The Polish Cup now has 68 clubs in 7 rounds. 2 rounds have two legs. Level ties go to extra time and penalties.
+pol_cup	2018	7	E E E E E E E	8 60 0 0 0 0 0	-	10/8 14/9 24/9 29/10 3/3 8/4 2/5	The Polish Cup now has 68 clubs in 7 rounds. Level ties go to extra time and penalties.
+pol_cup	2021	7	E E E E E E E	10 59 0 0 0 0 0	-	10/8 14/9 24/9 29/10 3/3 8/4 2/5	The Polish Cup now has 69 clubs in 7 rounds. Level ties go to extra time and penalties.
+pol_cup	2022	7	E E E E E E E	20 46 4 0 0 0 0	-	10/8 14/9 24/9 29/10 3/3 8/4 2/5	The Polish Cup now has 70 clubs in 7 rounds. Level ties go to extra time and penalties.
+pol_cup	2026	7	E E E E E E E	22 43 5 0 0 0 0	-	10/8 14/9 24/9 29/10 3/3 8/4 2/5	The Polish Cup now has 70 clubs in 7 rounds. Level ties go to extra time and penalties.

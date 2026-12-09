@@ -1151,7 +1151,7 @@ gre-pol-cro-60	2006	gre_second	2	18	-	-	-	ok	-	split	2	0	-	0	0	-	34
 gre-pol-cro-61	2007	gre_second	2	18	-	-	-	ok	-	split	2	0	-	0	0	-	34
 gre-pol-cro-62	2008	gre_second	2	18	-	-	-	ok	-	split	2	0	-	0	0	-	34
 gre-pol-cro-63	2009	gre_second	2	18	3-6	13-16	group	ok	-	split	2	0	-	0	0	-	-
-gre-pol-cro-64	2010	gre_second	2	18	3-6	-	group	ok	-	split	2	0	-	0	0	-	-
+gre-pol-cro-64	2010	gre_second	2	18	3-6	13-16	group	ok	-	split	2	0	-	0	0	-	-
 gre-pol-cro-65	2011	gre_second	2	18	3-6	-	group	ok	-	split	2	0	-	0	0	-	34
 gre-pol-cro-66	2012	gre_second	2	21	4-7	-	group	ok	-	split	2	0	-	0	0	-	42
 gre-pol-cro-67	2013	gre_second	2	14	1-4	-	-	partial: the places of each group	-	split	2	0	-	0	0	-	-
@@ -1342,7 +1342,7 @@ gre-pol-cro-325	2001	cro_a1	1	16	-	11-12	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-326	2002	cro_a1	1	12	-	11	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-327	2003	cro_a1	1	12	-	11	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-328	2004	cro_a1	1	12	-	11	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
-gre-pol-cro-329	2005	cro_a1	1	12	-	-	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
+gre-pol-cro-329	2005	cro_a1	1	12	-	11	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-330	2006	cro_a1	1	12	-	11	-	ok	-	split	3	0	-	0	0	-	33
 gre-pol-cro-331	2007	cro_a1	1	12	-	11	-	ok	-	split	3	0	-	0	0	-	33
 gre-pol-cro-332	2008	cro_a1	1	12	-	12	-	ok	-	split	3	0	-	0	0	-	33
@@ -1369,10 +1369,10 @@ gre-pol-cro-352	2001	cro_a2a	2	16	1	10	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-353	2002	cro_a2a	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-354	2003	cro_a2a	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-355	2004	cro_a2a	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
-gre-pol-cro-356	2005	cro_a2a	2	12	-	-	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
+gre-pol-cro-356	2005	cro_a2a	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-357	2006	cro_a2a	2	16	2	-	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-358	2007	cro_a2a	2	16	2	-	-	ok	-	split	2	0	-	0	0	-	30
-gre-pol-cro-359	2008	cro_a2a	2	16	6	-	-	ok	-	split	2	0	-	0	0	-	30
+gre-pol-cro-359	2008	cro_a2a	2	16	5	-	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-360	2009	cro_a2a	2	14	-	-	-	ok	-	split	2	0	-	0	0	-	26
 gre-pol-cro-361	2010	cro_a2a	2	16	-	-	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-362	2011	cro_a2a	2	15	-	-	-	ok	-	split	2	0	-	0	0	-	30
@@ -1396,7 +1396,7 @@ gre-pol-cro-379	2001	cro_a2b	2	16	1	10	-	ok	-	split	2	0	-	0	0	-	30
 gre-pol-cro-380	2002	cro_a2b	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-381	2003	cro_a2b	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-382	2004	cro_a2b	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
-gre-pol-cro-383	2005	cro_a2b	2	12	-	-	-	ok	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
+gre-pol-cro-383	2005	cro_a2b	2	12	1	12	-	partial: places of the split groups (1st of 6, 5th of the play-out group of 6)	after 22: 6+6, points kept	split	2	0	-	0	0	2+2	22
 gre-pol-cro-384	2006	cro_a2b	2	-1	-	-	-	ok	-	split	-	0	-	0	0	-	-
 gre-pol-cro-385	2007	cro_a2b	2	-1	-	-	-	ok	-	split	-	0	-	0	0	-	-
 gre-pol-cro-386	2008	cro_a2b	2	-1	-	-	-	ok	-	split	-	0	-	0	0	-	-
@@ -1949,15 +1949,15 @@ rus-tur-15	2015	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-16	2016	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-17	2017	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-18	2018	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
-rus-tur-19	2019	rus_prm	1	16	-	-	-	ok	-	split	2	0	-	0	0	-	30
-rus-tur-20	2020	rus_prm	1	16	-	-	-	ok	-	split	2	0	-	0	0	-	30
+rus-tur-19	2019	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
+rus-tur-20	2020	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-21	2021	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-22	2022	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-23	2023	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-24	2024	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-25	2025	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-26	2026	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
-rus-tur-27	2027	rus_prm	1	-1	-	-	-	ok	-	split	-	?	?	?	?	-	-
+rus-tur-27	2027	rus_prm	1	16	-	13-14	-	ok	-	split	2	0	-	0	0	-	30
 rus-tur-28	2001	rus_first	2	18	-	-	-	ok	-	calendar	2	0	-	0	0	-	34
 rus-tur-29	2002	rus_first	2	22	-	-	-	ok	-	calendar	2	0	-	0	0	-	42
 rus-tur-30	2003	rus_first	2	22	-	-	-	ok	-	calendar	2	0	-	0	0	-	42
@@ -1976,15 +1976,15 @@ rus-tur-42	2015	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
 rus-tur-43	2016	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
 rus-tur-44	2017	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
 rus-tur-45	2018	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
-rus-tur-46	2019	rus_first	2	20	-	-	-	ok	-	split	2	0	-	0	0	-	38
-rus-tur-47	2020	rus_first	2	22	-	-	-	ok	-	split	2	0	-	0	0	-	42
+rus-tur-46	2019	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
+rus-tur-47	2020	rus_first	2	22	3-4	-	-	ok	-	split	2	0	-	0	0	-	42
 rus-tur-48	2021	rus_first	2	20	3-4	-	-	ok	-	split	2	0	-	0	0	-	38
 rus-tur-49	2022	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-50	2023	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-51	2024	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-52	2025	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-53	2026	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
-rus-tur-54	2027	rus_first	2	-1	-	-	-	ok	-	split	-	?	?	?	?	-	-
+rus-tur-54	2027	rus_first	2	18	3-4	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-163	2001	tur_first	1	18	-	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-164	2002	tur_first	1	18	-	-	-	ok	-	split	2	0	-	0	0	-	34
 rus-tur-165	2003	tur_first	1	18	-	-	-	ok	-	split	2	0	-	0	0	-	34

@@ -346,6 +346,10 @@ static void draw_six(uint32_t self, uint32_t six)
     if (n != 2) return;
     for (int k = 0; k < 4; k++) team[n++] = won[k];
     for (int k = 0; k < SIX; k++) wr32(g_mem, six + 4u * (uint32_t)k, team[k]);
+    if (logging())
+        fprintf(stderr, "recomp: season intl: oceania_nations %d: the group of 6 holds the qualifying winners %s, %s, %s, %s\n",
+                year_of(self), win_str(team_nation(won[0]) + NATION_NAME), win_str(team_nation(won[1]) + NATION_NAME),
+                win_str(team_nation(won[2]) + NATION_NAME), win_str(team_nation(won[3]) + NATION_NAME));
 }
 
 static void ofc_draw(uint32_t self);

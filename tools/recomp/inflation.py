@@ -212,6 +212,15 @@ INSNS.update({
     0x596509: ("fld qword ptr [esp + 0x10]",
                "wrf64(M, (uint32_t)(esp + 0x10u), rt_infl_income_d(rdf64(M, (uint32_t)(esp + 0x10u)))); "
                "fpush(rdf64(M, (uint32_t)(esp + 0x10u)));"),
+    # The same function: a first balance from the database cash +0x65 (0x5962f3, and 0x59635e for Rushden, 0x9c877c):
+    # the cash plus a random tenth of it. Every season database holds its cash at the level of 2001
+    # (docs/research/2026-12-08-inflation-start-level.md), so it goes to the club income level of the start season,
+    # as the table balance does (issue 240). The choice between cash and table (cash above 1.5 x reputation squared,
+    # 0x5962e0) and the random numbers stay as they are.
+    0x59633C: ("fadd qword ptr [esp + 0x10]",
+               "ST(0) = rt_infl_income_d(ST(0) + rdf64(M, (uint32_t)(esp + 0x10u)));"),
+    0x5963B1: ("fadd qword ptr [esp + 0x10]",
+               "ST(0) = rt_infl_income_d(ST(0) + rdf64(M, (uint32_t)(esp + 0x10u)));"),
     # Finance::update_wage_bill 0x598370: the wages of a squad under 15 players, and the running cost.
     0x5985B1: ("add dword ptr [esi + 0xc], ecx", "W32(esi + 0xcu, R32(esi + 0xcu) + rt_infl_pay(ecx));"),
     0x598687: ("fiadd dword ptr [esi + 0xc]",

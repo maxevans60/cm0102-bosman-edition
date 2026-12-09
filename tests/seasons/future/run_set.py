@@ -691,8 +691,10 @@ def play_game(row, o):
             code, took, box = soak_run.load_leg(so, work, save, days)
         saved = os.path.join(work, "user", SAVE_NAME)
         net = soak_run.first_net(os.path.join(work, "stderr.txt"))
+        drawn = soak_run.first_failed(os.path.join(work, "stderr.txt"))
         result = ("box" if box else "net" if net else f"code {code}" if code != 0 else
-                  "no save" if not os.path.exists(saved) else "ok")
+                  "no save" if not os.path.exists(saved) else "failed draw" if drawn else "ok")
+        net = net or drawn
         seasons = f"{s0}/{(s0 + 1) % 100:02d} to {s1}/{(s1 + 1) % 100:02d}"
         if result != "ok":
             tsv_row(os.path.join(folder, "legs.tsv"), [k, seasons, result, f"{took:.0f}", "", "", "", box or net or ""],

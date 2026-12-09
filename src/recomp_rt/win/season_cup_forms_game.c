@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define GAME_DATE 0xae2c90u             /* s16 day of the year (0 = 1 January), s16 year */
 #define CUP_RECORD 0x4u
@@ -582,6 +583,23 @@ int season_cup_forms_ready(const char *file, int edition, uint32_t rec)
     return !rt_unwinding && can_play(f, &p);
 }
 
+/* F391: the clubs of a state (uf, any case) that the edition would take, in the order of pick (the places that the form
+ * gives first: a state source takes the champion and the runner-up of the state's last edition, or the real clubs in
+ * the first edition of a game). The same pick as season_cup_forms_teams; it only reads. 0 for a cup with no form. */
+int season_cup_forms_state_clubs(const char *file, int edition, const char *uf, uint32_t *out, int max)
+{
+    const CupForm *f = form_for(file, edition);
+    static Picks p;
+    if (!f || !uf) return 0;
+    pick(file, edition, f, 0, &p);
+    int n = 0;
+    for (int i = 0; i < p.n && n < max && !rt_unwinding; i++) {
+        char code[3];
+        if (season_bra_states_club(p.club[i], code) && !strcasecmp(code, uf)) out[n++] = p.club[i];
+    }
+    return rt_unwinding ? 0 : n;
+}
+
 int season_cup_forms_teams(uint32_t cup, const char *file)
 {
     int year = year_of(cup);
@@ -749,7 +767,9 @@ static double row_score(uint32_t stage, uint32_t row)
     uint32_t at = row + 0xeu * (uint32_t)(int32_t)rd32(g_mem, stage + 0xad);
     int played = (int8_t)g_mem[row + 0x11], points = (int16_t)rd16(g_mem, at + 0x19);
     int gf = (int16_t)rd16(g_mem, at + 0x15), ga = (int16_t)rd16(g_mem, at + 0x17);
-    return (played > 0 ? 1000.0 * points / played : 0) + (gf - ga) + gf / 1000.0;
+    /* 0.8.3: the younger side last (an age in days times 1e-9 is below a goal's 1e-3; 0 when not known). */
+    return (played > 0 ? 1000.0 * points / played : 0) + (gf - ga) + gf / 1000.0 -
+           season_cup_ages_mean(stage, rd32(g_mem, row)) * 1e-9;
 }
 
 /* The group (from 0) of a club in the table of a C or Z step: the list's byte. */
@@ -767,6 +787,8 @@ static uint32_t group_row(uint32_t cup, const CupForm *f, int step, const CupFor
 {
     const CupFormStep *s = &f->step[step];
     *st = stage_at(cup, skip->slot[step] + (s->kind == 'G' ? g : 0));
+    if (s->kind == 'G') season_cup_ages_sort(*st);     /* 0.8.3: the Taça da Liga's age tie-break (season_cup_ages.c) */
+    if (rt_unwinding) return 0;
     if (s->kind == 'G' || s->kind == 'S') return table_row(*st, place - 1);
     int seen = 0, n = rd(*st) ? (int16_t)rd16(g_mem, *st + CUP_TEAMS) : 0;
     for (int pos = 0; pos < n; pos++) {
@@ -927,6 +949,19 @@ static void shuffle(Entrant *e, int n)
     }
 }
 
+/* Issue 192: an A-League club (its division is the A-League's record, club +0x57) and a club of New Zealand. */
+static int aus_top(uint32_t club)
+{
+    uint32_t rec = season_comps_record("Australian National Soccer League");
+    return rd(club) && rec && rd32(g_mem, club + CLUB_DIVISION) == rec;
+}
+
+static int pair_random(int k, void *ctx)
+{
+    (void)ctx;
+    return random_below(k);
+}
+
 /* Orders e[0..n-1] into pairs (2i the first club of tie i) by the step's rule; clubs of one group apart when a draw
  * of 60 finds it. */
 static void pairs(const CupFormStep *s, Entrant *e, int n)
@@ -955,6 +990,26 @@ static void pairs(const CupFormStep *s, Entrant *e, int n)
             if (!used || !group) memcpy(out, e, sizeof *out * (size_t)n);
             free(used);
             free((void *)group);
+        }
+        else if (s->pair && strchr("amzy", s->pair)) {
+            /* Issue 192: the Australia Cup's draws by kind (season_cup_form_kind_pairs). */
+            int *kind = malloc(sizeof *kind * (size_t)n), *order = malloc(sizeof *order * (size_t)n), tops = 0;
+            for (int i = 0; kind && i < n; i++) {
+                int top = aus_top(e[i].club);
+                if (s->pair == 'a') kind[i] = top ? (tops++ < 4 ? 0 : 1) : 2;
+                else if (s->pair == 'm') kind[i] = !top;
+                else {
+                    char z = season_cup_form_aus_zone(real_group("new_aus_", e[i].club), club_name(e[i].club));
+                    if (s->pair == 'y' && z == 'N') z = 'W';
+                    kind[i] = z == 'E' ? 0 : z == 'N' ? 1 : z == 'S' ? 2 : z == 'W' ? 3 : 7;
+                }
+            }
+            if (kind && order && season_cup_form_kind_pairs(s->pair, n, kind, pair_random, NULL, order))
+                for (int i = 0; i < n; i++) out[i] = e[order[i]];
+            else
+                memcpy(out, e, sizeof *out * (size_t)n);
+            free(kind);
+            free(order);
         }
         else if (s->pair == 'o') memcpy(out, e, sizeof *out * (size_t)n);
         else if (s->pair == 'w') memcpy(out, e, sizeof *out * (size_t)n);
@@ -1091,6 +1146,19 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
         /* Fewer clubs than the round (L27): the strongest have the byes. */
         fprintf(stderr, "recomp: cup forms: %s %d step %d: %d clubs for a round of %d, %d ties\n",
                 season_change_file(cup), year, step + 1, n, s->clubs, ties);
+        /* Issue 192, pv: the Victorian play-off of 2026 (Football Victoria drew 2 of its 5 round 7 ties; their winners
+         * met, the first drawn at home): the clubs of the ties are drawn from the Victorian clubs, the others have byes. */
+        int vic = 0;
+        for (int i = 0; s->pair == 'v' && i < n; i++) vic += !strcmp(real_group("new_aus_", e[i].club), "VIC");
+        if (s->pair == 'v' && vic >= 2 * ties) {
+            Entrant keep[CUP_FORM_CLUBS];
+            int k = 0;
+            for (int i = 0; i < n; i++)
+                if (!strcmp(real_group("new_aus_", e[i].club), "VIC")) keep[k++] = e[i];
+            shuffle(keep, k);
+            n = 2 * ties;
+            memcpy(e, keep, sizeof *e * (size_t)n);
+        }
         while (n > 2 * ties) {
             int best = 0;
             for (int i = 1; i < n; i++)
@@ -1127,8 +1195,18 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
         uint32_t a = e[i].club, b = e[i + 1].club;
         if (!s->pair && legs == 1 && !s->home) turn = random_below(2);
         if (legs == 1 && s->home == 'l') turn = level_of(a) == level_of(b) ? random_below(2) : level_of(b) < level_of(a);
+        if (legs == 1 && s->home == 'f') {         /* issue 192: b first (at home) when turn is 1 */
+            int nza = season_cup_form_aus_nz(club_name(a)), nzb = season_cup_form_aus_nz(club_name(b));
+            if (nza != nzb) turn = nza;
+            else if (aus_top(a) != aus_top(b)) turn = aus_top(a);
+            else turn = random_below(2);
+        }
         wr32(g_mem, list + 4u * (uint32_t)i, turn ? b : a);
         wr32(g_mem, list + 4u * (uint32_t)(i + 1), turn ? a : b);
+        if (turn) {                                 /* the log below names the club of the first match's home first */
+            Entrant t = e[i];
+            e[i] = e[i + 1], e[i + 1] = t;
+        }
         g_mem[seeds + (uint32_t)i] = (uint8_t)(1 + i % 200);
         g_mem[seeds + (uint32_t)(i + 1)] = (uint8_t)(2 + i % 200);
     }
@@ -1163,7 +1241,7 @@ static int draw_round(uint32_t cup, const CupForm *f, int step, const CupFormPla
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)slot);
     int y, m, d;
     season_cup_form_date(day[0], &y, &m, &d);
-    fprintf(stderr, "recomp: cup forms: %s %d step %d: %d ties of %d legs on %d.%d.%d:", season_change_file(cup), year_of(cup),
+    fprintf(stderr, "recomp: cup forms: %s %d step %d: %d ties of %d legs on %d.%d.%d (home first):", season_change_file(cup), year_of(cup),
             step + 1, n / 2, legs, d, m + 1, y);
     for (int i = 0; i + 1 < n; i += 2)
         fprintf(stderr, "%s %.40s v %.40s", i ? "," : "", club_name(e[i].club), club_name(e[i + 1].club));

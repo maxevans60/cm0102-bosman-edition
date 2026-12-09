@@ -183,8 +183,9 @@ static int parse_word(const char *w, int i, CupFormStep *s)
     else if (!strcmp(w, "A")) s->level = CUP_LEVEL_A;
     else if (!strcmp(w, "AE")) s->level = CUP_LEVEL_AE;
     else if (!strcmp(w, "B")) s->level = CUP_LEVEL_B;
-    else if (*w == 'p' && w[1] && strchr("sdorwqtfgn", w[1]) && !w[2]) s->pair = w[1];
-    else if (!strcmp(w, "hn") || !strcmp(w, "hs") || !strcmp(w, "ha") || !strcmp(w, "hl")) s->home = w[1];
+    else if (*w == 'p' && w[1] && strchr("sdorwqtfgnamzyv", w[1]) && !w[2]) s->pair = w[1];
+    else if (!strcmp(w, "hn") || !strcmp(w, "hs") || !strcmp(w, "ha") || !strcmp(w, "hl") || !strcmp(w, "hf"))
+        s->home = w[1];
     else return 0;
     return 1;
 }
@@ -536,4 +537,56 @@ void season_cup_form_date(long abs, int *year, int *month, int *day)
     *day = (int)(doy - (153 * mp + 2) / 5 + 1);
     *month = m - 1;
     *year = (int)(yoe + era * 400) + (m <= 2);
+}
+
+char season_cup_form_aus_zone(const char *federation, const char *name)
+{
+    static const struct { const char *code; char zone; } fed[] = {
+        {"NSW", 'E'}, {"NNSW", 'E'}, {"ACT", 'E'}, {"QLD", 'N'}, {"NT", 'N'}, {"VIC", 'S'}, {"TAS", 'S'}, {"SA", 'W'},
+        {"WA", 'W'}};
+    static const struct { const char *prefix; char zone; } club[] = {
+        {"Central Coast Mariners", 'E'}, {"Macarthur", 'E'}, {"Sydney FC", 'E'}, {"Western Sydney", 'E'},
+        {"Newcastle Jets", 'E'}, {"Brisbane Roar", 'N'}, {"Melbourne City", 'S'}, {"Wellington Phoenix", 'S'},
+        {"Western United", 'S'}, {"Auckland FC", 'S'}, {"Adelaide United", 'W'}, {"Melbourne Victory", 'W'},
+        {"Perth Glory", 'W'}};
+    for (size_t i = 0; name && i < sizeof club / sizeof club[0]; i++)
+        if (!strncmp(name, club[i].prefix, strlen(club[i].prefix))) return club[i].zone;
+    for (size_t i = 0; federation && i < sizeof fed / sizeof fed[0]; i++)
+        if (!strcmp(federation, fed[i].code)) return fed[i].zone;
+    return 0;
+}
+
+int season_cup_form_aus_nz(const char *name)
+{
+    return name && (!strncmp(name, "Wellington Phoenix", 18) || !strncmp(name, "Auckland FC", 11));
+}
+
+#define KIND_MAX 8
+int season_cup_form_kind_pairs(char rule, int n, const int *kind, int (*rnd)(int, void *), void *ctx, int *out)
+{
+    int list[KIND_MAX][CUP_FORM_CLUBS], count[KIND_MAX] = {0}, rest[CUP_FORM_CLUBS], left = 0, at = 0;
+    if (n % 2 || n > CUP_FORM_CLUBS) return 0;
+    for (int i = 0; i < n; i++) {
+        int k = kind[i] < 0 || kind[i] >= KIND_MAX ? KIND_MAX - 1 : kind[i];
+        list[k][count[k]++] = i;
+    }
+    for (int k = 0; k < KIND_MAX; k++)                 /* a drawn order in each kind */
+        for (int i = count[k] - 1; i > 0; i--) {
+            int j = rnd(i + 1, ctx), t = list[k][i];
+            list[k][i] = list[k][j], list[k][j] = t;
+        }
+    if (rule == 'a') {
+        while (count[0] && count[2]) out[at++] = list[0][--count[0]], out[at++] = list[2][--count[2]];
+        while (count[0]) list[1][count[1]++] = list[0][--count[0]];
+    }
+    for (int k = 0; k < KIND_MAX; k++) {
+        while (count[k] >= 2) out[at++] = list[k][--count[k]], out[at++] = list[k][--count[k]];
+        if (count[k]) rest[left++] = list[k][--count[k]];
+    }
+    for (int i = left - 1; i > 0; i--) {
+        int j = rnd(i + 1, ctx), t = rest[i];
+        rest[i] = rest[j], rest[j] = t;
+    }
+    for (int i = 0; i < left; i++) out[at++] = rest[i];
+    return at == n;
 }

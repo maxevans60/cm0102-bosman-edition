@@ -601,6 +601,18 @@ long season_nat_qual_last_day(int gold, int finals)
     return s ? season_chain_abs(&s->day[s->days - 1], start) : 0;
 }
 
+/* F461: a game that starts in 2001 runs no entry hook of its start season (season_change.h, "The start season"), and the
+ * objects of the qualifying are made only in an entry hook (season_comps.c comps_entry), so the OFC qualifying of
+ * March 2002 was never made and the finals of 2002 had no qualifying (as F400 for the Danish Super Cup). With changing
+ * rules on, the end of a 2001 new game makes each qualifying object whose first match is still to come (season_comps_make_start;
+ * the object is not complete, so the season pass does not start it before its match, as for F400). */
+void season_nat_qual_new_game(void)
+{
+    for (int c = 0; c < NATQ_COMPS && !rt_unwinding; c++)
+        if (season_comps_make_start(def_of(c), season_start_year()))
+            fprintf(stderr, "recomp: national qualifying: %s made at the end of the new game\n", def_of(c)->file);
+}
+
 /* ---- The finals of Africa and Asia (slice 29c, C36) ---- */
 
 #define COMPS 0xadadfcu                 /* competition objects by key id ([0xadadfc][key], 0x90fc89) */
@@ -785,6 +797,10 @@ static void qual_update(void)                               /* slot 5, thiscall 
         uint32_t obj = cpu.ecx;
         next_edition(obj);
         if (!rt_unwinding) refresh(obj);
+        /* F483: the finals' draw waits for a qualifying tie that a clash moved past its day. */
+        const SeasonChain *pc = rt_unwinding ? NULL : playing(obj);
+        if (pc && which(obj) == NATQ_C_GOLD && pc->step[pc->phases - 1][0].kind == 'K' && !season_chain_decided(obj, pc, pc->phases - 1))
+            season_gold_cup_hold_draw(season_chain_today(), season_nat_qual_last_day(1, year_of(obj)));
         if (rt_unwinding) return;
         cpu = saved;
     }
@@ -929,3 +945,4 @@ const SeasonCompDef season_acn_qual_comp = {"acn_qualifying", NATQ_ACN, "Africa 
 /* Its own record: the original's spare record "Asian Cup Qualifying" is the UEFA Nations League's (season_nl.c). */
 const SeasonCompDef season_asian_qual_comp = {"asian_cup_qualifying", NATQ_ASIAN, "AFC Asian Cup Qualifying", ENTRY, make,
                                               "World Cup Asian Qualifying Section", "Asian Cup Qualifying", 12, 0, held};
+

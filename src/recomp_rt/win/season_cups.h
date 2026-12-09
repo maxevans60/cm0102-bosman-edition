@@ -41,6 +41,12 @@ typedef struct {
                               * each section is drawn by itself (season_cup_league_draw) */
     int8_t pots;             /* the pots of a league phase, 3 or 4, by strength; a club meets no club of its own pot, and
                               * the clubs of the last pot (the B teams of the Challenge Cup) have no home match */
+    /* 0.8.3 (issue 184, X29): */
+    int8_t pens;             /* 1: a level group match goes to penalties after 90 minutes, 2 points for the winner and 1
+                              * for the loser (the Russian Cup from 2020/21; season_cup_groups_result) */
+    int8_t de;               /* the double elimination after the groups (the Russian Cup from 2022/23): the words after the
+                              * G are its rounds, each a phase of its own (SeasonCupBracket); 1 the form of 2022/23, 2 of
+                              * 2023/24 to 2025/26, 3 of 2026/27 on (the hosts by rule) */
 } SeasonCupGroupSpec;
 
 /* The most clubs of a league phase, and the matches of a club that season_cup_league_draw can draw. */
@@ -65,7 +71,7 @@ typedef struct {
                               * group stages) */
     const char *types;       /* one letter for each round: . E P R S L N Q H, and G for a group stage of an engine row
                               * (make_cups_table.py) */
-    int16_t entry[16];       /* 0.7.4 slice 5: the new clubs of each round of an engine row (SEASON_CUP_ENGINE_MAX);
+    int16_t entry[24];       /* 0.7.4 slice 5: the new clubs of each round of an engine row (SEASON_CUP_ENGINE_MAX);
                               * all 0 for a type row (the class's round table). 0.7.4 slice 23: a G takes the new
                               * clubs of the entrant list that enter at the groups; the first round after a G takes
                               * all its clubs (the qualifiers, the passed winners and the entrant list's byes) */
@@ -118,7 +124,7 @@ int season_cups_apply(char type, SeasonCupRound *round);
  * places). The engine builds the round table of the season from the
  * class's own table (the template), so the dates, prize money and venues stay the class's. These functions read no
  * game memory, so a host test runs them. The row format and the call: docs/research/2026-12-01-format-shapes.md. */
-#define SEASON_CUP_ENGINE_MAX 16
+#define SEASON_CUP_ENGINE_MAX 24         /* 0.8.3: 24 (the Russian Cup of 2022/23: 17 words, 22 dates) */
 
 /* 1 for an engine row, 0 for a type row or NULL. */
 int season_cup_engine_row(const SeasonCupRow *row);
@@ -164,7 +170,7 @@ int season_cup_engine_shrink(int16_t *entry, int rounds, int fewer);
  * the later rounds besides the winners), the best of the pool latest: the byes, then the qualifiers by place and
  * score, then the passed winners. The row's shape: rounds:N the knockout rounds, cupgroups:N the groups of all its
  * group stages. */
-#define SEASON_CUP_PHASE_MAX 8
+#define SEASON_CUP_PHASE_MAX 12         /* 0.8.3: 12 (the Russian Cup's 9 or 10 bracket rounds) */
 #define SEASON_CUP_STAGE_MAX 40         /* the stage objects of a row (CUP_ENGINE_STAGE_SLOTS, season_cup_engine.h) */
 #define SEASON_CUP_GROUP_DAYS 14        /* the match days a group stage may have: 10, a title table 13 */
 typedef struct {
@@ -179,7 +185,30 @@ typedef struct {
     int16_t passed;          /* K after a G: the winners that skipped the G (pass) */
     int8_t stages;           /* the stage objects of the phase: K 1, G its groups */
     int8_t days;             /* G: its match days (the largest group) */
+    int8_t bracket;          /* K (0.8.3): 1 + its round of the double elimination after the G before (SeasonCupBracket),
+                              * 0 none */
 } SeasonCupPhase;
+
+/* ---- The double elimination (0.8.3, issue 184, X29: the Russian Cup from 2022/23) ----
+ *
+ * A G with de=N is followed by the rounds of a double elimination, one word and one phase each. The groups (g=4, p=3,
+ * pass=1) give the upper bracket its 1sts and 2nds and the lower bracket its 3rds, and the 4 winners of the regions path
+ * (the knockout before the groups, passed) join the lower bracket. A loser of an upper round drops to the lower bracket;
+ * a loser of a lower round is out. Each round is one knockout round of its own two sources: side a and side b, tie t
+ * pairs a club of a with one of b (a round of one source pairs its clubs). docs/research/2026-12-07-portugal-russia-083.md. */
+#define SEASON_CUP_BRACKET_MAX 10
+typedef struct {
+    char a, b;               /* the sources: 'g' a place of the groups (from: 0 the 1sts), 'p' the passed winners, 'w' the
+                              * winners and 'l' the losers of an earlier round of the bracket (from: its index); b 0: none */
+    int8_t a_from, b_from;
+    char host;               /* the home side (of the first leg): 'a' the club of side a, 'd' drawn, 'p' the club with fewer
+                              * group points, 'o' a club from outside the groups, of two group clubs the club of side b */
+} SeasonCupBracket;
+/* The rounds of double elimination form de (1 to 3): writes out[] and returns their count, or 0. */
+int season_cup_bracket(int de, SeasonCupBracket *out);
+/* The clubs of round b of form de when the groups have `groups` groups (each source 'g' gives one club a group, 'p' as
+ * many, 'w' and 'l' half of the round they name). Returns 0 for a bad round. */
+int season_cup_bracket_clubs(int de, int b, int groups);
 
 /* The phases of an engine row: writes out[] and returns their count, or 0 for a row that is not a cup of phases
  * that the engine can play (a type row, a G with no knockout after it, an odd round, groups of fewer than 2 or more

@@ -14,6 +14,14 @@ static void check(int ok, const char *what)
 
 /* Every club plays once a day at most, meets the clubs that the form gives, and has at most a difference in home
  * matches that the count allows. */
+static int test_rnd(int k, void *ctx)
+{
+    static unsigned x = 12345;
+    (void)ctx;
+    x = x * 1103515245u + 12345u;
+    return (int)((x >> 8) % (unsigned)k);
+}
+
 static void list_check(char kind, int n, int groups, int meetings, int days)
 {
     static CupFormList l;
@@ -197,6 +205,38 @@ int main(void)
               "F326: 19 clubs cannot play the 2026 form, 20 can");
         const CupForm *k = season_cup_form("new_bra_nordeste", 2025);
         check(k && !season_cup_form_region(&k->step[1], &wide), "F326: a step with no state places has no region");
+    }
+    /* Issue 192: the Australia Cup's draws and grounds. */
+    {
+        check(season_cup_form_aus_zone("NNSW", "Broadmeadow Magic") == 'E' && season_cup_form_aus_zone("NT", "x") == 'N' &&
+                  season_cup_form_aus_zone("", "Wellington Phoenix") == 'S' &&
+                  season_cup_form_aus_zone("", "Melbourne Victory") == 'W' && !season_cup_form_aus_zone("", "Unknown FC"),
+              "2021 zones: federations and A-League clubs");
+        check(season_cup_form_aus_nz("Wellington Phoenix FC") && season_cup_form_aus_nz("Auckland FC") &&
+                  !season_cup_form_aus_nz("Sydney FC"), "the clubs of New Zealand");
+        /* 2014 to 2019: 4 pot A, 6 pot B, 22 federation clubs: 4 A v C, 3 B v B, 9 C v C. */
+        int kind[32], out[32], ac = 0, bb = 0, cc = 0, seen[32] = {0}, all = 1;
+        for (int i = 0; i < 32; i++) kind[i] = i < 4 ? 0 : i < 10 ? 1 : 2;
+        check(season_cup_form_kind_pairs('a', 32, kind, test_rnd, NULL, out), "pa: 32 clubs pair");
+        for (int t = 0; t < 16; t++) {
+            int a = kind[out[2 * t]], b = kind[out[2 * t + 1]];
+            ac += (a == 0 && b == 2) || (a == 2 && b == 0), bb += a == 1 && b == 1, cc += a == 2 && b == 2;
+        }
+        for (int i = 0; i < 32; i++) seen[out[i]]++;
+        for (int i = 0; i < 32; i++) all &= seen[i] == 1;
+        check(all && ac == 4 && bb == 3 && cc == 9, "pa: 4 pot A v federation, 3 A-League ties, 9 federation ties");
+        /* pm with 7 A-League and 9 federation clubs: 3 and 4 ties of their own, one mixed. */
+        int mix = 0;
+        for (int i = 0; i < 16; i++) kind[i] = i < 7 ? 0 : 1;
+        check(season_cup_form_kind_pairs('m', 16, kind, test_rnd, NULL, out), "pm: 16 clubs pair");
+        for (int t = 0; t < 8; t++) mix += kind[out[2 * t]] != kind[out[2 * t + 1]];
+        check(mix == 1, "pm: one mixed tie");
+        const CupForm *k14 = season_cup_form("new_aus_cup", 2014), *k26 = season_cup_form("new_aus_cup", 2026);
+        int r32 = k14 ? k14->steps - 5 : 0;
+        check(k14 && k14->step[r32].pair == 'a' && k14->step[r32].home == 'f' && k14->step[r32 + 1].pair == 'm',
+              "2014: the round of 32 by pots, the round of 16 by kind, the federation club at home");
+        check(k26 && k26->step[k26->steps - 6].pair == 'v' && k26->step[k26->steps - 6].day[0].day == 16,
+              "2026: the Victorian play-off on 16 June");
     }
     printf("%d forms, %s\n", season_cup_form_row_count, bad ? "FAIL" : "ok");
     return bad != 0;

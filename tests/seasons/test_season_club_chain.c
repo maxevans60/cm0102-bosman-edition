@@ -88,13 +88,13 @@ static void forms(void)
     static const struct { const char *file; int y, list; const char *form; } want[] = {
         {"asia_club_champ", 2006, 27, "G4/3x4m2z4,3,4,4,4,4,4IRN1IRQ2KUW2QAT2KSA2SYR2UAE2UZB2AUS2CHN2IDN2JPN2KOR2THA1VIE1|K4x2eang1H1|K2x2ea|K1x2ea"},
         {"asia_club_champ", 2005, 24, "G4/3x4m2z4,4,4,4,4,2,2IRN2IRQ2KUW2QAT2KSA2SYR2UAE2UZB2CHN2JPN2KOR2VIE2|K4x2eang1H1|K2x2ea|K1x2ea"},
-        {"asia_club_champ", 2014, 49, "K0/2x1eMYA1MAS1IND1SIN1|K3/4x1ew0QAT2KUW1JOR1OMA1BHR1CHN1THA2VIE1IDN1HKG1|K4/4x1ew1KSA1IRN1UZB1UAE2KOR1JPN1AUS1CHN1|G4/4x4m2w2KSA3IRN3UZB3UAE2QAT1KOR3JPN3AUS2CHN2THA1VIE1|K4/4x2easg1g2|K2/2x2ea|K1/1x2ea|K1x2eax"},
+        {"asia_club_champ", 2014, 49, "K0/2x1ebMAS1IND1MYA1SIN1|K3/4x1ebQAT1BHR1KUW1JOR1QAT1OMA1THA1w0.0THA1HKG1CHN1w0.1VIE1IDN1|K4/4x1ebKSA1w1.1UAE1w1.0UZB1UAE1IRN1w1.2CHN1w1.3AUS1w1.5KOR1w1.6JPN1w1.4|G4/4x4m2w2KSA3IRN3UZB3UAE2QAT1KOR3JPN3AUS2CHN2THA1VIE1|K4/4x2easg1g2|K2/2x2ea|K1/1x2ea|K1x2eax"},
         {"asia_club_champ", 2016, 47, NULL}, {"asia_club_champ", 2017, 46, NULL}, {"asia_club_champ", 2018, 51, NULL},
         {"asia_club_champ", 2013, 47, NULL}, {"asia_club_champ", 2015, 45, NULL}, {"asia_club_champ", 2012, 35, NULL},
         {"asia_club_champ", 2011, 37, NULL},
-        {"asia_club_champ", 2024, 27, "KW1x1eIRN1UAE1|K1/1x1ew0QAT1CHN1THA1|L3x4m1w1UAE2KSA3QAT2IRN2UZB1IRQ1JPN3KOR3CHN2THA1AUS1MAS1|K4/4x2ett8|K4x1ecx|K2x1ec|K1x1ec"},
-        {"asia_club_champ", 2026, 36, "K2/2x1eKSA1UAE1UZB1JOR1JPN1KOR1AUS1VIE1|L4x4m1w0KSA4UAE3QAT3IRN2UZB1IRQ1JPN4KOR3THA3CHN2AUS1MAS1|K4/4x2ett8|K4x1ecx|K2x1ec|K1x1ec"},
-        {"new_acl_two", 2024, 31, "KW2x1eIND1BHR1KUW1TKM1|G4/4x4m2w0A2/1KSA1QAT1IRN1UAE1UZB1IRQ1JOR2TJK2IND1BHR1JPN1KOR1CHN1THA2AUS1MAS1VIE1HKG2PHI2SIN2IDN1|K4/4x2esg1g2|K2/2x2e|K1/1x2e|K1x1ecx"},
+        {"asia_club_champ", 2024, 27, "KW1x1ebIRN1UAE1|K1/1x1ebQAT1w0CHN1THA1|L3x4m1w1UAE2KSA3QAT2IRN2UZB1IRQ1JPN3KOR3CHN2THA1AUS1MAS1|K4/4x2ett8|K4x1ecx|K2x1ec|K1x1ec"},
+        {"asia_club_champ", 2026, 36, "K2/2x1ebUAE1KSA1UZB1JOR1KOR1JPN1AUS1VIE1|L4x4m1w0KSA4UAE3QAT3IRN2UZB1IRQ1JPN4KOR3THA3CHN2AUS1MAS1|K4/4x2ett8|K4x1ecx|K2x1ec|K1x1ec"},
+        {"new_acl_two", 2024, 31, "KW2x1ebIND1TKM1BHR1KUW1|G4/4x4m2w0A2/1KSA1QAT1IRN1UAE1UZB1IRQ1JOR2TJK2IND1BHR1JPN1KOR1CHN1THA2AUS1MAS1VIE1HKG2PHI2SIN2IDN1|K4/4x2esg1g2|K2/2x2e|K1/1x2e|K1x1ecx"},
         {"new_sudamericana", 2002, 21, NULL}, {"new_sudamericana", 2003, 35, NULL}, {"new_sudamericana", 2004, 35, NULL},
         {"new_sudamericana", 2005, 33, NULL}, {"new_sudamericana", 2006, 33, NULL}, {"new_sudamericana", 2007, 34, NULL},
         {"new_sudamericana", 2008, 33, NULL}, {"new_sudamericana", 2009, 30, NULL}, {"new_sudamericana", 2010, 38, NULL},
@@ -300,8 +300,12 @@ static void afc(void)
           places(season_chain("asia_club_champ", 2027), "JPN") == 5, "2027-28");
     const SeasonChain *c = season_chain("asia_club_champ", 2008);
     CHECK(c && c->step[5][0].all == 4 && c->step[5][0].rule == 0, "2009 quarter-finals: no nation protection");
-    c = season_chain("asia_club_champ", 2009);
-    CHECK(c && c->step[4][0].rule == 'n', "2010 quarter-finals: two nations");
+    for (int y = 2009; y <= 2012; y++) {           /* F420: only a nation with exactly two clubs is kept apart */
+        c = season_chain("asia_club_champ", y);
+        CHECK(c && c->step[c->phases - 3][0].kind == 'K' && c->step[c->phases - 3][0].all == 4 &&
+              c->step[c->phases - 3][0].rule == 'p', "%d quarter-finals: rule p", y + 1);
+    }
+    CHECK(season_chain("asia_club_champ", 2007)->step[1][0].rule == 'n', "2008 quarter-finals: rule n stays");
     c = season_chain("asia_club_champ", 2011);
     CHECK(c && season_chain_step_clubs(&c->step[0][0], 'W') == 2 && season_chain_step_clubs(&c->step[1][0], 'W') == 4, "2012 West play-off");
     SeasonChain bad;
@@ -518,8 +522,106 @@ static void gaps(void)
     }
 }
 
+/* F384: @t gives each tie of a step of one match its own day; the step's day is the earliest. */
+static void tie_days(void)
+{
+    static SeasonChain c;
+    CHECK(season_chain_parse("K6 Y neu pen @t2.7,2.7,3.7,3.7,3.7,2.7 <f", &c), "@t parses");
+    const ChainStep *s = &c.step[0][0];
+    CHECK(s->tdays == 6 && s->days == 1 && s->day[0].day == 2 && s->day[0].month == 7, "@t: 6 days, one leg on 2.7");
+    CHECK(s->tday[2].day == 3 && s->tday[5].day == 2, "@t: tie 2 on 3.7, tie 5 on 2.7");
+    CHECK(season_chain_parse("K3 @t4.7,2.7,3.7 <f", &c) && c.step[0][0].day[0].day == 2, "@t: the earliest day first");
+    CHECK(!season_chain_parse("K6 @t2.7,3.7 <f", &c), "@t: one day for each tie");
+    CHECK(!season_chain_parse("G2x3 @t2.7,3.7 <f", &c), "@t: knockout steps only");
+}
+
+/* The sources of a step as text: a nation code per place, w<phase>.<tie> for one tie's winner, w<phase> for all. */
+static void step_text(const ChainStep *s, char *out, size_t n)
+{
+    size_t at = 0;
+    out[0] = 0;
+    for (int i = 0; i < s->srcs && at < n; i++) {
+        const ChainSrc *x = &s->src[i];
+        for (int j = 0; x->kind == 'n' && j < x->count && at < n; j++) at += (size_t)snprintf(out + at, n - at, "%s%s", at ? " " : "", x->nation);
+        if (x->kind == 'w' && x->tie >= 0) at += (size_t)snprintf(out + at, n - at, "%sw%d.%d", at ? " " : "", x->phase, x->tie);
+        else if (x->kind == 'w') at += (size_t)snprintf(out + at, n - at, "%sw%d", at ? " " : "", x->phase);
+    }
+}
+
+/* 0.8.3 (F420, F421): the fixed brackets of the AFC qualifying and of the Copa Sudamericana 2002 to 2008, the rule p and
+ * the one tie's winner of a zone. */
+static void brackets_083(void)
+{
+    /* Rule p: a nation with exactly two clubs never meets itself; a nation with four may. */
+    int nation[8] = {0, 0, 0, 0, 1, 1, 2, 3}, group[8], out[8], same0 = 0;
+    char zone[8] = {0};
+    for (int i = 0; i < 8; i++) group[i] = -1;
+    for (int t = 0; t < 300; t++) {
+        CHECK(season_chain_pairs('p', 0, 2, 8, nation, zone, group, 1, rnd, NULL, out), "p: no pairing");
+        for (int k = 0; k < 4; k++) {
+            CHECK(!(nation[out[2 * k]] == 1 && nation[out[2 * k + 1]] == 1), "p: the two clubs of a nation meet");
+            same0 += nation[out[2 * k]] == 0 && nation[out[2 * k + 1]] == 0;
+        }
+    }
+    CHECK(same0 > 0, "p: two of the four clubs of a nation never meet");
+    /* A tie's winner counts for the zone of that tie: 2022 play-off, 6 new clubs in each zone. */
+    const SeasonChain *c = season_chain("asia_club_champ", 2021);
+    CHECK(c && c->step[1][0].fresh_w == 6 && c->step[1][0].fresh_e == 6, "2022: the East winners are of the East");
+    /* The real ties in the order of the sources, rule b (r7-afc-ties.tsv): the first named at home. */
+    static const struct { const char *file; int y, ph; const char *ties; } want[] = {
+        {"asia_club_champ", 2013, 0, "KUW IRQ OMA KUW JOR BHR IND VIE SIN HKG"},
+        {"asia_club_champ", 2013, 2, "w1.0 w1.2 w1.3 w1.1 AUS w1.4 CHN w1.5"},
+        {"asia_club_champ", 2015, 1, "CHN w0.0 THA MAS THA MYA VIE HKG"},
+        {"asia_club_champ", 2015, 2, "KSA JOR UAE QAT UZB UAE IRN QAT KOR w1.3 AUS w1.0 JPN w1.2 CHN w1.1"},
+        {"asia_club_champ", 2018, 2, "QAT w1.3 KSA w1.0 QAT w1.2 UAE w1.1 CHN w1.6 JPN w1.5 JPN w1.4 KOR w1.7"},
+        {"asia_club_champ", 2023, 1, "KSA w0.1 IRN w0.0 QAT w0.2 QAT UZB KOR w0.4 JPN w0.3 CHN THA CHN THA"},
+        {"asia_club_champ", 2026, 0, "UAE KSA UZB JOR KOR JPN AUS VIE"},
+        {"asia_club_champ", 2027, 0, "UAE KSA UZB IRQ KOR JPN AUS SIN"},
+        {"new_acl_two", 2026, 0, "IND KUW TKM IND"},
+        {"new_acl_two", 2027, 0, "TKM TJK"},
+        {"new_sudamericana", 2002, 2, "w1.1 w1.0 w1.6 w1.7 w1.5 w1.2 w1.4 w1.3"},
+        {"new_sudamericana", 2003, 3, "w2.0 w2.7 w2.1 w2.6 w2.2 w2.5 w2.4 w2.3"},
+        {"new_sudamericana", 2004, 4, "w3.0 w3.4 w2.0 w3.5 w2.1 w3.3 w3.2 w3.1"},
+        {"new_sudamericana", 2005, 3, "w2.0 w2.4 w2.1 w2.5 w2.2 w2.6 w2.7 w2.3"},
+        {"new_sudamericana", 2006, 3, "w2.4 w2.0 w2.2 w2.5 w2.6 w2.3 w2.1 w2.7"},
+        {"new_sudamericana", 2007, 3, "w2.7 w2.0 w2.1 w2.6 w2.5 w2.2 w2.3 w2.4"},
+    };
+    for (size_t i = 0; i < sizeof want / sizeof want[0]; i++) {
+        char text[400];
+        c = season_chain(want[i].file, want[i].y);
+        CHECK(c && c->step[want[i].ph][0].rule == 'b', "%s %d phase %d: rule b", want[i].file, want[i].y, want[i].ph);
+        if (!c) continue;
+        text[0] = 0;
+        for (int k = 0; k < c->steps[want[i].ph]; k++) {
+            char part[400];
+            step_text(&c->step[want[i].ph][k], part, sizeof part);
+            if (k) strncat(text, " ", sizeof text - strlen(text) - 1);
+            strncat(text, part, sizeof text - strlen(text) - 1);
+        }
+        CHECK(!strcmp(text, want[i].ties), "%s %d phase %d: %s", want[i].file, want[i].y, want[i].ph, text);
+    }
+    /* Copa Sudamericana 2005 to 2007: the round of 16 in three steps, Argentina at home first (s with Brazil first), then
+     * Brazil, then the others by chance; 2008 the others against Argentina and Brazil. The semi-finals of 2007 and 2008. */
+    for (int y = 2005; y <= 2008; y++) {
+        c = season_chain("new_sudamericana", y);
+        CHECK(c && c->phases == 6, "Sudamericana %d: 6 phases", y);
+        if (!c) continue;
+        const ChainStep *r = c->step[2];
+        if (y < 2008)
+            CHECK(c->steps[2] == 3 && r[0].rule == 's' && r[1].rule == 's' && !r[2].rule && r[0].all == 2 && r[2].all == 4,
+                  "Sudamericana %d: round of 16", y);
+        else
+            CHECK(c->steps[2] == 1 && r[0].rule == 'D' && r[0].all == 8 && c->step[3][0].mix, "Sudamericana 2008: round of 16");
+        CHECK(c->step[4][0].rule == 'b' && c->step[4][0].own == (y == 2007 ? 1 : y == 2008 ? 2 : 0), "Sudamericana %d: semi-finals", y);
+    }
+    char form[CHAIN_FORM_MAX];
+    season_chain_form(season_chain("new_sudamericana", 2008), form, sizeof form);
+    CHECK(strstr(form, "b==w3.0w3.3w3.1w3.2") != NULL, "ownc in the form: %s", form);
+}
+
 int main(void)
 {
+    tie_days();
     rows();
     concacaf_rules();
     forms();
@@ -530,6 +632,7 @@ int main(void)
     marks();
     liber();
     gaps();
+    brackets_083();
     printf(fails ? "%d failures\n" : "ok\n", fails);
     return fails != 0;
 }

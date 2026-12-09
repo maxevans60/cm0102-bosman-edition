@@ -199,6 +199,28 @@ int season_gold_cup_of(uint32_t self)
     return rec && rd32(g_mem, self + F_RECORD) == rec;
 }
 
+/* F422 (issue 241): a save of 0.8.1 or 0.8.2 whose Gold Cup group A changed size kept the old matches of each team.
+ * Group A is the League object itself; League::load 0x687b10 reads +0xa7 from the save (0x687e94) after the League
+ * ctor 0x682200 set it to -1 (0x682263), and League::check_complete 0x689ad0 works it out only while it is -1
+ * (0x689b1d..0x689b36), as (+0x3e clubs - 1) x +0x3c meetings. Such a save (the 2023 group A of 3 teams with the count
+ * 3 of 2021's 4) never ended the group, so the Gold Cup stayed in 2023. F383 resets the count only when a new
+ * edition's template runs. On load, a count made for another club count goes back to -1, so check_complete works it
+ * out for the group as it stands. A save of 0.8.3 (F383) never holds such a count, so its game stays the same. */
+#define GC_MEETINGS 0x3cu               /* s16 */
+#define GC_CLUBS 0x3eu                  /* s16 */
+#define GC_TEAM_MATCHES 0xa7u           /* s16, -1 until check_complete works it out */
+void season_gold_cup_loaded(uint32_t obj)
+{
+    if (!season_gold_cup_of(obj)) return;
+    int m = (int16_t)rd16(g_mem, obj + GC_TEAM_MATCHES), meet = (int16_t)rd16(g_mem, obj + GC_MEETINGS);
+    int n = (int16_t)rd16(g_mem, obj + GC_CLUBS);
+    if (!season_gold_cup_matches_stale(m, meet, n)) return;
+    wr16(g_mem, obj + GC_TEAM_MATCHES, 0xffffu);
+    if (logging())
+        fprintf(stderr, "recomp: gold cup %d: group A of %d teams had %d matches each from another size; worked out again\n",
+                (int16_t)rd16(g_mem, obj + F_YEAR), n, m);
+}
+
 /* Q32 (0.6.2 slice 5): the nations that hosted the Gold Cup in the table, each once in the order of their first
  * edition (the United States, Canada, Costa Rica, Jamaica), those that `alive` passes (NULL: all). The host of
  * rotation step k (from 0), and the count in *n. */
@@ -588,6 +610,24 @@ void season_gold_cup_draw_day(uint32_t self)
     wr16(g_mem, self + 0xb6u, (uint16_t)day_of_year(d, m, y));
     wr16(g_mem, self + 0xb8u, (uint16_t)(y - year));
     if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw is on %d.%d.%d, after the qualifying\n", year, d, m, y);
+}
+
+/* F483: the draw of the finals follows the qualifying tie when a clash moves a leg past its planned day. The draw day above
+ * is the day after the table's last qualifying day, but add_fixture 0x5aa680 may move the second leg (the Gold Cup
+ * qualifier of 2017: Haiti's World Cup qualifier fell on day 86, the planned day of the second leg), so the draw took the
+ * real teams and the form had no qualifying part. The qualifier's daily update (season_nat_qual.c) calls this while its
+ * last tie is undecided: a draw due tomorrow waits one more day, as long as the qualifying is at most 14 days late. */
+void season_gold_cup_hold_draw(long today, long planned_last)
+{
+    uint32_t o = season_comps_object(&season_gold_cup_comp);
+    if (!o || !season_changing_rules() || today > planned_last + 14) return;
+    int year = year_of(o), y, m, d;
+    long now = season_abs_day(year + (int16_t)rd16(g_mem, o + 0xb8u), 1, 1) + (int16_t)rd16(g_mem, o + 0xb6u);
+    if (now != today + 1) return;
+    season_from_abs_day(today + 2, &y, &m, &d);
+    wr16(g_mem, o + 0xb6u, (uint16_t)day_of_year(d, m, y));
+    wr16(g_mem, o + 0xb8u, (uint16_t)(y - year));
+    if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw waits for the qualifying tie, now on %d.%d.%d\n", year, d, m + 1, y);
 }
 
 /* The quarter-finals and semi-finals of 2017 and from 2025 on have no extra time (W 2017 CONCACAF Gold Cup knockout stage, W 2025

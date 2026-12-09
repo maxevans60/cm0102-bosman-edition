@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The table of the Brazilian state championship forms (0.7.4 slice 21c): docs/research/bra-states to
+"""The table of the Brazilian state championship forms (0.7.4 slice 21c; all 24 states from 0.8.3): docs/research/bra-states to
 src/recomp_rt/win/season_bra_form_table.c (the interface: season_bra_form.h).
 
 Usage: make_bra_formats.py [--check]
@@ -92,7 +92,15 @@ def stage_text(s, index):
     else:
         f += [f".legs = {s['legs']}", f".pair = {PAIR[s['pair']]}", f".home = {HOME[s['home']]}",
               f".level = {LEVEL[s['level']]}", f".rank = {mask(s['rank'], index)}"]
+    if s.get("named"):
+        f.append(f'.named = "{s["named"]}"')
     return "{" + ", ".join(f) + "}"
+
+
+def named_text(lines, size):
+    """The .named text of a first stage (season_bra_form.h): the name keys of each group, ';' within and '|' between."""
+    by = {g["group"]: [rows.name_key(x) for x in g["clubs"].split(";")] for g in lines}
+    return "|".join(";".join(by.get(chr(97 + i), [])) for i in range(size))
 
 
 WORD2 = {"better": 0x804, "pens": 5, "et-pens": 7, "away-pens": 1, "away-better": 0, "usual": 3}     # season_bra_champ.c make_ties
@@ -121,24 +129,71 @@ def shape(stages):
 def played_rows():
     """(uf, row, stages) of each row that the game plays; and the rows left out."""
     good, left = [], []
-    for uf in rows.STATES:
+    for uf in rows.ALL_STATES:
         got, faults = rows.check_state(uf)
         if faults:
             sys.exit("\n".join(faults))
         all_stages = rows.read(os.path.join(rows.FOLDER, f"{uf}-stages.tsv"), rows.STAGE_COLUMNS)
+        named = rows.groups_of(uf)
         for r in got:
             if r["status"] == "open":
                 continue
             st = [dict(s) for s in all_stages if s["year"] == r["year"]]
             for s in st:
                 s["n"] = int(r["clubs"]) if s["from"] == "all" else len(rows.expand(s["from"]))
+            if named.get(r["year"]):
+                st[0]["named"] = named_text(named[r["year"]], len(rows.group_sizes(st[0]["groups"])))
             why = "status part is off" if r["status"] == "part" and not PLAY_PART else not_played(r, st)
             (left.append((uf, r, why)) if why else good.append((uf, r, st)))
     return good, left
 
 
+FIELD_CUPS = os.path.join(rows.FOLDER, "field-cups.tsv")
+
+
+def field_cups(good):
+    """{row id: (cup, clubs)} of field-cups.tsv (F391): the rows whose first places of the field ("@.1" up) were the
+    clubs of a cup, as the real exemption named them. A line must name a row that the game plays, with its state and
+    year, and as many clubs as the row's stages take from "@.1" up."""
+    out = {}
+    played = {r["row"]: (uf, r, st) for uf, r, st in good}
+    for line in rows.read(FIELD_CUPS, ["row", "uf", "year", "cup", "clubs", "note"]):
+        got = played.get(line["row"])
+        if not got or got[0] != line["uf"] or got[1]["year"] != line["year"]:
+            sys.exit(f"field-cups.tsv: {line['row']} is not a played row of {line['uf']} {line['year']}")
+        n = int(line["clubs"])
+        named = {x for s in got[2] for x in rows.expand(s["from"]) if s["from"] != "all" and x.startswith("@.")}
+        if any(f"@.{k}" not in named for k in range(1, n + 1)):
+            sys.exit(f"field-cups.tsv: {line['row']}: the stages do not take @.1 to @.{n}")
+        out[line["row"]] = (line["cup"], n)
+    return out
+
+
+START_DAYS = os.path.join(rows.FOLDER, "start-days.tsv")
+
+
+def start_days(good):
+    """{row id: day of the year, 0 = 1 January} of start-days.tsv (F392): the real first match day of the edition. A
+    line must name a row that the game plays, with its state and year, and a date d.m of January to March."""
+    import datetime
+    out = {}
+    played = {r["row"]: (uf, r) for uf, r, st in good}
+    for line in rows.read(START_DAYS, ["row", "uf", "year", "start", "source"]):
+        got = played.get(line["row"])
+        if not got or got[0] != line["uf"] or got[1]["year"] != line["year"]:
+            sys.exit(f"start-days.tsv: {line['row']} is not a played row of {line['uf']} {line['year']}")
+        d, m = (int(x) for x in line["start"].split("."))
+        if m not in (1, 2, 3) or not line["source"].strip():
+            sys.exit(f"start-days.tsv: {line['row']}: a start {line['start']} or no source")
+        y = int(line["year"])
+        out[line["row"]] = (datetime.date(y, m, d) - datetime.date(y, 1, 1)).days
+    return out
+
+
 def text():
     good, left = played_rows()
+    cups = field_cups(good)
+    starts = start_days(good)
     out = ["/* Made by tools/seasons/make_bra_formats.py from docs/research/bra-states: do not edit by hand. */",
            '#include "season_bra_form.h"', "", "#include <string.h>", "", "const BraForm season_bra_forms[] = {"]
     for uf, r, st in good:
@@ -151,6 +206,10 @@ def text():
             f += [f".downs = {len(down)}", ".down = {" + ", ".join(ref(x, index) for x in down) + "}"]
         if any(s["level"] == "usual" for s in st):
             f.append(".usual = 1")
+        if r["row"] in starts:
+            f.append(f".start_day = {starts[r['row']]}")
+        if r["row"] in cups:
+            f += [f'.field_cup = "{cups[r["row"]][0]}"', f".field_cup_clubs = {cups[r['row']][1]}"]
         out += ["    {" + ", ".join(f) + ",", "     .stage = {"]
         out += [f"         {stage_text(s, index)}," for s in st]
         out.append("     }},")
@@ -165,8 +224,9 @@ def text():
 
 
 def keys():
-    """{row id: (key, status)} of the rows that the game plays: done, or level (compared, never counted as done)."""
-    return {r["row"]: ("table form:" + shape(st), r["status"]) for uf, r, st in played_rows()[0] if r["status"] != "part"}
+    """{row id: (key, status, clubs)} of the rows that the game plays: done, or level (compared, never counted as done)."""
+    return {r["row"]: ("table form:" + shape(st), r["status"], int(r["clubs"])) for uf, r, st in played_rows()[0]
+            if r["status"] != "part"}
 
 
 def not_exact_text():

@@ -81,7 +81,9 @@ CLASSES = {"eng_fa_cup", "eng_cc_cup", "eng_fa_trophy", "sco_fa_cup", "bel_fa_cu
            "spa_cup", "spa_super", "tur_cup", "rus_cup", "ita_cup", "hol_cup",
            "den_cup", "jap_emp_cup", "jap_j_cup",   # 0.7.4 slice 23
            "nir_cup", "pol_lge_cup", "fin_cup", "sco_chal_cup", "wel_lge_cup", "kor_league_cup",   # 0.7.4 slice 24
-           "ita_c_cup", "gre_cup"}  # 0.7.4 slice 23: League classes, engine rows only (season_cup_engine.c)
+           "ita_c_cup", "gre_cup",  # 0.7.4 slice 23: League classes, engine rows only (season_cup_engine.c)
+           # 0.8.3 G7 (issue 142): the wraps of season_kind_cups.c and, for the FAI Cup, season_calendar_game.c
+           "ire_chal_cup", "por_cup", "wel_cup", "kor_fa_cup", "usa_open_cup", "pol_cup", "bra_cup", "cro_cup"}
 FIRST, LAST = 2002, 2099
 HEADER = ["file", "season", "rounds", "types", "sentence"]
 HEADER_ENTRY = ["file", "season", "rounds", "types", "entry", "sentence"]
@@ -94,9 +96,36 @@ GROUP_DAYS = 10             # the match days of a group stage
 TITLE_DAYS = 14             # SEASON_CUP_GROUP_DAYS, a title table
 GROUPS_MAX = 32             # SEASON_CUP_GROUPS_MAX
 STAGE_MAX = 40              # SEASON_CUP_STAGE_MAX
-GROUP_WORDS = ("g", "m", "p", "x", "pass", "league", "early", "title", "up", "uc", "lp", "low", "pair", "north", "pots")
+GROUP_WORDS = ("g", "m", "p", "x", "pass", "league", "early", "title", "up", "uc", "lp", "low", "pair", "north", "pots",
+               "pens", "de")      # 0.8.3: pens, de (issue 184, X29)
 LEAGUE_CLUBS, LEAGUE_MATCHES = 40, 6    # SEASON_CUP_LEAGUE_CLUBS, SEASON_CUP_LEAGUE_MATCHES
-ENGINE_MAX = 16             # SEASON_CUP_ENGINE_MAX in season_cups.h
+ENGINE_MAX = 24             # SEASON_CUP_ENGINE_MAX in season_cups.h (0.8.3: 24)
+PHASE_MAX = 12              # SEASON_CUP_PHASE_MAX (0.8.3: 12)
+# The rounds of the double elimination of form de (season_cup_bracket in season_cups.c): the sources a and b of each round,
+# ("g", place), ("p", 0) the passed winners, ("w", round) or ("l", round) the winners or losers of an earlier round.
+BRACKET_BASE = [(("g", 1), ("g", 0)), (("p", 0), ("g", 2)), (("w", 1), ("l", 0)), (("w", 0), None), (("w", 2), None),
+                (("w", 4), ("l", 3)), (("w", 3), None), (("w", 5), None)]
+
+
+def bracket(de):
+    """The rounds of double elimination form de (1 to 3), or None."""
+    if de not in (1, 2, 3):
+        return None
+    out = list(BRACKET_BASE)
+    if de == 1:
+        out.append((("w", 7), ("l", 6)))
+    out.append((("w", 6), ("w", len(out) - 1)))
+    return out
+
+
+def bracket_clubs(rounds, b, groups):
+    n = 0
+    for side in rounds[b]:
+        if side is None:
+            continue
+        kind, src = side
+        n += groups if kind in ("g", "p") else bracket_clubs(rounds, src, groups) // 2
+    return n
 # The classes whose season the engine can build (season_cup_engine.c), with the entrant count that the class picks (the
 # sum of +0x1c, new clubs, of its create_round_table) for reference, or None for a League class. Since 0.7.4 slice 23
 # the entrant list follows the row (season_cup_engine_order): a row may hold more or fewer clubs.
@@ -116,6 +145,21 @@ ENGINE_COUNT = {"bel_fa_cup": 112, "ita_cup": None, "hol_cup": None,
                 "fin_cup": 76,          # FinCup 0x592510 (collect_entrants 0x592a20 takes 76, 0x592a34)
                 "sco_chal_cup": 30,     # ScoChalCup 0x7ecc40 (0x7ed01b)
                 "wel_lge_cup": None, "kor_league_cup": None,    # League classes
+                # 0.8.3 G7 (issue 142): the sum of +0x1c of each class's create_round_table (stage 0xff; each returns
+                # no table for another stage, the cmp al, 0xff at +0xa), read by the emulator of make_cup_class_dates.py
+                "eng_fa_cup": 152,      # EngFaCup 0x56f320: 56, 52, 0, 44 (collect_entrants 0x56fab0 fills 152)
+                "eng_cc_cup": 92,       # EngCcCup 0x56c570: 56, 36 (collect_entrants 0x56ccc0 fills 92)
+                "eng_fa_trophy": 32,    # EngFaTrophy 0x570ec0: 32
+                "fra_cup": 222,         # FraCup 0x5ba3f0: 40, 164, 0, 18 (collect_entrants 0x5baa50 fills 222)
+                "fra_lge_cup": 54,      # FraLgeCup 0x5bcc40: 16, 20, 18 (collect_entrants 0x5bd160 fills 54)
+                "ire_chal_cup": 42,     # IreChalCup 0x634360: 20, 22 (collect_entrants 0x6347d0 fills 42)
+                "por_cup": 164,         # PorCup 0x7cdc40: 128, 18, 17, 1 (collect_entrants 0x7ce220 fills 164)
+                "wel_cup": 32,          # WelCup 0x9246e0: 32 (collect_entrants 0x924ab0 fills 32)
+                "kor_fa_cup": 32,       # KorFaCup 0x66a720: 32 (collect_entrants 0x66aaf0 fills 32)
+                "usa_open_cup": 32,     # UsaOpenCup 0x90b170: 32 (collect_entrants 0x90b530 fills 32)
+                "pol_cup": 52,          # PolCup 0x7c8040: 8, 28, 16 (collect_entrants 0x7c8550 fills 52)
+                "bra_cup": 71,          # BraCup 0x427700: 54, 7, 5, 5 (select_entrants 0x427f00 fills 71)
+                "cro_cup": 48,          # CroCup 0x517740: 32, 16 (collect_entrants 0x517bb0 fills 48)
                 }
 
 
@@ -204,6 +248,18 @@ def phases(types, entry, specs):
             passed = carry if g["pass"] else 0
             carry, after, spec = q, True, spec + 1
             w += 1
+            if g["de"]:
+                rounds = bracket(g["de"])
+                if (not rounds or not g["pass"] or g["g"] != 4 or g["p"] != 3 or g["x"] or g["up"] or g["league"]
+                        or g["title"] or passed != g["g"] or words - w != len(rounds)):
+                    return (f"group stage {spec}: de={g['de']} needs g=4 p=3 pass=1, the 4 winners of the knockout before "
+                            f"and {len(rounds) if rounds else '?'} words after it")
+                for b in range(len(rounds)):
+                    if types[w + b] == "G" or entry[w + b] != 0:
+                        return f"word {w + b + 1}: a round of the double elimination takes no new clubs (0)"
+                    n = bracket_clubs(rounds, b, g["g"])
+                    out.append(("K", 1, n, n // 2, 0))
+                carry, w = 1, words
             continue
         first, pool, listed, clubs = w, 0, 0, 0
         while w < words and types[w] != "G":
@@ -229,6 +285,8 @@ def phases(types, entry, specs):
     if carry != 1 or (out[-1][0] != "K" and not specs[-1]["title"]):
         return f"the last round holds {2 * carry} clubs, not 2"
     stages = sum(1 for x in out if x[0] == "K") + sum(s["g"] for s in specs)
+    if len(out) > PHASE_MAX:
+        return f"{len(out)} phases, more than {PHASE_MAX}"
     if stages > STAGE_MAX:
         return f"{stages} stage objects, more than {STAGE_MAX}"
     return out

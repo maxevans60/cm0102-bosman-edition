@@ -6,7 +6,8 @@
  * each play-off group) play two legs, the winner goes up, and the loser plays the Prva HNL's 11th over two legs.
  * 2005/06: Belisce, the North's winner, had no licence. Both ties were cancelled, Sibenik (South) went up and Medimurje
  * (the 11th) stayed (en.wikipedia "2005-06 Croatian Second Football League", Promotion play-off; "2005-06 Croatian First
- * Football League", Relegation play-off; RSSSF kroa06). The game plays that (form 3): no stage, and before the chain
+ * Football League", Relegation play-off; RSSSF kroa06). 0.8.3: the rows give the form of 2004/05 (Q272: the licence is an outcome), so the game plays form 2 in 2005/06. A row
+ * with the text "none" plays form 3: no stage, and before the chain
  * the North's winner loses its status. It keeps the
  * title: code 5 writes only the title record (0x868c50 at 0x686957).
  *

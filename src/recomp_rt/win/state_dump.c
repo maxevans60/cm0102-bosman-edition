@@ -10,6 +10,8 @@
  *                 rows): the shifted data. careers.tsv is right here only: from the first turn the staff history
  *                 rows no longer point at the staff rows (season_dates.c log_careers);
  *   start-<Y>     at the first human turn of the game (Y the start year), before the rules report of that turn;
+ *   turn-<Y>      instead of start-<Y>, at the first human turn of a game loaded a year or more after its start (Y the
+ *                 year of the game date); such a run writes no end-<Y> of a season that ended before it;
  *   end-<Y>       at the first human turn on or after 1 June of Y + 1, the day of the rules report's end report
  *                 (season_report.c), so one dump for each season that ends in a soak.
  * tests/audit/state_audit.py reads the folders. Each folder holds:
@@ -35,6 +37,11 @@
  *                 ends in, as season_dates.c shifts it), the club +0xa (id, name), and the bytes +0xe, +0xf, +0x10
  *                 (on loan, appearances, goals in the known file layout). A row with no staff is left out.
  *   done.txt      written last, so a dump cut short by a crash shows.
+ *
+ * Money (issue 240): clubs.tsv also holds the database cash +0x65 and the balance of the club's finance record (+0,
+ * int64; empty before the FinanceTable exists) and this year's block of the record (+0x110: the int64 sums of players
+ * bought and sold, then the 16 int32 lines +0x10 to +0x4c, joined by '.'). staff.tsv also holds the database wage +0x4e, the value +0x52 and the
+ * weekly wage +0xc of the main contract.
  *
  * staff.tsv also holds "positions": the 11 position and side ratings of the player data +0x0f to +0x19 (goalkeeper,
  * sweeper, defender, defensive midfielder, midfielder, attacking midfielder, attacker, wing-back, right, left,
@@ -75,6 +82,11 @@
 #define TODAY 0xae2c90u             /* s16 day of the year from 0, u16 year */
 #define STAFF_ROWS 0xae2d0cu        /* 79-byte rows: +0 main contract index */
 #define CONTRACT_MANAGER 0xae1050u  /* [this] is the contract table, 80-byte contracts */
+#define STAFF_WAGE 0x4eu            /* the database wage (inflation.c) */
+#define STAFF_VALUE 0x52u           /* the value */
+#define CLUB_CASH 0x65u             /* s32 the database cash: Finance::init_for_club 0x5961d0 reads it at 0x5962be */
+#define FINANCES 0xae2a38u          /* the FinanceTable: [+0] the records of 0x167 bytes by club id (0x5a0590) */
+#define FINANCE_SIZE 0x167u
 
 static const char *folder;          /* NULL: off */
 static int started, last_end = -1;
@@ -113,7 +125,7 @@ static int write_clubs(const char *dir)
 {
     FILE *f = open_in(dir, "clubs.tsv");
     if (!f) return 0;
-    fprintf(f, "row\tid\tname\tnation_id\tnation\tdivision_id\tdivision\treputation\n");
+    fprintf(f, "row\tid\tname\tnation_id\tnation\tdivision_id\tdivision\treputation\tcash\tbalance\tyear_block\n");
     uint32_t table = rd32(g_mem, CLUB_TABLE);
     int32_t n = (int32_t)rd32(g_mem, CLUB_COUNT), out = 0;
     char name[64];
@@ -122,7 +134,15 @@ static int write_clubs(const char *dir)
         fprintf(f, "%d\t%d\t%s", i, (int32_t)rd32(g_mem, c), text(c + 4, name, sizeof name));
         id_name(f, rd32(g_mem, c + 0x53));
         id_name(f, rd32(g_mem, c + 0x57));
-        fprintf(f, "\t%d\n", (int16_t)rd16(g_mem, c + 0x80));
+        fprintf(f, "\t%d\t%d\t", (int16_t)rd16(g_mem, c + 0x80), (int32_t)rd32(g_mem, c + CLUB_CASH));
+        uint32_t fin = rd32(g_mem, FINANCES), recs = readable(fin) ? rd32(g_mem, fin) : 0;
+        if (readable(recs)) {
+            uint32_t r = recs + rd32(g_mem, c) * FINANCE_SIZE, y = r + 0x110u;     /* this year's block */
+            fprintf(f, "%lld\t%lld.%lld", (long long)(int64_t)rd64(g_mem, r), (long long)(int64_t)rd64(g_mem, y),
+                    (long long)(int64_t)rd64(g_mem, y + 8u));
+            for (uint32_t k = 0x10u; k < 0x50u; k += 4u) fprintf(f, ".%d", (int32_t)rd32(g_mem, y + k));
+        } else fprintf(f, "\t");
+        fprintf(f, "\n");
         out++;
     }
     fclose(f);
@@ -148,7 +168,7 @@ static int write_staff(const char *dir)
     if (!f) return 0;
     fprintf(f, "row\tid\tfirst\tsecond\tcommon\tborn_year\tborn_day\tage_field\tage\tnation_id\tnation\tclub_id\tclub"
                "\tjob\tjoined_year\tjoined_day\tdata_end_year\tdata_end_day\tplayer\tkind\tcontract_club_id"
-               "\tcontract_end_year\tcontract_end_day\tpositions\n");
+               "\tcontract_end_year\tcontract_end_day\tpositions\twage_data\tvalue\tcontract_wage\n");
     uint32_t table = rd32(g_mem, STAFF_TABLE), rows = rd32(g_mem, STAFF_ROWS);
     uint32_t cm = rd32(g_mem, CONTRACT_MANAGER), contracts = readable(cm) ? rd32(g_mem, cm) : 0;
     int32_t n = (int32_t)rd32(g_mem, STAFF_COUNT), out = 0;
@@ -179,6 +199,8 @@ static int write_staff(const char *dir)
         uint32_t pl = rd32(g_mem, s + 0x61);
         fprintf(f, "\t");
         for (uint32_t k = 0; readable(pl) && k < 11; k++) fprintf(f, k ? ".%d" : "%d", g_mem[pl + POSITIONS + k]);
+        fprintf(f, "\t%d\t%d\t", (int32_t)rd32(g_mem, s + STAFF_WAGE), (int32_t)rd32(g_mem, s + STAFF_VALUE));
+        if (k >= 0 && k < 4000000) fprintf(f, "%d", (int32_t)rd32(g_mem, contracts + (uint32_t)k * 80u + 0xcu));
         fprintf(f, "\n");
         out++;
     }
@@ -285,8 +307,13 @@ void state_dump_turn(void)
     int y = 0, m = 0, d = 0;
     if (!win_game_date(&y, &m, &d)) return;
     if (!started) {
+        /* A game loaded in a later season (a fan-out leg) writes turn-<year> and no end dump of a season that ended
+         * before this run: before 0.8.3 every leg wrote start-<start year> and, at its next turn in July, end-<Y> of
+         * the season before, over the dumps of the leg that played them (issue 240). */
+        int later = y * 12 + m >= (season_start_year() + 1) * 12 + 7;
         started = 1;
-        dump("start", season_start_year());
+        last_end = m >= 6 ? y - 1 : y - 2;
+        dump(later ? "turn" : "start", later ? y : season_start_year());
         return;
     }
     /* The end of a season: the first human turn from 1 June to 31 July of the next year (season_report_turn). */

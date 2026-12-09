@@ -6,6 +6,7 @@
  *   end    at the first human turn on or after 1 June of the next year (before the update days of the league
  *          table entries, mostly 20 or 21 June: 2026-10-16-sweep-season-end.md, section 2.1). A national team
  *          tournament makes its team list after the start (the World Cup holds 0 clubs on 14 July 2001).
+ * A program that loads a save of a later season writes from that season on (season_report_part.h, F389).
  * It only reads the game's memory.
  * At each start it also writes the clubs of each division (club lines, slice 15). RECOMP_RULES_REPORT_STOP=start
  * ends the program with code 0 after the first start report (the club moves and names of a start season).
@@ -87,6 +88,7 @@
 #include "fullplay.h"
 #include "../host.h"
 #include "../rt_host.h"
+#include "season_report_part.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -272,6 +274,16 @@ static void write_comp(FILE *f, int season, const char *phase, const char *slot,
                 key);
         if (*phase == 'e')
             fprintf(stderr, "recomp: format %d/%02d %s (%s): %s\n", season, (season + 1) % 100, file, name, key);
+        /* F379: a cup or other competition notes its key under the season of the rules row that its edition plays,
+         * often after the line of that season (a final in June after the end line of 1 June, two editions in one
+         * season, an edition whose qualifying starts a year early, a Gold Cup drawn in June). So each object writes
+         * the key of each noted season around the report's, and the check reads the key of a cup or competition row
+         * (the Gold Cup and the OFC Nations Cup are League objects) at the last report that holds its season's notes. */
+        for (int s = season - 2; s <= season + 1; s++) {
+            if (!season_shape_has(obj, s)) continue;
+            season_shape_key(obj, file, c->kind, s, key, sizeof key);
+            fprintf(f, "formatnote\t%d\t%s\t%s\t%s\t%d\t%s\n", season, phase, slot, file, s, key);
+        }
     }
     if (sweep_on) sweep_comp(f, season, phase, file, c, obj);
 }
@@ -441,16 +453,11 @@ void season_report_turn(void)
     int y = 0, m = 0, d = 0;
     if (!win_game_date(&y, &m, &d)) return;
     int season = -1;
-    const char *phase = NULL;
-    if (last_start < 0) season = season_start_year(), phase = "start";
-    else if (m >= 8 && y > last_start) season = y, phase = "start";
-    else if (m >= 6 && m < 8 && y - 1 > last_end && y - 1 >= season_start_year())
-        season = y - 1, phase = "end";
+    int part = season_report_part(season_start_year(), y, m, stop_at_start, &last_start, &last_end, &season);
+    const char *phase = part == 's' ? "start" : part == 'e' ? "end" : NULL;
     if (phase) {
         if (report) write_season(season, phase);
         else fprintf(stderr, "recomp: season jump: season %d/%02d %s\n", season, (season + 1) % 100, phase);
-        if (*phase == 's') last_start = season;
-        else last_end = season;
     }
     if (stop_at_start && last_start >= 0) last_end = jump_to = last_start;   /* RECOMP_RULES_REPORT_STOP=start */
     if (jump_to >= 0 && last_end >= jump_to) {

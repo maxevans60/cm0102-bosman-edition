@@ -2,7 +2,7 @@
  * every game, the base game too (Q23, Q24, Q27). The test switch RECOMP_ORIGINAL_FAULTS turns them off: "keep" all
  * of them, "keep:" with a list of groups some of them ("keep:money,age"). The groups are managers, money, age,
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
- * club_keys, callup_counts, squad_twice, permit_loans and close_season. */
+ * club_keys, callup_counts, squad_twice, permit_loans, close_season and release_offers. */
 #include "win.h"
 #include "inflation.h"
 #include "season.h"
@@ -20,7 +20,8 @@
 #define NATION_COUNT 0xae2350u
 
 enum { MANAGERS, MONEY, AGE, OLYMPICS, IRE_SUPER, NSL, HOLIDAY, CALLUPS, WC_POTS, CONFED, CLUB_REGULARS, MATCH_NUMBERS,
-       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, PERMIT_LOANS, CLOSE_SEASON, GROUPS };
+       SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, PERMIT_LOANS, CLOSE_SEASON,
+       RELEASE_OFFERS, GROUPS };
 
 static int fixes_on_group(int group)
 {
@@ -30,7 +31,7 @@ static int fixes_on_group(int group)
                                                    "holiday", "callups", "wc_pots", "confed", "club_regulars",
                                                    "match_numbers", "squad_moves", "squad_loans", "club_keys",
                                                    "callup_counts", "squad_twice", "permit_loans",
-                                                   "close_season"};
+                                                   "close_season", "release_offers"};
         const char *v = getenv("RECOMP_ORIGINAL_FAULTS");
         if (v && strcmp(v, "keep") && strncmp(v, "keep:", 5))
             fprintf(stderr, "recomp: RECOMP_ORIGINAL_FAULTS=%s is not keep or keep:<groups>: every fix acts\n", v);
@@ -44,7 +45,7 @@ static int fixes_on_group(int group)
                         "recomp: RECOMP_ORIGINAL_FAULTS: unknown group %.*s (managers, money, age, olympics, "
                         "ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, "
                         "squad_moves, squad_loans, club_keys, callup_counts, squad_twice, permit_loans, "
-                        "close_season)\n",
+                        "close_season, release_offers)\n",
                         (int)n, p);
         }
         for (int g = 0; g < GROUPS; g++) {
@@ -1357,4 +1358,103 @@ uint32_t rt_permit_loan_played(uint32_t tm, uint32_t staff, uint32_t club)
                 on ? "not counted as a missed game" : "counted as a missed game (original)");
     }
     return (uint32_t)on;
+}
+
+/* A human release of a player under a part-exchange offer (issue 132, fault F435, group release_offers,
+ * tools/recomp/original_faults.py at 0x4e5670). The yes callback 0x4e5610 of the "terminate contract" dialog removes
+ * the player's contract (remove_contract 0x4d0b50, call 0x4e567f), takes him out of the squad (0x53c190, 0x4e568f) and
+ * makes him a free agent (free_transfer_staff 0x8c1af0, 0x4e56a5). It leaves his open transfer offers. The AI release
+ * path cancels them first: process_free_transfer_queue 0x8c18c0 calls cancel_offers_for_released_player 0x8df9b0
+ * (thiscall on the transfer manager [0xde1f54], arg staff) at 0x8c1a5a, before free_transfer_staff at 0x8c1a6e.
+ * An offer that stays open for a player with no contract has no selling club: each of the 17 offer steps of
+ * transfer_manager.cpp (for example reject_transfer_offer 0x8bf680, 0x8bf75a) reads the selling club from the contract
+ * (get_contract 0x4cf5a0), gets 0, and passes it with each part-exchange player [offer+4] to 0x84aeb0, which reads
+ * [club] at 0x84aebb: the crash of the original ("transfer_manager, no player record"). An offer with no
+ * part-exchange player never makes that call, and process_due_offer 0x8c63a0 plays it on as an offer for a free agent
+ * (0x8c6442..0x8c6455), so only an offer with part-exchange players is a fault.
+ * Here, when one of the player's open offers carries part-exchange players, the human release cancels his offers as
+ * the AI release does (0x8df9b0, with the contract still in place). A release of a player with no such offer is as
+ * before. The transfer manager keeps its offers in [tm] (pointers) and [tm+4] (count) (get_offers_for_player
+ * 0x8c5cf0, 0x8c5d17..0x8c5d29): offer +4 the part-exchange LLIST (head +2, 0x8dfa94), +0xc the player id, +0x2c the
+ * status (0x10 cancelled, 0x8dfa41). */
+#define TRANSFER_MANAGER 0xde1f54u
+#define CANCEL_RELEASED_OFFERS 0x8df9b0u
+#define REMOVE_CONTRACT 0x4d0b50u
+#define REMOVE_FROM_CLUB 0x53c190u
+#define FREE_TRANSFER_STAFF 0x8c1af0u
+#define CONTRACT_MANAGER 0xae1050u
+
+static uint32_t part_exchange_offer(uint32_t tm, uint32_t id, int any)
+{
+    uint32_t list = rd32(g_mem, tm), count = rd32(g_mem, tm + 4u);
+    if (!pointer(list) || count > 100000u) return 0;
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t offer = rd32(g_mem, list + 4u * i);
+        if (!pointer(offer) || g_mem[offer + 0x2cu] == 0x10u) continue;
+        if (id != 0xffffffffu && rd32(g_mem, offer + 0xcu) != id) continue;
+        uint32_t px = rd32(g_mem, offer + 4u);
+        if (any || (pointer(px) && rd32(g_mem, px + 2u))) return offer;
+    }
+    return 0;
+}
+
+static int release_test_any;     /* RECOMP_TEST_RELEASE=any: the test cancels the offers of any release */
+
+void rt_release_offers(uint32_t staff)
+{
+    if (!fixes_on_group(RELEASE_OFFERS) || !pointer(staff)) return;
+    uint32_t tm = rd32(g_mem, TRANSFER_MANAGER);
+    if (!pointer(tm) || !part_exchange_offer(tm, rd32(g_mem, staff), release_test_any)) return;
+    static int logged;
+    if (logged++ < 20)
+        fprintf(stderr, "recomp: release: staff %u: his offers are cancelled (%s)\n", rd32(g_mem, staff),
+                release_test_any ? "test of any offer" : "a part-exchange offer");
+    Cpu saved = cpu;
+    cpu.ecx = tm;
+    uint32_t a[1] = {staff};
+    rt_callback(CANCEL_RELEASED_OFFERS, 1, a);
+    if (rt_unwinding) return;
+    cpu = saved;
+}
+
+/* RECOMP_TEST_RELEASE=1, test only (tests/seasons/release_offer_run.py): at the first human turn with an open offer
+ * that carries part-exchange players, the player of that offer is released as the yes callback 0x4e5610 releases him
+ * (0x4e5670..0x4e56a5: the fix hook, remove_contract, the squad remove, free_transfer_staff), once a run. The monkey
+ * has no terminate action, so this makes the state of a human release. RECOMP_TEST_RELEASE=any takes the first open
+ * offer of any kind and has the fix cancel its player's offers, so that the cancel runs in a game with no
+ * part-exchange offer (part-exchange offers need a human club: none was open at a human turn of a 2017/18 leg).
+ * Off, nothing runs. */
+void release_test_turn(void)
+{
+    static int on = -1, done;
+    if (on < 0) {
+        const char *v = getenv("RECOMP_TEST_RELEASE");
+        on = v != NULL;
+        release_test_any = v && !strcmp(v, "any");
+    }
+    if (!on || done) return;
+    uint32_t tm = rd32(g_mem, TRANSFER_MANAGER);
+    uint32_t offer = pointer(tm) ? part_exchange_offer(tm, 0xffffffffu, release_test_any) : 0;
+    if (!offer) return;
+    uint32_t id = rd32(g_mem, offer + 0xcu);
+    if (id >= rd32(g_mem, STAFF_COUNT)) return;
+    uint32_t staff = rd32(g_mem, STAFF_TABLE) + id * STAFF_ROW, club = rd32(g_mem, staff + 0x39u);
+    int32_t index = (int32_t)rd32(g_mem, rd32(g_mem, CONTRACT_INDEX) + id * 0x4fu);
+    if (index < 0 || !pointer(club)) return;          /* the dialog releases a player with a contract */
+    done = 1;
+    fprintf(stderr, "recomp: test release: staff %u of club %u '%s', offer of club %u, day %d of %d\n", id,
+            rd32(g_mem, club), log_name(club + 4u), rd32(g_mem, offer + 8u), (int16_t)rd16(g_mem, 0xae2c90u),
+            (int16_t)rd16(g_mem, 0xae2c92u));
+    Cpu saved = cpu;
+    rt_release_offers(staff);
+    uint32_t a1[1] = {staff};
+    cpu.ecx = rd32(g_mem, CONTRACT_MANAGER);
+    rt_callback(REMOVE_CONTRACT, 1, a1);
+    uint32_t a2[5] = {club, staff, 0, 1, 0};
+    if (!rt_unwinding) rt_callback(REMOVE_FROM_CLUB, 5, a2);
+    uint32_t a3[5] = {staff, club, 0, 0, 1};
+    cpu.ecx = tm;
+    if (!rt_unwinding) rt_callback(FREE_TRANSFER_STAFF, 5, a3);
+    if (rt_unwinding) return;
+    cpu = saved;
 }

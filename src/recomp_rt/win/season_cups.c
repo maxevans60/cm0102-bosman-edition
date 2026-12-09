@@ -393,6 +393,80 @@ int season_cup_spec_sizes(const SeasonCupGroupSpec *g, int clubs, int *sizes)
            season_cup_group_sizes(clubs - g->uc, g->groups - g->up, sizes + g->up);
 }
 
+/* 0.8.3 (issue 184, X29). The rounds in the order the game plays them, one after the other (a phase is built when the one
+ * before it is complete): upper quarter-finals, lower quarter-finals stage 1 and 2, upper semi-finals, lower semi-finals
+ * stage 1 and 2, upper final, the lower final (2022/23: in two stages, its winner against the upper final's loser), the
+ * superfinal. Hosts: the upper quarter-final's group runner-up at home first (the 2023/24 draw rules), the regions path
+ * winners at home to the group 3rds; form 3 (2026/27) adds the club with fewer group points at home first in the upper
+ * semi-finals and final, and in the second stages of the lower rounds a club from outside the Premier League at home, of
+ * two Premier League clubs the club out of the upper bracket. The other rounds are drawn. */
+int season_cup_bracket(int de, SeasonCupBracket *out)
+{
+    static const SeasonCupBracket base[] = {
+        {'g', 'g', 1, 0, 'a'},      /* 0 upper quarter-finals: the 2nds at home first to the 1sts of other groups */
+        {'p', 'g', 0, 2, 'a'},      /* 1 lower quarter-finals stage 1: the regions path winners at home to the 3rds */
+        {'w', 'l', 1, 0, 'd'},      /* 2 lower quarter-finals stage 2: the winners of 1 against the losers of 0 */
+        {'w', 0, 0, 0, 'd'},        /* 3 upper semi-finals */
+        {'w', 0, 2, 0, 'd'},        /* 4 lower semi-finals stage 1 */
+        {'w', 'l', 4, 3, 'd'},      /* 5 lower semi-finals stage 2 */
+        {'w', 0, 3, 0, 'd'},        /* 6 upper final */
+        {'w', 0, 5, 0, 'd'},        /* 7 lower final (2022/23: its stage 1) */
+    };
+    if (de < 1 || de > 3) return 0;
+    int n = 0;
+    for (int i = 0; i < 8; i++) out[n++] = base[i];
+    if (de == 1) out[n++] = (SeasonCupBracket){'w', 'l', 7, 6, 'd'};   /* 8 lower final stage 2: v the upper final's loser */
+    out[n] = (SeasonCupBracket){'w', 'w', 6, (int8_t)(n - 1), 'd'};      /* the superfinal: v the lower final's winner */
+    n++;
+    if (de == 3) out[2].host = out[5].host = 'o', out[3].host = out[6].host = 'p';
+    return n;
+}
+
+int season_cup_bracket_clubs(int de, int b, int groups)
+{
+    SeasonCupBracket br[SEASON_CUP_BRACKET_MAX];
+    int m = season_cup_bracket(de, br);
+    if (b < 0 || b >= m || groups < 1) return 0;
+    int n = 0;
+    for (int s = 0; s < 2; s++) {
+        char k = s ? br[b].b : br[b].a;
+        int from = s ? br[b].b_from : br[b].a_from;
+        if (k == 'g' || k == 'p') n += groups;
+        else if (k == 'w' || k == 'l') {
+            if (from < 0 || from >= b) return 0;
+            n += season_cup_bracket_clubs(de, from, groups) / 2;
+        } else if (k) return 0;
+    }
+    return n >= 2 && n % 2 == 0 ? n : 0;
+}
+
+/* The bracket phases after the G at word w - 1 (spec g) from out[n] on: returns their count, or 0. */
+static int bracket_phases(const SeasonCupRow *row, const SeasonCupGroupSpec *g, int w, int passed, SeasonCupPhase *out,
+                          int n, int *ko)
+{
+    SeasonCupBracket br[SEASON_CUP_BRACKET_MAX];
+    int m = season_cup_bracket(g->de, br);
+    if (!m || !g->pass || g->groups != 4 || g->per != 3 || g->next || g->up || g->league || g->title || g->low ||
+        g->pair || passed != g->groups || row->rounds - w != m || n + m > SEASON_CUP_PHASE_MAX)
+        return 0;
+    for (int b = 0; b < m; b++, w++) {
+        int clubs = season_cup_bracket_clubs(g->de, b, g->groups);
+        if (!clubs || row->types[w] == 'G' || row->entry[w] != 0) return 0;
+        SeasonCupPhase *p = &out[n + b];
+        memset(p, 0, sizeof *p);
+        p->kind = 'K';
+        p->word = (int8_t)w;
+        p->rounds = 1;
+        p->ko_first = (int8_t)(*ko)++;
+        p->clubs = (int16_t)clubs;
+        p->out = (int16_t)(clubs / 2);
+        p->passed = (int16_t)(br[b].a == 'p' || br[b].b == 'p' ? passed : 0);
+        p->stages = 1;
+        p->bracket = (int8_t)(b + 1);
+    }
+    return br[m - 1].b && season_cup_bracket_clubs(g->de, m - 1, g->groups) == 2 ? m : 0;
+}
+
 int season_cup_phases(const SeasonCupRow *row, SeasonCupPhase *out)
 {
     if (!season_cup_engine_row(row) || !row->types) return 0;
@@ -433,6 +507,14 @@ int season_cup_phases(const SeasonCupRow *row, SeasonCupPhase *out)
             carry = p->out;
             after_groups = 1;
             w++;
+            if (g->de) {
+                int m = bracket_phases(row, g, w, passed, out, n + 1, &ko);
+                if (!m) return 0;
+                n += 1 + m;
+                w = words;
+                carry = 1;
+                continue;
+            }
         } else {
             int first = w, pool = 0;
             p->kind = 'K';

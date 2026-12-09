@@ -1,0 +1,77 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2004	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of 6, home and away, top 2 of each go on
+2004	B	table	A.a1-2,A.b1-2	4	2	0	-	-	-	-	-	-	-	-	final quadrangular, home and away, the winner is champion
+2005	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of 6, home and away, top 4 of each go on
+2005	B	table	A.a1,A.a3,A.b2,A.b4,A.b1,A.b3,A.a2,A.a4	4+4	2	0	-	-	-	-	-	-	-	-	second phase, two groups of 4, home and away, top 2 go on
+2005	S	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	2	listed	better	usual	B^	-	first of a group v second of the other, group winners at home second
+2005	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A+B	-	two matches; the club with the better record at home second
+2006	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of 6, home and away, top 4 of each go on
+2006	B	table	A.a1,A.a3,A.b2,A.b4,A.b1,A.b3,A.a2,A.a4	4+4	2	0	-	-	-	-	-	-	-	-	second phase, two groups of 4, home and away, top 2 go on
+2006	S	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	2	listed	better	usual	B^	-	first of a group v second of the other, group winners at home second
+2006	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A+B	-	two matches; the club with the better record at home second
+2007	T1	table	all	12	1	0	-	-	-	-	-	-	-	-	first stage, one round, the winner is a finalist
+2007	T2	table	all	12	1	0	-	-	-	-	-	-	-	-	second stage, one round, the winner is a finalist
+2007	F	ties	T1.1,T2.1	-	-	-	-	-	2	best	better	usual	T1+T2	T1.1!=T2.1	final of the stage winners; Criciúma (better record) at home second
+2010	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the stage semi-finals
+2010	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	one match, the better record has the advantage of the draw
+2010	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	better	T1	-	one match, the better record has the advantage of the draw
+2010	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the stage semi-finals
+2010	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	one match, the better record has the advantage of the draw
+2010	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	better	T2	-	one match, the better record has the advantage of the draw
+2010	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	away-better	T1+T2	F1.w1!=F2.w1	final of the turn winners; goal difference, away goals, then the first phase
+2010	G	ties	F1.w1,*.next	-	-	-	-	-	2	best	better	away-better	T1+T2	F1.w1==F2.w1	one club wins both turns: the second of the overall table plays it
+2011	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the stage semi-finals
+2011	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	better	T1	-	one match, the better record has the advantage of the draw
+2011	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	better	T1	-	one match, the better record has the advantage of the draw
+2011	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the stage semi-finals
+2011	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	better	T2	-	one match, the better record has the advantage of the draw
+2011	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	better	T2	-	one match, the better record has the advantage of the draw
+2011	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	best	better	better	T1+T2	F1.w1!=F2.w1	final of the turn winners; better record of both turns, then goal difference
+2011	G	ties	F1.w1,*.next	-	-	-	-	-	2	best	better	better	T1+T2	F1.w1==F2.w1	one club wins both turns: the second of the overall table plays it
+2014	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 4 to the quadrangular, the other 6 to the relegation group
+2014	Q	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	quadrangular, home and away, top 2 to the final
+2014	H	table	A.5-10	6	2	0	-	-	-	-	-	-	-	-	relegation hexagonal, home and away, bottom 2 relegated
+2014	F	ties	Q.1,Q.2	-	-	-	-	-	2	best	better	better	Q	-	Figueirense champions by the record of the second phase
+2015	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 6 to the hexagonal, the other 4 to the relegation group
+2015	H	table	A.1-6	6	2	0	-	-	-	-	-	-	-	-	hexagonal, home and away, top 2 are finalists
+2015	R	table	A.7-10	4	2	0	-	-	-	-	-	-	-	-	relegation quadrangular, 6 matches a club, last 2 relegated
+2015	F	ties	H.1,H.2	-	-	-	-	-	2	best	better	better	H	-	equal points: goal difference, then the better record
+2016	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	first turn, nine rounds, the winner is a finalist
+2016	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	second turn, home sides reversed, the winner is a finalist
+2016	F	ties	T1.1,T2.1	-	-	-	-	-	2	best	better	usual	T1+T2	T1.1!=T2.1	no final when one club wins both turns
+2017	T1	table	all	10	1	0	-	-	-	-	-	-	-	-	first turn, nine rounds, the winner is a finalist
+2017	T2	table	all	10	1	0	-	-	-	-	-	-	-	-	second turn, home sides reversed, the winner is a finalist
+2017	F	ties	T1.1,T2.1	-	-	-	-	-	2	best	better	better	T1+T2	T1.1!=T2.1	Chapecoense had the better overall record and the advantage of the draw
+2018	A	table	all	10	2	0	-	-	-	-	-	-	-	-	two turns, no turn titles, top 2 to the final
+2018	F	ties	A.1,A.2	-	-	-	-	-	1	best	better	pens	A	-	one match at the home of the first; a draw: penalties
+2019	A	table	all	10	2	0	-	-	-	-	-	-	-	-	two turns, top 4 to the semi-finals, last 2 relegated
+2019	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	pens	A	-	one match; a draw: penalties
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	1	best	better	pens	*	-	one match at the home of the best record of the championship
+2020	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, 9th and 10th to the relegation tie
+2020	R	ties	A.9,A.10	-	-	-	-	-	2	listed	better	better	A	-	equal points and goal difference: the home side of the second match stays
+2020	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1st v 8th, 2nd v 7th, 3rd v 6th, 4th v 5th; points, goal difference, penalties
+2020	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	the pairs by the bracket; points, goal difference, penalties
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Brusque (2nd) at home second; points, goal difference, penalties
+2021	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, last 2 relegated
+2021	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1st v 8th, 2nd v 7th, better at home second; points, goal difference, then penalties
+2021	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	1-8 and 4-5 winners meet, 2-7 and 3-6 winners meet
+2021	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	two matches, the better club at home second
+2022	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, last 2 relegated
+2022	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	better	A	-	1st v 8th, 2nd v 7th, better at home second; points, goal difference, then the better first phase
+2022	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	better	A	-	1-8 and 4-5 winners meet, 2-7 and 3-6 winners meet
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	two matches, the better club at home second
+2023	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, last 2 relegated
+2023	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1st v 8th, 2nd v 7th, better at home second; points, goal difference, then penalties
+2023	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	1-8 and 4-5 winners meet, 2-7 and 3-6 winners meet
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	two matches, the better club at home second
+2024	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, last 2 relegated
+2024	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	2	listed	better	pens	A	-	1st v 8th, 2nd v 7th, better at home second; points, goal difference, then penalties
+2024	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	2	listed	better	pens	A	-	1-8 and 4-5 winners meet, 2-7 and 3-6 winners meet
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	two matches, the better club at home second
+2025	A	table	all	12	1	0	-	-	-	-	-	-	-	-	one round, top 8 to the quarter-finals, last 2 relegated
+2025	Q	ties	A.1,A.8,A.4,A.5,A.2,A.7,A.3,A.6	-	-	-	-	-	1	listed	better	pens	A	-	one match at the better club; a draw: penalties
+2025	S	ties	Q.w1,Q.w2,Q.w3,Q.w4	-	-	-	-	-	1	listed	better	pens	A	-	one match at the better club; a draw: penalties
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	the final goes to the better club of the first phase
+2027	A	table	all	10	1	0	-	-	-	-	-	-	-	-	one round of nine rounds, top 4 go on, last 2 relegated
+2027	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	1	listed	better	usual	A	-	one match at the home of the first two
+2027	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	the final in two matches

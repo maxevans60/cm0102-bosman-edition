@@ -215,6 +215,44 @@ static void phase_checks(void)
     CHECK(n == 3 && ph[0].out == 4 && ph[1].clubs == 16 && ph[1].out == 12 && ph[1].days == 6 && ph[2].passed == 4 &&
               ph[2].list_new == 0 && season_cup_engine_entrants(&r) == 60,
           "Russian Cup 2022 regions path");
+    /* 0.8.3 (issue 184, X29): the double elimination of the Russian Cup, the rows of the table. 2022/23: the regions path
+     * (4 winners), 16 clubs in 4 groups, then 10 bracket rounds of one phase each; 2023/24 on: 9. */
+    const SeasonCupRow *rr = season_cups_row("rus_cup", 2022);
+    n = rr ? season_cup_phases(rr, ph) : 0;
+    {
+        static const int16_t want[10] = {8, 8, 8, 4, 4, 4, 2, 2, 2, 2};
+        int ok = n == 12 && ph[0].out == 4 && ph[1].kind == 'G' && ph[1].out == 12 && rr->groups[0].pens == 1;
+        for (int b = 0; ok && b < 10; b++)
+            ok = ph[2 + b].kind == 'K' && ph[2 + b].rounds == 1 && ph[2 + b].bracket == b + 1 && ph[2 + b].clubs == want[b] &&
+                 ph[2 + b].list_new == 0 && ph[2 + b].ko_first == 6 + b && ph[2 + b].passed == (b == 1 ? 4 : 0);
+        CHECK(ok && season_cup_engine_entrants(rr) == 103 && season_cup_engine_ko_rounds(rr) == 16,
+              "Russian Cup 2022 double elimination: %d phases, %d entrants", n, rr ? season_cup_engine_entrants(rr) : 0);
+    }
+    static const int rus_clubs[][2] = {{2023, 107}, {2024, 107}, {2025, 104}, {2026, 102}, {2027, 102}};
+    for (int k = 0; k < 5; k++) {
+        rr = season_cups_row("rus_cup", rus_clubs[k][0]);
+        n = rr ? season_cup_phases(rr, ph) : 0;
+        CHECK(n == 11 && ph[10].bracket == 9 && ph[10].clubs == 2 && ph[9].clubs == 2 && ph[8].clubs == 2 &&
+                  season_cup_engine_entrants(rr) == rus_clubs[k][1] && rr->groups[0].de == (rus_clubs[k][0] >= 2026 ? 3 : 2),
+              "Russian Cup %d double elimination: %d phases", rus_clubs[k][0], n);
+    }
+    rr = season_cups_row("rus_cup", 2021);
+    CHECK(rr && rr->groups[0].pens == 1 && !rr->groups[0].de, "Russian Cup 2021: the bonus point of a shoot-out");
+    SeasonCupBracket br[SEASON_CUP_BRACKET_MAX];
+    CHECK(season_cup_bracket(1, br) == 10 && br[8].a == 'w' && br[8].a_from == 7 && br[8].b == 'l' && br[8].b_from == 6 &&
+              br[9].b_from == 8 && season_cup_bracket(2, br) == 9 && br[8].b_from == 7 && br[2].host == 'd' &&
+              season_cup_bracket(3, br) == 9 && br[2].host == 'o' && br[5].host == 'o' && br[3].host == 'p' &&
+              br[6].host == 'p' && br[0].host == 'a' && !season_cup_bracket(4, br),
+          "the bracket forms");
+    /* A bracket after groups that do not give 4 x 3 clubs and 4 passed winners is refused. */
+    {
+        SeasonCupRow bad = *season_cups_row("rus_cup", 2023);
+        bad.groups[0].per = 2;
+        CHECK(!season_cup_phases(&bad, ph), "a bracket after groups of 2 qualifiers passed");
+        bad = *season_cups_row("rus_cup", 2023);
+        bad.entry[8] = 2;
+        CHECK(!season_cup_phases(&bad, ph), "a bracket round with new clubs passed");
+    }
     /* A row that starts with groups, with byes after them (the J.League Cup of 2017: the winners straight to the
      * quarter-finals, the second and third placed to the play-off, four byes). */
     int16_t jap[] = {14, 4, 6, 0, 0};
@@ -462,7 +500,8 @@ int main(void)
 
     /* The table: the latest row not later than the season. */
     CHECK(season_cup_row_count > 10, "the table holds %d rows", season_cup_row_count);
-    CHECK(!season_cups_row("eng_fa_cup", 2015), "FA Cup 2015 has a row");
+    const SeasonCupRow *row0 = season_cups_row("eng_fa_cup", 2015);         /* 0.8.3 G7: the engine row of 156 clubs from 2002/03 (C1-4) */
+    CHECK(row0 && row0->season == 2002 && row0->rounds == 9 && !strcmp(row0->types, "........."), "FA Cup 2015 row");
     const SeasonCupRow *row = season_cups_row("eng_fa_cup", 2019);
     CHECK(row && row->season == 2018 && row->rounds == 9 && !strcmp(row->types, "RRRRREEEE"), "FA Cup 2019 row");
     row = season_cups_row("eng_fa_cup", 2099);

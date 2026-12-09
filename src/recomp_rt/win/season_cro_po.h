@@ -20,8 +20,9 @@ int season_cro_po_unfinished(int e, int year, const char **file);
 
 /* Pure (season_cro_po_plan.c): the play-offs of a season whose Druga HNL rows have this playoffs text: 0 none, 1 the
  * 2001/02 form (the North's winner v the Prva HNL's 11th, the South's v its 12th), 2 the form of 2002/03 to 2004/05 (the
- * winners meet, the loser meets the Prva HNL's 11th), 3 2005/06: the ties were cancelled (the North's winner had no
- * licence), so the South's winner goes up and the North's and the Prva HNL's 11th stay. */
+ * winners meet, the loser meets the Prva HNL's 11th), 3 2005/06 with the text "none" (no ties: the South's
+ * winner goes up and the North's and the Prva HNL's 11th stay). The rows of 2005/06 give the form of 2004/05 since 0.8.3
+ * (issue 156, decision P1-1), so a real game plays form 2 in that season. */
 int season_cro_po_form(int season, const char *playoffs_text);
 
 #define CRO_PO_TIES 2
