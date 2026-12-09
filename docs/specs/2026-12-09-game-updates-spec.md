@@ -65,7 +65,7 @@ Merge danger: one-way door, because every later game trusts the public key built
 - [x] A dry run writes both files, signed, and the check tool accepts them.
 - [x] The private key is in no file of any repo.
 - [x] This spec is copied to `docs/specs/` in the game repo on the slice branch.
-- [ ] Max made the key pair, and `tools/release/set_update_key.sh` built the public key into `src/recomp_rt/win/update_key.h`.
+- [x] Max made the key pair, and `tools/release/set_update_key.sh` built the public key into `src/recomp_rt/win/update_key.h`.
 
 ### U2. Update check and notice
 Blocked by: U1
