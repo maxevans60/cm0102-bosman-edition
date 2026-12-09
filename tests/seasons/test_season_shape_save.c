@@ -73,6 +73,16 @@ int main(void)
     expect("the old address has no note", key, "comp");
     if (season_shape_lost()) printf("FAIL  notes lost in a whole load: %d\n", season_shape_lost()), failures++;
 
+    /* F479: a later note of the same edition with no group step drops the groups of the first (the engine's row with a
+     * group stage, then a cup form of knockout steps). Another season keeps its groups. */
+    season_shape_cup(0x6000, 2002, 2, 1);
+    season_shape_cup(0x6000, 2003, 3, 2);
+    season_shape_cup(0x6000, 2002, 4, 0);
+    season_shape_key(0x6000, "bra_nordeste", SEASON_KIND_CUP, 2002, key, sizeof key);
+    expect("groups dropped by a later note", key, "cup rounds:4");
+    season_shape_key(0x6000, "bra_nordeste", SEASON_KIND_CUP, 2003, key, sizeof key);
+    expect("groups of another season kept", key, "cup cupgroups:2 rounds:3");
+
     /* A save without its notes file: the notes of the game before the load are dropped, nothing is lost. */
     char bare[256];
     snprintf(bare, sizeof bare, "%s/none.sav", dir);

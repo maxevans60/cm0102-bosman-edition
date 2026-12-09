@@ -612,6 +612,24 @@ void season_gold_cup_draw_day(uint32_t self)
     if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw is on %d.%d.%d, after the qualifying\n", year, d, m, y);
 }
 
+/* F483: the draw of the finals follows the qualifying tie when a clash moves a leg past its planned day. The draw day above
+ * is the day after the table's last qualifying day, but add_fixture 0x5aa680 may move the second leg (the Gold Cup
+ * qualifier of 2017: Haiti's World Cup qualifier fell on day 86, the planned day of the second leg), so the draw took the
+ * real teams and the form had no qualifying part. The qualifier's daily update (season_nat_qual.c) calls this while its
+ * last tie is undecided: a draw due tomorrow waits one more day, as long as the qualifying is at most 14 days late. */
+void season_gold_cup_hold_draw(long today, long planned_last)
+{
+    uint32_t o = season_comps_object(&season_gold_cup_comp);
+    if (!o || !season_changing_rules() || today > planned_last + 14) return;
+    int year = year_of(o), y, m, d;
+    long now = season_abs_day(year + (int16_t)rd16(g_mem, o + 0xb8u), 1, 1) + (int16_t)rd16(g_mem, o + 0xb6u);
+    if (now != today + 1) return;
+    season_from_abs_day(today + 2, &y, &m, &d);
+    wr16(g_mem, o + 0xb6u, (uint16_t)day_of_year(d, m, y));
+    wr16(g_mem, o + 0xb8u, (uint16_t)(y - year));
+    if (logging()) fprintf(stderr, "recomp: season gold cup %d: the draw waits for the qualifying tie, now on %d.%d.%d\n", year, d, m + 1, y);
+}
+
 /* The quarter-finals and semi-finals of 2017 and from 2025 on have no extra time (W 2017 CONCACAF Gold Cup knockout stage, W 2025
  * CONCACAF Gold Cup), the other editions have (the rule flags 0x103 of the class: 1 penalties, 2 extra time). */
 int season_gold_cup_pens(uint32_t self)
