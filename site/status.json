@@ -3761,6 +3761,16 @@
   },
   {
    "fixed_in": "0.8.3",
+   "found": "2026-12-08",
+   "id": "F415",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The state championships of the other 16 Brazilian states play their real form of each season where the research found it.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
    "found": "2026-12-06",
    "id": "F420",
    "issues": [
@@ -3986,7 +3996,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 19,
+   "fixed": 20,
    "release": "0.8.3"
   },
   {
@@ -4439,8 +4449,8 @@
   }
  ],
  "totals": {
-  "fixed": 340,
-  "found": 349,
+  "fixed": 341,
+  "found": 350,
   "open": 9,
   "test_tool": 26,
   "turbo_only": 0

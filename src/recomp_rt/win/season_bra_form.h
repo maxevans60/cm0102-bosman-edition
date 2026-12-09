@@ -53,6 +53,8 @@ typedef struct {
     struct { BraRef who; uint8_t points; } bonus[4];
     uint8_t legs, pair, home, level;                /* ties */
     uint16_t rank;                  /* bit i: "better ranked" counts stage i; 0: all matches so far ('*' or '-') */
+    const char *named;              /* the first stage's groups that the page names (0.8.3, <uf>-groups.tsv): the
+                                     * name keys of group a separated by ';', then '|' and group b, ...; NULL: none */
 } BraStage;
 
 typedef struct {
@@ -176,6 +178,19 @@ int season_bra_form_plan_matches(const BraPlan *p, int k);
 #define BRA_TIE_DRAW_DAYS 3
 #define BRA_LEG_DAYS 7
 int season_bra_form_tie_in(int weekday);
+
+/* Named groups (0.8.3). The key of a club name of the game (code page 1252): ASCII letters and digits in lower case,
+ * accents dropped, the words of make_bra_formats.py NAME_STOP and a state code in brackets left out, the words joined
+ * by one space. check_bra_states.py name_key gives the same key for the names of the page. */
+void season_bra_form_name_key(const char *cp1252, char *out, int size);
+/* 2: the page's key and the game's key are the same; 1: the page key's words stand in the same order in the game key;
+ * 0: no. */
+int season_bra_form_name_meets(const char *page, const char *game);
+/* The group of each club of the first stage, which has groups: keys[i] is the key of the i-th club in pick order. The
+ * clubs that meet a name of s->named go to its group (same keys first, then words in order; the first club in pick order
+ * takes a name), the others are dealt over the free places: 1st to group a, 2nd to b, ... and back, a full group
+ * skipped. With no named groups this is the deal of 0.7.4. group[i] gets the group of club i. */
+void season_bra_form_deal(const BraStage *s, int clubs, const char (*keys)[64], int *group);
 
 /* The forms. */
 extern const BraForm season_bra_forms[];

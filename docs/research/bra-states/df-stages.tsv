@@ -1,0 +1,85 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2002	A	table	@.3-11	9	2	0	-	-	-	-	-	-	-	-	nine clubs, home and away, 72 matches
+2002	B	table	@.1-2,A.1-4	6	2	0	-	-	-	-	-	-	-	-	byes: Gama and Brasiliense; six clubs home and away
+2003	A	table	all	12	1	0	-	-	-	-	-	-	-	-	first phase, 66 matches, two relegated
+2003	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Luziânia 0-1 2-2 Gama
+2003	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Brasiliense 1-1 1-4 Gama
+2004	A	table	all	6+6	1	0	-	-	-	-	-	-	-	-	two groups of six, five matches each
+2004	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	better	better	A^	-	Brasiliense 1-1 Paranoá, Brasiliense went through
+2004	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	usual	A	-	Brasiliense 2-0 CFZ
+2004	B	table	A.a1-6,A.b1-6	6+6	0	1	-	-	-	-	-	-	-	-	second stage, 36 matches, group against group
+2004	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	better	better	B^	-	Gama and Brasiliense played for the draw; qualified
+2004	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	B	-	Brasiliense 1-0 Gama at the Serejão
+2004	FF	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Brasiliense won Second Stage; no Final needed
+2005	A	table	all	6+6	2	0	-	-	-	-	-	-	-	-	two groups of six, home and away, top 2 qualify
+2005	B	table	A.a1,A.a2,A.b1,A.b2	4	2	0	-	-	-	-	-	-	-	-	final phase of four, home and away
+2006	A	table	all	5+5	2	0	-	-	-	-	-	-	-	-	top 2 from each group qualify; bottom 3 overall relegated
+2006	B	table	A.a1,A.a2,A.b1,A.b2	4	2	0	-	-	-	-	-	-	-	-	final stage of four, home and away
+2007	A	table	all	8	2	0	-	-	-	-	-	-	-	-	turno e returno, os dois últimos são rebaixados
+2008	A	table	all	8	2	0	-	-	-	-	-	-	-	-	double round-robin, bottom two relegated
+2009	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 qualify for second stage; bottom two relegated
+2009	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	top 2 are finalists
+2009	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	*	-	Brasília 1-2, 2-0 Brasiliense
+2010	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 qualify for second stage; bottom two relegated
+2010	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	top 2 are finalists
+2010	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	usual	*	-	Ceilândia 3-1, 2-2 Brasiliense
+2011	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 qualify for second stage; bottom two relegated
+2011	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	top 2 are finalists
+2011	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	better	*	-	Brasiliense win due to better overall campaign
+2012	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	first stage, group against group, 36 matches
+2012	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	better	better	A^	-	Ceilândia qualified due to better campaign
+2012	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	listed	first	usual	A	-	Luziânia 3-2 Ceilândia
+2012	B	table	A.a1-6,A.b1-6	6+6	1	0	-	-	-	-	-	-	-	-	second stage, each group single round, 30 matches
+2012	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	better	better	B^	-	Sobradinho qualified due to better campaign
+2012	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	listed	first	usual	B	-	Sobradinho 1-4 Ceilândia
+2012	FF	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	better	*	F1.w1!=F2.w1	Ceilândia won due to better campaign
+2013	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	first round, group against group, six matches each
+2013	S1	ties	A.a1,A.b2,A.b1,A.a2	-	-	-	-	-	1	listed	better	better	A^	-	qualify for stage final due to being group winners
+2013	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A	-	Brasiliense 1-3, 0-1 Brasília
+2013	B	table	A.a1-6,A.b1-6	6+6	1	0	-	-	-	-	-	-	-	-	second round, five matches each in the group
+2013	S2	ties	B.a1,B.b2,B.b1,B.a2	-	-	-	-	-	1	listed	better	better	B^	-	Brasiliense 0-0 Ceilandense, Ceilândia 0-0 Sobradinho, winners through
+2013	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B	-	Ceilândia 1-1, 2-0 Brasiliense
+2013	FF	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	if the same team wins both rounds, it is champion
+2014	A	table	all	12	1	0	-	-	-	-	-	-	-	-	first phase, 66 matches, top 8 go on
+2014	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	Unaí 1-1, 0-0 Brasiliense, Brasiliense went through
+2014	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	better	A	-	Sobradinho 0-0, 1-1 Luziânia, Luziânia went through
+2014	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	Brasília 2-3, 0-1: Luziânia campeão
+2015	A	table	all	11	1	0	-	-	-	-	-	-	-	-	turno único classificando os 8 primeiros
+2015	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	Sobradinho 1-1, 0-0 Brasiliense, Brasiliense went through
+2015	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	better	A	-	Luziânia 1-1, 1-1 Brasília, Brasília went through
+2015	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Gama 3-0, 1-0 Brasília
+2017	A	table	all	12	1	0	-	-	-	-	-	-	-	-	first phase, 66 matches, top 8 go on
+2017	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	pens	A	-	Gama 2-1 Paracatu, pen 2-3
+2017	S	ties	Q.w1-4	-	-	-	-	-	2	best	better	pens	Q	-	2016 rule: home second to more points in the quarter-finals; penalties
+2017	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	S	-	Ceilândia 2-2, 3-2 Brasiliense
+2018	A	table	all	12	1	0	-	-	-	-	-	-	-	-	turno único, os 8 melhores à 2ª fase
+2018	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	usual	A	-	ida e volta, 4 confrontos
+2018	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	better	A	-	Luziânia 1-0, 2-1 Brasiliense: Brasiliense went through
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Brasiliense 0-1 Sobradinho, pen 3-4
+2019	A	table	all	12	1	0	-	-	-	-	-	-	-	-	oito melhores às quartas, os dois últimos rebaixados
+2019	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	igualdade: avança a melhor campanha na primeira fase
+2019	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	better	A	-	Paracatu 1-0, 3-2 Brasiliense: Brasiliense went through
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	listed	lot	pens	A	-	na Final o título é decidido na disputa de pênaltis
+2020	A	table	all	12	1	0	-	-	-	-	-	-	-	-	oito melhores às quartas, os dois últimos rebaixados
+2020	Q	ties	A.1,A.8,A.2,A.7,A.3,A.6,A.4,A.5	-	-	-	-	-	2	listed	better	better	A	-	igualdade: avança a melhor campanha na primeira fase
+2020	S	ties	Q.w1,Q.w4,Q.w2,Q.w3	-	-	-	-	-	2	listed	better	better	A	-	Real 0-1, 2-1: Brasiliense went through
+2020	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	na Final o título é decidido na disputa de pênaltis
+2021	A	table	all	6+6	0	1	-	-	-	-	-	-	-	-	groups face the other group; bottom 2 of each relegated
+2021	B	table	A.a1-4,A.b1-4	4+4	1	0	-	-	-	-	-	-	-	-	groups of 4, single round, top 2 go on
+2021	C	table	B.a1,B.a2,B.b1,B.b2	4	2	0	-	-	-	-	-	-	-	-	semifinal stage, top 2 are finalists
+2021	F	ties	C.1,C.2	-	-	-	-	-	1	listed	neutral	usual	C	-	Brasiliense 1-0 Ceilândia, played in Brasília
+2022	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 4 to the second stage, bottom 2 relegated
+2022	B	table	A.1-4	4	2	0	-	-	-	-	-	-	-	-	quadrangular, ida e volta, 6 rodadas, 2 clubes à final
+2022	F	ties	B.1,B.2	-	-	-	-	-	2	listed	better	pens	A	-	Brasiliense 2-1, 1-1 Ceilândia; empate: pênaltis (Art. 12)
+2023	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 4 to the semi-finals, bottom 2 relegated
+2023	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Real qualified due to better campaign
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Real 1-0 Brasiliense, pen. 2-0
+2024	A	table	all	10	1	0	-	-	-	-	-	-	-	-	top 4 to the semi-finals, bottom 2 relegated
+2024	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Gama 0-0, 4-3 Ceilândia
+2024	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	A	-	Capital 0-0 Ceilândia, pen. 3-4
+2025	A	table	all	10	1	0	-	-	-	-	-	-	-	-	turno único, 9 jogos, 4 primeiros à semifinal (Art. 14)
+2025	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	empate no agregado: melhores classificados (Art. 15 par. 1)
+2025	F	ties	S.w1,S.w2	-	-	-	-	-	1	listed	neutral	pens	A	-	jogo único, estádio neutro; Capital 1-1 Gama, pen. 1-3
+2026	A	table	all	10	1	0	-	-	-	-	-	-	-	-	first stage, 45 matches, top 4 go on
+2026	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Ceilândia 1-1, 2-1 Gama
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	1	best	better	pens	A	-	single leg: Gama 0-0 Sobradinho, pen 5-4

@@ -731,3 +731,126 @@ int season_bra_form_plan_matches(const BraPlan *p, int k) {
             n += p->at[r][m][0] == k || p->at[r][m][1] == k;
     return n;
 }
+
+/* ---- Named groups (0.8.3) ---- */
+
+static const char *const NAME_STOP[] = {"ec", "fc", "sc", "ac", "cr", "ce", "se", "ad", "aa", "ca", "cs", "ff",
+                                        "esporte", "clube", "club", "futebol", "sport", "sociedade", "esportiva",
+                                        "associacao", "atletica", "de", "do", "da", "dos", "das", "e"};
+
+static char fold(unsigned char c)
+{
+    static const char HI[] = "aaaaaaaceeeeiiiidnooooo-ouuuuyps" "aaaaaaaceeeeiiiidnooooo-ouuuuypy";   /* 0xc0 to 0xff */
+    if (c >= 'A' && c <= 'Z') return (char)(c - 'A' + 'a');
+    if ((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')) return (char)c;
+    if (c >= 0xc0) return HI[c - 0xc0] == '-' ? ' ' : HI[c - 0xc0];
+    if (c == 0x8a || c == 0x9a) return 's';
+    if (c == 0x8e || c == 0x9e) return 'z';
+    return ' ';
+}
+
+void season_bra_form_name_key(const char *in, char *out, int size)
+{
+    char t[128];
+    int n = 0;
+    for (int i = 0; in[i] && n < (int)sizeof t - 1; i++) {
+        /* a state code in brackets: "(AC)" */
+        if (in[i] == '(' && in[i + 1] && in[i + 2] && in[i + 3] == ')' && fold((unsigned char)in[i + 1]) >= 'a' &&
+            fold((unsigned char)in[i + 2]) >= 'a' && fold((unsigned char)in[i + 1]) <= 'z' &&
+            fold((unsigned char)in[i + 2]) <= 'z') {
+            t[n++] = ' ';
+            i += 3;
+            continue;
+        }
+        t[n++] = fold((unsigned char)in[i]);
+    }
+    t[n] = 0;
+    int k = 0;
+    out[0] = 0;
+    for (char *w = t; *w;) {
+        while (*w == ' ') w++;
+        int len = 0;
+        while (w[len] && w[len] != ' ') len++;
+        if (!len) break;
+        int stop = 0;
+        for (size_t j = 0; j < sizeof NAME_STOP / sizeof NAME_STOP[0]; j++)
+            stop |= (int)strlen(NAME_STOP[j]) == len && !strncmp(NAME_STOP[j], w, (size_t)len);
+        if (!stop && k + len + 2 < size) {
+            if (k) out[k++] = ' ';
+            memcpy(out + k, w, (size_t)len);
+            k += len;
+            out[k] = 0;
+        }
+        w += len;
+    }
+}
+
+int season_bra_form_name_meets(const char *page, const char *game)
+{
+    if (!*page) return 0;
+    if (!strcmp(page, game)) return 2;
+    const char *g = game;
+    for (const char *w = page; *w;) {
+        int len = 0;
+        while (w[len] && w[len] != ' ') len++;
+        int found = 0;
+        while (*g && !found) {
+            int gl = 0;
+            while (g[gl] && g[gl] != ' ') gl++;
+            found = gl == len && !strncmp(g, w, (size_t)len);
+            g += gl;
+            while (*g == ' ') g++;
+        }
+        if (!found) return 0;
+        w += len;
+        while (*w == ' ') w++;
+    }
+    return 1;
+}
+
+/* The key of name k of group g of a named list, or 0. */
+static int named_key(const char *named, int g, int k, char *out, int size)
+{
+    const char *p = named;
+    for (int i = 0; i < g && p; i++) {
+        p = strchr(p, '|');
+        if (p) p++;
+    }
+    for (int i = 0; i < k && p; i++) {
+        const char *bar = strchr(p, '|'), *semi = strchr(p, ';');
+        p = semi && (!bar || semi < bar) ? semi + 1 : NULL;
+    }
+    if (!p || !*p || *p == '|') return 0;
+    int n = 0;
+    while (p[n] && p[n] != ';' && p[n] != '|' && n < size - 1) out[n] = p[n], n++;
+    out[n] = 0;
+    return n > 0;
+}
+
+void season_bra_form_deal(const BraStage *s, int clubs, const char (*keys)[64], int *group)
+{
+    int used[BRA_GROUPS_MAX] = {0}, g = 0, step = 1;
+    uint8_t met[BRA_GROUPS_MAX][BRA_CLUBS_MAX] = {{0}};         /* a name that a club took */
+    for (int i = 0; i < clubs; i++) group[i] = -1;
+    for (int pass = 2; s->named && pass >= 1; pass--)
+        for (int gr = 0; gr < s->groups; gr++)
+            for (int k = 0; k < BRA_CLUBS_MAX && used[gr] < s->size[gr]; k++) {
+                char key[64];
+                if (!named_key(s->named, gr, k, key, sizeof key)) break;
+                for (int i = 0; i < clubs && !met[gr][k]; i++)
+                    if (group[i] < 0 && season_bra_form_name_meets(key, keys[i]) == pass) {
+                        group[i] = gr, used[gr]++;
+                        met[gr][k] = 1;
+                    }
+            }
+    for (int i = 0; i < clubs; i++) {
+        if (group[i] >= 0) continue;
+        for (int tries = 0; used[g] >= s->size[g] && tries < 4 * s->groups; tries++) {
+            if (g + step < 0 || g + step >= s->groups) step = -step;
+            else g += step;
+        }
+        group[i] = g, used[g]++;
+        if (g + step < 0 || g + step >= s->groups) step = -step;
+        else g += step;
+    }
+}

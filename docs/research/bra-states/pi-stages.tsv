@@ -1,0 +1,66 @@
+year	stage	kind	from	groups	in	out	carry	bonus	legs	pair	home	level	rank	when	ev
+2007	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 to semi-finals, last 2 relegated, 14 matches each
+2007	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Piauí 0-4 Ríver, Ríver 0-0 Piauí; Barras 0-0 Parnahyba, Parnahyba 1-2 Barras
+2007	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Barras 1-4 Ríver, Ríver 3-1 Barras
+2008	A	table	all	8	2	0	-	-	-	-	-	-	-	-	top 4 to semi-finals, last 2 relegated, 14 matches each
+2008	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	Comercial 0-0 Barras, Barras 3-1 Comercial; Picos 1-0 4 de Julho, 4 de Julho 0-1 Picos
+2008	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	A	-	Picos 3-1 Barras, Barras 3-0 Picos
+2009	A	table	all	4+4+4	2	0	-	-	-	-	-	-	-	-	First Phase, Norte, Centro and Sul home and away; top 2 and the 2 best 3rds qualify
+2009	Q1	ties	A.a1-2,A.b1-2,A.c1-2,A.r3.1,A.r3.2	-	-	-	-	-	2	best	better	usual	A	-	Second Phase: Oeiras 1-1, Picos 3-0; Princesa do Sul 0-5, 4 de Julho 5-1
+2009	S1	ties	Q1.w1,Q1.w3,Q1.w2,Q1.w4	-	-	-	-	-	2	listed	better	better	A	-	Barras 2-2, 4 de Julho 0-0 Barras: 4 de Julho to the final
+2009	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	A+Q1+S1	-	4 de Julho 1-1 Flamengo, Flamengo 4-3: FLAMENGO win First Stage
+2009	B	table	A.a1-4,A.b1-4,A.c1-4	4+4+4	2	0	-	-	-	-	-	-	-	-	Second Stage, the same three groups; top 2 and the 2 best 3rds qualify
+2009	Q2	ties	B.a1-2,B.b1-2,B.c1-2,B.r3.1,B.r3.2	-	-	-	-	-	2	best	better	usual	B	-	Oeiras 1-0 Comercial, Comercial 1-2 Oeiras (aet 0-1)
+2009	S2	ties	Q2.w1,Q2.w3,Q2.w2,Q2.w4	-	-	-	-	-	2	listed	better	usual	B	-	Oeiras 1-2, 4 de Julho 3-0; Flamengo 0-0, Ríver 1-2 Flamengo
+2009	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	B+Q2+S2	-	Flamengo 1-0 4 de Julho, 4 de Julho 0-1 Flamengo
+2009	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	se o Flamengo vencer, não haverá Final; not played
+2011	T1	table	all	9	1	0	-	-	-	-	-	-	-	-	Top 4 teams advance to Stage Semifinals, 8 matches each
+2011	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	4 de Julho 0-1 0-1 Parnahyba; Ríver 1-1 1-2 Comercial (level on points)
+2011	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	Comercial 2-1 0-0 Parnahyba
+2011	T2	table	all	9	1	0	-	-	-	-	-	-	-	-	Top 4 teams advance to Stage Semifinals, 8 matches each
+2011	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Comercial 1-1 0-1 4 de Julho; Parnahyba 3-1 1-1 Ríver
+2011	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	better	T2	-	aggregate tiebreak was overall 2nd stage number of points
+2011	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	4 de Julho 1-0 1-1 Comercial, 2nd leg at Comercial
+2012	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Top 4 qualify for Semifinals, 14 matches each
+2012	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Parnahyba 0-0 4 de Julho (Parnahyba qualified due to better campaign)
+2012	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	A	-	Flamengo 0-1, 0-1 Parnahyba: champions due to better campaign
+2014	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Piauí, 7 matches each
+2014	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	usual	T1	-	Single Leg: Barras 1-1 Piauí [Pro 0-2], Flamengo 1-3 Parnahyba
+2014	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	usual	T1	-	Parnahyba 0-3 Piauí (Piauí campeão do 1º Turno)
+2014	T2	table	all	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Teresina, 7 matches each
+2014	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	usual	T2	-	4 de Julho 0-0 Flamengo [Pro 1-0], Parnahyba 1-2 River
+2014	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	T2	-	4 de Julho 0-2 River (River campeão do 2º turno)
+2014	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Piauí 2-2 River, River 0-0 Piauí (River campeão piauiense)
+2016	T1	table	all	8	1	0	-	-	-	-	-	-	-	-	Taça Estado do Piauí, 7 matches each, top 4 to semi-finals
+2016	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	2	listed	better	usual	T1	-	Altos 1-1 Picos, Picos 1-1 Altos; River 0-1 Flamengo, Flamengo 0-2 River
+2016	F1	ties	S1.w1,S1.w2	-	-	-	-	-	2	best	better	usual	T1	-	River 2-0 Picos, Picos 1-1 River (River campeão do 1º Turno)
+2016	T2	table	all	8	1	0	-	-	-	-	-	-	-	-	Taça Cidade de Teresina, 7 matches each, top 4 to semi-finals
+2016	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	2	listed	better	usual	T2	-	Piauí 1-3 Altos, Altos 4-2 Piauí; River 0-0 Parnahyba, Parnahyba 0-1 River
+2016	F2	ties	S2.w1,S2.w2	-	-	-	-	-	2	best	better	usual	T2	-	River 1-0 Altos, Altos 3-1 River
+2016	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Os campeões de turno se enfrentam na grande final, em dois jogos
+2017	T1	table	all	7	1	0	-	-	-	-	-	-	-	-	1º Turno: Taça Estado do Piauí, 6 matches each
+2017	S1	ties	T1.1,T1.4,T1.2,T1.3	-	-	-	-	-	1	listed	better	usual	T1	-	Single Leg: Flamengo 1-2 Parnahyba, Altos 0-0 River
+2017	F1	ties	S1.w1,S1.w2	-	-	-	-	-	1	best	better	usual	T1	-	Single Leg: Altos 1-2 Parnahyba (Parnahyba campeão do 1º Turno)
+2017	T2	table	all	7	1	0	-	-	-	-	-	-	-	-	second turn, 6 matches each
+2017	S2	ties	T2.1,T2.4,T2.2,T2.3	-	-	-	-	-	1	listed	better	usual	T2	-	Single Leg: Altos 1-0 4 de Julho, River 2-2 Piauí [Pro 0-0]
+2017	F2	ties	S2.w1,S2.w2	-	-	-	-	-	1	best	better	usual	T2	-	Single Leg: River 1-3 Altos (Altos campeão do 2º Turno)
+2017	F	ties	F1.w1,F2.w1	-	-	-	-	-	2	listed	better	usual	*	F1.w1!=F2.w1	Parnahyba 0-3 Altos, Altos 2-2 Parnahyba (Altos campeão)
+2018	A	table	all	6	2	0	-	-	-	-	-	-	-	-	the six teams face each other back and forth, top four
+2018	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	usual	A	-	1° x 4° and 2° x 3°, second game at the first two places
+2018	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	usual	*	-	second match to the best technical index in the two previous phases
+2019	A	table	all	6	2	0	-	-	-	-	-	-	-	-	turno e returno, 10 rodadas, os quatro primeiros avançam
+2019	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	*	-	saldo de gols no confronto; melhor campanha em toda a competição
+2019	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	Altos 2-3 River, River 3-0 Altos
+2020	A	table	all	8	2	0	-	-	-	-	-	-	-	-	dois turnos, dois primeiros à final, dois últimos rebaixados
+2020	F	ties	A.1,A.2	-	-	-	-	-	2	listed	better	pens	A	-	saldo de gols no confronto; disputa de pênaltis (Pen 2-4)
+2021	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Turno e returno, os 2 primeiros são finalistas, os 2 últimos rebaixados
+2021	F	ties	A.1,A.2	-	-	-	-	-	2	listed	better	usual	A	-	Fluminense v Altos, then Altos v Fluminense
+2022	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Art. 8: jogos de ida e volta, 4 de melhor índice técnico
+2022	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Art. 9: 2° jogo com mando do melhor índice técnico; empate: melhor índice
+2022	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	Art. 10: melhor campanha em toda a Competição
+2023	A	table	all	8	2	0	-	-	-	-	-	-	-	-	Art. 8: jogos de ida e volta, 4 de melhor índice técnico
+2023	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	better	A	-	Art. 9: 2° jogo com mando do melhor índice técnico; empate: melhor índice
+2023	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	better	*	-	Art. 10: melhor campanha em toda a Competição
+2026	A	table	all	8	1	0	-	-	-	-	-	-	-	-	Art. 8: turno único, apenas jogos de ida, 4 de melhor índice
+2026	S	ties	A.1,A.4,A.2,A.3	-	-	-	-	-	2	listed	better	pens	A	-	Art. 10: volta com o melhor índice; empate em pontos e saldo: pênaltis
+2026	F	ties	S.w1,S.w2	-	-	-	-	-	2	best	better	pens	*	-	Art. 11: volta com o melhor índice nas fases I e II; pênaltis

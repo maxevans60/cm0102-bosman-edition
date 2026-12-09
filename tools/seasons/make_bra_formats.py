@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The table of the Brazilian state championship forms (0.7.4 slice 21c): docs/research/bra-states to
+"""The table of the Brazilian state championship forms (0.7.4 slice 21c; all 24 states from 0.8.3): docs/research/bra-states to
 src/recomp_rt/win/season_bra_form_table.c (the interface: season_bra_form.h).
 
 Usage: make_bra_formats.py [--check]
@@ -92,7 +92,15 @@ def stage_text(s, index):
     else:
         f += [f".legs = {s['legs']}", f".pair = {PAIR[s['pair']]}", f".home = {HOME[s['home']]}",
               f".level = {LEVEL[s['level']]}", f".rank = {mask(s['rank'], index)}"]
+    if s.get("named"):
+        f.append(f'.named = "{s["named"]}"')
     return "{" + ", ".join(f) + "}"
+
+
+def named_text(lines, size):
+    """The .named text of a first stage (season_bra_form.h): the name keys of each group, ';' within and '|' between."""
+    by = {g["group"]: [rows.name_key(x) for x in g["clubs"].split(";")] for g in lines}
+    return "|".join(";".join(by.get(chr(97 + i), [])) for i in range(size))
 
 
 WORD2 = {"better": 0x804, "pens": 5, "et-pens": 7, "away-pens": 1, "away-better": 0, "usual": 3}     # season_bra_champ.c make_ties
@@ -121,17 +129,20 @@ def shape(stages):
 def played_rows():
     """(uf, row, stages) of each row that the game plays; and the rows left out."""
     good, left = [], []
-    for uf in rows.STATES:
+    for uf in rows.ALL_STATES:
         got, faults = rows.check_state(uf)
         if faults:
             sys.exit("\n".join(faults))
         all_stages = rows.read(os.path.join(rows.FOLDER, f"{uf}-stages.tsv"), rows.STAGE_COLUMNS)
+        named = rows.groups_of(uf)
         for r in got:
             if r["status"] == "open":
                 continue
             st = [dict(s) for s in all_stages if s["year"] == r["year"]]
             for s in st:
                 s["n"] = int(r["clubs"]) if s["from"] == "all" else len(rows.expand(s["from"]))
+            if named.get(r["year"]):
+                st[0]["named"] = named_text(named[r["year"]], len(rows.group_sizes(st[0]["groups"])))
             why = "status part is off" if r["status"] == "part" and not PLAY_PART else not_played(r, st)
             (left.append((uf, r, why)) if why else good.append((uf, r, st)))
     return good, left
@@ -213,8 +224,9 @@ def text():
 
 
 def keys():
-    """{row id: (key, status)} of the rows that the game plays: done, or level (compared, never counted as done)."""
-    return {r["row"]: ("table form:" + shape(st), r["status"]) for uf, r, st in played_rows()[0] if r["status"] != "part"}
+    """{row id: (key, status, clubs)} of the rows that the game plays: done, or level (compared, never counted as done)."""
+    return {r["row"]: ("table form:" + shape(st), r["status"], int(r["clubs"])) for uf, r, st in played_rows()[0]
+            if r["status"] != "part"}
 
 
 def not_exact_text():
