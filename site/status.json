@@ -3842,6 +3842,46 @@
    "status": "open",
    "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
    "version": "0.8.2"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F440",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check of a run without the Swedish and Portuguese extra divisions listed false faults for their relegation play-offs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F441",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed the Finnish League Cup of 2011 as a fault, because two of its 14 clubs left the league before the season.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F442",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check of a run that started in 2022 listed the Nations League play-out of 2024 as a fault.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F443",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The format check listed three editions that run over two seasons as repeated.",
+   "version": "0.7.4"
   }
  ],
  "fixed_per_release": [
@@ -4366,8 +4406,8 @@
   "fixed": 338,
   "found": 347,
   "open": 9,
-  "test_tool": 21,
+  "test_tool": 25,
   "turbo_only": 0
  },
- "updated": "2026-12-08"
+ "updated": "2026-12-09"
 }
