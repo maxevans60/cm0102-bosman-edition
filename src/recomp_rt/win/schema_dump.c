@@ -104,10 +104,8 @@ static void put_blob(FILE *list, const char *dir, const char *name, uint32_t siz
     char path[160];
     snprintf(path, sizeof path, "%s.bin", file);
     FILE *f = open_in(dir, path, "wb");
-    if (f) {
-        if (b->len) fwrite(b->bytes, 1, b->len, f);
-        fclose(f);
-    }
+    if (!f || (b->len && fwrite(b->bytes, 1, b->len, f) != b->len)) blob_failed = 1;
+    if (f) fclose(f);
     free(b->bytes);
     memset(b, 0, sizeof *b);
 }
@@ -148,9 +146,11 @@ static void dump_contracts(FILE *list, const char *dir)
                 }
                 node = rd32(g_mem, node + 6);
             }
-            if (b.count != (int32_t)(g_mem[l] | g_mem[l + 1] << 8))
+            if (b.count != (int32_t)(g_mem[l] | g_mem[l + 1] << 8)) {
+                blob_failed = 1;
                 fprintf(stderr, "recomp: schema dump: offer list %d holds %d nodes, its count says %d\n", k, b.count,
                         g_mem[l] | g_mem[l + 1] << 8);
+            }
         }
         put_blob(list, dir, names[k], 0x6f, &b);
     }

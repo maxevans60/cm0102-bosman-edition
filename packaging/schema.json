@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "editor_version": "0.1.0",
-  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c. Version rule: an app of schema_version n reads every file of version n and ignores keys it does not know. Within one version a later game release only adds: keys, records, tables, table ids, parts at the end of a table's parts, save parts and sectioned parts. A table, part or record whose layout is not known has no key, never null, so a later layout is an addition. Notes and this text may change. Any other change (a field's name, offset, size, type, count or target, a section, a value) raises schema_version.",
+  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c. Version rule: an app of schema_version n reads every file of version n and ignores keys it does not know. Within one version a later game release only adds: keys at the top level and in save, records, tables, types, sectioned parts, table ids and parts at the end of a table's lists, and the database or save key of a table whose layout became known. A table, part or record whose layout is not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this text may be reworded but say the same about the bytes. Any other change (a key in a record, field, section or sectioned part, a field's name, offset, size, type, count or target, a section, a value) raises schema_version.",
   "byte_order": "little",
   "text_encoding": "windows-1252",
   "types": {
@@ -763,7 +763,7 @@
     },
     "finance": {
       "note": "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old.",
-      "save": {"record": "finance", "parts": ["finance.dat"]}
+      "save": {"record": "finance", "parts": ["finance.dat"], "old_bytes": {"note": "in a row whose club is a row of the part nat_club.dat of the table club, only fields_set hold values; the other fields hold old bytes (0x59625d)", "link": "club", "target_part": "nat_club.dat", "fields_set": ["balance", "club", "weekly_wage_bill", "highest_wage", "unknown_1c"]}}
     }
   },
   "database": {
@@ -824,7 +824,7 @@
     "compressed_versions": [2, 4],
     "compression": "run length, part by part: a byte below 0x81 is itself; a byte b of 0x81 or more is followed by one byte that comes b - 0x80 times",
     "merged_parts": "a part whose name ends in .parts holds other parts: the 8 bytes BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.",
-    "sectioned_parts_note": "a part of sectioned_parts is a row of sections, read in order. A section with value is one value of that type. A section with record holds records of that layout: count names the type of a count that comes first in the part, rows is a fixed number, count_field (section.field) is a field of the one record of an earlier section of the same group. A section with group repeats its sections count times; count_field and if_field refer to the same repeat. if_field and if_at_least: the section is in the part only when that field is at least that number. optional: the part may end before the section. The bytes of a part end with its last section",
+    "sectioned_parts_note": "a part of sectioned_parts is a row of sections, read in order. A section with value is one value of that type. A section with record holds records of that layout: count names the type of a count that comes just before the section's records, rows is a fixed number, count_field (section.field) is a field of the one record of an earlier section of the same group. A section with group repeats its sections count times; count_field and if_field refer to the same repeat. if_field and if_at_least: the section is in the part only when that field is at least that number. optional: the part may end before the section. The bytes of a part end with its last section",
     "sectioned_parts": {
       "contract.dat": {
         "note": "CONTRACT_MANAGER (read 0x4db5c0, write 0x4dc3a0). The sections are those of saves from game version 3.9.68 on; older saves have other layouts (0x4db648, 0x4db8a2). The load sets contract.staff to the staff row that links to it, cuts a loan that ends after the contract to the contract's end, and frees a loan with no contract",

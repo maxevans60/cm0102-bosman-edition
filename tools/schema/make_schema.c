@@ -45,11 +45,13 @@
 #define EDITOR_VERSION "0.1.0"
 #define VERSION_RULE                                                                       \
     "Version rule: an app of schema_version n reads every file of version n and ignores keys it does "  \
-    "not know. Within one version a later game release only adds: keys, records, tables, table ids, "    \
-    "parts at the end of a table's parts, save parts and sectioned parts. A table, part or record whose " \
-    "layout is not known has no key, never null, so a later layout is an addition. Notes and this text "  \
-    "may change. Any other change (a field's name, offset, size, type, count or target, a section, a "   \
-    "value) raises schema_version."
+    "not know. Within one version a later game release only adds: keys at the top level and in save, "   \
+    "records, tables, types, sectioned parts, table ids and parts at the end of a table's lists, and the " \
+    "database or save key of a table whose layout became known. A table, part or record whose layout is " \
+    "not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this "  \
+    "text may be reworded but say the same about the bytes. Any other change (a key in a record, field, "  \
+    "section or sectioned part, a field's name, offset, size, type, count or target, a section, a value) " \
+    "raises schema_version."
 #define MAX_FIELDS 128
 
 static const char *const type_names[] = {
@@ -211,6 +213,7 @@ static const struct {
     const char *save_record;  /* NULL: no known save part (slice 3) */
     const char *parts[2];
     const char *note;
+    const char *save_extra;   /* more keys of the save object, as JSON text */
 } tables[] = {
     {"club", "club", {DB_CLUB, DB_NAT_CLUB}, "club", {"club.dat", "nat_club.dat"}},
     {"colour", "colour", {DB_COLOUR, NONE}, "colour", {"colour.dat"}},
@@ -244,7 +247,11 @@ static const struct {
     {"finance", NULL, {NONE, NONE}, "finance", {"finance.dat"},
      "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. "
      "Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, "
-     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old."},
+     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old.",
+     "\"old_bytes\": {\"note\": \"in a row whose club is a row of the part nat_club.dat of the table "
+     "club, only fields_set hold values; the other fields hold old bytes (0x59625d)\", \"link\": \"club\", "
+     "\"target_part\": \"nat_club.dat\", \"fields_set\": [\"balance\", \"club\", \"weekly_wage_bill\", "
+     "\"highest_wage\", \"unknown_1c\"]}"},
 };
 
 #define COUNT(a) ((s32)(sizeof(a) / sizeof((a)[0])))
@@ -459,6 +466,7 @@ static void write_schema(void)
             if (tables[t].parts[1]) put(", \"%s\"", tables[t].parts[1]);
             put("]");
             if (strcmp(tables[t].name, "player") == 0) put_ratings();
+            if (tables[t].save_extra) put(", %s", tables[t].save_extra);
             put("}");
         }
         put("\n    }%s\n", t + 1 < COUNT(tables) ? "," : "");
@@ -534,7 +542,7 @@ static void write_schema(void)
         "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\",\n");
     put("    \"sectioned_parts_note\": \"a part of sectioned_parts is a row of sections, read in order. A section "
         "with value is one value of that type. A section with record holds records of that layout: count "
-        "names the type of a count that comes first in the part, rows is a fixed number, count_field "
+        "names the type of a count that comes just before the section's records, rows is a fixed number, count_field "
         "(section.field) is a field of the one record of an earlier section of the same group. A section "
         "with group repeats its sections count times; count_field and if_field refer to the same repeat. "
         "if_field and if_at_least: the section is in the part only when that field is at least that number. "

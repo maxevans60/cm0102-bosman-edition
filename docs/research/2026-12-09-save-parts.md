@@ -13,8 +13,11 @@ Code: the save part records in `src/cm3/database.c` (section "Save part records"
   Bosman Editor release that reads version 1.
 - The version rule changed so that a later layout is an addition, not a break. A table or part whose save layout is
   not known leaves its key out; the file holds no null. Within one version a release only adds keys, records, tables,
-  table ids, parts and sectioned parts, and may change notes. `tests/schema/version_check.py` checks this, and the
-  rule is in the file's own `about` text (`VERSION_RULE` in make_schema.c).
+  table ids, parts and sectioned parts, and may reword notes. Only the top level, `save`, `records`, `tables`,
+  `types` and `sectioned_parts` gain keys; a record, field, section or sectioned part keeps its keys, and its keys
+  must be ones an app knows. Each save part and table id belongs to one table. `tests/schema/version_check.py` checks
+  this, and the rule is in the file's own `about` text (`VERSION_RULE` in make_schema.c).
+- The finance table's `save.old_bytes` tells an app which fields hold values in the rows of national teams.
 - `contract.dat` and `scout_manager.dat` are not one record after the other. The schema describes them in the new
   key `save.sectioned_parts`: a row of sections, each a value, a count and its records, or a group that repeats.
   `save.sectioned_parts_note` says how an app reads them.

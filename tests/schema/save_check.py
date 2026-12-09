@@ -433,7 +433,13 @@ def check_meanings(schema, sav):
 
     fin = fields_of(schema, "finance", sav.read_member("finance.dat"))
     rule("finance: club is the row (0x59625a)", fin, lambda i, r: r["club"] == i)
-    n_own = sav.member("club.dat").size // schema["records"]["club"]["size"]      # national team rows hold old bytes
+    old = schema["tables"]["finance"]["save"].get("old_bytes", {})      # national team rows hold old bytes
+    names = {f["name"] for f in schema["records"]["finance"]["fields"]}
+    if not old or not set(old.get("fields_set", [])) <= names or old.get("link") not in names:
+        problems.append(f"finance: old_bytes names fields the record does not have: {old}")
+    n_own = sav.member("club.dat").size // schema["records"]["club"]["size"]
+    if old.get("target_part") != "nat_club.dat":
+        problems.append(f"finance: old_bytes names the part {old.get('target_part')}, the game nat_club.dat")
     rule("finance: crisis_state 0 to 2 (0x59ed70), club.dat rows", fin[:n_own], lambda i, r: 0 <= r["crisis_state"] <= 2)
 
     parts = {p: read_sections(schema, p, sav.read_member(p)) for p in schema["save"]["sectioned_parts"]}
