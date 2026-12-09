@@ -9,12 +9,12 @@
  * its players must download the next release by hand. Only tools/release/set_update_key.sh writes this line. It
  * checks that the key is the public key of the keychain item first.
  *
- * Empty until Max has made the key pair. With an empty key the game shows no update notice, and make_release.sh
- * writes no update files. */
+ * Max made the key pair on 9 December 2026 with Sparkle 2.10.1's generate_keys. set_update_key.sh checked that the
+ * keychain item has this public key and that its signature passes the game's check. */
 #ifndef UPDATE_KEY_H
 #define UPDATE_KEY_H
 
 #define UPDATE_KEY_ACCOUNT "cm0102-bosman-edition"
-#define UPDATE_PUBLIC_KEY_B64 ""
+#define UPDATE_PUBLIC_KEY_B64 "a9JlCAssUS8S2QDr6+ewVbAuSmeLaI1ctUfD0JSDf2Y="
 
 #endif
