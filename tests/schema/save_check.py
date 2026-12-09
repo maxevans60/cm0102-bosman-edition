@@ -23,7 +23,7 @@ field, not the meaning of the other fields (two fields of one type and size coul
 catch a field that is out of place: no text field has a control byte (but tab and line ends) before its end, each
 date has a day from 0 to 365 and a year from 1850 to 2300 (or is all 0), and the id field equals the row in the tables
 where the game numbers the rows so (ID_IS_ROW). Two changes of the load pass with a note: the values of load_changes,
-and rows of a part that the game holds in another order (the load sorts the competition history). The script lists
+and rows of a REORDERED table that the game holds in another order (the load sorts the competition history). The script lists
 the link fields whose target no row of the save tests (every value -1 or outside the rows).
 
 --dump <folder> compares with the dump in that folder and does not start the game. --keep <folder> keeps the dump.
@@ -138,7 +138,8 @@ def check_values(name, table, record, rows_save, first_row, problems):
 
 
 def canonical(record, data, at, links, side):
-    """One record as a tuple: the bytes of each field, a link as its row of the target or -1 for no record. side
+    """One record as a tuple: the bytes of each field, a link as ("row", n) for a row of its target, ("none",) for -1
+    or a null pointer, ("value", v) for any other value (an id outside the rows, which the game drops or keeps). side
     "save" reads the values of the save, "game" the pointers of the game."""
     out = []
     for f in record["fields"]:
@@ -148,14 +149,22 @@ def canonical(record, data, at, links, side):
             continue
         target = links.get(f["target"])
         for k in range(f["count"]):
+            v = struct.unpack_from("<i", raw, 4 * k)[0]
             if side == "save":
-                v = struct.unpack_from("<i", raw, 4 * k)[0]
-                out.append(v if target is None or 0 <= v < target.rows else -1)
+                out.append(("none",) if v == -1 else ("row", v) if target and 0 <= v < target.rows else ("value", v))
             else:
                 p = struct.unpack_from("<I", raw, 4 * k)[0]
                 row = target.row(p) if target and p else None
-                out.append(-1 if p == 0 else row if row is not None else struct.unpack_from("<i", raw, 4 * k)[0])
+                out.append(("none",) if p == 0 else ("row", row) if row is not None else ("value", v))
     return tuple(out)
+
+
+def same(s, g):
+    """A field of the save against the game: equal, or a value outside the rows that the game dropped."""
+    for a, b in zip(s, g):
+        if a != b and not (isinstance(a, tuple) and a[0] == "value" and b == ("none",)):
+            return False
+    return True
 
 
 # Values that the load itself changes, found on cp-2008.sav (8 December 2026): the national job +0x28 of the human
@@ -164,7 +173,11 @@ def load_changes(record_name, field, row_bytes):
     return record_name == "staff" and field == "national_job" and row_bytes[0x5f] == 1
 
 
-def compare_part(name, record_name, record, rows_save, mem, first_row, links, problems, tested):
+# The tables whose rows the load puts in another order: the competition history (cp-2008.sav, 113 rows).
+REORDERED = {"comp_history"}
+
+
+def compare_part(name, table, record_name, record, rows_save, mem, first_row, links, problems, tested):
     """Each record of the part against the rows of the game from first_row. tested gets the name of each link field
     with a value that points into its target. When rows differ but the part and the game hold the same records in
     another order (the load sorts the competition history), the part passes with a note."""
@@ -177,13 +190,13 @@ def compare_part(name, record_name, record, rows_save, mem, first_row, links, pr
         k = 0
         for f in record["fields"]:
             n = f["count"] if f["type"] == "link" else 1
-            if s[k:k + n] != g[k:k + n]:
+            if not same(s[k:k + n], g[k:k + n]):
                 if load_changes(record_name, f["name"], rows_save[r * size:(r + 1) * size]):
                     excused += 1
                 else:
                     wrong[f["name"]] = wrong.get(f["name"], 0) + 1
                     examples.setdefault(f["name"], []).append(f"row {r}: save {s[k:k + n]} game {g[k:k + n]}")
-            elif f["type"] == "link" and any(v != -1 for v in s[k:k + n]):
+            elif f["type"] == "link" and any(v[0] == "row" for v in s[k:k + n]):
                 tested.add(f["name"])
             k += n
     if excused:
@@ -193,7 +206,7 @@ def compare_part(name, record_name, record, rows_save, mem, first_row, links, pr
     from collections import Counter
     save_rows = Counter(canonical(record, rows_save, r * size, links, "save") for r in range(rows))
     game_rows = Counter(canonical(record, mem, (first_row + r) * size, links, "game") for r in range(rows))
-    if save_rows == game_rows:
+    if table in REORDERED and save_rows == game_rows:
         print(f"note  {name}: the game holds the same records, {max(wrong.values())} of them in another order")
         return
     for field, n in wrong.items():
@@ -277,7 +290,7 @@ def check(schema, sav, mem):
                                 f"{first + rows}")
             else:
                 tested = set()
-                compare_part(part, t["save"]["record"], record, data, mem[name]["data"], first, links, problems,
+                compare_part(part, name, t["save"]["record"], record, data, mem[name]["data"], first, links, problems,
                              tested)
                 untested = [f["name"] for f in record["fields"] if f["type"] == "link" and f["name"] not in tested]
                 if untested:

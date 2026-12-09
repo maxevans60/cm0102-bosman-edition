@@ -8,7 +8,10 @@ For each data folder (a Data folder with index.dat), the script reads index.dat 
 then each entry's records with the record of its table id, and compares every field with the tables that the hand
 port's loader reads (make_schema --dump-database: database_read of src/cm3/database.c, before the id pass, so a link
 holds the value of the file). The hand port's loader is checked against the original by the differential test
-(tests/diff). The checks:
+(tests/diff). Both sides use the record tables of database.c, so for a table other than staff the field compare
+proves the index, the offsets of the entries and the record counts, not the layout itself; the differential test and
+the save check prove that. The staff file form has its own table, which the compare checks against the loader's
+conversion to the 110-byte record. The checks:
     - every table id of index.dat that has records is in the schema, once, with the entry's format listed
     - each record field equals the loader's field of the same name; for the staff file form, preferences_clubs and
       preferences_staff equal the clubs and staff of the preferences row of the same number. unknown_95 is not read

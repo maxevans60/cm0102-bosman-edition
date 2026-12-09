@@ -209,9 +209,11 @@ static void write_schema(void)
         "year\"}\n    ]},\n");
     put("    \"link\": {\"size\": 4, \"note\": \"s32: the row of a record in the target table. The "
         "rows of a table are the records of its parts, in the order listed, counted from 0. -1 "
-        "means no record. An app writes only -1 or a row. Other values are in some files; the "
-        "game keeps some of them and drops others, so an app reads them as no record and leaves "
-        "them as they are. A field of count n holds n links\"}\n");
+        "means no record. An app writes only -1 or a row. Other values are in some files: the "
+        "game drops some, and keeps others as a pointer past its table, so an app reads them as no "
+        "record and leaves them as they are. Two such values clear another field in the game: "
+        "club.last_division past the end clears club.comp_060, stadium.stadium_48 past the end "
+        "clears stadium.city (0x531657, 0x53228c). A field of count n holds n links\"}\n");
     put("  },\n");
 
     put("  \"records\": {\n");
@@ -307,7 +309,7 @@ static void write_schema(void)
     put("    \"compression\": \"run length, part by part: a byte below 0x81 is itself; a byte b of "
         "0x81 or more is followed by one byte that comes b - 0x80 times\",\n");
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
-        "BEPARTS1, a u32 count, then for each part a u32 name length, the name, a u32 size and "
+        "BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and "
         "the bytes. Only temporary files (.tmp) are merged, never the parts in the tables above.\"\n");
     put("  }\n");
     put("}\n");

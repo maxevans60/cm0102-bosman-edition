@@ -21,9 +21,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 
 
+# Lists that may gain items at their end: the parts of a table and the table ids of the database. Rows keep their
+# numbers when a part comes after the last one.
+GROWING = ("parts", "table_ids")
+
+
 def contained(old, new, path, problems):
-    """Every part of old is in new, unchanged. A dict may gain keys; a list and a value must be equal."""
-    if isinstance(old, dict) and isinstance(new, dict):
+    """Every part of old is in new, unchanged. A dict may gain keys; a GROWING list may gain items at its end; any
+    other list and each value must be equal."""
+    if path.rsplit(".", 1)[-1] in GROWING and isinstance(old, list) and isinstance(new, list):
+        if new[:len(old)] != old:
+            problems.append(f"{path} changed: {json.dumps(old)[:120]} became {json.dumps(new)[:120]}")
+    elif isinstance(old, dict) and isinstance(new, dict):
         for k, v in old.items():
             if k not in new:
                 problems.append(f"{path}.{k} is missing")
