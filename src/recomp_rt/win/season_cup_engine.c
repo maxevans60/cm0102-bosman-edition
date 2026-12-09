@@ -741,14 +741,16 @@ void season_cup_engine_drawn(uint32_t cup, int round)
     int plain = row && !season_cup_engine_groups_row(row);
     int regional = (plain && round < row->regions) || (stage && season_cup_groups_regional(parent, cup, round));
     int paired = !regional && stage && round == 0 && row && !plain && season_cup_phases_paired(parent, (int8_t)g_mem[cup + 0x44]);
+    int bracket = !regional && !paired && stage && round == 0 && row && !plain &&
+                  season_cup_phases_bracket(parent, (int8_t)g_mem[cup + 0x44]);
     int away = stage && season_cup_groups_guests_away(parent, cup);
-    if (!regional && !paired && !away) return;
+    if (!regional && !paired && !bracket && !away) return;
     uint32_t recs = rd32(g_mem, cup + CUP_ROUNDS), all = rd32(g_mem, cup + 0xadu), list = rd32(g_mem, cup + CUP_TEAM_LIST);
     if (!readable(recs) || !readable(all) || !readable(list) || round >= (int16_t)rd16(g_mem, cup + CUP_ROUND_COUNT)) return;
     uint32_t ties = rd32(g_mem, all + 4u * (uint32_t)round);
     int n = 2 * (int16_t)rd16(g_mem, recs + ROUND_SIZE * (uint32_t)round + 0x1au), count = (int16_t)rd16(g_mem, cup + CUP_TEAMS);
     static Side e[MAX_CLUBS];
-    if (!readable(ties) || n < (away ? 2 : 4) || n > MAX_CLUBS) return;
+    if (!readable(ties) || n < (away || bracket ? 2 : 4) || n > MAX_CLUBS) return;
     for (int i = 0; i < n; i++) {
         uint32_t tie = ties + 0x35u * (uint32_t)(i / 2);
         int s = i % 2;
@@ -769,6 +771,14 @@ void season_cup_engine_drawn(uint32_t cup, int round)
         for (int want = 1; want >= 0; want--)
             for (int i = 0; i < n; i++)
                 if (north[i] == want) out[m++] = e[i];
+    } else if (bracket) {
+        /* 0.8.3 (X29): the ties of the list (season_cup_phases.c, bracket_clubs): place t at home to place n / 2 + t. */
+        int m = 0;
+        for (int t = 0; t < n / 2; t++)
+            for (int s = 0; s < 2; s++)
+                for (int i = 0; i < n; i++)
+                    if (e[i].place == t + s * (n / 2)) out[m++] = e[i];
+        if (m != n) return;
     } else if (away) {                                  /* a second team at home to a first team changes sides */
         for (int i = 0; i < n; i += 2) {
             int swap = season_clubs_reserve_name(win_str(e[i].club + CLUB_NAME)) &&
@@ -794,7 +804,7 @@ void season_cup_engine_drawn(uint32_t cup, int round)
     }
     write_sides(cup, ties, round, out, n);
     char what[80];
-    snprintf(what, sizeof what, "round %d drawn %s", round + 1, regional ? "within the regions" : away ? "with the guests away" : "between two halves");
+    snprintf(what, sizeof what, "round %d drawn %s", round + 1, regional ? "within the regions" : bracket ? "as the bracket's ties" : away ? "with the guests away" : "between two halves");
     log_line(parent, what);
 }
 

@@ -15,6 +15,9 @@ rus_cup	2014	9	E E E E E E E E E	32 38 1 18 16 0 0 0 0	-	The Russian Cup has 105
 rus_cup	2016	9	E E E E E E E E E	22 35 5 18 16 0 0 0 0	-	The Russian Cup has 96 clubs this season.
 rus_cup	2018	9	E E E E E E L L E	10 43 6 17 16 0 0 0 0	-	The Russian Cup quarter-finals and semi-finals are now over two legs.
 rus_cup	2019	9	E E E E E E E E E	22 35 5 18 16 0 0 0 0	-	Russian Cup ties are all single matches again.
-rus_cup	2020	8	P P P G P P P P	28 26 20 10 16 0 0 0	g=10 m=1 p=1	The Russian Cup now has a group round: ten groups of three after three qualifying rounds, the winners and six Premier League clubs to the last 16.
-rus_cup	2021	8	P P P G P P P P	42 23 14 15 16 0 0 0	g=11 m=1 p=1	The Russian Cup group round now has eleven groups of three. The winners and five Premier League clubs go to the last 16.
-rus_cup	2022	11	E E E E E E G E L L E	34 39 0 18 0 0 16 16 0 0 0	g=4 m=2 p=3 pass=1	The Russian Cup now has two paths: the Premier League clubs play four groups of four, the other clubs a regions path of six rounds, and both meet in the last 16.
+rus_cup	2020	8	P P P G P P P P	28 26 20 10 16 0 0 0	g=10 m=1 p=1 pens=1	The Russian Cup now has a group round: ten groups of three after three qualifying rounds, the winners and six Premier League clubs to the last 16.
+rus_cup	2021	8	P P P G P P P P	42 23 14 15 16 0 0 0	g=11 m=1 p=1 pens=1	The Russian Cup group round now has eleven groups of three. The winners and five Premier League clubs go to the last 16.
+rus_cup	2022	17	E E E E E E G LP P P LP P P LP P P P	24 44 2 17 0 0 16 0 0 0 0 0 0 0 0 0 0	g=4 m=2 p=3 pass=1 pens=1 de=1	The Russian Cup now has two paths. The Premier League clubs play four groups of four, the other clubs a regions path, and then upper and lower brackets lead to a superfinal.
+rus_cup	2023	16	E E E E E E G LP P P LP P P LP P P	34 39 0 18 0 0 16 0 0 0 0 0 0 0 0 0	g=4 m=2 p=3 pass=1 pens=1 de=2	In the Russian Cup the loser of the upper bracket final is now out, and the lower bracket final is one match.
+rus_cup	2025	16	E E E E E E G LP P P LP P P LP P P	28 42 0 18 0 0 16 0 0 0 0 0 0 0 0 0	g=4 m=2 p=3 pass=1 pens=1 de=2	The Russian Cup has 104 clubs this season.
+rus_cup	2026	16	E E E E E E G LP P P LP P P LP P P	24 44 0 18 0 0 16 0 0 0 0 0 0 0 0 0	g=4 m=2 p=3 pass=1 pens=1 de=3	The Russian Cup has 102 clubs this season. The club with fewer group points is now at home first in the upper bracket.

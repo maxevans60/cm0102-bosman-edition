@@ -39,7 +39,7 @@ P37	15	done	nor_first;nor_prm	2008/09 to 2009/10	1. divisjon play-off
 P38	15	accepted: outside the game: Norwegian 2. divisjon (the 14th plays the winner of its play-off)	nor_first	2016/17 to 2027/28	1. divisjon relegation play-off
 P39	16	done	swe_first;swe_second	2005/06, 2007/08 to 2027/28	Superettan and Division 1 relegation play-off
 P40	16	done	swe_first;swe_prm	2025/26 to 2027/28	Superettan promotion play-off
-P41	17	done	rus_prm;rus_first	2011/12 to 2018/19, 2021/22 to 2026/27	Premier League and First League play-off (2019/20 not held, slice 17: the season stopped in 2020)
+P41	17	done	rus_prm;rus_first	2011/12 to 2027/28	Premier League and First League play-off (2019/20 and 2020/21 played as the rules of the season held them, 0.8.3, Q272)
 P42	17	done	tur_second	2022/23 to 2026/27	TFF 1. Lig play-off
 P43	17	done	tur_second	2009/10	TFF 1. Lig play-off group (3rd to 6th, one meeting at neutral grounds; built by slice 17b, no game run yet)
 P44	17	done	pol_first	2001/02	Ekstraklasa relegation play-offs
@@ -97,8 +97,8 @@ C03	23	open	ita_c_cup	2007/08 to 2019/20, 2021/22 to 2027/28	Coppa Italia Serie 
 C04	5	done	bel_fa_cup	2012/13 to 2027/28	Belgian Cup
 C05	23	done	den_cup	2006/07 to 2027/28	Danish Cup
 C06	23	open	gre_cup	2001/02 to 2027/28	Greek Cup
-C07	23	open	rus_cup	2020/21 to 2027/28	Russian Cup groups and paths
-C08	23	open	rus_cup	2001/02 to 2019/20	Russian Cup entrants
+C07	23	done	rus_cup	2020/21 to 2027/28	Russian Cup groups and paths
+C08	23	done	rus_cup	2001/02 to 2019/20	Russian Cup entrants
 C09	23	open	tur_cup	2005/06 to 2010/11, 2024/25 to 2025/26	Turkish Cup groups
 C10	23	open	tur_cup	2001/02, 2003/04 to 2010/11, 2012/13 to 2027/28	Turkish Cup entrants
 C11	23	open	jap_emp_cup	2001/02 to 2027/28	Emperor's Cup
@@ -186,7 +186,7 @@ X26	15	done	den_first	2020/21 to 2027/28	Danish 1st Division split after 22 matc
 X17	23	open	tur_cup	2002/03, 2011/12	Turkish Cup of 48 and 57 clubs, all of divisions the game holds (found by the slice 23 review: the TurCup class keeps 64 clubs, so the real count needs the class list to follow the row)
 X27	24	open	tur_cup	2024/25 to 2025/26	Turkish Cup group stage as a league phase: each club plays 3 (2024/25) or 4 (2025/26) of its group, not all (found by slice 23: the engine plays full round robins)
 X28	24	open	gre_cup	2025/26 to 2027/28	Greek Cup league phase of 20 and 16 clubs, 4 matches each, one table (found by slice 23: the engine plays four groups)
-X29	24	open	rus_cup	2020/21 to 2027/28	Russian Cup: a bonus point for a group match won on penalties (2020/21, 2021/22) and the double-elimination bracket of the two paths with a superfinal (2022/23 on) (found by slice 23: the engine plays a straight knockout)
+X29	24	done	rus_cup	2020/21 to 2027/28	Russian Cup: a bonus point for a group match won on penalties (2020/21, 2021/22) and the double-elimination bracket of the two paths with a superfinal (2022/23 on) (found by slice 23: the engine plays a straight knockout)
 X30	23	open	jap_j_cup;rus_cup	2001/02	J.League Cup of 16 J1 clubs in four groups and Russian Cup of nine rounds (found by the slice 23 review: the cup table has no row before 2002, Q152, so the class form plays and the check passes it as a plain cup)
 X31	13	open	hol_prm	2008/09	Eredivisie European play-offs of 2008/09: best of three (audit I of 0.7.4; was P26)
 X32	13	done	bel_third	2019/20	First Amateur Division 2019/20: four clubs up (audit I of 0.7.4; was P65)

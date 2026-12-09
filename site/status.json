@@ -3713,6 +3713,54 @@
   },
   {
    "fixed_in": "0.8.3",
+   "found": "2026-12-02",
+   "id": "F405",
+   "issues": [
+    184
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "From 2022/23 the Russian Cup played its two paths as a straight knockout, with no upper and lower brackets.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F406",
+   "issues": [
+    184
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Russian Cup groups from 2020/21 a level match stayed a draw. It now goes to penalties, 2 points to the winner and 1 to the loser.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F407",
+   "issues": [
+    173
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Campeonato de Portugal quarter-finals of 2017/18 and 2018/19 were seeded. They are now drawn, as in real life.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-07",
+   "id": "F408",
+   "issues": [
+    173
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In the Taça da Liga groups from 2015/16, level clubs were not ranked by the average age of their players, as the real rules say.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.3",
    "found": "2026-12-06",
    "id": "F420",
    "issues": [
@@ -3862,7 +3910,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 13,
+   "fixed": 17,
    "release": "0.8.3"
   },
   {
@@ -4315,8 +4363,8 @@
   }
  ],
  "totals": {
-  "fixed": 334,
-  "found": 343,
+  "fixed": 338,
+  "found": 347,
   "open": 9,
   "test_tool": 21,
   "turbo_only": 0

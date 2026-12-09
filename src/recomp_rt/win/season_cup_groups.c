@@ -687,7 +687,8 @@ void season_cup_groups_result(uint32_t stage, uint32_t match)
     if (id < 0 || id >= (int32_t)rd32(g_mem, COMP_SLOTS) || !readable(objs)) return;
     uint32_t cup = rd32(g_mem, objs + 4u * (uint32_t)id);
     const SeasonCupGroups *g = readable(cup) ? layout(cup) : NULL;
-    if (!g || !g->pens) return;
+    /* 0.8.3 (X29): a group of the cup engine whose spec has pens (the Russian Cup from 2020/21; the stage's slot +0x44). */
+    if ((!g || !g->pens) && !(readable(cup) && season_cup_phases_pens(cup, (int8_t)g_mem[stage + 0x44]))) return;
     uint32_t table = rd32(g_mem, stage + 0xb1u);
     int clubs = (int16_t)rd16(g_mem, stage + 0x3eu);
     for (int side = 0; side < 2 && readable(table); side++)

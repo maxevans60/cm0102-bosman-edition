@@ -4,6 +4,7 @@
 #include "native.h"
 #include "season_comps.h"
 #include "season_nl.h"
+#include "season_cup_forms_game.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,6 +92,7 @@ RT_WRAP(007c0d70, nl_record_match_log)
     }
     int was = in_finalissima;
     in_finalissima = comp >= 0x10000u && season_finalissima_object(comp);
+    season_cup_ages_match(fixture, rt_arg(1));     /* 0.8.3: the Taça da Liga's age tie-break, reads only */
     o_007c0d70();
     in_finalissima = was;
 }

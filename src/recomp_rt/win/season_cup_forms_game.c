@@ -767,7 +767,9 @@ static double row_score(uint32_t stage, uint32_t row)
     uint32_t at = row + 0xeu * (uint32_t)(int32_t)rd32(g_mem, stage + 0xad);
     int played = (int8_t)g_mem[row + 0x11], points = (int16_t)rd16(g_mem, at + 0x19);
     int gf = (int16_t)rd16(g_mem, at + 0x15), ga = (int16_t)rd16(g_mem, at + 0x17);
-    return (played > 0 ? 1000.0 * points / played : 0) + (gf - ga) + gf / 1000.0;
+    /* 0.8.3: the younger side last (an age in days times 1e-9 is below a goal's 1e-3; 0 when not known). */
+    return (played > 0 ? 1000.0 * points / played : 0) + (gf - ga) + gf / 1000.0 -
+           season_cup_ages_mean(stage, rd32(g_mem, row)) * 1e-9;
 }
 
 /* The group (from 0) of a club in the table of a C or Z step: the list's byte. */
@@ -785,6 +787,8 @@ static uint32_t group_row(uint32_t cup, const CupForm *f, int step, const CupFor
 {
     const CupFormStep *s = &f->step[step];
     *st = stage_at(cup, skip->slot[step] + (s->kind == 'G' ? g : 0));
+    if (s->kind == 'G') season_cup_ages_sort(*st);     /* 0.8.3: the Taça da Liga's age tie-break (season_cup_ages.c) */
+    if (rt_unwinding) return 0;
     if (s->kind == 'G' || s->kind == 'S') return table_row(*st, place - 1);
     int seen = 0, n = rd(*st) ? (int16_t)rd16(g_mem, *st + CUP_TEAMS) : 0;
     for (int pos = 0; pos < n; pos++) {
