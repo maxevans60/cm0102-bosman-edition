@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
+<!-- The slash in CFBundleName and CFBundleDisplayName is U+2215 (division slash): Sparkle makes a folder named after
+     the display name, or the bundle name when that is missing (game updates U3). A "/" there splits the path, so every
+     update download fails. -->
 <dict>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>cm0102_recomp</string>
     <key>CFBundleIdentifier</key><string>io.github.maxevans60.cm0102-bosman-edition</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-    <key>CFBundleName</key><string>CM 01/02 Bosman</string>
-    <key>CFBundleDisplayName</key><string>CM 01/02: Bosman Edition</string>
+    <key>CFBundleName</key><string>CM 01∕02 Bosman</string>
+    <key>CFBundleDisplayName</key><string>CM 01∕02: Bosman Edition</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>@VERSION@</string>
     <key>CFBundleVersion</key><string>@VERSION@</string>

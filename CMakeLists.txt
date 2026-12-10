@@ -208,6 +208,11 @@ if(NOT WIN32)
     add_test(NAME update_check COMMAND update_check_test)
     add_test(NAME update_check_site COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/update_check_run.py"
         --sign-test "$<TARGET_FILE:update_sig_test>" --check-test "$<TARGET_FILE:update_check_test>")
+    # Game updates U3: Sparkle in the Mac app (tools/mac/add_sparkle.sh) and check 11 of tools/mac/check_package.py, on a
+    # small app: the release keys, a test build that the release check fails, and make_release.sh refusing a test build.
+    if(APPLE)
+        add_test(NAME update_mac_bundle COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/update_mac_bundle.py")
+    endif()
     # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)
@@ -1378,6 +1383,15 @@ if(EXISTS "${CM0102_EXE}")
         "${monocypher_SOURCE_DIR}/src/optional/monocypher-ed25519.c")
     target_include_directories(cm0102_recomp PRIVATE "${monocypher_SOURCE_DIR}/src"
         "${monocypher_SOURCE_DIR}/src/optional")
+    # Game updates U3: Update now on the Mac is Sparkle (update_now_mac.m, loaded from the app at run time). update_now.c
+    # leaves out its empty bodies on the Mac.
+    if(APPLE)
+        enable_language(OBJC)
+        target_sources(cm0102_recomp PRIVATE src/recomp_rt/win/update_now_mac.m)
+        set_source_files_properties(src/recomp_rt/win/update_now_mac.m TARGET_DIRECTORY cm0102_recomp
+            PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+        target_link_libraries(cm0102_recomp PRIVATE "-framework AppKit")
+    endif()
 else()
     message(STATUS "cm0102_recomp: ${CM0102_EXE} not found, so the recompiled game is not built")
 endif()

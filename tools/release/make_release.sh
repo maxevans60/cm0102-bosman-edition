@@ -56,10 +56,18 @@
 # appcast.xml, signs them with the keychain key and checks them with the game's own code. They are published with
 # the push of main, which runs the site workflow, so the update notice never points at a missing file.
 #
+# The Mac app holds Sparkle with the update key (tools/mac/add_sparkle.sh, game updates spec U3). The script stops at
+# once while MAC_UPDATE_TEST_KEY, MAC_UPDATE_TEST_URL or MAC_UPDATE_TEST_USER is set: those make a test build.
+#
 # The version is the one in CMakeLists.txt. CHANGELOG.md must hold a "## <version>" section, which
 # becomes the release notes. Versions below 1.0.0 go up as pre-releases.
 set -euo pipefail
 
+if [ -n "${MAC_UPDATE_TEST_KEY:-}${MAC_UPDATE_TEST_URL:-}${MAC_UPDATE_TEST_USER:-}" ]; then
+    echo "make_release.sh: MAC_UPDATE_TEST_KEY, MAC_UPDATE_TEST_URL or MAC_UPDATE_TEST_USER is set: that makes a test" \
+         "build of the Mac app (tools/mac/add_sparkle.sh). Unset them. Stopped." >&2
+    exit 2
+fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GH_REPO="maxevans60/cm0102-bosman-edition"
 GAME=""; DATA_3960=""; DATA_3965=""; SDL_MAC=""; SDL_MINGW=""; SITE=""; SEASON_DBS=""; OWN_DBS=""; RUN_SET=""; STAGE_ONLY=0
