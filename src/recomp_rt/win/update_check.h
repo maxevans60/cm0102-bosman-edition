@@ -24,6 +24,22 @@
 #define UPDATE_CACHE_SECONDS (24 * 60 * 60)
 #define UPDATE_CHANGES_MAX 6
 #define UPDATE_GAME_PAGE "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v"
+/* The address of a download of the release (update_files.py download_url): this, the version, "/" and the name. */
+#define UPDATE_DOWNLOAD_PREFIX "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v"
+
+/* The downloads of update.json, in this order (update_files.py PLATFORMS). */
+enum { UPDATE_MAC, UPDATE_WINDOWS, UPDATE_LINUX, UPDATE_PLATFORMS };
+
+/* One download of update.json (U3, U4). ok is 1 only when the entry has the form of update_files.py: a plain file
+ * name, the address UPDATE_DOWNLOAD_PREFIX + version + "/" + name, 64 lower-case hex digits and a size above 0. A
+ * download that is not ok gives no Update now, and the notice still shows (Download works). */
+typedef struct {
+    int ok;
+    char name[96];
+    char url[256];
+    char sha256[65];
+    int64_t size;
+} UpdateDownload;
 
 /* What update.json says, in code page 1252 (a character outside it becomes "?"). */
 typedef struct {
@@ -33,6 +49,7 @@ typedef struct {
     char changes[UPDATE_CHANGES_MAX][300];
     int change_count;
     char page[96];              /* the release page of the version (UPDATE_GAME_PAGE + version) */
+    UpdateDownload downloads[UPDATE_PLATFORMS];
 } UpdateInfo;
 
 typedef enum {
@@ -56,6 +73,10 @@ int update_version_cmp(const char *a, const char *b);
 /* Reads a checked update.json: 0 when it has the form of update_files.py check_update_json (schema 1 and the game
  * alone, the version, the release page of the game), else -1. */
 int update_parse(const char *json, size_t len, UpdateInfo *out);
+
+/* 1 for a download file name in the form of the release files: letters, digits, ".", "-" and "_", at most 95
+ * characters, not starting with ".". */
+int update_name_ok(const char *name);
 
 /* 1 when the notice shows: info's version is newer than current and than skip (Skip this version). Pre-releases
  * never reach update.json (U1, Q665), and a current version that does not parse (a "dev" build) shows nothing. */

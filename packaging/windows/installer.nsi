@@ -6,6 +6,10 @@
 ;   OUT_FILE  the setup exe to write
 ;   ICON      optional: the original's ball icon (tools/icon/make_icons.py), for the setup exe
 ;
+; Update now (game updates U4, src/recomp_rt/win/update_now_win.c) runs this installer with "/S /UPDATE": a silent
+; install that waits until the old program has quit, installs into the folder of the last install and then starts
+; the game as the logged-in user.
+;
 ; Layout: $INSTDIR holds the program and the uninstaller, $INSTDIR\game the clean files. The program
 ; finds the game folder beside itself. Saves go to %APPDATA%\cm0102. An update keeps them. The
 ; uninstaller never deletes them and never asks.
@@ -33,6 +37,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
 
 !define PRODUCT "CM 01/02: Bosman Edition"
 !define FILE_NAME "CM 01-02 Bosman Edition"
@@ -66,6 +71,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "An unofficial fan project"
 !define MUI_FINISHPAGE_RUN_FUNCTION StartGame
 !define MUI_FINISHPAGE_RUN_TEXT "Start the game"
 
+Var Update     ; 1 with /UPDATE (Update now of the game)
+
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -77,6 +84,12 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "An unofficial fan project"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $Update 1
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "${PRODUCT} needs 64-bit Windows."
     Abort
@@ -96,6 +109,35 @@ Function StartGame
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\${PROGRAM}"'
 FunctionEnd
 
+; Update now: the game quits once this installer runs. Wait up to 60 seconds until its program file can be
+; written, so that the copy below does not meet the old program.
+Function WaitForGame
+  StrCpy $1 0
+  ${Do}
+    ${IfNot} ${FileExists} "$INSTDIR\${PROGRAM}"
+      ${Break}
+    ${EndIf}
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${PROGRAM}" a
+    ${IfNot} ${Errors}
+      FileClose $0
+      ${Break}
+    ${EndIf}
+    IntOp $1 $1 + 1
+    ${If} $1 >= 120
+      ${Break}
+    ${EndIf}
+    Sleep 500
+  ${Loop}
+FunctionEnd
+
+; After a silent install from Update now, the game starts again (spec Q663).
+Function .onInstSuccess
+  ${If} $Update == 1
+    Call StartGame
+  ${EndIf}
+FunctionEnd
+
 ; A folder with a "game" folder and no program of ours holds somebody else's files.
 Function CheckFolder
   ${If} ${FileExists} "$INSTDIR\game"
@@ -112,6 +154,10 @@ FunctionEnd
 Section "Install"
   ; A silent install skips the folder page, so check here too.
   Call CheckFolder
+
+  ${If} $Update == 1
+    Call WaitForGame
+  ${EndIf}
 
   ; Only a folder of ours has a program in it. An update replaces the clean files as a whole.
   ${If} ${FileExists} "$INSTDIR\${PROGRAM}"

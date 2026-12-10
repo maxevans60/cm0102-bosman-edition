@@ -208,6 +208,14 @@ if(NOT WIN32)
     add_test(NAME update_check COMMAND update_check_test)
     add_test(NAME update_check_site COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/update/update_check_run.py"
         --sign-test "$<TARGET_FILE:update_sig_test>" --check-test "$<TARGET_FILE:update_check_test>")
+    # Game updates U4: the parts of Update now on Windows with no Windows call (update_install.c): the download
+    # address, SHA-256, the mark of a started update and the texts.
+    add_executable(update_install_test tests/update/test_update_install.c src/recomp_rt/win/update_install.c
+        src/recomp_rt/win/update_check.c src/recomp_rt/win/lobby_http.c src/recomp_rt/win/secure.c
+        src/recomp_rt/host/net_posix.c src/recomp_rt/host/posix.c)
+    target_include_directories(update_install_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    target_link_libraries(update_install_test PRIVATE update_sig mbedtls Threads::Threads)
+    add_test(NAME update_install COMMAND update_install_test)
     # 0.8.0 slice 18: the pure logic of the screen fixes (text size, rating bands, assist and GD texts, layouts).
     add_executable(screen_text_test tests/screens/test_screen_text.c src/recomp_rt/win/screen_text.c)
     target_include_directories(screen_text_test PRIVATE src/recomp_rt/win)

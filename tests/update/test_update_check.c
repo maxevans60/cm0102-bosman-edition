@@ -96,6 +96,68 @@ static void test_parse(void)
     CHECK(parse_text("{\"schema\": 1", &i) < 0);
 }
 
+/* The downloads of U3 and U4: each entry in the form of update_files.py is ok, any other entry is not ok, and the
+ * file still counts (the notice shows with Download). */
+static const char *DL_HEAD =
+    "{\"schema\": 1, \"game\": {\"version\": \"0.9.9\", \"date\": \"2026-12-20\", \"summary\": \"s\", "
+    "\"changes\": [], \"release_page\": \"https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.9.9\", "
+    "\"downloads\": {";
+#define DL_URL "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.9/"
+#define SHA "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+static int parse_downloads(const char *windows, UpdateInfo *i)
+{
+    char buf[4096];
+    snprintf(buf, sizeof buf, "%s\"mac\": {\"name\": \"m.dmg\", \"url\": \"" DL_URL "m.dmg\", \"sha256\": \"" SHA
+             "\", \"size\": 5}, \"windows\": %s, \"linux\": {\"name\": \"l\", \"url\": \"" DL_URL
+             "l\", \"sha256\": \"" SHA "\", \"size\": 7}}}}", DL_HEAD, windows);
+    return parse_text(buf, i);
+}
+
+static int windows_ok(const char *windows)
+{
+    UpdateInfo i;
+    if (parse_downloads(windows, &i) != 0) return -1;
+    return i.downloads[UPDATE_WINDOWS].ok;
+}
+
+static void test_downloads(void)
+{
+    UpdateInfo i;
+    const char *good = "{\"name\": \"CM0102-Bosman-Edition-0.9.9-Setup.exe\", \"url\": \"" DL_URL
+                       "CM0102-Bosman-Edition-0.9.9-Setup.exe\", \"sha256\": \"" SHA "\", \"size\": 446140465}";
+    CHECK(parse_downloads(good, &i) == 0);
+    CHECK(i.downloads[UPDATE_WINDOWS].ok && i.downloads[UPDATE_MAC].ok && i.downloads[UPDATE_LINUX].ok);
+    CHECK(!strcmp(i.downloads[UPDATE_WINDOWS].name, "CM0102-Bosman-Edition-0.9.9-Setup.exe"));
+    CHECK(!strcmp(i.downloads[UPDATE_WINDOWS].url, DL_URL "CM0102-Bosman-Edition-0.9.9-Setup.exe"));
+    CHECK(!strcmp(i.downloads[UPDATE_WINDOWS].sha256, SHA));
+    CHECK(i.downloads[UPDATE_WINDOWS].size == 446140465);
+    CHECK(i.downloads[UPDATE_MAC].size == 5 && i.downloads[UPDATE_LINUX].size == 7);
+    /* U2's GOOD names only a mac entry with no form: the file counts, no download is ok. */
+    CHECK(parse_text(GOOD, &i) == 0 && !i.downloads[UPDATE_MAC].ok && !i.downloads[UPDATE_WINDOWS].ok);
+    /* Each of these makes the Windows entry not ok, and the file still counts. */
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 1);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "T.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"https://evil.example/S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.9.8/S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"../S.exe\", \"url\": \"" DL_URL "../S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"a\\\\S.exe\", \"url\": \"" DL_URL "a\\\\S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \".S.exe\", \"url\": \"" DL_URL ".S.exe\", \"sha256\": \"" SHA "\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "0\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"0123456789ABCDEF0123456789abcdef0123456789abcdef0123456789abcdef\", \"size\": 1}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 0}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": -5}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 1.5}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": \"1\"}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 1234567890123456}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\"}") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 1, \"x\": 1}") == 0);
+    CHECK(windows_ok("null") == 0);
+    CHECK(windows_ok("{\"name\": \"S.exe\", \"url\": \"" DL_URL "S.exe\", \"sha256\": \"" SHA "\", \"size\": 1") == -1);
+    CHECK(update_name_ok("CM0102-Bosman-Edition-0.8.4-Setup.exe") && !update_name_ok("") && !update_name_ok("a/b") &&
+          !update_name_ok("a b") && !update_name_ok("..") && !update_name_ok("a:b"));
+}
+
 static void test_decide(void)
 {
     UpdateInfo i;
@@ -216,6 +278,7 @@ int main(int argc, char **argv)
     if (argc == 5 && !strcmp(argv[1], "cached")) return run_cached(argv[2], argv[3], argv[4]);
     test_versions();
     test_parse();
+    test_downloads();
     test_decide();
     test_text_and_urls();
     if (failures) printf("%d failures\n", failures);

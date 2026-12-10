@@ -186,6 +186,58 @@ static int members(Js o, const char *const *keys, const char **at)
 
 static Js at_value(const char *p, const char *end) { return (Js){p, end}; }
 
+int update_name_ok(const char *name)
+{
+    size_t n = strlen(name);
+    if (!n || n >= sizeof ((UpdateDownload *)0)->name || name[0] == '.') return 0;
+    for (size_t i = 0; i < n; i++)
+        if (!isalnum((unsigned char)name[i]) && !strchr(".-_", name[i])) return 0;
+    return 1;
+}
+
+/* A size: a whole number above 0 of at most 15 digits, then the end of the value. */
+static int64_t size_value(const char *p, const char *end)
+{
+    int64_t v = 0;
+    int digits = 0;
+    if (p >= end || *p == '0') return -1;
+    while (p < end && isdigit((unsigned char)*p)) {
+        if (++digits > 15) return -1;
+        v = v * 10 + (*p++ - '0');
+    }
+    return digits && p < end && *p && strchr(" \t\r\n,}", *p) ? v : -1;
+}
+
+/* The downloads of U3 and U4 (update_check.h UpdateDownload). An entry that is not in the form stays not ok; the
+ * rest of update.json still counts, as in U2. */
+static void downloads(Js d, const char *end, UpdateInfo *out)
+{
+    static const char *const platforms[] = {"mac", "windows", "linux", NULL};
+    static const char *const keys[] = {"name", "url", "sha256", "size", NULL};
+    const char *at[UPDATE_PLATFORMS], *k[4];
+    if (members(d, platforms, at)) return;
+    for (int p = 0; p < UPDATE_PLATFORMS; p++) {
+        UpdateDownload e;
+        memset(&e, 0, sizeof e);
+        if (members(at_value(at[p], end), keys, k)) continue;
+        Js s = at_value(k[0], end);
+        char name[160], url[300], sha[80];
+        if (string(&s, name, sizeof name) || !update_name_ok(name)) continue;
+        s = at_value(k[1], end);
+        if (string(&s, url, sizeof url)) continue;
+        s = at_value(k[2], end);
+        if (string(&s, sha, sizeof sha) || strlen(sha) != 64 || strspn(sha, "0123456789abcdef") != 64) continue;
+        e.size = size_value(k[3], end);
+        if (e.size <= 0) continue;
+        snprintf(e.name, sizeof e.name, "%s", name);
+        snprintf(e.url, sizeof e.url, "%s%s/%s", UPDATE_DOWNLOAD_PREFIX, out->version, e.name);
+        if (strcmp(url, e.url)) continue;
+        memcpy(e.sha256, sha, 65);
+        e.ok = 1;
+        out->downloads[p] = e;
+    }
+}
+
 int update_parse(const char *json, size_t len, UpdateInfo *out)
 {
     memset(out, 0, sizeof *out);
@@ -231,8 +283,8 @@ int update_parse(const char *json, size_t len, UpdateInfo *out)
             if (ch != ',') return -1;
         }
     Js d = at_value(g[5], end);
-    if (peek(&d) != '{') return -1;                                  /* the downloads: U3 and U4 read them */
-
+    if (peek(&d) != '{') return -1;
+    downloads(d, end, out);
     return 0;
 }
 
