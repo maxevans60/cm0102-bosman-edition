@@ -7,11 +7,13 @@
  *
  * The click (update_now_start, on the game thread, on the start screen only):
  *   1. The new Setup.exe comes from the address of update.json (WinHTTP, which follows GitHub's move to its file
- *      store) into %TEMP%\cm0102-update\, on a thread of its own. The game thread waits, keeps the window alive
+ *      store, with the system's proxy settings) into a new folder %TEMP%\cm0102-update-<time>-<process>\, on a
+ *      thread of its own. The game thread waits, keeps the window alive
  *      (win_work_pump) and shows the Windows progress box, whose Cancel stops the download.
  *   2. The file is opened again so that no program can write to it, and its size and SHA-256 must be those of the
  *      signed update.json. Any other file is deleted and the game says so (story 9).
- *   3. The mark <user folder>/update/pending.txt names the new version. The installer runs with "/S /UPDATE"
+ *   3. The mark <user folder>/update/pending.txt names the new version (no mark, no update: the installer starts
+ *      the game again only for the user whose folder holds it). The installer runs with "/S /UPDATE"
  *      (ShellExecuteEx "runas"), so Windows asks the player for permission. On "No", Windows gives ERROR_CANCELLED:
  *      the mark goes, the old version stays and the game says so at once (story 11).
  *   4. On "Yes" the game quits. The installer waits until the program file is free, installs into the same folder
@@ -54,10 +56,22 @@ void win_work_pump(void);
 void win_quit_now(void);
 
 #define APP_KEY L"Software\\CM0102BosmanEdition"
-#define TEMP_FOLDER L"cm0102-update"
+#define TEMP_FOLDER L"cm0102-update"     /* + "-<time>-<process>", a new folder for each download */
 #define CHUNK 65536
 
 /* ---- small helpers ---- */
+
+static struct {
+    wchar_t url[600], path[MAX_PATH * 2];
+    int64_t size;
+    volatile LONG64 got;
+    volatile LONG cancel;
+    HINTERNET volatile request;     /* closed by whoever takes it first: the thread at its end, or a Cancel */
+    int status;                     /* the HTTP status, 0 with no answer */
+    UpdateSay fault;
+    int ok;
+} dl;
+
 
 static int wide(const char *s, wchar_t *out, int room)
 {
@@ -67,12 +81,6 @@ static int wide(const char *s, wchar_t *out, int room)
 static int narrow(const wchar_t *s, char *out, int room)
 {
     return WideCharToMultiByte(CP_UTF8, 0, s, -1, out, room, NULL, NULL) > 0;
-}
-
-static const char *test_env(const char *name)
-{
-    const char *site = getenv("RECOMP_UPDATE_URL"), *v = getenv(name);
-    return site && *site && update_url_local(site) && v && *v ? v : NULL;
 }
 
 static HWND game_window(void)
@@ -129,27 +137,45 @@ static int installed_here(void)
     return known;
 }
 
-/* %TEMP%\cm0102-update (made when missing). */
+/* %TEMP% with its long names and no "\\" at the end. */
+static int temp_path(wchar_t *out, DWORD room)
+{
+    wchar_t t[MAX_PATH * 2];
+    DWORD n = GetTempPathW(MAX_PATH * 2, t);
+    if (!n || n >= MAX_PATH * 2) return 0;
+    n = GetLongPathNameW(t, out, room);
+    if (!n || n >= room) return 0;
+    while (n > 3 && out[n - 1] == L'\\') out[--n] = 0;
+    return 1;
+}
+
+/* A new, empty folder %TEMP%\cm0102-update-<time>-<process> for one download: no file that another program put
+ * there before sits beside the installer, and the folder is no link to another place. */
 static int temp_folder(wchar_t *out, DWORD room)
 {
-    DWORD n = GetTempPathW(room, out);
-    if (!n || n + wcslen(TEMP_FOLDER) + 2 >= room) return 0;
-    wcscat(out, TEMP_FOLDER);
-    return CreateDirectoryW(out, NULL) || GetLastError() == ERROR_ALREADY_EXISTS;
+    if (!temp_path(out, room)) return 0;
+    size_t n = wcslen(out);
+    if (n + 64 >= room) return 0;
+    _snwprintf(out + n, room - n, L"\\%ls-%llx-%lx", TEMP_FOLDER, (unsigned long long)GetTickCount64(),
+               (unsigned long)GetCurrentProcessId());
+    out[room - 1] = 0;
+    if (!CreateDirectoryW(out, NULL)) return 0;
+    DWORD a = GetFileAttributesW(out);
+    return a != INVALID_FILE_ATTRIBUTES && (a & FILE_ATTRIBUTE_DIRECTORY) && !(a & FILE_ATTRIBUTE_REPARSE_POINT);
+}
+
+/* The download and its folder. */
+static void remove_download(void)
+{
+    DeleteFileW(dl.path);
+    wchar_t folder[MAX_PATH * 2], *slash;
+    wcscpy(folder, dl.path);
+    if ((slash = wcsrchr(folder, L'\\'))) *slash = 0;
+    RemoveDirectoryW(folder);
 }
 
 /* ---- the download thread ---- */
 
-static struct {
-    wchar_t url[600], path[MAX_PATH * 2];
-    int64_t size;
-    volatile LONG64 got;
-    volatile LONG cancel;
-    HINTERNET volatile request;     /* closed by whoever takes it first: the thread at its end, or a Cancel */
-    int status;                     /* the HTTP status, 0 with no answer */
-    UpdateSay fault;
-    int ok;
-} dl;
 
 static void close_request(void)
 {
@@ -174,8 +200,12 @@ static DWORD WINAPI download_thread(LPVOID unused)
     HANDLE f = INVALID_HANDLE_VALUE;
     uint8_t *buf = malloc(CHUNK);
     if (!buf || !WinHttpCrackUrl(dl.url, 0, 0, &uc)) goto done;
-    session = WinHttpOpen(L"CM0102-Bosman-Edition-Update", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME,
-                          WINHTTP_NO_PROXY_BYPASS, 0);
+    /* The proxy settings of the system with WPAD and PAC files (Windows 8.1 and later), else the plain ones. */
+    session = WinHttpOpen(L"CM0102-Bosman-Edition-Update", 4 /* WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY */,
+                          WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+    if (!session)
+        session = WinHttpOpen(L"CM0102-Bosman-Edition-Update", WINHTTP_ACCESS_TYPE_DEFAULT_PROXY,
+                              WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
     if (!session) goto done;
     WinHttpSetTimeouts(session, 15000, 15000, 30000, 30000);
     connect = WinHttpConnect(session, host, uc.nPort, 0);
@@ -319,9 +349,16 @@ static HANDLE check_file(const UpdateDownload *d, Progress *p)
 
 /* ---- update_now.h ---- */
 
+/* The Windows download is an installer: a name that ends with "-Setup.exe" (never a device name such as CON). */
+static int setup_name(const char *name)
+{
+    size_t n = strlen(name), k = strlen("-Setup.exe");
+    return n > k && !_stricmp(name + n - k, "-Setup.exe");
+}
+
 int update_now_available(const UpdateInfo *info)
 {
-    return info->downloads[UPDATE_WINDOWS].ok && installed_here();
+    return info->downloads[UPDATE_WINDOWS].ok && setup_name(info->downloads[UPDATE_WINDOWS].name) && installed_here();
 }
 
 int update_now_start(const UpdateInfo *info)
@@ -329,10 +366,10 @@ int update_now_start(const UpdateInfo *info)
     const UpdateDownload *d = &info->downloads[UPDATE_WINDOWS];
     char url[600], path8[MAX_PATH * 4];
     wchar_t folder[MAX_PATH * 2], name[200];
-    const char *test_files = test_env("RECOMP_UPDATE_FILES");
+    const char *test_files = update_test_switch("RECOMP_UPDATE_FILES");
     memset(&dl, 0, sizeof dl);
     if (!update_now_available(info) || !update_download_source(d, test_files, url, sizeof url) ||
-        !wide(url, dl.url, 600) || !wide(d->name, name, 200) || !temp_folder(folder, MAX_PATH)) {
+        !wide(url, dl.url, 600) || !wide(d->name, name, 200) || !temp_folder(folder, MAX_PATH * 2)) {
         fprintf(stderr, "recomp: update: Update now cannot start\n");
         say(UPDATE_SAY_NOT_STARTED, info->version);
         return 0;
@@ -374,17 +411,24 @@ int update_now_start(const UpdateInfo *info)
     }
     progress_close(p);
     if (f == INVALID_HANDLE_VALUE) {
-        DeleteFileW(dl.path);
+        remove_download();
         if (!cancelled) say(dl.fault, info->version);
         if (SUCCEEDED(com)) CoUninitialize();
         return 0;
     }
 
-    /* The mark first: the game quits as soon as the installer runs. */
+    /* The mark first: the game quits as soon as the installer runs, and the installer starts the game again only
+     * for the user whose folder holds the mark (installer.nsi). With no mark there is no update. */
     char mark_folder[1100];
     snprintf(mark_folder, sizeof mark_folder, "%s/update", win_user_dir);
-    if (update_pending_write(mark_folder, info->version, path8) != 0)
+    if (update_pending_write(mark_folder, info->version, path8) != 0) {
         fprintf(stderr, "recomp: update: cannot write the mark in %s\n", mark_folder);
+        CloseHandle(f);
+        remove_download();
+        if (SUCCEEDED(com)) CoUninitialize();
+        say(UPDATE_SAY_NOT_STARTED, info->version);
+        return 0;
+    }
     SHELLEXECUTEINFOW se;
     memset(&se, 0, sizeof se);
     se.cbSize = sizeof se;
@@ -396,7 +440,7 @@ int update_now_start(const UpdateInfo *info)
     se.nShow = SW_SHOWNORMAL;
     BOOL ran;
     DWORD err;
-    if (test_env("RECOMP_UPDATE_TEST_DENY") && !strcmp(test_env("RECOMP_UPDATE_TEST_DENY"), "1")) {
+    if (update_test_switch("RECOMP_UPDATE_TEST_DENY") && !strcmp(update_test_switch("RECOMP_UPDATE_TEST_DENY"), "1")) {
         ran = FALSE;
         err = ERROR_CANCELLED;
         fprintf(stderr, "recomp: update: test: the permission prompt answers No\n");
@@ -408,7 +452,7 @@ int update_now_start(const UpdateInfo *info)
     if (SUCCEEDED(com)) CoUninitialize();
     if (!ran) {
         update_pending_take(mark_folder, CM0102_VERSION, NULL, NULL, 0);
-        DeleteFileW(dl.path);
+        remove_download();
         fprintf(stderr, "recomp: update: the installer did not run (%lu)\n", (unsigned long)err);
         say(err == ERROR_CANCELLED ? UPDATE_SAY_REFUSED : UPDATE_SAY_NOT_STARTED, info->version);
         return 0;
@@ -421,7 +465,7 @@ int update_now_start(const UpdateInfo *info)
 }
 
 /* The installer of the last update may still run when the new game starts (installer.nsi starts the game at its
- * end), so the delete tries again for two minutes on a thread of its own. */
+ * end), so the delete of the file and its folder tries again for two minutes on a thread of its own. */
 static DWORD WINAPI delete_later(LPVOID arg)
 {
     wchar_t *path = arg;
@@ -442,11 +486,13 @@ void update_now_resume(void)
     fprintf(stderr, "recomp: update: the mark of the update to %s: %s\n", version,
             r == UPDATE_PENDING_DONE ? "done" : "not done");
     if (r == UPDATE_PENDING_NOT_DONE) say(UPDATE_SAY_NOT_DONE, version);
-    /* The installer of the mark, only in %TEMP%\cm0102-update. */
-    wchar_t tmp[MAX_PATH * 2], *path = malloc(sizeof(wchar_t) * MAX_PATH * 2);
-    size_t n;
-    if (path && temp_folder(tmp, MAX_PATH) && wide(setup, path, MAX_PATH * 2) && (n = wcslen(tmp)) &&
-        !_wcsnicmp(path, tmp, n) && path[n] == L'\\' && !wcschr(path + n + 1, L'\\') && !wcsstr(path, L"..")) {
+    /* The installer of the mark, only %TEMP%\cm0102-update-<...>\<name>. */
+    wchar_t tmp[MAX_PATH * 2], *path = malloc(sizeof(wchar_t) * MAX_PATH * 2), *sub;
+    size_t n, k = wcslen(TEMP_FOLDER);
+    if (path && temp_path(tmp, MAX_PATH * 2) && wide(setup, path, MAX_PATH * 2) && (n = wcslen(tmp)) &&
+        !_wcsnicmp(path, tmp, n) && path[n] == L'\\' && !_wcsnicmp(path + n + 1, TEMP_FOLDER, k) &&
+        path[n + 1 + k] == L'-' && (sub = wcschr(path + n + 1, L'\\')) && sub[1] && !wcschr(sub + 1, L'\\') &&
+        !wcsstr(path, L"..")) {
         HANDLE t = CreateThread(NULL, 0, delete_later, path, 0, NULL);
         if (t) {
             CloseHandle(t);

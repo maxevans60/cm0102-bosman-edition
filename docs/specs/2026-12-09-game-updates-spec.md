@@ -83,6 +83,7 @@ Merge danger: two-way door, but a fault can leave Mac players without updates. T
 Blocked by: U2
 Delivers: download, checks, the silent installer run and the restart on Windows.
 Merge danger: two-way door, but a fault can leave Windows players without updates. The review rule applies.
-- [ ] A test build updates itself from the local server and starts again.
-- [ ] A changed download is refused.
-- [ ] A "No" at the Windows permission prompt keeps the old version.
+- [x] A test build updates itself from the local server and starts again (U4 build, 10 December, under wine 6 in a linux/amd64 container: `tests/update/update_now_files.py` makes an installer of the build and one of a 0.9.9 test copy, `tests/update/update_now_wine.sh` installs the first with /S, Update now downloads the second, checks it, runs it with "/S /UPDATE" and quits; the installer replaces the program in the same folder, writes 0.9.9 and starts the game, and the save and settings.txt stay).
+- [x] A changed download is refused (a changed byte: SHA-256; a longer file: stopped during the download). The game says so, the old version stays and the file is deleted.
+- [x] A "No" at the Windows permission prompt keeps the old version. Wine has no permission prompt, so the test switch `RECOMP_UPDATE_TEST_DENY=1` gives the game the ERROR_CANCELLED of ShellExecuteEx: the game says so at once, leaves no mark and keeps the old version. A real prompt is not tested (no Windows machine for the tests). The next start says so too when an update did not end (the mark `<user folder>/update/pending.txt`).
+- Notes (U4 build): Update now shows only for the program in the installer's folder (a zip or build copy shows Download). The installer waits up to 60 seconds for the old program and changes nothing when it does not quit. It starts the game again only for the player, whose user folder holds the mark: an administrator who approves the prompt for a standard user does not get the game. The mark and the kept copy of U2 are the only files of the update in the user folder; saves and settings stay (Q667). Each download gets a new temp folder.

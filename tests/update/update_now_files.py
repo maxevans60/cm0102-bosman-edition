@@ -11,6 +11,7 @@ Writes into <out>:
                          its Windows download names the new installer with its real SHA-256 and size
   site/files/            CM0102-Bosman-Edition-0.9.9-Setup.exe, the new installer
   site/changed/          the same installer with one byte changed (its SHA-256 differs from update.json)
+  site/long/             the same installer with 4096 bytes more than update.json says
   site/key.txt           the test public key (test.key, the private test key, sits beside site/)
 --zlib packs the installers with zlib in place of lzma (makensis -X), so that a test build takes minutes, not
 half an hour. The installer script is the same.
@@ -72,7 +73,7 @@ def main():
     a = ap.parse_args()
     current = update_site.game_version()
     out = os.path.abspath(a.out)
-    for d in ("old", "new", "site/good", "site/files", "site/changed"):
+    for d in ("old", "new", "site/good", "site/files", "site/changed", "site/long"):
         os.makedirs(os.path.join(out, d), exist_ok=True)
     makensis(current, os.path.abspath(a.exe), a.game, os.path.join(out, "old", "Setup.exe"), a.zlib)
     new_exe = os.path.join(out, "new", "cm0102_recomp.exe")
@@ -87,6 +88,8 @@ def main():
         b = f.read(1)
         f.seek(-1, 1)
         f.write(bytes([b[0] ^ 0x40]))
+    with open(os.path.join(out, "site", "long", name), "wb") as f:   # the installer and 4096 more bytes
+        f.write(open(setup, "rb").read() + b"\0" * 4096)
     doc = update_site.doc_for(NEW)
     doc["game"]["downloads"]["windows"] = {"name": name, "url": update_files.download_url(NEW, name),
                                            "sha256": sha256(setup), "size": os.path.getsize(setup)}

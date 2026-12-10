@@ -43,6 +43,26 @@ static void test_source(void)
     CHECK(!update_download_source(&d, NULL, out, sizeof out));
 }
 
+/* Q668: the test switches count only with a local RECOMP_UPDATE_URL. */
+static void test_switches(void)
+{
+    unsetenv("RECOMP_UPDATE_URL");
+    setenv("RECOMP_UPDATE_FILES", "http://127.0.0.1:9/files/", 1);
+    setenv("RECOMP_UPDATE_TEST_DENY", "1", 1);
+    CHECK(!update_test_switch("RECOMP_UPDATE_FILES") && !update_test_switch("RECOMP_UPDATE_TEST_DENY"));
+    setenv("RECOMP_UPDATE_URL", UPDATE_SITE, 1);
+    CHECK(!update_test_switch("RECOMP_UPDATE_FILES") && !update_test_switch("RECOMP_UPDATE_TEST_DENY"));
+    setenv("RECOMP_UPDATE_URL", "http://evil.example/", 1);
+    CHECK(!update_test_switch("RECOMP_UPDATE_TEST_DENY"));
+    setenv("RECOMP_UPDATE_URL", "http://127.0.0.1:8123/good/", 1);
+    CHECK(update_test_switch("RECOMP_UPDATE_TEST_DENY") && !strcmp(update_test_switch("RECOMP_UPDATE_TEST_DENY"), "1"));
+    setenv("RECOMP_UPDATE_TEST_DENY", "", 1);
+    CHECK(!update_test_switch("RECOMP_UPDATE_TEST_DENY"));
+    unsetenv("RECOMP_UPDATE_URL");
+    unsetenv("RECOMP_UPDATE_FILES");
+    unsetenv("RECOMP_UPDATE_TEST_DENY");
+}
+
 static void test_sha(void)
 {
     UpdateSha s;
@@ -102,6 +122,7 @@ int main(int argc, char **argv)
 {
     const char *t = argc > 1 ? argv[1] : getenv("TMPDIR");
     test_source();
+    test_switches();
     test_sha();
     test_pending(t && *t ? t : ".");
     test_texts();

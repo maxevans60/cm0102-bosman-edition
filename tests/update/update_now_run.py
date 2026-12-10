@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update now on Windows, end to end under wine (game updates spec U4, Testing seam 3, Q663, Q668): the parts of
+r"""Update now on Windows, end to end under wine (game updates spec U4, Testing seam 3, Q663, Q668): the parts of
 update_now_wine.sh that are Python. The shell starts every wine program itself: in the emulated linux/amd64
 container a 32-bit wine program (the NSIS installer) fails with "failed to map the shared user data" in any process
 below a Python process.
@@ -15,15 +15,16 @@ The cases (update_now_wine.sh runs them in this order in one wine prefix):
   install   the old installer with /S: this build in Program Files, its version in the registry
   portable  this build's program from its build folder: the notice shows Download only
   changed   the download differs by one byte: refused (SHA-256), the message, the old version stays, no file left
+  long      the download is longer than update.json says: refused at once, the message, the old version stays
   deny      RECOMP_UPDATE_TEST_DENY=1, the "No" of the permission prompt: the message, no mark, the old version stays
   notdone   a mark of 0.9.9 from the last start: the message at start, the mark goes
   update    Update now: download, check, the installer with /S /UPDATE, the game quits; the installer installs
-            0.9.9 into the same folder and starts the game; the saves and settings stay
+            0.9.9 into the same folder and starts the game; the saves and settings stay. This case uses the default
+            user folder (%APPDATA%\cm0102), where the installer looks for the mark before it starts the game.
 """
 import hashlib
 import os
 import re
-import subprocess
 import sys
 import time
 
@@ -66,6 +67,7 @@ def steps(case):
     return {
         "portable": update_game_run.NOTICE + ["2500 " + update_game_run.LATER, "wait setup", "1000 quit"],
         "changed": to_later,
+        "long": to_later,
         "deny": to_later,
         "notdone": ["wait setup", "1000 quit"],
         "update": update_game_run.NOTICE + ["2500 " + UPDATE_NOW, "60000 quit"],
@@ -87,10 +89,15 @@ def user_hashes(user):
 
 
 def wine_reg(key, value):
-    r = subprocess.run(["wine64", "reg", "query", key, "/v", value, "/reg:64"], capture_output=True, text=True,
-                       errors="replace")
-    m = re.search(r"REG_SZ\s+(.*)", r.stdout)
-    return m.group(1).strip() if m else None
+    """A string value of HKLM from the prefix's system.reg (wine 6's "reg query" has no /reg:64)."""
+    text = read(os.path.join(os.environ["WINEPREFIX"], "system.reg"))
+    head = "[" + key.split("\\", 1)[1].replace("\\", "\\\\") + "]"
+    at = text.lower().find(head.lower())
+    if at < 0:
+        return None
+    section = text[at:].split("\n\n", 1)[0]
+    m = re.search(r'(?m)^"%s"="([^"]*)"' % re.escape(value), section)
+    return m.group(1) if m else None
 
 
 def read(path):
@@ -118,11 +125,14 @@ def check(case, out, user, install, files, win):
     elif case == "portable":
         ok(code == "0" and "notice opened" in log and "Download only" in log and "Update now" not in log,
            "a program outside the install shows Download only")
-    elif case in ("changed", "deny"):
+    elif case in ("changed", "long", "deny"):
         ok(code == "0" and ": Update now" in log, "the notice shows Update now (installed program)")
         if case == "changed":
             ok(re.search(r"SHA-256 [0-9a-f]{64}, update.json says [0-9a-f]{64}: refused", log) is not None,
                "the changed download is refused")
+            ok("say: The download of Bosman Edition 0.9.9 is not the file" in log, "the game says so")
+        elif case == "long":
+            ok("download failed" in log and "SHA-256" not in log, "the longer download stops before its check")
             ok("say: The download of Bosman Edition 0.9.9 is not the file" in log, "the game says so")
         else:
             ok("SHA-256 and size" in log and "the permission prompt answers No" in log,

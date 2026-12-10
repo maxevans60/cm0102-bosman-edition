@@ -7,8 +7,9 @@
 ;   ICON      optional: the original's ball icon (tools/icon/make_icons.py), for the setup exe
 ;
 ; Update now (game updates U4, src/recomp_rt/win/update_now_win.c) runs this installer with "/S /UPDATE": a silent
-; install that waits until the old program has quit, installs into the folder of the last install and then starts
-; the game as the logged-in user.
+; install that waits until the old program has quit (and changes nothing when it does not), installs into the folder
+; of the last install and then starts the game as the logged-in user. It starts the game only when the user who
+; approved the permission prompt is the player: the player's user folder holds the mark of Update now.
 ;
 ; Layout: $INSTDIR holds the program and the uninstaller, $INSTDIR\game the clean files. The program
 ; finds the game folder beside itself. Saves go to %APPDATA%\cm0102. An update keeps them. The
@@ -88,6 +89,7 @@ Function .onInit
   ClearErrors
   ${GetOptions} $0 "/UPDATE" $1
   ${IfNot} ${Errors}
+  ${AndIf} ${Silent}
     StrCpy $Update 1
   ${EndIf}
   ${IfNot} ${RunningX64}
@@ -103,6 +105,15 @@ Function .onInit
       StrCpy $INSTDIR $0
     ${EndIf}
   ${EndIf}
+  ; Update now: nothing changes until the old program has quit. When it does not quit, stop here: the old version
+  ; stays whole, and the game says at its next start that the update did not finish.
+  ${If} $Update == 1
+    Call WaitForGame
+    ${If} $2 != 1
+      SetErrorLevel 3
+      Quit
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 Function StartGame
@@ -110,17 +121,20 @@ Function StartGame
 FunctionEnd
 
 ; Update now: the game quits once this installer runs. Wait up to 60 seconds until its program file can be
-; written, so that the copy below does not meet the old program.
+; written. $2 is 1 when it can (or there is none), else 0.
 Function WaitForGame
   StrCpy $1 0
+  StrCpy $2 0
   ${Do}
     ${IfNot} ${FileExists} "$INSTDIR\${PROGRAM}"
+      StrCpy $2 1
       ${Break}
     ${EndIf}
     ClearErrors
     FileOpen $0 "$INSTDIR\${PROGRAM}" a
     ${IfNot} ${Errors}
       FileClose $0
+      StrCpy $2 1
       ${Break}
     ${EndIf}
     IntOp $1 $1 + 1
@@ -131,10 +145,15 @@ Function WaitForGame
   ${Loop}
 FunctionEnd
 
-; After a silent install from Update now, the game starts again (spec Q663).
+; After a silent install from Update now, the game starts again (spec Q663), but only for the player: when another
+; user approved the permission prompt with an administrator account, the game would run as that user, with that
+; user's saves. The player starts it then, and the game takes the mark from the player's folder.
 Function .onInstSuccess
   ${If} $Update == 1
-    Call StartGame
+    SetShellVarContext current
+    ${If} ${FileExists} "$APPDATA\cm0102\update\pending.txt"
+      Call StartGame
+    ${EndIf}
   ${EndIf}
 FunctionEnd
 
@@ -154,10 +173,6 @@ FunctionEnd
 Section "Install"
   ; A silent install skips the folder page, so check here too.
   Call CheckFolder
-
-  ${If} $Update == 1
-    Call WaitForGame
-  ${EndIf}
 
   ; Only a folder of ours has a program in it. An update replaces the clean files as a whole.
   ${If} ${FileExists} "$INSTDIR\${PROGRAM}"

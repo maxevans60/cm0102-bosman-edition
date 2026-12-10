@@ -24,6 +24,12 @@ int update_download_source(const UpdateDownload *d, const char *test_base, char 
     return n > 0 && (size_t)n < room;
 }
 
+const char *update_test_switch(const char *name)
+{
+    const char *site = getenv("RECOMP_UPDATE_URL"), *v = getenv(name);
+    return site && *site && update_url_local(site) && v && *v ? v : NULL;
+}
+
 void update_sha_begin(UpdateSha *s)
 {
     mbedtls_sha256_context *c = (mbedtls_sha256_context *)s->state;

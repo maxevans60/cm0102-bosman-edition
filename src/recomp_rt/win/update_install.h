@@ -14,6 +14,10 @@
  * 1 with the address in out, else 0. */
 int update_download_source(const UpdateDownload *d, const char *test_base, char *out, size_t room);
 
+/* A test-only switch of Update now (Q668): the value of the environment variable name, only when RECOMP_UPDATE_URL
+ * is a local address (update_url_local). NULL otherwise, and for an empty value. */
+const char *update_test_switch(const char *name);
+
 /* SHA-256 in parts, as lower-case hex (65 bytes with the end). */
 typedef struct {
     uint8_t state[128];         /* an mbedtls_sha256_context (update_install.c checks the size) */
