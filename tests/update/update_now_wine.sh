@@ -68,11 +68,15 @@ CASE_ENV="SDL_VIDEODRIVER=dummy" run notdone "$PROGRAM"; check notdone
 
 # update: the game's window on the X screen under the progress box, with the default user folder (%APPDATA%\cm0102):
 # the installer starts the game again only when that folder holds the mark. A save and settings.txt must stay.
-USER_DIR="$(winepath -u "$(wine64 cmd /c echo %APPDATA% 2>/dev/null | tr -d '\r')")/cm0102"
+USER_DIR="$(wine64 winepath -u "$(wine64 cmd /c echo %APPDATA% 2>/dev/null | tr -d '\r')" 2>/dev/null)"
+USER_DIR="${USER_DIR%/}/cm0102"
+case "$USER_DIR" in "$WINEPREFIX"/*) ;; *) echo "FAIL: update: no %APPDATA% folder ($USER_DIR)" | tee -a /out/run.log
+                                        FAIL=1; USER_DIR=/nowhere/cm0102 ;; esac
 mkdir -p "$USER_DIR" /out/update
 printf 'display = widescreen\ndatabase = 3.9.68\n' > "$USER_DIR/settings.txt"
 echo "a save of the old version" > "$USER_DIR/keep-me.sav"
 python3 -I $T user-hashes "$USER_DIR" > /out/update/user-before.txt
+cp "$USER_DIR/settings.txt" /out/update/settings-before.txt
 echo "$USER_DIR" > /out/update/user-dir.txt
 (until grep -q "recomp: update: download http" /out/update/stderr.txt 2>/dev/null; do sleep 0.2; done
  sleep 3; shot /out/update/progress.png) &
@@ -89,6 +93,7 @@ for _ in $(seq 1 $((300 * SLOW))); do
     ps -eo args | grep -F "CM 01-02 Bosman Edition" | grep -v -i -e grep -e explorer -q || break
     sleep 1
 done
+cp "$USER_DIR/settings.txt" /out/update/settings-after.txt 2>/dev/null
 check update
 echo "update_now_wine: $([ $FAIL = 0 ] && echo 'all passed' || echo FAIL)" | tee -a /out/run.log
 exit $FAIL

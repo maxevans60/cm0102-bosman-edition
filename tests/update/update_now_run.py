@@ -63,7 +63,10 @@ def serve(root, port_file):
 
 
 def steps(case):
-    to_later = update_game_run.NOTICE + ["2500 " + UPDATE_NOW, "4000 " + LATER4, "wait setup", "1000 quit"]
+    # A move before Later, as a real mouse sends: after the long Update now step, a scripted click with no move
+    # lands on the widget under the old pointer place.
+    to_later = update_game_run.NOTICE + ["2500 " + UPDATE_NOW, "3000 " + LATER4.replace("click", "move"),
+                                         "4000 " + LATER4, "wait setup", "1000 quit"]
     return {
         "portable": update_game_run.NOTICE + ["2500 " + update_game_run.LATER, "wait setup", "1000 quit"],
         "changed": to_later,
@@ -156,8 +159,15 @@ def check(case, out, user, install, files, win):
         ok(v == NEW, "the registry says %s (got %s)" % (NEW, v))
         ok(sha256(exe) == sha256(os.path.join(files, "new", "cm0102_recomp.exe")),
            "the program in the same folder is the new one")
-        ok(read(os.path.join(out, "user-before.txt")) == user_hashes(user),
-           "the save and settings.txt stay as they were (Q667)")
+        ok(os.path.exists(os.path.join(user, "update", "update.json")),
+           "the game used this user folder (its kept copy of update.json is there)")
+        # The save stays byte for byte. The game writes settings.txt at each start (new options get their line), so
+        # every line from before the update must still be there.
+        save = "keep-me.sav %s\n" % sha256(os.path.join(user, "keep-me.sav"))
+        ok(save in read(os.path.join(out, "user-before.txt")), "the save stays as it was (Q667)")
+        before = set(read(os.path.join(out, "settings-before.txt")).splitlines())
+        after = set(read(os.path.join(user, "settings.txt")).splitlines())
+        ok(before and before <= after, "settings.txt keeps every line it had (Q667; lost: %s)" % sorted(before - after))
         ok(not os.path.exists(os.path.join(user, "update", "pending.txt")),
            "the new game took the mark at its first start")
     return 1 if failures else 0
