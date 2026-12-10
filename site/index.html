@@ -137,7 +137,7 @@ b, strong { color: var(--ink); }
 .release .later a, .follow a, .faq a { color: var(--accent); text-underline-offset: .18em; }
 
 .release { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
-.release.history { grid-template-columns: minmax(0, 1fr); }
+.release.history { grid-template-columns: minmax(0, 1fr); gap: 16px; }
 /* A grid with one panel (a news section, a single roadmap milestone) centres that panel at a readable width. */
 .release:not(.history) > :only-child, .plans > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: var(--read); }
 .shot { position: relative; aspect-ratio: 4 / 3; min-width: 0; width: 100%; align-self: center; margin: 0; }
@@ -146,7 +146,7 @@ b, strong { color: var(--ink); }
 .shot figcaption { font-size: var(--step-small); color: var(--muted); margin-top: 10px; }
 
 /* Download cards */
-.downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 20px; }
+.downloads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0 0 var(--gap); }
 .dl {
   display: flex; align-items: center; gap: 16px; padding: 20px 22px;
   background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow);
@@ -238,6 +238,10 @@ b, strong { color: var(--ink); }
 .stats span { color: var(--muted); font-size: .9375rem; }
 .more details ul.dates, .more details ul.adds { padding: 0 24px 22px; display: grid; gap: 12px; max-width: none; }
 .more .dates li { grid-template-columns: 6.4em 1fr; }
+.notes details p { margin: 0; padding: 0 24px 14px; max-width: none; }
+.notes details p + ul.adds { padding-top: 6px; }
+.more .adds li { padding-left: 1.3em; position: relative; }
+.more .adds li::before { content: ""; position: absolute; left: 0; top: .62em; width: .4em; height: .4em; background: var(--accent); }
 .how p { margin: 0 0 12px; font-size: var(--step-list); line-height: 1.6; max-width: 72ch; }
 .how p:last-child { margin-bottom: 0; }
 
@@ -407,6 +411,7 @@ b, strong { color: var(--ink); }
   </div>
 </section>
 
+<!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
 <section class="screen" id="news-083" aria-labelledby="news-083-title">
   <div class="inner">
     <h2 class="bar" id="news-083-title">New in <em>0.8.3</em></h2>
@@ -430,136 +435,9 @@ b, strong { color: var(--ink); }
   </div>
 </section>
 
-<section class="screen" id="news-082" aria-labelledby="news-082-title">
-  <div class="inner">
-    <h2 class="bar" id="news-082-title">New in <em>0.8.2</em></h2>
-    <p class="lead" data-in>This release makes days pass faster again with the same game and fixes faults in long games, loans, work permits, fitness after the league season, old saves and some cups of older databases. Version 0.8.2 came out in December 2026.</p>
-    <div class="preview">
-      <div class="release">
-        <div class="panel" data-in>
-          <h3 class="sub">What it changes</h3>
-          <ul class="adds">
-            <li>Faster days with the same game. On a Mac, 60 days with every nation loaded take 267 seconds, where 0.8.1 took 319.</li>
-            <li>The Copa Sul-Sudeste no longer stops at the end of 2027/28, and Gold Cup qualifying of 2024 and 2026 gives no nation a bye.</li>
-            <li>Players of a club with a final after its league season keep training until the last match.</li>
-            <li>A player on loan keeps his work permit renewal.</li>
-            <li>Fewer error boxes: a player twice in one squad, virtual players after a transfer, the history of a competition with no stats, and the MLS All-Star game in an old save.</li>
-            <li>The J1 and J2 leagues, the Copa do Nordeste and the AFC Champions League Two go on in long games.</li>
-            <li>Saves from 0.8.0 and 0.8.1 load in 0.8.2.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="screen" id="news-081" aria-labelledby="news-081-title">
-  <div class="inner">
-    <h2 class="bar" id="news-081-title">New in <em>0.8.1</em></h2>
-    <p class="lead" data-in>This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships and loans from the season databases. Version 0.8.1 came out in December 2026.</p>
-    <div class="preview">
-      <div class="release">
-        <div class="panel" data-in>
-          <h3 class="sub">What it changes</h3>
-          <ul class="adds">
-            <li>Faster days with the same game. On a Mac, one season with every nation loaded takes about 15 minutes, where 0.8.0 took about 40. Windows and Linux get the same code changes without the Mac's profile-guided build, and their speed-up was not measured.</li>
-            <li>MLS from 2027/28 plays five divisions of six, one table of 30 clubs and a play-off of 16, as MLS announced on 3 December 2026.</li>
-            <li>A custom database is found one or two folders down in <code>Databases</code>, and the Custom database tile says when files are missing.</li>
-            <li>Later start seasons have the right clubs in more top divisions, no reserve sides in free places, the right ages and the contract end dates of the database.</li>
-            <li>Calendar-year leagues such as the Allsvenskan start with the clubs of their own year.</li>
-            <li>Every Brazilian state championship has a champion, and the Campeonato Carioca 2021 ends in May.</li>
-            <li>Loans from the season databases no longer go to a player's own club, and a 2011 start no longer stops with an error box.</li>
-            <li>A save with the OFC Nations Cup 2008 from an old version no longer crashes in June 2008.</li>
-            <li>Saves from 0.8.0 load in 0.8.1.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="screen" id="news-080" aria-labelledby="news-080-title">
-  <div class="inner">
-    <h2 class="bar" id="news-080-title">New in <em>0.8.0</em></h2>
-    <p class="lead" data-in>This release adds a Rules tab with 37 rule options, inflation, real new players, a Quick result button and new attribute colours. It also plays league, play-off and cup formats that were planned for 0.7.4. Version 0.8.0 came out on 3 December 2026.</p>
-    <p class="lead" data-in>This release had much less testing than the earlier ones, so there will be bugs. The Windows and Linux versions were not run on real machines. Make a copy of your saves before you update. If something goes wrong, please report it with the save that shows it.</p>
-    <div class="preview">
-      <div class="release">
-        <div class="panel" data-in>
-          <h3 class="sub">What it adds</h3>
-          <ul class="adds">
-            <li>A Rules tab in the Options box and a Rules button in Setup Game. The 37 rule options change how a game plays, are off by default, and stay fixed for the whole game.</li>
-            <li>Inflation: wages, fees and club income grow each July, and a game that starts in 2026/27 starts with 2026 money.</li>
-            <li>Real new players: players who joined the real game after 2001 come into your game in their real year at their real first club.</li>
-            <li>Quick result on match day, and a Faster commentary speed between Very Fast and Fastest.</li>
-            <li>Attribute colours in three values: off, bosman and classic (dark red for 20 down to grey for 1). A star on your three best players in the squad list.</li>
-            <li>Display options: larger text, rating colours, smaller card icons, assist icons, a goal difference column and three squad columns in widescreen.</li>
-            <li>Position colours, key attributes, a hidden attributes page, clean sheets for goalkeepers, the last scout rating, and a Best XI that plans with injured players.</li>
-            <li>Restore Last Saved Game on the front screen, with the newest save at the top of the lists.</li>
-            <li>More bid amounts, the finances of any club, one list of open jobs, marks in search results, and a pause on a minor injury.</li>
-            <li>More real play-offs, play-outs, splits and cups by season (some formats are not exact and are listed in the changelog), with the real tie rules, calendar moves and super cups.</li>
-            <li>Polish regens with Polish names, real foreign player limits in Turkey and Poland, and the right date for international draws in long games.</li>
-            <li>The N key opens the news screen when the red You Have News alert shows, and shows the next unread item on the news screen.</li>
-            <li>Saves from 0.7.2 and 0.7.3 load in 0.8.0. Do not open a saved game of 0.8.0 in an earlier version.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="screen" id="news-073" aria-labelledby="news-073-title">
-  <div class="inner">
-    <h2 class="bar" id="news-073-title">New in <em>0.7.3</em></h2>
-    <p class="lead" data-in>Leagues play their real promotion and relegation places in more nations, and MLS and the A-League take and lose clubs in their real seasons. The release also adds squad numbers from 1 to 99 and fixes faults in the news, Save Game and history screens. Version 0.7.3 came out on 20 November 2026.</p>
-    <div class="preview">
-      <div class="release">
-        <div class="panel" data-in>
-          <h3 class="sub">What it adds</h3>
-          <ul class="adds">
-            <li>Squad numbers from 1 to 99, with the option on: the Squad Numbers screen shows 51 to 99 below the player list, and a new game keeps the database's numbers above 50.</li>
-            <li>The real promotion and relegation places when a division grows or shrinks, in Norway, Sweden, Brazil, Portugal, Northern Ireland, Croatia, Greece, Japan, Finland and Argentina.</li>
-            <li>MLS holds 10 clubs in 2002 and 30 from 2025, and the A-League starts in 2005/06 with 8 clubs.</li>
-            <li>The Swedish Division 1 plays two groups, Norra and Södra, from 2006.</li>
-            <li>The Belgian and Dutch play-offs, and the relegation play-offs over a play-off of four clubs in Norway, Ireland, Japan and France.</li>
-            <li>From 2024/25 the Champions League, the Europa League and the Conference League draw the league phase from pots.</li>
-            <li>Corrected competition history, the history of the Conference League, the Nations League and the Greek Super Cup, and the hosts of Euro 2028, World Cup 2030 and Euro 2032.</li>
-            <li>Save Game suggests a name for a national team manager.</li>
-            <li>Fixes for "(null)" news, the news filter, the competition arrow on the history screens and loan moves inside a club.</li>
-            <li>Saves from 0.7.2 load in 0.7.3. Do not open a season game saved by 0.7.3 in an earlier version.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="screen" id="news-072" aria-labelledby="news-072-title">
-  <div class="inner">
-    <h2 class="bar" id="news-072-title">New in <em>0.7.2</em></h2>
-    <p class="lead" data-in>Leagues play their real number of clubs, meetings and dates in a season game. The release also fixes loans on the season databases, history years and the Tactics click. Version 0.7.2 came out on 17 November 2026.</p>
-    <div class="preview">
-      <div class="release">
-        <div class="panel" data-in>
-          <h3 class="sub">What it adds</h3>
-          <ul class="adds">
-            <li>Each league plays the club count, the meetings and the dates of its real season: Serie A has 20 clubs from 2004/05, the Tippeligaen 16 from 2009 and the Argentine Primera 30 in 2025, in its real halves or zones.</li>
-            <li>The cups of each nation take the clubs of the real divisions.</li>
-            <li>A new game on an Update Team season database starts with the loans, bans and injuries of the database.</li>
-            <li>About 14,800 rows of competition history that were one year off in the Update Team files show in the right year in a new game.</li>
-            <li>A very quick click on Tactics opens the screen.</li>
-            <li>Rules for the Ekstraklasa, the Allsvenskan, Norway's second teams, Croatia, Portugal, MLS, the Asian Cup, the UEFA Cup news, and the bench and substitutes of the EFL Cup and other cups.</li>
-            <li>A season game saved by 0.7.2 does not load in 0.7.1. Saves from 0.7.1 load in 0.7.2.</li>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="screen" id="online" aria-labelledby="online-title">
   <div class="inner">
-    <h2 class="bar" id="online-title">New in <em>0.7.0</em></h2>
+    <h2 class="bar" id="online-title">Play <em>online</em></h2>
     <p class="lead" data-in>Play network games with friends online. There is no patch to install, no VPN and no router setting. The release also fixes many faults in seasons and competitions that long test games to 2300 found. Version 0.7.0 came out on 12 November 2026.</p>
     <div class="preview">
       <figure class="mock real" data-in>
@@ -753,6 +631,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.3</b> (December 2026): inflation closer to real football money, the real rounds of 14 national cups and the real form of the Brazilian state championships in each season, and a fix for a save that could not be loaded after a cup draw.</li>
         <li><b>0.8.2</b> (December 2026): faster days with the same game, and fixes for long games, loans, work permits, fitness after the league season, old saves and some cups of older databases.</li>
         <li><b>0.8.1</b> (December 2026): faster days with the same game, the MLS format of 2027/28, a custom database found one or two folders down, and fixes for later start seasons, Brazilian state championships, loans from the season databases and an old OFC Nations Cup 2008 save.</li>
         <li><b>0.8.0</b> (3 December 2026): a Rules tab with 37 rule options, inflation, real new players, a Quick result button and a Faster commentary step, new attribute colours and many screen options, the N key for the next unread news item, and the real league, play-off and cup formats of many nations.</li>
@@ -774,10 +653,83 @@ b, strong { color: var(--ink); }
         <li>Each option can be switched off in the options box or in settings.txt. The <a href="https://github.com/maxevans60/cm0102-bosman-edition/releases">GitHub releases</a> list every change.</li>
       </ul>
     </div>
+      <div class="faq more notes" data-in>
+        <details id="news-082"><summary>Version 0.8.2 in full</summary>
+          <p>This release makes days pass faster again with the same game and fixes faults in long games, loans, work permits, fitness after the league season, old saves and some cups of older databases. Version 0.8.2 came out in December 2026.</p>
+          <ul class="adds">
+            <li>Faster days with the same game. On a Mac, 60 days with every nation loaded take 267 seconds, where 0.8.1 took 319.</li>
+            <li>The Copa Sul-Sudeste no longer stops at the end of 2027/28, and Gold Cup qualifying of 2024 and 2026 gives no nation a bye.</li>
+            <li>Players of a club with a final after its league season keep training until the last match.</li>
+            <li>A player on loan keeps his work permit renewal.</li>
+            <li>Fewer error boxes: a player twice in one squad, virtual players after a transfer, the history of a competition with no stats, and the MLS All-Star game in an old save.</li>
+            <li>The J1 and J2 leagues, the Copa do Nordeste and the AFC Champions League Two go on in long games.</li>
+            <li>Saves from 0.8.0 and 0.8.1 load in 0.8.2.</li>
+          </ul>
+        </details>
+        <details id="news-081"><summary>Version 0.8.1 in full</summary>
+          <p>This release makes days pass faster with the same game, plays the new MLS format from 2027/28, and fixes faults in later start seasons, Brazilian state championships and loans from the season databases. Version 0.8.1 came out in December 2026.</p>
+          <ul class="adds">
+            <li>Faster days with the same game. On a Mac, one season with every nation loaded takes about 15 minutes, where 0.8.0 took about 40. Windows and Linux get the same code changes without the Mac's profile-guided build, and their speed-up was not measured.</li>
+            <li>MLS from 2027/28 plays five divisions of six, one table of 30 clubs and a play-off of 16, as MLS announced on 3 December 2026.</li>
+            <li>A custom database is found one or two folders down in <code>Databases</code>, and the Custom database tile says when files are missing.</li>
+            <li>Later start seasons have the right clubs in more top divisions, no reserve sides in free places, the right ages and the contract end dates of the database.</li>
+            <li>Calendar-year leagues such as the Allsvenskan start with the clubs of their own year.</li>
+            <li>Every Brazilian state championship has a champion, and the Campeonato Carioca 2021 ends in May.</li>
+            <li>Loans from the season databases no longer go to a player's own club, and a 2011 start no longer stops with an error box.</li>
+            <li>A save with the OFC Nations Cup 2008 from an old version no longer crashes in June 2008.</li>
+            <li>Saves from 0.8.0 load in 0.8.1.</li>
+          </ul>
+        </details>
+        <details id="news-080"><summary>Version 0.8.0 in full</summary>
+          <p>This release adds a Rules tab with 37 rule options, inflation, real new players, a Quick result button and new attribute colours. It also plays league, play-off and cup formats that were planned for 0.7.4. Version 0.8.0 came out on 3 December 2026.</p>
+          <p>This release had much less testing than the earlier ones, so there will be bugs. The Windows and Linux versions were not run on real machines. Make a copy of your saves before you update. If something goes wrong, please report it with the save that shows it.</p>
+          <ul class="adds">
+            <li>A Rules tab in the Options box and a Rules button in Setup Game. The 37 rule options change how a game plays, are off by default, and stay fixed for the whole game.</li>
+            <li>Inflation: wages, fees and club income grow each July, and a game that starts in 2026/27 starts with 2026 money.</li>
+            <li>Real new players: players who joined the real game after 2001 come into your game in their real year at their real first club.</li>
+            <li>Quick result on match day, and a Faster commentary speed between Very Fast and Fastest.</li>
+            <li>Attribute colours in three values: off, bosman and classic (dark red for 20 down to grey for 1). A star on your three best players in the squad list.</li>
+            <li>Display options: larger text, rating colours, smaller card icons, assist icons, a goal difference column and three squad columns in widescreen.</li>
+            <li>Position colours, key attributes, a hidden attributes page, clean sheets for goalkeepers, the last scout rating, and a Best XI that plans with injured players.</li>
+            <li>Restore Last Saved Game on the front screen, with the newest save at the top of the lists.</li>
+            <li>More bid amounts, the finances of any club, one list of open jobs, marks in search results, and a pause on a minor injury.</li>
+            <li>More real play-offs, play-outs, splits and cups by season (some formats are not exact and are listed in the changelog), with the real tie rules, calendar moves and super cups.</li>
+            <li>Polish regens with Polish names, real foreign player limits in Turkey and Poland, and the right date for international draws in long games.</li>
+            <li>The N key opens the news screen when the red You Have News alert shows, and shows the next unread item on the news screen.</li>
+            <li>Saves from 0.7.2 and 0.7.3 load in 0.8.0. Do not open a saved game of 0.8.0 in an earlier version.</li>
+          </ul>
+        </details>
+        <details id="news-073"><summary>Version 0.7.3 in full</summary>
+          <p>Leagues play their real promotion and relegation places in more nations, and MLS and the A-League take and lose clubs in their real seasons. The release also adds squad numbers from 1 to 99 and fixes faults in the news, Save Game and history screens. Version 0.7.3 came out on 20 November 2026.</p>
+          <ul class="adds">
+            <li>Squad numbers from 1 to 99, with the option on: the Squad Numbers screen shows 51 to 99 below the player list, and a new game keeps the database's numbers above 50.</li>
+            <li>The real promotion and relegation places when a division grows or shrinks, in Norway, Sweden, Brazil, Portugal, Northern Ireland, Croatia, Greece, Japan, Finland and Argentina.</li>
+            <li>MLS holds 10 clubs in 2002 and 30 from 2025, and the A-League starts in 2005/06 with 8 clubs.</li>
+            <li>The Swedish Division 1 plays two groups, Norra and Södra, from 2006.</li>
+            <li>The Belgian and Dutch play-offs, and the relegation play-offs over a play-off of four clubs in Norway, Ireland, Japan and France.</li>
+            <li>From 2024/25 the Champions League, the Europa League and the Conference League draw the league phase from pots.</li>
+            <li>Corrected competition history, the history of the Conference League, the Nations League and the Greek Super Cup, and the hosts of Euro 2028, World Cup 2030 and Euro 2032.</li>
+            <li>Save Game suggests a name for a national team manager.</li>
+            <li>Fixes for "(null)" news, the news filter, the competition arrow on the history screens and loan moves inside a club.</li>
+            <li>Saves from 0.7.2 load in 0.7.3. Do not open a season game saved by 0.7.3 in an earlier version.</li>
+          </ul>
+        </details>
+        <details id="news-072"><summary>Version 0.7.2 in full</summary>
+          <p>Leagues play their real number of clubs, meetings and dates in a season game. The release also fixes loans on the season databases, history years and the Tactics click. Version 0.7.2 came out on 17 November 2026.</p>
+          <ul class="adds">
+            <li>Each league plays the club count, the meetings and the dates of its real season: Serie A has 20 clubs from 2004/05, the Tippeligaen 16 from 2009 and the Argentine Primera 30 in 2025, in its real halves or zones.</li>
+            <li>The cups of each nation take the clubs of the real divisions.</li>
+            <li>A new game on an Update Team season database starts with the loans, bans and injuries of the database.</li>
+            <li>About 14,800 rows of competition history that were one year off in the Update Team files show in the right year in a new game.</li>
+            <li>A very quick click on Tactics opens the screen.</li>
+            <li>Rules for the Ekstraklasa, the Allsvenskan, Norway's second teams, Croatia, Portugal, MLS, the Asian Cup, the UEFA Cup news, and the bench and substitutes of the EFL Cup and other cups.</li>
+            <li>A season game saved by 0.7.2 does not load in 0.7.1. Saves from 0.7.1 load in 0.7.2.</li>
+          </ul>
+        </details>
+      </div>
     </div>
   </div>
 </section>
-
 
 <section class="screen" id="next" aria-labelledby="next-title">
   <div class="inner">
@@ -953,6 +905,13 @@ document.documentElement.classList.add('js');
   menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
   nav.querySelectorAll('ul a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
   addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  // A link to an older release (#news-082 and so on) opens its folded panel in All releases.
+  var openHash = function () {
+    var t = location.hash && document.getElementById(location.hash.slice(1));
+    if (t && t.tagName === 'DETAILS') { t.open = true; t.scrollIntoView(); }
+  };
+  addEventListener('hashchange', openHash); openHash();
 
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
