@@ -76,8 +76,9 @@ Merge danger: two-way door. Blast radius: the start screen.
 Blocked by: U2
 Delivers: Sparkle in the app, signed and notarised, and Update now on Mac.
 Merge danger: two-way door, but a fault can leave Mac players without updates. The review rule applies.
-- [ ] A test build updates itself from the local server and starts again.
-- [ ] Gatekeeper accepts the updated app.
+- [x] A test build updates itself from the local server and starts again (U3 build, 10 December: `tests/update/update_mac_run.py run`, two notarised test builds 0.8.4 and 0.9.9 with a test key, in a window and in full screen; a changed .dmg is refused and 0.8.4 stays; `update_mac_run.py quick`: a game made before the install waits for the quit, with no restart).
+- [x] Gatekeeper accepts the updated app ("accepted, source=Notarized Developer ID"). Same-save passes (new game, start.sav, prematch.sav, match).
+- Notes (U3 build): Sparkle names its download folder after CFBundleDisplayName, so the "/" of "CM 01/02" is U+2215 in Info.plist (check_package.py fails a "/"). A game started from a shell may not replace its own notarised bundle (macOS App Management) and Sparkle then asks for an administrator password: the test starts the app through Launch Services, as Finder does.
 
 ### U4. Windows Update now
 Blocked by: U2

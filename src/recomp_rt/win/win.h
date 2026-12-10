@@ -136,6 +136,9 @@ void win_video_init(void);
 void win_save_window(void);
 /* The Screen Mode of the game (preference bit 0x8 Full, 0x10 Windowed): switches full screen on or off. Called from SetDisplayMode. */
 void win_screen_mode(int pref_full);
+/* Leaves full screen as Cmd+F does (the Screen Mode row follows). Game updates U3: Sparkle's window and alerts would
+ * open behind a full-screen game (update_now_mac.m). */
+void win_leave_full_screen(void);
 void win_present(void);                /* show the primary surface */
 void win_poll_events(void);            /* SDL events to the message queue */
 /* user32.c (0.8.0 slice 22, issue 84): the window events while the game works. win_work_tick is for functions that
