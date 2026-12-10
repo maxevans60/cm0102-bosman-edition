@@ -305,6 +305,7 @@ a { color: inherit; }
       <li><a href="#next">Roadmap</a></li>
       <li><a href="status.html">Faults</a></li>
       <li><a href="#install">Install</a></li>
+      <li><a href="#editor">Editor</a></li>
       <li><a href="#questions">Questions</a></li>
     </ul>
     <div class="nav-actions"><a class="discord-btn" href="https://discord.gg/v9C7PNKh5g"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.3 5.2A17 17 0 0 0 15.1 4l-.2.4a15.6 15.6 0 0 1 3.7 1.2 12.6 12.6 0 0 0-10.9 0A15 15 0 0 1 11.4 4.4L11.2 4a17 17 0 0 0-4.2 1.2C4.3 9.1 3.6 12.9 3.9 16.6A17.2 17.2 0 0 0 9 19.2l.6-.9a11 11 0 0 1-1.8-.9l.4-.3a12.2 12.2 0 0 0 10.5 0l.4.3a11 11 0 0 1-1.8.9l.6.9a17.2 17.2 0 0 0 5.1-2.6c.4-4.3-.6-8.1-3.7-11.4zM9.7 14.6c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.6 1.7-1.5 1.7zm4.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.6 1.7-1.5 1.7z"/></svg>Discord</a><a class="btn" href="#release" data-dl-label>Download</a></div>
@@ -766,12 +767,43 @@ a { color: inherit; }
   </div>
 </section>
 
+<section class="screen" id="editor" aria-labelledby="editor-title">
+  <div class="inner">
+    <h2 class="bar" id="editor-title">Bosman <em>Editor</em></h2>
+    <p class="lead" data-in>Bosman Editor is a free scout tool for the Bosman Edition. It is a separate download that runs beside the game. Open a saved game and search every player, member of staff and club in it. It reads the save and never changes it. It needs Bosman Edition 0.8.3 or later.</p>
+    <div class="downloads" data-in>
+      <a class="dl" href="https://github.com/maxevans60/bosman-editor/releases/latest"><svg aria-hidden="true"><use href="#apple"/></svg><span><small class="for">Download for</small>Mac<small>Beta 0.1.0</small></span></a>
+      <a class="dl" href="https://github.com/maxevans60/bosman-editor/releases/latest"><svg aria-hidden="true"><use href="#win"/></svg><span><small class="for">Download for</small>Windows<small>Beta 0.1.0</small></span></a>
+      <a class="dl" href="https://github.com/maxevans60/bosman-editor/releases/latest"><svg aria-hidden="true"><use href="#linux"/></svg><span><small class="for">Download for</small>Linux<small>Beta 0.1.0</small></span></a>
+    </div>
+    <div class="release">
+      <div class="panel" data-in>
+        <h3 class="sub">What it does</h3>
+        <ul>
+          <li>Search players by age, nation, club, ability, potential, wage, contract or any attribute, with as many filters as you like.</li>
+          <li>See each player's current ability, potential and hidden values, such as consistency and important matches.</li>
+          <li>Compare two players side by side.</li>
+          <li>Save a search and run it again on a later save.</li>
+          <li>Export the results as a CSV file, or as a scout list that the game loads into your Short List.</li>
+        </ul>
+      </div>
+      <figure class="shot" data-in style="margin:0">
+        <img src="assets/editor@2x.png" width="1600" height="1000" alt="Bosman Editor with a 2008 save open: players aged 23 or under with a potential of 175 or more, and the details of Cristiano Ronaldo beside the list." loading="lazy">
+      </figure>
+    </div>
+    <p class="follow" data-in>On Mac and Linux, install it the same way as the game. On Windows, unzip the download and open the program inside. If Windows says it protected your PC, click <b>More info</b>, then <b>Run anyway</b>.</p>
+    <p class="follow" data-in>Editing players, clubs and databases comes in a later version. <a href="https://github.com/maxevans60/bosman-editor">Bosman Editor on GitHub</a>.</p>
+  </div>
+</section>
+
 <section class="screen" id="questions" aria-labelledby="faq-title">
   <div class="inner">
     <h2 class="bar" id="faq-title">Questions</h2>
     <div class="faq" data-in>
       <details open><summary>Is this official?</summary>
         <p>No. It is a fan project with no link to Sports Interactive, SEGA, Eidos or Square Enix. Eidos made the game free to download in 2008, and this download includes those game files.</p></details>
+      <details><summary>Is there a scout tool or an editor?</summary>
+        <p>Yes, <a href="#editor">Bosman Editor</a>. It searches a saved game and shows every value, the hidden ones too. It never changes your save. Editing comes in a later version.</p></details>
       <details><summary>How does it run on a modern computer?</summary>
         <p>Every instruction of the original Windows program is translated into C and compiled for your machine. No emulator runs underneath, so the match engine and the rest of the game are the ones from 2002.</p></details>
       <details><summary>Where are my saved games?</summary>
