@@ -49,6 +49,11 @@ trace is in docs/research/2026-10-30-money-64bit.md. Each patch gives the origin
   0x598f92) and the balance less 10m or 15m (0x599135, 0x599185, used at 0x5991d0, 0x5991d6 and 0x599201) keep
   64 bits. Its 23 callers that keep only eax get the budget clamped to 2,147,483,647, so a very rich AI club keeps a
   budget and bids.
+- The funds check of a deal (issue 281): `TRANSFER_MANAGER::check_offer_restrictions` 0x8cfc90 is one of the 23. It
+  rounds the budget in a Cash (`Cash::round` 0x43f4e0 at 0x8cfe51), and the clamped 2,147,483,647 rounds past it, so
+  cdq at 0x8cfe56 made it negative and the human's every deal stopped at "do not currently have enough funds". At
+  0x8cfe56 the check gets the full budget when it was clamped, and the unsigned amount when the round of a budget
+  below the clamp wrapped (money_offer.h).
 - The money text: `Cash::get_display_amount` 0x43f460 reads a 32-bit Cash (`fild dword`). The screens that put a
   64-bit amount into a Cash give the full amount to the runtime (rt_cash_wide, for the reads of that site), and
   0x43f460 reads it from there: the club info balance (0x46399c, read once or twice: a long text is formatted again,
@@ -388,6 +393,7 @@ INSNS = {
     0x63B2AE: ("jne 0x63b2c6", "if (!cc_e(F) || rt_ire_super_has(esi, edi, ebx)) goto L_63b2c6;"),
     0x5968E8: ("mov edx, dword ptr [0xae23b4]", "rt_max_wage_high(edx, eax); edx = R32(0xae23b4u);"),
     0x597019: ("add ecx, edx", "ecx = rt_max_wage_sum(ecx, edx);"),
+    0x8CFE56: ("cdq", "{ int64_t ob_ = rt_offer_budget(eax); eax = (uint32_t)ob_; edx = (uint32_t)((uint64_t)ob_ >> 32); }"),
     0x411E1C: ("mov eax, dword ptr [esi]", "SYNC(); rt_aus_nsl_new_season(esi); RT_AFTER_CALL(); eax = R32(esi);"),
     0x84B02F: ("je 0x84b0ad", "if (cc_e(F)) { SYNC(); t0 = rt_holiday_predict(ebx, edi, ebp); RT_AFTER_CALL(); if (t0 == 1u) goto L_84b01c; "
                               "if (t0 == 2u) { esi = R32(ebp + 0x52u); goto L_84b0e7; } goto L_84b0ad; }"),

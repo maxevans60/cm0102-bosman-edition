@@ -442,6 +442,7 @@ void rt_cash_news(uint32_t cash, uint32_t value);                 /* ... and put
 int64_t rt_cash_amount(uint32_t cash);                       /* the amount that 0x43f460 reads from a Cash */
 void rt_max_wage_high(uint32_t edx, uint32_t eax);  /* get_max_wage 0x5968e8: the product of 1.3 x the balance */
 uint32_t rt_max_wage_sum(uint32_t term, uint32_t lo); /* get_max_wage 0x597019 */
+int64_t rt_offer_budget(uint32_t rounded);           /* check_offer_restrictions 0x8cfe56: the funds check's budget */
 /* The rule-set load's Oceania body (win/season_intl.c, tools/recomp/discipline_ban.py at 0x55deb6): 1 when a
  * season game moved a selected Australia to Asia, so its saves hold the body. */
 uint32_t rt_discipline_oceania_body(void);
