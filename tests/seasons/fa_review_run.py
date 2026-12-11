@@ -2,7 +2,8 @@
 """The FA's verdict at the end of World Cup qualifying (issue 282).
 
 Usage:
-    python3 tests/seasons/fa_review_run.py <cm0102_recomp> <game folder> --save <in.sav> --keep <folder> [--days 60]
+    python3 tests/seasons/fa_review_run.py <cm0102_recomp> <game folder> --save <in.sav> --keep <folder> [--days 150]
+        [--keep-faults]
     python3 tests/seasons/fa_review_run.py --log <stderr.txt>
 
 When a World Cup qualifying section ends, record_season_honours 0x90fbe0 (vtable slot 12 of all six qualifying
@@ -11,15 +12,22 @@ every entrant. The review reads the section's grade (vtable +0x74) against the F
 moves the FA confidence; a low verdict queues the manager's departure. RECOMP_FA_REVIEW_LOG=1 prints one line a review
 (win/original_faults.c). The run loads a save made on holiday before the end of a South American section of a World
 Cup of 48 teams (the suggested save: cp-2025.sav of the turbo 6 chain of the 0.8.3 final checks,
-run-logs/release-0.8.3/final1/tfmt/ckpt, July 2025; the section ends on day 251), plays --days game days and checks
-the South American lines:
+run-logs/release-0.8.3/final1/tfmt/ckpt, July 2025; the South American section ends on day 251, the African on day
+286, the Asian on day 296), plays --days game days and checks the lines of three sections:
     - every nation placed 1st to 7th (Comp_Stats 0x13: the 6 direct places and the tournament place of 2026) gets a
       grade of 0 or more, and every nation placed 8th or lower a grade of 0 or less. The original's bound counts
       places below 6 - exempt (0x92164e, 0x9216a2), the 4 direct places of 2002 and the play-off place, so the 6th
       of 2026 was graded as out (fault F-row of issue 282)
-    - at least one South American review line, no message box, and the program ends with code 0
+    - Africa (group fa_verdicts of original_faults.c): a favourite (expectation -2) that wins its group (place code
+      1) gets grade 0. The original 0x911ba0 gives a favourite -1 always
+    - Asia (group fa_verdicts), in the campaigns of 2026 and 2030 (reviews of 2025 and 2029: 4 direct places in each
+      final group): a nation with place code 4, 5 or 7 (1st to 4th of a final group, set_club_progress 0x914730)
+      gets a grade of 0 or more, and 1 when it was not the favourite (expectation -3: grade 0 sets the confidence to
+      3500). The original 0x920260 counts only code 1
+    - at least one review line of each of the three sections, no message box, and the program ends with code 0
 --log reads an existing log and checks it the same way. The log of a build before the fix
-(run-logs/fix-282/r5-2025-log/stderr.txt) must fail: that is the proof that the check finds the fault.
+(run-logs/fix-282/r5-2025-log/stderr.txt) must fail, and so must a run with --keep-faults
+(RECOMP_ORIGINAL_FAULTS=keep:fa_verdicts) for Africa and Asia: that is the proof that the check finds the faults.
 """
 import os
 import re
@@ -31,16 +39,28 @@ sys.path.insert(0, HERE)
 LINE = re.compile(r"fa review: (.*), comp (\d+) \(vtable (\S+)\), day (\d+) of (\d+), expectation (-?\d+), grade "
                   r"(-?\d+), stats (\d+) (\d+) (\d+) (\d+), queued (-?\d+), confidence (-?\d+) -> (-?\d+)")
 SOUTH_AMERICA = "0x970e2c"
+AFRICA = "0x970ad0"
+ASIA = "0x970b70"
 PLACES = 7          # 6 direct and the tournament place, with no host
 
 
 def check_log(path):
-    fails, seen = [], 0
+    fails, seen = [], {SOUTH_AMERICA: 0, AFRICA: 0, ASIA: 0}
     for line in open(path, encoding="latin-1"):
         m = LINE.search(line)
-        if not m or m.group(3) != SOUTH_AMERICA:
+        if not m or m.group(3) not in seen:
             continue
-        seen += 1
+        seen[m.group(3)] += 1
+        team, grade, expect, place = m.group(1), int(m.group(7)), int(m.group(6)), int(m.group(9))
+        if m.group(3) == AFRICA:
+            if expect == -2 and place == 1 and grade not in (0, 99):
+                fails.append(f"Africa: {team}, the favourite, won its group and has grade {grade}")
+            continue
+        if m.group(3) == ASIA:
+            if int(m.group(5)) in (2025, 2029) and place in (4, 5, 7) and grade != 99 and grade < (expect == -3):
+                fails.append(f"Asia: {team} ended in the direct places of a final group (code {place}) and has "
+                             f"grade {grade}")
+            continue
         team, grade, place = m.group(1), int(m.group(7)), int(m.group(9))
         print(f"  {team}: place {place}, grade {grade}, confidence {m.group(13)} -> {m.group(14)}")
         if grade == 99:
@@ -51,8 +71,9 @@ def check_log(path):
             fails.append(f"{team} placed {place} (out) has grade {grade}")
         if place in (6, 7) and grade == 0 and int(m.group(6)) == -3 and int(m.group(14)) == 3500:
             fails.append(f"{team} placed {place} was graded as out (confidence set to 3500)")
-    if not seen:
-        fails.append("no South American review line")
+    for vtable, name in ((SOUTH_AMERICA, "South American"), (AFRICA, "African"), (ASIA, "Asian")):
+        if not seen[vtable]:
+            fails.append(f"no {name} review line")
     return fails
 
 
@@ -60,8 +81,10 @@ def run(argv):
     import soak_run
     program, game = os.path.abspath(argv[0]), os.path.abspath(argv[1])
     save, keep = os.path.abspath(soak_run.arg(argv, "--save")), os.path.abspath(soak_run.arg(argv, "--keep"))
-    days = int(soak_run.arg(argv, "--days", 60))
+    days = int(soak_run.arg(argv, "--days", 150))
     os.environ["RECOMP_FA_REVIEW_LOG"] = "1"
+    if "--keep-faults" in argv:
+        os.environ["RECOMP_ORIGINAL_FAULTS"] = "keep:fa_verdicts"
     o = {"program": program, "game": game, "rules": "on", "database": None, "last": 2099, "seed": 1, "timeout": 5400}
     work = os.path.join(keep, "fa_review")
     code, took, box = soak_run.load_leg(o, work, save, days)

@@ -456,6 +456,21 @@ void rt_wcq26_asia_format(uint32_t self)
     if (rd8(g_mem, self + 0xeeu)) wr8(g_mem, self + 0xeeu, 0);     /* the shape of no host, as slice 27's A1 */
 }
 
+/* Issue 282 (original_faults.c, group fa_verdicts): 1 when the team ends within the direct places of an Asian
+ * final group (stage 9 or 10; the first status count, League +0xbe, which 0x91377f and 0x9139c0 write), 0 when it
+ * ends below them, -1 when it played in neither. Any shape: the original's and the gate's. */
+int season_asia_final_direct(uint32_t comp, uint32_t team)
+{
+    for (int g = 9; g <= 10; g++) {
+        uint32_t st = stage_of(comp, g);
+        if (!st) continue;
+        int teams = (int16_t)rd16(g_mem, st + F_TEAMS), direct = rd8(g_mem, st + 0xbeu);
+        for (int pos = 0; pos < teams && pos < 64; pos++)
+            if (table_club(st, pos) == team) return pos < direct;
+    }
+    return -1;
+}
+
 /* ---- The AFC and OFC pools: every host out ---- */
 
 /* The pool builders of Asia 0x913f60 and Oceania 0x91fa80 (thiscall (), from the ctor and start_new_season) count
