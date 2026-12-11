@@ -23,10 +23,32 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
     return v[step] + random(v[step + 1] - v[step] + 1);
 }
 
+/* Long game repair. Positioning is stored relative to CA, as 17 other attributes are, so the repair works on
+ * d = Positioning - reference, the reference being the mean of 13 of those others (REPAIR_REFERENCE). The spread of d
+ * by group in a new game (every player of the test game start.sav, July 2001, English leagues: 701 keepers, 3,101
+ * defenders, 3,412 others; docs/research/2026-12-11-long-game-goals.md). The lowest value, each twentieth, the
+ * highest. */
+static const int16_t repair_spread[3][STEPS + 1] = {
+    {-59, -9, -5, 0, 3, 5, 7, 10, 12, 14, 16, 18, 21, 23, 26, 29, 33, 36, 42, 61, 121},
+    {-53, -27, -21, -16, -13, -10, -7, -5, -2, 0, 3, 5, 7, 10, 13, 16, 20, 28, 44, 59, 107},
+    {-65, -34, -29, -25, -22, -19, -17, -15, -13, -11, -9, -7, -5, -3, -1, 2, 5, 9, 15, 45, 111},
+};
+
+const uint8_t repair_reference[REPAIR_REFERENCE] = {
+    0x1e, 0x23, 0x24, 0x26, 0x27, 0x2b, 0x31, 0x32, 0x33, 0x37, 0x38, 0x3e, 0x43,
+};
+
+int positioning_reference(const int8_t *values)
+{
+    int sum = 0;
+    for (int i = 0; i < REPAIR_REFERENCE; i++) sum += values[i];
+    return sum / REPAIR_REFERENCE;                  /* toward zero */
+}
+
 int positioning_repair_value(int group, int rank, int count)
 {
     if (group < 0 || group > 2 || count <= 0 || rank < 0 || rank >= count) return 0;
-    const int8_t *v = spread[group];
+    const int16_t *v = repair_spread[group];
     /* The middle of rank's share of the group, on the 20 steps of the spread: (2 rank + 1) / (2 count) x 20. */
     long num = (2L * rank + 1) * STEPS, den = 2L * count;
     int step = (int)(num / den);

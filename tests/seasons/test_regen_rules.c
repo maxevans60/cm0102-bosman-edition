@@ -37,18 +37,21 @@ int main(void)
     expect(regen_positioning_group(20, 20, 20, 20), 0, "group of a keeper");
     expect(regen_positioning_group(1, 1, 15, 1), 1, "group of a defender");
     expect(regen_positioning_group(14, 14, 14, 14), 2, "group of the others");
-    expect(positioning_repair_value(1, 0, 1), -13, "defender, the only one: the middle step");
-    expect(positioning_repair_value(1, 0, 2000), -80, "defender, lowest of many");
-    expect(positioning_repair_value(1, 1999, 2000), 112, "defender, highest of many");
-    expect(positioning_repair_value(0, 999, 2000), -18, "keeper, middle: step 9.995 of the spread");
+    expect(positioning_repair_value(1, 0, 1), 3, "defender, the only one: the middle step");
+    expect(positioning_repair_value(1, 0, 2000), -53, "defender, lowest of many");
+    expect(positioning_repair_value(1, 1999, 2000), 106, "defender, highest of many: 59 + 48 x 0.995");
+    expect(positioning_repair_value(0, 999, 2000), 15, "keeper, middle: step 9.995 of the spread");
     expect(positioning_repair_value(2, 0, 0), 0, "no players");
     expect(positioning_repair_value(3, 0, 1), 0, "no such group");
-    int last = -128, order = 1;
+    int last = -1000, order = 1;
     for (int r = 0; r < 5000; r++) {
         int v = positioning_repair_value(1, r, 5000);
-        order &= v >= last && v >= -80 && v <= 113;
+        order &= v >= last && v >= -53 && v <= 107;
         last = v;
     }
+    int8_t ref[REPAIR_REFERENCE] = {-13, -13, -13, -13, -13, -13, -13, -13, -13, -13, -13, -13, 0};
+    expect(positioning_reference(ref), -12, "reference: the mean toward zero");
+    expect(repair_reference[0] == 0x1e && repair_reference[12] == 0x43, 1, "reference: Anticipation to Vision");
     expect(order, 1, "repair keeps the order and the spread");
     /* The means of the 2001 data are -14.9, -10.0 and -26.3. */
     int m = mean(20, 1);
