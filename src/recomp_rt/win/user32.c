@@ -25,6 +25,7 @@
 #include "winscale.h"
 #include "press_hold.h"
 #include "work_pump.h"
+#include "frame.h"
 #include "net_core.h"
 #include "invite.h"
 
@@ -481,20 +482,7 @@ static int draw_frame(void)
     uint32_t px = win_primary_pixels();
     if (!renderer || !px) return 0;
     SDL_UpdateTexture(texture, NULL, g_mem + px, (int)rt_screen_w * 2);
-    if (work && !SDL_SetRenderTarget(renderer, work)) {
-        /* The target has the size of the work texture and scale 1; SDL gives back the window's view after. */
-        SDL_RenderCopy(renderer, texture, NULL, NULL);
-        SDL_RenderSetScale(renderer, (float)work_k, (float)work_k);
-        names_draw(renderer);
-        SDL_SetRenderTarget(renderer, NULL);
-        SDL_RenderClear(renderer);
-        SDL_RenderCopy(renderer, work, NULL, NULL);
-    } else {
-        if (work) SDL_SetTextureScaleMode(texture, SDL_ScaleModeLinear);   /* the target failed: no uneven letters */
-        SDL_RenderClear(renderer);
-        SDL_RenderCopy(renderer, texture, NULL, NULL);
-        names_draw(renderer);
-    }
+    frame_draw(renderer, texture, work, work_k, names_draw);
     return 1;
 }
 
