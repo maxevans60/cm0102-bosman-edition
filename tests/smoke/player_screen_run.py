@@ -65,9 +65,9 @@ STEPS = {
 SEARCH_STEPS = ["1000 click 45 165", "4000 click 190 302", "wait screen:0x808690", "3000 click 250 269",
                 "6000 dump {d}/other.bmp", "7000 quit"]
 # The run box (classic): the Bosman Edition Options box from the side bar drop-down Game Options, its Squads tab, then
-# Hidden attributes: Column (row 4, the third of three choices) and Ability: On (row 7). Rows: y = 192 + 35 * row.
+# Hidden attributes: Column (row 5, the third of three choices) and Ability: On (row 8). Rows: y = 192 + 35 * row.
 BOX_STEPS = ["1000 click 45 344", "2500 click 175 417", "4500 click 375 155", "6000 dump {d}/box.bmp",
-             "7000 click 520 332", "8500 click 386 437", "10000 dump {d}/box-on.bmp", "11000 click 444 524",
+             "7000 click 520 367", "8500 click 386 472", "10000 dump {d}/box-on.bmp", "11000 click 444 524",
              "13000 quit"]
 # name: (options, the save with the rule no_attribute_masking on, steps); steps None plays STEPS and DAYS game days.
 SEARCH = [("full_player_search", "on")]

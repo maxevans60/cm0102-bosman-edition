@@ -230,6 +230,20 @@ int main(void)
     CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "off") == 1 && options_enum(OPT_ATTRIBUTE_COLOURS) == ATTRIBUTE_COLOURS_OFF);
     CHECK(options_set(OPT_ATTRIBUTE_COLOURS, "rainbow") == 0);
 
+    /* 5a0. star_style (0.8.5, issue 249): the default is the yellow star, asterisk reads, a bad word gives star, and
+     * the file gets the line with its comment. */
+    put("star_players = on\n");
+    options_load(path);
+    CHECK(options_enum(OPT_STAR_STYLE) == STAR_STYLE_STAR);
+    CHECK(strstr(get(), "# star_style = ") && strstr(get(), "star_style = star\n"));
+    put("star_style = Asterisk\n");
+    options_load(path);
+    CHECK(options_enum(OPT_STAR_STYLE) == STAR_STYLE_ASTERISK);
+    put("star_style = moon\n");
+    options_load(path);
+    CHECK(options_enum(OPT_STAR_STYLE) == STAR_STYLE_STAR);
+    CHECK(options_set(OPT_STAR_STYLE, "asterisk") == 1 && strstr(get(), "star_style = asterisk\n"));
+
     /* 5a1. hidden_attributes (0.8.4, issue 232): a switch up to 0.8.3, so an old on is page and an old off is off; the
      * new words read, a bad word gives off, and options_set writes page for on. show_ability (issue 231) is a switch,
      * and the file gets the comment line of both. */
@@ -450,6 +464,8 @@ int main(void)
             CHECK(options_set(oid, "huge") == 0 && options_enum(oid) == TEXT_LARGE);   /* a bad word changes nothing */
         } else if (!strcmp(options_name(oid), "card_icons")) {
             CHECK(options_set(oid, "small") == 1 && options_enum(oid) == CARDS_SMALL);
+        } else if (!strcmp(options_name(oid), "star_style")) {
+            CHECK(options_set(oid, "asterisk") == 1 && options_enum(oid) == STAR_STYLE_ASTERISK);
         } else if (!strcmp(options_name(oid), "squad_columns")) {
             CHECK(options_set(oid, "three") == 1 && options_enum(oid) == SQUAD_THREE_COLUMNS);
         } else {

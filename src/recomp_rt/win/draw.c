@@ -150,3 +150,24 @@ void draw_star(const DrawTarget *t, int cx, int cy, int r, int fill, uint16_t co
         draw_polygon(&left, xy, 10, colour, 256);
     }
 }
+
+/* The original's "*" in the font of the squad list, read from its pixels: '#' full colour, '+' half. */
+static const char *const asterisk_shape[6] = {"..++..", "+.++..", "######", ".+##+.", ".####.", "+#..#+"};
+
+int draw_asterisk_after(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t ink)
+{
+    int last = -1;
+    for (int x = x1 < 0 ? 0 : x1; x <= x2 && x < t->w && (last < 0 || x - last <= 12); x++)
+        for (int y = y1 < 0 ? 0 : y1; y <= y2 && y < t->h; y++) {
+            uint16_t p;
+            memcpy(&p, t->pixels + (uint32_t)y * t->pitch + (uint32_t)x * 2, 2);
+            if (p == ink) { last = x; break; }
+        }
+    if (last < 0) return -1;
+    int left = last + 3 > x2 - 5 ? x2 - 5 : last + 3, top = (y1 + y2) / 2 - 6;
+    for (int row = 0; row < 6; row++)
+        for (int col = 0; col < 6; col++)
+            if (asterisk_shape[row][col] != '.')
+                draw_pixel(t, left + col, top + row, (uint16_t)(ink ^ 0x20), asterisk_shape[row][col] == '#' ? 256 : 128);
+    return left;
+}

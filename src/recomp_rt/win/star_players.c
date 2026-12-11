@@ -13,6 +13,16 @@
  * availability test, which allocate on the game's heap. star_rank.h takes the three with the highest
  * rating, a tie to the lower staff address.
  *
+ * Option star_style (0.8.5, issue 249): star (default) is the yellow star. asterisk marks the names as the
+ * original marks the three best players of a club that no human manages: a "*" after the name, in white
+ * [0xae31a2] where the name would have the normal grey [0xae3184] (0x45ba4c to 0x45ba66). The original skips
+ * this for a human's club, by 0x600a50(club, 0, 1, 0, 0) (0x45b822): only there does the runtime mark. The
+ * runtime does not add the "*" to the text: the game keeps the picture of each character that it draws from the
+ * first draw on (0x5b1ba0, allocations at 0x5b1c52 and 0x5b1ee9), so a "*" of its own moves the game's
+ * memory (measured, widescreen). The runtime draws the "*" on the draw surface after the name, as it draws the
+ * star. Another colour of a name (on loan, foreign player) stays, and the "*" has that colour. A club that no
+ * human manages keeps the original's own "*" and gets no yellow star in this style.
+ *
  * Display only: the runtime changes no game record and no text of the list. It draws the star on the
  * game's draw surface after the game draws the name widget (views_widget_drawn, as the stars of Best XI).
  * The ranking runs once for each build of the list, at its first name. A mark is the display, the widget
@@ -48,6 +58,9 @@ extern const uint32_t rt_site_squad_name;
 #define YELLOW 0xaebdecu            /* u16: the yellow of the original's texts */
 #define CLUBS 0xae23b4u             /* pointer to the club records */
 #define CLUB_SIZE 0x245u
+#define IS_HUMAN_CLUB 0x600a50u     /* cdecl (club, ignore holiday, quick, manager, any): no writes */
+#define NAME_COLOUR 0xae3184u       /* u16: the grey of a name */
+#define WHITE 0xae31a2u             /* u16: the white of the original's best three names */
 #define PROFILE_ID 0x7d7u           /* a name button: a staff profile (foreign.c) */
 #define PROFILE_ID_2 0x7dcu
 #define SQUAD_BUILD 0x454900u       /* the build of the club screen node (pushed at 0x453e2c, 0x454444): [top node] */
@@ -86,6 +99,29 @@ static struct {
 } cache;
 
 static StarMarks marks;
+static uint16_t next_ink;           /* asterisk style: the colour of the name being made */
+static uint16_t ink[1024];          /* asterisk style: the colour of a marked name, by its widget number */
+
+/* The squad list's own test of a club that gets no "*" from the original (0x45b822). */
+static int human_club(uint32_t club)
+{
+    uint32_t a[5] = {club, 0, 1, 0, 0};
+    Cpu saved = cpu;
+    uint32_t r = rt_callback(IS_HUMAN_CLUB, 5, a);
+    cpu = saved;
+    return r != 0;
+}
+
+/* White in place of the grey of the name that the cell button is about to make, as the original gives its own
+ * three best names (0x45ba4c to 0x45ba66). Returns the colour that the name gets. */
+static uint16_t white_name(void)
+{
+    uint16_t colour = (uint16_t)rt_arg(7);
+    if (colour != rd16(g_mem, NAME_COLOUR)) return colour;
+    colour = rd16(g_mem, WHITE);
+    wr32(g_mem, cpu.esp + 4 + 7 * 4, colour);
+    return colour;
+}
 
 /* The three best players of the club's squad for the manager who has the turn: 0 where none. */
 static void rank(uint32_t club, uint32_t out[STAR_COUNT])
@@ -115,8 +151,8 @@ void star_players_forget(uint32_t display)
 }
 
 /* Called by the cell button wrap (assistant.c) before the original: (area, column, row, style, colour,
- * text_flags, font, text_colour, text, id, data). Returns the staff record of a name that gets a star, else
- * 0. The squad's club is the caller's [esp + 0x14] (0x45ba24), 11 arguments above it (foreign.c). */
+ * text_flags, font, text_colour, text, id, data). Returns the staff record of a name that gets a star or a
+ * "*", else 0. The squad's club is the caller's [esp + 0x14] (0x45ba24), 11 arguments above it (foreign.c). */
 uint32_t star_players_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_squad_name || !options_bool(OPT_STAR_PLAYERS)) return 0;
@@ -132,13 +168,21 @@ uint32_t star_players_before(void)
                     cache.star[0] ? rd32(g_mem, cache.star[0]) : 0, cache.star[1] ? rd32(g_mem, cache.star[1]) : 0,
                     cache.star[2] ? rd32(g_mem, cache.star[2]) : 0);
     }
-    return is_star(person) ? person : 0;
+    if (!is_star(person)) return 0;
+    if (options_enum(OPT_STAR_STYLE) == STAR_STYLE_ASTERISK) {
+        if (!human_club(club)) return 0;
+        next_ink = white_name();
+        if (getenv("RECOMP_STAR_LOG") && rt_arg(8))
+            fprintf(stderr, "recomp: star asterisk staff %u %s\n", rd32(g_mem, person), (const char *)g_mem + rt_arg(8));
+    }
+    return person;
 }
 
 /* After the original: widget is the number of the name widget that star_players_before marked. */
 void star_players_made(int widget, uint32_t person)
 {
     if (!person || widget < 0) return;
+    ink[widget & 1023] = next_ink;
     star_marks_add(&marks, rd32(g_mem, DISPLAYS + player_slot_offset()), widget, person);
 }
 
@@ -148,13 +192,14 @@ void star_players_widget_drawn(uint32_t w)
     if (!marks.n || rd32(g_mem, NO_DRAW) || !options_bool(OPT_STAR_PLAYERS)) return;
     uint32_t node = rd32(g_mem, TOP_NODE);
     if (!node || rd32(g_mem, node) != SQUAD_BUILD || node_slot(4) != SQUAD_TAB) return;
-    int mark = 0;
+    int mark = 0, widget = 0;
     for (int i = 0; i < marks.n && !mark; i++) {
         uint32_t first = marks.m[i].display + WIDGETS;
         if (w < first || (w - first) % WIDGET_SIZE || (int)((w - first) / WIDGET_SIZE) != marks.m[i].widget) continue;
         int id = (int16_t)rd16(g_mem, w + WIDGET_ID);
         mark = (id == (int)PROFILE_ID || id == (int)PROFILE_ID_2) &&
                star_marks_has(&marks, marks.m[i].display, marks.m[i].widget, rd32(g_mem, w + WIDGET_DATA));
+        widget = marks.m[i].widget;
     }
     if (!mark) return;
     uint32_t surface = rd32(g_mem, DRAW_SURFACE);
@@ -163,6 +208,10 @@ void star_players_widget_drawn(uint32_t w)
                     (int)rd32(g_mem, surface + 0xc)};
     int x1 = (int32_t)rd32(g_mem, w + 0x10), y1 = (int32_t)rd32(g_mem, w + 0x14);
     int x2 = (int32_t)rd32(g_mem, w + 0x18), y2 = (int32_t)rd32(g_mem, w + 0x1c);
+    if (options_enum(OPT_STAR_STYLE) == STAR_STYLE_ASTERISK) {
+        draw_asterisk_after(&t, x1, y1, x2, y2, ink[widget & 1023]);
+        return;
+    }
     int h = y2 - y1 + 1, r = (h - 2) / 2;
     if (r < 3 || x2 - x1 < 4 * r) return;
     draw_star(&t, x2 - r - 2, y1 + h / 2, r, 2, rd16(g_mem, YELLOW), rd16(g_mem, YELLOW));

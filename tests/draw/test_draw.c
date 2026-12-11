@@ -96,11 +96,35 @@ static void pitch(void)
     CHECK(count(DRAW_PITCH_STRIPE) > 0);
 }
 
+/* The "*" after a drawn name (star_style = asterisk): 3 columns after the last pixel of the name's colour. */
+static void asterisk(void)
+{
+    clear();
+    draw_line(&target, 10, 10, 10, 24, 0xffff);    /* the "name": ink up to column 20 */
+    draw_line(&target, 20, 10, 20, 24, 0xffff);
+    draw_pixel(&target, 50, 15, 0xffff, 256);      /* a bright pixel of the background, after a wide gap */
+    CHECK(draw_asterisk_after(&target, 2, 8, 60, 28, 0xffff) == 23);
+    CHECK(buffer[14][23] == 0xffdf && buffer[14][28] == 0xffdf);     /* the full row, one green step off the ink */
+    CHECK(count(0xffff) == 31);                    /* no new pixel of the ink: a second draw finds the same end */
+    CHECK(draw_asterisk_after(&target, 2, 8, 60, 28, 0xffff) == 23);
+
+    clear();                                       /* a name up to the end of its cell: the "*" stays inside */
+    draw_line(&target, 4, 10, 30, 10, 0x1234);
+    CHECK(draw_asterisk_after(&target, 2, 8, 31, 28, 0x1234) == 26);
+    for (int y = 0; y < H; y++)
+        for (int x = 32; x < W; x++) CHECK(buffer[y][x] == 0);
+
+    clear();                                       /* no pixel of the name: nothing */
+    CHECK(draw_asterisk_after(&target, 2, 8, 60, 28, 0xffff) == -1);
+    CHECK(count(0) == W * H);
+}
+
 int main(void)
 {
     lines();
     polygons();
     pitch();
+    asterisk();
     if (failures) {
         fprintf(stderr, "draw: %d checks failed\n", failures);
         return 1;
