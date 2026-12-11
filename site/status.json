@@ -4428,6 +4428,19 @@
   {
    "fixed_in": "0.8.5",
    "found": "2026-12-11",
+   "id": "F519",
+   "issues": [
+    256,
+    270
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The bars beside the picture could turn white or another colour after the mouse passed over a name.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
    "id": "F520",
    "issues": [
     277
@@ -4512,7 +4525,7 @@
    "release": "0.8.4"
   },
   {
-   "fixed": 1,
+   "fixed": 2,
    "release": "0.8.5"
   },
   {
@@ -4965,8 +4978,8 @@
   }
  ],
  "totals": {
-  "fixed": 360,
-  "found": 370,
+  "fixed": 361,
+  "found": 371,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0
