@@ -306,8 +306,6 @@ void seasons_db_scan_in(const char *game_dir, const char *save_dir, SeasonsList 
         if (db && dbfolders_valid(path) && s->extra_count < SEASONS_EXTRA_MAX) {
             SeasonsExtra *x = &s->extra[s->extra_count++];
             x->db = db;
-            x->folder[0] = 0;
-            x->data_set = 1;
             snprintf(x->value, sizeof x->value, "%s", sets[i]);
         }
     }
@@ -317,31 +315,21 @@ void seasons_db_scan_in(const char *game_dir, const char *save_dir, SeasonsList 
         char path[1100];
         if (!dbfolders_path(save_dir, names[i], path, sizeof path)) continue;
         const SeasonKnownDb *k = seasons_db_identify(path);
-        if (!k) {
-            if (out->custom_count < DBFOLDER_MAX) snprintf(out->custom[out->custom_count++], DBFOLDER_NAME, "%s", names[i]);
-            continue;
-        }
-        if (k->role == SEASONS_ROLE_NOT_SEASON || k->role == SEASONS_ROLE_OFFICIAL_BASE || k->season < SEASONS_FIRST ||
-            k->season >= SEASONS_FIRST + SEASONS_COUNT)
-            continue;
-        SeasonsEntry *s = &out->season[k->season - SEASONS_FIRST];
-        if (k->role == SEASONS_ROLE_SEASON) {
+        if (k && k->role == SEASONS_ROLE_NOT_SEASON) continue;
+        if (k && k->role == SEASONS_ROLE_SEASON) {
+            SeasonsEntry *s = &out->season[k->season - SEASONS_FIRST];
             /* A folder with the neutral name wins over a copy under another name. */
             if (s->status != SEASONS_UNPACKED || !strcmp(names[i], k->name)) {
                 s->status = SEASONS_UNPACKED;
                 snprintf(s->folder, sizeof s->folder, "%s", names[i]);
             }
-        } else if (s->extra_count < SEASONS_EXTRA_MAX) {
-            /* a copy of a data set that the game folder holds: by name, since 3.9.60 and 3.9.65 have two rows (the
-             * shipped files and the forum files, open item 230) and the identify cache keeps only the name */
-            int dup = 0;
-            for (int j = 0; j < s->extra_count; j++) dup |= !strcmp(s->extra[j].db->name, k->name);
-            if (dup) continue;
-            SeasonsExtra *x = &s->extra[s->extra_count++];
-            x->db = k;
-            x->data_set = 0;
-            snprintf(x->folder, DBFOLDER_NAME, "%s", names[i]);
-            snprintf(x->value, sizeof x->value, "folder:%s", names[i]);
+            continue;
+        }
+        /* An unknown database, or a known one that no season tile starts (an extra database, a copy of an
+         * official data set): the Custom tile lists it. */
+        if (out->custom_count < DBFOLDER_MAX) {
+            out->custom_db[out->custom_count] = k;
+            snprintf(out->custom[out->custom_count++], DBFOLDER_NAME, "%s", names[i]);
         }
     }
     for (int i = 0; i < SEASONS_COUNT; i++) {

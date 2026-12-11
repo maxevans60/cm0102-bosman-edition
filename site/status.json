@@ -4424,6 +4424,18 @@
    "status": "fixed",
    "summary": "A test script logged exit code 0 for a step that failed.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F520",
+   "issues": [
+    277
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A downloaded database copied into the Databases folder did not appear on the Choose Season screen.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4498,6 +4510,10 @@
   {
    "fixed": 6,
    "release": "0.8.4"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.5"
   },
   {
    "fixed": 5,
@@ -4949,8 +4965,8 @@
   }
  ],
  "totals": {
-  "fixed": 359,
-  "found": 369,
+  "fixed": 360,
+  "found": 370,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0

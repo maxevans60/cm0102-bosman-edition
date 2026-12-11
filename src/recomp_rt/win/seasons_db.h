@@ -34,7 +34,7 @@ typedef enum {
     SEASONS_ROLE_OFFICIAL_VERSION,  /* 3.9.60 and 3.9.65: other versions of the 2001/02 data */
     SEASONS_ROLE_OFFICIAL_BASE,     /* 3.9.68: the data of 2001/02 (and of old 2002/03 games) */
     SEASONS_ROLE_SEASON,            /* the database that a season uses */
-    SEASONS_ROLE_EXTRA,             /* an extra database of a season: shown as a version choice (Q252, Q257) */
+    SEASONS_ROLE_EXTRA,             /* an extra database of a season: listed on the Custom tile (issue 277) */
     SEASONS_ROLE_NOT_SEASON         /* the Empty database: no clubs, no game */
 } SeasonsRole;
 
@@ -72,10 +72,8 @@ typedef enum {
 } SeasonsStatus;
 
 typedef struct {
-    const SeasonKnownDb *db;        /* a known extra database, or an official data set for 2001/02 */
-    char folder[DBFOLDER_NAME];     /* its folder in Databases, whatever the player named it; "" for a data set */
-    int data_set;                   /* 1 for 3.9.60 or 3.9.65 of the game folder (Data-3.9.60, Data-3.9.65) */
-    char value[DBFOLDER_NAME + 8];  /* what the option database takes to start it: "3.9.60", "3.9.65" or "folder:<name>" */
+    const SeasonKnownDb *db;        /* an official data set of the game folder (Data-3.9.60, Data-3.9.65) */
+    char value[DBFOLDER_NAME + 8];  /* what the option database takes to start it: "3.9.60" or "3.9.65" */
 } SeasonsExtra;
 
 typedef struct {
@@ -86,19 +84,20 @@ typedef struct {
                                        official season 2001/02, NULL when no database exists */
     SeasonsStatus status;
     char folder[DBFOLDER_NAME];     /* with SEASONS_UNPACKED: the folder in Databases that holds it */
-    int extra_count;                /* known extra databases of this season in Databases (the
-                                       "extra version" rows; 3.9.60 and 3.9.65 too, when a folder holds them) */
+    int extra_count;                /* 2001/02 only: the data sets 3.9.60 and 3.9.65 of the game folder */
     SeasonsExtra extra[SEASONS_EXTRA_MAX];
 } SeasonsEntry;
 
 typedef struct {
     SeasonsEntry season[SEASONS_COUNT];     /* index = start year - SEASONS_FIRST */
-    int custom_count;                       /* folders of Databases that no known database matches (Q254) */
+    int custom_count;                       /* folders of Databases of the Custom tile (Q254, issue 277) */
     char custom[DBFOLDER_MAX][DBFOLDER_NAME];
+    const SeasonKnownDb *custom_db[DBFOLDER_MAX];   /* the known database of the folder (its season is the preset of
+                                                       the tile), or NULL for unknown content */
 } SeasonsList;
 
 /* The known database of a folder by the sizes and SHA-256 of its club.dat and staff.dat (Q271), or NULL when
- * the folder is a Custom database: unknown content, an edited database, or a missing file. The name of the
+ * the folder has unknown content, an edited database or a missing file. The name of the
  * folder and index.dat play no part. The result is cached per folder by file sizes and modification times,
  * so the hash of a 45 MB database runs once. */
 const SeasonKnownDb *seasons_db_identify(const char *folder);
@@ -112,9 +111,8 @@ const SeasonKnownDb *seasons_db_for_season(int start_year);
 
 /* Fills the list from the game folder and the Databases folder. The versions of 2001/02 (season[0].extra) are
  * the data sets 3.9.60 and 3.9.65 of the game folder (when Data-3.9.60 and Data-3.9.65 hold the 20 data files;
- * the default 3.9.68 is the season's own database), then the known databases of 2001/02 in Databases. So the
- * screen gets every version from this one call, and each entry has the option value to start it. Folders of Databases that hold the Empty
- * database are in neither the versions nor the Custom list. */
+ * the default 3.9.68 is the season's own database). A folder of Databases that holds a season database marks that
+ * season's tile as unpacked. Every other folder is in the Custom list, except the Empty database. */
 void seasons_db_scan(SeasonsList *out);
 void seasons_db_scan_in(const char *game_dir, const char *save_dir, SeasonsList *out);
 

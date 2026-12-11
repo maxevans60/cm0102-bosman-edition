@@ -279,7 +279,7 @@ An Update Team database that is not a season database, such as an April or SIM v
 _Avoid_: more versions, alternative database
 
 **Custom database**:
-A database folder that the player adds and that is not a known Update Team database. The player names its season.
+A database folder that the player adds and that no season tile starts: unknown content, an extra Update Team database or a copy of an official data set. The player names its season. An extra database has the season of its data preset and cannot start before it. A copy of an official data set stays in 2001/02.
 _Avoid_: own data, mod database
 
 **Update Team**:

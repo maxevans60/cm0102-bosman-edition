@@ -23,7 +23,7 @@
  *
  * At each build the season of the next new game comes again from the options database and season
  * (season_screen_year), so an old settings file with database = 3.9.60, 3.9.65 or folder:<name> starts that
- * data set, in the season of that data. The test variable RECOMP_START_SEASON (season.c) wins over them.
+ * data set, in the season of that data or the later one of the Custom tile. The test variable RECOMP_START_SEASON (season.c) wins over them.
  *
  * The lines change no game state: a saved game loads with its own season and data set. The top row's items,
  * the Extras items and their texts are in runtime memory (win_static_alloc), not in the game's heap.
