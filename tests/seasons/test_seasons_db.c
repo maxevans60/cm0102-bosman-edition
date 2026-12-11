@@ -324,7 +324,7 @@ static void test_prepare_without_zip(void)
     path_of(ds, sizeof ds, game, "Data-3.9.65");     /* an incomplete set does not count */
     mkdir(ds, 0755);
     seasons_db_scan_in(game, save, list);
-    CHECK(list->season[0].extra_count == 1 && list->season[0].extra[0].data_set &&
+    CHECK(list->season[0].extra_count == 1 &&
           !strcmp(list->season[0].extra[0].value, "3.9.60") && !strcmp(list->season[0].extra[0].db->name, "3.9.60"));
     free(list);
 }
@@ -377,7 +377,8 @@ int main(int argc, char **argv)
                 for (int k = 0; k < s->extra_count; k++) printf("%s%s", k ? "," : "", s->extra[k].db->name);
                 printf("\n");
             }
-            for (int i = 0; i < list->custom_count; i++) printf("custom %s\n", list->custom[i]);
+            for (int i = 0; i < list->custom_count; i++)
+                printf("custom %s\t%d\n", list->custom[i], list->custom_db[i] ? list->custom_db[i]->season : 0);
             free(list);
             return 0;
         }

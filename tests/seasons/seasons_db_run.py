@@ -6,11 +6,13 @@ Usage:
         [--databases <folder of unpacked databases>] [--own-dbs <folder of our own source zips>]
 
 <seasons_db_test> is the test program that ctest builds (build/seasons_db_test). <folder of source zips> is
-test-fixtures/databases/zips. With --databases (test-fixtures/databases) the run also checks the version
-list: a known extra version in Databases shows on its season, and a folder of unknown content shows as Custom.
+test-fixtures/databases/zips. With --databases (test-fixtures/databases) the run also checks the Custom list
+(issue 277): a known database that no season tile starts shows as Custom with the season of its row, a folder of
+unknown content shows as Custom with no season, and the Empty database does not show.
 With --own-dbs (the folder of the release input --own-dbs, which holds Summer 2002.zip) the run also checks the
 2002/03 tile (Summer 2002 spec, slice 4): its zip shows as in the download with no other version, the first pick
-unpacks Summer 2002, and a copy of the 3.9.68 data in Databases is no version of 2002/03 (Q417).
+unpacks Summer 2002, and a copy of the 3.9.68 data in Databases is no version of 2002/03 (Q417) and shows as
+Custom 2001/02.
 
 The run makes two season zips with tools/release/make_season_zips.py (October 2003 and September 2012) in a
 new folder, and checks:
@@ -86,10 +88,11 @@ def prepare(tool, game, save, year):
 def scan(tool, game, save):
     out, _ = run(tool, "scan", game, save)
     rows = {}
-    custom = []
+    custom = {}                     # folder name -> the season of its row, 0 for an unknown database
     for line in out.splitlines():
         if line.startswith("custom "):
-            custom.append(line[7:])
+            name, year = line[7:].rsplit("\t", 1)
+            custom[name] = int(year)
             continue
         label, rest = line.split(" ", 1)
         status = int(rest.split("status=")[1].split(" ")[0])
@@ -336,13 +339,13 @@ def main(argv):
         status, name, unpacked, err = prepare(tool, game, save, 2003)
         check(status == PREPARE["OK"] and name == "My own copy" and unpacked == 0, f"a renamed folder counts as the season database ({name!r})")
         rows, custom = scan(tool, game, save)
-        check(rows["2003/04"][0] == STATUS["UNPACKED"] and custom == [], "scan: the renamed folder is not Custom")
+        check(rows["2003/04"][0] == STATUS["UNPACKED"] and custom == {}, "scan: the renamed folder is not Custom")
         with open(os.path.join(moved, "club.dat"), "ab") as f:
             f.write(b"\0")
         out, _ = run(tool, "identify", moved)
         check(out == "custom", "an edited club.dat makes the folder Custom")
         rows, custom = scan(tool, game, save)
-        check(custom == ["My own copy"] and rows["2003/04"][0] == STATUS["IN_DOWNLOAD"], "scan: the edited folder is listed as Custom")
+        check(custom == {"My own copy": 0} and rows["2003/04"][0] == STATUS["IN_DOWNLOAD"], "scan: the edited folder is listed as Custom")
 
         # 6. a folder with the season's name but other data is never replaced
         shutil.copytree(moved, os.path.join(save, "Databases", "October 2003"))
@@ -402,8 +405,8 @@ def main(argv):
             base = os.path.join(save, "Databases", "Plain 3.9.68")
             shutil.copytree(plain, base)
             rows, custom = scan(tool, game, save)
-            check(rows["2002/03"] == (STATUS["IN_DOWNLOAD"], "") and "Plain 3.9.68" not in custom,
-                  f"scan: 2002/03 has Summer 2002 in the download and no other version ({rows['2002/03']})")
+            check(rows["2002/03"] == (STATUS["IN_DOWNLOAD"], "") and custom.get("Plain 3.9.68") == 2001,
+                  f"scan: 2002/03 has Summer 2002 in the download, the 3.9.68 copy is Custom 2001/02 ({rows['2002/03']})")
             status, name, unpacked, err = prepare(tool, game, save, 2002)
             check(status == PREPARE["OK"] and name == "Summer 2002" and unpacked == 1,
                   f"prepare 2002: Summer 2002 unpacked once ({status} {name!r} {err})")
@@ -417,17 +420,38 @@ def main(argv):
         else:
             print("note  no --own-dbs: the 2002/03 check is skipped")
 
-        # versions and Custom, with databases from the fixtures
+        # Custom, with databases from the fixtures (issue 277): a known database that no tile starts shows as a
+        # Custom folder with the season of its row
         if dbs:
-            extra_name = "February 2008"
-            src = os.path.join(dbs, extra_name)
-            if os.path.isdir(src):
-                shutil.copytree(src, os.path.join(save, "Databases", "Some other name"))
+            copies = (("March 2012 SIM", "March 2012", 2011), ("February 2008", "Some other name", 2007),
+                      ("Original 3.9.60 Swedish_fixed", "Old 3.9.60", 2001),
+                      ("Original 3.9.65 Swedish_fixed", "Old 3.9.65", 2001), ("EmptyDatabase", "Nothing", None))
+            before, _ = scan(tool, game, save)
+            for source, folder_name, year in copies:
+                src = os.path.join(dbs, source)
+                if not os.path.isdir(src):
+                    print(f"note  {src} is not there: its Custom check is skipped")
+                    continue
+                dest = os.path.join(save, "Databases", folder_name)
+                shutil.copytree(src, dest)
                 rows, custom = scan(tool, game, save)
-                check(rows["2007/08"][1] == extra_name, f"scan: {extra_name} shows as a version of 2007/08 ({rows['2007/08'][1]})")
-                check("Some other name" not in custom, "scan: a known extra version is not Custom")
-            else:
-                print(f"note  {src} is not there: version check skipped")
+                if year is None:
+                    check(folder_name not in custom, f"scan: the {source} is not listed")
+                else:
+                    check(custom.get(folder_name) == year,
+                          f"scan: a copy of {source} is Custom with the season {year} ({custom.get(folder_name)})")
+                check(rows == before, f"scan: the copy of {source} changes no season tile")
+                shutil.rmtree(dest)
+            edited = os.path.join(save, "Databases", "My own")
+            shutil.copytree(os.path.join(save, "Databases", "September 2012"), edited)
+            with open(os.path.join(edited, "staff.dat"), "ab") as f:
+                f.write(b"\0")
+            rows, custom = scan(tool, game, save)
+            check(custom.get("My own") == 0, f"scan: an unknown folder is Custom with no season ({custom.get('My own')})")
+            check(rows["2012/13"] == (STATUS["UNPACKED"], "") and "September 2012" not in custom,
+                  f"scan: a season database marks its tile as unpacked ({rows['2012/13']})")
+        else:
+            print("note  no --databases: the Custom checks are skipped")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("seasons_db_run: " + ("all checks passed" if not failures else f"{failures} checks failed"))

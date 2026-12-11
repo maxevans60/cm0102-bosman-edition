@@ -7,7 +7,9 @@
  * tile follows the seasons (Q254). Below the tiles the strip shows the chosen season, its database, its
  * credit and the start date. Each season has one database, the one of its tile (Q417, Max's play test of the
  * 0.6.0 preview): the version choice of Q252 and Q257 is gone. A line still links to the Update Team's
- * Databases forum at champman0102.co.uk (Q418). At the foot of the strip, the changing rules switch of the
+ * Databases forum at champman0102.co.uk (Q418). The Custom tile lists every folder of Databases that no
+ * season tile starts (issue 277): a known database there has the season of its data preset and cannot start
+ * before it. A copy of an official data set stays in 2001/02. At the foot of the strip, the changing rules switch of the
  * next new game (Q232, Q259; on Setup Game until Max's play test).
  *
  * The screen is a screen of the runtime on the game's own screen stack, as Team views (views.c): the
@@ -278,7 +280,7 @@ static int data_set_there(int i)
     if (!strcmp(data_sets[i].value, "3.9.68")) return 1;
     const SeasonsEntry *s = &list.season[0];
     for (int k = 0; k < s->extra_count; k++)
-        if (s->extra[k].data_set && !strcmp(s->extra[k].value, data_sets[i].value)) return 1;
+        if (!strcmp(s->extra[k].value, data_sets[i].value)) return 1;
     return 0;
 }
 
@@ -321,7 +323,10 @@ int season_screen_year(void)
     if (!exists) return 2001;                            /* files.c then loads 3.9.68 */
     if (!k) return opt;                                  /* a Custom database: the season the player named */
     if (k->role == SEASONS_ROLE_OFFICIAL_BASE) return official;
-    if (k->role == SEASONS_ROLE_SEASON || k->role == SEASONS_ROLE_EXTRA) return k->season;
+    if (k->role == SEASONS_ROLE_SEASON) return k->season;
+    /* An extra database of the Custom tile (issue 277): the season the player named, not before the season of its
+     * data. settings.txt without a choice holds 2001/02, so such a database starts in its own season. */
+    if (k->role == SEASONS_ROLE_EXTRA) return opt > k->season ? opt : k->season;
     return 2001;
 }
 
@@ -683,6 +688,33 @@ static const char *folder_fault_text(int fault)
                       : "Rename this folder: its name holds a tab or another control character.";
 }
 
+/* The preset season of a Custom folder: the season of its data when the database is known (issue 277), else 0.
+ * A known database cannot start before it. A copy of an official data set starts in that season only: the season
+ * code moves no birth dates of the official data (plan_for_folder, season_dates.c). */
+static int custom_preset(int folder)
+{
+    const SeasonKnownDb *k = folder < list.custom_count ? list.custom_db[folder] : NULL;
+    return k ? k->season : 0;
+}
+
+static int custom_first_year(int folder) { return custom_preset(folder) ? custom_preset(folder) : SEASONS_FIRST; }
+
+static int custom_folder(void) { return (int)(node_slot(2) % (uint32_t)(list.custom_count ? list.custom_count : 1)); }
+
+static int custom_last_year(int folder)
+{
+    const SeasonKnownDb *k = folder < list.custom_count ? list.custom_db[folder] : NULL;
+    return k && k->role != SEASONS_ROLE_EXTRA ? k->season : SEASONS_FIRST + SEASONS_COUNT - 1;
+}
+
+/* The season the Custom tile shows for this folder. */
+static int custom_year(int folder)
+{
+    int year = (int)node_slot(3);
+    if (year >= custom_first_year(folder) && year <= custom_last_year(folder)) return year;
+    return custom_preset(folder) ? custom_preset(folder) : 2026;
+}
+
 static void details_of(int sel, Details *d)
 {
     memset(d, 0, sizeof *d);
@@ -690,18 +722,20 @@ static void details_of(int sel, Details *d)
     d->ok = 1;
     if (sel == CUSTOM_TILE) {
         d->custom = 1;
-        d->year = (int)node_slot(3);
-        if (d->year < SEASONS_FIRST || d->year >= SEASONS_FIRST + SEASONS_COUNT) d->year = 2026;
+        int folder = custom_folder();
+        d->year = custom_year(folder);
         snprintf(d->big, sizeof d->big, "Custom");
         snprintf(d->decade, sizeof d->decade, "Season: %d/%02d", d->year, (d->year + 1) % 100);
         d->decade_rgb = pale_rgb;
         d->top_rgb = custom_bar;
-        int folder = (int)(node_slot(2) % (uint32_t)(list.custom_count ? list.custom_count : 1));
         if (list.custom_count) {
             dbfolders_label(list.custom[folder], d->db, sizeof d->db);
             int fault = folder_fault(list.custom[folder]);
+            const SeasonKnownDb *k = list.custom_db[folder];
             snprintf(d->credit, sizeof d->credit, "%s",
-                     fault ? folder_fault_text(fault) : "A folder in Databases. You name its season.");
+                     fault ? folder_fault_text(fault)
+                     : k   ? season_screen_credit(k->name)
+                           : "A folder in Databases. You name its season.");
             if (fault) d->ok = 0;
         } else {
             d->ok = 0;
@@ -764,9 +798,9 @@ static void custom_choices(const Details *d, int x, int y, int x2)
     int lw = text_w(f, "Season:") + 10, yw = text_w(f, a) + 16;
     plabel(x, y, x + lw, y + h, 1, f, pale_rgb, "Season:");
     x += lw;
-    pbutton(x, y, x + h, y + h, f, "<", CUSTOM_YEAR_ID, 0, d->year > SEASONS_FIRST);
+    pbutton(x, y, x + h, y + h, f, "<", CUSTOM_YEAR_ID, 0, d->year > custom_first_year(custom_folder()));
     plabel(x + h, y, x + h + yw, y + h, 0xc, f, yellow_rgb, a);
-    pbutton(x + h + yw, y, x + 2 * h + yw, y + h, f, ">", CUSTOM_YEAR_ID, 1, d->year < SEASONS_FIRST + SEASONS_COUNT - 1);
+    pbutton(x + h + yw, y, x + 2 * h + yw, y + h, f, ">", CUSTOM_YEAR_ID, 1, d->year < custom_last_year(custom_folder()));
     x += 2 * h + yw + 12;
     int nw = text_w(f, "Next folder") + 20;
     if (list.custom_count > 1 && x + nw <= x2) pbutton(x, y, x + nw, y + h, f, "Next folder", FOLDER_ID, 0, 1);
@@ -1009,9 +1043,9 @@ static int choose_apply(void)
     int year;
     if (sel == CUSTOM_TILE) {
         if (!list.custom_count) return 0;
-        year = (int)node_slot(3);
-        if (year < SEASONS_FIRST || year >= SEASONS_FIRST + SEASONS_COUNT) year = 2026;
-        const char *name = list.custom[node_slot(2) % (uint32_t)list.custom_count];
+        int folder = custom_folder();
+        year = custom_year(folder);
+        const char *name = list.custom[folder];
         if (folder_fault(name)) {
             snprintf(error_text, sizeof error_text, "%s", folder_fault_text(folder_fault(name)));
             return 0;
@@ -1099,11 +1133,16 @@ static void season_input(void)
             fprintf(stderr, "recomp: changing rules of the next new game: %s\n", rules_choice ? "on" : "off");
             r = REBUILD;
         } else if (id == FOLDER_ID) {
+            int was = custom_preset(custom_folder());
             set_slot(2, list.custom_count ? (node_slot(2) + 1) % (uint32_t)list.custom_count : 0);
+            /* A known database brings its season. After one, an unknown folder gets the usual 2026/27. */
+            int preset = custom_preset(custom_folder());
+            if (preset || was) set_slot(3, (uint32_t)(preset ? preset : 2026));
             r = REBUILD;
         } else if (id == CUSTOM_YEAR_ID) {
-            int year = (int)node_slot(3) + (data ? 1 : -1);
-            if (year >= SEASONS_FIRST && year < SEASONS_FIRST + SEASONS_COUNT) set_slot(3, (uint32_t)year);
+            int year = custom_year(custom_folder()) + (data ? 1 : -1);
+            if (year >= custom_first_year(custom_folder()) && year <= custom_last_year(custom_folder()))
+                set_slot(3, (uint32_t)year);
             r = REBUILD;
         } else if (id == LINK_ID) {
             fprintf(stderr, "recomp: choose season: open %s\n", LINK_URL);
@@ -1162,7 +1201,8 @@ void season_screen_open(void)
     set_slot(0, (uint32_t)tile_index + 1);
     set_slot(1, (uint32_t)data_set_first() + 1);
     set_slot(2, (uint32_t)folder);
-    set_slot(3, (uint32_t)(tile_index == CUSTOM_TILE ? year : 2026));
+    int preset = custom_preset(folder);
+    set_slot(3, (uint32_t)(tile_index == CUSTOM_TILE ? year : preset ? preset : 2026));
     set_slot(4, 0);
     set_slot(5, 0);
     handled_press = win_press_count();          /* the press that opened the screen does not click in it */
