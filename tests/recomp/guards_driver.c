@@ -14,6 +14,7 @@
  * The driver writes page0.bin, stack.bin, work.bin and image.bin, and prints "eax <x> esp <x> st0 <x>". */
 #include "rt.h"
 #include "rt_host.h"
+#include "off_stubs.h"
 
 #include <stdio.h>
 #include <stdlib.h>

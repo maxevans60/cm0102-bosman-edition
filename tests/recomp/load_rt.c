@@ -8,6 +8,7 @@
  * block gives the same addresses in both runs, so the tables can be compared byte for byte. */
 #include "rt.h"
 #include "rt_host.h"
+#include "off_stubs.h"
 
 #include <ctype.h>
 #include <dirent.h>
