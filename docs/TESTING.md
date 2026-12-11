@@ -49,7 +49,7 @@ The commands of the two sweeps, with `P` the program and `G` a clean game folder
 python3 tests/seasons/fanout_run.py $P $G --checkpoints <ckpt> --keep <mk> \
     --new-checkpoints 2001,2008,2016,2022 --first 2001 --last 2026 --games 8
 python3 tests/seasons/fanout_run.py $P $G --checkpoints <ckpt> --keep <fan> --first 2001 --last 2026 \
-    --handoff --keep-going --games 9 --env RECOMP_TURBO=6 --env RECOMP_CHECKS=1 --report <report.md> --label <text>
+    --handoff --keep-going --games 6 --env RECOMP_TURBO=6 --env RECOMP_CHECKS=1 --report <report.md> --label <text>
 python3 tests/seasons/box_report.py <fan> --faults docs/faults/faults.tsv --out <boxes.md> --new-rows <new-rows.tsv>
 ```
 
@@ -164,7 +164,7 @@ All on this Mac (M5 Max, 6 Super cores, 12 Performance cores, 36 GB), one all-na
 
 Many games at once:
 
-- Turbo 6 gives the most seasons an hour at 9 games: 145. A 25-season sweep takes about 11 minutes on a quiet Mac. `--games auto` uses 9.
+- Turbo 6 gives the most seasons an hour at 9 games: 145. A 25-season sweep takes about 11 minutes on a quiet Mac. `fanout_run.py` allows at most 6 games (`MAX_GAMES`, the speed brief of 5 December 2026), and `--games auto` is held to that limit. Only `--max-games` raises it, when the lead gives the Mac to one run. With 6 games the 0.8.4 final sweep took 43 minutes on a loaded Mac.
 - Turbo off gives 23 seasons an hour at 13 games. A 25-season sweep takes about 67 minutes on a quiet Mac.
 - On a busy Mac a turbo 6 sweep of 2001 to 2026 took 20.6 minutes at 8 games, and a turbo-off sweep 96 minutes at 12 games.
 
