@@ -11,6 +11,8 @@
  *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address), 0
  *                 or an id, as the load left it.
  *   shown.bin     31 bytes a staff row: attributes 1 to 31 as the profile shows them (write_shown).
+ *   wages.bin     12 bytes a staff row: the main and loan contract index and the wage of the contract that the game's
+ *                 get_contract returns (write_wages).
  *   done.txt      written last.
  * The pointers and counts are the globals of include/database.h (DAT_00ae23a4 and the rest), which the original's load
  * sets for a save as for a new game. */
@@ -247,6 +249,38 @@ static void write_shown(const char *dir)
     fclose(f);
 }
 
+/* wages.bin: for each staff row, three s32: the main contract index ([0xae2d0c] + id * 0x4f + 0), the loan contract
+ * index (+4), and the weekly wage +0xc of the contract that CONTRACT_MANAGER::get_contract 0x4cf5a0 (thiscall, this
+ * [0xae1050], staff) returns, or INT32_MIN when it returns none. Bosman Editor's wage test
+ * compares its wage column with these. */
+static void write_wages(const char *dir)
+{
+    uint32_t staff = rd32(g_mem, 0xae23bcu), links = rd32(g_mem, 0xae2d0cu), manager = rd32(g_mem, 0xae1050u);
+    int32_t count = (int32_t)rd32(g_mem, 0xae2364u);
+    if (!staff || !links || !manager || count <= 0) {
+        fprintf(stderr, "recomp: schema dump: no contract links for wages.bin\n");
+        return;
+    }
+    FILE *f = open_in(dir, "wages.bin", "wb");
+    if (!f) return;
+    for (int32_t r = 0; r < count; r++) {
+        uint32_t s = staff + (uint32_t)r * 0x6eu, id = rd32(g_mem, s);
+        int32_t row[3] = {-1, -1, INT32_MIN};
+        if ((int32_t)id >= 0 && (int32_t)id < count) {
+            row[0] = (int32_t)rd32(g_mem, links + id * 0x4fu);
+            row[1] = (int32_t)rd32(g_mem, links + id * 0x4fu + 4u);
+        }
+        Cpu saved = cpu;
+        cpu.ecx = manager;
+        uint32_t a[1] = {s};
+        uint32_t c = rt_callback(0x4cf5a0u, 1, a);
+        if (!rt_unwinding) cpu = saved;
+        if (c) row[2] = (int32_t)rd32(g_mem, c + 0xcu);
+        fwrite(row, 4, 3, f);
+    }
+    fclose(f);
+}
+
 static void write_dump(const char *dir)
 {
     host_mkdir(dir);
@@ -290,6 +324,7 @@ static void write_dump(const char *dir)
     dump_scouts(list, dir);
     fclose(list);
     write_shown(dir);
+    write_wages(dir);
     if (blob_failed) {          /* no done.txt: the check fails instead of comparing a part dump */
         fprintf(stderr, "recomp: schema dump: a save part section could not be dumped\n");
         return;
