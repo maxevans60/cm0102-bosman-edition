@@ -13,7 +13,6 @@
 2009	clubs	african_nations (Africa Cup of Nations), row int-continental-95: game 0, table 16 (16 (15 played))
 2009	clubs	asia_club_champ (AFC Champions League), row club-world-165: game 37, table 32 (32)
 2009	clubs	bel_third (Belgian Third Division), row hol-bel-114: game 16, table 37 (37 (A 19, B 18))
-2009	clubs	bra_cup (Copa do Brasil), row bra-144: game 71, table 64 (64)
 2009	clubs	bra_reg_bahia (Campeonato Baiano), row bra-441: game 10, table 12 (12)
 2009	clubs	bra_reg_central (Campeonato Mato-Grossense), row bra-522: game 14, table 15 (15)
 2009	clubs	bra_reg_gaucho (Campeonato Gaúcho), row bra-549: game 17, table 16 (16)
@@ -87,4 +86,5 @@
 2009	rounds	jap_j2 (J.League Division 2), row aus-jap-kor-225: game 51, table 38 (2 meetings, zones -, extra 0)
 2009	up	bel_third (Belgian Third Division), row hol-bel-114: game 1 (+0 play-off places), table 2 (2 (group champions))
 2009	up	bra_nat_third (Campeonato Brasileiro Série C), row bra-89: game 2 (+0 play-off places), table 4 (4)
+2009	up	cro_a2a (Druga HNL), row gre-pol-cro-360: game 0 (+0 play-off places), table 2 (2 (1st and 3rd; the 2nd had no licence))
 2009	up	fin_first (Ykkönen), row nor-fin-88: game 2 (+0 play-off places), table 1 (1st (1))

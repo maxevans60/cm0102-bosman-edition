@@ -27,7 +27,7 @@
 2016	club_list	Finnish Premier Division: 11 of 11 listed clubs that the database holds (12 listed), 1 other clubs, 12 in all; not in it: -; others: Helsingin Jalkapalloklubi
 2016	clubs	african_nations (Africa Cup of Nations), row int-continental-172: game 0, table 16 (16)
 2016	clubs	asia_club_champ (AFC Champions League), row club-world-298: game 47, table 32 (32)
-2016	clubs	bra_cup (Copa do Brasil), row bra-151: game 71, table 91 (91)
+2016	clubs	bra_cup (Copa do Brasil), row bra-151: game 86, table 91 (91)
 2016	clubs	bra_reg_bahia (Campeonato Baiano), row bra-448: game 10, table 11 (11)
 2016	clubs	bra_reg_gaucho (Campeonato Gaúcho), row bra-556: game 17, table 12 (12)
 2016	clubs	bra_reg_goias (Campeonato Goiano), row bra-583: game 14, table 10 (10)
@@ -37,7 +37,6 @@
 2016	clubs	den_second (Danish 2nd Divisions), row den-swe-94: game 16, table 24 (24)
 2016	clubs	fifa_confed (FIFA Confederations Cup), row int-world-190: game 0, table 8 (8)
 2016	clubs	ita_c1_super (Supercoppa di Lega Pro), row ita-271: game 2, table 3 (3)
-2016	clubs	new_bra_nordeste (Copa do Nordeste), row bra-232: game 19, table 20 (20)
 2016	clubs	new_brasiliense_state_championship (Campeonato Brasiliense), row bra-988: game 11, table 12 (12)
 2016	clubs	new_maranhense_state_championship (Campeonato Maranhense), row bra-880: game 7, table 8 (8)
 2016	clubs	new_paraibano_state_championship (Campeonato Paraibano), row bra-799: game 9, table 10 (10)

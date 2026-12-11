@@ -19,7 +19,7 @@
 2015	club_list	Finnish Premier Division: 10 of 10 listed clubs that the database holds (12 listed), 2 other clubs, 12 in all; not in it: -; others: HIFK Fotboll, Kotkan Työväen Palloilijat
 2015	clubs	asia_club_champ (AFC Champions League), row club-world-279: game 45, table 32 (32)
 2015	clubs	bel_third (Belgian Third Division), row hol-bel-192: game 18, table 37 (37 (A 18, B 19))
-2015	clubs	bra_cup (Copa do Brasil), row bra-150: game 71, table 86 (86)
+2015	clubs	bra_cup (Copa do Brasil), row bra-150: game 87, table 86 (86)
 2015	clubs	bra_reg_bahia (Campeonato Baiano), row bra-447: game 10, table 12 (12)
 2015	clubs	bra_reg_gaucho (Campeonato Gaúcho), row bra-555: game 17, table 14 (14)
 2015	clubs	bra_reg_goias (Campeonato Goiano), row bra-582: game 14, table 10 (10)
@@ -32,7 +32,6 @@
 2015	clubs	euro_champ_qual (UEFA European Championship qualifying), row int-continental-156: game 0, table 53 (53)
 2015	clubs	goldcup (Copa América Centenario), row int-continental-165: game 0, table 16 (16)
 2015	clubs	ita_c1_super (Supercoppa di Lega Pro), row ita-254: game 2, table 3 (3)
-2015	clubs	new_bra_nordeste (Copa do Nordeste), row bra-231: game 19, table 20 (20)
 2015	clubs	new_brasiliense_state_championship (Campeonato Brasiliense), row bra-987: game 11, table 12 (12)
 2015	clubs	new_maranhense_state_championship (Campeonato Maranhense), row bra-879: game 7, table 8 (8)
 2015	clubs	new_paraibano_state_championship (Campeonato Paraibano), row bra-798: game 9, table 10 (10)

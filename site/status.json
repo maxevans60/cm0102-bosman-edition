@@ -4218,6 +4218,130 @@
    "status": "fixed",
    "summary": "The U.S. Open Cup of 2021/22 holds 98 clubs, not the real 103, because the database lacks clubs.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F500",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The U.S. Open Cup holds the field of the start year's edition, and fewer clubs than the real fields from 2014, because the database lacks clubs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F501",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Welsh Cup holds every Welsh club that the database holds, fewer than the real fields of 131 to 284 clubs.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F502",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The FAI Cup holds the format of the start year in every season of a game with changing rules off.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F503",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Copa do Brasil holds the field of the start year's edition.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F504",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Taça de Portugal field counts the clubs drawn back into round 2 again.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F505",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Croatian play-offs of 2005/06 to 2009/10 are played as ties, not as play-off places.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F506",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Greek second division of 2010/11 plays the play-out group of 2009/10.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F507",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The Russian play-off ties of 2019/20 and 2020/21 are played as ties, not as play-off places.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F508",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The expected-file check listed two play-off differences with the old table text.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.3",
+   "found": "2026-12-09",
+   "id": "F509",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The number of clubs in the European cups of two seasons changed by one with the run.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-10",
+   "id": "F510",
+   "issues": [
+    281
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A club with a transfer budget above about 2.1 billion could not complete any signing: the funds check read the budget as a negative amount.",
+   "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-11",
+   "id": "F512",
+   "issues": [
+    281
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The board of a club with a transfer budget above about 2.1 billion could treat the club as short of money when the manager asked for more transfer funds or gave an ultimatum.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4288,6 +4412,10 @@
   {
    "fixed": 32,
    "release": "0.8.3"
+  },
+  {
+   "fixed": 2,
+   "release": "0.8.4"
   },
   {
    "fixed": 5,
@@ -4739,11 +4867,11 @@
   }
  ],
  "totals": {
-  "fixed": 353,
-  "found": 363,
+  "fixed": 355,
+  "found": 365,
   "open": 10,
-  "test_tool": 41,
+  "test_tool": 51,
   "turbo_only": 0
  },
- "updated": "2026-12-09"
+ "updated": "2026-12-11"
 }
