@@ -172,6 +172,13 @@ if(NOT WIN32)
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
     target_include_directories(rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME rules COMMAND rules_test)
+    # The save parts of Bosman Editor (spec slice 2): the schema mark of every save and the edited part.
+    add_executable(editor_parts_test tests/schema/test_editor_parts.c src/recomp_rt/win/editor_parts.c
+        src/recomp_rt/win/save_part.c src/recomp_rt/host/posix.c)
+    target_include_directories(editor_parts_test PRIVATE src/recomp_rt/win)
+    target_compile_definitions(editor_parts_test PRIVATE CM0102_VERSION="${PROJECT_VERSION}")
+    file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/editor-parts-test")
+    add_test(NAME editor_parts COMMAND editor_parts_test "${CMAKE_BINARY_DIR}/editor-parts-test")
     # The manager rule options (0.8.0 slice 8).
     add_executable(manager_options_test tests/rules/test_manager_options.c src/recomp_rt/win/manager_options.c
         tests/native/native_off.c)
@@ -1125,6 +1132,20 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME schema_save_parts COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
         $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ofc-2008-old-setup.sav)
     set_tests_properties(schema_save_parts PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    # The save parts of Bosman Editor in the game (spec slice 2): a save of 0.8.3 loads, each new save holds the schema
+    # mark (read through packaging/schema.json), and the edited part shows in the error box and the display report and
+    # stays in the next save, also with the season code off. Five games at once, about a minute. Skips (77) without
+    # start.sav.
+    # CM0102_OLD_PROGRAM: a cm0102_recomp of 0.8.3. When set, the test also loads a save with both parts in it, which
+    # must load and save there (0.8.3 ignores parts it does not know).
+    set(CM0102_OLD_PROGRAM "" CACHE FILEPATH "A cm0102_recomp of 0.8.3, for the test editor_parts_game")
+    set(EDITOR_PARTS_OLD "")
+    if(CM0102_OLD_PROGRAM)
+        set(EDITOR_PARTS_OLD --old "${CM0102_OLD_PROGRAM}")
+    endif()
+    add_test(NAME editor_parts_game COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/editor_parts_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ${EDITOR_PARTS_OLD})
+    set_tests_properties(editor_parts_game PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
     add_test(NAME qsort6 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(qsort6 PROPERTIES ENVIRONMENT
         "RECOMP_QSORT_TEST=1;RECOMP_NATIVE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/qsort6-user")

@@ -45,6 +45,7 @@
  * Use it to find the address for screen:ADDR. */
 #include "win.h"
 #include "season_screen.h"
+#include "editor_parts.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -214,6 +215,53 @@ static int cd_box(void)
  * pushed at 0x535890, 0x1e48 at 0x533ca4), which is still on the stack at the call (argument 8). */
 static int lng_count_box(void) { return rd32(g_mem, cpu.esp) == rt_site_lng_count_box && rt_arg(8) == 0x1e68; }
 
+/* The error box of the original's checks (its error report): the title "Error" at 0x9870e0 and a text such as
+ * "v3.9.68 match_pl.cpp 21030" that the checks write into the buffer 0xae24d0 with "v%s %s.%s %d" (0x9870e8), for
+ * example at 0x7148c5..0x71491b. In a game from a save that Bosman Editor changed, the box text gets the mark of the
+ * edited part (editor_parts.c), so a report of the box shows that the save is edited. The new text lives in runtime
+ * memory: only the argument on the stack points to it during the box, and then points back. A game that is not
+ * edited shows the box as before. */
+#define ERROR_TITLE 0x009870e0u
+#define ERROR_BOX_ROOM 600u
+#define ERROR_BOX_DEPTH 4u         /* a box inside a box gets its own text, up to this depth */
+#define MESSAGE_BOX 0x005e8290u
+
+/* The stack place of the text argument that now points to the marked text, or 0. */
+static uint32_t edited_box_text(void)
+{
+    const EditorEdited *e = editor_parts_edited();
+    uint32_t text = rt_arg(1);
+    if (!e->edited || rt_arg(0) != ERROR_TITLE || !text) return 0;
+    static uint32_t texts[ERROR_BOX_DEPTH];
+    uint32_t depth = in_box < (int)ERROR_BOX_DEPTH ? (uint32_t)in_box : ERROR_BOX_DEPTH - 1;
+    if (!texts[depth]) texts[depth] = win_static_alloc(ERROR_BOX_ROOM);
+    uint32_t marked = texts[depth];
+    /* Every 32-bit address lies inside g_mem (rt_init maps 4 GB and a page): the copy stops at 400 bytes. */
+    char original[401];
+    snprintf(original, sizeof original, "%.400s", (const char *)(g_mem + text));
+    editor_box_text(original, e, (char *)g_mem + marked, ERROR_BOX_ROOM);
+    fprintf(stderr, "recomp: error box of an edited save: %s\n", (const char *)(g_mem + marked));
+    uint32_t slot = cpu.esp + 8;
+    wr32(g_mem, slot, marked);
+    return slot;
+}
+
+/* Test switch RECOMP_TEST_EDITOR_BOX=1 (tests/schema/editor_parts_check.py): after a load, one error box with the
+ * title of the original's checks, so a test sees the box text of an edited and of a plain save. */
+void editor_box_test(void)
+{
+    static int on = -1;
+    if (on < 0) on = getenv("RECOMP_TEST_EDITOR_BOX") && !strcmp(getenv("RECOMP_TEST_EDITOR_BOX"), "1");
+    if (!on) return;
+    static uint32_t text;
+    if (!text) {
+        text = win_static_alloc(64);
+        win_put_str(text, "v3.9.68 editor_test.cpp 1", 64);
+    }
+    uint32_t args[3] = {ERROR_TITLE, text, 0};
+    rt_callback(MESSAGE_BOX, 3, args);
+}
+
 /* The message box of the game: its own loop draws it and waits for Ok. */
 RT_WRAP(005e8290, message_box)
 {
@@ -228,6 +276,7 @@ RT_WRAP(005e8290, message_box)
         rt_ret_cdecl(0);
         return;
     }
+    uint32_t caller_text = rt_arg(1), slot = edited_box_text();
     if (getenv("RECOMP_SCREEN_LOG")) {     /* the box waits for a click: say which box (test runs) */
         /* Every 32-bit address lies inside g_mem (rt_init maps 4 GB and a page), so the reads stay inside;
          * the precision stops at 200 bytes when a text has no end. */
@@ -248,4 +297,5 @@ RT_WRAP(005e8290, message_box)
     in_box++;
     o_005e8290();
     in_box--;
+    if (slot && !rt_unwinding) wr32(g_mem, slot, caller_text);     /* the argument as the caller wrote it */
 }
