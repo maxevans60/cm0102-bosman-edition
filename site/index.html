@@ -358,7 +358,7 @@ b, strong { color: var(--ink); }
     <a class="mark" href="#top">CM 01/02<span class="long"> Bosman Edition</span></a>
     <ul id="menu">
       <li><a href="#release">Release</a></li>
-      <li><a href="#news-084">New</a></li>
+      <li><a href="#news-085">New</a></li>
       <li><a href="#history">History</a></li>
       <li><a href="#next">Roadmap</a></li>
       <li><a href="status.html">Faults</a></li>
@@ -412,30 +412,27 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-084" aria-labelledby="news-084-title">
+<section class="screen" id="news-085" aria-labelledby="news-085-title">
   <div class="inner">
-    <h2 class="bar" id="news-084-title">New in <em>0.8.4</em></h2>
-    <p class="lead" data-in>This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying. Version 0.8.4 came out in December 2026.</p>
+    <h2 class="bar" id="news-085-title">New in <em>0.8.5</em></h2>
+    <p class="lead" data-in>This release fixes bugs that players reported, among them an error box in games in other languages, white bars beside the picture and a downloaded database that did not show on Choose Season. It adds one option for the star mark of the squad list. Version 0.8.5 came out in December 2026.</p>
     <div class="preview">
       <div class="release">
         <div class="panel" data-in>
           <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>The game checks once a day at start for a new version and shows its changes on the start screen. On Mac and Windows, Update now installs it and starts the game again. On Linux, Download opens the release page. Your saves and settings stay as they are.</li>
-            <li>A Season databases box in the Windows setup. Untick it to leave out the season zips, about a third of the game folder. An update keeps the seasons you already have.</li>
-            <li>Table colours: the European, promotion and relegation places of each league table in their own colours, by the rules of the season.</li>
-            <li>A player's current and potential ability on his profile, and his hidden attributes in a fourth column beside the others.</li>
-            <li>A Profile tab with the attributes of human managers, and a profile with the views of each club chairman.</li>
-            <li>A rule option to offer the Scout role to any member of staff but a physio.</li>
-            <li>The Bosman Edition version in the side bar.</li>
+            <li>A Star style option on the Squads tab. Choose the asterisk to mark the three best players of your own club with a white * after the name. Computer clubs then show only the original's *.</li>
           </ul>
         </div>
         <div class="panel" data-in>
           <h3 class="sub">What it fixes</h3>
           <ul class="adds">
-            <li>A club with a transfer budget above about 2.1 billion can complete a signing again, and its board no longer treats it as short of money.</li>
-            <li>Fewer national team managers are sacked after World Cup qualifying. The FA no longer judges a nation that qualified as a failure: the 6th and 7th of the 2026 South American group, an African favourite that won its group, and an Asian nation from a final group.</li>
-            <li>The new options are off by default, and the update check is on.</li>
+            <li>A game in another language no longer stops with an error box on an international match day. A save that holds the fixtures of a failed cup draw is repaired when you load it.</li>
+            <li>New games in other languages make the same club moves as English games, and nations that changed name show their new English name.</li>
+            <li>The bars beside the picture stay black when the mouse passes over a name.</li>
+            <li>A downloaded database that you copy into the Databases folder, such as March 2012, appears under Custom database on Choose Season, with its season already set.</li>
+            <li>The rest of the national cup and continental formats that 0.8.4 promised are not in this release. They stay on the Later list on GitHub.</li>
+            <li>The new option is off by default.</li>
           </ul>
         </div>
       </div>
@@ -504,7 +501,7 @@ b, strong { color: var(--ink); }
             <li>Competitions and their rounds carry the names they had that season, such as the Championship or the Europa League.</li>
             <li>In a long game, each rule changes in the July it changed in real life, and a news item lists the changes. You can switch this off for a new game.</li>
             <li>The Nations League, the 48-team World Cup and other international competitions come in from the year they started.</li>
-            <li>A Custom database tile for a database folder of your own. You tell it which season the data is from.</li>
+            <li>A Custom database tile for a database folder of your own. You tell it which season the data is from. A known database shows there with its season already set.</li>
             <li>The base game stays: 2001/02 with the 3.9.68 data and the rule changes off. Saves from earlier versions load and play as before.</li>
           </ul>
         </div>
@@ -639,6 +636,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.5</b> (December 2026): fixes for the error box in games in other languages, white bars beside the picture and downloaded databases missing on Choose Season, and a Star style option for the squad list.</li>
         <li><b>0.8.4</b> (December 2026): game updates from inside the game, a Season databases box in the Windows setup, table colours, ability and a hidden attributes column on the player profile, staff profiles, the Scout role for all staff, and fixes for signings by very rich clubs and national team managers sacked after World Cup qualifying.</li>
         <li><b>0.8.3</b> (December 2026): inflation closer to real football money, the real rounds of 14 national cups and the real form of the Brazilian state championships in each season, and a fix for a save that could not be loaded after a cup draw.</li>
         <li><b>0.8.2</b> (December 2026): faster days with the same game, and fixes for long games, loans, work permits, fitness after the league season, old saves and some cups of older databases.</li>
@@ -663,6 +661,21 @@ b, strong { color: var(--ink); }
       </ul>
     </div>
       <div class="faq more notes" data-in>
+                <details id="news-084"><summary>Version 0.8.4 in full</summary>
+          <p>This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying. Version 0.8.4 came out in December 2026.</p>
+          <ul class="adds">
+            <li>The game checks once a day at start for a new version and shows its changes on the start screen. On Mac and Windows, Update now installs it and starts the game again. On Linux, Download opens the release page. Your saves and settings stay as they are.</li>
+            <li>A Season databases box in the Windows setup. Untick it to leave out the season zips, about a third of the game folder. An update keeps the seasons you already have.</li>
+            <li>Table colours: the European, promotion and relegation places of each league table in their own colours, by the rules of the season.</li>
+            <li>A player's current and potential ability on his profile, and his hidden attributes in a fourth column beside the others.</li>
+            <li>A Profile tab with the attributes of human managers, and a profile with the views of each club chairman.</li>
+            <li>A rule option to offer the Scout role to any member of staff but a physio.</li>
+            <li>The Bosman Edition version in the side bar.</li>
+            <li>A club with a transfer budget above about 2.1 billion can complete a signing again, and its board no longer treats it as short of money.</li>
+            <li>Fewer national team managers are sacked after World Cup qualifying. The FA no longer judges a nation that qualified as a failure: the 6th and 7th of the 2026 South American group, an African favourite that won its group, and an Asian nation from a final group.</li>
+            <li>The new options are off by default, and the update check is on.</li>
+          </ul>
+        </details>
         <details id="news-083"><summary>Version 0.8.3 in full</summary>
           <p>This release brings inflation closer to real football money, gives more leagues and cups their real form in each season, and fixes a save that could not be loaded after a cup draw. Version 0.8.3 came out in December 2026.</p>
           <ul class="adds">
@@ -755,7 +768,7 @@ b, strong { color: var(--ink); }
 <section class="screen" id="next" aria-labelledby="next-title">
   <div class="inner">
     <h2 class="bar" id="next-title">What comes <em>next</em></h2>
-    <p class="lead" data-in>Version 0.8.2 fixes bugs and makes game days faster. Version 0.8.3 adds real league, play-off and cup formats, nation by nation. Version 0.8.4 adds small features that players asked for. Each release is tested first for a game that stays reliable. Open issues and milestones are on GitHub.</p>
+    <p class="lead" data-in>Version 0.8.2 fixes bugs and makes game days faster. Version 0.8.3 adds real league, play-off and cup formats, nation by nation. Version 0.8.4 adds small features that players asked for. Version 0.8.5 fixes bugs that players reported. Each release is tested first for a game that stays reliable. Open issues and milestones are on GitHub.</p>
     <div class="plans" data-plans></div>
     <p class="follow" data-in><a href="https://github.com/maxevans60/cm0102-bosman-edition/milestones">Follow progress on GitHub</a>.</p>
   </div>
@@ -845,7 +858,7 @@ b, strong { color: var(--ink); }
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.4?</summary>
+      <details><summary>Which settings can I change in version 0.8.5?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. The defaults are:</p>
         <ul>
           <li><code>display = widescreen</code> draws the game at 1280 × 800, and <code>classic</code> at 800 × 600.</li>
@@ -872,6 +885,7 @@ b, strong { color: var(--ink); }
           <li><code>game_password =</code> is empty by default, so anyone can join a game that you host. Set it on the Network tab, and a friend types it to join.</li>
           <li><code>squad_numbers_99 = off</code> gives no new squad number above 50. <code>on</code> lets a new game keep the database's numbers from 51 to 99, and gives a signing a number up to 99 when 1 to 50 are taken. The Squad Numbers screen then shows 1 to 99. In a network game the host's setting applies.</li>
           <li><code>star_players = on</code> shows a star beside the three best players of a squad list. <code>off</code> removes the stars.</li>
+          <li><code>star_style = star</code> marks them with the star. <code>asterisk</code> marks the three best players of your own club with a white * after the name, as the original did. Computer clubs then show only the original's *.</li>
           <li><code>any_club_finances = on</code> shows the finances of any club on its Finances &amp; Info page. The club of another human manager stays private.</li>
           <li><code>pause_minor_injury = off</code> keeps the match running. <code>on</code> pauses it and opens your tactics after a minor injury of one of your players.</li>
           <li><code>position_colours = off</code> keeps the original colours. <code>on</code> colours the positions of your first eleven and the names on the Best XI cards by how well the player suits the position.</li>
@@ -897,7 +911,7 @@ b, strong { color: var(--ink); }
         <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. The rule options are: <code>no_unprotected_contracts</code>, <code>hide_private_bids</code>, <code>no_foreign_limits</code>, <code>no_work_permits</code>, <code>young_players_accept</code>, <code>fewer_rejections</code>, <code>players_ask_wanted_wage</code>, <code>half_signing_fees</code>, <code>no_budget_nation_bias</code>, <code>far_future_transfers</code>, <code>january_transfers_cl</code>, <code>short_fa_appeals</code>, <code>scout_role_offers</code>, <code>non_eu_loans</code>, <code>no_eu_loan_rule</code>, <code>more_loans</code> (off, 2 to 9), <code>no_loan_4_month_limit</code>, <code>loans_in_europe</code>, <code>load_all_players</code>, <code>regen_fixes</code>, <code>no_attribute_masking</code>, <code>players_of_any_age</code>, <code>retirements</code> (off, fewer, none), <code>managers_retire_later</code>, <code>regens_strong_nations</code>, <code>more_regens</code> (off, 1.3, 1.5, 1.9), <code>brazil_common_names</code>, <code>b_team_clubs_50</code>, <code>no_position_complaints</code>, <code>real_new_players</code>, <code>easier_jobs_abroad</code>, <code>manager_potential_grows</code>, <code>manage_any_team</code>, <code>creativity_marking_fix</code>, <code>fitness_fix</code>, <code>goalkeeper_fix</code>, <code>inflation</code> and <code>first_season_tickets</code>.</p>
         <p>Prints go to the <code>Prints</code> folder as PDF files. To get the old text files, set Print To to File in the game's own options.</p></details>
       <details><summary>Is the database updated?</summary>
-        <p>Yes. Each season from 2001/02 to 2026/27 has a database in the download, and the Choose Season screen starts it: the official data for 2001/02, our own Summer 2002, Summer 2004 and Summer 2006, and the CM 01/02 Update Team's databases (<a href="https://champman0102.co.uk">champman0102.co.uk</a>) for the other seasons. The game starts in July of the season you pick. To play another database, copy it into a new folder in <code>Databases</code> in your save folder, for example <code>Databases/May 2026</code>, with every file, euro.cfg included. The files can also sit one or two folders deeper, as in <code>Databases/May 2026/Data</code>, and the game finds them. Open the save folder first: it is not the game folder. Then pick the Custom database tile and say which season it holds. The 2001/02 tile has three versions of the official data: 3.9.60, the original data, 3.9.65, the December 2001 update, and 3.9.68, with the summer 2002 transfers. Each click on the chosen tile changes the version, and the tile shows the version in use.</p></details>
+        <p>Yes. Each season from 2001/02 to 2026/27 has a database in the download, and the Choose Season screen starts it: the official data for 2001/02, our own Summer 2002, Summer 2004 and Summer 2006, and the CM 01/02 Update Team's databases (<a href="https://champman0102.co.uk">champman0102.co.uk</a>) for the other seasons. The game starts in July of the season you pick. To play another database, copy it into a new folder in <code>Databases</code> in your save folder, for example <code>Databases/May 2026</code>, with every file, euro.cfg included. The files can also sit one or two folders deeper, as in <code>Databases/May 2026/Data</code>, and the game finds them. Open the save folder first: it is not the game folder. Then pick the Custom database tile. A database that the game knows, such as March 2012, shows there with its season already set. For a database of your own, say which season it holds. The 2001/02 tile has three versions of the official data: 3.9.60, the original data, 3.9.65, the December 2001 update, and 3.9.68, with the summer 2002 transfers. Each click on the chosen tile changes the version, and the tile shows the version in use.</p></details>
       <details><summary>Something does not work</summary>
         <p>Open an issue on GitHub. Say which computer you use and what you clicked before the problem.</p></details>
     </div>

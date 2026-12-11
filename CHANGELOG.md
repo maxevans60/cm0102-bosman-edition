@@ -2,6 +2,19 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.5 (pre-release)
+
+This release fixes bugs that players reported, among them an error box in games in other languages, white bars beside the picture and a downloaded database that did not show on Choose Season. It adds one option for the star mark of the squad list.
+
+- A game in a language other than English no longer stops with the "Cup..cpp 1139" error box on an international match day (issues 243 and 244).
+- New games in other languages now make the same club moves as English games. Before, an Italian game started with 18 clubs in Serie A, and 6,776 clubs were in a different division than in an English game.
+- In other languages, a nation that has changed name now shows its new English name, for example Czechia and Türkiye.
+- A save in another language that already holds the fixtures of a failed cup draw is repaired when you load it. Before, such a save could stop with the same error box.
+- The bars beside the picture stay black. Before, they could turn white or another colour after the mouse passed over a name (issues 256 and 270).
+- A downloaded database that you copy into the Databases folder, such as March 2012, now appears under Custom database on Choose Season, with its season already set. A database of your own still needs its season (issue 277).
+- `star_style` (star), on the Squads tab. Choose `asterisk` to mark the three best players of your own club with a white * after the name. With `asterisk`, computer clubs show only the original's * and no star (issue 249).
+- The rest of the national cup and continental formats that 0.8.4 promised are not in this release. They stay on the Later list on GitHub.
+
 ## 0.8.4 (pre-release)
 
 This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying.
