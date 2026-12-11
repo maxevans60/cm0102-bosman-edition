@@ -7,7 +7,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 This release fixes bugs that players reported, among them an error box in games in other languages, white bars beside the picture and a downloaded database that did not show on Choose Season. It adds one option for the star mark of the squad list.
 
 - A game in a language other than English no longer stops with the "Cup..cpp 1139" error box on an international match day (issues 243 and 244).
-- New games in other languages now make the same club moves as English games. Before, an Italian game started with 18 clubs in Serie A, and 6,776 clubs were in a different division than in an English game.
+- New games in other languages now make the same club moves as English games. Before, an Italian game that started in 2026/27 had 18 clubs in Serie A, and 6,776 clubs were in a different division than in an English game. A game that you already started keeps its divisions.
 - In other languages, a nation that has changed name now shows its new English name, for example Czechia and Türkiye.
 - A save in another language that already holds the fixtures of a failed cup draw is repaired when you load it. Before, such a save could stop with the same error box.
 - The bars beside the picture stay black. Before, they could turn white or another colour after the mouse passed over a name (issues 256 and 270).
