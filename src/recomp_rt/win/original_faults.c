@@ -331,9 +331,10 @@ int64_t rt_budget_floor_wide(uint32_t r)
 
 /* The 37 callers of 0x598800 (by the return address): these 14 keep the 64-bit result (the docs file), three of
  * them only to show it (0x463b20, 0x808ee9, 0x8ea2b4, with rt_cash_wide). The other 23 keep eax: the clamp gives
- * them 2,147,483,647 for a larger budget, where eax alone would be 0 or a wrong amount. One of them, the funds check
- * of a deal (0x8cfe32), rounds the budget in a Cash, which passed 2,147,483,647: it gets the full budget back after
- * the round (rt_offer_budget, issue 281). */
+ * them 2,147,483,647 for a larger budget, where eax alone would be 0 or a wrong amount. Three of them pass
+ * 2,147,483,647 after the clamp and get the full budget back (issue 281, money_offer.h): the funds check of a deal
+ * (0x8cfe32) rounds the budget in a Cash (rt_offer_budget), and the board's two money checks (0x6a8e48, 0x6acf9b)
+ * add the net transfer spend to it (rt_board_funds). */
 static const uint32_t budget_wide_callers[] = {
     0x463afdu, 0x463b20u, 0x4d7541u, 0x6970a3u, 0x6a3b8cu, 0x7b6d5fu, 0x7b6e25u, 0x808ee9u, 0x8c0eb6u, 0x8e74a7u,
     0x8e83a1u, 0x8ea2b4u, 0x8f4b28u, 0x8f4bd5u,
@@ -344,10 +345,9 @@ void o_00598800(void);
 static uint32_t news_club;    /* the club of the last budget above 2,147,483,647 that a caller got clamped */
 static int64_t news_full;
 
-/* The funds check of a deal (issue 281, money_offer.h): the budget of its call 0x8cfe2d, and whether it was clamped. */
-#define OFFER_CHECK_CALLER 0x8cfe32u
-static int64_t offer_full;
-static int offer_clamped;
+/* The full budget of the last call, for the three callers above that pass 2,147,483,647 (money_offer.h). */
+#define OFFER_CHECK_CALLER 0x8cfe32u       /* check_offer_restrictions, call 0x8cfe2d */
+static struct money_budget_keep budget_keep;
 
 static int money_log(void)
 {
@@ -383,8 +383,7 @@ RT_WRAP(00598800, get_transfer_budget)
     int wide = 0;
     for (size_t i = 0; i < sizeof budget_wide_callers / sizeof budget_wide_callers[0]; i++)
         wide |= from == budget_wide_callers[i];
-    offer_clamped = from == OFFER_CHECK_CALLER && money_fixes_on() && v > INT32_MAX;
-    offer_full = v;
+    money_budget_note(&budget_keep, from, money_fixes_on(), v);
     if (money_fixes_on() && !wide) {
         if (v > INT32_MAX) {
             cpu.eax = (uint32_t)INT32_MAX, cpu.edx = 0;
@@ -407,13 +406,28 @@ RT_WRAP(00598800, get_transfer_budget)
  * of a deal compares with the fee (issue 281, money_offer.h). */
 int64_t rt_offer_budget(uint32_t rounded)
 {
-    int clamped = offer_clamped;
-    offer_clamped = 0;
-    int64_t b = money_offer_budget(money_fixes_on(), clamped, offer_full, rounded);
+    int64_t full;
+    int clamped = money_budget_take(&budget_keep, OFFER_CHECK_CALLER, &full);
+    int64_t b = money_offer_budget(money_fixes_on(), clamped, full, rounded);
     if (money_log())     /* test switch: run-logs, tests/seasons/original_faults_run.py money */
         fprintf(stderr, "recomp: money offer: the Cash round gave %d, the check uses %lld\n", (int32_t)rounded,
                 (long long)b);
     return b;
+}
+
+/* `handle_board_request` 0x6a8e56 (`add ebp, eax`, from = 0x6a8e48) and `decide_ultimatum_response` 0x6acfa5
+ * (`add ebx, eax`, from = 0x6acf9b): the budget plus ftol (edx:eax) of the board record's net transfer spend, which
+ * the board compares with an amount from the club reputation (issue 281, F512, money_offer.h). */
+uint32_t rt_board_funds(uint32_t from, uint32_t budget, uint32_t spend_lo, uint32_t spend_hi)
+{
+    int64_t full;
+    int clamped = money_budget_take(&budget_keep, from, &full);
+    int64_t spend = (int64_t)(((uint64_t)spend_hi << 32) | spend_lo);
+    uint32_t r = money_board_funds(money_fixes_on(), clamped, full, budget, spend);
+    if (money_log())     /* test switch: run-logs, tests/seasons/original_faults_run.py money */
+        fprintf(stderr, "recomp: money board 0x%x: budget %d, spend %lld, the check uses %d\n", from, (int32_t)budget,
+                (long long)spend, (int32_t)r);
+    return r;
 }
 
 /* The money text. A Cash holds 32 bits, and `Cash::get_display_amount` 0x43f460 starts with `fild dword [ecx]`;

@@ -4330,6 +4330,18 @@
    "status": "fixed",
    "summary": "A club with a transfer budget above about 2.1 billion could not complete any signing: the funds check read the budget as a negative amount.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-11",
+   "id": "F512",
+   "issues": [
+    281
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The board of a club with a transfer budget above about 2.1 billion could treat the club as short of money when the manager asked for more transfer funds or gave an ultimatum.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4402,7 +4414,7 @@
    "release": "0.8.3"
   },
   {
-   "fixed": 1,
+   "fixed": 2,
    "release": "0.8.4"
   },
   {
@@ -4855,11 +4867,11 @@
   }
  ],
  "totals": {
-  "fixed": 354,
-  "found": 364,
+  "fixed": 355,
+  "found": 365,
   "open": 10,
   "test_tool": 51,
   "turbo_only": 0
  },
- "updated": "2026-12-10"
+ "updated": "2026-12-11"
 }

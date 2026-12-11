@@ -54,6 +54,10 @@ trace is in docs/research/2026-10-30-money-64bit.md. Each patch gives the origin
   cdq at 0x8cfe56 made it negative and the human's every deal stopped at "do not currently have enough funds". At
   0x8cfe56 the check gets the full budget when it was clamped, and the unsigned amount when the round of a budget
   below the clamp wrapped (money_offer.h).
+- The board's money checks (issue 281, F512): `handle_board_request` 0x6a8810 (the transfer funds request) and
+  `decide_ultimatum_response` 0x6aca50 add ftol of the board record's net transfer spend (+0x38) to the clamped
+  budget (0x6a8e56, 0x6acfa5) and compare the sum signed with an amount from the club reputation. Any net spend
+  above 0 wrapped the sum negative. The checks now add the spend to the full budget (rt_board_funds).
 - The money text: `Cash::get_display_amount` 0x43f460 reads a 32-bit Cash (`fild dword`). The screens that put a
   64-bit amount into a Cash give the full amount to the runtime (rt_cash_wide, for the reads of that site), and
   0x43f460 reads it from there: the club info balance (0x46399c, read once or twice: a long text is formatted again,
@@ -393,6 +397,8 @@ INSNS = {
     0x63B2AE: ("jne 0x63b2c6", "if (!cc_e(F) || rt_ire_super_has(esi, edi, ebx)) goto L_63b2c6;"),
     0x5968E8: ("mov edx, dword ptr [0xae23b4]", "rt_max_wage_high(edx, eax); edx = R32(0xae23b4u);"),
     0x597019: ("add ecx, edx", "ecx = rt_max_wage_sum(ecx, edx);"),
+    0x6A8E56: ("add ebp, eax", "ebp = rt_board_funds(0x6a8e48u, ebp, eax, edx);"),
+    0x6ACFA5: ("add ebx, eax", "ebx = rt_board_funds(0x6acf9bu, ebx, eax, edx);"),
     0x8CFE56: ("cdq", "{ int64_t ob_ = rt_offer_budget(eax); eax = (uint32_t)ob_; edx = (uint32_t)((uint64_t)ob_ >> 32); }"),
     0x411E1C: ("mov eax, dword ptr [esi]", "SYNC(); rt_aus_nsl_new_season(esi); RT_AFTER_CALL(); eax = R32(esi);"),
     0x84B02F: ("je 0x84b0ad", "if (cc_e(F)) { SYNC(); t0 = rt_holiday_predict(ebx, edi, ebp); RT_AFTER_CALL(); if (t0 == 1u) goto L_84b01c; "
