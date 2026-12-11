@@ -20,6 +20,8 @@ for n in "CM-01-02-Bosman-Edition-$VERSION-mac.dmg" "CM0102-Bosman-Edition-$VERS
          "CM0102-Bosman-Edition-$VERSION-x86_64.AppImage"; do
     head -c 200000 /dev/urandom > "$OUT/$n"
 done
+# The .dmg gets the real size (0.8.4: 521 MB), sparse: the check tool once refused files over 4 MB.
+dd if=/dev/null of="$OUT/CM-01-02-Bosman-Edition-$VERSION-mac.dmg" bs=1048576 seek=530 2>/dev/null
 awk -v v="## $VERSION" 'index($0, v) == 1 { on = 1; next } /^## / && on { exit } on' "$REPO/CHANGELOG.md" > "$OUT/notes.md"
 [ -s "$OUT/notes.md" ] || { echo "update_dry_run.sh: CHANGELOG.md has no section for $VERSION." >&2; exit 2; }
 PUB="$("$REPO/build/update_sig_test" keygen "$TMP/test.key")"

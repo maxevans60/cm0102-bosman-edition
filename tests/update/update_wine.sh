@@ -11,7 +11,7 @@ set -uo pipefail
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq && apt-get install -y -qq --no-install-recommends wine64 python3 2>&1 | tail -1
 export PATH=/usr/lib/wine:$PATH WINEDEBUG=-all WINEPREFIX=/tmp/wp SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
-wine64 wineboot -i >/dev/null 2>&1; echo "wine $(wine64 --version) wineboot $?" | tee /out/wine.txt
+wine64 wineboot -i >/dev/null 2>&1; rc=$?; echo "wine $(wine64 --version) wineboot $rc" | tee /out/wine.txt
 printf '#!/bin/sh\nexec wine64 /win/cm0102_recomp.exe "$@"\n' > /tmp/cm0102; chmod +x /tmp/cm0102
 KEY="$(cat /site/key.txt)"
 cp -r /site /tmp/site

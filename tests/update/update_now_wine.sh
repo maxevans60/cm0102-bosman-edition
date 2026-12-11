@@ -21,7 +21,7 @@ PROGRAM="$INSTALL/CM 01-02 Bosman Edition.exe"
 Xvfb :99 -screen 0 1280x800x24 >/dev/null 2>&1 &
 export DISPLAY=:99
 sleep 2
-wine64 wineboot -i >/dev/null 2>&1; echo "wine $(wine64 --version) wineboot $?" | tee /out/wine.txt
+wine64 wineboot -i >/dev/null 2>&1; rc=$?; echo "wine $(wine64 --version) wineboot $rc" | tee /out/wine.txt
 python3 -I $T serve /files/site /tmp/port &
 until [ -s /tmp/port ]; do sleep 0.2; done
 BASE="http://127.0.0.1:$(cat /tmp/port)/"
