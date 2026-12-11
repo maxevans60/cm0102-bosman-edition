@@ -32,6 +32,7 @@
  * time), both read 2 December 2026. A save of 0.7.3 or older that holds the 2020 edition keeps its 3 stages and the
  * shape of 12. */
 #include "win.h"
+#include "season_english.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"         /* season_chain_row_score */
 #include "season_intl.h"
@@ -498,7 +499,7 @@ static uint32_t entrants16(int e, uint32_t self)
     for (int g = 0; g < 6 && n < TEAMS; g++) {
         int found = 0;
         for (int id = 0; id < nation_count() && !found; id++)
-            if (!strcmp(win_str(nation_at(id) + NATION_NAME), editions[e].guests[g])) {
+            if (!strcmp(season_english_field(nation_at(id), NATION_NAME), editions[e].guests[g])) {
                 found = 1;
                 n = add_team(teams, n, nation_at(id));
             }
@@ -554,7 +555,7 @@ static uint32_t entrants_zones(uint32_t self)
     uint32_t teams[ZONE_TEAMS] = {0};
     for (int k = 0; k < ZONE_TEAMS; k++)
         for (int id = 0; id < nation_count() && !teams[k]; id++)
-            if (!strcmp(win_str(nation_at(id) + NATION_NAME), zone[k % 2][k / 2])) {
+            if (!strcmp(season_english_field(nation_at(id), NATION_NAME), zone[k % 2][k / 2])) {
                 teams[k] = team_of(nation_at(id));
                 if (rt_unwinding) return 0;
             }
@@ -608,7 +609,7 @@ static void guests_of_year(uint32_t self)
         uint32_t guest = 0;
         while (next < 2 && !guest) {
             for (int id = 0; id < nation_count() && !guest; id++)
-                if (!strcmp(win_str(nation_at(id) + NATION_NAME), guests12[g].guests[next])) guest = team_of(nation_at(id));
+                if (!strcmp(season_english_field(nation_at(id), NATION_NAME), guests12[g].guests[next])) guest = team_of(nation_at(id));
             if (rt_unwinding) return;
             next++;
         }

@@ -27,6 +27,7 @@
  * the name (0.6.1 item 10), and reads it before the load 0x82a9c0 runs. Neither touches the game's memory. The
  * proof: docs/research/2026-10-17-season-save-part.md. */
 #include "win.h"
+#include "season_orphan_fixtures.h"
 #include "season.h"
 #include "season_cup_forms_game.h"
 #include "tier_a.h"
@@ -611,6 +612,8 @@ RT_WRAP(0082a9c0, load_game)
         rt_squad_twice_repair();                /* F322 (original_faults.c) */
         season_shape_load(found ? host : NULL);     /* the format-row check: the notes of the save, by slot */
         season_change_loaded();
+        season_orphan_fixtures_repair();            /* 0.8.5: issues 243 and 244 */
+        if (rt_unwinding) return;
         season_calendar_log_entry("load");
         season_move_log_entries("load");
         editor_box_test();                      /* RECOMP_TEST_EDITOR_BOX (waits.c) */

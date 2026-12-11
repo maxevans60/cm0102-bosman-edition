@@ -79,6 +79,7 @@
  * The wraps of 0x684cd0 and 0x689c20, the mark st_mark and the hand-on st_shift_up live in season_second_teams.c,
  * which the other nations share (open items 114 to 122). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -166,7 +167,7 @@ static int rule_on(void) { return !switched_off() && season_game_changes(); }
 
 static int barred_club(uint32_t club)
 {
-    return readable(club) && norwegian(club) && lower_team(win_str(club + CLUB_NAME));
+    return readable(club) && norwegian(club) && lower_team(season_english_field(club, CLUB_NAME));
 }
 
 /* Up to k clubs of status 3 (not second teams), the best placed first, stay up (0xff). Returns how many. */
@@ -340,7 +341,7 @@ static void plain_form(const char *name, int drop_last, char *out, size_t room)
 /* The first team of a Norwegian second team (0 when none is found). */
 static uint32_t first_team(uint32_t club)
 {
-    const char *name = win_str(club + CLUB_NAME);
+    const char *name = season_english_field(club, CLUB_NAME);
     uint32_t table = rd32(g_mem, CLUBS);
     int count = (int)rd32(g_mem, CLUB_COUNT);
     if (!readable(table)) return 0;
@@ -349,7 +350,7 @@ static uint32_t first_team(uint32_t club)
         for (int k = 1; k < 4 && PARENTS[r][k]; k++)
             for (int i = 0; i < count; i++) {
                 uint32_t c = table + (uint32_t)i * CLUB_SIZE;
-                if (norwegian(c) && !strncmp(win_str(c + CLUB_NAME), PARENTS[r][k], 52)) return c;
+                if (norwegian(c) && !strncmp(season_english_field(c, CLUB_NAME), PARENTS[r][k], 52)) return c;
             }
         return 0;
     }
@@ -365,7 +366,7 @@ static uint32_t first_team(uint32_t club)
     for (int i = 0; i < count; i++) {
         uint32_t c = table + (uint32_t)i * CLUB_SIZE;
         if (c == club || !norwegian(c)) continue;
-        const char *n = win_str(c + CLUB_NAME);
+        const char *n = season_english_field(c, CLUB_NAME);
         if (lower_team(n)) continue;
         if (!strncasecmp(n, want, 52)) return c;
         if (plain[0]) {
@@ -428,7 +429,7 @@ static void log_pairs(const char *when, int season, int y)
         if (!in_group(rd32(g_mem, club + CLUB_DIVISION)) || !barred_club(club)) continue;
         uint32_t p = first_team(club);
         n++;
-        if (third_team(win_str(club + CLUB_NAME))) {
+        if (third_team(season_english_field(club, CLUB_NAME))) {
             shared++;
         } else if (!p) {
             none++;
@@ -455,7 +456,7 @@ static void pairs_down(uint32_t self, int y)
         uint32_t club = table + (uint32_t)i * CLUB_SIZE;
         if (!in_group(rd32(g_mem, club + CLUB_DIVISION)) || !barred_club(club)) continue;
         uint32_t p = first_team(club);
-        int is_third = third_team(win_str(club + CLUB_NAME));   /* barred with or without a first team */
+        int is_third = third_team(season_english_field(club, CLUB_NAME));   /* barred with or without a first team */
         if (!is_third && (!p || !pair_barred(rd32(g_mem, p + CLUB_DIVISION), y))) {
             if (log_on())
                 fprintf(stderr, "recomp: nor second: %.51s may play the Second Division (rule of %d: %s)\n",
@@ -488,7 +489,7 @@ int season_nor_barred(uint32_t club, uint32_t div)
     if (switched_off() || !readable(club) || !readable(div) || !norwegian(club)) return 0;
     int32_t id = (int32_t)rd32(g_mem, div);
     if (id != (int32_t)rd32(g_mem, KEY_PREMIER) && id != (int32_t)rd32(g_mem, KEY_FIRST)) return 0;
-    return lower_team(win_str(club + CLUB_NAME));
+    return lower_team(season_english_field(club, CLUB_NAME));
 }
 
 void o_00792960(void);
@@ -517,7 +518,7 @@ RT_WRAP(00792960, nor_second_exchange)
     for (int i = 0; held && div_of && was_first && i < count; i++) {
         uint32_t club = table + (uint32_t)i * CLUB_SIZE, div = rd32(g_mem, club + CLUB_DIVISION);
         was_first[i] = div == first;
-        if (!in_group(div) || !norwegian(club) || !lower_team(win_str(club + CLUB_NAME))) continue;
+        if (!in_group(div) || !norwegian(club) || !lower_team(season_english_field(club, CLUB_NAME))) continue;
         if (test_rep) wr16(g_mem, club + CLUB_REPUTATION, 10000);
         if (switched_off()) continue;
         held[nheld] = i;

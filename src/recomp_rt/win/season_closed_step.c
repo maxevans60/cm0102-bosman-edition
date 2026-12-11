@@ -1,5 +1,6 @@
 /* The season change of a closed league in the running game (season_closed_step.h). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_closed.h"
@@ -63,7 +64,7 @@ int season_closed_step(uint32_t rec, const char *league, const char *tag, int se
     for (int i = 0; i < count; i++) {
         uint32_t c = table + (uint32_t)i * CLUB_SIZE;
         int in_league = rd32(g_mem, c + CLUB_DIVISION) == rec;
-        const char *name = win_str(c + CLUB_NAME), *short_name = win_str(c + CLUB_SHORT);
+        const char *name = season_english_field(c, CLUB_NAME), *short_name = season_english_field(c, CLUB_SHORT);
         if (!in_league && rd32(g_mem, c + CLUB_NATION) != nation && !season_closed_abroad(league, name, short_name))
             continue;
         at[n] = c;

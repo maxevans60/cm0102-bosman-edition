@@ -84,6 +84,7 @@
  * (more than three: the path after the call); RECOMP_TEST_RUS_SECOND_NO_MARK=1 gives no mark before 0x684cd0, as a save made after the table was complete,
  * so that the season change hands the places on. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_names.h"
 #include "season_second_teams.h"
@@ -144,7 +145,7 @@ static int russian(uint32_t club) { return st_readable(club) && st_nation_is(clu
 /* The first NAME_ROOM bytes of a club's name, ended. */
 static void name_of(uint32_t club, char *out)
 {
-    const char *s = win_str(club + ST_CLUB_NAME);
+    const char *s = season_english_field(club, ST_CLUB_NAME);
     size_t n = 0;
     while (n < NAME_ROOM && s[n]) out[n] = s[n], n++;
     out[n] = 0;

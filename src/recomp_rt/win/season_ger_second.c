@@ -69,6 +69,7 @@
  * promotion status from the lowest placed club that has one, as an old save. RECOMP_TEST_GER_SECOND_OLD=<n> (tests):
  * the original until n German season changes are done, as a game of an older build. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -144,7 +145,7 @@ static int rule_on(void)
     return !off && !old_left && season_game_changes();
 }
 
-static const char *name_of(uint32_t club) { return win_str(club + ST_CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
 static int german(uint32_t club) { return readable(club) && st_nation_is(club, KEY_GERMANY); }
 

@@ -24,6 +24,7 @@
  * meets it. The news screen build calls only write_text, get_action_button and NewsItem::get_date 0x789280
  * with an item. */
 #include "win.h"
+#include "season_english.h"
 #include "season_subgroups.h"
 #include "season_den_groups.h"
 #include "season_comps.h"
@@ -404,7 +405,10 @@ const char *season_change_data_name(uint32_t rec)
     uint32_t index;
     if (!record_index(rec, &index)) return NULL;
     const SeasonRename *r = rename_of(index);
-    return r ? r->original : win_str(rec + NAME_AT);
+    /* The names in another language: the name in the data is the one of eng.lng, which no rename changes. */
+    const char *english = season_english_name(rec);
+    if (english != win_str(rec + NAME_AT)) return english;
+    return r ? r->original : english;
 }
 
 void o_0060efd0(void);

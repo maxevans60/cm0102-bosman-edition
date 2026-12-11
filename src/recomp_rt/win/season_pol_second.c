@@ -69,6 +69,7 @@
  * of the real one), RECOMP_TEST_POL_SECOND_PLACE=1 (before the call, the reserve sides of the Lower Division swap
  * divisions with the weakest clubs of the Second Division above the zone, as a game of an older build). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -150,7 +151,7 @@ static int reserve_name(const char *name)
 /* 1 for a Polish reserve side. */
 static int reserve_side(uint32_t club)
 {
-    return st_readable(club) && polish(club) && reserve_name(win_str(club + ST_CLUB_NAME));
+    return st_readable(club) && polish(club) && reserve_name(season_english_field(club, ST_CLUB_NAME));
 }
 
 /* The Polish club (not a reserve side) of this exact name, case aside (0 when none). */
@@ -161,7 +162,7 @@ static uint32_t club_named(const char *want, uint32_t not_this)
     for (int i = 0; table && i < count; i++) {
         uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;
         if (c == not_this || !polish(c)) continue;
-        const char *n = win_str(c + ST_CLUB_NAME);
+        const char *n = season_english_field(c, ST_CLUB_NAME);
         if (!strncasecmp(n, want, 52) && !reserve_name(n)) return c;
     }
     return 0;
@@ -170,7 +171,7 @@ static uint32_t club_named(const char *want, uint32_t not_this)
 /* The first team of a reserve side: the name less its last word, else the names of PARENTS (0 when none). */
 static uint32_t first_team(uint32_t club)
 {
-    const char *name = win_str(club + ST_CLUB_NAME);
+    const char *name = season_english_field(club, ST_CLUB_NAME);
     size_t at = strnlen(name, 51);
     while (at && name[at - 1] == ' ') at--;
     while (at && name[at - 1] != ' ') at--;

@@ -20,6 +20,7 @@
  * 0.6.2 Q28), so the last row's venue is not kept to 2300.
  * The base game and RECOMP_SEASON_CODE=off get the original's round (season_uefa_row gives NULL). */
 #include "win.h"
+#include "season_english.h"
 #include "season_nl.h"                     /* slice 28: the Finalissima */
 #include "season.h"
 #include "season_uefa.h"
@@ -59,7 +60,7 @@ static int find_stadium(const char *name, size_t n)
     while (n && name[n - 1] == ' ') n--;
     for (int32_t i = 0; n && readable(table) && i < count && i < 100000; i++) {
         char rec[52];
-        snprintf(rec, sizeof rec, "%.51s", win_str(table + STADIUM_SIZE * (uint32_t)i + 4));
+        snprintf(rec, sizeof rec, "%.51s", season_english_field(table + STADIUM_SIZE * (uint32_t)i, 4));
         if (strlen(rec) == n && same_name(name, rec, n)) return i;
     }
     return -1;
@@ -87,14 +88,14 @@ static int national_stadium_of_city(const char *city, char *nation_name, size_t 
     if (!readable(ct) || !readable(nt)) return -1;
     for (int32_t i = 0; i < cities && i < 100000; i++) {
         char rec[32];
-        snprintf(rec, sizeof rec, "%.27s", win_str(ct + CITY_SIZE * (uint32_t)i + 4));
+        snprintf(rec, sizeof rec, "%.27s", season_english_field(ct + CITY_SIZE * (uint32_t)i, 4));
         if (strlen(rec) != strlen(city) || !same_name(city, rec, strlen(city))) continue;
         int32_t nation = record_index(rd32(g_mem, ct + CITY_SIZE * (uint32_t)i + 0x1f), nt, NATION_SIZE, nations);
         if (nation < 0) continue;
         int32_t id = record_index(rd32(g_mem, nt + NATION_SIZE * (uint32_t)nation + 0x80), rd32(g_mem, STADIUMS),
                                   STADIUM_SIZE, stadiums);
         if (id < 0) continue;
-        snprintf(nation_name, n, "%.51s", win_str(nt + NATION_SIZE * (uint32_t)nation + 4));
+        snprintf(nation_name, n, "%.51s", season_english_field(nt + NATION_SIZE * (uint32_t)nation, 4));
         return id;
     }
     return -1;

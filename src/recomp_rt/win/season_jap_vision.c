@@ -38,6 +38,7 @@
  * (0x684dc0); the final's winner gets the champion status and the record (0x868c50), the loser the finalist's record
  * (0x86c000, as 0x664077..0x66408f). The final places (club +0x5f, 0x68aa30) come from the ties. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_calendar_move.h"
 #include "season_change.h"
@@ -122,7 +123,7 @@ static int is_j1(uint32_t obj)
 }
 
 static int edition(uint32_t obj) { return (int16_t)rd16(g_mem, obj + COMP_YEAR); }
-static const char *club_name(uint32_t c) { return readable(c) ? win_str(c + CLUB_NAME) : "?"; }
+static const char *club_name(uint32_t c) { return readable(c) ? season_english_field(c, CLUB_NAME) : "?"; }
 
 /* The edition is the transition season now (its set-up and its fixtures). */
 static int now(uint32_t obj)

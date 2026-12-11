@@ -83,6 +83,7 @@
  * named clubs of the First Division 3 before the chain (and the best placed club of 3 0xff), as a relegated first
  * team; RECOMP_TEST_BEL_SECOND_OLD=<n> plays as the original until n Belgian season changes are done. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_bel_playoffs.h"
 #include "season_bel_second.h"
@@ -167,7 +168,7 @@ static int log_on(void)
 
 static int rule_on(void) { return !switched_off() && season_game_changes(); }
 
-static const char *name_of(uint32_t club) { return win_str(club + CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, CLUB_NAME); }
 
 /* The season that the game plays now: it starts in July (day 181 or later), so January to June belong to the
  * season of the year before. */

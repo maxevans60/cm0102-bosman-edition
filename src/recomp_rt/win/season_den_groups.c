@@ -47,6 +47,7 @@
  *
  * Only with changing rules and the league sizes on. RECOMP_DEN_GROUPS=off (tests) plays the class's one table of 16. */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_change.h"
@@ -191,7 +192,7 @@ static void deal(const Den2Plan *p, int season, const uint32_t *club, int n, int
 {
     int tagged = 0, size[DEN2_GROUPS_MAX] = {0};
     for (int i = 0; i < n; i++) {
-        group[i] = season == season_start_year() ? season_den2_real_group(season, win_str(club[i] + ST_CLUB_NAME)) : -1;
+        group[i] = season == season_start_year() ? season_den2_real_group(season, season_english_field(club[i], ST_CLUB_NAME)) : -1;
         if (group[i] >= p->groups || (group[i] >= 0 && size[group[i]] >= p->size)) group[i] = -1;
         if (group[i] >= 0) size[group[i]]++, tagged++;
     }

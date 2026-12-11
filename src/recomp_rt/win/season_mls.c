@@ -19,6 +19,7 @@
  *   with fewer clubs (the original splits group 0x47b 2 and 2).
  * The base game holds only the 12 known clubs, so it never reaches the new path. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_calendar_move.h"
 #include "season_change.h"
@@ -220,8 +221,9 @@ uint32_t rt_mls_round_flags(uint32_t flags)
  * (season_closed.h). */
 static const char *club_real_name(uint32_t club)
 {
-    const char *name = win_str(club + CLUB_NAME);
-    if (season_changing_rules()) name = season_closed_real_name("usa_mls", name, win_str(club + CLOSED_SHORT));
+    const char *name = season_english_field(club, CLUB_NAME);
+    if (season_changing_rules())
+        name = season_closed_real_name("usa_mls", name, season_english_field(club, CLOSED_SHORT));
     return name;
 }
 

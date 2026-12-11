@@ -16,7 +16,7 @@
  * of the data and before the language names read the files (Config::apply_and_save 0x5d8480), each
  * CM3_TEMP\<lang>.lng that does not fit the database is written again in the database's row order. A club's row is
  * then its own index (+0x00; [0xae23fc] is made by the club trim later, database_trim_club_table 0x5267c0, which
- * gives each kept club its row before the trim, so the rows stay right: season_records.c then leaves them). The source of a row is the row of the copied file whose eng.lng name equals the record's name: the same
+ * gives each kept club its row before the trim, so the rows stay right: season_records.c then leaves them). In eng.lng every record's row is the record's own names. In the other files the source of a row is the row of the copied file whose eng.lng name equals the record's name: the same
  * row number first, then the first row with that name that no record took. A record with no such row gets its own
  * names (it stays English in every language): a club that the club records add, for example. The new files then go into the save and come back at its load, so
  * every later read (a language change during a career, a load in another language, the key ids) reads rows that
@@ -285,8 +285,11 @@ static int match_rows(const Lng *eng, const Rows *rows)
 }
 
 /* The fitted copy of one file: the source rows of the file, a record's own names for a record with no row, and
- * for a row with no record the file's own entry of that row (it is never read). */
-static uint8_t *fitted_file(const Lng *file, const Lng *eng, const Rows *rows, size_t *size)
+ * for a row with no record the file's own entry of that row (it is never read). english (eng.lng): every record
+ * gets its own names. At this point the records hold the English names of the database, and a database can give a
+ * record a new short name under the same long name (an update database gives a retired club's record to a newer
+ * club). The season code reads these names in another language (season_english.c). */
+static uint8_t *fitted_file(const Lng *file, const Lng *eng, const Rows *rows, int english, size_t *size)
 {
     size_t n = LNG_HEADER;
     for (int s = 0; s < SECTIONS; s++) n += (size_t)rows[s].rows * sections[s].entry;
@@ -303,7 +306,8 @@ static uint8_t *fitted_file(const Lng *file, const Lng *eng, const Rows *rows, s
             uint32_t rec = rows[s].record[i];
             int j = source_rows[s][i];
             uint8_t *e = out + at;
-            if (j >= 0) memcpy(e, file->data + file->at[s] + (size_t)j * sec->entry, sec->entry);
+            if (english && rec && s != S_CONTINENTS) own_entry(s, rec, e);
+            else if (j >= 0) memcpy(e, file->data + file->at[s] + (size_t)j * sec->entry, sec->entry);
             else if (!rec) { if (i < have) memcpy(e, file->data + file->at[s] + (size_t)i * sec->entry, sec->entry); }
             else if (s == S_CONTINENTS) {
                 if (i < eng->count[sec->header]) memcpy(e, eng->data + eng->at[s] + (size_t)i * sec->entry, sec->entry);
@@ -344,7 +348,7 @@ void season_lng_fit_temp(void)
             int same = 1;
             for (int i = 0; i < 8; i++) same &= file.count[i] == eng.count[i];
             size_t size = 0;
-            uint8_t *out = same ? fitted_file(&file, &eng, rows, &size) : NULL;
+            uint8_t *out = same ? fitted_file(&file, &eng, rows, k == 0, &size) : NULL;
             lng_free(&file);
             if (!out) continue;
             /* A temporary file first, then the rename: a full disk cannot leave a cut-off file for the save. */

@@ -18,6 +18,7 @@
  * day from 1 January 2006. The fixed Oceania lists of the original then get New Zealand or another Oceania
  * nation in its place. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
@@ -132,7 +133,7 @@ static int nation_by_names(const char *names)
         size_t n = strcspn(p, "/");
         snprintf(one, sizeof one, "%.*s", (int)n, p);
         for (int id = 0; id < nation_count(); id++)
-            if (!strcmp(win_str(nation_at(id) + NATION_NAME), one)) return id;
+            if (!strcmp(season_english_field(nation_at(id), NATION_NAME), one)) return id;
         p += n;
         if (*p == '/') p++;
     }
@@ -1043,7 +1044,7 @@ static int nation_by_alts(const char *names)
         snprintf(one, sizeof one, "%.*s", (int)n, p);
         if (!dead_name(one))
             for (int id = 0; id < nation_count(); id++)
-                if (!strcasecmp(win_str(nation_at(id) + NATION_NAME), one) &&
+                if (!strcasecmp(season_english_field(nation_at(id), NATION_NAME), one) &&
                     readable(rd32(g_mem, nation_at(id) + NATION_CONTINENT)))
                     return id;
         p += n;
@@ -1626,7 +1627,7 @@ RT_WRAP(00549f70, date_make)
 static int nation_named(const char *name)
 {
     for (int id = 0; id < nation_count(); id++)
-        if (!strcmp(win_str(nation_at(id) + NATION_NAME), name)) return id;
+        if (!strcmp(season_english_field(nation_at(id), NATION_NAME), name)) return id;
     return -1;
 }
 
@@ -1634,7 +1635,7 @@ static int held_any_case(const char *name, void *ctx)
 {
     (void)ctx;
     for (int id = 0; id < nation_count(); id++)
-        if (!strcasecmp(win_str(nation_at(id) + NATION_NAME), name)) return 1;
+        if (!strcasecmp(season_english_field(nation_at(id), NATION_NAME), name)) return 1;
     return 0;
 }
 
@@ -1706,7 +1707,7 @@ static int sides_rename(void)
     for (int i = clubs - 2 * nations; i < clubs; i++) {
         uint32_t club = base + (uint32_t)i * CLUB_SIZE, n = team_nation(club);
         if (!n) continue;
-        const char *side = win_str(club + CLUB_NAME_AT), *name = win_str(n + NATION_NAME);
+        const char *side = season_english_field(club, CLUB_NAME_AT), *name = season_english_field(n, NATION_NAME);
         if (!strcmp(side, name) || !earlier_name(side, name)) continue;
         if (logging()) fprintf(stderr, "recomp: season intl: national side %s is now %s\n", side, name);
         char now[51], shown[26];
@@ -1755,7 +1756,7 @@ static int uefa_members(int season, int news)
     if (!europe) return 0;
     int done = 0;
     for (int id = 0; id < nation_count(); id++) {
-        const char *name = win_str(nation_at(id) + NATION_NAME);
+        const char *name = season_english_field(nation_at(id), NATION_NAME);
         int from = season_intl_uefa_from(name);
         if (!from || from > season || continent_id(id) == key) continue;
         wr32(g_mem, nation_at(id) + NATION_CONTINENT, europe);
@@ -1787,7 +1788,7 @@ static int afc_members(int season, int news)
     if (!asia) return 0;
     int done = 0;
     for (int id = 0; id < nation_count(); id++) {
-        const char *name = win_str(nation_at(id) + NATION_NAME);
+        const char *name = season_english_field(nation_at(id), NATION_NAME);
         int from = season_intl_afc_from(name);
         if (!from || from > season || readable(rd32(g_mem, nation_at(id) + NATION_CONTINENT))) continue;
         wr32(g_mem, nation_at(id) + NATION_CONTINENT, asia);
@@ -1815,7 +1816,7 @@ static int concacaf_members(int season, int news)
     if (!america) return 0;
     int done = 0;
     for (int id = 0; id < nation_count(); id++) {
-        const char *name = win_str(nation_at(id) + NATION_NAME);
+        const char *name = season_english_field(nation_at(id), NATION_NAME);
         int from = season_intl_concacaf_from(name);
         if (!from || from > season || readable(rd32(g_mem, nation_at(id) + NATION_CONTINENT))) continue;
         wr32(g_mem, nation_at(id) + NATION_CONTINENT, america);

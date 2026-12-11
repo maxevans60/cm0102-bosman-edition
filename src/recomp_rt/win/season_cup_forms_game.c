@@ -20,6 +20,7 @@
  * nation, from the divisions nearest to the entry level (season_cup_forms.h). The places that the game itself decides (a
  * division's table, the state champions after the first edition) are the game's. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_bra_states.h"
 #include "season_change.h"
@@ -140,7 +141,7 @@ static int random_below(int n)
     return k < 0 || k >= n ? 0 : k;
 }
 
-static const char *club_name(uint32_t club) { return rd(club) ? win_str(club + 4) : "-"; }
+static const char *club_name(uint32_t club) { return rd(club) ? season_english_field(club, 4) : "-"; }
 
 static uint32_t stage_at(uint32_t cup, int slot)
 {

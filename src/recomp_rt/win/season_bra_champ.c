@@ -39,6 +39,7 @@
  *
  * Not proved: no game was run on this code (L30). */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_bra_champ.h"
@@ -383,7 +384,7 @@ static void deal(const BraForm *f, uint32_t *club)
     memcpy(in, club, sizeof in[0] * (size_t)f->clubs);
     for (int i = 0; i < f->clubs; i++) {
         keys[i][0] = 0;
-        if (s->named) season_bra_form_name_key(win_str(in[i] + 4), keys[i], sizeof keys[i]);
+        if (s->named) season_bra_form_name_key(season_english_field(in[i], 4), keys[i], sizeof keys[i]);
     }
     season_bra_form_deal(s, f->clubs, (const char (*)[64])keys, group);
     for (int i = 0; i < f->clubs; i++) club[first[group[i]] + used[group[i]]++] = in[i];

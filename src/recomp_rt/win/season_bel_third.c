@@ -33,6 +33,7 @@
  *
  * RECOMP_BEL_THIRD=off (test switch) keeps the class. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_bel_playoffs.h"
 #include "season_bel_second.h"
@@ -142,7 +143,7 @@ static void say(uint32_t third, const char *fmt, ...)
     va_end(ap);
 }
 
-static const char *name_of(uint32_t club) { return st_readable(club) ? win_str(club + ST_CLUB_NAME) : "?"; }
+static const char *name_of(uint32_t club) { return st_readable(club) ? season_english_field(club, ST_CLUB_NAME) : "?"; }
 
 static uint32_t third_league(void)
 {

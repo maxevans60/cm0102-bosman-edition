@@ -29,6 +29,8 @@ Run these three while you build a feature or a fix.
 2. Run `ctest` in the build folder. Every test must pass.
 3. Run the same-save check (`tests/smoke/smoke_run.py --same-save`, see "Same-save checks" below) when the change must not change the game. That covers every speed step and every option that is off.
 
+A change to the season code that finds a nation, club or competition by name also runs `python3 tests/smoke/language_draws_run.py <cm0102_recomp> <game folder>` (four new games of about a minute: English, French, Portuguese and a forced failed draw). Add `--database <October 2026 folder>` for the club moves of a new game in English and Italian. In another language the records hold translated names, so read an English name with `season_english_name` (`season_english.h`), not from the record.
+
 A fix of a fault also gets its replay: the save before the fault, played on the fixed build past the date of the fault. Add a row to the fault register (`docs/faults/README.md`).
 
 ## Every night
@@ -134,6 +136,8 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 `RECOMP_FA_REVIEW_LOG=1` prints one line for each FA review of a national team manager after a competition (`MANAGER_MANAGER::review_national_team_performance` 0x6a5610): the competition, the expectation, the grade, the table places and the FA confidence before and after. It does not change the game. Script: `tests/seasons/fa_review_run.py` checks the South American, African and Asian lines (issue 282); `--keep-faults` plays with `RECOMP_ORIGINAL_FAULTS=keep:fa_verdicts` and must fail.
 
 `RECOMP_STATE_DUMP=<folder>` writes TSV files of the game state at the data load, the first human turn and each season start and end. `tests/audit/state_audit.py` reads them.
+
+`RECOMP_TEST_CHAIN_FAIL=<chain file>` (for example `new_acn_qual`) stops that chain cup's group draw after its first group, as a draw that finds no club does. The game removes the fixtures of the half-made cup again (`season_orphan_fixtures.c`).
 
 `RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.
 

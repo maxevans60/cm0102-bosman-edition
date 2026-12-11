@@ -76,6 +76,7 @@
  * complete), RECOMP_TEST_DEN_SECOND_NO_STAY=1 (no club of status 3 stays up, so the clubs of A Lower Division take
  * every place of the 2nd Division that a second team leaves). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_clubs.h"
@@ -188,14 +189,14 @@ static int second_name(const char *name)
 /* 1 for a Danish second (or third) team. */
 static int second_team(uint32_t club)
 {
-    return danish(club) && second_name(win_str(club + ST_CLUB_NAME));
+    return danish(club) && second_name(season_english_field(club, ST_CLUB_NAME));
 }
 
 /* The first team of a second team (0 when none is found): the pair of PARENTS, else the Danish club whose name is the
  * second team's name less its last word, exactly (case aside). */
 static uint32_t first_team(uint32_t club)
 {
-    const char *name = win_str(club + ST_CLUB_NAME);
+    const char *name = season_english_field(club, ST_CLUB_NAME);
     char want[64];
     want[0] = 0;
     for (size_t i = 0; i < sizeof PARENTS / sizeof *PARENTS; i++)
@@ -213,7 +214,7 @@ static uint32_t first_team(uint32_t club)
     for (int i = 0; i < count; i++) {
         uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;
         if (c == club || !danish(c)) continue;
-        const char *n = win_str(c + ST_CLUB_NAME);
+        const char *n = season_english_field(c, ST_CLUB_NAME);
         if (!strncasecmp(n, want, 52) && !second_name(n)) return c;
     }
     return 0;
@@ -295,7 +296,7 @@ static int row_of(uint32_t league, uint32_t club)
     return -1;
 }
 
-static const char *name_of(uint32_t club) { return win_str(club + ST_CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
 /* The best placed club of the league's table that is still in division div, may play the level above in season y
  * and has no status 3 (the clubs just sent down left the table's division). Its row gets 0xff. 0 when none. The log

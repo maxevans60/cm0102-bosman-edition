@@ -72,6 +72,7 @@
  * original until n Dutch season changes are done, as a game of an older build. RECOMP_TEST_NED_SECOND_LATE=1 (tests
  * only) gives no marks until the first Dutch season change, as a save of an older build made after the play-off. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -134,7 +135,7 @@ static int marks_on(void)
 
 static int dutch(uint32_t club) { return st_readable(club) && st_nation_is(club, KEY_HOLLAND); }
 
-static const char *name_of(uint32_t club) { return win_str(club + ST_CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
 /* First teams that the name test reads as reserve sides. */
 static const char *const FIRST_TEAMS[] = {"Willem II", "Willem II Tilburg"};

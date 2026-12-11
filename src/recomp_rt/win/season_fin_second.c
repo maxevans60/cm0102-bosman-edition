@@ -83,6 +83,7 @@
  * reputation before 0x594080, so the original would pick it. The test switches act in season games whether the fix is
  * on or off, so a run with RECOMP_FIN_SECOND=off shows the fault. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -294,12 +295,12 @@ static int second_name(const char *name)
     return last_word(name, last, sizeof last) && (!strcmp(last, "3") || !strcmp(last, "iii"));
 }
 
-static int second_team(uint32_t club) { return readable(club) && finnish(club) && second_name(win_str(club + CLUB_NAME)); }
+static int second_team(uint32_t club) { return readable(club) && finnish(club) && second_name(season_english_field(club, CLUB_NAME)); }
 
 /* The first team of a second team (0 when none is found). */
 static uint32_t first_team(uint32_t club)
 {
-    const char *name = win_str(club + CLUB_NAME);
+    const char *name = season_english_field(club, CLUB_NAME);
     const char *want[5] = {0};
     char base[52];
     int l = link_of(name);
@@ -318,12 +319,12 @@ static uint32_t first_team(uint32_t club)
     for (int k = 0; want[k]; k++)
         for (int i = 0; readable(table) && i < count; i++) {
             uint32_t c = table + (uint32_t)i * CLUB_SIZE;
-            if (c != club && !strncmp(win_str(c + CLUB_NAME), want[k], 51) && finnish(c)) return c;
+            if (c != club && !strncmp(season_english_field(c, CLUB_NAME), want[k], 51) && finnish(c)) return c;
         }
     return 0;
 }
 
-static const char *cname(uint32_t club) { return win_str(club + CLUB_NAME); }
+static const char *cname(uint32_t club) { return season_english_field(club, CLUB_NAME); }
 
 /* 1 when a second team may play in the First Division: its first team plays in the Premier Division, or none is
  * found. */

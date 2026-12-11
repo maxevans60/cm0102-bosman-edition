@@ -41,6 +41,7 @@
  * Division clubs. One log line each time. Without the extra division the Second Division groups are not played,
  * and the game stays as before. */
 #include "win.h"
+#include "season_english.h"
 #include "season_swe_groups.h"
 
 #include <stdio.h>
@@ -136,8 +137,8 @@ RT_WRAP(0088fb10, swe_prm_groups)
             uint32_t club = table + (uint32_t)i * CLUB_SIZE, d = rd32(g_mem, club + CLUB_DIVISION);
             if (in_division(club, REAL_DIVISION[r].group_key)) {
                 held++;
-                if (!strcmp(win_str(club + 4), REAL_DIVISION[r].club)) club_at = club;
-            } else if (!target && readable(d) && !strcmp(win_str(d + COMP_NAME), REAL_DIVISION[r].division)) {
+                if (!strcmp(season_english_field(club, 4), REAL_DIVISION[r].club)) club_at = club;
+            } else if (!target && readable(d) && !strcmp(season_english_field(d, COMP_NAME), REAL_DIVISION[r].division)) {
                 target = d;
             }
         }

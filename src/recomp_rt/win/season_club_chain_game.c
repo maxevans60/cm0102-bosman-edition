@@ -7,10 +7,12 @@
  * complete and +0x30 < +0x2c - 1 (0x51f8da..0x51f8f5). A league stage takes its matches from the fixed list at +0xea
  * (season_uefa_league.c). A save keeps +0x2c, +0x30 and the stages (Cup::save_cup_to_disk 0x5210f0). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_afc_clubs.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
+#include "season_orphan_fixtures.h"
 #include "season_comps.h"
 #include "season_rules.h"
 #include "season_con_champ.h"
@@ -320,7 +322,7 @@ char season_chain_zone(uint32_t club, int y)
     if (y >= 2008 && y <= 2012) {                       /* slice i1: a West club in the East; F385: India in the West */
         const char *code = nation == season_chain_nation("UAE") ? "UAE" : nation == season_chain_nation("UZB") ? "UZB"
                          : nation == season_chain_nation("IND") ? "IND" : NULL;
-        char moved = code ? season_afc_moved(code, win_str(club + 4), win_str(club + 0x38), y) : 0;
+        char moved = code ? season_afc_moved(code, season_english_field(club, 4), season_english_field(club, 0x38), y) : 0;
         if (moved) return moved;
     }
     if (in_keys(id, zone_west, sizeof zone_west / sizeof zone_west[0])) return 'W';
@@ -1210,6 +1212,8 @@ static int draw_groups(uint32_t cup, const SeasonChain *c, int ph, const ChainSt
             if (need > days) return 0;
             int name = first + g + (s->rule == 'F' ? s->stage - c->step[ph][0].stage : season_nat_qual_is(cup) ? s->stage : 0);
             if (!make_table(cup, s, s->stage + first + g, name, member[g], filled[g], need, day, through, 0, -1)) return 0;
+            const char *stop = getenv("RECOMP_TEST_CHAIN_FAIL");       /* test only: a draw that fails half way */
+            if (stop && !strcmp(stop, c->file)) return 0;
         }
     }
     wr32(g_mem, cup + CUP_STAGE_NOW, (uint32_t)(s->stage + s->stages - 1));
@@ -1311,6 +1315,9 @@ void season_chain_advance(uint32_t cup, const SeasonChain *c)
         if (rt_unwinding) return;
         if (!ok) {
             failed(cup, c, "a draw");
+            /* The draw made some of its stages before it failed: their fixtures go, or the first one played is the
+             * box "Cup..cpp 1139" (season_orphan_fixtures.c). */
+            season_orphan_fixtures_repair();
             break;
         }
     }

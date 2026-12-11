@@ -13,6 +13,7 @@
  *             name (51 bytes), +0x53 the nation (a pointer after the id pass, 0x5315de); nation +0x04 its name.
  *   comps     +0x04 the name (51 bytes). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_history.h"
 #include "season_calendar.h"
@@ -154,6 +155,12 @@ static void index_clubs(uint32_t clubs, uint32_t n)
 
 /* The pointer of the club or national side of this full name (the one of this nation when several share the
  * name), 0 for an empty name, or 0 with *missing set when no club has it. */
+/* The English name of a record, for a lookup (season_english.h). */
+static void english_at(uint32_t record, char *out, size_t size)
+{
+    snprintf(out, size, "%.51s", record ? season_english_name(record) : "");
+}
+
 static uint32_t find_club(uint32_t clubs, const char *want, const char *nation, int *missing)
 {
     if (!want[0]) return 0;
@@ -161,11 +168,11 @@ static uint32_t find_club(uint32_t clubs, const char *want, const char *nation, 
     char name[64], nat[64];
     for (uint32_t h = name_hash(want) & (n_slots - 1); slots[h]; h = (h + 1) & (n_slots - 1)) {
         uint32_t c = clubs + (slots[h] - 1) * CLUB_SIZE;
-        text_at(c + 4, name, sizeof name);
+        english_at(c, name, sizeof name);
         if (strcmp(name, want)) continue;
         if (!first) first = c;
         uint32_t np = rd32(g_mem, c + 0x53);
-        text_at(np ? np + 4 : 0, nat, sizeof nat);
+        english_at(np, nat, sizeof nat);
         if (!nation[0] || !strcmp(nat, nation)) return c;
     }
     if (!first) *missing = 1;
@@ -195,7 +202,7 @@ static void index_comps(uint32_t hist, uint32_t n)
             comps = m;
         }
         comps[n_comps].ptr = c;
-        text_at(c + 4, comps[n_comps].name, sizeof comps[n_comps].name);
+        english_at(c, comps[n_comps].name, sizeof comps[n_comps].name);
         n_comps++;
     }
 }
@@ -212,7 +219,7 @@ static uint32_t find_comp(const char *want)
     uint32_t base = rd32(g_mem, CLUB_COMPS_PTR), n = rd32(g_mem, CLUB_COMP_COUNT);
     char name[NAME_LEN + 1];
     for (uint32_t i = 0; base && i < n && i < 100000u; i++) {
-        text_at(base + i * CLUB_COMP_SIZE + 4, name, sizeof name);
+        english_at(base + i * CLUB_COMP_SIZE, name, sizeof name);
         if (!strcmp(name, want)) return base + i * CLUB_COMP_SIZE;
     }
     return 0;
@@ -456,7 +463,7 @@ static uint32_t find_spelling(uint32_t clubs, const char *names)
 static int named(uint32_t c, const char *names)
 {
     char have[NAME_LEN + 1];
-    text_at(c ? c + 4 : 0, have, sizeof have);
+    english_at(c, have, sizeof have);
     size_t len = strlen(have);
     for (const char *p = names; len && *p; ) {
         size_t n = strcspn(p, "|");
@@ -892,10 +899,10 @@ static uint32_t club_named(const char *want, const char *nation)
     char name[64], nat[64];
     for (uint32_t i = 0; base && i < n && i < 200000u; i++) {
         uint32_t c = base + i * CLUB_SIZE, np;
-        text_at(c + 4, name, sizeof name);
+        english_at(c, name, sizeof name);
         if (strcmp(name, want)) continue;
         np = rd32(g_mem, c + 0x53);             /* a pointer after the id pass 0x5315de, an id before */
-        text_at(np >= 0x10000u ? np + 4 : 0, nat, sizeof nat);
+        english_at(np >= 0x10000u ? np : 0, nat, sizeof nat);
         if (!strcmp(nat, nation)) return c;
     }
     return 0;
@@ -920,11 +927,11 @@ RT_WRAP(004afd80, comp_util_get_latest_placed_club)
     o_004afd80();
     if (rt_unwinding || !season_code_on() || !rec || k < 0 || k > 1) return;
     char comp[64], row[64];
-    text_at(rec + 4, comp, sizeof comp);
+    english_at(rec, comp, sizeof comp);
     if (!season_title_has(comp, S)) return;
     uint32_t r = newest_row(rec), winner = r ? rd32(g_mem, r + 0x0a) : 0;
     if (!winner) return;
-    text_at(winner + 4, row, sizeof row);
+    english_at(winner, row, sizeof row);
     const char *nation = NULL, *then = season_title_then(comp, S, (int16_t)rd16(g_mem, r + 8), row, k, &nation);
     uint32_t club = then ? club_named(then, nation) : 0;
     static uint32_t logged[8][2];

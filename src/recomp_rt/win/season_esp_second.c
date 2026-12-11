@@ -98,6 +98,7 @@
  * RECOMP_TEST_ESP_SECOND_OLD=<n> (tests only) plays as the original until n season changes of each nation are done,
  * as a game of an older build. */
 #include "win.h"
+#include "season_english.h"
 #include "season_divisions.h"
 #include "season_esp_second.h"
 #include "season_spa_groups.h"
@@ -191,7 +192,7 @@ static int rule_on(const Nation *n)
     return !off && n && (!old_changes() || n->changes > old_changes()) && season_game_changes();
 }
 
-static const char *name_of(uint32_t club) { return win_str(club + CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, CLUB_NAME); }
 
 /* The length of a name without trailing spaces (at most 51). */
 static size_t name_len(const char *s)

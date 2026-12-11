@@ -65,6 +65,7 @@
  *   division below Category A; a real club that the database lacks leaves its group smaller.
  * - The class's readers of the five tables (0x901800, 0x901950, 0x901ac0, 0x901ba0) are done here for g tables. */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_names.h"
@@ -210,7 +211,7 @@ static const RealGroup REAL_GROUPS[] = {
 static int real_group(int season, uint32_t club)
 {
     for (size_t i = 0; i < sizeof REAL_GROUPS / sizeof REAL_GROUPS[0]; i++)
-        if (REAL_GROUPS[i].season == season && !strncmp(win_str(club + 4u), REAL_GROUPS[i].name, 51))
+        if (REAL_GROUPS[i].season == season && !strncmp(season_english_field(club, 4u), REAL_GROUPS[i].name, 51))
             return REAL_GROUPS[i].group;
     return -1;
 }
@@ -316,7 +317,7 @@ static int group_rows(uint32_t tag[GROUPS])
     for (uint32_t i = 0; readable(comps) && i < count && i < 4096u; i++) {
         uint32_t r = comps + i * COMP_SIZE;
         for (int k = 0; k < GROUPS; k++)
-            if (!tag[k] && !strncmp(win_str(r + 4u), GROUP_NAMES[k], 52)) tag[k] = r;
+            if (!tag[k] && !strncmp(season_english_field(r, 4u), GROUP_NAMES[k], 52)) tag[k] = r;
     }
     return tag[0] && tag[1] && tag[2];
 }
@@ -527,7 +528,7 @@ static int start_groups(int year)
         for (int j = 0; j < TABLES; j++) here |= div && div == g[j];
         for (int j = 0; j < GROUPS; j++) here |= div && div == tag[j];
         if (listed && rd32(g_mem, club + CLUB_NATION) == nation && div != prm && div != a)
-            k = season_tur_b_group_of(season, win_str(club + 4u));
+            k = season_tur_b_group_of(season, season_english_field(club, 4u));
         for (int j = 0; !listed && here && k < 0 && j < f->groups; j++)
             if (in[j] < f->size[j]) k = j;
         if (k >= 0 && k < f->groups && in[k] < TUR_B_MAX_GROUP) {
@@ -1621,7 +1622,7 @@ RT_WRAP(008fe580, tur_deal)
                 for (int j = 0; keeps && j < ng; j++)
                     if (tag && tag == g[j]) k = j;
             } else {
-                k = by_rows ? season_tur_b_group_of(row_season(season), win_str(club + 4u)) : real_group(season, club);
+                k = by_rows ? season_tur_b_group_of(row_season(season), season_english_field(club, 4u)) : real_group(season, club);
                 if (!by_rows)
                     fprintf(stderr, "recomp: turkish groups: %d/%02d new: %.51s: real group %c%s\n", season,
                             (season + 1) % 100, win_str(club + 4u), k >= 0 ? LETTER[k] : '-',
