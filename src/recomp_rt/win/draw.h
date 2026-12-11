@@ -43,4 +43,10 @@ void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2);
  * in colour (Best XI, Q420). */
 void draw_star(const DrawTarget *t, int cx, int cy, int r, int fill, uint16_t colour, uint16_t empty);
 
+/* A "*" of 6 by 6 pixels after the text of colour ink that is drawn in the box x1, y1, x2, y2 (star_style =
+ * asterisk): 3 columns after the last column with a pixel of ink, and never past x2. The text ends at the first
+ * gap of more than 12 columns. Returns the left column of the "*", or -1 when the box has no pixel of ink. The
+ * "*" is one green step off ink, so a second draw on the same pixels finds the same end. */
+int draw_asterisk_after(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t ink);
+
 #endif

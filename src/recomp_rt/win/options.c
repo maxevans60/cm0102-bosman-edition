@@ -73,6 +73,9 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.8.0 slice 15 (issue 123): read when a squad list is built (star_players.c). */
     [OPT_STAR_PLAYERS] = {"star_players", KIND_SWITCH, "on", NULL,
         "star_players = on shows a star beside the three best players of a squad list, by the best XI rating (only the attributes that your manager can see). It changes no game decision."},
+    /* 0.8.5 (issue 249): read when a squad list is built (star_players.c). */
+    [OPT_STAR_STYLE] = {"star_style", KIND_ENUM, "star", "star|asterisk",
+        "star_style = asterisk marks the three best players of your own squad list as the original marks those of other clubs, with a * after the name in white, in place of the yellow star. With asterisk, computer clubs show only the original's * and no star. Needs star_players = on."},
     /* 0.8.0 slice 30 (issues 218, 222): read at each use. */
     [OPT_ANY_CLUB_FINANCES] = {"any_club_finances", KIND_SWITCH, "on", NULL,
         "any_club_finances = on shows the finances of any club on its Info page, not only those of your own club. The club of another human manager stays private. It changes no money."},

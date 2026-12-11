@@ -41,6 +41,7 @@ typedef enum {
     OPT_GAME_PASSWORD,         /* text, empty: the password of a network game that this computer hosts (net_lobby.c) */
     OPT_SQUAD_NUMBERS_99,      /* switch, off: squad numbers up to 99 (squad_numbers.c) */
     OPT_STAR_PLAYERS,          /* switch, on: a star beside the three best players of a squad list (star_players.c) */
+    OPT_STAR_STYLE,            /* enum: star (default), asterisk: how star_players marks your own players (star_players.c) */
     OPT_ANY_CLUB_FINANCES,     /* switch, on: the finances of any club (club_finances.c) */
     OPT_PAUSE_MINOR_INJURY,    /* switch, off: a minor injury pauses the match (injury_pause.c) */
     OPT_POSITION_COLOURS,      /* switch, off: positions of the first eleven and Best XI names coloured by fit (position_views.c, best_xi.c) */
@@ -79,6 +80,8 @@ enum { DISPLAY_WIDESCREEN = 0, DISPLAY_CLASSIC = 1 };
 enum { TEXT_NORMAL = 0, TEXT_LARGE = 1 };
 enum { CARDS_NORMAL = 0, CARDS_SMALL = 1 };
 enum { SQUAD_TWO_COLUMNS = 0, SQUAD_THREE_COLUMNS = 1 };
+/* Values of OPT_STAR_STYLE. */
+enum { STAR_STYLE_STAR = 0, STAR_STYLE_ASTERISK = 1 };
 /* Values of OPT_ATTRIBUTE_COLOURS for options_enum (attr_scheme.h has the same numbers). Before 0.8.0 the option
  * was a switch: on in an old settings.txt reads as Bosman, off as Off. */
 enum { ATTRIBUTE_COLOURS_OFF = 0, ATTRIBUTE_COLOURS_BOSMAN = 1, ATTRIBUTE_COLOURS_CLASSIC = 2 };

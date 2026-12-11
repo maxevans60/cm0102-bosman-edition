@@ -263,6 +263,10 @@ SAME_SAVE_RUNS = [
     ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),
     ("foreign-on", {"faster_days": "off", "foreign_colours": "on"}),
     ("foreign-off", {"faster_days": "off", "foreign_colours": "off"}),
+    # Star style (issue 249): draws only on a squad screen, which these steps never open. The match check and
+    # star_style_run.py open it in both styles.
+    ("star-style-star", {"faster_days": "off", "star_style": "star"}),
+    ("star-style-asterisk", {"faster_days": "off", "star_style": "asterisk"}),
     ("any-finances-on", {"faster_days": "off", "any_club_finances": "on"}),
     ("any-finances-off", {"faster_days": "off", "any_club_finances": "off"}),
     ("search-on", {"faster_days": "off", "full_player_search": "on"}),
@@ -481,6 +485,8 @@ MATCH_RUNS = [
     ("condition-off", {"condition_colours": "off"}),
     ("foreign-on", {"foreign_colours": "on"}),
     ("foreign-off", {"foreign_colours": "off"}),
+    ("star-style-star", {"star_style": "star"}),
+    ("star-style-asterisk", {"star_style": "asterisk"}),
     # With the option on, the match stops at an injury of the human club and opens the tactics screen, which no other run
     # does, and the steps answer it (PAUSE_INJURY). The player's clicks differ from normal's, and opening a screen moves
     # the memory blocks and so the match (Q152; a manual click on Arsenal Tactics at another minute changed it too), so

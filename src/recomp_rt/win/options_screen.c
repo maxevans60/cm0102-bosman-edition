@@ -189,6 +189,7 @@ typedef struct {
 static const char *const size_text[] = {"Normal", "Large"}, *const size_word[] = {"normal", "large"};
 static const char *const cards_text[] = {"Normal", "Small"}, *const cards_word[] = {"normal", "small"};
 static const char *const squad_text[] = {"Two", "Three"}, *const squad_word[] = {"two", "three"};
+static const char *const star_text[] = {"Star", "Asterisk"}, *const star_word[] = {"star", "asterisk"};
 /* The three choices of hidden_attributes (0.8.4, issue 232), in the order of its values. */
 static const char *const hidden_text[] = {"Off", "Page", "Column"}, *const hidden_word[] = {"off", "page", "column"};
 
@@ -224,6 +225,7 @@ static const Row rows[] = {
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
     {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Check for updates", "Applies at the next start"},   /* game updates U2 */
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
+    {4, OPT_STAR_STYLE, ROW_CHOICE, "Star style", "Asterisk: no star on computer\nclubs. When a squad opens next", star_text, star_word},
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Numbers 1 to 99", "Squad numbers from now on\nNew games keep database numbers"},
     {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
     {4, OPT_KEY_ATTRIBUTES, ROW_SWITCH, "Key attributes", "Player profile"},
