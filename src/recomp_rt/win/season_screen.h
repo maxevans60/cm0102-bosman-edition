@@ -15,8 +15,9 @@ uint32_t season_screen_build_fn(void);
 void season_screen_widget_drawn(uint32_t w);
 
 /* The start year of the next new game from the options database and season: 3.9.60 and 3.9.65 are 2001/02,
- * 3.9.68 is 2001/02 or 2002/03 (season), a known database of Databases is its own season and a Custom
- * database is the season that the player named (season). A missing folder is 2001/02, as files.c then loads
+ * 3.9.68 is 2001/02 or 2002/03 (season), a season database in Databases is its own season. A Custom database
+ * of unknown content is the season that the player named (season). An extra database is that season too, but
+ * never one before the season of its data. A missing folder is 2001/02, as files.c then loads
  * 3.9.68. It hashes a folder only the first time (seasons_db_identify). */
 int season_screen_year(void);
 

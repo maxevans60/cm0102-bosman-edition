@@ -4428,6 +4428,31 @@
   {
    "fixed_in": "0.8.5",
    "found": "2026-12-11",
+   "id": "F519",
+   "issues": [
+    256,
+    270
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The bars beside the picture could turn white or another colour after the mouse passed over a name.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F520",
+   "issues": [
+    277
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A downloaded database copied into the Databases folder did not appear on the Choose Season screen.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
    "id": "F521",
    "issues": [
     243,
@@ -4546,7 +4571,7 @@
    "release": "0.8.4"
   },
   {
-   "fixed": 4,
+   "fixed": 6,
    "release": "0.8.5"
   },
   {
@@ -4999,8 +5024,8 @@
   }
  ],
  "totals": {
-  "fixed": 363,
-  "found": 373,
+  "fixed": 365,
+  "found": 375,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0

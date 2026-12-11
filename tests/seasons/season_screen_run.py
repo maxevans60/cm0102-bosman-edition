@@ -26,9 +26,14 @@ unpacked into Databases (the log of seasons_db_prepare), and the save has the se
 
     custom      two Custom database folders in Databases (copies of the clean Data and of the April 2022 database of
                 <folder of source zips>/.., each with one byte added to staff.dat, so neither is a known
-                database): the Custom tile, Next folder (the second folder), the season arrow three times (2022/23),
+                database): the Custom tile, Next folder (the second folder), the season arrow four times (2026/27 to 2022/23),
                 Choose and a new game. Checks: settings.txt has database = folder:B Custom and season = 2022/23,
                 and the first news screen is in July 2022.
+    extra       a copy of March 2012 SIM in Databases (issue 277): the Custom tile has 1 folder with 2011/12 preset,
+                "<" does nothing, then Choose and a new game in 2011/12.
+    extralater  as extra with ">" twice: a new game in 2013/14.
+    extraofficial  a copy of the 3.9.60 data in Databases with ">": a copy of an official data set stays in 2001/02.
+                "--only extra" plays the three and makes no season zips.
     base        the 2001/02 tile through the screen with changing_rules = off, saved 14 days after the first
                 news screen: the save has no season part and the first news screen is in 2001. The run "ref" plays
                 the plain new game (this build, or --ref-build) and the run prints a note whether the saves are the
@@ -79,6 +84,12 @@ CHOOSE = "click 675 573"                    # Start <season>, the yellow button
 CUSTOM_TILE = "click 649 275"
 NEXT_FOLDER = "click 470 415"
 EARLIER = "click 327 415"
+LATER = "click 410 415"
+# The extra runs (issue 277): one known database that no tile starts, in Databases.
+# name: (source folder, its name in Databases, clicks before Choose, start year)
+EXTRA_RUNS = {"extra": ("March 2012 SIM", "March 2012", [EARLIER], 2011),
+              "extralater": ("March 2012 SIM", "March 2012", [LATER, LATER], 2013),
+              "extraofficial": ("Original 3.9.60 Swedish_fixed", "Old data", [LATER], 2001)}
 CUSTOM_FOLDERS = ("A Custom", "B Custom")
 # year: (database value, zip to make or None)
 RUNS = {2003: ("folder:October 2003", "October 2003"),
@@ -144,7 +155,8 @@ def custom_steps():
     base = core.new_game_steps()
     i = base.index("wait setup") + 1
     screen = [f"2000 {SETUP_SEASON}", "wait seasons", f"2000 {CUSTOM_TILE}", f"3500 {NEXT_FOLDER}",
-              f"5000 {EARLIER}", f"6500 {EARLIER}", f"8000 {EARLIER}", f"9500 {CHOOSE}", "wait setup"]
+              f"5000 {EARLIER}", f"6500 {EARLIER}", f"8000 {EARLIER}", f"9500 {EARLIER}",
+              f"11000 {CHOOSE}", "wait setup"]
     return base[:i] + screen + base[i:]
 
 
@@ -170,6 +182,34 @@ def play_custom(program, game, work, zips):
                RECOMP_SCRIPT="; ".join(smoke_run.scaled_steps("classic", shots, custom_steps())))
     start = time.time()
     r = subprocess.run([program, "--game", game, "-seed", "1"], env=env, capture_output=True, text=True, timeout=900)
+    path = os.path.join(user, smoke_run.SAVE_NAME)
+    return (path if r.returncode == 0 and os.path.exists(path) else None), r.stderr, time.time() - start
+
+
+def play_extra(program, game, work, zips, name, shots_keep):
+    """An extra run: its user folder gets a copy of an extra-role database first (issue 277)."""
+    run = os.path.join(work, name)
+    user, home, shots = (os.path.join(run, d) for d in ("user", "home", "shots"))
+    source, folder_name, clicks, _ = EXTRA_RUNS[name]
+    shutil.copytree(os.path.join(os.path.dirname(zips), source), os.path.join(user, "Databases", folder_name))
+    for d in (home, shots):
+        os.makedirs(d)
+    with open(os.path.join(user, "settings.txt"), "w") as f:
+        f.write("display = classic\n")
+    base = core.new_game_steps()
+    i = base.index("wait setup") + 1
+    screen = [f"2000 {SETUP_SEASON}", "wait seasons", f"2000 {CUSTOM_TILE}"]
+    if shots_keep:
+        screen.append(f"3500 dump {shots_keep}/tile-{name}.bmp")
+    screen += [f"{5000 + 1500 * k} {c}" for k, c in enumerate(clicks)]
+    screen += [f"{5000 + 1500 * len(clicks)} {CHOOSE}", "wait setup"]
+    env = dict(os.environ, HOME=home, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", RECOMP_NO_BOX="1",
+               RECOMP_USER_DIR=user, RECOMP_FIXED_CLOCK="1", RECOMP_SAVE_AFTER_DAYS="1", RECOMP_SCREEN_LOG="1",
+               RECOMP_SCRIPT="; ".join(smoke_run.scaled_steps("classic", shots, base[:i] + screen + base[i:])))
+    start = time.time()
+    # errors="replace": the screen log holds game names, which are not UTF-8
+    r = subprocess.run([program, "--game", game, "-seed", "1"], env=env, capture_output=True, text=True,
+                       errors="replace", timeout=900)
     path = os.path.join(user, smoke_run.SAVE_NAME)
     return (path if r.returncode == 0 and os.path.exists(path) else None), r.stderr, time.time() - start
 
@@ -237,7 +277,7 @@ def main(argv):
             failed.append(text)
 
     with tempfile.TemporaryDirectory(prefix="cm0102-season-screen-") as work:
-        folder = make_game(game, None if only == "data" else zips, work, own, data_sets)
+        folder = make_game(game, None if only in ("data", "extra") else zips, work, own, data_sets)
         jobs = {}
         with concurrent.futures.ThreadPoolExecutor(7) as pool:
             for year in RUNS:
@@ -250,6 +290,9 @@ def main(argv):
                                              data_steps(clicks, shots, name), 1)
             if only in (None, "custom"):
                 jobs["custom"] = pool.submit(play_custom, program, folder, work, zips)
+            for name in EXTRA_RUNS:
+                if only in (None, "extra", name):
+                    jobs[name] = pool.submit(play_extra, program, folder, work, zips, name, shots)
             if only in (None, "base"):
                 jobs["base"] = pool.submit(core.play, program, folder, work, "base",
                                            {"changing_rules": "off", "database": "3.9.68"},
@@ -304,6 +347,20 @@ def main(argv):
                   f"custom: the first news screen is in July 2022 (date {news})")
             part = core.read_part(path) if path else None
             check(part is not None and part[2] == 2022, f"custom: the save has the season part with 2022 ({part})")
+        for name, (_, folder_name, _, year) in EXTRA_RUNS.items():
+            if name not in results:
+                continue
+            path, log, _ = results[name]
+            check("choose season opened, 1 custom folders" in log, f"{name}: the Custom tile has 1 folder")
+            s = settings_of(os.path.join(work, name, "user", "settings.txt"))
+            label = f"{year}/{(year + 1) % 100:02d}"
+            check(s.get("database") == f"folder:{folder_name}" and s.get("season") == label,
+                  f"{name}: settings.txt has database = {s.get('database')}, season = {s.get('season')}")
+            news = core.first_news(log) if path else None
+            check(news is not None and news[1] == year and core.month_of(news[0], year) == 7,
+                  f"{name}: the first news screen is in July {year} (date {news})")
+            part = core.read_part(path) if path else None
+            check(part is not None and part[2] == year, f"{name}: the save has the season part with {year} ({part})")
         if "base" in results:
             path, log, _ = results["base"]
             check(path is not None and core.read_part(path) is None, "base: the save has no season part")
