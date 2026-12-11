@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "game": {
+    "version": "0.8.4",
+    "date": "2026-12-11",
+    "summary": "This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying.",
+    "changes": [
+      "The game checks once a day at start for a newer Bosman Edition and shows a notice on the start screen with its changes. On Mac and Windows, Update now downloads the new version, checks its signature, installs it and starts the game again. On Linux, Download opens the release page. Skip this version hides the notice until a newer release. The check sends no player data, never shows in a game and leaves saves, settings and databases as they are. The row Check for updates on the Network tab, check_updates (on), turns it off (issue 267).",
+      "The Windows setup has a Season databases box, ticked by default. Untick it to leave out the season zips, which take about a third of the game folder. On an update with the box unticked, the setup keeps the season zips that are already installed, and Update now keeps your choice. A season with no zip says on Choose Season to run the setup again with the box ticked. The 2001/02 game needs no zip (issue 266).",
+      "The side bar shows the Bosman Edition version, for example \"Bosman 0.8.4\", next to the original's \"Version 3.9.68\" (issue 252).",
+      "table_colours (off), on the Graphics tab, colours the position of each club in the league tables by its place: Champions League, Europa League and Conference League places, promotion and play-off places, and relegation play-off and relegation places. A line marks where each group of European places ends. The places follow the rules of the season. It applies to the Overall view of the Table tab (issue 230).",
+      "show_ability (off), on the Squads tab, shows a player's current ability and potential ability (1 to 200) after the Born line of his profile (issue 231).",
+      "hidden_attributes is now a choice of three: off, page (the button and second page of 0.8.0) and column, which shows eleven hidden attributes in a fourth column beside the others. In the column, Important Matches is called Big Matches. An old on means page (issue 232)."
+    ],
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.4",
+    "downloads": {
+      "mac": {
+        "name": "CM-01-02-Bosman-Edition-0.8.4-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.4/CM-01-02-Bosman-Edition-0.8.4-mac.dmg",
+        "sha256": "e7a02a5a39c40078a37b74a7046c90dcdd153ed741ec5e40922c2e2993b20ad2",
+        "size": 520910676
+      },
+      "windows": {
+        "name": "CM0102-Bosman-Edition-0.8.4-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.4/CM0102-Bosman-Edition-0.8.4-Setup.exe",
+        "sha256": "438a410ffb595d5c2c657b5207c73ec0c13d766d07703a9bee76446e2eedc93d",
+        "size": 446205783
+      },
+      "linux": {
+        "name": "CM0102-Bosman-Edition-0.8.4-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.4/CM0102-Bosman-Edition-0.8.4-x86_64.AppImage",
+        "sha256": "43783e92ff3d9739061c0610116a0ef71e3dd65073244a30b6b98688b8f47231",
+        "size": 483682808
+      }
+    }
+  }
+}

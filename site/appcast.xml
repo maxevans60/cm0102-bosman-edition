@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>CM 01/02 Bosman Edition</title>
+    <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
+    <item>
+      <title>CM 01/02 Bosman Edition 0.8.4</title>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 +0000</pubDate>
+      <sparkle:version>0.8.4</sparkle:version>
+      <sparkle:shortVersionString>0.8.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.4</link>
+      <description><![CDATA[<p>This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying.</p><ul><li>The game checks once a day at start for a newer Bosman Edition and shows a notice on the start screen with its changes. On Mac and Windows, Update now downloads the new version, checks its signature, installs it and starts the game again. On Linux, Download opens the release page. Skip this version hides the notice until a newer release. The check sends no player data, never shows in a game and leaves saves, settings and databases as they are. The row Check for updates on the Network tab, check_updates (on), turns it off (issue 267).</li><li>The Windows setup has a Season databases box, ticked by default. Untick it to leave out the season zips, which take about a third of the game folder. On an update with the box unticked, the setup keeps the season zips that are already installed, and Update now keeps your choice. A season with no zip says on Choose Season to run the setup again with the box ticked. The 2001/02 game needs no zip (issue 266).</li><li>The side bar shows the Bosman Edition version, for example &quot;Bosman 0.8.4&quot;, next to the original&#x27;s &quot;Version 3.9.68&quot; (issue 252).</li><li>table_colours (off), on the Graphics tab, colours the position of each club in the league tables by its place: Champions League, Europa League and Conference League places, promotion and play-off places, and relegation play-off and relegation places. A line marks where each group of European places ends. The places follow the rules of the season. It applies to the Overall view of the Table tab (issue 230).</li><li>show_ability (off), on the Squads tab, shows a player&#x27;s current ability and potential ability (1 to 200) after the Born line of his profile (issue 231).</li><li>hidden_attributes is now a choice of three: off, page (the button and second page of 0.8.0) and column, which shows eleven hidden attributes in a fourth column beside the others. In the column, Important Matches is called Big Matches. An old on means page (issue 232).</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.4">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.4/CM-01-02-Bosman-Edition-0.8.4-mac.dmg" length="520910676" type="application/octet-stream" sparkle:edSignature="a+jZE6X5H3Ep2oT3CglL0CFgyz6xhjHSDgiGvqr2U9gJZf+iBUbg+Zt/0ykqw3CuJPvymbWX5UNOj628c4ApDQ=="/>
+    </item>
+  </channel>
+</rss>
+<!-- sparkle-signatures:
+edSignature: MIMNzwKvpRkKYC3hS0ZrDjQkD1Py8xO4XKWClzUowZ1aRFrwno4NjG5gdHHuqDAd+Ohq7uiElrTT+Y+UGAMZDg==
+length: 3403
+-->
