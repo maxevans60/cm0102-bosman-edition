@@ -154,6 +154,8 @@ PATCHES = {
     # docs/research/2026-10-19-world-cup-48.md, "Qualifying"). Each gives the original's value outside the gate (a
     # section whose campaign +0x40 + 2 is a World Cup of 48 teams, in a season game). this in the register named.
     0x921098: (0x4, "rt_wcq26_south_america_direct(esi, 4u)"),     # set_up_rules 0x921040: direct places, 6
+    0x92164E: (0x6, "rt_wcq26_south_america_bound(esi, 6u)"),      # 0x921630: FA expectation bound, 8 (issue 282)
+    0x9216A2: (0x6, "rt_wcq26_south_america_bound(esi, 6u)"),      # 0x921670: FA grade bound, 8 (issue 282)
     0x91377F: (0x2, "rt_wcq26_asia_direct(esi, 2u)"),               # final groups 0x913740: group A's places
     0x913BCE: (0x2, "rt_wcq26_asia_playoff_row(esi, 0, 2u)"),       # play-off 0x913b60: the row after them, stage 9
     0x913BDA: (0x2, "rt_wcq26_asia_playoff_row(esi, 1, 2u)"),       # and stage 10

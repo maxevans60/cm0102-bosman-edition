@@ -1458,3 +1458,51 @@ void release_test_turn(void)
     if (rt_unwinding) return;
     cpu = saved;
 }
+
+/* Issue 282 (research log, off by default): `MANAGER_MANAGER::review_national_team_performance` 0x6a5610
+ * (thiscall: int *comp_id, Club *team; ret 8), called from `NationalTeams::clear_competition_for_comp_clubs`
+ * 0x775420 when a World Cup, a European Championship or any World Cup qualifying competition ends (vtable slot 12
+ * of the six qualifying classes is 0x90fbe0, a jump to 0x775420). With RECOMP_FA_REVIEW_LOG=1 each review prints
+ * the team, the competition, the FA expectation (manager row +0xe), the grade (the competition's vtable +0x74) and
+ * the FA confidence (row +6) before and after. The grade call is the one the review makes next, so the log adds
+ * no change of state that the review does not make itself. */
+void o_006a5610(void);
+
+RT_WRAP(006a5610, fa_review)
+{
+    static int on = -1;
+    if (on < 0) on = getenv("RECOMP_FA_REVIEW_LOG") != NULL;
+    uint32_t self = cpu.ecx, comp_id = rt_arg(0), team = rt_arg(1);
+    if (!on || !comp_id || !team) {
+        o_006a5610();
+        return;
+    }
+    int32_t id = (int32_t)rd32(g_mem, comp_id);
+    uint32_t comp = id >= 0 ? rd32(g_mem, rd32(g_mem, 0xadadfcu) + 4u * (uint32_t)id) : 0u;
+    uint32_t row = rd32(g_mem, self) + rd32(g_mem, team) * 0x49u;
+    int before = (int16_t)rd16(g_mem, row + 6u), expect = (int16_t)rd16(g_mem, row + 0xeu), grade = 99;
+    uint32_t manager = rd32(g_mem, team + 0xcfu), nation = rd32(g_mem, team + 0x53u), nt = rd32(g_mem, 0xb74318u);
+    int32_t queued = nation && nt ? (int32_t)rd32(g_mem, rd32(g_mem, nt + 8u) + 4u * rd32(g_mem, nation)) : -2;
+    uint8_t st[4] = {0, 0, 0, 0};
+    if (comp && manager) {
+        Cpu saved = cpu;
+        uint32_t a[1] = {team};
+        cpu.ecx = rd32(g_mem, comp + 8u);
+        rt_callback(0x4a4850u, 1, a);         /* Comp_Stats::find_club_entry: the grade's own first read */
+        uint32_t entry = cpu.eax;
+        if (entry) memcpy(st, g_mem + entry + 0x72u, 4);
+        cpu.ecx = comp;
+        rt_callback(rd32(g_mem, rd32(g_mem, comp) + 0x74u), 1, a);
+        grade = (int8_t)(cpu.eax & 0xffu);
+        cpu = saved;
+        if (rt_unwinding) return;
+    }
+    cpu.ecx = self;
+    o_006a5610();
+    if (rt_unwinding) return;
+    fprintf(stderr, "recomp: fa review: %s, comp %d (vtable %#x), day %d of %d, expectation %d, grade %d, "
+            "stats %d %d %d %d, queued %d, confidence %d -> %d%s\n", log_name(team + 4u), id,
+            comp ? rd32(g_mem, comp) : 0u, (int16_t)rd16(g_mem, 0xae2c90u), (int16_t)rd16(g_mem, 0xae2c92u), expect,
+            grade, st[0], st[1], st[2], st[3], queued, before, (int16_t)rd16(g_mem, row + 6u),
+            manager ? "" : ", no manager");
+}

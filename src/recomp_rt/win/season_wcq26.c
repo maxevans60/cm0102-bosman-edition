@@ -273,6 +273,20 @@ uint32_t rt_wcq26_south_america_direct(uint32_t self, uint32_t original)
     return season_wcq26(self) ? 6u : original;
 }
 
+/* The FA's verdict on a South American campaign (issue 282). get_qualification_status 0x921630 (vtable +0x70, the
+ * expectation that set_season_expectations 0x6a3770 stores) and get_qualification_status_change 0x921670 (vtable
+ * +0x74, the grade that review_national_team_performance 0x6a5610 reads when the section ends, through
+ * clear_competition_for_comp_clubs 0x775420 from record_season_honours 0x90fbe0) count a table place (Comp_Stats
+ * 0x12 predicted, 0x13 final) below 6 - +0xee as qualified: `mov edx, 6` at 0x92164e and `mov ecx, 6` at 0x9216a2,
+ * this in esi. 6 is the original's 4 direct places (0x921098) plus 2, so the play-off place counts too. In the gate
+ * the direct places are 6, so the bound is 8: the 6th qualifies and the 7th goes to the tournament, as the 5th went
+ * to the play-off. With the original's 6 the 6th of a 2026 campaign was graded as out and its manager's FA
+ * confidence fell to 3500 or less. */
+uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original)
+{
+    return season_wcq26(self) ? 8u : original;
+}
+
 #define SA_EXEMPT 0xeeu                 /* byte: the hosts and holder of South America (count_exempt_nations) */
 #define CONTINENT_SOUTH_AMERICA 0x9cfa1cu
 #define CONTINENT_NORTH_AMERICA 0x9cfa14u

@@ -127,6 +127,8 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 
 `RECOMP_MONKEY=<seed>` lets the human manager act at random each game day through the real screens: bids, contracts, tactics, training, job applications, news answers and screen visits. `RECOMP_MONKEY_ACTIONS=<n>` sets the actions a day. Script: `tests/seasons/monkey_run.py`, with `--replay` to play the same seed twice.
 
+`RECOMP_FA_REVIEW_LOG=1` prints one line for each FA review of a national team manager after a competition (`MANAGER_MANAGER::review_national_team_performance` 0x6a5610): the competition, the expectation, the grade, the table places and the FA confidence before and after. It does not change the game. Script: `tests/seasons/fa_review_run.py` checks the South American lines (issue 282).
+
 `RECOMP_STATE_DUMP=<folder>` writes TSV files of the game state at the data load, the first human turn and each season start and end. `tests/audit/state_audit.py` reads them.
 
 `RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.
