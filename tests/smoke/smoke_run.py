@@ -1437,6 +1437,8 @@ def main(argv):
         env = dict(os.environ, HOME=home, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", RECOMP_NO_BOX="1",
                    RECOMP_SCREEN_LOG="1", RECOMP_SCRIPT="; ".join(scaled_steps(mode, shots)))    # item 202
         env["RECOMP_USER_DIR"] = user
+        # The reference pictures hold the screens without the "Bosman <version>" line (issue 252), which changes with every release.
+        env["RECOMP_VERSION_MARK"] = "off"
         # The season tables (names, rules) of the build, as the season checks read them
         # (rules_report_check.py). Without them the game reads <game folder>/Seasons: a download has it, the
         # clean files do not, and the news screen of the two showed other names ("Premier Division").
