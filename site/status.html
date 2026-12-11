@@ -136,9 +136,9 @@ td.st.turbo-only { color: var(--muted); }
     <h1 class="bar" id="title">Fault <em>tracker</em></h1>
     <p class="lead">Every fault we know of in the Bosman Edition, from the first release on, and the release that fixed it.</p>
     <div class="stats">
-      <div><b>364</b><span>faults found</span></div>
+      <div><b>365</b><span>faults found</span></div>
       <div><b>354</b><span>fixed</span></div>
-      <div><b>10</b><span>open</span></div>
+      <div><b>11</b><span>open</span></div>
     </div>
     <p class="updated">Last change to the list: 11 December 2026.</p>
   </div>
@@ -179,6 +179,7 @@ td.st.turbo-only { color: var(--muted); }
 <li><p>A fixture showed &quot;fix_man..cpp 3272&quot; because a match had no home or away team. The cause is not found.</p><p class="meta">F068, date not recorded, in 0.7.3</p></li>
 <li><p>A Copa Merconorte group game showed &quot;Database..cpp 13471&quot; because the home club was missing, probably an MLS club the game could not find.</p><p class="meta">F067, date not recorded, in 0.7.2</p></li>
 <li><p>An error box &quot;Database..cpp 17353&quot; came during transfer news because a player had a contract but no club. The cause is not proved.</p><p class="meta">F018, date not recorded, in 0.7.2</p></li>
+<li><p>The Windows build closed once at its start under wine while the update check found a newer version. It did not come back in five more runs.</p><p class="meta">F516, found 11 December 2026, in 0.8.4 &middot; <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/267">#267</a></p></li>
 <li><p>A player who moved clubs on 1 July could stay in the squad of his old club, and later a match of that club could stop with a message box.</p><p class="meta">F471, found 9 December 2026, in 0.8.3</p></li>
 <li><p>Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.</p><p class="meta">F435, found 8 December 2026, in 0.8.2 &middot; <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/132">#132</a></p></li>
 <li><p>A player could be held twice in one squad, which led to the match_man..cpp 1225 box; saves are repaired at load, the cause is open.</p><p class="meta">F322, found 6 December 2026, in 0.8.0</p></li>
@@ -227,6 +228,7 @@ td.st.turbo-only { color: var(--muted); }
     <table>
       <thead><tr><th scope="col">Id</th><th scope="col">Found</th><th scope="col">What happened</th><th scope="col">Found in</th><th scope="col">Status</th><th scope="col">Fixed in</th><th scope="col">Issue</th></tr></thead>
       <tbody data-rows>
+<tr data-status="open" data-text="f516 the windows build closed once at its start under wine while the update check found a newer version. it did not come back in five more runs. 0.8.4  #267"><td class="id">F516</td><td class="when" data-label="Found">2026-12-11</td><td class="what">The Windows build closed once at its start under wine while the update check found a newer version. It did not come back in five more runs.</td><td class="ver" data-label="Found in">0.8.4</td><td class="st open" data-label="Status">Open</td><td class="ver" data-label="Fixed in">&nbsp;</td><td class="iss" data-label="Issue"><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/267">#267</a></td></tr>
 <tr data-status="fixed" data-text="f515 the windows setup could delete a season database on an update with the box unticked, and an in-game update put back the season databases a player had left out. 0.8.4 0.8.4 #266"><td class="id">F515</td><td class="when" data-label="Found">2026-12-11</td><td class="what">The Windows setup could delete a season database on an update with the box unticked, and an in-game update put back the season databases a player had left out.</td><td class="ver" data-label="Found in">0.8.4</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.4</td><td class="iss" data-label="Issue"><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/266">#266</a></td></tr>
 <tr data-status="fixed" data-text="f486 a game loaded shortly before the knvb cup draw could crash on the day of the draw. 0.8.0 0.8.3"><td class="id">F486</td><td class="when" data-label="Found">2026-12-09</td><td class="what">A game loaded shortly before the KNVB Cup draw could crash on the day of the draw.</td><td class="ver" data-label="Found in">0.8.0</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.3</td><td class="iss" data-label="Issue">&nbsp;</td></tr>
 <tr data-status="fixed" data-text="f485 a save made after the knvb cup draw could not be loaded when the game had been loaded shortly before the draw. 0.8.0 0.8.3"><td class="id">F485</td><td class="when" data-label="Found">2026-12-09</td><td class="what">A save made after the KNVB Cup draw could not be loaded when the game had been loaded shortly before the draw.</td><td class="ver" data-label="Found in">0.8.0</td><td class="st fixed" data-label="Status">Fixed</td><td class="ver" data-label="Fixed in">0.8.3</td><td class="iss" data-label="Issue">&nbsp;</td></tr>

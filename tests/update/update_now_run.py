@@ -64,9 +64,13 @@ def serve(root, port_file):
 
 def steps(case):
     # A move before Later, as a real mouse sends: after the long Update now step, a scripted click with no move
-    # lands on the widget under the old pointer place.
-    to_later = update_game_run.NOTICE + ["2500 " + UPDATE_NOW, "3000 " + LATER4.replace("click", "move"),
-                                         "4000 " + LATER4, "wait setup", "1000 quit"]
+    # lands on the widget under the old pointer place. The click of Update now holds the game thread for the
+    # download and its check (win_work_pump, no script step runs), so the wait for the notice puts the move and
+    # the click after it: with fixed times from the click, a download over about 6 s (a loaded machine, wine in
+    # an emulated container) sent the move and the click in one poll, and the click hit Update now again. Step
+    # times count from the last wait.
+    to_later = update_game_run.NOTICE + ["2500 " + UPDATE_NOW, "wait update", "1000 " + LATER4.replace("click", "move"),
+                                         "2000 " + LATER4, "wait setup", "1000 quit"]
     return {
         "portable": update_game_run.NOTICE + ["2500 " + update_game_run.LATER, "wait setup", "1000 quit"],
         "changed": to_later,

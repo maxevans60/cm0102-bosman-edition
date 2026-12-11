@@ -4230,6 +4230,18 @@
    "status": "fixed",
    "summary": "The Windows setup could delete a season database on an update with the box unticked, and an in-game update put back the season databases a player had left out.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "",
+   "found": "2026-12-11",
+   "id": "F516",
+   "issues": [
+    267
+   ],
+   "kind": "game",
+   "status": "open",
+   "summary": "The Windows build closed once at its start under wine while the update check found a newer version. It did not come back in five more runs.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4756,8 +4768,8 @@
  ],
  "totals": {
   "fixed": 354,
-  "found": 364,
-  "open": 10,
+  "found": 365,
+  "open": 11,
   "test_tool": 41,
   "turbo_only": 0
  },
