@@ -1,6 +1,8 @@
 /* The regen rule options (0.8.0 slices 10 and 28) without game memory: regen_rules.h. */
 #include "regen_rules.h"
 
+#include <stdlib.h>
+
 /* Positioning of the players with a current ability of 30 or more in the 2001 data after the original's conversion
  * (0x535a80): the lowest value, each twentieth of the players, the highest. Keepers (3,818), players with 15 or more
  * as sweeper, defender or anchor (15,803), and the others (18,356). */
@@ -24,18 +26,19 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
 }
 
 /* Long game repair. Positioning is stored relative to CA, as 17 other attributes are, so the repair works on
- * d = Positioning - reference, the reference being the mean of 13 of those others (REPAIR_REFERENCE). The spread of d
+ * d = Positioning - reference, the reference being the mean of 11 of those others (REPAIR_REFERENCE). Anticipation and
+ * Decisions are left out: they move with age (0x5d50ab, 0x5d547d) and at each new player (0x7abac0). The spread of d
  * by group in a new game (every player of the test game start.sav, July 2001, English leagues: 701 keepers, 3,101
  * defenders, 3,412 others; docs/research/2026-12-11-long-game-goals.md). The lowest value, each twentieth, the
  * highest. */
 static const int16_t repair_spread[3][STEPS + 1] = {
-    {-59, -9, -5, 0, 3, 5, 7, 10, 12, 14, 16, 18, 21, 23, 26, 29, 33, 36, 42, 61, 121},
-    {-53, -27, -21, -16, -13, -10, -7, -5, -2, 0, 3, 5, 7, 10, 13, 16, 20, 28, 44, 59, 107},
-    {-65, -34, -29, -25, -22, -19, -17, -15, -13, -11, -9, -7, -5, -3, -1, 2, 5, 9, 15, 45, 111},
+    {-52, -8, -4, 1, 5, 7, 9, 12, 14, 16, 18, 21, 23, 26, 29, 32, 36, 39, 46, 63, 120},
+    {-52, -27, -21, -17, -13, -10, -7, -5, -2, 1, 3, 6, 8, 11, 14, 17, 22, 30, 44, 59, 110},
+    {-63, -36, -30, -26, -23, -20, -17, -15, -13, -12, -9, -8, -5, -3, -1, 2, 5, 9, 16, 44, 109},
 };
 
 const uint8_t repair_reference[REPAIR_REFERENCE] = {
-    0x1e, 0x23, 0x24, 0x26, 0x27, 0x2b, 0x31, 0x32, 0x33, 0x37, 0x38, 0x3e, 0x43,
+    0x23, 0x26, 0x27, 0x2b, 0x31, 0x32, 0x33, 0x37, 0x38, 0x3e, 0x43,
 };
 
 int positioning_reference(const int8_t *values)
@@ -81,4 +84,21 @@ int regen_new_game_count(int level, int original, int rows, int rows_kept, int p
     if (preferences - preferences_kept < room) room = preferences - preferences_kept;
     if (n > room) n = room;
     return n < original ? original : (int)n;
+}
+
+static int repair_order(const void *a, const void *b)
+{
+    const RepairRow *x = a, *y = b;
+    if (x->d != y->d) return x->d < y->d ? -1 : 1;
+    return x->row < y->row ? -1 : x->row > y->row;
+}
+
+void positioning_repair_rows(int group, RepairRow *rows, int count)
+{
+    if (count <= 0) return;
+    qsort(rows, (size_t)count, sizeof *rows, repair_order);
+    for (int k = 0; k < count; k++) {
+        int value = rows[k].ref + positioning_repair_value(group, k, count);
+        rows[k].value = (int8_t)(value > 125 ? 125 : value < -125 ? -125 : value);  /* the limits of 0x5d61d0 */
+    }
 }

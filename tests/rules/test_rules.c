@@ -71,7 +71,7 @@ static void ids(void)
         CHECK(r->id > 0 && r->id < RULE_IDS && !seen[r->id]);
         CHECK(r->heading >= 0 && r->heading < RULE_HEADINGS && (!i || r->heading >= rule_rows[i - 1].heading));
         CHECK(!strcmp(r->key, options_name(r->option)));
-        CHECK(rule_words(r) >= 2 && rule_words(r) <= 16);
+        CHECK(rule_words(r) >= 2 && rule_words(r) <= 15);   /* word 15: the Repair button (options_screen.c) */
         CHECK(r->first >= 1 && r->first + rule_words(r) - 2 < 256);
         seen[r->id] = 1;
         for (int k = 0; k < i; k++) CHECK(strcmp(r->key, rule_rows[k].key));

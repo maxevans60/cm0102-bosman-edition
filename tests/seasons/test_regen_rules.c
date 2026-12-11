@@ -38,20 +38,28 @@ int main(void)
     expect(regen_positioning_group(1, 1, 15, 1), 1, "group of a defender");
     expect(regen_positioning_group(14, 14, 14, 14), 2, "group of the others");
     expect(positioning_repair_value(1, 0, 1), 3, "defender, the only one: the middle step");
-    expect(positioning_repair_value(1, 0, 2000), -53, "defender, lowest of many");
-    expect(positioning_repair_value(1, 1999, 2000), 106, "defender, highest of many: 59 + 48 x 0.995");
-    expect(positioning_repair_value(0, 999, 2000), 15, "keeper, middle: step 9.995 of the spread");
+    expect(positioning_repair_value(1, 0, 2000), -52, "defender, lowest of many");
+    expect(positioning_repair_value(1, 1999, 2000), 109, "defender, highest of many: 59 + 51 x 0.995");
+    expect(positioning_repair_value(0, 999, 2000), 17, "keeper, middle: step 9.995 of the spread");
     expect(positioning_repair_value(2, 0, 0), 0, "no players");
     expect(positioning_repair_value(3, 0, 1), 0, "no such group");
     int last = -1000, order = 1;
     for (int r = 0; r < 5000; r++) {
         int v = positioning_repair_value(1, r, 5000);
-        order &= v >= last && v >= -53 && v <= 107;
+        order &= v >= last && v >= -52 && v <= 110;
         last = v;
     }
-    int8_t ref[REPAIR_REFERENCE] = {-13, -13, -13, -13, -13, -13, -13, -13, -13, -13, -13, -13, 0};
-    expect(positioning_reference(ref), -12, "reference: the mean toward zero");
-    expect(repair_reference[0] == 0x1e && repair_reference[12] == 0x43, 1, "reference: Anticipation to Vision");
+    int8_t ref[REPAIR_REFERENCE] = {-13, -13, -13, -13, -13, -13, -13, -13, -13, -13, 0};
+    expect(positioning_reference(ref), -11, "reference: the mean toward zero (-130 / 11)");
+    expect(repair_reference[0] == 0x23 && repair_reference[10] == 0x43, 1, "reference: Crossing to Vision");
+    /* Three defenders, two with the same d: the order of d, then of the row. The extremes take the clamp. */
+    RepairRow rows[4] = {{40, 100, 7, 0}, {-5, -123, 3, 0}, {40, 0, 2, 0}, {-90, 0, 9, 0}};
+    positioning_repair_rows(1, rows, 4);
+    expect(rows[0].row == 9 && rows[1].row == 3 && rows[2].row == 2 && rows[3].row == 7, 1, "repair rows: by d, then row");
+    expect(rows[0].value, positioning_repair_value(1, 0, 4), "repair rows: lowest, reference 0");
+    expect(rows[1].value, -125, "repair rows: reference -123 plus step -4, at the clamp");
+    expect(rows[3].value, 125, "repair rows: reference 100 plus the top step, at the clamp");
+    positioning_repair_rows(1, rows, 0);
     expect(order, 1, "repair keeps the order and the spread");
     /* The means of the 2001 data are -14.9, -10.0 and -26.3. */
     int m = mean(20, 1);

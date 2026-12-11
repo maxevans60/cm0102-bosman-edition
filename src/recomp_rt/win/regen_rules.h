@@ -13,15 +13,19 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
 /* The group of that spread: 0 keepers (+0xf 15 or more), 1 sweepers, defenders and anchors (15 or more), 2 the others. */
 int regen_positioning_group(int gk, int sweeper, int defender, int anchor);
 
-/* Long game repair (RULE_LONG_GAME_REPAIR, issue 115). The reference of a player: the mean (toward zero) of the 13
- * CA-relative attributes at the player offsets of repair_reference (Anticipation, Crossing, Decisions, Dribbling,
- * Finishing, Heading, Long Shots, Marking, Off The Ball, Passing, Penalties, Tackling, Vision). */
-#define REPAIR_REFERENCE 13
+/* Long game repair (RULE_LONG_GAME_REPAIR, issue 115). The reference of a player: the mean (toward zero) of the 11
+ * CA-relative attributes at the player offsets of repair_reference (Crossing, Dribbling, Finishing, Heading, Long
+ * Shots, Marking, Off The Ball, Passing, Penalties, Tackling, Vision). */
+#define REPAIR_REFERENCE 11
 extern const uint8_t repair_reference[REPAIR_REFERENCE];
 int positioning_reference(const int8_t *values);
 /* d (Positioning - reference) for the player of this rank in d (0 the lowest) among count players of his group, at the
  * same place in the spread of d of a new game. No random numbers. */
 int positioning_repair_value(int group, int rank, int count);
+/* The players of one group: sorts them by d, then by row, and gives each value = ref + the d of his place, in
+ * -125..125. */
+typedef struct { int16_t d, ref; int32_t row; int8_t value; } RepairRow;
+void positioning_repair_rows(int group, RepairRow *rows, int count);
 
 /* 1 when a nation of this reputation (nation +0x8e) is a strong one. */
 int regen_strong(int reputation);

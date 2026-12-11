@@ -168,32 +168,34 @@ void regen_new_player(uint32_t slot, uint32_t player)
     if (!rt_unwinding) g_mem[p + 0x39] = (uint8_t)v;
 }
 
-/* Long game repair: the players of each group of the spread, from the lowest d = Positioning - reference to the
- * highest (a tie in the order of the table), get reference + the d of the same place in the spread of a game's first
- * seasons (regen_rules_rule.c). */
-typedef struct { int16_t d; int16_t ref; int32_t row; } RepairRow;
-
-static int repair_order(const void *a, const void *b)
-{
-    const RepairRow *x = a, *y = b;
-    if (x->d != y->d) return x->d < y->d ? -1 : 1;
-    return x->row < y->row ? -1 : x->row > y->row;
-}
-
+/* Long game repair: the players of each group of the spread that a staff record holds (+0x61; a row of a retired
+ * player waits there for 0x7abac0 and is left out), from the lowest d = Positioning - reference to the highest, get
+ * reference + the d of the same place in the spread of a new game (regen_rules_rule.c). */
 int regen_long_game_repair(void)
 {
-    uint32_t table = rd32(g_mem, PLAYER_TABLE);
-    int count = (int)rd32(g_mem, PLAYER_COUNT);
-    if (!table || count <= 0) return 0;
+    uint32_t table = rd32(g_mem, PLAYER_TABLE), staff = rd32(g_mem, STAFF_TABLE);
+    int count = (int)rd32(g_mem, PLAYER_COUNT), staff_count = (int)rd32(g_mem, STAFF_COUNT);
+    if (!table || !staff || count <= 0) return 0;
     RepairRow *rows = malloc((size_t)count * sizeof *rows);
-    if (!rows) return 0;
+    uint8_t *held = calloc((size_t)count, 1);
+    if (!rows || !held) {
+        free(rows);
+        free(held);
+        return 0;
+    }
+    for (int i = 0; i < staff_count; i++) {
+        uint32_t p = rd32(g_mem, staff + (uint32_t)i * STAFF_SIZE + 0x61);
+        if (p >= table && p < table + (uint32_t)count * PLAYER_SIZE && (p - table) % PLAYER_SIZE == 0)
+            held[(p - table) / PLAYER_SIZE] = 1;
+    }
     int done = 0;
     for (int group = 0; group < 3; group++) {
         int n = 0;
         for (int i = 0; i < count; i++) {
             uint32_t p = table + (uint32_t)i * PLAYER_SIZE;
-            if (regen_positioning_group((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
-                                        (int8_t)g_mem[p + 0x12]) != group) continue;
+            if (!held[i] || regen_positioning_group((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10],
+                                                    (int8_t)g_mem[p + 0x11], (int8_t)g_mem[p + 0x12]) != group)
+                continue;
             int8_t v[REPAIR_REFERENCE];
             for (int k = 0; k < REPAIR_REFERENCE; k++) v[k] = (int8_t)g_mem[p + repair_reference[k]];
             rows[n].ref = (int16_t)positioning_reference(v);
@@ -201,16 +203,12 @@ int regen_long_game_repair(void)
             rows[n].row = i;
             n++;
         }
-        qsort(rows, (size_t)n, sizeof *rows, repair_order);
-        for (int k = 0; k < n; k++) {
-            int value = rows[k].ref + positioning_repair_value(group, k, n);
-            if (value > 125) value = 125;           /* the limits of the original's own steps (0x5d61d0) */
-            if (value < -125) value = -125;
-            g_mem[table + (uint32_t)rows[k].row * PLAYER_SIZE + 0x39] = (uint8_t)(int8_t)value;
-        }
+        positioning_repair_rows(group, rows, n);
+        for (int k = 0; k < n; k++) g_mem[table + (uint32_t)rows[k].row * PLAYER_SIZE + 0x39] = (uint8_t)rows[k].value;
         done += n;
     }
     free(rows);
+    free(held);
     fprintf(stderr, "recomp: long game repair: Positioning of %d players to the spread of a new game\n", done);
     return done;
 }

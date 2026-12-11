@@ -1043,8 +1043,11 @@ static void options_input_body(void)
             set_slot(2, 0);
             r = REBUILD;
         } else if (id == RULE_ID && data % 16 == REPAIR_WORD) {
-            if (repair_open()) ask_repair();
-            r = repair_asked ? 0xfffffffcu : REBUILD;   /* -4: build again with the confirm on top, as Kick */
+            if (repair_open()) {
+                ask_repair();
+                r = 0xfffffffcu;                        /* -4: build again with the confirm on top, as Kick */
+            } else
+                r = REBUILD;
         } else if (id == RULE_ID) {
             set_rule((int)(data / 16), (int)(data % 16));
             r = REBUILD;
