@@ -30,6 +30,7 @@
 #define W_TEXT 0x80u                /* widget: the text, copied in */
 #define VERSION_STYLE 0x1061u       /* the style of the version label (0x75dce1) */
 #define VERSION_TEXT "Version\n"    /* 0xa5a7b4 up to its line break */
+#define VERSION_BEVEL 2             /* the bevel of the label's panel, pixels at scale 1, inside its rect */
 
 static int mark_on = -1;
 
@@ -56,7 +57,7 @@ void version_mark_widget_drawn(uint32_t w)
     if (x1 < 0 || y1 < 0 || x2 >= t.w || y2 >= t.h || x2 <= x1 || y2 <= y1) return;
     /* The pixels of the label's text: those in its text colour. */
     uint16_t colour = rd16(g_mem, w + W_TEXT_COLOUR);
-    int left = x2 + 1, right = -1, bottom = -1;
+    int left = x2 + 1, right = -1, top = -1, bottom = -1;
     for (int y = y1; y <= y2; y++)
         for (int x = x1; x <= x2; x++) {
             uint16_t c;
@@ -64,11 +65,27 @@ void version_mark_widget_drawn(uint32_t w)
             if (c != colour) continue;
             if (x < left) left = x;
             if (x > right) right = x;
+            if (top < 0) top = y;
             bottom = y;
         }
     if (bottom < 0) return;
     int scale = t.h >= 1000 ? 2 : 1;
     const char *text = "Bosman " CM0102_VERSION;
-    int tw = version_font_width(text, scale);
-    version_font_draw(&t, (left + right + 1 - tw) / 2, bottom + 4 * scale, scale, text, colour);
+    int tw = version_font_width(text, scale), th = VERSION_FONT_H * scale;
+    /* The line stays inside the label's panel: the rect (x1, y1)-(x2, y2) less its bevel (VERSION_BEVEL rows and
+     * columns on each side, the same in both modes). names.c hashes that rect. Under the text, four pixels down,
+     * when there is room (widescreen). In classic mode the label leaves too little room under "3.9.68", so the
+     * line goes in the middle of the free rows above "Version". With no room either way it draws nothing. */
+    int ix1 = x1 + VERSION_BEVEL * scale, iy1 = y1 + VERSION_BEVEL * scale;
+    int ix2 = x2 - VERSION_BEVEL * scale, iy2 = y2 - VERSION_BEVEL * scale;
+    int x = (left + right + 1 - tw) / 2, y = bottom + 4 * scale;
+    if (x + tw - 1 > ix2) x = ix2 - tw + 1;
+    if (x < ix1) x = ix1;
+    if (x + tw - 1 > ix2) return;
+    if (y + th - 1 > iy2) y = iy2 - th + 1;
+    if (y < bottom + 1 + scale) {                        /* no free row under the text: above it */
+        y = iy1 + (top - scale - iy1 - th) / 2;          /* top - scale: the soft edge of the text */
+        if (y < iy1 || y + th - 1 > top - 1 - scale) return;
+    }
+    version_font_draw(&t, x, y, scale, text, colour);
 }
