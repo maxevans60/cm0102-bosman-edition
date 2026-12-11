@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOOL = os.path.join(REPO, "tools", "release", "update_files.py")
 failures = []
+BIG_SIZE = 530 << 20    # above the largest download of 0.8.4 (521 MB)
 
 
 def run(argv):
@@ -38,9 +40,11 @@ def expect(name, code, argv, want=None):
 
 
 def flip(path, at):
-    data = bytearray(open(path, "rb").read())
-    data[at % len(data)] ^= 0x01
-    open(path, "wb").write(bytes(data))
+    with open(path, "r+b") as f:
+        f.seek(at % os.path.getsize(path))
+        b = f.read(1)
+        f.seek(-1, 1)
+        f.write(bytes([b[0] ^ 0x01]))
 
 
 def main():
@@ -180,6 +184,41 @@ def main():
         expect("old-key site stops the write", 1, w6, "--replace-unverified")
         expect("old-key site with --replace-unverified", 0, w6 + ["--replace-unverified"])
         expect("check after the key change", 0, ["check", "--site", site6] + chk)
+
+        # A download of the real size (0.8.4: 446 to 521 MB). The check tool once read at most 4 MB, so the dry run of
+        # 0.8.4 failed on the .dmg (fault F517). A sparse file in the build folder, removed at the end.
+        big_out = tempfile.mkdtemp(prefix="update-files-test-big-", dir=os.path.dirname(os.path.abspath(a.verify_tool)))
+        try:
+            for p, n in names.items():
+                shutil.copyfile(os.path.join(out, n), os.path.join(big_out, n))
+            with open(os.path.join(big_out, names["mac"]), "r+b") as f:
+                f.truncate(BIG_SIZE - 3)
+                f.seek(0, 2)
+                f.write(b"end")
+            big_dl = ["--mac", os.path.join(big_out, names["mac"]), "--windows", os.path.join(big_out, names["windows"]),
+                      "--linux", os.path.join(big_out, names["linux"])]
+            site7 = os.path.join(tmp, "site7")
+            expect("write with a %d MB .dmg" % (BIG_SIZE >> 20), 0,
+                   ["write", "--site", site7, "--version", "0.8.4", "--notes", notes] + big_dl + sign + chk)
+            expect("check with a %d MB .dmg" % (BIG_SIZE >> 20), 0, ["check", "--site", site7, "--files", big_out] + chk)
+            # The game's signature check itself on the big .dmg: good, then one changed byte at its end.
+            sig = os.path.join(tmp, "big.sig")
+            open(sig, "w").write(re.search(r'sparkle:edSignature="([^"]+)"',
+                                           open(os.path.join(site7, "appcast.xml")).read()).group(1) + "\n")
+            big = os.path.join(big_out, names["mac"])
+            for name, code, want in (("good", 0, "good"), ("changed byte at the end", 1, "does not match")):
+                if code:
+                    flip(big, BIG_SIZE - 1)
+                v = subprocess.run([a.verify_tool, "verify-file", big, sig, "--key", pk], stdout=subprocess.PIPE,
+                                   stderr=subprocess.STDOUT, text=True)
+                if v.returncode != code or want not in v.stdout:
+                    failures.append("verify-file of the big .dmg, %s: exit %d\n%s" % (name, v.returncode, v.stdout))
+                else:
+                    print("ok   verify-file of the big .dmg, %s" % name)
+            expect("check with a changed byte at the end of the big .dmg", 1,
+                   ["check", "--site", site7, "--files", big_out] + chk, "SHA-256 differs")
+        finally:
+            shutil.rmtree(big_out, ignore_errors=True)
 
         # The real sign_update with the test key, when Sparkle's tools are here.
         sp = a.sparkle or os.environ.get("SPARKLE_DIR") or os.path.join(REPO, "build", "sparkle-2.10.1")

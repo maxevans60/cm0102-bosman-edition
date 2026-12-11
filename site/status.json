@@ -4402,6 +4402,28 @@
    "status": "open",
    "summary": "A test of the Windows build under wine stopped once at its start. The fault is in wine 6.0.3 (its desktop program), not in the game.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-11",
+   "id": "F517",
+   "issues": [
+    267
+   ],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "The release tool could not check the signature of a download over 4 MB. Players never saw it: the game does not use that tool.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-11",
+   "id": "F518",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "A test script logged exit code 0 for a step that failed.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4930,7 +4952,7 @@
   "fixed": 359,
   "found": 369,
   "open": 10,
-  "test_tool": 52,
+  "test_tool": 54,
   "turbo_only": 0
  },
  "updated": "2026-12-11"
