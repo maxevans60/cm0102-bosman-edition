@@ -2,6 +2,8 @@
 
 Read in `clean-3968/cm0102.exe` 3.9.68 and measured on 6 and 7 December 2026, branch `claude/fix-082-c`. Evidence and tools: `run-logs/fix-082-c/` (`tools/goals.py`, `tools/attrs.py`, `tools/transplant.py`, `tools/tactics.py`, `exp115/result.txt`, `goals115/`). No fix is built here: issue 115 is its own release (Max, 6 December).
 
+Update 11 December: `2026-12-11-long-game-goals.md` has the long games, the main growth step (0x5d4d52, +5 or +10% a year past 31), the match engine path, the other theories and the repair of an old game (rule option `long_game_repair`). It corrects the growth steps and the line "Nothing helps a game that was made without it" below.
+
 ## Result
 
 The cause is the growth of the Positioning attribute of defenders over the generations of new players. It is a fault of the original. A start save with only the Positioning spread of a long game drops from about 3.0 to about 1.6 goals a match within 100 days. The rule option `regen_fixes` (0.8.0, issue 129) stops the growth in a game made with it on. Nothing helps a game that was made without it.
