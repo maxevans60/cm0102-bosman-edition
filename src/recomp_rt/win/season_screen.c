@@ -62,6 +62,14 @@
 #define HEADING 0x803f30u           /* thiscall on S (bar colour, text colour, text) */
 #define SIDE_BAR 0x75db00u          /* cdecl (mode, arg) */
 #define BACK_BAR 0x5edcc0u          /* cdecl (back, next) */
+
+/* The note of a season tile with neither a zip nor an unpacked copy (SEASONS_MISSING). The Windows setup
+   can leave the season zips out (issue 266), so on Windows the note says how to get them. */
+#ifdef _WIN32
+#define MISSING_NOTE "Not installed. Run the setup again with Season databases ticked."
+#else
+#define MISSING_NOTE "This database is not in this game folder."
+#endif
 #define AREA_CREATE 0x55fba0u       /* thiscall on a Display, 11 args */
 #define WIDGET_CREATE 0x55f990u     /* thiscall on a Display, 18 args */
 #define BOX_TEXT 0x803fd0u          /* thiscall on S, 11 args: a text widget with its own rect */
@@ -728,7 +736,7 @@ static void details_of(int sel, Details *d)
         }
         if (!s->database || s->status == SEASONS_NO_DATABASE || s->status == SEASONS_MISSING) d->ok = 0;
         if (s->status == SEASONS_IN_DOWNLOAD) d->row_note = "The first start unpacks this database into Databases.";
-        else if (s->status == SEASONS_MISSING) d->row_note = "This database is not in this game folder.";
+        else if (s->status == SEASONS_MISSING) d->row_note = MISSING_NOTE;
         d->row_rgb = pale_rgb;
     }
     snprintf(d->start, sizeof d->start, "Starts July %d", d->year);

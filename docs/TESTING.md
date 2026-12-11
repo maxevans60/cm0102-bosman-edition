@@ -67,6 +67,10 @@ A release needs all of these on the release head:
 - `ctest`, the smoke tests in both modes, the rules report and the format-row check
 - the platform checks and the package checks of the release script, with the Mac build signed and notarised (`MAC_SIGN_ID`, `MAC_NOTARY_PROFILE`)
 - the dry run of `tools/release/make_release.sh`
+- `tools/release/update_dry_run.sh`: the update step with Sparkle's `sign_update` and a test key, then the check tool. The dry run of `make_release.sh` also writes the update files with the keychain key into `build/release-<version>/update-preview`
+- the update check and notice (game updates U2) on each platform: `ctest -R update` (the check against a local test site signed with a test key), `tests/update/update_game_run.py <game> <clean files> <out> --sign-test build/update_sig_test` (the notice in the game; step times of `RECOMP_SCRIPT` count from the last wait), and in a linux/amd64 container `tests/update/update_wine.sh` (the Windows build) and `tests/update/update_linux.sh`. `RECOMP_UPDATE_URL` (a local address only) and `RECOMP_UPDATE_KEY` are the test switches (Q668)
+- Update now on Windows (game updates U4): `ctest -R update_install`, then `tests/update/update_now_files.py --exe build-win/cm0102_recomp.exe --game <clean files> --sign-test build/update_sig_test --out <folder> --zlib` (an old and a 0.9.9 test installer and a test site) and in a linux/amd64 container `tests/update/update_now_wine.sh` (install, a changed download, a "No" at the permission prompt, the mark of an update that did not end, the update itself). Test switches, with a local `RECOMP_UPDATE_URL` only: `RECOMP_UPDATE_FILES` (the download address) and `RECOMP_UPDATE_TEST_DENY=1` (wine has no permission prompt)
+- Update now on the Mac (game updates U3): `ctest -R update_mac_bundle` (Sparkle in a small app, the Info.plist keys, a test build fails `check_package.py`). End to end, before a release that changes the update code: `tests/update/update_mac_run.py build --work <dir> --game <clean files> --sign-test build/update_sig_test --sdl2-arm64 <sdl2>/mac-arm64` with `MAC_SIGN_ID` and `MAC_NOTARY_PROFILE` set (two notarised test builds, 0.8.4 and 0.9.9, that trust a test key), then `update_mac_run.py run --work <dir> --out <folder>`. It opens a real window: the game offers 0.9.9, Sparkle's window installs it, the app starts again and Gatekeeper accepts it, in a window and in full screen. A changed .dmg is refused. On each change of `update_now_mac.m`: `update_mac_run.py quick --work <dir> --out <folder>` (about a minute, no notarisation: a small app with the same Sparkle code updates itself, refuses a changed .dmg, and waits for the quit while a game is open). `MAC_UPDATE_TEST_KEY`, `MAC_UPDATE_TEST_URL` and `MAC_UPDATE_TEST_USER` make a test build of `make_app.sh`; `make_release.sh` stops while one is set
 
 For 0.8.1 the dry run used `--no-run-set`. The chained sweeps took the place of the 34-row release set of 0.7.1, which the second part of this page still describes. Max approves every publish.
 
@@ -144,6 +148,8 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 ### Release environment
 
 `MAC_SIGN_ID` names a "Developer ID Application" identity in the keychain. `tools/mac/make_app.sh` signs the app and the .dmg with it. `MAC_NOTARY_PROFILE` names a notarytool profile. With it, the script notarises and staples the .dmg. `make_release.sh` passes both to the package check. Without them the signature is ad hoc.
+
+The update key (game updates spec, Q658) is the keychain item of Sparkle's `generate_keys` for the account in `src/recomp_rt/win/update_key.h`. The public key is built into the game by `tools/release/set_update_key.sh`. `make_release.sh` stops before any build when the two differ. `tools/release/get_sparkle.sh` fetches Sparkle's tools into `build/sparkle-<version>`. After a publish, commit the update files in `site/` and push main. `tools/release/update_files.py check --site https://maxevans60.github.io/cm0102-bosman-edition/ --online` checks the published files with the game's key.
 
 ## Measured times
 
@@ -357,6 +363,8 @@ Results:
 ## Platform checks
 
 The game ships for Mac, Windows and Linux. At each release the release script builds all three packages. The Windows build runs its smoke test under wine on the Mac. The Linux build is made and checked in a linux/amd64 container. Then `tools/linux/arch_check.sh` runs the AppImage on a current Arch image with Mesa, under X11 and Wayland, with a graphics renderer (the other Linux checks use the SDL dummy drivers). Each platform runs the smoke test in both screen modes and a season change with a save and load.
+
+The Windows setup has a Season databases box (issue 266). ctest `installer_sections` makes a setup of a small game folder with makensis and checks that the season zips are a section of their own. `tests/packaging/installer_paths.sh <bottle> <work folder>` runs setups in a CrossOver bottle made for the test: a new install with the box ticked and unticked, an update over 0.8.3 with the box unticked (the old zips stay), an update with it ticked, and the uninstall. It runs at each change of `packaging/windows/installer.nsi`.
 
 ## Speed benchmark
 

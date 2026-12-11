@@ -503,6 +503,10 @@ RT_WRAP(0081bd70, setup_input)
         return;
     }
     if (clicked >= 0) invite_clicked();
+    if (clicked == -1 && update_notice_want()) {   /* game updates U2: the notice, once a run */
+        rt_ret_cdecl((uint32_t)-4);
+        return;
+    }
     int id = clicked >= 0 && clicked < MAX_WIDGETS ? (int16_t)rd16(g_mem, WIDGETS + WIDGET_SIZE * (uint32_t)clicked + 8)
                                                    : 0;
     if (id == OPTIONS_ID) {

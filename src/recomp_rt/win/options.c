@@ -117,6 +117,11 @@ static const OptionDef defs[OPT_COUNT] = {
         "table_colours = on colours the position of each club in the league tables of the competition screen by its place: Champions League, Europa League and Conference League places in Europe, promotion and play-off places, relegation play-off and relegation places, with a line where each European group of places ends. The places follow the rules of the season. Overall view only."},
     [OPT_STAFF_ATTRIBUTES] = {"staff_attributes", KIND_SWITCH, "off", NULL,
         "staff_attributes = on shows the Profile tab of human managers, with their attributes, and the views of club chairmen on their profile."},
+    /* Game updates U2: read at start (update_notice.c). skip_version is written by the notice, not by a row. */
+    [OPT_CHECK_UPDATES] = {"check_updates", KIND_SWITCH, "on", NULL,
+        "check_updates = on looks once a day at start for a new Bosman Edition and shows a notice on the start screen. It sends no player data and never changes a game. off never contacts the project site."},
+    [OPT_SKIP_VERSION] = {"skip_version", KIND_TEXT, "", NULL,
+        "skip_version = the version of the last Skip this version of the update notice. The notice names only a newer version. Empty: none skipped."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, \
         key " = " values " (" label "). A rule option of a new game. Each game keeps the value it started with."},

@@ -47,15 +47,31 @@
 #                  Mac, Windows and Linux builds). --sdl2-mac and --sdl2-mingw are then not needed. For tests.
 #   --publish      tag v<version>, push the tag and upload the release. Without it the script only builds
 #                  and checks, and prints what it would upload.
+#   --prerelease   a test release that no game offers (game updates spec Q665): the script writes no update files.
+#
+# Update files (game updates spec U1, Q657 to Q666): before any build the script checks that the game has the update
+# key (src/recomp_rt/win/update_key.h) and that the keychain item of Sparkle's generate_keys has the same public key.
+# A dry run then writes signed update files into build/release-<version>/update-preview. With --publish, once the
+# GitHub release is live, tools/release/write_update_files.sh writes site/update.json, update.json.sig and
+# appcast.xml, signs them with the keychain key and checks them with the game's own code. They are published with
+# the push of main, which runs the site workflow, so the update notice never points at a missing file.
+#
+# The Mac app holds Sparkle with the update key (tools/mac/add_sparkle.sh, game updates spec U3). The script stops at
+# once while MAC_UPDATE_TEST_KEY, MAC_UPDATE_TEST_URL or MAC_UPDATE_TEST_USER is set: those make a test build.
 #
 # The version is the one in CMakeLists.txt. CHANGELOG.md must hold a "## <version>" section, which
 # becomes the release notes. Versions below 1.0.0 go up as pre-releases.
 set -euo pipefail
 
+if [ -n "${MAC_UPDATE_TEST_KEY:-}${MAC_UPDATE_TEST_URL:-}${MAC_UPDATE_TEST_USER:-}" ]; then
+    echo "make_release.sh: MAC_UPDATE_TEST_KEY, MAC_UPDATE_TEST_URL or MAC_UPDATE_TEST_USER is set: that makes a test" \
+         "build of the Mac app (tools/mac/add_sparkle.sh). Unset them. Stopped." >&2
+    exit 2
+fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GH_REPO="maxevans60/cm0102-bosman-edition"
 GAME=""; DATA_3960=""; DATA_3965=""; SDL_MAC=""; SDL_MINGW=""; SITE=""; SEASON_DBS=""; OWN_DBS=""; RUN_SET=""; STAGE_ONLY=0
-PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0; PGO=""
+PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0; PGO=""; PRERELEASE=0
 while [ $# -gt 0 ]; do
     case "$1" in
         --game) GAME="$2"; shift 2 ;;
@@ -73,6 +89,7 @@ while [ $# -gt 0 ]; do
         --no-run-set) NO_RUN_SET=1; shift ;;
         --stage-only) STAGE_ONLY=1; shift ;;
         --publish) PUBLISH=1; shift ;;
+        --prerelease) PRERELEASE=1; shift ;;
         *) echo "make_release.sh: unknown option $1" >&2; exit 2 ;;
     esac
 done
@@ -100,6 +117,35 @@ NOTES="$(awk -v v="## $VERSION" 'index($0, v) == 1 { on = 1; next } /^## / && on
 [ -n "$NOTES" ] || { echo "make_release.sh: CHANGELOG.md has no section for $VERSION." >&2; exit 2; }
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
     echo "make_release.sh: commit or remove every change and every new file first, so that the tag names the code that was built." >&2; exit 2
+fi
+
+# The update key (game updates spec Q658): the key built into the game must be the key that signs the update files,
+# so the check runs before the long builds. generate_keys -p only reads the keychain item: it never makes a key.
+UPDATE_KEY=""
+if [ "$STAGE_ONLY" = 0 ] && [ "$PRERELEASE" = 0 ]; then
+    cmake --build "$REPO/build" --target update_sig_tool >/dev/null
+    UPDATE_KEY="$("$REPO/build/update_sig_tool" key 2>/dev/null || true)"
+    if [ -z "$UPDATE_KEY" ]; then
+        if [ "$PUBLISH" = 1 ]; then
+            echo "make_release.sh: the game has no update key (src/recomp_rt/win/update_key.h, tools/release/set_update_key.sh)." >&2
+            exit 2
+        fi
+        echo "make_release.sh: WARNING: the game has no update key, so this dry run writes no update files." >&2
+    else
+        SPARKLE="$("$REPO/tools/release/get_sparkle.sh")"
+        UPDATE_ACCOUNT="$(sed -n 's/^#define UPDATE_KEY_ACCOUNT "\(.*\)"$/\1/p' "$REPO/src/recomp_rt/win/update_key.h")"
+        KEYCHAIN_KEY="$("$SPARKLE/bin/generate_keys" --account "$UPDATE_ACCOUNT" -p)" ||
+            { echo "make_release.sh: no update key in the keychain for the account $UPDATE_ACCOUNT." >&2; exit 2; }
+        if [ "$KEYCHAIN_KEY" != "$UPDATE_KEY" ]; then
+            echo "make_release.sh: the keychain update key $KEYCHAIN_KEY is not the game's key $UPDATE_KEY." >&2; exit 2
+        fi
+        echo "make_release.sh: update key $UPDATE_KEY (keychain item $UPDATE_ACCOUNT)"
+        # The update files in site/ must pass with this key now, or the write after the publish stops.
+        if [ -f "$REPO/site/update.json" ]; then
+            python3 -I "$REPO/tools/release/update_files.py" check --site "$REPO/site" --verify-tool "$REPO/build/update_sig_tool" ||
+                { echo "make_release.sh: site/update.json fails the check (above). After a key change, see write_update_files.sh --replace-unverified." >&2; exit 2; }
+        fi
+    fi
 fi
 
 # The release set (release tests from 0.7.1, Q12): every row passed with this release's seed and the checker finds no
@@ -244,14 +290,35 @@ echo "== Built in $OUT"
 ls -la "$OUT"
 
 if [ "$PUBLISH" != 1 ]; then
+    if [ -n "$UPDATE_KEY" ]; then
+        # The update step with the keychain key, into a preview folder: the publish then writes the same files.
+        rm -rf "${OUT:?}/update-preview"
+        "$REPO/tools/release/write_update_files.sh" --version "$VERSION" --out "$OUT" --site "$OUT/update-preview"
+    fi
     echo "Dry run. Run again with --publish to tag $TAG and upload these files to $GH_REPO."
     exit 0
 fi
 
 PRE=()
 case "$VERSION" in 0.*) PRE=(--prerelease) ;; esac
+[ "$PRERELEASE" = 1 ] && PRE=(--prerelease)
 git -C "$REPO" tag -a "$TAG" -m "CM 01/02 Bosman Edition $VERSION"
 git -C "$REPO" push origin "$TAG"
 gh release create "$TAG" --repo "$GH_REPO" ${PRE[@]+"${PRE[@]}"} --title "CM 01/02 Bosman Edition $VERSION" \
     --notes-file "$OUT/notes.md" "$OUT/$(basename "$DMG")" "$OUT/$(basename "$SETUP")" "$OUT/$(basename "$APPIMAGE")" "$OUT/site-assets.zip" "$OUT/SHA256SUMS"
 echo "Published $TAG."
+
+# The update files (Q666): only now that the release and its downloads are live.
+if [ "$PRERELEASE" = 1 ]; then
+    echo "make_release.sh: a test release (--prerelease): no update files, so no game offers it (Q665)."
+    exit 0
+fi
+"$REPO/tools/release/write_update_files.sh" --version "$VERSION" --out "$OUT" --published || {
+    echo "make_release.sh: the release is live, but the update files failed (above). Fix the cause and run:" >&2
+    echo "  tools/release/write_update_files.sh --version $VERSION --out $OUT --published" >&2
+    exit 1
+}
+echo "make_release.sh: site/update.json, update.json.sig and appcast.xml are signed and checked against the live release."
+echo "Commit them and, with Max's yes, push main: the site workflow publishes them, and the games of 0.8.4 and later"
+echo "then offer $VERSION. Then check the live files:"
+echo "  python3 tools/release/update_files.py check --site https://maxevans60.github.io/cm0102-bosman-edition/ --online"
