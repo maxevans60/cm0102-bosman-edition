@@ -4318,6 +4318,18 @@
    "status": "fixed",
    "summary": "The number of clubs in the European cups of two seasons changed by one with the run.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-10",
+   "id": "F510",
+   "issues": [
+    281
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A club with a transfer budget above about 2.1 billion could not complete any signing: the funds check read the budget as a negative amount.",
+   "version": "0.8.3"
   }
  ],
  "fixed_per_release": [
@@ -4388,6 +4400,10 @@
   {
    "fixed": 32,
    "release": "0.8.3"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.4"
   },
   {
    "fixed": 5,
@@ -4839,11 +4855,11 @@
   }
  ],
  "totals": {
-  "fixed": 353,
-  "found": 363,
+  "fixed": 354,
+  "found": 364,
   "open": 10,
   "test_tool": 51,
   "turbo_only": 0
  },
- "updated": "2026-12-09"
+ "updated": "2026-12-10"
 }
