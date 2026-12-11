@@ -317,6 +317,7 @@ void seasons_db_scan_in(const char *game_dir, const char *save_dir, SeasonsList 
         const SeasonKnownDb *k = seasons_db_identify(path);
         if (k && k->role == SEASONS_ROLE_NOT_SEASON) continue;
         if (k && k->role == SEASONS_ROLE_SEASON) {
+            if (k->season < SEASONS_FIRST || k->season >= SEASONS_FIRST + SEASONS_COUNT) continue;
             SeasonsEntry *s = &out->season[k->season - SEASONS_FIRST];
             /* A folder with the neutral name wins over a copy under another name. */
             if (s->status != SEASONS_UNPACKED || !strcmp(names[i], k->name)) {
