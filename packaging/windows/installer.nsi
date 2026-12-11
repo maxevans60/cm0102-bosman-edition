@@ -6,6 +6,11 @@
 ;   OUT_FILE  the setup exe to write
 ;   ICON      optional: the original's ball icon (tools/icon/make_icons.py), for the setup exe
 ;
+; Update now (game updates U4, src/recomp_rt/win/update_now_win.c) runs this installer with "/S /UPDATE": a silent
+; install that waits until the old program has quit (and changes nothing when it does not), installs into the folder
+; of the last install and then starts the game as the logged-in user. It starts the game only when the user who
+; approved the permission prompt is the player: the player's user folder holds the mark of Update now.
+;
 ; Layout: $INSTDIR holds the program and the uninstaller, $INSTDIR\game the clean files. The program
 ; finds the game folder beside itself. Saves go to %APPDATA%\cm0102. An update keeps them. The
 ; uninstaller never deletes them and never asks.
@@ -39,6 +44,7 @@ ManifestDPIAware true
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "LogicLib.nsh"
+!include "FileFunc.nsh"
 
 !define PRODUCT "CM 01/02: Bosman Edition"
 !define FILE_NAME "CM 01-02 Bosman Edition"
@@ -74,6 +80,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "An unofficial fan project"
 !define MUI_FINISHPAGE_RUN_FUNCTION StartGame
 !define MUI_FINISHPAGE_RUN_TEXT "Start the game"
 
+Var Update     ; 1 with /UPDATE (Update now of the game)
+
 !define MUI_COMPONENTSPAGE_NODESC
 !insertmacro MUI_PAGE_COMPONENTS
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
@@ -87,6 +95,13 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "An unofficial fan project"
 !insertmacro MUI_LANGUAGE "English"
 
 Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+  ${AndIf} ${Silent}
+    StrCpy $Update 1
+  ${EndIf}
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "${PRODUCT} needs 64-bit Windows."
     Abort
@@ -100,10 +115,56 @@ Function .onInit
       StrCpy $INSTDIR $0
     ${EndIf}
   ${EndIf}
+  ; Update now: nothing changes until the old program has quit. When it does not quit, stop here: the old version
+  ; stays whole, and the game says at its next start that the update did not finish.
+  ${If} $Update == 1
+    Call WaitForGame
+    ${If} $2 != 1
+      SetErrorLevel 3
+      Quit
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 Function StartGame
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\${PROGRAM}"'
+FunctionEnd
+
+; Update now: the game quits once this installer runs. Wait up to 60 seconds until its program file can be
+; written. $2 is 1 when it can (or there is none), else 0.
+Function WaitForGame
+  StrCpy $1 0
+  StrCpy $2 0
+  ${Do}
+    ${IfNot} ${FileExists} "$INSTDIR\${PROGRAM}"
+      StrCpy $2 1
+      ${Break}
+    ${EndIf}
+    ClearErrors
+    FileOpen $0 "$INSTDIR\${PROGRAM}" a
+    ${IfNot} ${Errors}
+      FileClose $0
+      StrCpy $2 1
+      ${Break}
+    ${EndIf}
+    IntOp $1 $1 + 1
+    ${If} $1 >= 120
+      ${Break}
+    ${EndIf}
+    Sleep 500
+  ${Loop}
+FunctionEnd
+
+; After a silent install from Update now, the game starts again (spec Q663), but only for the player: when another
+; user approved the permission prompt with an administrator account, the game would run as that user, with that
+; user's saves. The player starts it then, and the game takes the mark from the player's folder.
+Function .onInstSuccess
+  ${If} $Update == 1
+    SetShellVarContext current
+    ${If} ${FileExists} "$APPDATA\cm0102\update\pending.txt"
+      Call StartGame
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 ; A folder with a "game" folder and no program of ours holds somebody else's files.

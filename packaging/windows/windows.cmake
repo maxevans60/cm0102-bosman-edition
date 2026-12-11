@@ -24,6 +24,9 @@ target_link_libraries(cm0102_recomp PRIVATE SDL2::SDL2main SDL2::SDL2-static)
 # The sockets of the network game (src/recomp_rt/host/net_win32.c), and the system's root certificates for the
 # secure connection (crypt32).
 target_link_libraries(cm0102_recomp PRIVATE ws2_32 iphlpapi crypt32)
+# Update now (game updates U4, update_now_win.c): the download (winhttp), the progress box (ole32) and the run of
+# the installer (shell32).
+target_link_libraries(cm0102_recomp PRIVATE winhttp ole32 shell32)
 
 set(CM0102_GAME_DIR "" CACHE PATH "The folder of the clean files that the Windows installer holds")
 find_program(MAKENSIS makensis REQUIRED)

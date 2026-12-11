@@ -62,6 +62,9 @@ typedef enum {
     OPT_TABLE_COLOURS,         /* switch, off: colours and lines for the European, promotion and relegation places of
                                 * league tables (issue 230, table_places.c) */
     OPT_STAFF_ATTRIBUTES,      /* switch, off: the profiles of human managers and the chairman's views (staff_attributes.c) */
+    /* Game updates U2 (Q653, Q660, Q661): read at start (update_notice.c). */
+    OPT_CHECK_UPDATES,         /* switch, on: the update check at start and the notice on the start screen */
+    OPT_SKIP_VERSION,          /* text, empty: the version of the notice's Skip this version (no Options box row) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label) OPT_RULE_##NAME,
     RULE_LIST(X)

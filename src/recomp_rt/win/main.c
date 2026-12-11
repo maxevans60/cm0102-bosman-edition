@@ -23,6 +23,7 @@ int random_hook_self_test(void);    /* random_hook_test.c (fault F371) */
 #include "season_clubs.h"
 #include "season_records.h"
 #include "invite.h"
+#include "update_now.h"
 
 #include <SDL.h>
 #include <stdlib.h>
@@ -143,6 +144,8 @@ int main(int argc, char **argv)
     /* An invite link (0.7.0 slice 8): the computer starts the program with "cm0102://join/<code>" as its only
      * argument (invite.h). It goes to the runtime, and no argument reaches the game's command line. */
     invite_register();
+    update_notice_start();               /* game updates U2: the update check on its own thread (update_notice.c) */
+    update_now_resume();                 /* game updates U4: says so when the last Update now did not end */
     if (first < argc && !strncasecmp(argv[first], "cm0102:", 7)) {
         invite_open(argv[first]);
         first = argc;
