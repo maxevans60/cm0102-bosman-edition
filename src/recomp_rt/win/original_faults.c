@@ -8,6 +8,7 @@
 #include "season.h"
 #include "season_intl.h"
 #include "season_names.h"
+#include "fa_verdicts.h"
 #include "season_wcq26.h"
 #include "../rt.h"
 
@@ -1549,7 +1550,7 @@ RT_WRAP(00911ba0, fa_africa_grade)
         && predicted == 1u) {
         o_00911ba0();
         if (rt_unwinding) return;
-        cpu.eax = (cpu.eax & ~0xffu) | (final_place == 1u ? 0x00u : 0xffu);
+        cpu.eax = (cpu.eax & ~0xffu) | ((unsigned)fa_africa_favourite_grade(final_place) & 0xffu);
         return;
     }
     if (rt_unwinding) return;
@@ -1563,10 +1564,10 @@ RT_WRAP(00920260, fa_asia_grade)
     uint8_t predicted, final_place;
     int direct;
     if (fixes_on_group(FA_VERDICTS) && rd32(g_mem, comp) == FA_ASIA
-        && (direct = season_asia_final_direct(comp, team)) == 1 && fa_places(comp, team, &predicted, &final_place)) {
+        && (direct = season_wcq26_asia_final_direct(comp, team)) == 1 && fa_places(comp, team, &predicted, &final_place)) {
         o_00920260();
         if (rt_unwinding) return;
-        cpu.eax = (cpu.eax & ~0xffu) | (predicted == 1u ? 0x00u : 0x01u);
+        cpu.eax = (cpu.eax & ~0xffu) | ((unsigned)fa_asia_qualified_grade(predicted) & 0xffu);
         return;
     }
     if (rt_unwinding) return;

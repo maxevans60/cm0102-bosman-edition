@@ -356,6 +356,10 @@ if(NOT WIN32)
         src/recomp_rt/win/season_wcq26_places.c)
     target_include_directories(season_wcq26_places_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_wcq26_places COMMAND season_wcq26_places_test)
+    # The pure decisions of the FA's verdict at the end of World Cup qualifying (issue 282).
+    add_executable(fa_verdicts_test tests/seasons/test_fa_verdicts.c)
+    target_include_directories(fa_verdicts_test PRIVATE src/recomp_rt/win)
+    add_test(NAME fa_verdicts COMMAND fa_verdicts_test)
     add_executable(season_caf_pool_test tests/seasons/test_season_caf_pool.c
         src/recomp_rt/win/season_caf_pool_plan.c)
     target_include_directories(season_caf_pool_test PRIVATE src/recomp_rt/win)

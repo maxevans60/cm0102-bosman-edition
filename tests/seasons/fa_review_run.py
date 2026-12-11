@@ -14,12 +14,13 @@ moves the FA confidence; a low verdict queues the manager's departure. RECOMP_FA
 Cup of 48 teams (the suggested save: cp-2025.sav of the turbo 6 chain of the 0.8.3 final checks,
 run-logs/release-0.8.3/final1/tfmt/ckpt, July 2025; the South American section ends on day 251, the African on day
 286, the Asian on day 296), plays --days game days and checks the lines of three sections:
-    - every nation placed 1st to 7th (Comp_Stats 0x13: the 6 direct places and the tournament place of 2026) gets a
-      grade of 0 or more, and every nation placed 8th or lower a grade of 0 or less. The original's bound counts
+    - every nation placed within the qualifying places of the year's shape (places(): 1 to 5 in the 2006 shape, 1 to 7
+      in 2026, 1 to 4 in 2030 with three hosts, Comp_Stats 0x13) gets a grade of 0 or more, and every nation placed
+      below them a grade of 0 or less. The original's bound counts
       places below 6 - exempt (0x92164e, 0x9216a2), the 4 direct places of 2002 and the play-off place, so the 6th
-      of 2026 was graded as out (fault F-row of issue 282)
+      of 2026 was graded as out (F511)
     - Africa (group fa_verdicts of original_faults.c): a favourite (expectation -2) that wins its group (place code
-      1) gets grade 0. The original 0x911ba0 gives a favourite -1 always
+      1) gets grade 0, and one placed below 1st gets -1. The original 0x911ba0 gives a favourite -1 always
     - Asia (group fa_verdicts), in the campaigns of 2026 and 2030 (reviews of 2025 and 2029: 4 direct places in each
       final group): a nation with place code 4, 5 or 7 (1st to 4th of a final group, set_club_progress 0x914730)
       gets a grade of 0 or more, and 1 when it was not the favourite (expectation -3: grade 0 sets the confidence to
@@ -41,7 +42,18 @@ LINE = re.compile(r"fa review: (.*), comp (\d+) \(vtable (\S+)\), day (\d+) of (
 SOUTH_AMERICA = "0x970e2c"
 AFRICA = "0x970ad0"
 ASIA = "0x970b70"
-PLACES = 7          # 6 direct and the tournament place, with no host
+
+
+def places(year):
+    """The table places of a South American campaign that count as qualified, from the review's year (the campaign
+    is for the World Cup of year + 1 or + 2), as season_wcq26.c counts them (rt_wcq26_south_america_bound): the
+    original's 4 direct places and the play-off place (bound 6, so places 1 to 5: the 2006 shape); in the gate
+    (World Cup of 48 teams) 6 direct places less the hosts of CONMEBOL and the tournament place (bound 8, so
+    places 1 to 7 with no host). The World Cup of 2030 has three South American hosts (Uruguay, Argentina,
+    Paraguay): 3 direct places and the play-off place, 1 to 4. None for a year of another shape."""
+    if year < 2025:
+        return 5
+    return {2025: 7, 2029: 4}.get(year)
 
 
 def check_log(path):
@@ -55,6 +67,8 @@ def check_log(path):
         if m.group(3) == AFRICA:
             if expect == -2 and place == 1 and grade not in (0, 99):
                 fails.append(f"Africa: {team}, the favourite, won its group and has grade {grade}")
+            if expect == -2 and place > 1 and grade not in (-1, 99):
+                fails.append(f"Africa: {team}, the favourite, placed {place} (code) and has grade {grade}, not -1")
             continue
         if m.group(3) == ASIA:
             if int(m.group(5)) in (2025, 2029) and place in (4, 5, 7) and grade != 99 and grade < (expect == -3):
@@ -62,14 +76,17 @@ def check_log(path):
                              f"grade {grade}")
             continue
         team, grade, place = m.group(1), int(m.group(7)), int(m.group(9))
+        qualifying = places(int(m.group(5)))
         print(f"  {team}: place {place}, grade {grade}, confidence {m.group(13)} -> {m.group(14)}")
         if grade == 99:
             continue                                    # no manager: no grade
-        if place <= PLACES and grade < 0:
+        if qualifying is None:
+            continue
+        if place <= qualifying and grade < 0:
             fails.append(f"{team} placed {place} (a qualifying place) has grade {grade}")
-        if place > PLACES and grade > 0:
+        if place > qualifying and grade > 0:
             fails.append(f"{team} placed {place} (out) has grade {grade}")
-        if place in (6, 7) and grade == 0 and int(m.group(6)) == -3 and int(m.group(14)) == 3500:
+        if 6 <= place <= qualifying and grade == 0 and int(m.group(6)) == -3 and int(m.group(14)) == 3500:
             fails.append(f"{team} placed {place} was graded as out (confidence set to 3500)")
     for vtable, name in ((SOUTH_AMERICA, "South American"), (AFRICA, "African"), (ASIA, "Asian")):
         if not seen[vtable]:

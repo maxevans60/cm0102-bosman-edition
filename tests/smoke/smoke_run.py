@@ -221,7 +221,8 @@ def differing_share(a, b, box=None, tol=0):
 # linked B side (sign_loan_contract 0x4d01e0), so the runs original-faults-keep keep only the others. Group
 # callup_counts (open item 300) acts only in a season game, so the base game keeps the original with it on. Group
 # permit_loans (F350) acts at a counted match of a loan club in which a loanee with a work permit record plays: no
-# league match comes in the first 14 days of a game of 2001/02.
+# league match comes in the first 14 days of a game of 2001/02. Group fa_verdicts (F513, F514) acts only at the end of
+# a World Cup qualifying section, and none ends in the first 14 days of 2001/02.
 ORIGINAL_FAULT_GROUPS = ["managers", "money", "age", "olympics", "ire_super", "nsl", "holiday", "callups", "wc_pots",
                          "confed", "club_regulars", "match_numbers", "squad_moves",
                          "squad_loans", "callup_counts", "permit_loans", "fa_verdicts"]

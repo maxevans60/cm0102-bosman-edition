@@ -4323,7 +4323,9 @@
    "fixed_in": "0.8.4",
    "found": "2026-12-11",
    "id": "F511",
-   "issues": [],
+   "issues": [
+    282
+   ],
    "kind": "game",
    "status": "fixed",
    "summary": "National team managers of the 6th and 7th South American nations were judged to have failed in World Cup qualifying.",
@@ -4333,7 +4335,9 @@
    "fixed_in": "0.8.4",
    "found": "2026-12-11",
    "id": "F513",
-   "issues": [],
+   "issues": [
+    282
+   ],
    "kind": "game",
    "status": "fixed",
    "summary": "An African favourite that won its World Cup qualifying group was judged to have failed, so its manager could be sacked.",
@@ -4343,7 +4347,9 @@
    "fixed_in": "0.8.4",
    "found": "2026-12-11",
    "id": "F514",
-   "issues": [],
+   "issues": [
+    282
+   ],
    "kind": "game",
    "status": "fixed",
    "summary": "Asian nations that qualified for the World Cup from a final group were judged to have failed, so their managers could be sacked.",

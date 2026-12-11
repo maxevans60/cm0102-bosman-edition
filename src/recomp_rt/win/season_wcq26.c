@@ -29,6 +29,7 @@
 #include "season.h"
 #include "season_intl.h"
 #include "season_nl.h"
+#include "fa_verdicts.h"
 #include "season_wcq26.h"
 #include "season_ofc_first.h"
 #include "season_concacaf26.h"
@@ -284,7 +285,7 @@ uint32_t rt_wcq26_south_america_direct(uint32_t self, uint32_t original)
  * confidence fell to 3500 or less. */
 uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original)
 {
-    return season_wcq26(self) ? 8u : original;
+    return fa_south_america_bound(season_wcq26(self), original);
 }
 
 #define SA_EXEMPT 0xeeu                 /* byte: the hosts and holder of South America (count_exempt_nations) */
@@ -459,7 +460,7 @@ void rt_wcq26_asia_format(uint32_t self)
 /* Issue 282 (original_faults.c, group fa_verdicts): 1 when the team ends within the direct places of an Asian
  * final group (stage 9 or 10; the first status count, League +0xbe, which 0x91377f and 0x9139c0 write), 0 when it
  * ends below them, -1 when it played in neither. Any shape: the original's and the gate's. */
-int season_asia_final_direct(uint32_t comp, uint32_t team)
+int season_wcq26_asia_final_direct(uint32_t comp, uint32_t team)
 {
     for (int g = 9; g <= 10; g++) {
         uint32_t st = stage_of(comp, g);
