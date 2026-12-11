@@ -28,6 +28,7 @@
  *
  * Every function here acts only in a season game (season_comps_on) and on the Nations League object. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
@@ -298,7 +299,7 @@ static int nation_by_name(const char *names)
     int any = -1;
     for (int k = n - 1; k >= 0; k--)
         for (int id = 0; id < nation_count(); id++)
-            if (!strcmp(alt[k], win_str(nation_at(id) + NATION_NAME))) {
+            if (!strcmp(alt[k], season_english_field(nation_at(id), NATION_NAME))) {
                 if (season_nl_nation_can_play(id)) return id;
                 if (any < 0) any = id;
             }
@@ -769,7 +770,7 @@ static int left_out(const SeasonNlEdition *e, int nation)
         const SeasonNlTier *t = &season_nl_tiers[i];
         if (strcmp(t->confed, e->confed) || strcmp(t->edition, e->edition)) continue;
         any = 1;
-        if (name_matches(t->nation, win_str(nation_at(nation) + NATION_NAME))) return t->out;
+        if (name_matches(t->nation, season_english_field(nation_at(nation), NATION_NAME))) return t->out;
     }
     return any;
 }

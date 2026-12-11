@@ -34,6 +34,7 @@
  * plays every year in the format and on the days of that edition (0.6.2 slice 9a, season_club_editions.h). Never in
  * the base game (season_comps_on). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_afc_clubs.h"
 #include "season_change.h"
@@ -529,7 +530,7 @@ static uint32_t afc_named(uint32_t nation, const char *code, const char *club)
     for (int32_t i = 0; clubs && nation && club && i < count; i++) {
         uint32_t c = clubs + (uint32_t)i * CLUB_ROW;
         if (rd32(g_mem, c + 0x53) != nation) continue;
-        if (!season_afc_match(code, club, win_str(c + 4), win_str(c + 0x38))) continue;
+        if (!season_afc_match(code, club, season_english_field(c, 4), season_english_field(c, 0x38))) continue;
         if (!best || (int16_t)rd16(g_mem, c + 0x80) > (int16_t)rd16(g_mem, best + 0x80)) best = c;
     }
     return best;

@@ -8,6 +8,7 @@
  *   0x53d980 answers as the original.
  * Work permits, loan rules, age limits and the clubs of one region stay. */
 #include "win.h"
+#include "season_english.h"
 #include "native.h"
 #include "foreign_limits.h"
 
@@ -36,7 +37,7 @@ int foreign_canada_domestic(uint32_t person, uint32_t nation)
     uint32_t club = rd32(g_mem, person + STAFF_CLUB);
     if (club < 0x10000u || club >= 0xfff00000u || rd32(g_mem, club + 0x53u) != nation) return 0;
     int y = (int16_t)rd16(g_mem, GAME_YEAR);
-    return foreign_mls_canada(win_str(club + CLUB_NAME), y) || foreign_mls_canada(win_str(club + CLUB_SHORT), y);
+    return foreign_mls_canada(season_english_field(club, CLUB_NAME), y) || foreign_mls_canada(season_english_field(club, CLUB_SHORT), y);
 }
 
 /* database_is_staff_foreign 0x53d980, cdecl (person, nation, 1). It only reads. */

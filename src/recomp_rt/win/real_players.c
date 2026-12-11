@@ -18,6 +18,7 @@
  *   +16 count u64 keys (real_player_key) of the players who joined or whom the game held at its start
  * A later version only adds fields after the keys; this version keeps them and the version. */
 #include "win.h"
+#include "season_english.h"
 #include "real_players.h"
 #include "name_rows.h"
 #include "regen_rules_game.h"
@@ -223,7 +224,7 @@ static int nation_named(const char *name)
     uint32_t table = rd32(g_mem, NATION_TABLE);
     int n = (int)rd32(g_mem, NATION_COUNT);
     for (int i = 0; table && *name && i < n; i++)
-        if (real_same_name(name, (const char *)g_mem + table + (uint32_t)i * NATION_SIZE + 4)) return i;
+        if (real_same_name(name, season_english_field(table + (uint32_t)i * NATION_SIZE, 4))) return i;
     return -1;
 }
 
@@ -310,7 +311,7 @@ static uint32_t club_for(const RealPlayer *r, int nation, int *real)
     for (int i = 0; i < n; i++) {
         uint32_t c = table + (uint32_t)i * CLUB_SIZE, where = rd32(g_mem, c + 0x53);
         if (!where) continue;
-        int m = real_club_match(r, clubs, club_rows, nations, nation_rows, (const char *)g_mem + c + 4, (const char *)g_mem + where + 4);
+        int m = real_club_match(r, clubs, club_rows, nations, nation_rows, season_english_field(c, 4), season_english_field(where, 4));
         if (m > best) best = m, found = c;
     }
     *real = found && squad(found) < SQUAD;

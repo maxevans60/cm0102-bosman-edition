@@ -1,5 +1,6 @@
 /* League sizes, promotion and relegation in existing divisions (season_sizes.h). */
 #include "win.h"
+#include "season_english.h"
 #include "season_bel_third.h"
 #include "../rt_host.h"
 #include "season.h"
@@ -1537,7 +1538,7 @@ static int lost_licence(const char *file, int edition, uint32_t club)
 {
     for (size_t i = 0; i < sizeof licence_lost / sizeof licence_lost[0]; i++)
         if (file && !strcmp(file, licence_lost[i].file) && edition == licence_lost[i].edition &&
-            !strncmp(win_str(club + CLUB_NAME), licence_lost[i].club, 52))
+            !strncmp(season_english_field(club, CLUB_NAME), licence_lost[i].club, 52))
             return 1;
     return 0;
 }
@@ -1656,8 +1657,10 @@ int season_sizes_is_human(uint32_t club) { return is_human(club); }
 
 static int up_ok(uint32_t club, uint32_t rec)
 {
-    if (season_clubs_reserve_name(win_str(club + CLUB_NAME))) return 0;
-    if (!strcmp(win_str(rec + CLUB_NAME), KOR_LEAGUE_RECORD) && !season_places_kor_club(win_str(club + CLUB_NAME))) return 0;
+    if (season_clubs_reserve_name(season_english_field(club, CLUB_NAME))) return 0;
+    /* A renamed record ("K League") is not matched, in any language: its eng.lng row still has the old name. */
+    if (!season_change_renamed(rec) && !strcmp(season_english_field(rec, CLUB_NAME), KOR_LEAGUE_RECORD) &&
+        !season_places_kor_club(season_english_field(club, CLUB_NAME))) return 0;
     if (season_second_barred(club, rec) || season_fin_barred(club, rec) || season_bel_barred(club, rec)) return 0;
     if (!season_bel_third_takes(club, rec)) return 0;           /* 0.7.4 slice 13b: Fourth Division clubs only */
     return !season_esp_barred(club, rec, current_division);
@@ -1708,7 +1711,7 @@ static int pool_division(uint32_t c, uint32_t now)
     return season_clubs_in_spare(c) || season_arg_third(now) || season_sizes_in_nation_lower(now) ||
            season_sizes_gre_lower(now) || season_sizes_rus_zone(now) || season_bel_third_pool(now) ||
            /* X20: Sangmoo (Gwangju Sangmu from 2003) is in the Korean Amateur League of the base data */
-           (!strcmp(win_str(now + CLUB_NAME), KOR_AMATEUR_RECORD) && season_places_kor_club(win_str(c + CLUB_NAME)));
+           (!strcmp(season_english_field(now, CLUB_NAME), KOR_AMATEUR_RECORD) && season_places_kor_club(season_english_field(c, CLUB_NAME)));
 }
 
 /* The clubs with no division (or in a spare division) of the nation of record rec that the step may take into it:
@@ -1748,8 +1751,8 @@ static void lone_stay_note(uint32_t obj, uint32_t club, uint32_t went)
 {
     if (nstays >= MAX_STAYS) return;
     stays[nstays].obj = obj;
-    snprintf(stays[nstays].club, sizeof stays[nstays].club, "%.50s", win_str(club + CLUB_NAME));
-    snprintf(stays[nstays].went, sizeof stays[nstays].went, "%.50s", went ? win_str(went + CLUB_NAME) : "");
+    snprintf(stays[nstays].club, sizeof stays[nstays].club, "%.50s", season_english_field(club, CLUB_NAME));
+    snprintf(stays[nstays].went, sizeof stays[nstays].went, "%.50s", went ? season_english_field(went, CLUB_NAME) : "");
     nstays++;
 }
 

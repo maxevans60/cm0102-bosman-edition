@@ -141,6 +141,9 @@ int season_club_world_history_thunk(void);
  * an address that is not a record. */
 const char *season_change_data_name(uint32_t rec);
 
+/* 1 when season_change_rename changed the long name of the competition record. */
+int season_change_renamed(uint32_t rec);
+
 /* The number of records with a changed name in this game (slice 15): at a load, the names of the season part. */
 int season_change_renames(void);
 

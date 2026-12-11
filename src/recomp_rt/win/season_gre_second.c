@@ -74,6 +74,7 @@
  * before the chain), RECOMP_TEST_GRE_SECOND_OLD=<n> (the original until n Greek season changes are done, as a game of
  * an older build). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_comps.h"
@@ -136,7 +137,7 @@ static int greek(uint32_t club) { return st_nation_is(club, KEY_GREECE); }
 
 static int b_side(uint32_t club)
 {
-    return st_readable(club) && greek(club) && season_clubs_reserve_name(win_str(club + ST_CLUB_NAME));
+    return st_readable(club) && greek(club) && season_clubs_reserve_name(season_english_field(club, ST_CLUB_NAME));
 }
 
 static uint32_t group_obj(void)
@@ -166,13 +167,13 @@ static uint32_t first_team(uint32_t club)
 {
     int count;
     uint32_t table = st_clubs(&count);
-    const char *name = win_str(club + ST_CLUB_NAME);
+    const char *name = season_english_field(club, ST_CLUB_NAME);
     for (size_t r = 0; r < sizeof PARENTS / sizeof *PARENTS; r++) {
         if (strncmp(name, PARENTS[r][0], 52)) continue;
         for (int k = 1; k < 3; k++)
             for (int i = 0; i < count; i++) {
                 uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;
-                if (greek(c) && !strncmp(win_str(c + ST_CLUB_NAME), PARENTS[r][k], 52)) return c;
+                if (greek(c) && !strncmp(season_english_field(c, ST_CLUB_NAME), PARENTS[r][k], 52)) return c;
             }
         return 0;
     }
@@ -185,7 +186,7 @@ static uint32_t first_team(uint32_t club)
     snprintf(want, sizeof want, "%.*s", (int)at, name);
     for (int i = 0; i < count; i++) {
         uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;
-        if (c != club && greek(c) && !b_side(c) && !strncasecmp(win_str(c + ST_CLUB_NAME), want, 52)) return c;
+        if (c != club && greek(c) && !b_side(c) && !strncasecmp(season_english_field(c, ST_CLUB_NAME), want, 52)) return c;
     }
     return 0;
 }

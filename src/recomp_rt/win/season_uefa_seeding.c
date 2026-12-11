@@ -65,6 +65,7 @@
  * SEASON_UEFA_ECL_*), and its nation entry +0x11 one more. Entry +0xc and +0xd get the nation's league places of the list (the table
  * marks), +0xe 0. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_europe_po.h"
 #include "season_uefa.h"
@@ -698,7 +699,7 @@ RT_WRAP(00945a60, euro_cfg_nation)
     snprintf(head, sizeof head, "%s", win_str(line));
     size_t n = strlen(head);
     while (n && (head[n - 1] == '\r' || head[n - 1] == '\n' || head[n - 1] == ' ')) head[--n] = 0;
-    if (head[0] != '*' || !season_intl_renamed_from(head + 1, win_str(name))) return;
+    if (head[0] != '*' || !season_intl_renamed_from(head + 1, season_english_name(name - 4u))) return;
     cpu.eax = line;
     fprintf(stderr, "recomp: uefa: euro.cfg: the line %s is the nation %s (renamed)\n", head, win_str(name));
 }

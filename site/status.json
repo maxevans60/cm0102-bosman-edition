@@ -4449,6 +4449,52 @@
    "status": "fixed",
    "summary": "A downloaded database copied into the Databases folder did not appear on the Choose Season screen.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F521",
+   "issues": [
+    243,
+    244
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The game stopped with an error box on an international match day when its language was not English.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F522",
+   "issues": [
+    243,
+    244
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A saved game with a half-made cup stopped at its first match. The game now removes those matches when it loads.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F523",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A new game in a language other than English kept old divisions, for example 18 clubs in the Italian first division.",
+   "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F524",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "A new game in a language other than English could treat two clubs of the American league as folded.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4525,7 +4571,7 @@
    "release": "0.8.4"
   },
   {
-   "fixed": 2,
+   "fixed": 6,
    "release": "0.8.5"
   },
   {
@@ -4978,8 +5024,8 @@
   }
  ],
  "totals": {
-  "fixed": 361,
-  "found": 371,
+  "fixed": 365,
+  "found": 375,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0

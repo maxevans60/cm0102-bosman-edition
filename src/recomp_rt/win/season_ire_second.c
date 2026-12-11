@@ -53,6 +53,7 @@
  * play-off sends a club up; a reserve side of the Premier Division then has no club of status 3 to change places with
  * and stays one more season (logged). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -93,7 +94,7 @@ static int log_on(void)
 static int reserve_side(uint32_t club)
 {
     return st_readable(club) && st_nation_is(club, KEY_IRELAND) &&
-           season_clubs_reserve_name(win_str(club + ST_CLUB_NAME));
+           season_clubs_reserve_name(season_english_field(club, ST_CLUB_NAME));
 }
 
 /* 1 when the rule of season y (the game's Y of Y/Y+1) bars a reserve side from promotion. */
@@ -117,7 +118,7 @@ static int rule_on(uint32_t league)
 /* The first team of a reserve side for the log: the Irish club named as it less its last word (case aside). */
 static uint32_t first_team(uint32_t club)
 {
-    const char *name = win_str(club + ST_CLUB_NAME);
+    const char *name = season_english_field(club, ST_CLUB_NAME);
     size_t at = strnlen(name, 51);
     while (at && name[at - 1] == ' ') at--;
     while (at && name[at - 1] != ' ') at--;
@@ -129,7 +130,7 @@ static uint32_t first_team(uint32_t club)
     uint32_t table = st_clubs(&count);
     for (int i = 0; i < count; i++) {
         uint32_t c = table + (uint32_t)i * ST_CLUB_SIZE;
-        if (c != club && st_nation_is(c, KEY_IRELAND) && !strncasecmp(win_str(c + ST_CLUB_NAME), want, 52)) return c;
+        if (c != club && st_nation_is(c, KEY_IRELAND) && !strncasecmp(season_english_field(c, ST_CLUB_NAME), want, 52)) return c;
     }
     return 0;
 }

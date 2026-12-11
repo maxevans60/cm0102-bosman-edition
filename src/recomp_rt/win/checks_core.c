@@ -423,10 +423,12 @@ static void check_fixtures(uint32_t mask)
                              d, year, h, club_row(h), w, club_row(w));
                     uint32_t o = comp_of(rid);
                     uint8_t st = r8(f + 0x42);
-                    if (on(mask, 14) && o && r8(o + 0x43) == 2 && r8(o + 0x44) == 0xff && st != 0xff &&
-                        (int8_t)st > (int32_t)r32(o + 0x30))
+                    /* A cup's stage is checked past its stage count too: a draw ahead of +0x30 is not a fault. */
+                    int type = o ? r8(o + 0x43) : 0;
+                    if (on(mask, 14) && o && (type == 2 || (type == 1 && (int8_t)st >= (int32_t)r32(o + 0x2c))) &&
+                        r8(o + 0x44) == 0xff && st != 0xff && (int8_t)st > (int32_t)r32(o + 0x30))
                         fail("fixture_stage", key2(f, st), "fixture %08x of %s (record %u) on day %d of %d: stage %d, the "
-                             "league's current stage %d", f, name_at(rec + 4, nm), rid, d, year, (int8_t)st,
+                             "competition's current stage %d", f, name_at(rec + 4, nm), rid, d, year, (int8_t)st,
                              (int32_t)r32(o + 0x30));
                 }
             }

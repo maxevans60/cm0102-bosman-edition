@@ -68,6 +68,7 @@
  * 31 of the French Lower Division. So the fault occurs in a normal game when such a side's reputation reaches the top
  * four of the list. Which code writes the zone at the start: not found. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_clubs.h"
 #include "season_names.h"
@@ -123,10 +124,10 @@ static int is_key(uint32_t p, uint32_t key)
 static int barred(uint32_t club)
 {
     return st_readable(club) && st_nation_is(club, KEY_FRANCE) &&
-           season_clubs_reserve_name(win_str(club + ST_CLUB_NAME));
+           season_clubs_reserve_name(season_english_field(club, ST_CLUB_NAME));
 }
 
-static const char *name_of(uint32_t club) { return win_str(club + ST_CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
 /* The hook barred_at_start: no French reserve side in the National, Ligue 2 or Ligue 1 at a new game. */
 static int fra_barred_at_start(uint32_t club, uint32_t div)

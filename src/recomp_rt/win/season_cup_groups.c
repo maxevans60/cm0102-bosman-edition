@@ -33,6 +33,7 @@
  *
  * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342). */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_fin_first.h"
 #include "season_con_champ.h"
@@ -450,7 +451,7 @@ static int academy_sides(uint32_t cup, uint32_t *clubs, int n, int hosts)
         uint32_t best = 0;
         for (int k = 0; k < count && k < 200000; k++) {
             uint32_t c = table + CLUB_SIZE * (uint32_t)k;
-            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_academy_side(win_str(c + CLUB_NAME), want[w])) continue;
+            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_academy_side(season_english_field(c, CLUB_NAME), want[w])) continue;
             if (!best || (int16_t)rd16(g_mem, c + CLUB_REPUTATION) > (int16_t)rd16(g_mem, best + CLUB_REPUTATION)) best = c;
         }
         if (best) clubs[m++] = best, real++;
@@ -459,7 +460,7 @@ static int academy_sides(uint32_t cup, uint32_t *clubs, int n, int hosts)
         uint32_t best = 0;
         for (int k = 0; k < count && k < 200000; k++) {
             uint32_t c = table + CLUB_SIZE * (uint32_t)k;
-            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_clubs_reserve_name(win_str(c + CLUB_NAME))) continue;
+            if (rd32(g_mem, c + CLUB_NATION) != nation || !season_clubs_reserve_name(season_english_field(c, CLUB_NAME))) continue;
             int in = 0;
             for (int j = hosts; j < m && !in; j++) in = clubs[j] == c;
             if (!in && (!best || (int16_t)rd16(g_mem, c + CLUB_REPUTATION) > (int16_t)rd16(g_mem, best + CLUB_REPUTATION)))
@@ -912,8 +913,8 @@ static void draw_knockout(uint32_t cup, const SeasonCupGroups *g)
         uint32_t seed = order[i], other = order[half + pair[i]];
         /* The under-21 sides of the National League Cup have no home match: every knockout tie of 2024/25 and 2025/26
          * between the two kinds was at the National League club's (the season pages; the rule itself is an inference). */
-        if (g->guests == 2 && season_clubs_reserve_name(win_str(seed + CLUB_NAME)) &&
-            !season_clubs_reserve_name(win_str(other + CLUB_NAME))) {
+        if (g->guests == 2 && season_clubs_reserve_name(season_english_field(seed, CLUB_NAME)) &&
+            !season_clubs_reserve_name(season_english_field(other, CLUB_NAME))) {
             uint32_t t = seed;
             seed = other, other = t;
         }

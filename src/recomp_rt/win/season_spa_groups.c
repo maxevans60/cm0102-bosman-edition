@@ -27,6 +27,7 @@
  *   set_predicted_positions 0x8582f0 (three stages at 0x858277 and 0x85843c, all with the object's count) are done here
  *   for the five tables. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_playoffs.h"
@@ -144,7 +145,7 @@ int season_spa_groups_real_of(uint32_t club)
 {
     uint32_t nation = readable(club) ? rd32(g_mem, club + CLUB_NATION) : 0;
     if (!readable(nation) || (int32_t)rd32(g_mem, nation) != (int32_t)rd32(g_mem, KEY_SPAIN)) return -1;
-    const char *name = win_str(club + CLUB_NAME);
+    const char *name = season_english_field(club, CLUB_NAME);
     for (int r = 0; r < SPA_GROUPS_REAL; r++)
         if (named(season_spa_groups_real[r].names, name)) return r;
     return -1;

@@ -1,5 +1,6 @@
 /* New divisions (season_divisions.h). Evidence: docs/research/2026-10-20-new-divisions.md. */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_change.h"
@@ -812,7 +813,7 @@ void season_divisions_real_total(int season, int total)
  * of its list at the new game, or the same plain name. */
 static int series_real(uint32_t club, int k)
 {
-    const char *name = win_str(club + 4u), *real = season_por_series_clubs[k].name, *list = season_clubs_list_name(name);
+    const char *name = season_english_field(club, 4u), *real = season_por_series_clubs[k].name, *list = season_clubs_list_name(name);
     return !strcmp(name, real) || (list && !strcmp(list, real));
 }
 
@@ -820,8 +821,8 @@ static int real_club_of(uint32_t club, int season)
 {
     for (int k = 0; k < season_por_series_club_count; k++)
         if (season_por_series_clubs[k].season == season &&
-            (!strcmp(win_str(club + 4u), season_por_series_clubs[k].name) ||
-             season_clubs_same_plain(win_str(club + 4u), season_por_series_clubs[k].name)))
+            (!strcmp(season_english_field(club, 4u), season_por_series_clubs[k].name) ||
+             season_clubs_same_plain(season_english_field(club, 4u), season_por_series_clubs[k].name)))
             return 1;       /* names alone: the new game's list names are not saved */
     return 0;
 }

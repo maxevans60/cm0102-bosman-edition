@@ -1,5 +1,6 @@
 /* The Argentine Primera at its real size (season_sizes_arg.h). */
 #include "win.h"
+#include "season_english.h"
 #include "season_bel_third.h"
 #include "season_sizes_arg.h"
 #include "season_arg_po.h"
@@ -313,7 +314,7 @@ void season_arg_schedule(uint32_t self, int stage, uint32_t count_at)
 
 static int same_name(uint32_t club, const char *name)
 {
-    return readable(club) && !strncmp(win_str(club + CLUB_NAME), name, 52);
+    return readable(club) && !strncmp(season_english_field(club, CLUB_NAME), name, 52);
 }
 
 /* The newest row up to season that the table holds for a kind (zones: 'Z'), or -1. */

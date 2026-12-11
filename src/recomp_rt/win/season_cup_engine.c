@@ -63,6 +63,7 @@
  * The base game (2001/02, changing rules off) and RECOMP_SEASON_CODE=off get none of it (Q152, Q342): the table has no
  * row before 2002 and every entry tests season_code_on(). RECOMP_CUPS=off turns it off (the test switch of slice 21). */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_change.h"
@@ -223,8 +224,8 @@ static int never_topped_up(uint32_t club)
 static int second_team(uint32_t club)
 {
     uint32_t d = rd32(g_mem, club + CLUB_DIVISION);
-    return (season_clubs_reserve_name(win_str(club + CLUB_NAME)) && strcmp(win_str(club + CLUB_NAME), "Willem II")) ||
-           (readable(d) && !strncmp(win_str(d + RECORD_NAME), "Reserve", 7));
+    return (season_clubs_reserve_name(season_english_field(club, CLUB_NAME)) && strcmp(season_english_field(club, CLUB_NAME), "Willem II")) ||
+           (readable(d) && !strncmp(season_english_name(d), "Reserve", 7));
 }
 
 /* The nation whose football a club belongs to: the nation of its division (the division record's nation, +0x5d), or its
@@ -320,9 +321,9 @@ int season_cup_engine_field(uint32_t cup, uint32_t *out, int n, int want)
     for (int k = 0; k < total && k < 200000 && m < FIELD_POOL; k++) {
         uint32_t c = table + CLUB_SIZE * (uint32_t)k;
         if (!can_play(c, nation)) continue;
-        int real = season_cup_field_names_club(names, win_str(c + CLUB_NAME));
-        if (!real && (second_team(c) || season_cup_field_second(win_str(c + CLUB_NAME)) ||
-                      season_cup_field_second(win_str(c + CLUB_SHORT))))
+        int real = season_cup_field_names_club(names, season_english_field(c, CLUB_NAME));
+        if (!real && (second_team(c) || season_cup_field_second(season_english_field(c, CLUB_NAME)) ||
+                      season_cup_field_second(season_english_field(c, CLUB_SHORT))))
             continue;
         uint32_t d = rd32(g_mem, c + CLUB_DIVISION);
         const char *div = readable(d) ? season_change_data_name(d) : NULL;
@@ -491,9 +492,9 @@ static int last_place(uint32_t club)
 /* 1 for a club that the page names and whose real club is not in the list under another name. */
 static int named_free(const SeasonCupFieldNames *names, uint32_t club, const uint32_t *list, int n)
 {
-    int x = season_cup_field_names_club(names, win_str(club + CLUB_NAME));
+    int x = season_cup_field_names_club(names, season_english_field(club, CLUB_NAME));
     for (int i = 0; i < n && x; i++)
-        if (season_cup_field_names_club(names, win_str(list[i] + CLUB_NAME)) == x) return 0;
+        if (season_cup_field_names_club(names, season_english_field(list[i], CLUB_NAME)) == x) return 0;
     return x != 0;
 }
 
@@ -782,8 +783,8 @@ void season_cup_engine_drawn(uint32_t cup, int round)
         if (m != n) return;
     } else if (away) {                                  /* a second team at home to a first team changes sides */
         for (int i = 0; i < n; i += 2) {
-            int swap = season_clubs_reserve_name(win_str(e[i].club + CLUB_NAME)) &&
-                       !season_clubs_reserve_name(win_str(e[i + 1].club + CLUB_NAME));
+            int swap = season_clubs_reserve_name(season_english_field(e[i].club, CLUB_NAME)) &&
+                       !season_clubs_reserve_name(season_english_field(e[i + 1].club, CLUB_NAME));
             out[i] = e[i + swap], out[i + 1] = e[i + 1 - swap];
         }
     } else {

@@ -57,6 +57,7 @@
  * with the best placed relegated row of its division, so it goes down. RECOMP_TEST_ITA_SECOND_OLD=<n> (tests only): the original's moves for
  * the first n Italian season changes, as a game of an older build. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_names.h"
 #include "season_ita_second.h"
@@ -142,7 +143,7 @@ static int log_on(void)
 /* The club's name, at most 51 characters. */
 static void name_of(uint32_t club, char *out)
 {
-    snprintf(out, 52, "%.51s", win_str(club + CLUB_NAME));
+    snprintf(out, 52, "%.51s", season_english_field(club, CLUB_NAME));
 }
 
 static int italian(uint32_t club)

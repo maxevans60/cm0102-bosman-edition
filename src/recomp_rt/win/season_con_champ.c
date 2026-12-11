@@ -26,6 +26,7 @@
  *   - the next edition starts on its own day, 25 days before its first match (season_chain_start), and its clubs are
  *     picked again 12 days before it. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_club_chain_game.h"
@@ -188,7 +189,7 @@ static int text_in(const char *s, const char *p)
 static int has_name(uint32_t club, const char *p)
 {
     for (;; p++) {
-        if (text_in(win_str(club + 4), p) || text_in(win_str(club + 0x38), p)) return 1;    /* long, short name */
+        if (text_in(season_english_field(club, 4), p) || text_in(season_english_field(club, 0x38), p)) return 1;    /* long, short name */
         while (*p && *p != ';' && *p != '/') p++;
         if (*p != '/') return 0;
     }
@@ -236,7 +237,7 @@ static int canada_clubs(uint32_t *out, int max)
         uint32_t c = clubs + (uint32_t)i * CLUB_ROW;
         if (!usa || rd32(g_mem, c + CLUB_NATION) != usa) continue;
         for (size_t k = 0; k < sizeof canadian / sizeof canadian[0]; k++)
-            if (text_in(win_str(c + 4), canadian[k]) || text_in(win_str(c + 0x38), canadian[k])) {
+            if (text_in(season_english_field(c, 4), canadian[k]) || text_in(season_english_field(c, 0x38), canadian[k])) {
                 out[n++] = c;
                 break;
             }

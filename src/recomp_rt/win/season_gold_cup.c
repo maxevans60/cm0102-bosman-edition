@@ -30,6 +30,7 @@
  *
  * Every function here acts only in a season game (season_comps_on) and on these two objects. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_comps.h"
@@ -393,10 +394,10 @@ static int qualifiers(int year, int real, uint32_t *out, int max)
         if (real && editions[i].year == year) groups = editions[i].groups;
     for (int k = 0, l = 0; groups && k < n && !rt_unwinding; k++) {
         if (!out[k]) continue;
-        const char *name = win_str(rd32(g_mem, out[k] + 0x53u) + NATION_NAME), *at = strstr(groups, name);
+        const char *name = season_english_field(rd32(g_mem, out[k] + 0x53u), NATION_NAME), *at = strstr(groups, name);
         while (l < m && at && out[k] && (at == groups || at[-1] == ';' || at[-1] == '|')) {     /* a direct place, no star */
             out[k] = losers[l++];
-            name = win_str(rd32(g_mem, out[k] + 0x53u) + NATION_NAME), at = strstr(groups, name);
+            name = season_english_field(rd32(g_mem, out[k] + 0x53u), NATION_NAME), at = strstr(groups, name);
         }
     }
     return rt_unwinding ? 0 : n;
@@ -641,7 +642,7 @@ int season_gold_cup_pens(uint32_t self)
 static int nation_by_name(const char *name)
 {
     for (int id = 0; id < nation_count(); id++)
-        if (!strcmp(win_str(nation_at(id) + NATION_NAME), name)) return id;
+        if (!strcmp(season_english_field(nation_at(id), NATION_NAME), name)) return id;
     return -1;
 }
 

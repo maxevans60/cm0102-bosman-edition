@@ -5,6 +5,7 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_comps.h"
+#include "season_english.h"
 #include "season_rules.h"
 #include "season_uefa.h"
 #include "season_divisions.h"
@@ -761,7 +762,7 @@ static void grow(void)
     static char have[4096][52];
     int have_count = cn < 4096 ? cn : 4096;
     for (int i = 0; i < have_count; i++)
-        snprintf(have[i], 52, "%.50s", win_str(base + (uint32_t)i * RECORD_SIZE + NAME_AT));
+        snprintf(have[i], 52, "%.50s", season_english_field(base + (uint32_t)i * RECORD_SIZE, NAME_AT));
     char names[MAX_NEW][52];
     int k = wanted((const char (*)[52])have, have_count, names);
     if (!k) return;
@@ -831,12 +832,12 @@ int season_comps_records_stale(void)
     static char have[4096][52];
     int have_count = cn < 4096 ? cn : 4096;
     for (int i = 0; i < have_count; i++)
-        snprintf(have[i], 52, "%.50s", win_str(base + (uint32_t)i * RECORD_SIZE + NAME_AT));
+        snprintf(have[i], 52, "%.50s", season_english_field(base + (uint32_t)i * RECORD_SIZE, NAME_AT));
     char names[MAX_NEW][52];
     int k = wanted((const char (*)[52])have, have_count, names);
     if (k != now) return 1;
     for (int j = 0; j < k; j++)
-        if (strcmp(names[j], win_str(base + (uint32_t)(cn + j) * RECORD_SIZE + NAME_AT))) return 1;
+        if (strcmp(names[j], season_english_field(base + (uint32_t)(cn + j) * RECORD_SIZE, NAME_AT))) return 1;
     return 0;
 }
 
@@ -853,11 +854,13 @@ RT_WRAP(00528540, database_load)
     int was = loading_files, files = rt_arg(2) == 0;
     loading_files = files;
     grown = 0;
+    season_english_reset();
     o_00528540();
     loading_files = was;
     /* The .lng files that the load copied, in the rows of the new game's data (season_lng.c). The names are still
      * English here: the language names read the files after the load (Config::apply_and_save 0x5d8480). */
     if (!rt_unwinding && files && cpu.eax) season_lng_fit_temp();
+    season_english_reset();     /* the load wrote CM3_TEMP\eng.lng: a lookup reads it again (season_english.c) */
 }
 
 /* The id pass of the records (called at 0x52d1aa in the load, and by the writer at each save). */

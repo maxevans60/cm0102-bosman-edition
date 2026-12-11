@@ -23,6 +23,7 @@
  * not qualify from the groups. The play-off then has the places that are left: with both host places in use 2
  * paths of 4, with one 3 paths of 4 (single matches, as Euro 2024), with none 4 two-leg ties of 8. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_comps.h"
 #include "season_nl.h"
@@ -335,7 +336,7 @@ static int nation_named(const char *name, int nations)
 {
     uint32_t table = rd32(g_mem, NATIONS);
     for (int id = 0; readable(table) && id < nations; id++)
-        if (!strcmp(name, win_str(table + (uint32_t)id * NATION_ROW + 4u)) && season_nl_nation_can_play(id)) return id;
+        if (!strcmp(name, season_english_field(table + (uint32_t)id * NATION_ROW, 4u)) && season_nl_nation_can_play(id)) return id;
     return -1;
 }
 

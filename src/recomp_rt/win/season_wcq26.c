@@ -26,6 +26,7 @@
  *   tournament.
  * - The tournament: Oceania stages 2 (semi-finals) and 3 (finals), single matches on 26 and 31 March. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_intl.h"
 #include "season_nl.h"
@@ -602,7 +603,7 @@ static const char *const renamed[][2] = {
 static int nation_named(uint32_t nations, int count, const char *name)
 {
     for (int id = 0; id < count; id++)
-        if (!strcmp(win_str(nations + (uint32_t)id * NATION_SIZE + 4u), name)) return 1;
+        if (!strcmp(season_english_field(nations + (uint32_t)id * NATION_SIZE, 4u), name)) return 1;
     return 0;
 }
 
@@ -638,11 +639,11 @@ static int europe_nations(uint32_t self, uint32_t *out, int max, int log)
     for (int id = 0; id < count && n < max; id++) {
         uint32_t nation = nations + (uint32_t)id * NATION_SIZE, c = rd32(g_mem, nation + 0x71u);
         if (!readable(c) || rd32(g_mem, c) != rd32(g_mem, 0x9cfa10u)) continue;
-        if (!strcmp(win_str(nation + 4u), "Russia") && season_wcq26(self)) {
+        if (!strcmp(season_english_field(nation, 4u), "Russia") && season_wcq26(self)) {
             russia = 1;
             continue;
         }
-        if (superseded(nations, count, win_str(nation + 4u))) {
+        if (superseded(nations, count, season_english_field(nation, 4u))) {
             if (log)
                 fprintf(stderr, "recomp: season intl: wc qualifying %d: Europe leaves out %s (a later record of it "
                                 "is in the data)\n", year_of(self) + 2, win_str(nation + 4u));
@@ -674,7 +675,7 @@ void season_wcq26_log_pool(uint32_t self, const char *what)
     size_t len = 0;
     for (int k = 0; readable(pool) && k < n && k < 64; k++) {
         uint32_t team = rd32(g_mem, pool + 4u * (uint32_t)k), nation = readable(team) ? rd32(g_mem, team + 0x53u) : 0;
-        const char *name = readable(nation) ? win_str(nation + 4u) : "(none)";
+        const char *name = readable(nation) ? season_english_field(nation, 4u) : "(none)";
         kosovo |= !strcmp(name, "Kosovo");
         if ((!readable(nation) || !readable(rd32(g_mem, nation + 0x71u)) || !strcmp(name, "Yugoslavia")) &&
             len < sizeof odd - 60)

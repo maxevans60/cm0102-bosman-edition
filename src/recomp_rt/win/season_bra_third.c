@@ -31,6 +31,7 @@
  * class's form to its end; the refresh then brings the count to the next row. The base game and
  * RECOMP_LEAGUE_SIZES=off never act here. */
 #include "win.h"
+#include "season_english.h"
 #include "../rt_host.h"
 #include "season.h"
 #include "season_bra_stage.h"
@@ -142,7 +143,7 @@ static uint32_t call_cdecl(uint32_t fn, int nargs, const uint32_t *args)
     return r;
 }
 
-static const char *name_of(uint32_t club) { return readable(club) ? win_str(club + 4) : "?"; }
+static const char *name_of(uint32_t club) { return readable(club) ? season_english_field(club, 4) : "?"; }
 static uint32_t stage_at(uint32_t self, int i) { return season_po_stage_at(self, i); }
 static int stage_now(uint32_t self) { return (int32_t)rd32(g_mem, self + COMP_STAGE_NOW); }
 static int clubs_of(uint32_t league) { return (int16_t)rd16(g_mem, league + COMP_CLUBS); }
@@ -249,9 +250,9 @@ static int club_rank(uint32_t club)
 {
     char name[64], city[64] = "", code[3];
     uint32_t stadium = rd32(g_mem, club + CLUB_STADIUM);
-    snprintf(name, sizeof name, "%.51s", win_str(club + 4));
+    snprintf(name, sizeof name, "%.51s", season_english_field(club, 4));
     if (readable(stadium) && readable(rd32(g_mem, stadium + STADIUM_CITY)))
-        snprintf(city, sizeof city, "%.51s", win_str(rd32(g_mem, stadium + STADIUM_CITY) + 4));
+        snprintf(city, sizeof city, "%.51s", season_english_field(rd32(g_mem, stadium + STADIUM_CITY), 4));
     return season_bra_state_from(name, city, code) ? state_rank(code) : 16;
 }
 
@@ -1096,7 +1097,7 @@ static void to_count(uint32_t third, int want, const uint32_t *order, int norder
         for (int i = 0; readable(table) && i < count; i++) {
             uint32_t k = table + (uint32_t)i * CLUB_SIZE, nation = rd32(g_mem, k + CLUB_NATION);
             if (!readable(nation) || rd32(g_mem, nation) != rd32(g_mem, KEY_BRAZIL) || rd32(g_mem, k + CLUB_DIVISION) ||
-                season_clubs_reserve_name(win_str(k + 4)) || (best && !better_rep(k, best)))
+                season_clubs_reserve_name(season_english_field(k, 4)) || (best && !better_rep(k, best)))
                 continue;
             int out = 0;
             for (int g = 0; g < ngone; g++) out |= gone[g] == k;

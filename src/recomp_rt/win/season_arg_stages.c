@@ -32,6 +32,7 @@
  *   (0x68464b..0x684663); for the call they are the winner, the finalist and the row 2 club of the table.
  * The base game and RECOMP_LEAGUE_SIZES=off: no stage is added and every wrap passes to the original. */
 #include "win.h"
+#include "season_english.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_arg_cal.h"
@@ -978,7 +979,7 @@ static int zone_entry(uint32_t club, int row)
 {
     for (int k = 0; k < season_arg_second_zone_count; k++) {
         const SeasonArgSecondZone *z = &season_arg_second_zone_table[k];
-        if (z->season == row && !strncmp(win_str(club + CLUB_NAME), z->club, 52)) return k;
+        if (z->season == row && !strncmp(season_english_field(club, CLUB_NAME), z->club, 52)) return k;
     }
     for (int k = 0; k < season_arg_second_zone_count; k++)
         if (season_arg_second_zone_table[k].season == row && season_arg_second_zone_table[k].id == (int)rd32(g_mem, club))

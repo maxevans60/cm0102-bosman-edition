@@ -74,6 +74,7 @@
  * the First Division gets the points of the middle club, so an old save's reserve side is still there at the next
  * change). */
 #include "win.h"
+#include "season_english.h"
 #include "season_cro_po.h"
 #include "season.h"
 #include "season_clubs.h"
@@ -138,7 +139,7 @@ static int croatian(uint32_t club) { return st_readable(club) && st_nation_is(cl
 
 static uint32_t division_of(uint32_t club) { return rd32(g_mem, club + ST_CLUB_DIVISION); }
 
-static const char *name_of(uint32_t club) { return win_str(club + ST_CLUB_NAME); }
+static const char *name_of(uint32_t club) { return season_english_field(club, ST_CLUB_NAME); }
 
 /* 0 the First Division, 1 North or South, LEVELS any other. */
 static int level_of(uint32_t div)
