@@ -307,6 +307,12 @@ if(NOT WIN32)
     add_test(NAME season_credits COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/check_credits.py")
     # Issue 138 (0.7.3): the site roadmap shows Done only for issues closed as completed.
     add_test(NAME site_roadmap COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/roadmap_check.py")
+    # Issue 266 (0.8.4): the season zips are a section of their own in the Windows setup. Needs makensis.
+    find_program(CM0102_TEST_MAKENSIS makensis)
+    if(CM0102_TEST_MAKENSIS)
+        add_test(NAME installer_sections COMMAND python3 -I
+            "${CMAKE_SOURCE_DIR}/tests/packaging/installer_sections_check.py" "${CM0102_TEST_MAKENSIS}")
+    endif()
     # The fault page (site/status.html): a fixture register in, the expected status.json out, no private column
     # leaks, the sweep summary, and the committed page matches the register: tests/site/dashboard_test.py.
     add_test(NAME site_dashboard COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/dashboard_test.py")

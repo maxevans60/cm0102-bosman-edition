@@ -356,6 +356,8 @@ Results:
 
 The game ships for Mac, Windows and Linux. At each release the release script builds all three packages. The Windows build runs its smoke test under wine on the Mac. The Linux build is made and checked in a linux/amd64 container. Then `tools/linux/arch_check.sh` runs the AppImage on a current Arch image with Mesa, under X11 and Wayland, with a graphics renderer (the other Linux checks use the SDL dummy drivers). Each platform runs the smoke test in both screen modes and a season change with a save and load.
 
+The Windows setup has a Season databases box (issue 266). ctest `installer_sections` makes a setup of a small game folder with makensis and checks that the season zips are a section of their own. `tests/packaging/installer_paths.sh <bottle> <work folder>` runs setups in a CrossOver bottle made for the test: a new install with the box ticked and unticked, an update over 0.8.3 with the box unticked (the old zips stay), an update with it ticked, and the uninstall. It runs at each change of `packaging/windows/installer.nsi`.
+
 ## Speed benchmark
 
 The speed benchmark measures two numbers for one build on one machine. Every speed change (issue 76) compares its numbers with the numbers of the build before it.

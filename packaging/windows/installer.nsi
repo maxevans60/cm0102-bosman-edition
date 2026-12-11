@@ -9,6 +9,12 @@
 ; Layout: $INSTDIR holds the program and the uninstaller, $INSTDIR\game the clean files. The program
 ; finds the game folder beside itself. Saves go to %APPDATA%\cm0102. An update keeps them. The
 ; uninstaller never deletes them and never asks.
+;
+; Two parts on the components page (issue 266): the program and game files, which cannot be unticked, and
+; the season databases (the zips in game\Seasons, about 330 MB), ticked by default and so in a silent
+; install too. An update with the season databases unticked keeps the zips of the earlier install. The
+; game unpacks a zip on the first pick of its season, and Choose Season marks a season with no zip as not
+; installed (SEASONS_MISSING, src/recomp_rt/win/seasons_db.h).
 
 !ifndef VERSION
   !error "Give VERSION with -DVERSION=..."
@@ -39,6 +45,8 @@ ManifestDPIAware true
 !define PROGRAM "${FILE_NAME}.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CM0102BosmanEdition"
 !define APP_KEY "Software\CM0102BosmanEdition"
+; The folder that holds the season zips of an earlier install during an update with the box unticked.
+!define KEPT_SEASONS "Seasons kept by setup"
 
 Name "${PRODUCT}"
 OutFile "${OUT_FILE}"
@@ -66,6 +74,8 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "An unofficial fan project"
 !define MUI_FINISHPAGE_RUN_FUNCTION StartGame
 !define MUI_FINISHPAGE_RUN_TEXT "Start the game"
 
+!define MUI_COMPONENTSPAGE_NODESC
+!insertmacro MUI_PAGE_COMPONENTS
 !define MUI_PAGE_CUSTOMFUNCTION_LEAVE CheckFolder
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -109,18 +119,24 @@ Function un.onInit
   SetRegView 64
 FunctionEnd
 
-Section "Install"
+Section "Program and game files" SEC_GAME
+  SectionIn RO
   ; A silent install skips the folder page, so check here too.
   Call CheckFolder
 
-  ; Only a folder of ours has a program in it. An update replaces the clean files as a whole.
+  ; Only a folder of ours has a program in it. An update replaces the clean files as a whole, except
+  ; the season zips when the season databases are unticked.
   ${If} ${FileExists} "$INSTDIR\${PROGRAM}"
+    Call KeepSeasonZips
     RMDir /r "$INSTDIR\game"
   ${EndIf}
   SetOutPath "$INSTDIR"
   File "/oname=${PROGRAM}" "${EXE}"
   SetOutPath "$INSTDIR\game"
-  File /r "${GAME_DIR}/*"
+  File /r /x Seasons "${GAME_DIR}/*"
+  ; The season tables (rules.tsv and the others) are part of every game, also without the zips.
+  SetOutPath "$INSTDIR\game\Seasons"
+  File /x *.zip "${GAME_DIR}/Seasons/*"
   ; The licences of the libraries in the program (packaging/licences).
   SetOutPath "$INSTDIR\licences"
   File "${LICENCES}\mbedtls-LICENSE.txt"
@@ -144,6 +160,52 @@ Section "Install"
   WriteRegDWORD HKLM "${UNINSTALL_KEY}" "NoRepair" 1
 SectionEnd
 
+; SEASONS_UNTICKED (tests only, tests/packaging/installer_paths.sh): the box starts unticked, so that a
+; silent install takes the unticked path.
+!ifdef SEASONS_UNTICKED
+Section /o "Season databases" SEC_SEASONS
+!else
+Section "Season databases" SEC_SEASONS
+!endif
+  SetOutPath "$INSTDIR\game\Seasons"
+  File "${GAME_DIR}/Seasons/*.zip"
+  SetOutPath "$INSTDIR"
+SectionEnd
+
+; Puts back the season zips that KeepSeasonZips moved aside. A zip that the new install holds stays new.
+Section "-Put back kept season zips"
+  ${If} ${FileExists} "$INSTDIR\${KEPT_SEASONS}\*.zip"
+    CreateDirectory "$INSTDIR\game\Seasons"
+    FindFirst $0 $1 "$INSTDIR\${KEPT_SEASONS}\*.zip"
+    ${DoWhile} $1 != ""
+      ${IfNot} ${FileExists} "$INSTDIR\game\Seasons\$1"
+        Rename "$INSTDIR\${KEPT_SEASONS}\$1" "$INSTDIR\game\Seasons\$1"
+      ${EndIf}
+      FindNext $0 $1
+    ${Loop}
+    FindClose $0
+  ${EndIf}
+  RMDir /r "$INSTDIR\${KEPT_SEASONS}"
+SectionEnd
+
+; On an update with the season databases unticked, moves the season zips of the earlier install out of
+; game\Seasons before game is removed. A move on one drive is quick and copies nothing.
+Function KeepSeasonZips
+  ${If} ${SectionIsSelected} ${SEC_SEASONS}
+    Return
+  ${EndIf}
+  ${IfNot} ${FileExists} "$INSTDIR\game\Seasons\*.zip"
+    Return
+  ${EndIf}
+  CreateDirectory "$INSTDIR\${KEPT_SEASONS}"
+  FindFirst $0 $1 "$INSTDIR\game\Seasons\*.zip"
+  ${DoWhile} $1 != ""
+    Rename "$INSTDIR\game\Seasons\$1" "$INSTDIR\${KEPT_SEASONS}\$1"
+    FindNext $0 $1
+  ${Loop}
+  FindClose $0
+FunctionEnd
+
 Section "Uninstall"
   SetShellVarContext all
   Delete "$SMPROGRAMS\${FILE_NAME}.lnk"
@@ -152,6 +214,7 @@ Section "Uninstall"
   Delete "$INSTDIR\${PROGRAM}"
   RMDir /r "$INSTDIR\game"
   RMDir /r "$INSTDIR\licences"
+  RMDir /r "$INSTDIR\${KEPT_SEASONS}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 
