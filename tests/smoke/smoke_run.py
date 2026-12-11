@@ -22,6 +22,8 @@ days (default 14) after the first news screen (RECOMP_SAVE_AFTER_DAYS) and stops
     silent   sound = off: sound changes no game decision
     off      every switch option off: no option changes a game decision
     sleep-off  RECOMP_IDLE_SLEEP=0: the idle sleep (#58) changes no game decision
+    version-mark-off  RECOMP_VERSION_MARK=off: the Bosman version on the start screen (issue 252) changes no game
+               decision
     history-keep-all  RECOMP_HISTORY_SEASONS=0: the trim of the club records history and the fixtures to 50
                seasons (open item 192, history_trim.c) changes no game decision
     rules-on, rules-off  changing_rules (0.6.0 slice 11): a new game with it on has the season part
@@ -290,6 +292,9 @@ SAME_SAVE_RUNS = [
     ("scout-role-off", {"faster_days": "off", "scout_role_offers": "off"}),
     # Idle CPU (#58) has no option: a test-only variable turns the sleep of an idle pass off.
     ("sleep-off", {"faster_days": "off", "_env": {"RECOMP_IDLE_SLEEP": "0"}}),
+    # The Bosman version under "Version 3.9.68" (issue 252, version_mark.c) has no option: it only draws on the
+    # start screen's picture, and with its test switch off the save is that of normal.
+    ("version-mark-off", {"faster_days": "off", "_env": {"RECOMP_VERSION_MARK": "off"}}),
     # Open item 192 has no option: the trim to 50 seasons acts in every game, and keeps all with this variable.
     ("history-keep-all", {"faster_days": "off", "_env": {"RECOMP_HISTORY_SEASONS": "0"}}),
     # Q342: the season code off (slice 11 year sites, the season part, the Choose Season code) gives the save of
@@ -492,6 +497,7 @@ MATCH_RUNS = [
     ("staff-attributes-on", {"staff_attributes": "on"}),
     ("staff-attributes-off", {"staff_attributes": "off"}),
     ("sleep-off", {"_env": {"RECOMP_IDLE_SLEEP": "0"}}),
+    ("version-mark-off", {"_env": {"RECOMP_VERSION_MARK": "off"}}),
     ("history-keep-all", {"_env": {"RECOMP_HISTORY_SEASONS": "0"}}),
     ("season-code-off", {"_env": {"RECOMP_SEASON_CODE": "off"}}),
     ("box-fixes-off", {"_env": {"RECOMP_BOX_FIXES": "off"}}),
