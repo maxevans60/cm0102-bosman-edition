@@ -11,11 +11,27 @@ static const int8_t spread[3][STEPS + 1] = {
     {-95, -59, -52, -47, -43, -39, -37, -34, -32, -30, -28, -26, -24, -22, -19, -17, -13, -9, -3, 16, 90},
 };
 
+int regen_positioning_group(int gk, int sweeper, int defender, int anchor)
+{
+    return gk >= 15 ? 0 : sweeper >= 15 || defender >= 15 || anchor >= 15 ? 1 : 2;
+}
+
 int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom random)
 {
-    const int8_t *v = spread[gk >= 15 ? 0 : sweeper >= 15 || defender >= 15 || anchor >= 15 ? 1 : 2];
+    const int8_t *v = spread[regen_positioning_group(gk, sweeper, defender, anchor)];
     int step = random(STEPS);
     return v[step] + random(v[step + 1] - v[step] + 1);
+}
+
+int positioning_repair_value(int group, int rank, int count)
+{
+    if (group < 0 || group > 2 || count <= 0 || rank < 0 || rank >= count) return 0;
+    const int8_t *v = spread[group];
+    /* The middle of rank's share of the group, on the 20 steps of the spread: (2 rank + 1) / (2 count) x 20. */
+    long num = (2L * rank + 1) * STEPS, den = 2L * count;
+    int step = (int)(num / den);
+    long part = num % den;
+    return v[step] + (int)((v[step + 1] - v[step]) * part / den);
 }
 
 int regen_strong(int reputation) { return reputation >= 7500; }

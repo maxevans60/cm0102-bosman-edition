@@ -35,6 +35,9 @@
 #include "../rt.h"
 #include "../rt_host.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 #define PLAYER_TABLE 0xae23c4u      /* the player data, 0x46 bytes a player */
 #define PLAYER_SIZE 0x46u
 #define PLAYER_COUNT 0xae236cu
@@ -153,8 +156,48 @@ RT_WRAP(0053a5b0, regen_common_name)
 void regen_new_player(uint32_t slot, uint32_t player)
 {
     uint32_t p = rd32(g_mem, PLAYER_TABLE) + player * PLAYER_SIZE;
-    if (!rule_on(RULE_REGEN_FIXES) || rd32(g_mem, slot + 0x61) != p) return;     /* 0x7abac0 made no new player */
+    if ((!rule_on(RULE_REGEN_FIXES) && !rule_on(RULE_LONG_GAME_REPAIR)) || rd32(g_mem, slot + 0x61) != p)
+        return;                                                                   /* 0x7abac0 made no new player */
     int v = regen_positioning((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
                               (int8_t)g_mem[p + 0x12], regen_game_random);
     if (!rt_unwinding) g_mem[p + 0x39] = (uint8_t)v;
+}
+
+/* Long game repair: the players of each group of the spread, from the lowest Positioning to the highest (a tie in
+ * the order of the table), get the values of the same places in the 2001 spread. */
+typedef struct { int8_t value; int32_t row; } RepairRow;
+
+static int repair_order(const void *a, const void *b)
+{
+    const RepairRow *x = a, *y = b;
+    if (x->value != y->value) return x->value < y->value ? -1 : 1;
+    return x->row < y->row ? -1 : x->row > y->row;
+}
+
+int regen_long_game_repair(void)
+{
+    uint32_t table = rd32(g_mem, PLAYER_TABLE);
+    int count = (int)rd32(g_mem, PLAYER_COUNT);
+    if (!table || count <= 0) return 0;
+    RepairRow *rows = malloc((size_t)count * sizeof *rows);
+    if (!rows) return 0;
+    int done = 0;
+    for (int group = 0; group < 3; group++) {
+        int n = 0;
+        for (int i = 0; i < count; i++) {
+            uint32_t p = table + (uint32_t)i * PLAYER_SIZE;
+            if (regen_positioning_group((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
+                                        (int8_t)g_mem[p + 0x12]) != group) continue;
+            rows[n].value = (int8_t)g_mem[p + 0x39];
+            rows[n].row = i;
+            n++;
+        }
+        qsort(rows, (size_t)n, sizeof *rows, repair_order);
+        for (int k = 0; k < n; k++)
+            g_mem[table + (uint32_t)rows[k].row * PLAYER_SIZE + 0x39] = (uint8_t)positioning_repair_value(group, k, n);
+        done += n;
+    }
+    free(rows);
+    fprintf(stderr, "recomp: long game repair: Positioning of %d players to the 2001 spread\n", done);
+    return done;
 }

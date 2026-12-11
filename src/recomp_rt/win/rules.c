@@ -135,6 +135,15 @@ void rules_reset(void)
     active = 0;
 }
 
+int rules_switch_on(int id)
+{
+    const RuleRow *r = row_of(id);
+    if (!active || !r || id != RULE_LONG_GAME_REPAIR || now.value[id]) return 0;
+    now.value[id] = (uint8_t)r->first;
+    fprintf(stderr, "recomp: running game: rule option %s = on\n", r->key);
+    return 1;
+}
+
 static void log_rules(const char *what)
 {
     for (int i = 0; i < rule_row_count; i++) {

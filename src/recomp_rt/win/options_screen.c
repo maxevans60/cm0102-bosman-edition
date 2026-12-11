@@ -93,6 +93,7 @@
 #include "net_core.h"
 #include "net_errors.h"
 #include "rules.h"
+#include "regen_rules_game.h"
 #include "season.h"
 #include "../host.h"
 
@@ -163,6 +164,8 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define RULE_ID 0x7d7au             /* data: row of rule_rows * 16 + the word */
 #define COPY_ID 0x7d63u             /* the Copy link button of the invite link (0.7.1, #137) */
 #define KICK_CODE 0x7d              /* the confirm's code; the original's codes are below 0x40 */
+#define REPAIR_CODE 0x7e            /* the confirm of Long game repair */
+#define REPAIR_WORD 15              /* RULE_ID data: the Repair button of a running game, not a word of the row */
 #define CONFIRM_PUSH 0x591840u      /* cdecl (title, heading, text, 1, colour, colour, code) */
 #define GAME_TITLE 0x839570u        /* cdecl (): the title text (0x7643a0) */
 #define HEADING_COLOUR 0x839590u    /* cdecl (x) (0x76437d) */
@@ -252,6 +255,7 @@ static const char *const colours_word[] = {"off", "bosman", "classic"};
 static uint32_t scratch;
 static uint32_t password_field;     /* the buffer of the game password field */
 static int kick_slot;               /* the player slot of the open Kick confirm, 0 with none */
+static int repair_asked;            /* the Long game repair confirm is open */
 static int test_asked;              /* the connection test started while this box is open */
 static int test_built;              /* the box was built while the test ran */
 static int invite_built;            /* the box was built with the invite link row (the game was in the lobby) */
@@ -667,6 +671,46 @@ static int kick_answer(void)
     return 1;
 }
 
+static int rules_open(void);
+
+/* Long game repair can go on in a running game that has it off: a game on this computer only, not online. */
+static int repair_open(void)
+{
+    return rules_open() && season_game_on() && !net_session_hosting() && !rule_on(RULE_LONG_GAME_REPAIR);
+}
+
+static void ask_repair(void)
+{
+    static uint32_t heading, question;
+    if (!heading) {
+        heading = win_static_alloc(32);
+        question = win_static_alloc(160);
+        win_put_str(heading, "Please Confirm", 32);
+        win_put_str(question, "Repair this game? Each player's Positioning goes to the spread of a new 2001 game, "
+                              "in the same order. Save the game to keep it.", 160);
+    }
+    uint32_t one[1] = {1}, zero[1] = {0};
+    uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, question, 1, call(HEADING_COLOUR, 1, one),
+                        call(HEADING_COLOUR, 1, zero), REPAIR_CODE};
+    call(CONFIRM_PUSH, 7, args);
+    repair_asked = 1;
+    fprintf(stderr, "recomp: options box: long game repair asked\n");
+}
+
+/* The answer of the repair confirm, as kick_answer. Yes turns the rule option on for this game and repairs. */
+static int repair_answer(void)
+{
+    if (rd32(g_mem, CONFIRM_CODE) != REPAIR_CODE) return 0;
+    uint32_t button = rd32(g_mem, CONFIRM_BUTTON);
+    wr32(g_mem, CONFIRM_CODE, 0);
+    wr32(g_mem, CONFIRM_BUTTON, 0);
+    int yes = button == 2 && repair_asked && repair_open();
+    repair_asked = 0;
+    fprintf(stderr, "recomp: options box: long game repair: %s\n", yes ? "yes" : "no");
+    if (yes && rules_switch_on(RULE_LONG_GAME_REPAIR)) regen_long_game_repair();
+    return 1;
+}
+
 /* The defaults of the next new game can change: in a running game, and in the box of the start screen. Not in the side
  * bar's box between the load of the data and the new game, and not for the joiner of a network game. */
 static int rules_open(void)
@@ -720,7 +764,8 @@ static void rules_list(int first, uint32_t green, uint32_t light)
         return;
     }
     int game = season_game_on(), open = rules_open();
-    const char *head = game   ? "Grey: this game, fixed. Buttons: your next new game."
+    const char *head = game && repair_open() ? "Grey: this game. Buttons: your next new game. Repair: this game."
+                       : game ? "Grey: this game, fixed. Buttons: your next new game."
                        : open ? "For your next new game. A game keeps its rules from start to end."
                               : "Setup Game sets the rules of a new game.";
     if (failed_rule) head = "Not saved: settings.txt cannot be written";
@@ -739,7 +784,9 @@ static void rules_list(int first, uint32_t green, uint32_t light)
         }
         int word = rule_next_word(r), words = rule_words(r);
         char s[24];
-        if (game) {
+        if (game && r->id == RULE_LONG_GAME_REPAIR && repair_open()) {
+            line_button(a, 1, line, green, "Repair", i, REPAIR_WORD);
+        } else if (game) {
             rule_text(r, rule_game_word(r), s, sizeof s);
             line_label(a, 1, line, 1, 0, 0xc, 2, grey, s);
         }
@@ -939,7 +986,7 @@ static void options_input_body(void)
 {
     int16_t w = (int16_t)rt_arg(0);
     uint32_t r = 0;
-    if (w < 0 && kick_answer()) {
+    if (w < 0 && (kick_answer() || repair_answer())) {
         handled_press = win_press_count();          /* a held Yes or No does not click in the box below */
         rt_ret_cdecl(REBUILD);
         return;
@@ -995,6 +1042,9 @@ static void options_input_body(void)
             set_slot(0, data);
             set_slot(2, 0);
             r = REBUILD;
+        } else if (id == RULE_ID && data % 16 == REPAIR_WORD) {
+            if (repair_open()) ask_repair();
+            r = repair_asked ? 0xfffffffcu : REBUILD;   /* -4: build again with the confirm on top, as Kick */
         } else if (id == RULE_ID) {
             set_rule((int)(data / 16), (int)(data % 16));
             r = REBUILD;

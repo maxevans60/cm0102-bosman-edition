@@ -10,6 +10,13 @@ typedef int (*RegenRandom)(int n);     /* 0 to n - 1 */
  * 2001 data. Two draws. */
 int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom random);
 
+/* The group of that spread: 0 keepers (+0xf 15 or more), 1 sweepers, defenders and anchors (15 or more), 2 the others. */
+int regen_positioning_group(int gk, int sweeper, int defender, int anchor);
+
+/* Long game repair (RULE_LONG_GAME_REPAIR, issue 115): the Positioning of the player of this rank (0 the lowest) among
+ * count players of his group, at the same place in the 2001 spread of the group. No random numbers. */
+int positioning_repair_value(int group, int rank, int count);
+
 /* 1 when a nation of this reputation (nation +0x8e) is a strong one. */
 int regen_strong(int reputation);
 

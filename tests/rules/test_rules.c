@@ -65,7 +65,7 @@ static void head(uint8_t *d, uint32_t version, uint32_t length)
 static void ids(void)
 {
     int seen[RULE_IDS] = {0};
-    CHECK(rule_row_count == 38);
+    CHECK(rule_row_count == 39);
     for (int i = 0; i < rule_row_count; i++) {
         const RuleRow *r = &rule_rows[i];
         CHECK(r->id > 0 && r->id < RULE_IDS && !seen[r->id]);
@@ -86,12 +86,12 @@ static void ids(void)
     CHECK(RULE_LOAD_ALL_PLAYERS == 30 && RULE_REGEN_FIXES == 31 && RULE_NO_MASKING == 32 && RULE_ANY_AGE == 33 &&
           RULE_RETIREMENTS == 34 && RULE_MANAGERS_RETIRE_LATER == 35 && RULE_REGEN_STRONG_NATIONS == 36 &&
           RULE_MORE_REGENS == 37 && RULE_BRAZIL_COMMON_NAMES == 38 && RULE_B_TEAM_50 == 39 &&
-          RULE_NO_POSITION_COMPLAINTS == 40 && RULE_REAL_PLAYERS == 41);
+          RULE_NO_POSITION_COMPLAINTS == 40 && RULE_REAL_PLAYERS == 41 && RULE_LONG_GAME_REPAIR == 42);
     CHECK(RULE_JOBS_ABROAD == 50 && RULE_POTENTIAL_GROWS == 51 && RULE_MANAGE_ANY_TEAM == 52 &&
           RULE_CREATIVITY_MARKING == 60 && RULE_FITNESS == 61 && RULE_KEEPERS == 62 && RULE_INFLATION == 70 &&
           RULE_FIRST_SEASON_TICKETS == 71);
     CHECK(!seen[24]);                           /* reserved */
-    CHECK(!strcmp(rule_rows[37].key, "first_season_tickets") && rule_rows[37].heading == rule_rows[36].heading);
+    CHECK(!strcmp(rule_rows[38].key, "first_season_tickets") && rule_rows[38].heading == rule_rows[37].heading);
     CHECK(!strcmp(rule_rows[12].key, "scout_role_offers") && rule_rows[12].heading == 0);
 }
 
@@ -116,6 +116,13 @@ static void new_games(void)
     /* The option of the next game does not change the game that runs. */
     CHECK(options_set(OPT_RULE_MORE_LOANS, "2") == 1 && options_set(OPT_RULE_FITNESS, "on") == 1);
     CHECK(rule_value(RULE_MORE_LOANS) == 9 && !rule_on(RULE_FITNESS) && rule_data_value(RULE_MORE_LOANS) == 9);
+    /* Long game repair is the one rule option that goes on in a running game, and only on. */
+    CHECK(!rules_switch_on(RULE_FITNESS) && !rule_on(RULE_FITNESS));
+    CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && rules_switch_on(RULE_LONG_GAME_REPAIR) && rule_on(RULE_LONG_GAME_REPAIR));
+    CHECK(!rules_switch_on(RULE_LONG_GAME_REPAIR));     /* already on */
+    rules_reset();
+    CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && !rules_switch_on(RULE_LONG_GAME_REPAIR));   /* no game */
+    rules_new_game(0);
     rules_reset();
     CHECK(rule_value(RULE_MORE_LOANS) == 0 && rule_data_value(RULE_MORE_LOANS) == 2 && !rules_part_needed());
     /* Data rule options: a change after the load of the data makes it stale. */
@@ -176,6 +183,12 @@ static void saves(uint32_t version)
     CHECK(rules_read(save, &set) == 1);
     rules_take(&set);
     CHECK(set.tail == NULL && rule_value(RULE_MORE_LOANS) == 5 && rule_on(RULE_INFLATION));
+    /* Switched on in the loaded game, it goes into the next save. */
+    CHECK(rules_switch_on(RULE_LONG_GAME_REPAIR) && rules_write(save) == 0);
+    rules_reset();
+    CHECK(rules_read(save, &set) == 1 && set.value[RULE_LONG_GAME_REPAIR] == 1);
+    rules_take(&set);
+    CHECK(rule_on(RULE_LONG_GAME_REPAIR) && rule_value(RULE_MORE_LOANS) == 5);
     /* A second write replaces the part and adds no row. */
     CHECK(rules_write(save) == 0);
     uint32_t count = 0;
