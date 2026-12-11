@@ -4218,6 +4218,18 @@
    "status": "fixed",
    "summary": "The U.S. Open Cup of 2021/22 holds 98 clubs, not the real 103, because the database lacks clubs.",
    "version": "0.8.3"
+  },
+  {
+   "fixed_in": "0.8.4",
+   "found": "2026-12-11",
+   "id": "F515",
+   "issues": [
+    266
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Windows setup could delete a season database on an update with the box unticked, and an in-game update put back the season databases a player had left out.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4288,6 +4300,10 @@
   {
    "fixed": 32,
    "release": "0.8.3"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.4"
   },
   {
    "fixed": 5,
@@ -4739,11 +4755,11 @@
   }
  ],
  "totals": {
-  "fixed": 353,
-  "found": 363,
+  "fixed": 354,
+  "found": 364,
   "open": 10,
   "test_tool": 41,
   "turbo_only": 0
  },
- "updated": "2026-12-09"
+ "updated": "2026-12-11"
 }

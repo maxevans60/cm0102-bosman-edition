@@ -17,6 +17,14 @@
 #   3. update over 0.8.3, unticked: the zips of 0.8.3 stay, the rest of game is new, no kept folder is left
 #   4. update over that, ticked: the new zips replace the old ones
 #   5. uninstall: the install folder is gone
+#   6. the stored choice: an unticked install writes SeasonDatabases 0 to the app key, and a later silent
+#      install of the normal (ticked) setup takes it: no zip comes back, the old zips stay
+#   7. a kept folder left by a setup that stopped part way: its zips go back, a zip that game\Seasons
+#      also holds keeps the game\Seasons copy, no kept folder is left
+#   8. a move that fails (a folder in the way): the setup stops and changes nothing, every zip stays
+#
+# The app key is one for the whole bottle, so the script deletes the stored choice where a path needs a
+# first install (a silent install with no stored choice installs the zips).
 set -eu
 BOTTLE="$1"
 WORK="$2"
@@ -48,6 +56,10 @@ nsis "$REPO/packaging/windows/installer.nsi" "$WORK/new" "$WORK/cm-new-unticked-
 run() { # setup exe, install folder under C:\
     "$CX/wine" --bottle "$BOTTLE" --wait-children "$1" /S "/D=C:\\$2" >/dev/null 2>&1
 }
+REG='HKLM\Software\CM0102BosmanEdition'
+forget_choice() { "$CX/wine" --bottle "$BOTTLE" reg delete "$REG" /v SeasonDatabases /f >/dev/null 2>&1 || true; }
+stored_choice() { "$CX/wine" --bottle "$BOTTLE" reg query "$REG" /v SeasonDatabases 2>/dev/null | tr -d '\r' |
+                  awk '/SeasonDatabases/ {print $NF}'; }
 uninstall() {
     "$CX/wine" --bottle "$BOTTLE" --wait-children "C:\\$1\\Uninstall.exe" /S "_?=C:\\$1" >/dev/null 2>&1
 }
@@ -55,14 +67,18 @@ G() { echo "$DRIVE/$1/game"; }
 has() { [ -f "$1" ] && [ "$(cat "$1")" = "$2" ]; }
 
 # The test folders in the bottle. With _?= the uninstaller cannot delete itself, so Uninstall.exe stays.
-clean() { for f in cm266a cm266b cm266c; do rm -rf "${DRIVE:?}/$f"; done; }
+clean() { for f in cm266a cm266b cm266c cm266d cm266e cm266f; do rm -rf "${DRIVE:?}/$f"; done; }
 clean
+forget_choice
 
 run "$WORK/cm-new-setup.exe" cm266a
 check "1 new install, ticked: zips and tables" \
     'has "$(G cm266a)/Seasons/Summer 2002.zip" new-2002 && has "$(G cm266a)/Seasons/Summer 2003.zip" new-2003 && has "$(G cm266a)/Seasons/rules.tsv" new'
 
+check "1 new install, ticked: stored choice 1" '[ "$(stored_choice)" = 0x1 ]'
+
 run "$WORK/cm-new-unticked-setup.exe" cm266b
+check "2 new install, unticked: stored choice 0" '[ "$(stored_choice)" = 0x0 ]'
 check "2 new install, unticked: tables, no zip" \
     'has "$(G cm266b)/Seasons/rules.tsv" new && has "$(G cm266b)/Data/x.dat" new && [ -z "$(ls "$(G cm266b)/Seasons" | grep zip)" ]'
 
@@ -74,12 +90,50 @@ check "3 update over 0.8.3, unticked: old zips stay" \
 check "3 update over 0.8.3, unticked: the rest of game is new" \
     'has "$(G cm266c)/cm0102.exe" new && has "$(G cm266c)/Seasons/rules.tsv" new && [ ! -e "$(G cm266c)/Data/only-in-old.dat" ]'
 check "3 update over 0.8.3, unticked: no kept folder left" '[ ! -e "$DRIVE/cm266c/Seasons kept by setup" ]'
+forget_choice    # path 4 stands for a player who ticks the box again
 run "$WORK/cm-new-setup.exe" cm266c
 check "4 update, ticked: new zips" \
     'has "$(G cm266c)/Seasons/Summer 2002.zip" new-2002 && has "$(G cm266c)/Seasons/Summer 2003.zip" new-2003'
 
-for f in cm266a cm266b cm266c; do uninstall $f; done
-check "5 uninstall: folders gone" '[ ! -e "$DRIVE/cm266a/game" ] && [ ! -e "$DRIVE/cm266b/game" ] && [ ! -e "$DRIVE/cm266c/game" ]'
+
+# 6. The stored choice. Fresh unticked install, then the normal setup silently (as Update now runs it).
+run "$WORK/cm-new-unticked-setup.exe" cm266d
+run "$WORK/cm-new-setup.exe" cm266d
+check "6a silent update, stored unticked, fresh: still no zip" \
+    'has "$(G cm266d)/Data/x.dat" new && [ -z "$(ls "$(G cm266d)/Seasons" | grep zip)" ] && [ "$(stored_choice)" = 0x0 ]'
+run "$WORK/cm-old-setup.exe" cm266d
+check "6b 0.8.3 over it: old zips" 'has "$(G cm266d)/Seasons/Summer 2002.zip" old-2002'
+run "$WORK/cm-new-unticked-setup.exe" cm266d
+run "$WORK/cm-new-setup.exe" cm266d
+check "6c silent update, stored unticked: the old zips stay, no new zip" \
+    'has "$(G cm266d)/Seasons/Summer 2002.zip" old-2002 && has "$(G cm266d)/Seasons/Summer 2003.zip" old-2003 && has "$(G cm266d)/cm0102.exe" new'
+check "6c silent update, stored unticked: choice stays 0, no kept folder" \
+    '[ "$(stored_choice)" = 0x0 ] && [ ! -e "$DRIVE/cm266d/Seasons kept by setup" ]'
+
+# 7. A stale kept folder from a setup that stopped part way.
+run "$WORK/cm-old-setup.exe" cm266e
+K="$DRIVE/cm266e/Seasons kept by setup"
+mkdir -p "$K"
+echo stale-2002 > "$K/Summer 2002.zip"; echo stale-1999 > "$K/Summer 1999.zip"
+run "$WORK/cm-new-unticked-setup.exe" cm266e
+check "7 stale kept folder: game\\Seasons copies win, the stale-only zip goes back" \
+    'has "$(G cm266e)/Seasons/Summer 2002.zip" old-2002 && has "$(G cm266e)/Seasons/Summer 2003.zip" old-2003 && has "$(G cm266e)/Seasons/Summer 1999.zip" stale-1999'
+check "7 stale kept folder: update done, no kept folder left" 'has "$(G cm266e)/cm0102.exe" new && [ ! -e "$K" ]'
+
+# 8. A move that fails: a folder named as a zip blocks the move of that zip.
+run "$WORK/cm-old-setup.exe" cm266f
+K="$DRIVE/cm266f/Seasons kept by setup"
+mkdir -p "$K/Summer 2003.zip"
+run "$WORK/cm-new-unticked-setup.exe" cm266f || true
+check "8 failed move: every zip stays in game\\Seasons" \
+    'has "$(G cm266f)/Seasons/Summer 2002.zip" old-2002 && has "$(G cm266f)/Seasons/Summer 2003.zip" old-2003'
+check "8 failed move: the setup changed nothing" \
+    'has "$(G cm266f)/cm0102.exe" old && [ -e "$(G cm266f)/Data/only-in-old.dat" ] && [ ! -e "$K/Summer 2002.zip" ]'
+rmdir "$K/Summer 2003.zip"
+
+for f in cm266a cm266b cm266c cm266d cm266e cm266f; do uninstall $f; done
+check "5 uninstall: folders gone" \
+    '( for f in cm266a cm266b cm266c cm266d cm266e cm266f; do [ ! -e "$DRIVE/$f/game" ] || exit 1; done )'
 
 clean
 echo "$FAILS check(s) failed"
