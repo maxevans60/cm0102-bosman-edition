@@ -2,6 +2,22 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.4 (pre-release)
+
+This release lets the game update itself from the next release on, adds colours for the places in league tables and new options for player and staff profiles, and fixes signings by very rich clubs and the sacking of national team managers after World Cup qualifying.
+
+- The game checks once a day at start for a newer Bosman Edition and shows a notice on the start screen with its changes. On Mac and Windows, Update now downloads the new version, checks its signature, installs it and starts the game again. On Linux, Download opens the release page. Skip this version hides the notice until a newer release. The check sends no player data, never shows in a game and leaves saves, settings and databases as they are. The row Check for updates on the Network tab, `check_updates` (on), turns it off (issue 267).
+- The Windows setup has a Season databases box, ticked by default. Untick it to leave out the season zips, which take about a third of the game folder. On an update with the box unticked, the setup keeps the season zips that are already installed, and Update now keeps your choice. A season with no zip says on Choose Season to run the setup again with the box ticked. The 2001/02 game needs no zip (issue 266).
+- The side bar shows the Bosman Edition version, for example "Bosman 0.8.4", next to the original's "Version 3.9.68" (issue 252).
+- `table_colours` (off), on the Graphics tab, colours the position of each club in the league tables by its place: Champions League, Europa League and Conference League places, promotion and play-off places, and relegation play-off and relegation places. A line marks where each group of European places ends. The places follow the rules of the season. It applies to the Overall view of the Table tab (issue 230).
+- `show_ability` (off), on the Squads tab, shows a player's current ability and potential ability (1 to 200) after the Born line of his profile (issue 231).
+- `hidden_attributes` is now a choice of three: `off`, `page` (the button and second page of 0.8.0) and `column`, which shows eleven hidden attributes in a fourth column beside the others. In the column, Important Matches is called Big Matches. An old `on` means `page` (issue 232).
+- `staff_attributes` (off), on the Squads tab, gives human managers a Profile tab with their attributes, coaching style and preferred formation. A club chairman gets a profile with his views, such as Business Acumen, Patience and Ambition, and his name in the club's Non-Playing Staff list opens it. A human manager's ability and potential stay hidden (issue 233).
+- The rule option `scout_role_offers` (off) lets you offer the Scout role to any member of staff but a physio when you offer a contract. As with every rule option, a game keeps the value it started with (issue 234).
+- A club with a transfer budget above about 2.1 billion can complete a signing again. Before, every deal stopped with "do not currently have enough funds to complete the transfer", because the funds check read the budget as a negative amount. The board of such a club also no longer treats it as short of money when you ask for more transfer funds or give an ultimatum. Both fixes are in the original-faults group `money` (issue 281).
+- Fewer national team managers are sacked after World Cup qualifying. The FA judged some nations that qualified as failures and could sack their manager. In the 2026 qualifying, the 6th and 7th South American nations now count as qualified. In the original-faults group `fa_verdicts`, an African favourite that wins its group and an Asian nation that qualifies from a final group count as qualified too. These two were faults of the original game (issue 282).
+- Each save records the version of the game that wrote it.
+
 ## 0.8.3 (pre-release)
 
 This release brings inflation closer to real football money, gives 14 national cups and all 24 Brazilian state championships their real form in each season, and fixes a save that could not be loaded after a cup draw.

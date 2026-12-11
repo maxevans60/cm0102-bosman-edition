@@ -52,6 +52,10 @@ _Avoid_: manifest, feed (alone), version file
 The ed25519 key pair that signs the update files. The private key stays in the keychain of Max's Mac. The public key is built into the game (`src/recomp_rt/win/update_key.h`), and every game from 0.8.4 trusts only it.
 _Avoid_: signing key (alone), Sparkle key
 
+**Update notice**:
+The band on the start screen that names a newer release and its changes, with the buttons Update now (Mac and Windows), Download, Later and Skip this version. From 0.8.4 the game shows it after the update check at start, and never in a game. The option `check_updates` turns the check off.
+_Avoid_: popup, update banner, update prompt
+
 **Download**:
 The file that a player gets from a release: the recompiled game with the clean files, ready to start.
 _Avoid_: package, installer, bundle
