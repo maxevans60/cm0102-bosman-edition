@@ -421,7 +421,7 @@ int64_t rt_offer_budget(uint32_t rounded)
 uint32_t rt_board_funds(uint32_t from, uint32_t budget, uint32_t spend_lo, uint32_t spend_hi)
 {
     int64_t full;
-    int clamped = money_budget_take(&budget_keep, from, &full);
+    int clamped = money_budget_take_board(&budget_keep, from, &full);
     int64_t spend = (int64_t)(((uint64_t)spend_hi << 32) | spend_lo);
     uint32_t r = money_board_funds(money_fixes_on(), clamped, full, budget, spend);
     if (money_log())     /* test switch: run-logs, tests/seasons/original_faults_run.py money */

@@ -22,11 +22,13 @@
 
 /* The full budget of the last call of 0x598800. Every call notes it, so a later call from another caller replaces
  * it, and the one caller that reads it clears it. `clamped` is 1 when the money fixes are on and the budget is above
- * 2,147,483,647, so the wrap gave that caller 2,147,483,647. */
+ * 2,147,483,647, so the wrap gave that caller 2,147,483,647. `low` is 1 when the budget is below -2,147,483,648, so
+ * the wrap gave 0x80000000. The funds check of a deal sets a negative budget to 0, so only the board reads `low`. */
 struct money_budget_keep {
     uint32_t from;     /* the return address of the call */
     int clamped;
     int64_t full;
+    int low;
 };
 
 static inline void money_budget_note(struct money_budget_keep *k, uint32_t from, int fixes, int64_t v)
@@ -34,6 +36,7 @@ static inline void money_budget_note(struct money_budget_keep *k, uint32_t from,
     k->from = from;
     k->clamped = fixes && v > INT32_MAX;
     k->full = v;
+    k->low = fixes && v < INT32_MIN;
 }
 
 /* 1 and the full budget when the last call came from `from` and was clamped, else 0. Clears the note. */
@@ -43,6 +46,19 @@ static inline int money_budget_take(struct money_budget_keep *k, uint32_t from, 
     *full = ok ? k->full : 0;
     k->from = 0;
     k->clamped = 0;
+    k->low = 0;
+    return ok;
+}
+
+/* The board's read: 1 and the full budget when the last call came from `from` and the wrap clamped it, above or
+ * below. Clears the note. */
+static inline int money_budget_take_board(struct money_budget_keep *k, uint32_t from, int64_t *full)
+{
+    int ok = k->from == from && (k->clamped || k->low);
+    *full = ok ? k->full : 0;
+    k->from = 0;
+    k->clamped = 0;
+    k->low = 0;
     return ok;
 }
 
@@ -61,7 +77,8 @@ static inline int64_t money_offer_budget(int fixes, int clamped, int64_t full, u
  * the board refuses more money. With the clamp at 2,147,483,647 any net spend above 0 wrapped the sum negative, so
  * the board of a rich club read it as short of money. `spend` is the 64-bit ftol (edx:eax of 0x945640).
  * With the money fixes off, the original's 32-bit add. With them on, the full budget plus the spend, kept in the
- * 32-bit range so that the signed compare with the reputation amount gives the 64-bit answer. */
+ * 32-bit range so that the signed compare with the reputation amount gives the 64-bit answer. The wrap clamps a
+ * budget below -2,147,483,648 to that floor too, and the full budget is kept for that clamp as well. */
 static inline uint32_t money_board_funds(int fixes, int clamped, int64_t full, uint32_t budget, int64_t spend)
 {
     if (!fixes) return budget + (uint32_t)spend;

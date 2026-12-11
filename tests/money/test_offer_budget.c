@@ -41,7 +41,7 @@ int main(void)
 
     /* The note of the full budget (original_faults.c: money_budget_note in the wrap of 0x598800, money_budget_take
      * in rt_offer_budget and rt_board_funds). */
-    struct money_budget_keep k = {0, 0, 0};
+    struct money_budget_keep k = {0, 0, 0, 0};
     int64_t full = -1;
     money_budget_note(&k, 0x8cfe32u, 1, 10884037596LL);
     expect("note: the funds check gets its clamped budget", money_budget_take(&k, 0x8cfe32u, &full), 1);
@@ -97,6 +97,20 @@ int main(void)
            -2147483648LL);
     expect("board: ftol out of range", (int32_t)money_board_funds(1, 1, 10884037596LL, 0x7fffffffu, INT64_MIN),
            -2147483648LL);
+    /* A budget below -2,147,483,648 is clamped to that floor. The board adds the spend to the full budget. */
+    money_budget_note(&k, 0x6a8e48u, 1, -3000000000LL);
+    expect("note: low budget, the board gets the full one", money_budget_take_board(&k, 0x6a8e48u, &full), 1);
+    expect("note: low budget in full", full, -3000000000LL);
+    money_budget_note(&k, 0x6a8e48u, 1, -3000000000LL);
+    expect("note: low budget is not the funds check's", money_budget_take(&k, 0x6a8e48u, &full), 0);
+    money_budget_note(&k, 0x6a8e48u, 1, -2147483648LL);
+    expect("note: -2,147,483,648 is not clamped", money_budget_take_board(&k, 0x6a8e48u, &full), 0);
+    expect("board: low budget, spend 4 billion",
+           (int32_t)money_board_funds(1, 1, -3000000000LL, 0x80000000u, 4000000000LL), 1000000000LL);
+    expect("board: low budget, full sum below the reputation amount",
+           (int32_t)money_board_funds(1, 1, -3000000000LL, 0x80000000u, 3001000000LL), 1000000LL);
+    expect("board: low budget, spend 2.5 billion, sum stays negative",
+           (int32_t)money_board_funds(1, 1, -3000000000LL, 0x80000000u, 2500000000LL), -500000000LL);
     printf(fails ? "offer_budget: %d failed\n" : "offer_budget: all passed\n", fails);
     return fails != 0;
 }
