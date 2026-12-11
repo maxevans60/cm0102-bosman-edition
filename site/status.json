@@ -4398,9 +4398,9 @@
    "issues": [
     267
    ],
-   "kind": "game",
+   "kind": "test tool",
    "status": "open",
-   "summary": "The Windows build closed once at its start under wine while the update check found a newer version. It did not come back in five more runs.",
+   "summary": "A test of the Windows build under wine stopped once at its start. The fault is in wine 6.0.3 (its desktop program), not in the game.",
    "version": "0.8.4"
   }
  ],
@@ -4928,9 +4928,9 @@
  ],
  "totals": {
   "fixed": 359,
-  "found": 370,
-  "open": 11,
-  "test_tool": 51,
+  "found": 369,
+  "open": 10,
+  "test_tool": 52,
   "turbo_only": 0
  },
  "updated": "2026-12-11"
