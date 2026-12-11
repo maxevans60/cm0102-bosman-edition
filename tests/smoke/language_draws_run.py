@@ -35,7 +35,8 @@ import rules_report_check as rrc  # noqa: E402
 import smoke_run  # noqa: E402
 import soak_run  # noqa: E402
 
-RUNS = {"english": 1, "french": 2, "portuguese": 9, "failed": 1}
+# The language values of game.cfg (season_english.c): 0 is the English of a first start.
+RUNS = {"english": 0, "french": 2, "portuguese": 9, "failed": 0}
 GROUP = re.compile(r"^recomp: club chain: (\S+ \d+ group .*? days from [\d.]+):")
 BAD = ("recomp: message box from", "recomp: check failed", "call to 0 from")
 
@@ -127,7 +128,7 @@ def main(argv):
     english, failures = None, 0
     if database:
         reference = None
-        for name, language in (("clubs-english", 1), ("clubs-italian", 4)):
+        for name, language in (("clubs-english", 0), ("clubs-italian", 4)):
             moves, divisions, problems = clubs(program, game, work, name, language, os.path.abspath(database))
             if reference is None:
                 reference = moves, divisions

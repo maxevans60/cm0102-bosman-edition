@@ -8,7 +8,14 @@
  * CM3_TEMP\eng.lng in that case (set_key_ids 0x601a40, 0x603c52..0x603c89), and so does this module.
  *
  * The rows: season_lng.c (a nation, comp or continent is row = record index; a club is row [0xae23fc][index], or
- * record +0x00 with no map). A record past the file (an added competition) keeps its own field. A nation that this
+ * record +0x00 with no map). A record past the file (an added competition) keeps its own field, and so does
+ * an added club at row 0 of an unfitted file (trim_rows, season_records.c).
+ *
+ * The language values (the names ENG_UK, ENG_US, FRA ... SVE, JAP, KOR at 0x9eb244): 0, 1, 11 and 12 load eng.lng
+ * (0x5339a0, 0x535930), so the records hold English names, with this code's renames, and such a game takes the
+ * record's own field.
+ *
+ * A nation that this
  * code renamed (season_intl.c) holds the new English name, which eng.lng does not have: that name wins. */
 #include "win.h"
 #include "season_english.h"
@@ -44,7 +51,7 @@ const uint8_t *season_english_entry(const uint8_t *data, size_t size, int sectio
     return NULL;
 }
 
-#define NAMES_LANGUAGE 0x9b5984u        /* s32: the language of the records' names, 0 English */
+#define NAMES_LANGUAGE 0x9b5984u        /* s32: the language of the records' names (above), -1 none */
 #define CLUBS 0xae23b4u
 #define CLUB_COUNT 0xae235cu
 #define NATIONS 0xae23a8u
@@ -60,7 +67,7 @@ const uint8_t *season_english_entry(const uint8_t *data, size_t size, int sectio
 
 static uint8_t *lng;
 static size_t lng_size;
-static int tried;
+static int tried, warned;
 
 void season_english_reset(void)
 {
@@ -70,19 +77,45 @@ void season_english_reset(void)
     tried = 0;
 }
 
+/* 1 when the file holds every row that its header counts. */
+static int whole(void)
+{
+    if (!lng || lng_size < 32) return 0;
+    uint64_t at = 32;
+    for (int s = 0; s < EN_SECTIONS; s++) {
+        const uint8_t *h = lng + 4 * header_at[s];
+        uint32_t n = (uint32_t)h[0] | (uint32_t)h[1] << 8 | (uint32_t)h[2] << 16 | (uint32_t)h[3] << 24;
+        at += (uint64_t)n * entry_sizes[s];
+    }
+    return at <= lng_size;
+}
+
+static void warn(const char *what)
+{
+    if (warned) return;
+    warned = 1;
+    fprintf(stderr, "recomp: english names: eng.lng is %s: some lookups by name use the translated names\n", what);
+}
+
 static void load(void)
 {
     if (tried) return;
     tried = 1;
     HostDir *d = host_opendir(win_user_dir);                    /* CM3_TEMP: the user folder */
-    if (!d) return;
+    if (!d) {
+        warn("missing");
+        return;
+    }
     char path[1400] = "";
     const char *e;
     while ((e = host_readdir(d)))
         if (!strcasecmp(e, "eng.lng")) { snprintf(path, sizeof path, "%s/%s", win_user_dir, e); break; }
     host_closedir(d);
     FILE *f = path[0] ? host_fopen(path, "rb") : NULL;
-    if (!f) return;
+    if (!f) {
+        warn("missing");
+        return;
+    }
     fseek(f, 0, SEEK_END);
     long n = ftell(f);
     fseek(f, 0, SEEK_SET);
@@ -93,6 +126,7 @@ static void load(void)
         lng = NULL;
     }
     fclose(f);
+    if (!whole()) warn("short");
     /* The byte after each name is the name's gender (record +0x37, +0x52): end the strings there. */
     for (int s = 0; s < EN_SECTIONS && lng; s++) {
         uint32_t size;
@@ -101,6 +135,7 @@ static void load(void)
             if (!rec) break;
             rec[size >= 0x4f ? 51 : size - 1] = 0;
             if (size >= 0x4f) rec[78] = 0;
+            if (s == EN_NATIONS) rec[82] = rec[size - 1] = 0;   /* the code (+0x53) and the adjective (+0x57) */
         }
     }
 }
@@ -119,7 +154,7 @@ static int row_of(uint32_t record, int *section, int *row)
         uint32_t i = (record - base) / 0x245u, map = rd32(g_mem, CLUB_ROW_TABLE);
         *section = EN_CLUBS;
         *row = (int)(map ? rd32(g_mem, map + 4u * i) : rd32(g_mem, record));
-        return 1;
+        return !map || *row || !i;      /* row 0 for a later club: an added club of an unfitted file */
     }
     base = rd32(g_mem, STADIUMS), n = rd32(g_mem, STADIUM_COUNT);
     if (base && record >= base && record < base + n * 0x4eu && (record - base) % 0x4eu == 0) {
@@ -156,7 +191,8 @@ static int is_name(const char *name, void *now) { return !strcasecmp(name, (cons
 const char *season_english_field(uint32_t record, uint32_t field)
 {
     const char *own = win_str(record + field);
-    if ((int32_t)rd32(g_mem, NAMES_LANGUAGE) <= 0) return own;     /* -1 after an unload (0x52851c) */
+    int32_t language = (int32_t)rd32(g_mem, NAMES_LANGUAGE);       /* -1 after an unload (0x52851c) */
+    if (language <= 1 || language == 11 || language == 12) return own;
     load();
     int section, row;
     if (!lng || !row_of(record, &section, &row)) return own;

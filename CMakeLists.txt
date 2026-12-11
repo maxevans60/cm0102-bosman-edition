@@ -939,12 +939,10 @@ if(NOT WIN32)
     target_include_directories(season_part_test PRIVATE src/recomp_rt/win src/recomp_rt)
     add_test(NAME season_part COMMAND season_part_test)
     # The English names in a game with the names in another language (0.8.5, issues 243 and 244).
-    if(NOT WIN32)
-        add_executable(season_english_test tests/seasons/test_season_english.c src/recomp_rt/win/season_english.c
-            src/recomp_rt/host/posix.c)
-        target_include_directories(season_english_test PRIVATE src/recomp_rt/win src/recomp_rt)
-        add_test(NAME season_english COMMAND season_english_test)
-    endif()
+    add_executable(season_english_test tests/seasons/test_season_english.c src/recomp_rt/win/season_english.c
+        src/recomp_rt/host/posix.c)
+    target_include_directories(season_english_test PRIVATE src/recomp_rt/win src/recomp_rt)
+    add_test(NAME season_english COMMAND season_english_test)
     # The key competition check of a load (0.6.1 item 10): the names of the player's cm0102.exe and its Data.
     add_executable(season_load_check_test tests/seasons/test_season_load_check.c
         src/recomp_rt/win/season_load_check.c src/cm3/key_comp_names.c src/cm3/key_ids_table.c)

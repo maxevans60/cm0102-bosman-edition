@@ -1658,7 +1658,9 @@ int season_sizes_is_human(uint32_t club) { return is_human(club); }
 static int up_ok(uint32_t club, uint32_t rec)
 {
     if (season_clubs_reserve_name(season_english_field(club, CLUB_NAME))) return 0;
-    if (!strcmp(season_english_field(rec, CLUB_NAME), KOR_LEAGUE_RECORD) && !season_places_kor_club(season_english_field(club, CLUB_NAME))) return 0;
+    /* A renamed record ("K League") is not matched, in any language: its eng.lng row still has the old name. */
+    if (!season_change_renamed(rec) && !strcmp(season_english_field(rec, CLUB_NAME), KOR_LEAGUE_RECORD) &&
+        !season_places_kor_club(season_english_field(club, CLUB_NAME))) return 0;
     if (season_second_barred(club, rec) || season_fin_barred(club, rec) || season_bel_barred(club, rec)) return 0;
     if (!season_bel_third_takes(club, rec)) return 0;           /* 0.7.4 slice 13b: Fourth Division clubs only */
     return !season_esp_barred(club, rec, current_division);

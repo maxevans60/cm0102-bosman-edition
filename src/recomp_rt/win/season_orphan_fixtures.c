@@ -11,8 +11,11 @@
  *
  * The store is read in place (close_season.c): the year blocks from [0xae2a58] (+0x1130 the year, +0x112c the next),
  * and for day d, slice s and type t the list [[block + (3d + s) * 4] + 4t], whose nodes (+2 the first, +6 the next)
- * hold a fixture. A fixture goes with FIXTURE_MANAGER::remove_fixture 0x5abc30 (thiscall (Fixture *) ret 4), as the
- * original takes one out to move it (0x685640). */
+ * hold a fixture. A fixture goes with FIXTURE_MANAGER::remove_fixture 0x5abc30 (thiscall (Fixture *) ret 4, as the
+ * original takes one out to move it, 0x685640). It looks up the list of the fixture's year, day, slice and type, takes
+ * out the first node whose bytes equal the fixture (0x68d1f0, 1 when found) and frees the node's fixture (0x68d010).
+ * So each fixture is passed once, and nothing reads it after a removal. The walk keeps list order, so of two fixtures
+ * with equal bytes the one passed is the one freed. */
 #include "win.h"
 #include "season_orphan_fixtures.h"
 #include "../rt.h"
@@ -62,7 +65,10 @@ int season_orphan_fixtures_repair(void)
                     for (uint32_t node = readable(list) ? rd32(g_mem, list + 2u) : 0, k = 0; readable(node) && k < 4000;
                          node = rd32(g_mem, node + 6u), k++) {
                         uint32_t f = rd32(g_mem, node);
-                        if (readable(f) && orphan_of(f) && n < MAX_ORPHANS) found[n++] = f;
+                        if (!readable(f) || !orphan_of(f) || n >= MAX_ORPHANS) continue;
+                        int i = 0;
+                        while (i < n && found[i] != f) i++;
+                        if (i == n) found[n++] = f;             /* once, though two lists hold it */
                     }
                 }
             }
@@ -72,17 +78,22 @@ int season_orphan_fixtures_repair(void)
     Cpu saved = cpu;
     int removed = 0;
     for (int i = 0; i < n && !rt_unwinding; i++) {
-        uint32_t cup = orphan_of(found[i]), rec = rd32(g_mem, found[i] + 0x14u);
-        if (!cup) continue;                                     /* the same fixture in two lists */
-        fprintf(stderr, "recomp: orphan fixture removed: %.50s day %d of %d, stage %d, the cup's stage %d of %d\n",
-                win_str(rec + 4u), (int16_t)rd16(g_mem, found[i] + 0x2au), (int16_t)rd16(g_mem, found[i] + 0x28u),
-                (int8_t)g_mem[found[i] + 0x42u], (int32_t)rd32(g_mem, cup + 0x30u), (int32_t)rd32(g_mem, cup + 0x2cu));
+        uint32_t f = found[i], cup = orphan_of(f), rec = rd32(g_mem, f + 0x14u);
+        if (!cup) continue;
+        char line[200];                                         /* the fixture is freed by the removal */
+        snprintf(line, sizeof line, "%.50s day %d of %d, stage %d, the cup's stage %d of %d", win_str(rec + 4u),
+                 (int16_t)rd16(g_mem, f + 0x2au), (int16_t)rd16(g_mem, f + 0x28u), (int8_t)g_mem[f + 0x42u],
+                 (int32_t)rd32(g_mem, cup + 0x30u), (int32_t)rd32(g_mem, cup + 0x2cu));
         cpu.ecx = rd32(g_mem, FIXTURES);
-        uint32_t a[1] = {found[i]};
-        rt_callback(F_REMOVE, 1, a);
+        uint32_t a[1] = {f};
+        uint32_t r = rt_callback(F_REMOVE, 1, a);
         if (rt_unwinding) return removed;
         cpu = saved;
-        g_mem[found[i] + 0x42u] = 0xff;                         /* a second list entry of it is no orphan now */
+        if ((r & 0xffu) != 1) {
+            fprintf(stderr, "recomp: orphan fixture not removed: %s\n", line);
+            continue;
+        }
+        fprintf(stderr, "recomp: orphan fixture removed: %s\n", line);
         removed++;
     }
     return removed;

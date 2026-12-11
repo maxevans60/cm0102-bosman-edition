@@ -6,8 +6,8 @@
 #include <stdint.h>
 
 /* The English text of a name field of a record: +4 long name, +0x38 short name, and for a nation +0x53 code and
- * +0x57 adjective. record: a club, nation or competition record. With the English names ([0x9b5984] == 0) this is
- * the record's own field. The result stays valid until the next data load. */
+ * +0x57 adjective. record: a club, nation or competition record. With the English names ([0x9b5984] 0, 1, 11 or 12) this
+ * is the record's own field. The result stays valid until the next data load. */
 const char *season_english_field(uint32_t record, uint32_t field);
 static inline const char *season_english_name(uint32_t record) { return season_english_field(record, 4u); }
 static inline const char *season_english_short(uint32_t record) { return season_english_field(record, 0x38u); }

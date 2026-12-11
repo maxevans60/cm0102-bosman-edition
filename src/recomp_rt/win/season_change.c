@@ -399,6 +399,12 @@ void season_change_rename(uint32_t rec, const char *name)
     memcpy(g_mem + rec + NAME_AT, now, strlen(now));
 }
 
+int season_change_renamed(uint32_t rec)
+{
+    uint32_t index;
+    return record_index(rec, &index) && rename_of(index) != NULL;
+}
+
 /* Slice 26: see season_change.h. */
 const char *season_change_data_name(uint32_t rec)
 {
