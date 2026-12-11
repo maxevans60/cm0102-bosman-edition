@@ -37,12 +37,13 @@ static inline int star_rank(const uint32_t *ids, const int *rating, int n, uint3
     return count;
 }
 
-/* The marks of the names that get a star. A mark is the display, the widget number and the staff record of a
- * name. The game's display reset (0x55f7c0) forgets the marks of that display, so a mark never outlives the
+/* The marks of the names that get a star or a "*". A mark is the display, the widget number and the staff record of a
+ * name, with how the name was built: ink is the colour of its "*" (star_style = asterisk), or STAR_MARK_YELLOW. The game's display reset (0x55f7c0) forgets the marks of that display, so a mark never outlives the
  * build of its screen. Two names in one row (the squad list puts two halves side by side, 0x45c013) are two
  * marks: adding a mark never removes another. */
 #define STAR_MARKS 64
-typedef struct { uint32_t display; int widget; uint32_t person; } StarMark;
+#define STAR_MARK_YELLOW (-1)
+typedef struct { uint32_t display; int widget; uint32_t person; int ink; } StarMark;
 typedef struct { StarMark m[STAR_MARKS]; int n; } StarMarks;
 
 static inline void star_marks_forget(StarMarks *s, uint32_t display)
@@ -54,18 +55,19 @@ static inline void star_marks_forget(StarMarks *s, uint32_t display)
 }
 
 /* 1 when the mark is kept, 0 when the list is full. */
-static inline int star_marks_add(StarMarks *s, uint32_t display, int widget, uint32_t person)
+static inline int star_marks_add(StarMarks *s, uint32_t display, int widget, uint32_t person, int ink)
 {
     if (s->n >= STAR_MARKS) return 0;
-    s->m[s->n].display = display, s->m[s->n].widget = widget, s->m[s->n++].person = person;
+    s->m[s->n].display = display, s->m[s->n].widget = widget, s->m[s->n].person = person,
+    s->m[s->n++].ink = ink;
     return 1;
 }
 
-/* 1 when widget of display holds a marked name of this person. */
-static inline int star_marks_has(const StarMarks *s, uint32_t display, int widget, uint32_t person)
+/* The mark when widget of display holds a marked name of this person, else 0. */
+static inline const StarMark *star_marks_find(const StarMarks *s, uint32_t display, int widget, uint32_t person)
 {
     for (int i = 0; i < s->n; i++)
-        if (s->m[i].display == display && s->m[i].widget == widget && s->m[i].person == person) return 1;
+        if (s->m[i].display == display && s->m[i].widget == widget && s->m[i].person == person) return &s->m[i];
     return 0;
 }
 

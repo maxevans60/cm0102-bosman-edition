@@ -26,7 +26,7 @@ The original's squad list marks the three best players of a club that no human m
 | 0x45b88b | Writes the name with the format "%s*" (0x98e8dc) into the text buffer 0xde1f64. |
 | 0x45b9cd to 0x45ba66 | The default name colour: white [0xae31a2] for the three, else grey [0xae3184]. Loan and other colours come first. |
 
-star_style = asterisk marks our three players of a human's club in the same way, with one difference: the runtime draws the "*" on the screen and leaves the game's text unchanged. star (default) keeps the yellow star for every club.
+star_style = asterisk marks our three players of a human's club in the same way, with one difference: the runtime draws the "*" on the screen and leaves the game's text unchanged. star (default) keeps the yellow star for every club. With asterisk, a computer club shows only the original's "*".
 
 A first build added the "*" to the game's text. Its saves differed from `star` in widescreen (fifa_rankings.dat, national_teams.dat, staff history.tmp, transfer.dat), three runs of three. Colour alone and the 0x600a50 call alone gave equal saves. A log of the game's allocator 0x944e84 showed two causes:
 

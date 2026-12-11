@@ -99,8 +99,7 @@ static struct {
 } cache;
 
 static StarMarks marks;
-static uint16_t next_ink;           /* asterisk style: the colour of the name being made */
-static uint16_t ink[1024];          /* asterisk style: the colour of a marked name, by its widget number */
+static int next_ink;                /* the mark of the name being made: STAR_MARK_YELLOW or the colour of its "*" */
 
 /* The squad list's own test of a club that gets no "*" from the original (0x45b822). */
 static int human_club(uint32_t club)
@@ -169,6 +168,7 @@ uint32_t star_players_before(void)
                     cache.star[2] ? rd32(g_mem, cache.star[2]) : 0);
     }
     if (!is_star(person)) return 0;
+    next_ink = STAR_MARK_YELLOW;
     if (options_enum(OPT_STAR_STYLE) == STAR_STYLE_ASTERISK) {
         if (!human_club(club)) return 0;
         next_ink = white_name();
@@ -182,8 +182,7 @@ uint32_t star_players_before(void)
 void star_players_made(int widget, uint32_t person)
 {
     if (!person || widget < 0) return;
-    ink[widget & 1023] = next_ink;
-    star_marks_add(&marks, rd32(g_mem, DISPLAYS + player_slot_offset()), widget, person);
+    star_marks_add(&marks, rd32(g_mem, DISPLAYS + player_slot_offset()), widget, person, next_ink);
 }
 
 /* Before the hash of widget w (names.c, after the game draws it): the star of a marked name. */
@@ -192,14 +191,13 @@ void star_players_widget_drawn(uint32_t w)
     if (!marks.n || rd32(g_mem, NO_DRAW) || !options_bool(OPT_STAR_PLAYERS)) return;
     uint32_t node = rd32(g_mem, TOP_NODE);
     if (!node || rd32(g_mem, node) != SQUAD_BUILD || node_slot(4) != SQUAD_TAB) return;
-    int mark = 0, widget = 0;
+    const StarMark *mark = 0;
     for (int i = 0; i < marks.n && !mark; i++) {
         uint32_t first = marks.m[i].display + WIDGETS;
         if (w < first || (w - first) % WIDGET_SIZE || (int)((w - first) / WIDGET_SIZE) != marks.m[i].widget) continue;
         int id = (int16_t)rd16(g_mem, w + WIDGET_ID);
-        mark = (id == (int)PROFILE_ID || id == (int)PROFILE_ID_2) &&
-               star_marks_has(&marks, marks.m[i].display, marks.m[i].widget, rd32(g_mem, w + WIDGET_DATA));
-        widget = marks.m[i].widget;
+        if (id == (int)PROFILE_ID || id == (int)PROFILE_ID_2)
+            mark = star_marks_find(&marks, marks.m[i].display, marks.m[i].widget, rd32(g_mem, w + WIDGET_DATA));
     }
     if (!mark) return;
     uint32_t surface = rd32(g_mem, DRAW_SURFACE);
@@ -208,8 +206,8 @@ void star_players_widget_drawn(uint32_t w)
                     (int)rd32(g_mem, surface + 0xc)};
     int x1 = (int32_t)rd32(g_mem, w + 0x10), y1 = (int32_t)rd32(g_mem, w + 0x14);
     int x2 = (int32_t)rd32(g_mem, w + 0x18), y2 = (int32_t)rd32(g_mem, w + 0x1c);
-    if (options_enum(OPT_STAR_STYLE) == STAR_STYLE_ASTERISK) {
-        draw_asterisk_after(&t, x1, y1, x2, y2, ink[widget & 1023]);
+    if (mark->ink != STAR_MARK_YELLOW) {          /* the style that the list was built with */
+        draw_asterisk_after(&t, x1, y1, x2, y2, (uint16_t)mark->ink);
         return;
     }
     int h = y2 - y1 + 1, r = (h - 2) / 2;

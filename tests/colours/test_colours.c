@@ -47,6 +47,22 @@ int main(void)
     CHECK(star_rank(two, two_r, 2, out) == 1 && out[0] == 6 && out[1] == 0 && out[2] == 0);
     CHECK(star_rank(two, two_r, 0, out) == 0);
 
+    /* A mark keeps how its name is marked (0.8.5, issue 249): the yellow star or the colour of its "*". The key is
+     * the display and the widget, so the same widget number of two managers' displays does not mix. */
+    StarMarks marks = {.n = 0};
+    CHECK(star_marks_add(&marks, 100, 7, 1, STAR_MARK_YELLOW) == 1);
+    CHECK(star_marks_add(&marks, 200, 7, 1, 0xffff) == 1);
+    CHECK(star_marks_add(&marks, 200, 8, 2, 0) == 1);            /* 0 is a colour, not the yellow star */
+    const StarMark *m = star_marks_find(&marks, 100, 7, 1);
+    CHECK(m && m->ink == STAR_MARK_YELLOW);
+    m = star_marks_find(&marks, 200, 7, 1);
+    CHECK(m && m->ink == 0xffff);
+    m = star_marks_find(&marks, 200, 8, 2);
+    CHECK(m && m->ink == 0);
+    CHECK(!star_marks_find(&marks, 200, 8, 1) && !star_marks_find(&marks, 100, 8, 2));
+    star_marks_forget(&marks, 200);
+    CHECK(!star_marks_find(&marks, 200, 7, 1) && star_marks_find(&marks, 100, 7, 1));
+
     printf(failures ? "colours: %d failures\n" : "colours: ok\n", failures);
     return failures != 0;
 }

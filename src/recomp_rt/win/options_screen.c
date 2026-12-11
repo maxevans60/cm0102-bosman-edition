@@ -225,7 +225,7 @@ static const Row rows[] = {
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
     {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Check for updates", "Applies at the next start"},   /* game updates U2 */
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
-    {4, OPT_STAR_STYLE, ROW_CHOICE, "Star style", "Your own club's squad\nWhen a squad opens next", star_text, star_word},
+    {4, OPT_STAR_STYLE, ROW_CHOICE, "Star style", "Asterisk: no star on computer\nclubs. When a squad opens next", star_text, star_word},
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Numbers 1 to 99", "Squad numbers from now on\nNew games keep database numbers"},
     {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
     {4, OPT_KEY_ATTRIBUTES, ROW_SWITCH, "Key attributes", "Player profile"},
