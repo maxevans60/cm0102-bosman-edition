@@ -24,6 +24,11 @@ Checks:
      schema.json, the schema file of Bosman Editor (tools/release/make_release.sh).
  10. With --notarized (a .dmg only): the notarisation ticket is stapled to the .dmg (xcrun stapler validate),
      Gatekeeper accepts the .dmg (spctl -t open) and the app in it (spctl -t exec).
+ 11. Sparkle (game updates spec U3, Q662): Contents/Frameworks/Sparkle.framework of SPARKLE_VERSION with the
+     architectures of the app and no XPCServices, and Info.plist with the feed of the project site, the update key
+     built into the game (src/recomp_rt/win/update_key.h) as SUPublicEDKey, a signed feed, no automatic checks and
+     none of the keys of a test build (tools/mac/add_sparkle.sh). With --sign-id the framework, Autoupdate and
+     Updater.app are signed by that identity with the hardened runtime. --sparkle-only checks only this, on an app.
 
 Exit code 0 when all checks pass, else 1."""
 import argparse
@@ -126,6 +131,59 @@ def check_signed(path, name, sign_id, runtime=True):
     check(stamp, "%s: secure timestamp" % name, "%s: no secure timestamp" % name)
 
 
+SPARKLE_VERSION = "2.10.1"
+UPDATE_FEED = "https://maxevans60.github.io/cm0102-bosman-edition/appcast.xml"
+BUNDLE_ID = "io.github.maxevans60.cm0102-bosman-edition"
+
+
+def update_key():
+    here = os.path.dirname(os.path.abspath(__file__))
+    text = open(os.path.join(here, "..", "..", "src", "recomp_rt", "win", "update_key.h")).read()
+    m = re.search(r'#define UPDATE_PUBLIC_KEY_B64 "([^"]*)"', text)
+    return m.group(1) if m else None
+
+
+def check_sparkle(app, want_archs, sign_id=None):
+    """Check 11: Sparkle in the bundle and the update keys of Info.plist (a release build, never a test build)."""
+    contents = os.path.join(app, "Contents")
+    with open(os.path.join(contents, "Info.plist"), "rb") as f:
+        info = plistlib.load(f)
+    fw = os.path.join(contents, "Frameworks", "Sparkle.framework")
+    if not check(os.path.isdir(fw), "Sparkle.framework is in Frameworks", "Sparkle.framework is missing"):
+        return
+    ver = os.path.join(fw, "Versions", "B")
+    with open(os.path.join(ver, "Resources", "Info.plist"), "rb") as f:
+        sinfo = plistlib.load(f)
+    check(sinfo.get("CFBundleShortVersionString") == SPARKLE_VERSION, "Sparkle %s" % SPARKLE_VERSION,
+          "Sparkle is %r, expected %s" % (sinfo.get("CFBundleShortVersionString"), SPARKLE_VERSION))
+    check(os.path.islink(os.path.join(fw, "Sparkle")) and os.path.islink(os.path.join(fw, "Versions", "Current")),
+          "Sparkle.framework keeps its links", "Sparkle.framework lost its symbolic links")
+    check(not os.path.exists(os.path.join(ver, "XPCServices")), "Sparkle has no XPCServices (no sandbox)",
+          "Sparkle still holds XPCServices")
+    parts = [os.path.join(ver, "Sparkle"), os.path.join(ver, "Autoupdate"),
+             os.path.join(ver, "Updater.app", "Contents", "MacOS", "Updater")]
+    for m in parts:
+        got = archs_of(m)
+        check(set(want_archs) <= set(got), "%s: %s" % (os.path.relpath(m, contents), " ".join(got)),
+              "%s: architectures %s, expected %s" % (os.path.relpath(m, contents), got, want_archs))
+    want = {"SUFeedURL": UPDATE_FEED, "SUPublicEDKey": update_key(), "SURequireSignedFeed": True,
+            "SUVerifyUpdateBeforeExtraction": True, "SUEnableAutomaticChecks": False,
+            "SUAllowsAutomaticUpdates": False, "CFBundleIdentifier": BUNDLE_ID}
+    for k, v in want.items():
+        check(v is not None and info.get(k) == v, "Info.plist %s is %s" % (k, v),
+              "Info.plist %s is %r, expected %r" % (k, info.get(k), v))
+    for k in ("CFBundleDisplayName", "CFBundleName"):
+        # Sparkle names its download folder after the display name (CFBundleName when it is missing): a "/" makes
+        # every update download fail.
+        check("/" not in info.get(k, ""), "Info.plist %s has no / (Sparkle's download folder)" % k,
+              "Info.plist %s %r holds a /: Sparkle cannot make its download folder" % (k, info.get(k)))
+    for k in ("LSEnvironment", "NSAppTransportSecurity", "CM0102UpdateTest"):
+        check(k not in info, "Info.plist has no %s (not a test build)" % k, "Info.plist has %s: a test build" % k)
+    if sign_id:
+        for m in (os.path.join(ver, "Autoupdate"), os.path.join(ver, "Updater.app"), fw):
+            check_signed(m, os.path.relpath(m, contents), sign_id)
+
+
 def check_app(app, version, want_archs, manifest, sign_id=None, notarized=False):
     contents = os.path.join(app, "Contents")
     plist_path = os.path.join(contents, "Info.plist")
@@ -206,6 +264,7 @@ def check_app(app, version, want_archs, manifest, sign_id=None, notarized=False)
     else:
         auth, _, _ = signature(exe)
         check(not auth, "ad hoc signature", "signed by %s, expected ad hoc (give --sign-id)" % auth)
+    check_sparkle(app, want_archs, sign_id)
     if notarized:
         code, out, err = run("spctl", "-a", "-vv", "-t", "exec", app)
         check(code == 0, "Gatekeeper accepts the app: " + (out + err).strip().splitlines()[-1],
@@ -260,6 +319,7 @@ def main():
     ap.add_argument("--manifest")
     ap.add_argument("--sign-id", help="the identity that must sign the app and the dmg (else ad hoc)")
     ap.add_argument("--notarized", action="store_true", help="the dmg must hold a stapled ticket and pass Gatekeeper")
+    ap.add_argument("--sparkle-only", action="store_true", help="check 11 only, on an app")
     a = ap.parse_args()
     if a.sign_id and re.fullmatch(r"[0-9A-Fa-f]{40}", a.sign_id):
         # A SHA-1 of an identity (as MAC_SIGN_ID may hold): the signature names the certificate, so take its name.
@@ -274,6 +334,11 @@ def main():
         print("cannot find the version; give --version")
         return 2
     want_archs = sorted(a.archs.split(","))
+    if a.sparkle_only:
+        check_sparkle(a.target.rstrip("/"), want_archs, a.sign_id)
+        print()
+        print("PASS" if not failures else "FAILED: %d check(s)" % len(failures))
+        return 0 if not failures else 1
 
     if a.target.endswith(".dmg"):
         if not check(os.path.isfile(a.target), "dmg exists", "dmg %s not found" % a.target):

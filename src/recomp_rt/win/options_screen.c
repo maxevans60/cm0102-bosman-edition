@@ -222,6 +222,7 @@ static const Row rows[] = {
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Changing rules", "Default for a new game\nSetup Game sets each game"},
     {2, OPT_SAVE_FOLDER, ROW_PATH, "Save folder", "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Online play", "Off: LAN games only"},
+    {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Check for updates", "Applies at the next start"},   /* game updates U2 */
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Star players", "Beside the best three\nof a squad list"},
     {4, OPT_SQUAD_NUMBERS_99, ROW_SWITCH, "Numbers 1 to 99", "Squad numbers from now on\nNew games keep database numbers"},
     {4, OPT_POSITION_COLOURS, ROW_SWITCH, "Position colours", "Squad list and\nBest XI names"},
@@ -553,8 +554,8 @@ static void copy_link(void)
 /* The Network tab below its switch rows (see the head of this file). */
 static void network_rows(int y, uint32_t green, uint32_t light)
 {
-    /* A single-player game shows only the Online play row, as slice 4 did: the rows below changed the game's memory
-     * layout and with it later days (Q152, smoke_run.py --same-save --options, run options-network, 2026-10-28; with
+    /* A single-player game shows only the switch rows (Online play, and Check for updates of game updates U2), as
+     * slice 4 did: the rows below changed the game's memory layout and with it later days (Q152, smoke_run.py --same-save --options, run options-network, 2026-10-28; with
      * the field alone left out the run still failed). The Connection test row is one of them (slice 7): the start
      * screen's box and a host's box show it. */
     invite_built = 0;

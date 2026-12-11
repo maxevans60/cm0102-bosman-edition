@@ -23,6 +23,8 @@
 #
 # Signing (environment): MAC_SIGN_ID, MAC_NOTARY_PROFILE and MAC_ENTITLEMENTS, see steps 4 and 6. Without them
 # the app has an ad hoc signature.
+# Sparkle (game updates spec U3): tools/mac/add_sparkle.sh puts Sparkle.framework into the app. Its environment
+# MAC_UPDATE_TEST_KEY, MAC_UPDATE_TEST_URL and MAC_UPDATE_TEST_USER make a test build that trusts a test key.
 #
 # Old output is moved to the Trash, never deleted.
 set -euo pipefail
@@ -174,6 +176,9 @@ if [ -n "$ICNS" ]; then
     /usr/libexec/PlistBuddy -c "Add :CFBundleIconFile string AppIcon" "$APP/Contents/Info.plist"
 fi
 printf 'APPL????' > "$APP/Contents/PkgInfo"
+# Sparkle and the update keys of Info.plist (game updates spec U3, tools/mac/add_sparkle.sh). Its parts are signed
+# with the identity of step 4. MAC_UPDATE_TEST_KEY, _URL and _USER make a test build (add_sparkle.sh), never a release.
+"$REPO/tools/mac/add_sparkle.sh" "$APP" --sign "${MAC_SIGN_ID:--}"
 
 rsync -a --exclude .DS_Store "$GAME/" "$APP/Contents/Resources/game/"
 # The licences of the libraries in the program (mbedTLS, the secure connection of online play).

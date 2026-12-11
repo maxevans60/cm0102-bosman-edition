@@ -254,7 +254,7 @@ SAME_SAVE_RUNS = [
              "squad_views": "off", "attribute_groups": "off", "foreign_colours": "off", "any_club_finances": "off",
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
              "squad_numbers_99": "off", "show_ability": "off", "hidden_attributes": "off",
-             "table_colours": "off", "staff_attributes": "off"}),
+             "table_colours": "off", "staff_attributes": "off", "check_updates": "off"}),
     # The player screen options of 0.8.4 (issues 231, 232) draw only on the profile: on must give the save of normal.
     # tests/smoke/player_screen_run.py opens the profiles with them on and off.
     ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),
@@ -288,6 +288,10 @@ SAME_SAVE_RUNS = [
     # game keeps its own rule options (off).
     ("scout-role-on", {"faster_days": "off", "scout_role_offers": "on"}),
     ("scout-role-off", {"faster_days": "off", "scout_role_offers": "off"}),
+    # Game updates U2: the check at start fetches and checks a signed update.json from a local test site (the version
+    # of this build: no notice), on its own thread. It must not change the game.
+    ("updates-on", {"faster_days": "off", "check_updates": "on", "_update": "quiet"}),
+    ("updates-off", {"faster_days": "off", "check_updates": "off", "_update": "quiet"}),
     # Idle CPU (#58) has no option: a test-only variable turns the sleep of an idle pass off.
     ("sleep-off", {"faster_days": "off", "_env": {"RECOMP_IDLE_SLEEP": "0"}}),
     # Open item 192 has no option: the trim to 50 seasons acts in every game, and keeps all with this variable.
@@ -486,6 +490,8 @@ MATCH_RUNS = [
     ("rules-off", {"changing_rules": "off"}),
     ("online-on", {"online_play": "on"}),
     ("online-off", {"online_play": "off"}),
+    ("updates-on", {"check_updates": "on", "_update": "quiet"}),
+    ("updates-off", {"check_updates": "off", "_update": "quiet"}),
     ("squad99-on", {"squad_numbers_99": "on"}),
     ("squad99-off", {"squad_numbers_99": "off"}),
     ("player-screen-on", {"show_ability": "on", "hidden_attributes": "column"}),
@@ -513,6 +519,29 @@ SLEEP_DANGER_RUN = ("sleep-force", {"_env": {"RECOMP_IDLE_SLEEP": "force",
                                              "RECOMP_ORIGINAL_FAULTS": "keep:match_numbers"}})
 
 SAVE_NAME = "samesave.sav"
+
+_update_site = {}
+_update_site_lock = __import__("threading").Lock()
+
+
+def update_site_env(program, case):
+    """Game updates U2: the environment of a run that checks a local test site (tests/update/update_site.py), signed
+    with a test key that build/update_sig_test makes. One site for all runs, served on a thread of this script."""
+    with _update_site_lock:       # the runs start on threads at the same time: one site, one key
+        if "port" not in _update_site:
+            _make_update_site(program)
+    return {"RECOMP_UPDATE_URL": "http://127.0.0.1:%d/%s/" % (_update_site["port"], case),
+            "RECOMP_UPDATE_KEY": _update_site["key"]}
+
+
+def _make_update_site(program):
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "update"))
+    import update_site
+    folder = tempfile.mkdtemp(prefix="cm0102-update-site-")
+    sign_test = os.path.join(os.path.dirname(os.path.abspath(program)), "update_sig_test")
+    _update_site["key"] = update_site.make_site(sign_test, folder)
+    _update_site["server"], _update_site["port"] = update_site.serve(folder)
+
 INTRO_CLICK = "1000 click 400 300"
 # The settings screen (build 0x823950) of a first start. Its clicks wait for it: on a slow machine (the
 # Windows build under wine in an emulated container) the screen came after 8 s, the clicks missed it, and
@@ -718,8 +747,11 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
         steps_of_run = options.get("_steps", steps)        # a run may have its own steps and environment
         extra_env = with_set_keep(options.get("_env", {}))
         run_program = options.get("_program", program)     # and its own build (--ref-build)
+        if options.get("_update"):                         # game updates U2: the local test site (update_site.py)
+            extra_env = dict(extra_env, **update_site_env(run_program, options["_update"]))
         user_sub = options.get("_user_sub", "")              # and a folder between the run and its user folder
-        options = {k: v for k, v in options.items() if k not in ("_steps", "_env", "_program", "_user_sub", "_against")}
+        options = {k: v for k, v in options.items()
+                   if k not in ("_steps", "_env", "_program", "_user_sub", "_against", "_update")}
         run = os.path.join(work, name)
         user, home, shots = (os.path.join(run, d) for d in (os.path.join(user_sub, "user"), "home", "shots"))
         for d in (user, home, shots):
@@ -788,6 +820,14 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
                 if options.get("_env", {}).get("RECOMP_RULES_TABLE") == NO_TABLE and \
                         "recomp: rules table: none" not in r.stderr:
                     print(f"FAIL  {name}: the game read a rules table, though the run asks for none")
+                    failed_runs += 1
+                    continue
+                # Game updates U2: updates-on must have checked the signed file of the test site, updates-off none.
+                if options.get("_update") and ("recomp: update: check ok in" in r.stderr) != \
+                        (options.get("check_updates") == "on"):
+                    print(f"FAIL  {name}: the update check {'did not pass' if options.get('check_updates') == 'on' else 'ran'}")
+                    for line in re.findall(r"^recomp: update: .*$", r.stderr, re.M):
+                        print(f"      {line}")
                     failed_runs += 1
                     continue
                 m = re.search(r"recomp: idle sleeps (\d+)", r.stderr)

@@ -266,6 +266,13 @@ static void toggle_full_screen(void)
     sync_screen_mode_row();
 }
 
+void win_leave_full_screen(void)
+{
+    if (!window_is_full()) return;
+    fprintf(stderr, "recomp: full screen off for another window\n");
+    toggle_full_screen();
+}
+
 /* 1 when the game options come from game.cfg or were applied once: the flag at +0x213 (0x81ba23 opens the settings
  * screen of a first start when it is 0; 0x5d8480 sets it to 1 after it wrote the file). */
 static int prefs_saved(void)
