@@ -4424,6 +4424,19 @@
    "status": "fixed",
    "summary": "A test script logged exit code 0 for a step that failed.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.5",
+   "found": "2026-12-11",
+   "id": "F519",
+   "issues": [
+    256,
+    270
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The bars beside the picture could turn white or another colour after the mouse passed over a name.",
+   "version": "0.8.4"
   }
  ],
  "fixed_per_release": [
@@ -4498,6 +4511,10 @@
   {
    "fixed": 6,
    "release": "0.8.4"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.5"
   },
   {
    "fixed": 5,
@@ -4949,8 +4966,8 @@
   }
  ],
  "totals": {
-  "fixed": 359,
-  "found": 369,
+  "fixed": 360,
+  "found": 370,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0
