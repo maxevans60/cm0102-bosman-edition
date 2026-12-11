@@ -718,6 +718,7 @@ void rt_intl_wc_stages(uint32_t self);
 /* World Cup qualifying from the 2026 cycle (win/season_wcq26.c, 0.6.0 slice 29). Each gives the original's
  * value outside its gate (a section of a campaign for a World Cup of 48 teams in a season game). */
 uint32_t rt_wcq26_south_america_direct(uint32_t self, uint32_t original);
+uint32_t rt_wcq26_south_america_bound(uint32_t self, uint32_t original);
 uint32_t rt_wcq26_concacaf_exempt(uint32_t self, uint32_t holder);
 uint32_t rt_wcq26_concacaf_hosts(uint32_t self, uint32_t exempt);
 uint32_t rt_wcq26_africa_first(uint32_t self, uint32_t original);

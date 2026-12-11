@@ -32,5 +32,8 @@ void season_wcq26_places(const int hosts[WCQ_CONFS], int direct[WCQ_CONFS]);
 
 /* The direct places of AFC final group g (0 or 1) of the `places` of the AFC: group A takes the odd one. */
 int season_wcq26_asia_group(int places, int g);
+/* 1 when the team ended within the direct places of an Asian final group, 0 below them, -1 when it played in neither
+ * (issue 282, group fa_verdicts). */
+int season_wcq26_asia_final_direct(uint32_t comp, uint32_t team);
 
 #endif

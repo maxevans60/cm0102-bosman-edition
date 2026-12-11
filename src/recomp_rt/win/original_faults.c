@@ -2,13 +2,15 @@
  * every game, the base game too (Q23, Q24, Q27). The test switch RECOMP_ORIGINAL_FAULTS turns them off: "keep" all
  * of them, "keep:" with a list of groups some of them ("keep:money,age"). The groups are managers, money, age,
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
- * club_keys, callup_counts, squad_twice, permit_loans, close_season and release_offers. */
+ * club_keys, callup_counts, squad_twice, permit_loans, close_season, release_offers and fa_verdicts. */
 #include "win.h"
 #include "inflation.h"
 #include "money_offer.h"
 #include "season.h"
 #include "season_intl.h"
 #include "season_names.h"
+#include "fa_verdicts.h"
+#include "season_wcq26.h"
 #include "../rt.h"
 
 #include <stdio.h>
@@ -22,7 +24,7 @@
 
 enum { MANAGERS, MONEY, AGE, OLYMPICS, IRE_SUPER, NSL, HOLIDAY, CALLUPS, WC_POTS, CONFED, CLUB_REGULARS, MATCH_NUMBERS,
        SQUAD_MOVES, SQUAD_LOANS, CLUB_KEYS, CALLUP_COUNTS, SQUAD_TWICE, PERMIT_LOANS, CLOSE_SEASON,
-       RELEASE_OFFERS, GROUPS };
+       RELEASE_OFFERS, FA_VERDICTS, GROUPS };
 
 static int fixes_on_group(int group)
 {
@@ -32,7 +34,7 @@ static int fixes_on_group(int group)
                                                    "holiday", "callups", "wc_pots", "confed", "club_regulars",
                                                    "match_numbers", "squad_moves", "squad_loans", "club_keys",
                                                    "callup_counts", "squad_twice", "permit_loans",
-                                                   "close_season", "release_offers"};
+                                                   "close_season", "release_offers", "fa_verdicts"};
         const char *v = getenv("RECOMP_ORIGINAL_FAULTS");
         if (v && strcmp(v, "keep") && strncmp(v, "keep:", 5))
             fprintf(stderr, "recomp: RECOMP_ORIGINAL_FAULTS=%s is not keep or keep:<groups>: every fix acts\n", v);
@@ -46,7 +48,7 @@ static int fixes_on_group(int group)
                         "recomp: RECOMP_ORIGINAL_FAULTS: unknown group %.*s (managers, money, age, olympics, "
                         "ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, "
                         "squad_moves, squad_loans, club_keys, callup_counts, squad_twice, permit_loans, "
-                        "close_season, release_offers)\n",
+                        "close_season, release_offers, fa_verdicts)\n",
                         (int)n, p);
         }
         for (int g = 0; g < GROUPS; g++) {
@@ -1494,4 +1496,118 @@ void release_test_turn(void)
     if (!rt_unwinding) rt_callback(FREE_TRANSFER_STAFF, 5, a3);
     if (rt_unwinding) return;
     cpu = saved;
+}
+
+/* Issue 282 (research log, off by default): `MANAGER_MANAGER::review_national_team_performance` 0x6a5610
+ * (thiscall: int *comp_id, Club *team; ret 8), called from `NationalTeams::clear_competition_for_comp_clubs`
+ * 0x775420 when a World Cup, a European Championship or any World Cup qualifying competition ends (vtable slot 12
+ * of the six qualifying classes is 0x90fbe0, a jump to 0x775420). With RECOMP_FA_REVIEW_LOG=1 each review prints
+ * the team, the competition, the FA expectation (manager row +0xe), the grade (the competition's vtable +0x74) and
+ * the FA confidence (row +6) before and after. The grade call is the one the review makes next, so the log adds
+ * no change of state that the review does not make itself. */
+void o_006a5610(void);
+
+RT_WRAP(006a5610, fa_review)
+{
+    static int on = -1;
+    if (on < 0) on = getenv("RECOMP_FA_REVIEW_LOG") != NULL;
+    uint32_t self = cpu.ecx, comp_id = rt_arg(0), team = rt_arg(1);
+    if (!on || !comp_id || !team) {
+        o_006a5610();
+        return;
+    }
+    int32_t id = (int32_t)rd32(g_mem, comp_id);
+    uint32_t comp = id >= 0 ? rd32(g_mem, rd32(g_mem, 0xadadfcu) + 4u * (uint32_t)id) : 0u;
+    uint32_t row = rd32(g_mem, self) + rd32(g_mem, team) * 0x49u;
+    int before = (int16_t)rd16(g_mem, row + 6u), expect = (int16_t)rd16(g_mem, row + 0xeu), grade = 99;
+    uint32_t manager = rd32(g_mem, team + 0xcfu), nation = rd32(g_mem, team + 0x53u), nt = rd32(g_mem, 0xb74318u);
+    int32_t queued = nation && nt ? (int32_t)rd32(g_mem, rd32(g_mem, nt + 8u) + 4u * rd32(g_mem, nation)) : -2;
+    uint8_t st[4] = {0, 0, 0, 0};
+    if (comp && manager) {
+        Cpu saved = cpu;
+        uint32_t a[1] = {team};
+        cpu.ecx = rd32(g_mem, comp + 8u);
+        rt_callback(0x4a4850u, 1, a);         /* Comp_Stats::find_club_entry: the grade's own first read */
+        uint32_t entry = cpu.eax;
+        if (entry) memcpy(st, g_mem + entry + 0x72u, 4);
+        cpu.ecx = comp;
+        rt_callback(rd32(g_mem, rd32(g_mem, comp) + 0x74u), 1, a);
+        grade = (int8_t)(cpu.eax & 0xffu);
+        cpu = saved;
+        if (rt_unwinding) return;
+    }
+    cpu.ecx = self;
+    o_006a5610();
+    if (rt_unwinding) return;
+    fprintf(stderr, "recomp: fa review: %s, comp %d (vtable %#x), day %d of %d, expectation %d, grade %d, "
+            "stats %d %d %d %d, queued %d, confidence %d -> %d%s\n", log_name(team + 4u), id,
+            comp ? rd32(g_mem, comp) : 0u, (int16_t)rd16(g_mem, 0xae2c90u), (int16_t)rd16(g_mem, 0xae2c92u), expect,
+            grade, st[0], st[1], st[2], st[3], queued, before, (int16_t)rd16(g_mem, row + 6u),
+            manager ? "" : ", no manager");
+}
+
+/* The FA's verdict on a World Cup qualifying campaign (issue 282, group fa_verdicts). The grade (vtable +0x74) that
+ * `MANAGER_MANAGER::review_national_team_performance` 0x6a5610 reads at the end of a section: 1 better than the
+ * expectation, 0 as expected, -1 worse. Both read the predicted place (Comp_Stats 0x12, entry +0x72) and the final
+ * place (0x13, entry +0x73) through get_club_stat 0x4a2e10.
+ * - Africa 0x911ba0 (vtable 0x970ad0): a favourite (predicted 1) gets -1 always (0x911bcb..0x911be0), also when it
+ *   wins its group. The fix grades it by the final place: 0 for a group winner (place code 1), -1 otherwise.
+ * - Asia 0x920260 (vtable 0x970b70, shared with 0x970c24 and 0x970d78): only the place code 1 counts as qualified,
+ *   but the final groups (stages 9 and 10) give their direct places codes 4, 5 and 7 (set_club_progress 0x914730).
+ *   The fix counts a team as qualified when its place in its final group is within the group's direct places (the
+ *   first status count, League +0xbe: 2 in the original with no host, 4 in the 2026 gate).
+ * Expectations (vtable +0x70) stay the original's. */
+void o_00911ba0(void);
+void o_00920260(void);
+
+#define FA_AFRICA 0x970ad0u
+#define FA_ASIA 0x970b70u
+
+static int fa_places(uint32_t comp, uint32_t team, uint8_t *predicted, uint8_t *final_place)
+{
+    uint32_t stats = rd32(g_mem, comp + 8u);
+    if (!pointer(stats) || !pointer(team)) return 0;
+    Cpu saved = cpu;
+    uint32_t a[1] = {team};
+    cpu.ecx = stats;
+    rt_callback(0x4a4850u, 1, a);         /* Comp_Stats::find_club_entry, the entry get_club_stat reads */
+    uint32_t entry = cpu.eax;
+    cpu = saved;
+    if (rt_unwinding || !pointer(entry)) return 0;
+    *predicted = rd8(g_mem, entry + 0x72u);
+    *final_place = rd8(g_mem, entry + 0x73u);
+    return 1;
+}
+
+RT_WRAP(00911ba0, fa_africa_grade)
+{
+    uint32_t comp = cpu.ecx, team = rt_arg(0);
+    uint8_t predicted, final_place;
+    if (fixes_on_group(FA_VERDICTS) && rd32(g_mem, comp) == FA_AFRICA && fa_places(comp, team, &predicted, &final_place)
+        && predicted == 1u) {
+        o_00911ba0();
+        if (rt_unwinding) return;
+        cpu.eax = (cpu.eax & ~0xffu) | ((unsigned)fa_africa_favourite_grade(final_place) & 0xffu);
+        return;
+    }
+    if (rt_unwinding) return;
+    cpu.ecx = comp;
+    o_00911ba0();
+}
+
+RT_WRAP(00920260, fa_asia_grade)
+{
+    uint32_t comp = cpu.ecx, team = rt_arg(0);
+    uint8_t predicted, final_place;
+    int direct;
+    if (fixes_on_group(FA_VERDICTS) && rd32(g_mem, comp) == FA_ASIA
+        && (direct = season_wcq26_asia_final_direct(comp, team)) == 1 && fa_places(comp, team, &predicted, &final_place)) {
+        o_00920260();
+        if (rt_unwinding) return;
+        cpu.eax = (cpu.eax & ~0xffu) | ((unsigned)fa_asia_qualified_grade(predicted) & 0xffu);
+        return;
+    }
+    if (rt_unwinding) return;
+    cpu.ecx = comp;
+    o_00920260();
 }

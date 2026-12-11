@@ -3,7 +3,7 @@ src/recomp_rt/win/original_faults.c). The fixes act in every game, the base game
 RECOMP_ORIGINAL_FAULTS=keep turns them all off. "keep:managers", "keep:money", "keep:age", "keep:olympics",
 "keep:ire_super", "keep:nsl", "keep:holiday", "keep:callups", "keep:wc_pots", "keep:confed", "keep:club_regulars",
 "keep:match_numbers", "keep:squad_moves", "keep:squad_loans", "keep:club_keys", "keep:callup_counts", "keep:squad_twice",
-"keep:permit_loans", "keep:close_season" or "keep:release_offers" (or a list:
+"keep:permit_loans", "keep:close_season", "keep:release_offers" or "keep:fa_verdicts" (or a list:
 "keep:money,age") turns off one group or more.
 
 National managers (fault 26, Q23). `club_can_be_managed` 0x544820 takes a senior national team (club id from club
@@ -332,6 +332,15 @@ eligible. For a loanee in a match of his loan club the jump at 0x8c3ba6 passes o
 played counts as missed. In a match that counts ([esp + 0x14], set at 0x8c3a79: no friendly) he is taken off the list
 here (0x8c3cb1, the original's own take-off) with no played game.
 See rt_permit_loan_played in original_faults.c. Test: tests/seasons/permit_loans_run.py.
+
+The FA's verdict on a World Cup qualifying campaign (issue 282, faults F513 and F514, group fa_verdicts). At the end
+of a section `MANAGER_MANAGER::review_national_team_performance` 0x6a5610 reads the section's grade (vtable +0x74).
+The African grade 0x911ba0 gives a favourite (predicted 1st) -1 always, also when it wins its group (0x911bcb). The
+Asian grade 0x920260 counts only place code 1 as qualified, but the final groups give their direct places codes 4, 5
+and 7 (set_club_progress 0x914730). Grade -1 or grade 0 of a non-favourite sets the FA confidence to 3500 or less and
+runs the sack test. The fix grades an African favourite by its final place and counts an Asian nation within the
+direct places of its final group (League +0xbe) as qualified. See the RT_WRAPs of 0x911ba0 and 0x920260 in
+original_faults.c. Test: tests/seasons/fa_review_run.py.
 
 A human release of a player under a part-exchange offer (issue 132, fault F435, group release_offers). The yes
 callback 0x4e5610 of the "terminate contract" dialog removes the contract (remove_contract 0x4d0b50 at 0x4e567f) and
