@@ -9,7 +9,7 @@ When a player retires, the game gives his record to a new young player (the rege
 - Outfield players lose Anticipation and Decisions. The regen takes away a random part of the old player's values to make him younger. A career gives back only about half of that. So each generation starts lower than the last.
 - Keepers gain Anticipation and Decisions, and their Reflexes fall while their Handling rises. A step for keepers at the regen gives back more than the cut takes. Old keepers lose Reflexes each year, and the regen keeps that loss.
 
-A 100-day test cannot show their cost in goals, because the effect is inside its noise (section 5). Four long games with the fix give 0.06 to 0.10 more goals a match from the 2020s than four games without it (section 7). That is about a quarter of the fall, so another cause remains. The new rule option `regen_fresh_skills` gives each regen fresh values for these attributes from the spread of a new game, as `regen_fixes` does for Positioning. Then nothing is carried from one generation to the next.
+A 100-day test cannot show their cost in goals, because the effect is inside its noise (section 5). Four long games with the fix give 0.06 to 0.10 more goals a match from the 2020s than four games without it (section 7). The drift and its cause are proved. The effect on goals is likely, but four games on each side do not prove it. If it is real, it is about a quarter of the fall, so another cause remains. The new rule option `regen_fresh_skills` gives each regen fresh values for these attributes from the spread of a new game, as `regen_fixes` does for Positioning. Then nothing is carried from one generation to the next.
 
 ## 1. What drifts
 
@@ -40,11 +40,11 @@ So for outfield players the regen takes away more than careers give. For keepers
 
 A test build logs the change that each step makes to Anticipation (+0x1e), Decisions (+0x24), Handling (+0x2a), Positioning (+0x39) and Reflexes (+0x3a), for keepers (+0xf 15 or more) and outfield players (`src/recomp_rt/win/drift_log.c` on the log branch):
 
-- the regen cut: the old player's row at the start of 0x7abac0 against the row when 0x7abac0 calls 0x538ec0 (0x7acf9b);
-- the normaliser 0x538ec0 and the normaliser 0x538bc0 at the regen (calls 0x7acf9b and 0x7acfa1);
-- `regen_new_player` (the Positioning roll of `regen_fixes`);
-- the player part of the daily staff update 0x5ce2d0, from its start 0x5d393e to the call of 0x538bc0 at 0x5d5772;
-- that call of 0x538bc0 (3 times a year for each player);
+- the regen cut: the old player's row at the start of 0x7abac0 against the row when 0x7abac0 calls 0x538ec0 (0x7acf9b)
+- the normaliser 0x538ec0 and the normaliser 0x538bc0 at the regen (calls 0x7acf9b and 0x7acfa1)
+- `regen_new_player` (the Positioning roll of `regen_fixes`)
+- the player part of the daily staff update 0x5ce2d0, from its start 0x5d393e to the call of 0x538bc0 at 0x5d5772
+- that call of 0x538bc0 (3 times a year for each player)
 - the training update 0x8b2be0.
 
 The same game as above (seed 1, `regen_fixes` on) played 2001 to 2013 with the log. Its saves are equal to the saves of the game without the log (players and goals of 2006/07 and 2011/12), so the log changes nothing. Mean change per event over 10 seasons (the new game and the first season left out):
@@ -101,10 +101,10 @@ Off by default. A rule option of a new game (Rules tab, row "Fresh skills for re
 
 On, `regen_new_player` (`src/recomp_rt/win/regen_rules.c`) gives every new player, after 0x7abac0 and its normalisers:
 
-- Anticipation and Decisions from the spread of the 2001 data for his age: outfield 18 or less, 19 to 23, 24 or more, and keepers at all ages;
-- for a keeper, also Reflexes from the 2001 spread, and Handling as its negative (as the keeper step leaves it). With `goalkeeper_fix` on, which keeps the two apart, Handling gets a roll of its own.
+- Anticipation and Decisions from the spread of the 2001 data for his age: outfield 18 or less, 19 to 23, 24 or more, and keepers at all ages
+- for a keeper, also Reflexes from the 2001 spread, and Handling as its negative (as the keeper step leaves it). With `goalkeeper_fix` on, which keeps the two apart, Handling gets a roll of its own. That spread also comes from `start.sav`, which was made with `goalkeeper_fix` off, so there Handling is close to the negative of Reflexes. Two rolls of their own can give a keeper both high values (Reflexes +58 and Handling +66), which the 2001 data does not hold. The unit test checks the roll. No game with both options on has been played, so I don't know what this path does to keepers over a long game.
 
-The spread is every player of `start.sav` (July 2001, English leagues), the lowest value, each twentieth and the highest (`tools/spreads.py`). The age is the one that 0x7abac0 stores at 0x7ac76a (staff +0x18). Two draws of the game's random numbers a value, as in `regen_fixes`.
+The spread is every player of `start.sav` (July 2001, English leagues), the lowest value, each twentieth and the highest (`tools/spreads.py`). The age is the one that 0x7abac0 stores in staff +0x18 after the call of 0x53ab90 at 0x7ac761 (`real_players.c`). Two draws of the game's random numbers a value, as in `regen_fixes`.
 
 Why a roll and not a smaller cut: the cut acts on what the old career left, and the career growth depends on how the player's CA grows. No fixed cut balances them for every player. The roll removes the link between generations. A career still changes the values, but that change ends with the career.
 
@@ -126,7 +126,14 @@ Four games England 2001 to 2050, turbo 6, `regen_fixes` on and `regen_fresh_skil
 | 2030s | 2.76 | 2.70 | +0.06, +0.07, +0.13, 0.00 |
 | 2040s | 2.66 | 2.58 | 0.00, +0.12, +0.15, +0.06 |
 
-In the 2000s and 2010s, when few regens play, the two sets are equal within the noise. From the 2020s, all 12 seed pairs are 0 or higher, and the means are 0.06 to 0.10 higher with the fix. One decade of one seed has a noise of about ±0.05, so a mean of four has about ±0.03. The fix gives back about a quarter of the fall from 2.91 to 2.58. Goals still fall to 2.66 by the 2040s with the fix, so another cause remains. I don't know what it is (section 8 lists the drifts that remain).
+How to read the table:
+
+- Each seed pair is two different games. With the option on, the new players take extra random draws, so the random stream differs from the first regen on. A pair does not show the same game with and without the fix.
+- In the 2000s and 2010s, when few regens play, the fix can do little. There the 8 differences have a mean of -0.03 and a standard deviation of about 0.07 (seed 3 in the 2010s differs by -0.18). So a mean of four seeds has a standard error of about 0.04.
+- Against that error, the 2020s difference of +0.10 is about 2.8 standard errors, the 2030s +0.06 about 1.8 and the 2040s +0.08 about 2.2. The decades of one game are not independent, so these three do not add up to one stronger result.
+- 10 of the 12 differences from the 2020s are higher than 0, and two are 0.
+
+The drift of the skills and its cause are proved (sections 1 to 4, and the skills below). The effect on goals is likely but not proved by four games on each side. If it is real, the fix gives back about a quarter of the fall from 2.91 to 2.58. Goals still fall to 2.66 by the 2040s with the fix, so another cause remains. I don't know what it is (section 8 lists the drifts that remain).
 
 Skills in the games with the fix (seeds 1 and 2, players at clubs with CA 30 or more, `tools/byage.py`):
 
@@ -142,6 +149,8 @@ Skills in the games with the fix (seeds 1 and 2, players at clubs with CA 30 or 
 The outfield values stay at the 2001 level in every age group (Decisions 18 or less -32.3 against -31.7, 19 to 23 -29.0 against -30.7, 24 or more -26.2 against -26.2). Keeper Handling and Reflexes stay at the 2001 level. Keeper Anticipation and Decisions rise about 12 and 10 until about 2020, then stay level (seed 1: -6 and -13 in 2020, -5 and -9 in 2050). In the 2001 data, keepers of all ages have the same mean Anticipation (-15 to -18), but in the game a keeper's career adds about 0.45 a year. Each regen starts at the 2001 level, so the mean of all keepers settles one career's growth above it. That is a fixed level, not a drift.
 
 All eight games finished with no error box.
+
+The builds differ in more than the fix. The games without the fix ran on the build of `claude/086-s1-goals115` of 11 December, about 20:48 (near ff6335053). The games with the fix ran on 1dcd65a3c plus the fix. Between them, only the option `long_game_repair` was added, and it is off in all eight games. Neither build has the Champions League draw change of F525 (304a7fbc6), so it does not touch this comparison. Since the merge onto main 26a05e22f, a game with the fix also has F525. No long game has been played on that build.
 
 ## 8. Other drifts seen, not fixed here
 

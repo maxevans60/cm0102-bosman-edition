@@ -178,7 +178,7 @@ void regen_new_player(uint32_t slot, uint32_t player)
         if (rt_unwinding) return;
         g_mem[p + 0x39] = (uint8_t)v;
     }
-    if (fresh) {                                    /* the age of 0x53ab90, set at 0x7ac76a */
+    if (fresh) {                                    /* the age of 0x53ab90 at 0x7ac761 (real_players.c) */
         FreshSkills f = regen_fresh_skills((int8_t)g_mem[p + 0xf], (int16_t)rd16(g_mem, slot + 0x18),
                                           rule_on(RULE_KEEPERS), regen_game_random);
         if (rt_unwinding) return;
