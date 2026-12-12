@@ -68,21 +68,11 @@ static inline int clh_apply(Clh *s, const int *partner, int i, int h)
 }
 
 /* The later pots, without the order of their picks: 1 when their halves can be completed with at most 4 clubs of a half
- * in a pot, the partners of different pots in different halves and a pair of one pot as clh_pairs_ok says. This is
+ * in a pot and the partners of different pots in different halves (a pair of one pot is free). This is
  * wider than the draw (a lucky order is assumed), so a 0 means that the draw cannot end well. */
-static inline int clh_pairs_ok(const int8_t *h, const int8_t *start, const int *partner, int from_pot)
-{
-    for (int i = from_pot * 8; i < CLH_N; i++) {
-        int p = partner[i];
-        if (p > i && p / 8 == i / 8 && !start[i] && !start[p] && h[i] == h[p] && clh_count(h, i / 8, 3 - h[i]) != 4)
-            return 0;
-    }
-    return 1;
-}
-
 static inline int clh_fill(int8_t *h, const int8_t *start, const int *partner, int i, int from_pot)
 {
-    if (i == CLH_N) return clh_pairs_ok(h, start, partner, from_pot);
+    if (i == CLH_N) return 1;
     if (h[i]) return clh_fill(h, start, partner, i + 1, from_pot);
     for (int half = 1; half <= 2; half++) {
         int p = partner[i];

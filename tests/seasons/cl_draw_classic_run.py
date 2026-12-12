@@ -34,9 +34,13 @@ def one(program, game, keep, seed, mode):
          "database": None, "rules": "on", "days": 365, "timeout": 1800, "extra": [], "checkpoints": 0}
     work = os.path.join(keep, f"seed{seed}-{mode}")
     code, took, box = s.new_game_leg(o, work, 110)
-    log = open(os.path.join(work, "stderr.txt"), encoding="latin-1").read()
+    with open(os.path.join(work, "stderr.txt"), encoding="latin-1") as f:
+        log = f.read()
     save = os.path.join(work, "user", "samesave.sav")
-    digest = hashlib.md5(open(save, "rb").read()).hexdigest() if os.path.exists(save) else None
+    digest = None
+    if os.path.exists(save):
+        with open(save, "rb") as f:
+            digest = hashlib.md5(f.read()).hexdigest()
     print(f"RESULT {seed} {mode} {box or ''}|{digest}|{'|'.join(l[len(GUARD):].strip() for l in log.splitlines() if l.startswith(GUARD))}")
     return 0
 
@@ -57,14 +61,19 @@ def main(argv):
         r = subprocess.run([sys.executable, os.path.abspath(__file__), program, game, "--one", str(job[0]), job[1], keep],
                            capture_output=True, text=True)
         line = [l for l in r.stdout.splitlines() if l.startswith("RESULT ")]
-        return job, line[0] if line else "RESULT ? ? no result: " + r.stderr[-200:]
+        return job, line[0] if line else None, (r.stdout + r.stderr)[-300:]
 
     fails = []
     results = {}
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-        for job, line in ex.map(run, jobs):
-            results[job] = line.split(" ", 3)[3]
+        for job, line, tail in ex.map(run, jobs):
+            if line is None:
+                fails.append(f"seed {job[0]} {job[1]}: the game run gave no RESULT line (no stderr.txt or it failed): {tail.strip()}")
+            else:
+                results[job] = line.split(" ", 3)[3]
     for seed in range(1, seeds + 1):
+        if (seed, "off") not in results or (seed, "on") not in results:
+            continue
         box_off, rest_off = results[(seed, "off")].split("|", 1)
         box_on, rest_on = results[(seed, "on")].split("|", 1)
         dig_off, _ = rest_off.split("|", 1)
