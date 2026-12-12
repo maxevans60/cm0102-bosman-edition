@@ -30,7 +30,15 @@
  * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750.
  * RULE_LONG_GAME_REPAIR: never on in a new game. Once, from the Repair button of a running single-player game (with or
  * without RULE_REGEN_FIXES), regen_long_game_repair puts the Positioning of every player back to the spread of a new
- * game (end of this file). New players then get the roll of item 3, as with RULE_REGEN_FIXES. */
+ * game (end of this file). New players then get the roll of item 3, as with RULE_REGEN_FIXES.
+ * RULE_REGEN_FRESH_SKILLS (issue 115): 0x7abac0 gives the new player the old player's Anticipation (+0x1e) and
+ * Decisions (+0x24) less a random cut by age (0x7accbc, 0x7acccf, 0x7acd24, 0x7acd37, 0x7ace0a, 0x7ace1d), and keeps
+ * his Handling (+0x2a) and Reflexes (+0x3a). Over a career Anticipation and Decisions grow with CA up to the peak
+ * (0x5d50ab..0x5d5112), less than the cut takes, so outfield players lose some each generation. A keeper's Reflexes
+ * fall past his peak (0x5d4cb9..0x5d4cd0) and the keeper step of 0x538bc0 puts half the fall into Handling; the
+ * keeper step of 0x538ec0 (0x53941d..0x53945d) gives back the cut of Anticipation and Decisions. So keepers gain each
+ * generation (docs/research/2026-12-12-long-game-skills.md). The fix rolls these values again after 0x7abac0, in the
+ * spread of the 2001 data for the age (outfield) or for keepers. */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "load_all.h"
@@ -161,11 +169,25 @@ RT_WRAP(0053a5b0, regen_common_name)
 void regen_new_player(uint32_t slot, uint32_t player)
 {
     uint32_t p = rd32(g_mem, PLAYER_TABLE) + player * PLAYER_SIZE;
-    if ((!rule_on(RULE_REGEN_FIXES) && !rule_on(RULE_LONG_GAME_REPAIR)) || rd32(g_mem, slot + 0x61) != p)
+    int positioning = rule_on(RULE_REGEN_FIXES) || rule_on(RULE_LONG_GAME_REPAIR), fresh = rule_on(RULE_REGEN_FRESH_SKILLS);
+    if ((!positioning && !fresh) || rd32(g_mem, slot + 0x61) != p)
         return;                                                                   /* 0x7abac0 made no new player */
-    int v = regen_positioning((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
-                              (int8_t)g_mem[p + 0x12], regen_game_random);
-    if (!rt_unwinding) g_mem[p + 0x39] = (uint8_t)v;
+    if (positioning) {
+        int v = regen_positioning((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
+                                  (int8_t)g_mem[p + 0x12], regen_game_random);
+        if (rt_unwinding) return;
+        g_mem[p + 0x39] = (uint8_t)v;
+    }
+    if (fresh) {                                    /* the age of 0x53ab90, set at 0x7ac76a */
+        FreshSkills f = regen_fresh_skills((int8_t)g_mem[p + 0xf], (int16_t)rd16(g_mem, slot + 0x18), regen_game_random);
+        if (rt_unwinding) return;
+        g_mem[p + 0x1e] = (uint8_t)f.anticipation;
+        g_mem[p + 0x24] = (uint8_t)f.decisions;
+        if (f.keeper) {
+            g_mem[p + 0x3a] = (uint8_t)f.reflexes;
+            g_mem[p + 0x2a] = (uint8_t)f.handling;
+        }
+    }
 }
 
 /* Long game repair: the players of each group of the spread that a staff record holds (+0x61; a row of a retired

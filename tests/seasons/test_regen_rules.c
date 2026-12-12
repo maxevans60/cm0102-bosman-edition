@@ -33,6 +33,31 @@ int main(void)
     expect(regen_positioning(1, 1, 1, 15, highest), 113, "anchor, highest");
     expect(regen_positioning(1, 15, 1, 1, highest), 113, "sweeper, highest");
     expect(regen_positioning(1, 14, 14, 14, highest), 90, "other, highest");
+    /* Fresh skills: the 2001 spread of the group (age for outfield players, all keepers), keeper Handling = -Reflexes. */
+    expect(regen_fresh_group(20, 30), 3, "fresh group of a keeper");
+    expect(regen_fresh_group(14, 18), 0, "fresh group, outfield 18");
+    expect(regen_fresh_group(14, 19), 1, "fresh group, outfield 19");
+    expect(regen_fresh_group(14, 23), 1, "fresh group, outfield 23");
+    expect(regen_fresh_group(14, 24), 2, "fresh group, outfield 24");
+    FreshSkills f = regen_fresh_skills(1, 16, lowest);
+    expect(f.anticipation, -76, "young outfield Anticipation, lowest");
+    expect(f.decisions, -86, "young outfield Decisions, lowest");
+    expect(f.keeper || f.reflexes || f.handling, 0, "outfield: no Reflexes or Handling");
+    f = regen_fresh_skills(1, 26, highest);
+    expect(f.anticipation, 64, "older outfield Anticipation, highest");
+    expect(f.decisions, 89, "older outfield Decisions, highest");
+    f = regen_fresh_skills(20, 17, highest);
+    expect(f.keeper, 1, "keeper");
+    expect(f.anticipation, 77, "keeper Anticipation, highest");
+    expect(f.decisions, 74, "keeper Decisions, highest");
+    expect(f.reflexes, 58, "keeper Reflexes, highest");
+    expect(f.handling, -58, "keeper Handling, the negative of Reflexes");
+    {
+        long a = 0, d = 0;
+        for (int i = 0; i < 100000; i++) { f = regen_fresh_skills(1, 17, rnd); a += f.anticipation; d += f.decisions; }
+        expect((int)(a / 100000), -31, "young outfield Anticipation, mean (2001: -33.8 at 18 or less; the steps of the spread give -31)");
+        expect((int)(d / 100000), -34, "young outfield Decisions, mean (2001: -36.0)");
+    }
     /* Long game repair: rank to the same place in the 2001 spread, lowest to highest, in order. */
     expect(regen_positioning_group(20, 20, 20, 20), 0, "group of a keeper");
     expect(regen_positioning_group(1, 1, 15, 1), 1, "group of a defender");
