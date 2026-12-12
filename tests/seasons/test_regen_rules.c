@@ -39,14 +39,17 @@ int main(void)
     expect(regen_fresh_group(14, 19), 1, "fresh group, outfield 19");
     expect(regen_fresh_group(14, 23), 1, "fresh group, outfield 23");
     expect(regen_fresh_group(14, 24), 2, "fresh group, outfield 24");
-    FreshSkills f = regen_fresh_skills(1, 16, lowest);
+    FreshSkills f = regen_fresh_skills(1, 16, 0, lowest);
     expect(f.anticipation, -76, "young outfield Anticipation, lowest");
     expect(f.decisions, -86, "young outfield Decisions, lowest");
     expect(f.keeper || f.reflexes || f.handling, 0, "outfield: no Reflexes or Handling");
-    f = regen_fresh_skills(1, 26, highest);
+    f = regen_fresh_skills(1, 26, 0, highest);
     expect(f.anticipation, 64, "older outfield Anticipation, highest");
     expect(f.decisions, 89, "older outfield Decisions, highest");
-    f = regen_fresh_skills(20, 17, highest);
+    f = regen_fresh_skills(20, 17, 1, lowest);
+    expect(f.reflexes, -66, "keeper apart, Reflexes lowest");
+    expect(f.handling, -57, "keeper apart (goalkeeper_fix), Handling a roll of its own");
+    f = regen_fresh_skills(20, 17, 0, highest);
     expect(f.keeper, 1, "keeper");
     expect(f.anticipation, 77, "keeper Anticipation, highest");
     expect(f.decisions, 74, "keeper Decisions, highest");
@@ -54,7 +57,7 @@ int main(void)
     expect(f.handling, -58, "keeper Handling, the negative of Reflexes");
     {
         long a = 0, d = 0;
-        for (int i = 0; i < 100000; i++) { f = regen_fresh_skills(1, 17, rnd); a += f.anticipation; d += f.decisions; }
+        for (int i = 0; i < 100000; i++) { f = regen_fresh_skills(1, 17, 0, rnd); a += f.anticipation; d += f.decisions; }
         expect((int)(a / 100000), -31, "young outfield Anticipation, mean (2001: -33.8 at 18 or less; the steps of the spread give -31)");
         expect((int)(d / 100000), -34, "young outfield Decisions, mean (2001: -36.0)");
     }

@@ -15,9 +15,10 @@ int regen_positioning_group(int gk, int sweeper, int defender, int anchor);
 
 /* RULE_REGEN_FRESH_SKILLS (issue 115): the stored Anticipation (+0x1e) and Decisions (+0x24) of a new player of this
  * age, and for a keeper (+0xf 15 or more) also Reflexes (+0x3a) and Handling (+0x2a, the negative of Reflexes), from
- * the spread of the 2001 data. Two draws a value: Anticipation, Decisions, then Reflexes of a keeper. */
+ * the spread of the 2001 data. Two draws a value: Anticipation, Decisions, then Reflexes of a keeper, then his
+ * Handling when keepers_apart (RULE_KEEPERS on), else Handling is the negative of Reflexes. */
 typedef struct { int8_t anticipation, decisions, reflexes, handling; int keeper; } FreshSkills;
-FreshSkills regen_fresh_skills(int gk, int age, RegenRandom random);
+FreshSkills regen_fresh_skills(int gk, int age, int keepers_apart, RegenRandom random);
 /* The group of that spread: 0 outfield 18 or less, 1 outfield 19 to 23, 2 outfield 24 or more, 3 keepers. */
 int regen_fresh_group(int gk, int age);
 

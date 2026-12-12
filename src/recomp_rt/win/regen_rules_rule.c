@@ -29,7 +29,7 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
  * every player of the test game start.sav (July 2001, English leagues): outfield players 18 or less (1,130), 19 to 23
  * (2,567), 24 or more (2,816), and keepers at all ages (701), with keeper Reflexes. The lowest value, each twentieth of
  * the players, the highest. A keeper's Handling is the negative of his Reflexes, as the keeper step of 0x538bc0
- * (0x538e7d..0x538e97) leaves it. */
+ * (0x538e7d..0x538e97) leaves it, or with RULE_KEEPERS (which skips that step) a roll of its own. */
 static const int8_t fresh_spread[4][2][STEPS + 1] = {
     {{-76, -65, -60, -56, -52, -48, -45, -43, -41, -39, -36, -34, -32, -30, -28, -25, -20, -14, 3, 23, 84},
      {-86, -66, -61, -58, -54, -49, -47, -44, -42, -40, -38, -36, -33, -31, -29, -26, -23, -18, -7, 19, 63}},
@@ -44,6 +44,10 @@ static const int8_t fresh_reflexes[STEPS + 1] = {
     -66, -25, -12, -8, -5, -3, -3, 0, 0, 0, 2, 2, 2, 5, 5, 7, 8, 10, 14, 22, 58,
 };
 
+static const int8_t fresh_handling[STEPS + 1] = {   /* for keepers with RULE_KEEPERS (Handling apart from Reflexes) */
+    -57, -22, -14, -10, -9, -8, -5, -5, -3, -3, -2, 0, 0, 0, 2, 2, 5, 7, 11, 24, 66,
+};
+
 static int fresh_roll(const int8_t *v, RegenRandom random)
 {
     int step = random(STEPS);
@@ -55,7 +59,7 @@ int regen_fresh_group(int gk, int age)
     return gk >= 15 ? 3 : age <= 18 ? 0 : age <= 23 ? 1 : 2;
 }
 
-FreshSkills regen_fresh_skills(int gk, int age, RegenRandom random)
+FreshSkills regen_fresh_skills(int gk, int age, int keepers_apart, RegenRandom random)
 {
     int g = regen_fresh_group(gk, age);
     FreshSkills f = {0, 0, 0, 0, g == 3};
@@ -63,7 +67,7 @@ FreshSkills regen_fresh_skills(int gk, int age, RegenRandom random)
     f.decisions = (int8_t)fresh_roll(fresh_spread[g][1], random);
     if (f.keeper) {
         f.reflexes = (int8_t)fresh_roll(fresh_reflexes, random);
-        f.handling = (int8_t)-f.reflexes;
+        f.handling = keepers_apart ? (int8_t)fresh_roll(fresh_handling, random) : (int8_t)-f.reflexes;
     }
     return f;
 }
