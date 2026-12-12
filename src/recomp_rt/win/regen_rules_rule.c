@@ -25,6 +25,53 @@ int regen_positioning(int gk, int sweeper, int defender, int anchor, RegenRandom
     return v[step] + random(v[step + 1] - v[step] + 1);
 }
 
+/* Fresh skills (issue 115, docs/research/2026-12-12-long-game-skills.md). The stored Anticipation and Decisions of
+ * every player of the test game start.sav (July 2001, English leagues): outfield players 18 or less (1,130), 19 to 23
+ * (2,567), 24 or more (2,816), and keepers at all ages (701), with keeper Reflexes. The lowest value, each twentieth of
+ * the players, the highest. A keeper's Handling is the negative of his Reflexes, as the keeper step of 0x538bc0
+ * (0x538e7d..0x538e97) leaves it, or with RULE_KEEPERS (which skips that step) a roll of its own. */
+static const int8_t fresh_spread[4][2][STEPS + 1] = {
+    {{-76, -65, -60, -56, -52, -48, -45, -43, -41, -39, -36, -34, -32, -30, -28, -25, -20, -14, 3, 23, 84},
+     {-86, -66, -61, -58, -54, -49, -47, -44, -42, -40, -38, -36, -33, -31, -29, -26, -23, -18, -7, 19, 63}},
+    {{-83, -63, -57, -51, -47, -44, -41, -39, -37, -35, -32, -30, -28, -25, -23, -20, -16, -12, -1, 20, 89},
+     {-88, -64, -58, -53, -48, -45, -42, -40, -38, -36, -34, -32, -30, -28, -25, -23, -19, -15, -8, 14, 74}},
+    {{-81, -56, -48, -43, -39, -36, -34, -32, -30, -28, -25, -24, -21, -19, -17, -14, -11, -7, -2, 14, 64},
+     {-88, -57, -49, -44, -41, -38, -36, -34, -32, -30, -28, -26, -24, -22, -20, -18, -15, -12, -7, 4, 89}},
+    {{-54, -37, -34, -31, -29, -27, -24, -22, -20, -19, -17, -16, -15, -13, -11, -9, -7, -5, -1, 7, 77},
+     {-72, -38, -34, -32, -30, -27, -26, -25, -23, -21, -20, -18, -16, -14, -13, -11, -9, -7, -2, 8, 74}},
+};
+static const int8_t fresh_reflexes[STEPS + 1] = {
+    -66, -25, -12, -8, -5, -3, -3, 0, 0, 0, 2, 2, 2, 5, 5, 7, 8, 10, 14, 22, 58,
+};
+
+static const int8_t fresh_handling[STEPS + 1] = {   /* for keepers with RULE_KEEPERS (Handling apart from Reflexes) */
+    -57, -22, -14, -10, -9, -8, -5, -5, -3, -3, -2, 0, 0, 0, 2, 2, 5, 7, 11, 24, 66,
+};
+
+static int fresh_roll(const int8_t *v, RegenRandom random)
+{
+    int step = random(STEPS);
+    return v[step] + random(v[step + 1] - v[step] + 1);
+}
+
+int regen_fresh_group(int gk, int age)
+{
+    return gk >= 15 ? 3 : age <= 18 ? 0 : age <= 23 ? 1 : 2;
+}
+
+FreshSkills regen_fresh_skills(int gk, int age, int keepers_apart, RegenRandom random)
+{
+    int g = regen_fresh_group(gk, age);
+    FreshSkills f = {0, 0, 0, 0, g == 3};
+    f.anticipation = (int8_t)fresh_roll(fresh_spread[g][0], random);
+    f.decisions = (int8_t)fresh_roll(fresh_spread[g][1], random);
+    if (f.keeper) {
+        f.reflexes = (int8_t)fresh_roll(fresh_reflexes, random);
+        f.handling = keepers_apart ? (int8_t)fresh_roll(fresh_handling, random) : (int8_t)-f.reflexes;
+    }
+    return f;
+}
+
 /* Long game repair. Positioning is stored relative to CA, as 17 other attributes are, so the repair works on
  * d = Positioning - reference, the reference being the mean of 11 of those others (REPAIR_REFERENCE). Anticipation and
  * Decisions are left out: they move with age (0x5d50ab, 0x5d547d) and at each new player (0x7abac0). The spread of d
