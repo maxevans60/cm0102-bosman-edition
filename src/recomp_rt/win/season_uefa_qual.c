@@ -1663,7 +1663,7 @@ int season_uefa_report_clubs(uint32_t obj)
  * same half for all 5, the pot has 5 clubs for the 4 slots of a half. A pair of one nation inside the pot takes
  * one slot of each half, so 4 such clubs and one such pair also leave a club with no slot.
  *
- * This file. For a Champions League of the access list, before the draw: the same sort (the game's qsort) and
+ * This file. For a Champions League of any season (F525: first the access list only), before the draw: the same sort (the game's qsort) and
  * pairs, and when a pot has 5 or more clubs with a partner in an earlier pot or pairs in the pot (a pair counts
  * once), a choice of the half of each club
  * (the partners in opposite halves, 4 of each half in every pot), found by search. The hook on the random function
@@ -1718,7 +1718,10 @@ RT_WRAP(00585290, cl_group_draw_guard)
     uint32_t cl = cpu.ecx;
     dg_on = 0;
     dg_count = 0;
-    if (readable(cl) && rd32(g_mem, cl) == CL_VTABLE && access_row_of(cl)) {
+    /* Every season, not only those of the access list: the draw and its fault are the original's, so the
+     * original format of a long game (2007/08, 32 clubs in 4 pots) fails the same way (F525). A draw that cannot
+     * fail runs as the original's, and a Champions League of another size (n is not 32) is left alone. */
+    if (readable(cl) && rd32(g_mem, cl) == CL_VTABLE) {
         uint32_t list = rd32(g_mem, cl + 0x14), e = rd32(g_mem, cl + 0xa7);
         int slots = (int16_t)rd16(g_mem, cl + 0x3e), n = 0;
         uint32_t club[DG_N];
