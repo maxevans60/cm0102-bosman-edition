@@ -298,6 +298,18 @@ _Avoid_: restructure, year patch
 An option that changes how the game plays, for example no foreign player limits. It is off by default, is set for each new game and stays fixed for the whole game. It is never a season rule.
 _Avoid_: rule (alone), cheat, patch
 
+**Regen**:
+The new young player who takes over the record of a player who retires. He keeps most of the old player's attributes, so a change in one generation passes to the next.
+_Avoid_: newgen, wonderkid, replacement player
+
+**Long game repair**:
+The rule option, and the Repair button on the Rules tab, that puts the Positioning of every player of a running game back to the range of a new game. It is the one rule option that a running game can switch on, once.
+_Avoid_: reset, fix button
+
+**Fresh skills**:
+The rule option `regen_fresh_skills`. A regen gets Anticipation and Decisions, and a goalkeeper also Reflexes and Handling, from the range of a new game for his age, so nothing passes from one generation to the next. It does for these attributes what `regen_fixes` does for Positioning.
+_Avoid_: skill reset
+
 **Rules tab**:
 The third tab of the Options box, beside Graphics and Game, with one row per rule option. It sets the default for a new game. The Rules button of Setup Game opens it for that game.
 _Avoid_: rules screen, settings

@@ -2,6 +2,16 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.6 (pre-release)
+
+This release adds two rule options against the goals that fall away in long games, and fixes an error box in the Champions League group draw.
+
+- Why goals fall in long games: defenders gain Positioning every year after 31 and nothing lowers it. When a player retires, the new player (the regen) takes over his record, so each generation of defenders starts where the last one ended. After 20 to 40 seasons most defenders have a very high Positioning, teams get far fewer shots and goals fall from about 2.85 to about 2.0 a match. The original game does this too. `regen_fixes` (0.8.0) stops it in a new game (issue 115).
+- `long_game_repair` (off), on the Rules tab, row Long game repair (Positioning). In a game that you already play on your own computer, the Repair button asks first and then puts the Positioning of every player back to the range of a new game of July 2001. Each player keeps his place among the others of his group (goalkeepers, defenders, others) and his other attributes. New players then get a fresh Positioning, as with `regen_fixes`. In a test on a 2018 save, goals over 100 days went from 2.52 back to 2.94 a match. Save a copy first. A new game never starts with the option on, and a `settings.txt` line does nothing (issue 115).
+- `regen_fresh_skills` (off), a rule option for a new game. A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also gets Reflexes and Handling. Without it, outfield players lose Anticipation and Decisions and goalkeepers gain them, generation after generation. This drift and its cause are proved. In four long games to 2050 with the option on, goals were about 0.06 to 0.10 a match higher from the 2020s than in four games without it. That result is likely and not proved. Goals still fall to about 2.66 a match by the 2040s, so another cause remains and is not found. A game with `goalkeeper_fix` on and this option on has not been played for a long time (issue 115).
+- The Champions League group draw in a game that runs through the 2000s could stop with the error box "Database..cpp 13126" when five clubs of one pot had a partner from the same country. The draw now finishes. A draw that the original finishes stays the same (F525).
+- With the two new options off, 0.8.6 plays the same game as 0.8.5.
+
 ## 0.8.5 (pre-release)
 
 This release fixes bugs that players reported, among them an error box in games in other languages, white bars beside the picture and a downloaded database that did not show on Choose Season. It adds one option for the star mark of the squad list.
