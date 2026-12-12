@@ -73,7 +73,12 @@ static int word_of(const RuleRow *r, int value)
 
 static int value_of(const RuleRow *r, int word) { return word > 0 ? r->first + word - 1 : 0; }
 
-int rule_next_word(const RuleRow *r) { return season_code_on() ? options_enum(r->option) : 0; }
+/* Long game repair is never on in a new game: only the Repair button of a running game turns it on (rules_switch_on),
+ * and its settings.txt line does nothing. */
+int rule_next_word(const RuleRow *r)
+{
+    return season_code_on() && r->id != RULE_LONG_GAME_REPAIR ? options_enum(r->option) : 0;
+}
 int rule_game_word(const RuleRow *r) { return word_of(r, now.value[r->id]); }
 
 /* RECOMP_RULE_LOG=1 (a test aid): at exit, one line for each rule option with the number of times that the code of its

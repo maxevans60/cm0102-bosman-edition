@@ -122,6 +122,14 @@ static void new_games(void)
     CHECK(!rules_switch_on(RULE_LONG_GAME_REPAIR));     /* already on */
     rules_reset();
     CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && !rules_switch_on(RULE_LONG_GAME_REPAIR));   /* no game */
+    /* Its settings.txt line does nothing: a new game always starts with it off. */
+    CHECK(rule_rows[30].id == RULE_LONG_GAME_REPAIR && options_set(OPT_RULE_LONG_GAME_REPAIR, "on") == 1 &&
+          rule_next_word(&rule_rows[30]) == 0 &&
+          rule_data_value(RULE_LONG_GAME_REPAIR) == 0);
+    rules_new_game(0);
+    CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && rules_switch_on(RULE_LONG_GAME_REPAIR));
+    rules_reset();
+    CHECK(options_set(OPT_RULE_LONG_GAME_REPAIR, "off") == 1);
     rules_new_game(0);
     rules_reset();
     CHECK(rule_value(RULE_MORE_LOANS) == 0 && rule_data_value(RULE_MORE_LOANS) == 2 && !rules_part_needed());

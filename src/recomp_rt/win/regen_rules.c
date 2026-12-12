@@ -28,9 +28,9 @@
  * the wrap of 0x7a8510 also leaves out a player of 46 to 60 and other staff of 76 to 90.
  * RULE_B_TEAM_50: the squad size of 0x541e60. RULE_MORE_REGENS: the count of 0x524d70 at 0x525f91.
  * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750.
- * RULE_LONG_GAME_REPAIR: once, from the Options box, regen_long_game_repair puts the Positioning of every player of a
- * game made without RULE_REGEN_FIXES back to the spread of a new game (end of this file). New players then get the
- * roll of item 3. */
+ * RULE_LONG_GAME_REPAIR: never on in a new game. Once, from the Repair button of a running single-player game (with or
+ * without RULE_REGEN_FIXES), regen_long_game_repair puts the Positioning of every player back to the spread of a new
+ * game (end of this file). New players then get the roll of item 3, as with RULE_REGEN_FIXES. */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "load_all.h"

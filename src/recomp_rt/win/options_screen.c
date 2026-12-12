@@ -686,8 +686,8 @@ static void ask_repair(void)
         heading = win_static_alloc(32);
         question = win_static_alloc(160);
         win_put_str(heading, "Please Confirm", 32);
-        win_put_str(question, "Repair this game? Each player's Positioning goes to the spread of a new 2001 game, "
-                              "in the same order. Save the game to keep it.", 160);
+        win_put_str(question, "Repair this game? Every player's Positioning goes back to the range of a new 2001 game. "
+                              "The best stay the best. Save the game to keep it.", 160);
     }
     uint32_t one[1] = {1}, zero[1] = {0};
     uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, question, 1, call(HEADING_COLOUR, 1, one),
@@ -791,7 +791,9 @@ static void rules_list(int first, uint32_t green, uint32_t light)
             line_label(a, 1, line, 1, 0, 0xc, 2, grey, s);
         }
         line_label(a, 0, line, 1, 0, 1, 2, ink, r->label);
-        if (words == 2) {
+        if (r->id == RULE_LONG_GAME_REPAIR) {
+            line_label(a, c1, line, 1, 0, 0xc, 2, ink, "Game only");   /* never on in a new game (rules.c) */
+        } else if (words == 2) {
             for (int v = 0; v < 2; v++) {               /* On, then Off, as the other tabs */
                 int w = !v;
                 if (w == word) line_label(a, c1 + v, line, 0x221, now_ink, 0xc, 2, now_ink, switch_text[v]);
@@ -814,7 +816,9 @@ static void rules_list(int first, uint32_t green, uint32_t light)
 /* A click on a value of the Rules list. */
 static void set_rule(int row, int word)
 {
-    if (!rules_open() || row >= rule_row_count || word >= rule_words(&rule_rows[row])) return;
+    if (!rules_open() || row >= rule_row_count || word >= rule_words(&rule_rows[row]) ||
+        rule_rows[row].id == RULE_LONG_GAME_REPAIR)
+        return;
     const RuleRow *r = &rule_rows[row];
     char value[24], old[24];
     rule_word(r, word, value, sizeof value);
