@@ -54,6 +54,7 @@
 #include "season_uefa.h"
 #include "season_cups.h"
 #include "season_names.h"
+#include "season_cl_halves.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1663,52 +1664,72 @@ int season_uefa_report_clubs(uint32_t obj)
  * same half for all 5, the pot has 5 clubs for the 4 slots of a half. A pair of one nation inside the pot takes
  * one slot of each half, so 4 such clubs and one such pair also leave a club with no slot.
  *
- * This file. For a Champions League of the access list, before the draw: the same sort (the game's qsort) and
- * pairs, and when a pot has 5 or more clubs with a partner in an earlier pot or pairs in the pot (a pair counts
- * once), a choice of the half of each club
- * (the partners in opposite halves, 4 of each half in every pot), found by search. The hook on the random function
- * (win.h) then returns the number that gives that half at the call at 0x5855b7 (return address 0x5855bc). The
- * clubs, the other random numbers and the count of calls stay the original's. A draw that cannot fail runs as the
- * original's. */
-#define DG_RET_HALF 0x005855bcu          /* after the call of 0x90cfc0 at 0x5855b7 */
+ * This file (F073, then F525: first only seasons of the access list, now every season). Before the draw: the same
+ * sort (the game's qsort) and pairs. During the draw the hook on the random function (win.h) looks at the three
+ * calls that decide the draw: the pick of a club (return addresses 0x585569 and 0x585588) and the half of a club
+ * (0x5855bc). season_cl_halves.h says whether the draw can still be finished after the original's number, with every
+ * pick and every half that the later numbers can give. If it can, the number stays: a draw that the original finishes
+ * is the original's draw, number for number. If it cannot (the original would leave a group row empty), the hook gives
+ * another club of the pot or the other half, the first one after which the draw can be finished. A draw whose empty
+ * state cannot be finished at all runs as the original's. RECOMP_DRAW_GUARD=off (test runs) leaves the draw alone. */
+#define DG_RET_PICK1 0x00585569u         /* after the call of 0x90cfc0 at 0x585564: the first pick of a club */
+#define DG_RET_PICK2 0x00585588u         /* after the call at 0x585583: the pick again of a club that is put */
+#define DG_RET_HALF 0x005855bcu          /* after the call of 0x90cfc0 at 0x5855b7: the half */
 #define F_GAME_QSORT 0x00945333u         /* cdecl (base, count, size, compare) */
 #define F_SEED_COMPARE 0x00586f60u
-#define DG_N 32
+#define DG_N CLH_N
 
-static int dg_on, dg_count;
+static int dg_on, dg_checked, dg_picks, dg_halves;
 static uint32_t dg_club[DG_N];
-static int8_t dg_half[DG_N];
+static int dg_partner[DG_N];
+
+/* The state of the draw as the game holds it: the table of 32 entries (club, partner, half; 9 bytes, the pointer of a
+ * club that is put is 0). The locals of the draw as the instructions around 0x5855b7 read them: esp + 8 is their esp. */
+static int dg_state(uint32_t esp, Clh *s, uint32_t *base)
+{
+    uint32_t b = rd32(g_mem, esp + 8 + 0x38);
+    if (!readable(b) || !readable(b + 9 * DG_N - 1)) return 0;
+    memset(s, 0, sizeof *s);
+    for (int i = 0; i < DG_N; i++) {
+        uint32_t club = rd32(g_mem, b + 9u * (uint32_t)i), half = g_mem[b + 9u * (uint32_t)i + 8];
+        if (club && !dg_checked && club != dg_club[i]) return 0;       /* not the table the guard sorted */
+        if (!club) s->placed |= 1u << i;
+        s->half[i] = (int8_t)half;
+    }
+    dg_checked = 1;
+    *base = b;
+    return 1;
+}
 
 static uint32_t dg_hook(uint32_t esp, uint32_t edi, uint32_t result)
 {
-    if (!dg_on || rd32(g_mem, esp) != DG_RET_HALF) return result;
-    /* The locals of the draw as the instructions at 0x5855aa..0x5855b6 read them: esp + 8 is their esp. */
-    int c2 = (int8_t)g_mem[esp + 8 + 0x12], c1 = (int8_t)g_mem[esp + 8 + 0x13];
-    uint32_t club = readable(edi) ? rd32(g_mem, edi) : 0;
-    int want = 0;
-    for (int i = 0; i < dg_count; i++)
-        if (dg_club[i] == club) want = dg_half[i];
-    if (want == 2 && c2 > 0) return 0;
-    if (want == 1 && c1 > 0) return c2 > 0 ? (uint32_t)c2 : 0;
-    return result;
-}
-
-/* The search for halves: partners opposite, at most 4 of each half in a pot. */
-static int dg_search(const int *partner, int8_t *half, int *used, int i, long *steps)
-{
-    if (i == DG_N) return 1;
-    if (++*steps > 2000000L) return 0;
-    int pot = i / 8;
-    for (int h = 1; h <= 2; h++) {
-        if (partner[i] >= 0 && partner[i] < i && half[partner[i]] == h) continue;
-        if (used[pot * 3 + h] >= 4) continue;
-        half[i] = (int8_t)h;
-        used[pot * 3 + h]++;
-        if (dg_search(partner, half, used, i + 1, steps)) return 1;
-        used[pot * 3 + h]--;
-        half[i] = 0;
+    uint32_t ret = rd32(g_mem, esp);
+    if (!dg_on || (ret != DG_RET_PICK1 && ret != DG_RET_PICK2 && ret != DG_RET_HALF)) return result;
+    Clh s;
+    uint32_t base;
+    if (!dg_state(esp, &s, &base)) {
+        dg_on = 0;
+        fprintf(stderr, "recomp: uefa: Champions League group draw guard: the table is not the sorted clubs, off\n");
+        return result;
     }
-    return 0;
+    if (ret == DG_RET_HALF) {
+        int c2 = (int8_t)g_mem[esp + 8 + 0x12], c1 = (int8_t)g_mem[esp + 8 + 0x13];
+        if (edi < base || edi - base >= 9u * DG_N) return result;
+        int i = (int)((edi - base) / 9);                     /* edi: the entry (the half is at +8) */
+        if (s.half[i]) return result;
+        int orig = (int)result < c2 ? 2 : 1, half = clh_half(&s, dg_partner, i, orig);
+        if (half == orig) return result;
+        dg_halves++;
+        fprintf(stderr, "recomp: uefa: Champions League group draw guard: club %d gets half %d, not %d\n", i, half, orig);
+        return half == 2 ? 0u : (uint32_t)(c2 > 0 ? c2 : 0);
+    }
+    int pot = (int)rd32(g_mem, esp + 8 + 0x14);
+    if (pot < 0 || pot > 3 || result > 7) return result;
+    int orig = pot * 8 + (int)result, pick = clh_pick(&s, dg_partner, orig);
+    if (pick == orig) return result;
+    dg_picks++;
+    fprintf(stderr, "recomp: uefa: Champions League group draw guard: club %d is picked, not %d\n", pick, orig);
+    return (uint32_t)(pick - pot * 8);
 }
 
 void o_00585290(void);
@@ -1716,9 +1737,10 @@ void o_00585290(void);
 RT_WRAP(00585290, cl_group_draw_guard)
 {
     uint32_t cl = cpu.ecx;
-    dg_on = 0;
-    dg_count = 0;
-    if (readable(cl) && rd32(g_mem, cl) == CL_VTABLE && access_row_of(cl)) {
+    dg_on = dg_checked = 0;
+    dg_picks = dg_halves = 0;
+    const char *mode = getenv("RECOMP_DRAW_GUARD");
+    if (readable(cl) && rd32(g_mem, cl) == CL_VTABLE && !(mode && !strcmp(mode, "off"))) {
         uint32_t list = rd32(g_mem, cl + 0x14), e = rd32(g_mem, cl + 0xa7);
         int slots = (int16_t)rd16(g_mem, cl + 0x3e), n = 0;
         uint32_t club[DG_N];
@@ -1730,6 +1752,12 @@ RT_WRAP(00585290, cl_group_draw_guard)
         /* The 9-byte entries of the draw (club, partner, half) go on the game's stack, below the call: no
          * allocation, so the heap of the game keeps its layout (Q152). */
         uint32_t saved_esp = cpu.esp, buf = 0;
+        /* The stack below the call holds what the game left there, and the draw reads such bytes before it writes them
+         * (the original's saves differ otherwise, F525 review): the sort and its frames are done on it and the bytes
+         * go back as they were. */
+        enum { DG_STACK = 16384 };
+        static uint8_t stack_before[DG_STACK];
+        if (ok) memcpy(stack_before, g_mem + saved_esp - DG_STACK, DG_STACK);
         if (ok) {
             cpu.esp = (cpu.esp - 9u * DG_N - 16u) & ~15u;
             buf = cpu.esp;
@@ -1740,47 +1768,33 @@ RT_WRAP(00585290, cl_group_draw_guard)
             uint32_t q[4] = {buf, DG_N, 9, F_SEED_COMPARE};
             call_cdecl(F_GAME_QSORT, 4, q);
             if (rt_unwinding) return;
-            int partner[DG_N], risky = 0, from_earlier[4] = {0, 0, 0, 0};
             uint32_t nat[DG_N];
             for (int i = 0; i < DG_N; i++) {
-                club[i] = rd32(g_mem, buf + 9u * (uint32_t)i);
-                nat[i] = rd32(g_mem, club[i] + 0x53);
-                partner[i] = -1;
+                dg_club[i] = rd32(g_mem, buf + 9u * (uint32_t)i);
+                nat[i] = rd32(g_mem, dg_club[i] + 0x53);
+                dg_partner[i] = -1;
             }
             for (int i = 0; i < DG_N; i++)                  /* 0x58544c..0x585496 */
-                for (int j = i + 1; partner[i] < 0 && j < DG_N; j++)
-                    if (partner[j] < 0 && nat[j] == nat[i]) partner[i] = j, partner[j] = i;
-            /* The worst case of a half in a pot: every club with a partner in an earlier pot forced into it (their
-             * partners all drew the other half), and one club of each pair inside the pot (a pair takes one place
-             * of each half: 0x5855e1..0x585656 gives the partner the other half with no test of its places). Five
-             * or more is more than the 4 places of a half (slice 23 review 2, item 1). */
-            for (int i = 0; i < DG_N; i++) {
-                if (partner[i] >= 0 && partner[i] / 8 < i / 8) from_earlier[i / 8]++;
-                if (partner[i] > i && partner[i] / 8 == i / 8) from_earlier[i / 8]++;
-            }
-            for (int p = 0; p < 4; p++)
-                if (from_earlier[p] >= 5) risky = 1;
+                for (int j = i + 1; dg_partner[i] < 0 && j < DG_N; j++)
+                    if (dg_partner[j] < 0 && nat[j] == nat[i]) dg_partner[i] = j, dg_partner[j] = i;
             cpu.esp = saved_esp;
-            if (getenv("RECOMP_DRAW_GUARD") && !strcmp(getenv("RECOMP_DRAW_GUARD"), "force")) risky = 1;   /* a test run */
-            if (risky) {
-                int8_t half[DG_N] = {0};
-                int used[12] = {0};
-                long steps = 0;
-                if (dg_search(partner, half, used, 0, &steps)) {
-                    memcpy(dg_club, club, sizeof club);
-                    memcpy(dg_half, half, sizeof half);
-                    dg_count = DG_N;
-                    dg_on = 1;
-                    win_random_hook = dg_hook;
-                    fprintf(stderr, "recomp: uefa: Champions League group draw: 5 or more clubs of a pot have a partner "
-                            "in an earlier pot or in the pot, the halves of the 32 clubs are set\n");
-                } else {
-                    fprintf(stderr, "recomp: uefa: Champions League group draw: no balanced halves for the 32 clubs\n");
-                }
+            memcpy(g_mem + saved_esp - DG_STACK, stack_before, DG_STACK);
+            Clh none;
+            memset(&none, 0, sizeof none);
+            clh_new_draw();
+            if (clh_go(&none, dg_partner, 0)) {
+                dg_on = 1;
+                win_random_hook = dg_hook;
+            } else {
+                fprintf(stderr, "recomp: uefa: Champions League group draw guard: no way to finish a draw of these 32 clubs, off\n");
             }
         }
     }
     o_00585290();
+    if (dg_picks || dg_halves)
+        fprintf(stderr, "recomp: uefa: Champions League group draw guard: %d picks and %d halves changed\n", dg_picks, dg_halves);
+    else if (dg_on)
+        fprintf(stderr, "recomp: uefa: Champions League group draw guard: the draw is the original's\n");
     dg_on = 0;
     win_random_hook = NULL;
 }

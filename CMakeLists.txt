@@ -916,6 +916,10 @@ if(NOT WIN32)
         src/recomp_rt/win/season_uefa_days.c src/recomp_rt/win/season_fifa_days_table.c)
     target_include_directories(season_club_chain_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_club_chain COMMAND season_club_chain_test)
+    # The halves of the Champions League group draw (fault F525): the guard changes only a draw that the original fails.
+    add_executable(cl_draw_halves_test tests/seasons/test_cl_draw_halves.c)
+    target_include_directories(cl_draw_halves_test PRIVATE src/recomp_rt/win)
+    add_test(NAME cl_draw_halves COMMAND cl_draw_halves_test)
     add_test(NAME conmebol_places_check COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/conmebol_places_check.py" --self-test)
     # The qualifying of the Gold Cup and the OFC Nations Cup (0.7.4 slice 28c).
     add_executable(season_nat_qual_test tests/seasons/test_season_nat_qual.c src/recomp_rt/win/season_nat_qual_rules.c
