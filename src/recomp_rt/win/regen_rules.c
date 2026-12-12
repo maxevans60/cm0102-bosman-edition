@@ -7,12 +7,14 @@
  *    with fewer than 50 players (0x7ad1bd, 0x7ad6aa). The fix takes 45. With no such club he stays without one.
  * 2. Ages. 0x7abac0 gives 23 to 27 years to a new player of a nation that is not loaded and had fewer than 350
  *    players (0x7abe9a, 0x7abea6). The fix gives him the ages of the other nations (0x7ac3dd).
- * 3. Positioning. The daily staff update 0x5ce2d0 adds 0 or 1 a year to the Positioning (+0x39) of a player over 32
- *    up to 125 (0x5d54b9, the clamp 0x5d61d0), and to a defender or keeper of 30 to 32 below 15 (0x5d5740). 0x7abac0 takes away
- *    Anticipation and Decisions from the player data that it gives to the new player, but never Positioning, so the
- *    growth of each career stays in the data for the next one. The fix rolls Positioning again after 0x7abac0,
- *    in the spread of the 2001 data. After, because 0x538ec0 at its end subtracts a third of the sum of Anticipation,
- *    Decisions and Positioning of a keeper (+0xf 20) from all three (0x539406..0x53945d).
+ * 3. Positioning. The daily staff update 0x5ce2d0 runs its player part on 3 days a year. Past his peak age (31 for a
+ *    player with a defender byte), a player with the defender byte (+0x11) over 15 + rand(5) and Positioning (+0x39)
+ *    below 100 gets max(p + 5, 1.1 p) each time (0x5d4d52..0x5d4dac). Small +0/+1 steps follow at 33 to 34 (0x5d54b9)
+ *    and at 30 to 32 below 15 (0x5d5740). Nothing lowers Positioning. 0x7abac0 takes away Anticipation and
+ *    Decisions from the player data that it gives to the new player, but never Positioning, so the growth of each
+ *    career stays in the data for the next one (docs/research/2026-12-11-long-game-goals.md). The fix rolls
+ *    Positioning again after 0x7abac0, in the spread of the 2001 data. After, because 0x538ec0 at its end subtracts
+ *    a third of the sum of Anticipation, Decisions and Positioning of a keeper (+0xf 20) from all three (0x539406..0x53945d).
  *
  * RULE_REGEN_STRONG_NATIONS: a new player who would get the older ages of 2, with a potential of 120 or more, goes to
  * a random nation of reputation 7,500 or more. He keeps the ages of his old nation: the sites 0x7abe92 and 0x7abea0
@@ -25,7 +27,10 @@
  * The original lists every player over 45 (0x7a7b63, 0x7a7513) and other staff over their limits at the next checks, so
  * the wrap of 0x7a8510 also leaves out a player of 46 to 60 and other staff of 76 to 90.
  * RULE_B_TEAM_50: the squad size of 0x541e60. RULE_MORE_REGENS: the count of 0x524d70 at 0x525f91.
- * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750. */
+ * RULE_NO_POSITION_COMPLAINTS: the branch 0x8b20b7 of the training update 0x8b1750.
+ * RULE_LONG_GAME_REPAIR: never on in a new game. Once, from the Repair button of a running single-player game (with or
+ * without RULE_REGEN_FIXES), regen_long_game_repair puts the Positioning of every player back to the spread of a new
+ * game (end of this file). New players then get the roll of item 3, as with RULE_REGEN_FIXES. */
 #include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "load_all.h"
@@ -34,6 +39,9 @@
 #include "win.h"
 #include "../rt.h"
 #include "../rt_host.h"
+
+#include <stdio.h>
+#include <stdlib.h>
 
 #define PLAYER_TABLE 0xae23c4u      /* the player data, 0x46 bytes a player */
 #define PLAYER_SIZE 0x46u
@@ -153,8 +161,54 @@ RT_WRAP(0053a5b0, regen_common_name)
 void regen_new_player(uint32_t slot, uint32_t player)
 {
     uint32_t p = rd32(g_mem, PLAYER_TABLE) + player * PLAYER_SIZE;
-    if (!rule_on(RULE_REGEN_FIXES) || rd32(g_mem, slot + 0x61) != p) return;     /* 0x7abac0 made no new player */
+    if ((!rule_on(RULE_REGEN_FIXES) && !rule_on(RULE_LONG_GAME_REPAIR)) || rd32(g_mem, slot + 0x61) != p)
+        return;                                                                   /* 0x7abac0 made no new player */
     int v = regen_positioning((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10], (int8_t)g_mem[p + 0x11],
                               (int8_t)g_mem[p + 0x12], regen_game_random);
     if (!rt_unwinding) g_mem[p + 0x39] = (uint8_t)v;
+}
+
+/* Long game repair: the players of each group of the spread that a staff record holds (+0x61; a row of a retired
+ * player waits there for 0x7abac0 and is left out), from the lowest d = Positioning - reference to the highest, get
+ * reference + the d of the same place in the spread of a new game (regen_rules_rule.c). */
+int regen_long_game_repair(void)
+{
+    uint32_t table = rd32(g_mem, PLAYER_TABLE), staff = rd32(g_mem, STAFF_TABLE);
+    int count = (int)rd32(g_mem, PLAYER_COUNT), staff_count = (int)rd32(g_mem, STAFF_COUNT);
+    if (!table || !staff || count <= 0) return 0;
+    RepairRow *rows = malloc((size_t)count * sizeof *rows);
+    uint8_t *held = calloc((size_t)count, 1);
+    if (!rows || !held) {
+        free(rows);
+        free(held);
+        return 0;
+    }
+    for (int i = 0; i < staff_count; i++) {
+        uint32_t p = rd32(g_mem, staff + (uint32_t)i * STAFF_SIZE + 0x61);
+        if (p >= table && p < table + (uint32_t)count * PLAYER_SIZE && (p - table) % PLAYER_SIZE == 0)
+            held[(p - table) / PLAYER_SIZE] = 1;
+    }
+    int done = 0;
+    for (int group = 0; group < 3; group++) {
+        int n = 0;
+        for (int i = 0; i < count; i++) {
+            uint32_t p = table + (uint32_t)i * PLAYER_SIZE;
+            if (!held[i] || regen_positioning_group((int8_t)g_mem[p + 0xf], (int8_t)g_mem[p + 0x10],
+                                                    (int8_t)g_mem[p + 0x11], (int8_t)g_mem[p + 0x12]) != group)
+                continue;
+            int8_t v[REPAIR_REFERENCE];
+            for (int k = 0; k < REPAIR_REFERENCE; k++) v[k] = (int8_t)g_mem[p + repair_reference[k]];
+            rows[n].ref = (int16_t)positioning_reference(v);
+            rows[n].d = (int16_t)((int8_t)g_mem[p + 0x39] - rows[n].ref);
+            rows[n].row = i;
+            n++;
+        }
+        positioning_repair_rows(group, rows, n);
+        for (int k = 0; k < n; k++) g_mem[table + (uint32_t)rows[k].row * PLAYER_SIZE + 0x39] = (uint8_t)rows[k].value;
+        done += n;
+    }
+    free(rows);
+    free(held);
+    fprintf(stderr, "recomp: long game repair: Positioning of %d players to the spread of a new game\n", done);
+    return done;
 }

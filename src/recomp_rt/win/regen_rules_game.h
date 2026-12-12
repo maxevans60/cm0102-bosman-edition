@@ -19,4 +19,8 @@ void regen_set_age_nation(uint32_t nation);
  * address of the call. */
 int regen_rules_keeps_playing(uint32_t entry, uint32_t site);
 
+/* Long game repair (RULE_LONG_GAME_REPAIR), once, when it goes on in a running game: every player's Positioning to the
+ * same place in the 2001 spread of his group. Returns the count of players. */
+int regen_long_game_repair(void);
+
 #endif

@@ -133,6 +133,15 @@ static const OptionDef defs[OPT_COUNT] = {
 };
 
 #define TEXT_MAX 1100
+/* The comment line of an option in settings.txt. */
+static const char *comment_of(int id)
+{
+    if (id == OPT_RULE_LONG_GAME_REPAIR)
+        return "long_game_repair = off|on (Long game repair (Positioning)). This line does nothing. A new game always "
+               "starts with it off, and the Repair button of the Rules tab turns it on in a running game.";
+    return defs[id].comment;
+}
+
 static char text_value[OPT_COUNT][TEXT_MAX];   /* the current text of each option */
 static int present[OPT_COUNT];                 /* the file has a line for the option */
 static int loaded;
@@ -318,7 +327,7 @@ void options_load(const char *path)
     }
     for (int id = 0; id < OPT_COUNT; id++) {
         if (present[id] || (no_season_line && id == OPT_SEASON)) continue;
-        fprintf(f, "# %s\n%s = %s\n", defs[id].comment, defs[id].name, defs[id].def);
+        fprintf(f, "# %s\n%s = %s\n", comment_of(id), defs[id].name, defs[id].def);
     }
     fclose(f);
 }
@@ -463,7 +472,7 @@ static int write_option(int id, const char *value)
         matches += !strcmp(key, defs[id].name);
         line += end ? (size_t)(end - line) + 1 : strlen(line);
     }
-    size_t room = n + matches * (strlen(defs[id].name) + strlen(value) + 8) + strlen(defs[id].comment) +
+    size_t room = n + matches * (strlen(defs[id].name) + strlen(value) + 8) + strlen(comment_of(id)) +
                   strlen(defs[id].name) + strlen(value) + 64;
     char *out = malloc(room);
     if (!out) { free(text); return 0; }
@@ -488,7 +497,7 @@ static int write_option(int id, const char *value)
     }
     if (!found) {
         if (n && text[n - 1] != '\n') { memcpy(out + o, eol, strlen(eol)); o += strlen(eol); }
-        o += (size_t)snprintf(out + o, room - o, "# %s%s%s = %s%s", defs[id].comment, eol, defs[id].name, value, eol);
+        o += (size_t)snprintf(out + o, room - o, "# %s%s%s = %s%s", comment_of(id), eol, defs[id].name, value, eol);
     }
     int same = o == n && !memcmp(out, text, n);
     free(text);
