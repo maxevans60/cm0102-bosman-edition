@@ -4495,6 +4495,16 @@
    "status": "fixed",
    "summary": "A new game in a language other than English could treat two clubs of the American league as folded.",
    "version": "0.8.4"
+  },
+  {
+   "fixed_in": "0.8.6",
+   "found": "2026-12-11",
+   "id": "F525",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Champions League group draw in a game that runs through the 2000s could show an error box when five clubs of one pot had a partner from the same country.",
+   "version": "0.8.5"
   }
  ],
  "fixed_per_release": [
@@ -4573,6 +4583,10 @@
   {
    "fixed": 6,
    "release": "0.8.5"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.6"
   },
   {
    "fixed": 5,
@@ -5024,8 +5038,8 @@
   }
  ],
  "totals": {
-  "fixed": 365,
-  "found": 375,
+  "fixed": 366,
+  "found": 376,
   "open": 10,
   "test_tool": 54,
   "turbo_only": 0
