@@ -1,36 +1,35 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.5",
-    "date": "2026-12-11",
-    "summary": "This release fixes bugs that players reported, among them an error box in games in other languages, white bars beside the picture and a downloaded database that did not show on Choose Season. It adds one option for the star mark of the squad list.",
+    "version": "0.8.6",
+    "date": "2026-12-12",
+    "summary": "This release adds two rule options against the goals that fall away in long games, and fixes an error box in the Champions League group draw.",
     "changes": [
-      "A game in a language other than English no longer stops with the \"Cup..cpp 1139\" error box on an international match day (issues 243 and 244).",
-      "New games in other languages now make the same club moves as English games. Before, an Italian game that started in 2026/27 had 18 clubs in Serie A, and 6,776 clubs were in a different division than in an English game. A game that you already started keeps its divisions.",
-      "In other languages, a nation that has changed name now shows its new English name, for example Czechia and T\u00fcrkiye.",
-      "A save in another language that already holds the fixtures of a failed cup draw is repaired when you load it. Before, such a save could stop with the same error box.",
-      "The bars beside the picture stay black. Before, they could turn white or another colour after the mouse passed over a name (issues 256 and 270).",
-      "A downloaded database that you copy into the Databases folder, such as March 2012, now appears under Custom database on Choose Season, with its season already set. A database of your own still needs its season (issue 277)."
+      "Why goals fall in long games: defenders gain Positioning every year after 31 and nothing lowers it. When a player retires, the new player (the regen) takes over his record, so each generation of defenders starts where the last one ended. After 20 to 40 seasons most defenders have a very high Positioning, teams get far fewer shots and goals fall from about 2.85 to about 2.0 a match. The original game does this too. regen_fixes (0.8.0) stops it in a new game (issue 115).",
+      "long_game_repair (off), on the Rules tab, row Long game repair (Positioning). In a game that you already play on your own computer, the Repair button asks first and then puts the Positioning of every player back to the range of a new game of July 2001. Each player keeps his place among the others of his group (goalkeepers, defenders, others) and his other attributes. New players then get a fresh Positioning, as with regen_fixes. In a test on a 2018 save, goals over 100 days went from 2.52 back to 2.94 a match. Save a copy first. A new game never starts with the option on, and a settings.txt line does nothing (issue 115).",
+      "regen_fresh_skills (off), a rule option for a new game. A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also gets Reflexes and Handling. Without it, outfield players lose Anticipation and Decisions and goalkeepers gain them, generation after generation. This drift and its cause are proved. In four long games to 2050 with the option on, goals were about 0.06 to 0.10 a match higher from the 2020s than in four games without it. That result is likely and not proved. Goals still fall to about 2.66 a match by the 2040s, so another cause remains and is not found. A game with goalkeeper_fix on and this option on has not been played for a long time (issue 115).",
+      "The Champions League group draw in a game that runs through the 2000s could stop with the error box \"Database..cpp 13126\" when five clubs of one pot had a partner from the same country. The draw now finishes. A draw that the original finishes is the original's draw, number for number. Before, 0.8.5 could set the halves of such a draw itself from 2009/10 on, when five or more clubs of a pot had a partner from the same country, so a long game could play a different draw (F525).",
+      "With the two new options off, 0.8.6 plays the same game as 0.8.5, except for that draw."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.5",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.6",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.5-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.5/CM-01-02-Bosman-Edition-0.8.5-mac.dmg",
-        "sha256": "1350285e56f5e19c52a51b196704cf07638e279042392b8d00f21afa4e800cc8",
-        "size": 520826869
+        "name": "CM-01-02-Bosman-Edition-0.8.6-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.6/CM-01-02-Bosman-Edition-0.8.6-mac.dmg",
+        "sha256": "fb536254f0758b79194056b8db0f666cb8efbef7ab579ad81d96825f3337d6c4",
+        "size": 520790869
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.5-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.5/CM0102-Bosman-Edition-0.8.5-Setup.exe",
-        "sha256": "d762abc2936a9cd3258621d1ba4aabf56dc6f6035f051330dbf944e0c6a971f1",
-        "size": 446205522
+        "name": "CM0102-Bosman-Edition-0.8.6-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.6/CM0102-Bosman-Edition-0.8.6-Setup.exe",
+        "sha256": "870416908a451f277d659255834b287bbb629c61ab966f8746c2df39caf36be1",
+        "size": 446206336
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.5-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.5/CM0102-Bosman-Edition-0.8.5-x86_64.AppImage",
-        "sha256": "4c57566637fd14f39ee2ccfb64e045c9df6824bdf1943f4647d20fac8d0b8ab0",
-        "size": 483686904
+        "name": "CM0102-Bosman-Edition-0.8.6-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.6/CM0102-Bosman-Edition-0.8.6-x86_64.AppImage",
+        "sha256": "6ef40cc1b5ce4ac619006b30e10371822934c5a3fcc0f2367668e09b73e068ab",
+        "size": 483715576
       }
     }
   }
