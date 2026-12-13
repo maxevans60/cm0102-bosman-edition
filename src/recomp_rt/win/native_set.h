@@ -80,7 +80,7 @@ NFN(00417c10, 2, 1, U32, 0)   /* Date::operator=, thiscall (result, src) */
 NFN(0090cfc0, 1, 0, U32, 2)   /* utils_random, cdecl (range) */
 /* match_eng.cpp (N2 A1, nmatch_eng.c) */
 NFN(006bd760, 0, 1, U32, 0)   /* CM3_MATCH_ENGINE::build_action_order, thiscall (engine) */
-NFN(006c3aa0, 0, 1, U32, 0)   /* CM3_MATCH_ENGINE::update_offside_lines, thiscall (engine) */
+NFN(006c3aa0, 0, 1, U32, 1)   /* CM3_MATCH_ENGINE::update_offside_lines, thiscall (engine); bench_engine.c wraps it */
 NFN(006c4130, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE::get_offside_margin, thiscall (engine; player) */
 /* match_pl.cpp (N2 A1, nmatch_pl.c) */
 NFN(00717410, 0, 1, U32, 0)   /* MATCH_PLAYER::get_position, thiscall (player) */
@@ -90,7 +90,7 @@ NFN(006c6a30, 8, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_best_pass_receiver, this
 NFN(006bce80, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::choose_move_cell, thiscall (engine; player, col, row, flags) */
 NFN(006f9f90, 6, 1, U32, 0)   /* MATCH_PLAYER::is_cell_in_view, thiscall (player; 6 words) */
 NFN(006bc030, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE::choose_marking_target, thiscall (engine; player) */
-NFN(006c30e0, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_nearest_outfield_player, thiscall (engine; 4 words) */
+NFN(006c30e0, 4, 1, U32, 1)   /* CM3_MATCH_ENGINE::find_nearest_outfield_player, thiscall (engine; 4 words); bench_engine.c wraps it */
 NFN(006c3950, 4, 1, F64, 0)   /* CM3_MATCH_ENGINE::min_outfield_distance_to_cell, thiscall (engine; 4 words) */
 NFN(006c3a00, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::count_players_near_cell, thiscall (engine; 4 words) */
 NFN(006c3010, 3, 1, U32, 0)   /* CM3_MATCH_ENGINE::is_closest_teammate_to_cell, thiscall (engine; player, col, row) */

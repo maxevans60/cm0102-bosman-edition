@@ -946,10 +946,6 @@ void a_006c3aa0(void)
     cpu.eax = r;
     cpu.esp = sp + 4u;
 }
-RT_WRAP(006c3aa0, native_006c3aa0)
-{
-    NATIVE_OR(006c3aa0);
-}
 
 /* 0x6c4130 CM3_MATCH_ENGINE::get_offside_margin */
 __attribute__((weak)) const int n_has_006c4130 = 0;
@@ -1057,10 +1053,6 @@ void a_006c30e0(void)
     uint32_t r = n_006c30e0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u));
     cpu.eax = r;
     cpu.esp = sp + 20u;
-}
-RT_WRAP(006c30e0, native_006c30e0)
-{
-    NATIVE_OR(006c30e0);
 }
 
 /* 0x6c3950 CM3_MATCH_ENGINE::min_outfield_distance_to_cell */
@@ -1321,14 +1313,14 @@ const uint8_t native_wrapped[NI_COUNT] = {
     0,
     2,
     0,
+    1,
     0,
     0,
     0,
     0,
     0,
     0,
-    0,
-    0,
+    1,
     0,
     0,
     0,

@@ -465,6 +465,10 @@ static void zone_free(uint32_t a)
     h_set(zone_large[i].addr, 0, zone_large[i].room, MAGIC_FREE);
 }
 
+/* One allocation in the zone (bench_layout.h, rt_bench_engine_alloc): an expanded match engine is larger than the
+ * original's, so it lives outside the heap and every heap address of the game stays the same (Q152). */
+int rt_heap_zone_once;
+
 /* The match arena (win/match_par.c, match days on several cores). In a worker of the per-match seed mode the engine of
  * one match runs with rt_arena_lo set: new blocks come from that match's slot [rt_arena_lo, rt_arena_hi) of the area
  * RT_ARENA_BASE, with the same 16-byte header as the heap, so the addresses do not depend on the worker. A free in the
@@ -546,6 +550,10 @@ static int arena_free(uint32_t a)
 
 uint32_t rt_alloc(uint32_t size)
 {
+    if (rt_heap_zone_once && !rt_heap_bump) {
+        rt_heap_zone_once = 0;
+        return zone_alloc(size);
+    }
     if (rt_arena_lo) return arena_alloc(size);
     if (zone_on()) return zone_alloc(size);
     if (!rt_heap_bump) return list_alloc(size, size);

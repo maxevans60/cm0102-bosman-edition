@@ -126,6 +126,9 @@ CALL_SITES = {
     "button_control": (0x482A6A, 0x544820),
     "job_list": (0x6B0FFF, 0x544820),
     "job_missing": (0x69D09B, 0x544820),          # fix_missing_jobs 0x69d060
+    # Bench of 15, test switch RECOMP_TEST_SUBS_FORCE (win/bench_engine.c): the picks of the computer's substitutions,
+    # match_man_assign_players_to_positions 0x6e2000 from make_substitutions 0x6e1090.
+    "make_subs_picks": (0x6E1415, 0x6E2000),
 }
 
 SITES = {addr: (name, target) for name, (addr, target) in CALL_SITES.items()}

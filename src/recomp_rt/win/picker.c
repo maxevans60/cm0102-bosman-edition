@@ -71,7 +71,9 @@
 #define AGE 0x18u                /* staff: s16 age */
 #define ABILITY 0x05u            /* player data: s16 current ability, 1 to 200 */
 #define SLOTS 11
-#define MAX_SUBS 9               /* the store holds 20 slots */
+/* The store holds 20 slots, 26 with the selection layout of the bench of 15 (bench_layout.h): the subs of
+ * a pick are at most rt_bench_selection_slots() - 11, so 9 in the original layout. */
+#define MAX_SUBS (BENCH_EXPANDED_PLAYERS - SLOTS)
 _Static_assert(SLOTS + MAX_SUBS <= PICK_SLOTS, "a Pick holds the eleven and the subs");
 #define DEFAULT_SUBS 5           /* without a fixture in the next 30 days. Inference: league rules */
 #define FIT 90                   /* condition in % for "most match-fit" */
@@ -80,8 +82,9 @@ _Static_assert(SLOTS + MAX_SUBS <= PICK_SLOTS, "a Pick holds the eleven and the 
 #define KNOWN 0x543280u          /* cdecl (viewer manager, staff, index): 0 when the viewer's screens hide it */
 
 /* The positions of the substitutes. The original draws them at random (0x6dd108); the runtime uses a
- * fixed list: GK, D, M, M, F, then M, D, F, M. */
-static const uint16_t sub_masks[MAX_SUBS] = {0x1, 0x4, 0x10, 0x10, 0x40, 0x10, 0x4, 0x40, 0x10};
+ * fixed list: GK, D, M, M, F, then M, D, F, M, and for a bench over 9 D, M, F, D, M, F. */
+static const uint16_t sub_masks[MAX_SUBS] = {0x1, 0x4, 0x10, 0x10, 0x40, 0x10, 0x4, 0x40, 0x10,
+                                             0x4, 0x10, 0x40, 0x4, 0x10, 0x40};   /* subs 10..15: D, M, F */
 
 /* Position bits of a mask and the rating byte of the player data for each (0x5b7d20, 0x6e2f20):
  * GK, sweeper, D, DM, M, AM, F. Sides: 0x80 left (+0x18), 0x800 right (+0x17), 0x100, 0x200, 0x400
@@ -228,7 +231,8 @@ static int rank_of(int v) { return pick_rank(v); }
 #define W_OUT 1000000LL          /* more than 20 slots x 20 x 20 x 60 */
 #define W_LOW (W_OUT * 21)
 #define W_EMPTY (W_LOW * 21)
-#define COLUMNS (50 + SLOTS)     /* the candidates and one "empty" column per slot */
+#define ROWS (MAX_SUBS > SLOTS ? MAX_SUBS : SLOTS)   /* the slots of one assignment: the eleven or the subs */
+#define COLUMNS (50 + ROWS)      /* the candidates and one "empty" column per slot */
 
 static long long weight(const Candidate *c, int first, uint16_t mask)
 {
@@ -243,7 +247,7 @@ static long long weight(const Candidate *c, int first, uint16_t mask)
  * on the cost -weight (rows <= columns, O(rows^2 x columns)). col_of[r] is the column of row r. */
 static void hungarian(int rows, int cols, long long w[][COLUMNS], int *col_of)
 {
-    long long u[SLOTS + 1] = {0}, v[COLUMNS + 1] = {0}, minv[COLUMNS + 1];
+    long long u[ROWS + 1] = {0}, v[COLUMNS + 1] = {0}, minv[COLUMNS + 1];
     int p[COLUMNS + 1] = {0}, way[COLUMNS + 1] = {0}, used[COLUMNS + 1];
     for (int i = 1; i <= rows; i++) {
         p[0] = i;
@@ -274,8 +278,8 @@ static void hungarian(int rows, int cols, long long w[][COLUMNS], int *col_of)
 static void assign(const Candidate *c, int n, const int *first, const uint16_t *masks, int lo, int hi,
                    int *taken, int *team)
 {
-    long long w[SLOTS][COLUMNS];
-    int rows = 0, row_slot[SLOTS], cols = 0, col_cand[COLUMNS], col_of[SLOTS];
+    long long w[ROWS][COLUMNS];
+    int rows = 0, row_slot[ROWS], cols = 0, col_cand[COLUMNS], col_of[ROWS];
     for (int s = lo; s < hi; s++) row_slot[rows++] = s;
     for (int p = 0; p < n; p++)
         if (!taken[p]) col_cand[cols++] = p;
@@ -301,7 +305,7 @@ static void solve(const Candidate *c, int n, const int *first, const uint16_t *m
 {
     int taken[50] = {0};
     assign(c, n, first, masks, 0, SLOTS, taken, team);
-    assign(c, n, first, masks, SLOTS, slots, taken, team);      /* MAX_SUBS <= SLOTS */
+    assign(c, n, first, masks, SLOTS, slots, taken, team);      /* MAX_SUBS <= ROWS */
 }
 
 /* The best of the 11 slots for a player: the slot of his highest value (score), on a tie the higher fit
@@ -490,7 +494,7 @@ static int compute(uint32_t club, uint32_t team_index, int kind, const uint16_t 
     if ((!tactic && !formation) || kind < 1 || kind > 3) return 0;
     uint32_t fixture = team_index ? 0 : next_fixture(club);
     int subs = fixture ? (int)(rd8(g_mem, fixture + 0x4d) & 0xf) : DEFAULT_SUBS;
-    if (subs > MAX_SUBS) subs = MAX_SUBS;
+    if (subs > (int)rt_bench_selection_slots() - SLOTS) subs = (int)rt_bench_selection_slots() - SLOTS;
     int slots = SLOTS + subs;
     uint16_t masks[SLOTS + MAX_SUBS];
     for (int s = 0; s < slots; s++)

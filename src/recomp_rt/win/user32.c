@@ -32,6 +32,12 @@
 #include <SDL.h>
 #include <stdlib.h>
 #include <strings.h>
+#ifdef _WIN32
+#include <process.h>
+#define getpid _getpid
+#else
+#include <unistd.h>
+#endif
 
 #define WM_KEYDOWN 0x100u
 #define WM_KEYUP 0x101u
@@ -1410,6 +1416,23 @@ uint32_t (*win_random_hook)(uint32_t esp, uint32_t edi, uint32_t result);
 
 /* The game's random function random(n), 0x90cfc0: noted as game work for idle_rest only. The hook (win.h) can
  * replace the result of a call from one place of the game's code; it is NULL in the base game. */
+/* Test log RECOMP_RANDOM_TRACE=<file> (tests/smoke/bench_trace_run.py): each call of the game's random function writes
+ * its caller, its n and its result to <file>.<process id>, so the calls of two runs can be compared one by one. It
+ * only writes the file. */
+static void random_trace(uint32_t esp, uint32_t result)
+{
+    static FILE *trace;
+    static int read_once;
+    if (!read_once) {
+        read_once = 1;
+        const char *v = getenv("RECOMP_RANDOM_TRACE");
+        char name[1100];
+        if (v && *v && snprintf(name, sizeof name, "%s.%lu", v, (unsigned long)getpid()) < (int)sizeof name)
+            trace = fopen(name, "w");
+    }
+    if (trace) fprintf(trace, "%08x %u %u\n", rd32(g_mem, esp), rd32(g_mem, esp + 4), result);
+}
+
 RT_WRAP(0090cfc0, game_random)
 {
     win_game_work();
@@ -1420,6 +1443,7 @@ RT_WRAP(0090cfc0, game_random)
     if (win_random_hook) o_0090cfc0();
     else NATIVE_OR(0090cfc0);
     if (win_random_hook && !rt_unwinding) cpu.eax = win_random_hook(esp, edi, cpu.eax);
+    random_trace(esp, cpu.eax);
     if (native_rand_rec && (native_in_child || !native_ok[NI_0090cfc0] || win_random_hook))   /* the check of native.h: */
         native_rand_log(n, cpu.eax);       /* the parent logs here when 0x90cfc0 is not native or took the recompiled path */
 }

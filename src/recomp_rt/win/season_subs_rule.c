@@ -7,6 +7,9 @@
 
 static int clamp(int n) { return n > SEASON_SUBS_MAX ? SEASON_SUBS_MAX : n; }
 
+int season_subs_bench_max = SEASON_SUBS_MAX;
+static int clamp_bench(int n) { return n > season_subs_bench_max ? season_subs_bench_max : n; }
+
 /* The bit when the season's rows of the file give that count only as "unknown" (or "as the Champions League", with
  * at least one unknown) and found does not hold it: no n/a, not held, description or "see each" row. */
 static int carry_wanted(int season, const char *file, int found, int bit)
@@ -41,7 +44,7 @@ static int rules_counts(int season, const char *file, int *used, int *bench, int
             found |= SEASON_SUBS_USED;
         }
         if (!(found & SEASON_SUBS_BENCH) && r->bench >= 0) {
-            if (bench) *bench = clamp(r->bench);
+            if (bench) *bench = clamp_bench(r->bench);
             if (bench_from) *bench_from = season;
             found |= SEASON_SUBS_BENCH;
         }
@@ -71,7 +74,7 @@ static int rules_counts(int season, const char *file, int *used, int *bench, int
                     if (used) *used = clamp(v);
                     if (used_from) *used_from = y;
                 } else {
-                    if (bench) *bench = clamp(v);
+                    if (bench) *bench = clamp_bench(v);
                     if (bench_from) *bench_from = y;
                 }
                 found |= bit;
@@ -117,4 +120,13 @@ int season_subs_rule_from(int season, const char *file, int *used, int *bench, i
         if (bench_from) *bench_from = bf;
     }
     return found;
+}
+
+uint32_t season_subs_word(uint32_t word, int used, int bench)
+{
+    if (used <= 0 && bench <= 0) return word;
+    uint32_t named = bench > 0 ? (uint32_t)bench & 0xfu : word & 0xfu;
+    uint32_t allowed = used > 0 ? (uint32_t)used & 0xfu : (word >> 4) & 0xfu;
+    if (allowed > named) allowed = named;
+    return (word & ~0xffu) | allowed << 4 | named;
 }

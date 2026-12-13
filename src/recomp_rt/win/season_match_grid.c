@@ -91,7 +91,7 @@ RT_WRAP(006b7f20, match_subs_test)
     if (used > 0 && used <= 9 && fixture >= 0x10000u)
         wr16(g_mem, fixture + 0x4d, (uint16_t)((rd16(g_mem, fixture + 0x4d) & 0xff0fu) | (uint32_t)(used << 4)));
     teamsel_match_enter(rt_arg(1));     /* the quick argument (0x6b4af0), for the test turbo of teamsel.c */
-    o_006b7f20();
+    rt_bench_with_fixture_rows(fixture, o_006b7f20);
     teamsel_match_leave();
 }
 
@@ -117,19 +117,20 @@ static void fill_missing_takers(uint32_t engine)
     for (uint32_t side = 0; side < 2; side++)
         for (uint32_t k = 0; k < 11; k++) {
             if ((int8_t)g_mem[engine + 0x1af + side * 11 + k] != -1) continue;
-            uint32_t marks = engine + 0x8edau, pick = 0;
+            uint32_t marks = engine + rt_bench_engine_marks(), pick = 0;
+            uint32_t stride = rt_bench_engine_rows();
             for (int tries = 0; tries < 2 && !pick; tries++) {
                 Cpu saved = cpu;
                 uint32_t a[3] = {side, 5, marks};
                 cpu.ecx = engine;
                 pick = rt_callback(PICK_TAKER, 3, a);
                 cpu = saved;
-                if (!pick) memset(g_mem + marks + side * 20, 0, 20);
+                if (!pick) memset(g_mem + marks + side * stride, 0, stride);
             }
             if (!pick) continue;
             int8_t slot = (int8_t)g_mem[pick];
             g_mem[engine + 0x1af + side * 11 + k] = (uint8_t)slot;
-            g_mem[marks + side * 20 + (uint32_t)(int)slot] = 1;
+            g_mem[marks + side * stride + (uint32_t)(int)slot] = 1;
         }
 }
 
@@ -178,7 +179,7 @@ RT_WRAP(006be710, shootout_step_log)
             fprintf(stderr, " side %u:", s);
             for (uint32_t k = 0; k < 11; k++) {
                 int idx = (int8_t)g_mem[engine + 0x1af + s * 11 + k];
-                uint32_t pl = engine + 0x4796u + (uint32_t)((int)s * 20 + idx) * 0x1beu;
+                uint32_t pl = rt_bench_match_player(engine, (int32_t)s, idx);
                 fprintf(stderr, " %d", (int8_t)g_mem[pl + 0x2d]);
             }
         }

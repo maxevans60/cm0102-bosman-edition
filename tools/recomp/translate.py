@@ -189,6 +189,7 @@ class FunctionWriter:
                 if a in GUARDS:
                     GUARDS_SEEN.add(a)      # only when the guarded instruction is translated too
                 if a in PATCHES:
+                    self.patch_operands(insn, a)
                     self.patch(body, mark, a)
                 if a in TRUE_WIDTH:
                     if text != "call 0x5e5ad0":
@@ -252,6 +253,17 @@ class FunctionWriter:
         if (insn.mnemonic + " " + insn.op_str).strip() != text:
             raise SystemExit(f"crashguards.py: the instruction at {insn.address:#x} is not {text}")
         self.e(f"if ({test}) {{ {code} }}")
+
+    def patch_operands(self, insn, a):
+        """A patch replaces its constant wherever the translation spells it, so the constant must be one
+        operand only: [esp + 0x14] and the value 0x14 of one instruction would both change (bench_engine.py)."""
+        value = PATCHES[a][0] & 0xFFFFFFFF
+        n = sum(1 for op in insn.operands
+                if (op.type == X.X86_OP_IMM and op.imm & 0xFFFFFFFF == value) or
+                (op.type == X.X86_OP_MEM and op.mem.disp & 0xFFFFFFFF == value))
+        if n > 1:
+            raise SystemExit(f"widescreen.py: the constant {value:#x} of the patch at {a:#x} is in {n} operands; "
+                             "use INSNS")
 
     def patch(self, body, mark, a):
         """Replaces the constant of the instruction at a with its run-time value (widescreen.py)."""

@@ -6,6 +6,7 @@
 
 #include <math.h>
 #include <stdint.h>
+#include "bench_layout.h"
 #include <string.h>
 
 typedef struct {
@@ -33,6 +34,7 @@ static inline uint32_t rd16(const uint8_t *m, uint32_t a) { uint16_t v; memcpy(&
 static inline uint32_t rd8(const uint8_t *m, uint32_t a) { return m[a]; }
 static inline uint64_t rd64(const uint8_t *m, uint32_t a) { uint64_t v; memcpy(&v, m + a, 8); return v; }
 static inline void wr32(uint8_t *m, uint32_t a, uint32_t v) { memcpy(m + a, &v, 4); }
+static inline int rt_readable(uint32_t p) { return p >= 0x10000u && p < 0xfff00000u; }   /* a guest pointer that can be read */
 static inline void wr16(uint8_t *m, uint32_t a, uint32_t v) { uint16_t x = (uint16_t)v; memcpy(m + a, &x, 2); }
 static inline void wr8(uint8_t *m, uint32_t a, uint32_t v) { m[a] = (uint8_t)v; }
 static inline void wr64(uint8_t *m, uint32_t a, uint64_t v) { memcpy(m + a, &v, 8); }
@@ -677,6 +679,10 @@ uint32_t rt_season_text_format(uint32_t original);
  * these. In the base game each gives the original's value. */
 uint32_t rt_club_world_annual(void);
 uint32_t rt_mls_round_flags(uint32_t flags);   /* season_mls.c */
+/* season_kind_subs.c: the counts of the rule options bench_size and substitutes_used in a fixture that no setter makes
+ * (the MLS regular season, a friendly; tools/recomp/bench_friendly.py, season_mls.c). */
+void rt_fixture_subs(uint32_t comp, uint32_t fixture);
+void rt_friendly_fixture_subs(uint32_t friendly, uint32_t fixture);
 uint32_t rt_club_world_step(uint32_t original);
 uint32_t rt_oceania_step(uint32_t original);
 uint32_t rt_club_world_month(uint32_t original);

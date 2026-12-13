@@ -141,6 +141,12 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 
 `RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.
 
+`RECOMP_TEST_BENCH_LAYOUT=engine,screen,selection[,cap=<n>]` turns on the layouts of the bench of 15 for every game, whatever its `bench_size` (`win/bench_game.c`). With the cap at 9 and no fixture naming more, the game is the same as without it (`bench_checks.sh`, step `layout-trace`). `RECOMP_TEST_FIXTURE_BENCH=<n>` (10 up to the cap) makes every new fixture name `n` substitutes. `RECOMP_TEST_BENCH_UI_NAMED=<n>` makes the tactics and squad screens show `n` named substitutes. `RECOMP_TEST_SUBS_FORCE=<n>` makes the computer bring on up to `n` unused substitutes at each call of make_substitutions 0x6e1090. `RECOMP_TEST_EVENTS_OUT=1` makes the named players with events give up their record rows first. These change the game.
+
+`RECOMP_BENCH_ROWS_LOG=1` prints each read of an extension row after a match (`recomp: bench rows: ...`). `RECOMP_BENCH_RECORD_LOG`, `RECOMP_BENCH_ENGINE_LOG`, `RECOMP_BENCH_SELECTION_LOG` and `RECOMP_BENCH_PICK_LOG` print the bench code's steps. `RECOMP_BENCH_RECORD_CHECK=1` compares each record row that the original writes with the C form of it. `RECOMP_RANDOM_TRACE=<file>` writes each call of the random function 0x90cfc0 (caller, n, result) to `<file>.<process id>`. These only print or write files.
+
+`RECOMP_BENCH_CAPACITY_TEST`, `RECOMP_BENCH_ENGINE15_TEST`, `RECOMP_BENCH_RECORD_TEST`, `RECOMP_SUBSTITUTIONS_TEST`, `RECOMP_BENCH_SCREEN_TEST`, `RECOMP_BENCH_SELECTION_TEST`, `RECOMP_BENCH_ENGINE15_WORLD` and `RECOMP_BENCH_SELECTION_PLAY` run the self tests of the bench of 15 (the CTests above, `bench_screen_run.py`, `bench_engine15_run.py`, `bench_selection_play_run.py`) and end the program.
+
 ### Build switches
 
 `-DRECOMP_COVERAGE_BUILD=ON` builds a game with coverage marks, in its own build folder. In that build, `RECOMP_COVERAGE=@/coverage.txt` writes the coverage of each leg. The marks cost 3 to 4% of a day, so other builds have none. The change planner's map comes from this build.
@@ -315,6 +321,24 @@ Saves can now be up to 4 GB. A save that would be larger stops with a clear mess
 A save holds at most 999 parts. The game keeps a temporary file for each season, so the temporary files of one type go into one merged part. `tests/seasons/save_parts_run.py fill` adds temporary files until a save holds 990 and 999 parts, then saves and loads twice. Each save must hold at most 200 parts and every added file. `tests/seasons/save_parts_run.py old` loads a save of 0.6.0, 0.6.1 or an earlier 0.6.2 build, saves and loads twice, and checks that every temporary file of the old save is still there. These checks run at the merge of a save change.
 
 Every game keeps the club records history and the fixtures of the last 50 seasons (open item 192), so a game with all nations stays below 4 GB to 2300. `tests/seasons/history_trim_run.py` loads a Tier A save of July 2061 and plays one season. Each club's list must then hold at most 50 seasons in order, the history file may grow only for clubs with fewer than 50, the Club History list of every club must build, and the save must hold the fixtures of the last 50 years and no older ones. The check runs at the merge of a change to these files. The same-save run `history-keep-all` turns the trim off.
+
+## Bench of 15
+
+The rule options `bench_size` and `substitutes_used` (Rules tab) let a side name up to 15 substitutes and bring on up to 15. Off, a game is the original's. A game with `bench_size` above 9 runs with the three expanded layouts of `src/recomp_rt/bench_layout.h` (`win/bench_game.c`). A match record keeps 20 rows a side, so the named players past them go to extension rows (rows 20 to 25), and every reader of a played match walks them (`docs/specs/2026-12-13-bench-15-spec.md`).
+
+The CTests are `bench_storage`, `bench_engine15`, `bench_record` and `substitutions` (the counts that each fixture setter and the friendly hook write for every pair of values). They run on each change.
+
+The gate is `tests/smoke/bench_checks.sh BUILD GAME SAVE REFERENCE`, with a build without the bench of 15 as the reference. It runs at each change of the bench code and before a release. Among its steps:
+- `same-save`: with both rule options off, the save equals the reference program's.
+- `layout-trace`: the same new game with the layouts off and on (`RECOMP_TEST_BENCH_LAYOUT`) makes the same calls of the random function, call for call, in 8 days (both with `RECOMP_NATIVE=off`, so that every call goes through the traced wrap).
+- `option-15` and `record-play`: `bench_size = 15` for 14 days, repeatable, with extension rows kept across a save and a load.
+- `subs`: 14 days with both rule options at 15 and `RECOMP_TEST_SUBS_FORCE=5`, so sides bring on 12 or more. Every reader must log a player from an extension row, no reader may take an unused substitute, and both runs must save the same game.
+
+The pass rule is every step ok. `tests/smoke/bench_subs_run.py --mode widescreen` plays the `subs` step in the other mode, and `--days 330` plays a season.
+
+Two checks play a watched match in real time, so they run by hand and stay out of the gate. They load `prematch15s.sav` (`fixtures.py make-prematch --set bench_size=15 --set substitutes_used=15`) and run in widescreen only:
+- `tests/smoke/bench_subs_drag_run.py`: the tactics screen brings on at most 9 a visit and a 10th in the next visit, and the fog of war shows the other side's extension rows.
+- `tests/smoke/bench_events_run.py`: with `RECOMP_TEST_EVENTS_OUT=1`, goals, cards and injuries of players in extension rows show in Match Overview, Latest Scores, Player Ratings and the match report. A seed can play another match from run to run, so the check passes when some seed shows such an event.
 
 ## Screen sweeps and smoke screenshots
 

@@ -100,6 +100,7 @@ enum {
 extern uint8_t native_ok[NI_COUNT];           /* 1: the native function exists and ONLY and SKIP allow it */
 extern uint8_t native_direct[NI_COUNT];       /* 1: c_ calls the native function directly (ok, and column 5 not 1) */
 uint32_t native_index_of(uint32_t addr);       /* NI_COUNT when not in the set */
+void native_hold_bench(int on);   /* native_check.c: 1 runs the match engine and team selection recompiled (bench of 15) */
 
 #define NATIVE_U32 uint32_t
 #define NATIVE_F64 double

@@ -144,10 +144,11 @@ static int by_place(const void *a, const void *b)
 }
 
 /* The selection that the game stores for the club's first team, as staff indices (-1 for none): the
- * record [STORE + 0x601] + club index * 0x91, slots at +2 (0x8968f0, 0x896a90). For the log only. */
+ * record [STORE + 0x601] + club index * the record size (0x91, 0xa9 in the expanded layout of
+ * bench_layout.h), slots at +2 (0x8968f0, 0x896a90). For the log only. */
 static void stored(uint32_t club, int *out)
 {
-    uint32_t record = rd32(g_mem, rd32(g_mem, STORE) + 0x601) + rd32(g_mem, club) * 0x91u;
+    uint32_t record = rd32(g_mem, rd32(g_mem, STORE) + 0x601) + rd32(g_mem, club) * rt_bench_selection_bytes();
     for (int s = 0; s < SLOTS; s++) out[s] = (int32_t)rd32(g_mem, record + 2 + 4 * (uint32_t)s);
 }
 

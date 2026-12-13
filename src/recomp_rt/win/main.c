@@ -16,6 +16,10 @@
 int layout_reads_self_test(void);   /* layout_reads.c (open item 138b) */
 int comp_history_self_test(void);   /* comp_history.c (fault F324) */
 int random_hook_self_test(void);    /* random_hook_test.c (fault F371) */
+int bench_capacity_self_test(void); /* bench_capacity_test.c (bench of 15) */
+int bench_engine15_self_test(void); /* bench_engine15_test.c */
+int bench_record_self_test(void);   /* bench_record_test.c */
+int substitutions_self_test(void);  /* substitutions_test.c */
 #include "host.h"
 #include "season.h"
 #include "season_rules.h"
@@ -187,6 +191,11 @@ int main(int argc, char **argv)
     wr32(g_mem, cpu.esp, RT_RETURN_ADDR);
     if (getenv("RECOMP_QSORT_TEST")) return qsort6_self_test();     /* crt.c */
     if (getenv("RECOMP_LAYOUT_TEST")) return layout_reads_self_test();  /* layout_reads.c */
+    bench_test_layout();                /* RECOMP_TEST_BENCH_LAYOUT (bench_game.c), before any game exists */
+    if (getenv("RECOMP_BENCH_CAPACITY_TEST")) return bench_capacity_self_test();
+    if (getenv("RECOMP_BENCH_ENGINE15_TEST")) return bench_engine15_self_test();
+    if (getenv("RECOMP_BENCH_RECORD_TEST")) return bench_record_self_test();
+    if (getenv("RECOMP_SUBSTITUTIONS_TEST")) return substitutions_self_test();
     if (getenv("RECOMP_COMP_HISTORY_TEST")) return comp_history_self_test();  /* comp_history.c */
     if (getenv("RECOMP_RANDOM_HOOK_TEST")) return random_hook_self_test();  /* random_hook_test.c */
     f_00947a13();

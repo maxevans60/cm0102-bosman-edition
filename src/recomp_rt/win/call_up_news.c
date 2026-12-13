@@ -103,6 +103,8 @@ static int squad_repeats(uint32_t side)
     return n;
 }
 
+static void assign_players(void) { NATIVE_OR(006e2000); }
+
 /* Test switch RECOMP_TEST_REPEAT_PICK=1 (O260 A15 retest): match_man_assign_players_to_positions 0x6e2000, cdecl
  * (players, count, position masks, places, subs, out, ...), called from select_squad, gives a pick of the human
  * manager's club for two more places, the repeat that a short pool makes. Without the switch it is the original. */
@@ -111,9 +113,13 @@ RT_WRAP(006e2000, pick_players)
     static int on = -1;
     if (on < 0) { const char *v = getenv("RECOMP_TEST_REPEAT_PICK"); on = v && *v == '1'; }
     uint32_t from = rd32(g_mem, cpu.esp), out = rt_arg(5), places = rt_arg(3) & 0xffu;
+    uint32_t side = rt_bench_engine_on ? rt_arg(8) : 0, entry_esp = cpu.esp;
     teamsel_scope_enter();              /* the memo of 0x6e2f20 (teamsel.c) */
-    NATIVE_OR(006e2000);                /* the recompiled function or the native one (nteamsel_6e2000.c) */
+    /* The recompiled function or the native one (nteamsel_6e2000.c). With the bench of 15 on, native_hold_bench
+     * (native_check.c) keeps the recompiled one, which bench_engine.py widens to the fixture's rows. */
+    rt_bench_with_fixture_rows(side ? rd32(g_mem, side + 0x37) : 0, assign_players);
     teamsel_scope_leave();
+    if (!rt_unwinding && rt_bench_test_force()) rt_bench_test_force_picks(entry_esp);
     if (rt_unwinding || !on || from != PICK_FROM_SELECT || places < 3) return;
     /* A player of the human manager's club (the manager of the screen's player slot, 0xb74c26 + slot * 0x300 with
      * the slot at 0xb77c7a; club +0x39, else +0x24 as holiday_next.c), so that the item reaches the text writer. */

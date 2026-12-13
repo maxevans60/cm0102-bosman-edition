@@ -525,3 +525,34 @@ void native_run(uint32_t idx, RtFn orig, RtFn adapter)
     check_root(idx, addr, orig, adapter);
 }
 #endif
+
+/* The bench of 15 (bench_layout.h, bench_game.c): an expanded match engine keeps its players in a bank of 28 rows a
+ * side at +0xf640, and tools/recomp/bench_engine.py widens the recompiled match engine, team selection and MATCH_PLAYER
+ * code to it. The native versions of those functions (nmatch_eng.c, nteamsel_*.c) read the original's bank, 20 rows a
+ * side at +0x4796, so while the expanded layout is on, every native function in 0x6b0000..0x720000 runs its recompiled
+ * code. Off, each gets back the state of the start. Called when a game starts or ends, never inside a match. */
+#define BENCH_LO 0x6b0000u
+#define BENCH_HI 0x720000u
+void native_hold_bench(int on)
+{
+    static uint8_t held[NI_COUNT];      /* 1: native_ok was 1 and the hold set it to 0 */
+    static int holding;
+    if (on == holding) return;
+    holding = on;
+    int n = 0;
+    for (uint32_t i = 0; i < NI_COUNT; i++) {
+        if (native_addr[i] < BENCH_LO || native_addr[i] >= BENCH_HI) continue;
+        if (on && native_ok[i]) {
+            held[i] = 1;
+            native_ok[i] = native_direct[i] = 0;
+            n++;
+        } else if (!on && held[i]) {
+            held[i] = 0;
+            native_ok[i] = 1;
+            native_direct[i] = (uint8_t)(native_wrapped[i] != 1);
+            n++;
+        }
+    }
+    if (n) fprintf(stderr, "recomp: native: %d functions of %#x..%#x run %s (bench of 15 %s)\n", n, BENCH_LO, BENCH_HI,
+                   on ? "recompiled" : "native again", on ? "on" : "off");
+}

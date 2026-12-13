@@ -27,6 +27,10 @@
 #include "season_rules.h"
 
 void history_trim_screen_check(void);
+int bench_screen_test_turn(void);
+int bench_selection_test_turn(void);
+int bench_selection_play_test_turn(void);
+int bench_engine15_test_turn(void);
 
 #include <SDL.h>
 #include <stdio.h>
@@ -92,6 +96,14 @@ RT_WRAP(005cde40, human_turn)
     monkey_turn();                 /* RECOMP_MONKEY (monkey.c, speed track H5) */
     nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
     squad_numbers_test_turn();     /* RECOMP_TEST_SQUAD_NUMBERS (squad_numbers.c, issue 140) */
+    int bench_result = bench_screen_test_turn();
+    if (!bench_result) bench_result = bench_selection_test_turn();
+    if (!bench_result) bench_result = bench_selection_play_test_turn();   /* RECOMP_BENCH_SELECTION_PLAY */
+    if (!bench_result) bench_result = bench_engine15_test_turn();   /* RECOMP_BENCH_ENGINE15_WORLD */
+    if (bench_result) {                 /* isolated loaded-world bench constructor test */
+        SDL_Quit();
+        exit(bench_result == 1 ? 0 : 1);
+    }
     release_test_turn();           /* RECOMP_TEST_RELEASE (original_faults.c, issue 132) */
     if (picker_check_turn()) {     /* RECOMP_PICK_CHECK: the dump is written */
         if (rt_on_fatal) rt_on_fatal();

@@ -381,3 +381,50 @@ from setup_years import PATCHES as SETUP_YEAR_PATCHES  # noqa: E402
 
 assert not set(SETUP_YEAR_PATCHES) & (set(INSNS) | set(PATCHES))
 PATCHES.update(SETUP_YEAR_PATCHES)
+# Bench of 15 (bench_layout.h): three guarded layouts, all off in play.
+from bench_storage import PATCHES as BENCH_STORAGE_PATCHES, INSNS as BENCH_INDEX_INSNS  # noqa: E402
+assert not set(BENCH_STORAGE_PATCHES) & set(PATCHES)
+PATCHES.update(BENCH_STORAGE_PATCHES)
+
+assert not set(BENCH_INDEX_INSNS) & set(INSNS)
+INSNS.update(BENCH_INDEX_INSNS)
+
+from bench_engine import PATCHES as BENCH_ENGINE_PATCHES, INSNS as BENCH_ENGINE_INSNS  # noqa: E402
+assert not set(BENCH_ENGINE_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_ENGINE_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_ENGINE_PATCHES)
+INSNS.update(BENCH_ENGINE_INSNS)
+
+from bench_selections import PATCHES as BENCH_SELECTION_PATCHES, INSNS as BENCH_SELECTION_INSNS  # noqa: E402
+assert not set(BENCH_SELECTION_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_SELECTION_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_SELECTION_PATCHES)
+INSNS.update(BENCH_SELECTION_INSNS)
+
+# The screens that draw and pick the bench (bench_ui.py).
+from bench_ui import PATCHES as BENCH_UI_PATCHES, INSNS as BENCH_UI_INSNS  # noqa: E402
+assert not set(BENCH_UI_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_UI_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_UI_PATCHES)
+INSNS.update(BENCH_UI_INSNS)
+
+# The test hook of the assistant's "Pick best team" (bench_pick.py).
+from bench_pick import PATCHES as BENCH_PICK_PATCHES, INSNS as BENCH_PICK_INSNS  # noqa: E402
+assert not set(BENCH_PICK_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_PICK_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_PICK_PATCHES)
+INSNS.update(BENCH_PICK_INSNS)
+
+# The readers of the match record's extension rows (bench_record.py, win/bench_record.c).
+from bench_record import PATCHES as BENCH_RECORD_PATCHES, INSNS as BENCH_RECORD_INSNS  # noqa: E402
+assert not set(BENCH_RECORD_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_RECORD_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_RECORD_PATCHES)
+INSNS.update(BENCH_RECORD_INSNS)
+
+# The player's substitutes and bench options in friendlies (bench_friendly.py, win/season_kind_subs.c).
+from bench_friendly import PATCHES as BENCH_FRIENDLY_PATCHES, INSNS as BENCH_FRIENDLY_INSNS  # noqa: E402
+assert not set(BENCH_FRIENDLY_PATCHES) & (set(PATCHES) | set(INSNS))
+assert not set(BENCH_FRIENDLY_INSNS) & (set(PATCHES) | set(INSNS))
+PATCHES.update(BENCH_FRIENDLY_PATCHES)
+INSNS.update(BENCH_FRIENDLY_INSNS)

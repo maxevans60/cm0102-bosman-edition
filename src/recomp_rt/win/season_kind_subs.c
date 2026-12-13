@@ -12,6 +12,7 @@
  * - The match engine and the team screens read the nibbles: the squad is 11 plus the low nibble (for example
  *   0x459aa8, 0x474e49, 0x6d0f8c, 0x6db9ad, 0x8cf8cf), and CM3_MATCH_ENGINE::init_match 0x6b7fe6..0x6b8015 sets a
  *   nibble above 9 to 9. So a count up to 9 works wherever the original reads them (the Greek cup already names 7).
+ *   In a game with the bench of 15 (bench_game.c) init_match caps both nibbles at 15 instead (bench_engine.py).
  *
  * The kind writes +0x49 and +0x4a of the competition at the start of the four functions, so the original's own
  * packing, including its fixed rounds, does the rest. It acts only in a season game (start year not 2001, or
@@ -23,13 +24,18 @@
  *
  * The kind has no new_game, loaded or season hook: the fixtures of the first season are made inside the game's
  * creation, after the start year is set, and the fixtures of each later season in start_new_season (before hook
- * of this file), so the wraps see every fixture. RECOMP_SEASON_SUBS_LOG=1 prints each change. */
+ * of this file), so the wraps see every fixture. RECOMP_SEASON_SUBS_LOG=1 prints each change.
+ *
+ * The rule options bench_size and substitutes_used (rules_list.h) act after the original and the rules table, in any
+ * game: rule_counts writes them into each new fixture in the four wraps, in a friendly (rt_friendly_fixture_subs) and
+ * in the MLS regular season (rt_fixture_subs). A fixture keeps its counts in the save. */
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
 #include "season_cups.h"
 #include "season_rules.h"
 #include "season_subs_rule.h"
+#include "rules.h"
 #include "season_tie_rules.h"
 
 #include <stdio.h>
@@ -139,6 +145,54 @@ static void apply(uint32_t comp)
     }
 }
 
+/* The counts of the rule options bench_size and substitutes_used, after the original and the rules table, for both
+ * sides: the match engine and team selection read the fixture's word (+0x4d), so it is written when the fixture is
+ * made, not at init_match. With both rule options off the word stays as it is.
+ * Test switch RECOMP_TEST_FIXTURE_BENCH=n (10 to the bench cap of RECOMP_TEST_BENCH_LAYOUT, bench_game.c): every new
+ * fixture names n substitutes, so the expanded layouts play a bench above 9 in a game made without the rule option. */
+static void rule_counts(uint32_t fixture)
+{
+    if (rt_unwinding || !readable(fixture)) return;
+    int bench = rule_value(RULE_BENCH_SIZE), used = rule_value(RULE_SUBSTITUTES_USED);
+    static int test_bench = -1;
+    if (test_bench < 0) {
+        const char *v = getenv("RECOMP_TEST_FIXTURE_BENCH");
+        test_bench = v ? atoi(v) : 0;
+    }
+    if (test_bench > SEASON_SUBS_MAX && test_bench <= rt_bench_cap) bench = test_bench;
+    uint32_t word = rd16(g_mem, fixture + 0x4d), next = season_subs_word(word, used, bench);
+    if (next != word) wr16(g_mem, fixture + 0x4d, next);
+}
+
+/* The MLS regular season: UsaMls::create_season_fixtures 0x9086e0 packs the word itself and calls no setter. The hooks
+ * of tools/recomp/bench_friendly.py before its two calls of add_fixture (0x908c27, 0x908d7a) and season_mls.c
+ * (make_season) call this with the competition and the fixture. */
+void rt_fixture_subs(uint32_t comp, uint32_t fixture)
+{
+    (void)comp;
+    rule_counts(fixture);
+}
+
+/* A friendly calls no setter: Friendly::process_friendly_reply 0x5c5f40 makes every friendly fixture (the game's
+ * pre-season friendlies and tours, international friendlies, a friendly the human arranges or accepts) and writes 0x99
+ * into the low byte of the word itself (0x5c625e..0x5c6272: 9 named, 9 used), then adds the fixture at 0x5c628b.
+ * tools/recomp/bench_friendly.py calls this after that write, with the Friendly object (ebp) and the fixture (edx). A B
+ * or Under 21 match the day before an international friendly copies this word (0x7e6773..0x7e6785). */
+void rt_friendly_fixture_subs(uint32_t friendly, uint32_t fixture)
+{
+    (void)friendly;
+    rule_counts(fixture);
+    if (logging() && !rt_unwinding && readable(fixture)) {
+        /* The clubs at +0x1c and +0x20 (0x5c6218..0x5c6226), the name at club +4; the day and year at +0x2a and
+         * +0x28 (0x5c6232, 0x5c6237). */
+        uint32_t home = rd32(g_mem, fixture + 0x1c), away = rd32(g_mem, fixture + 0x20);
+        fprintf(stderr, "recomp: season subs: friendly %s v %s, day %d of %d, word %04x\n",
+                readable(home) ? win_str(home + 4) : "-", readable(away) ? win_str(away + 4) : "-",
+                (int16_t)rd16(g_mem, fixture + 0x2a), (int16_t)rd16(g_mem, fixture + 0x28),
+                rd16(g_mem, fixture + 0x4d));
+    }
+}
+
 /* RECOMP_SEASON_SUBS_LOG=fixtures: also the packed word of each fixture (bench in bits 0 to 3, used in bits 4 to 7),
  * with the file of the competition that owns the fixture's object (issue 228: tests/seasons/tie_rules_run.py). */
 static void log_fixture(uint32_t comp, uint32_t fixture)
@@ -162,6 +216,7 @@ RT_WRAP(0048f2d0, comp_set_fixture_subs)
     uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
     apply(comp);
     o_0048f2d0();
+    rule_counts(fixture);
     log_fixture(comp, fixture);
 }
 
@@ -172,6 +227,7 @@ RT_WRAP(004124e0, aus_nsl_set_fixture_subs)
     uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
     apply(comp);
     o_004124e0();
+    rule_counts(fixture);
     log_fixture(comp, fixture);
 }
 
@@ -182,6 +238,7 @@ RT_WRAP(005bb100, fra_cup_set_fixture_subs)
     uint32_t comp = cpu.ecx, fixture = rd32(g_mem, cpu.esp + 4);
     apply(comp);
     o_005bb100();
+    rule_counts(fixture);
     log_fixture(comp, fixture);
 }
 
@@ -200,7 +257,11 @@ RT_WRAP(005ea3d0, gre_cup_set_fixture_subs)
         uint32_t w = rd16(g_mem, fixture + 0x4d);
         wr16(g_mem, fixture + 0x4d, (uint16_t)(ko ? (w & 0xff77u) | 0x77u : (w & 0xff37u) | 0x37u));
     }
-    if (!active() || !readable(comp) || !readable(fixture)) return;
+    if (!active() || !readable(comp) || !readable(fixture)) {
+        rule_counts(fixture);
+        log_fixture(comp, fixture);
+        return;
+    }
     const char *file = season_change_file(comp);
     int used = 0, bench = 0;
     int mask = strcmp(file, "?") ? lookup(file, season_of(comp), &used, &bench) : 0;
@@ -211,6 +272,7 @@ RT_WRAP(005ea3d0, gre_cup_set_fixture_subs)
         word = (word & ~0xfu) | (uint32_t)bench;
     if (mask & SEASON_SUBS_USED) word = (word & ~0xf0u) | ((uint32_t)used << 4);
     wr16(g_mem, fixture + 0x4d, word);
+    rule_counts(fixture);
     log_fixture(comp, fixture);
 }
 

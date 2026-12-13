@@ -1263,6 +1263,22 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME comp_history_kept COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(comp_history_kept PROPERTIES WILL_FAIL TRUE ENVIRONMENT
         "RECOMP_COMP_HISTORY_TEST=1;RECOMP_BOX_FIXES=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/comp-history-kept-user")
+    # The bench of 15 (bench_game.c), without a game: the expanded layouts of the match engine, the tactics screen and
+    # the selection store (bench_capacity_test.c), the engine's rows 20 to 27 (bench_engine15_test.c) and the readers of
+    # the match record's extension rows (bench_record_test.c); the counts that a new fixture gets from the rule options
+    # bench_size and substitutes_used, through the original's setters (substitutions_test.c).
+    add_test(NAME bench_storage COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(bench_storage PROPERTIES ENVIRONMENT
+        "RECOMP_BENCH_CAPACITY_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/bench-storage-user")
+    add_test(NAME bench_engine15 COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(bench_engine15 PROPERTIES ENVIRONMENT
+        "RECOMP_BENCH_ENGINE15_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/bench-engine15-user")
+    add_test(NAME bench_record COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(bench_record PROPERTIES ENVIRONMENT
+        "RECOMP_BENCH_RECORD_TEST=1;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/bench-record-user")
+    add_test(NAME substitutions COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
+    set_tests_properties(substitutions PROPERTIES ENVIRONMENT
+        "RECOMP_RULES_TABLE=${CMAKE_BINARY_DIR}/seasons/rules.tsv;RECOMP_SUBSTITUTIONS_TEST=1;RECOMP_SEASON_CODE=off;SDL_VIDEODRIVER=dummy;SDL_AUDIODRIVER=dummy;RECOMP_NO_BOX=1;RECOMP_USER_DIR=${CMAKE_BINARY_DIR}/substitutions-user")
     # The switch knows every group: three named groups give no warning, a name it does not know gives one.
     add_test(NAME layout_reads_names COMMAND cm0102_recomp --game "${CM0102_EXE_DIR}")
     set_tests_properties(layout_reads_names PROPERTIES

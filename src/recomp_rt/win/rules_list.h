@@ -48,5 +48,7 @@
     X(CREATIVITY_MARKING,   60, 4, "creativity_marking_fix",  "off|on", 1, "Creativity and marking fixes") \
     X(FITNESS,              61, 4, "fitness_fix",             "off|on", 1, "More real fitness") \
     X(KEEPERS,              62, 4, "goalkeeper_fix",          "off|on", 1, "Handling and reflexes less linked") \
+    X(BENCH_SIZE,           63, 4, "bench_size",              "off|2|3|4|5|6|7|8|9|10|11|12|13|14|15", 2, "Players on the bench") \
+    X(SUBSTITUTES_USED,     64, 4, "substitutes_used",        "off|2|3|4|5|6|7|8|9|10|11|12|13|14|15", 2, "Substitutes used") \
     X(INFLATION,            70, 5, "inflation",               "off|on", 1, "Inflation") \
     X(FIRST_SEASON_TICKETS, 71, 5, "first_season_tickets",    "off|on", 1, "First-season ticket money")

@@ -3,6 +3,8 @@
 
 Usage:
     python3 tests/fixtures/fixtures.py make <cm0102_recomp> <game folder> [--dir <fixtures folder>] [--all]
+    python3 tests/fixtures/fixtures.py make-prematch <cm0102_recomp> <game folder> [--dir <fixtures folder>] [--seed n]
+        [--set key=value]... [--out <save name>]
     python3 tests/fixtures/fixtures.py play <cm0102_recomp> <game folder> <save name> <steps file> <out folder>
         [--dir <fixtures folder>] [--mode classic|widescreen] [--set key=value]... [--days n]
 
@@ -18,9 +20,21 @@ Season) and is saved as allleagues.sav: Test Smoke, Arsenal, 14.7.01. The load t
 Saves in the folder:
     start.sav     made by "make"
     allleagues.sav  made by "make --all" (tests/smoke/player_search_run.py --big)
-    prematch.sav  Arsenal before the friendly at Basel on Friday 20.7.01, with a bid to answer. It was
-                  made by hand in a test session on 2026-10-15 (no script makes it yet). Put it in the
-                  folder by hand. The match check (tests/smoke/smoke_run.py --match) plays from it.
+    prematch15.sav  made by "make-prematch --set bench_size=15 --out prematch15.sav": Arsenal, Friday 17.8.01,
+                  the day before Arsenal v W.B.A., whose fixture names 15 substitutes
+    prematch.sav  made by "make-prematch": Test Smoke, Arsenal, Monday 16.7.01, before the friendly at
+                  PSV on Friday 20.7.01, with the Barcelona bid for Henry (20.5 million) to answer. The match
+                  check (tests/smoke/smoke_run.py --match) plays from it. The first prematch.sav was made by
+                  hand in a test session on 2026-10-15: the same day and bid, but the friendly was at Basel.
+
+make-prematch [--seed n]: plays a new game with the steps of "make" and -seed PREMATCH_SEED (107): with -seed 1
+Arsenal's first friendly is on 25.7.01 in Korea, and a friendly can be arranged at the earliest 7 days ahead. With
+107 the first one is at PSV on Friday 20.7.01. The steps read the news of 14.7.01, take Continue Game to the
+Henry bid of 16.7.01, let the assistant pick the team and take four players off the bench (PREMATCH_STEPS says
+why), and save with Game Options, Save Game. The save is copied to prematch.sav. It takes about a minute, and
+two makes give the same file.
+With --set lines (written to settings.txt, for example --set bench_size=15) the new game is another game: the steps
+go on holiday, return on Friday 17.8.01 and save there, the day before Arsenal v W.B.A. (LEAGUE_STEPS). --out names the save, for example prematch15.sav (tests/smoke/bench_drag_run.py).
 
 play: copies the save into a new empty user folder, writes settings.txt (the mode and each --set line),
 loads the save with wait steps and then runs the steps of the file. Each line of the file is a script
@@ -60,14 +74,14 @@ LOAD_STEPS = [
 ]
 
 
-def run(program, game, mode, user, steps, env_extra, timeout):
+def run(program, game, mode, user, steps, env_extra, timeout, seed=1):
     home = os.path.join(os.path.dirname(user), "home")
     os.makedirs(home, exist_ok=True)
     env = dict(os.environ, HOME=home, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", RECOMP_NO_BOX="1",
                RECOMP_USER_DIR=user, RECOMP_FIXED_CLOCK="1", RECOMP_SCRIPT="; ".join(steps), **env_extra)
     start = time.time()
     # errors="replace": the game writes Latin-1 names (for example a club name with 0xf3) into its log.
-    r = subprocess.run([program, "--game", game, "-seed", "1"], env=env, capture_output=True, text=True,
+    r = subprocess.run([program, "--game", game, "-seed", str(seed)], env=env, capture_output=True, text=True,
                        errors="replace", timeout=timeout)
     return r, time.time() - start
 
@@ -130,6 +144,99 @@ def make(program, game, folder, all_leagues=False):
     return 0
 
 
+# make-prematch: the steps after the first news screen of the new game (Saturday 14.7.01 AM, positions for
+# 800x600). A Space with unread news shows the next item; with none left it is Continue Game. The game passes
+# Sunday and stops on Monday 16.7.01 at the Barcelona bid for Henry, which blocks Continue Game. A new game has no
+# team picked, so the assistant picks it. Its bench changes for the match check, which plays from the save with
+# -seed 1: Toure is injured by 20.7.01 and Aliadiere has no squad number (the game would stop at the squad numbers
+# screen 0x475520), and without Sidwell and Paulinho the match has the one event that the match steps answer, early
+# in the second half (smoke_run.MATCH_EVENT). The bench keeps Taylor, Stepanovs, Spicer, Wiltord and Cygan. The
+# positions of the four are those of seed 107.
+PREMATCH_SEED = 107
+PREMATCH_STEPS = [
+    "1500 press space",                     # news of 14.7.01: the second item
+    "3500 press space",                     # the third item: no unread news is left
+    "wait continue",
+    "500 press space",                      # Continue Game: the game stops on 16.7.01 at the bid
+    "wait day:16.7.01",
+    "wait news",
+    "3000 click 45 165",                    # manager menu (the manager's name)
+    "wait popup",
+    "1000 click 150 156",                   # Arsenal Squad
+    "wait screen:0x454900",
+    "1500 click 592 135",                   # Assistant
+    "wait popup",
+    "1000 click 545 159",                   # Pick best team: a new game has no team picked
+] + ["%d click 768 482" % (1500 + 500 * i) for i in range(6)] + [      # the scroll bar's down arrow
+    "5000 click 128 256",                   # Toure off the bench (SB3): he is injured by 20.7.01
+    "6000 click 452 459",                   # Aliadiere off the bench (SB8): he has no squad number. A reserve
+    "6300 click 452 324",                   # off the bench leaves the list, so the rows move up: Sidwell (SB6)
+    "6600 click 128 391",                   # and Paulinho (SB9) off; with them the match has no MATCH_EVENT
+    "7500 click 358 573",                   # Back
+    "wait news",
+    "1000 click 45 342",                    # Game Options
+    "3000 click 140 334",                   # Save Game: the suggested name PREMATCH_NAME
+    "5000 click 705 572",                   # Ok
+    "9000 quit",
+]
+PREMATCH_NAME = "Arsenal 2001-07-16.sav"
+
+# make-prematch with --set lines (for example --set bench_size=15, the bench of 15): the rule option changes the new
+# game, so it has no Henry bid. Every new fixture of the game names 15 substitutes, friendlies too (season_kind_subs.c).
+# The save comes the day before the first league match, Arsenal v W.B.A. (Premier Division, Saturday 18.8.01). Holiday until next match stops at each friendly, so the steps let the assistant pick
+# the team, take Go on Holiday (the assistant plays the friendlies), return from the holiday at the first click after
+# 16.8.01 and save with Game Options, Save Game. The holiday passes days in its own loop, so the return comes on
+# 17.8.01 or on the morning of 18.8.01 (seen both), in each case before the match. A save made on holiday loads on
+# holiday, so the runtime's timed save (RECOMP_SAVE_AFTER_DAYS) does not fit here.
+LEAGUE_STEPS = [
+    "2500 click 45 165",                    # manager menu
+    "wait popup",
+    "1000 click 150 156",                   # Arsenal Squad
+    "wait screen:0x454900",
+    "1500 click 592 135",                   # Assistant
+    "wait popup",
+    "1000 click 545 159",                   # Pick best team
+    "3000 click 45 165",                    # manager menu
+    "wait popup",
+    "1000 click 150 427 | 199 474",         # Go on Holiday
+    "wait screen:0x6b2d80",                 # Please Confirm
+    "1000 click 705 572",                   # Yes
+    "wait day:16.8.01 600000",
+    "500 click 45 165",                     # a click on holiday asks: Return from holiday?
+    "wait screen:0x591b70",
+    "1000 click 705 572",                   # Yes
+    "wait continue",                        # the news, or the club's squad screen (0x454900) when the game opens it
+    "2000 click 45 342",                    # Game Options
+    "4000 click 140 334",                   # Save Game: the suggested name "Arsenal <date>.sav"
+    "5000 click 705 572",                   # Ok
+    "9000 quit",
+]
+
+
+def make_prematch(program, game, folder, seed=None, options=(), out="prematch.sav"):
+    seed = PREMATCH_SEED if seed is None else seed
+    os.makedirs(folder, exist_ok=True)
+    steps = [s for s in smoke_run.STEPS if "dump" not in s]
+    steps = steps[:steps.index("wait first-news") + 1] + (LEAGUE_STEPS if options else PREMATCH_STEPS)
+    name = PREMATCH_NAME
+    env = {}
+    with tempfile.TemporaryDirectory(prefix="cm0102-prematch-") as work:
+        user = os.path.join(work, "user")
+        os.makedirs(user)
+        write_settings(user, "classic", list(options))
+        r, took = run(program, game, "classic", user, smoke_run.scaled_steps("classic", work, steps), env, 900, seed)
+        if options:     # the one save of the user folder, "Arsenal 2001-08-17.sav" or "Arsenal 2001-08-18.sav"
+            name = next((f for f in sorted(os.listdir(user)) if f.startswith("Arsenal 2001-08-1")), "no save")
+        save = os.path.join(user, name)
+        if r.returncode != 0 or not os.path.exists(save):
+            print(r.stderr[-2000:])
+            print(f"FAIL: no saved game {name} (code {r.returncode})")
+            return 1
+        shutil.copyfile(save, os.path.join(folder, out))
+    print(f"saved {os.path.join(folder, out)} ({name}) in {took:.0f} s")
+    return 0
+
+
 def play(program, game, folder, name, steps_file, out, mode, options, days):
     save = os.path.join(folder, name)
     if not os.path.exists(save):
@@ -169,11 +276,11 @@ def play(program, game, folder, name, steps_file, out, mode, options, days):
 
 
 def main(argv):
-    if len(argv) < 4 or argv[1] not in ("make", "play"):
+    if len(argv) < 4 or argv[1] not in ("make", "make-prematch", "play"):
         print(__doc__)
         return 2
     args = argv[2:]
-    opts = {"--dir": DEFAULT_DIR, "--mode": "classic", "--days": None}
+    opts = {"--dir": DEFAULT_DIR, "--mode": "classic", "--days": None, "--seed": None, "--out": "prematch.sav"}
     sets = []
     all_leagues = "--all" in args
     args = [a for a in args if a != "--all"]
@@ -193,10 +300,14 @@ def main(argv):
     if opts["--mode"] not in smoke_run.SIZES:
         print(f"unknown mode {opts['--mode']}: use classic or widescreen")
         return 2
-    if argv[1] == "make":
+    if argv[1] in ("make", "make-prematch"):
         if len(rest) != 2:
             print(__doc__)
             return 2
+        if argv[1] == "make-prematch":
+            seed = int(opts["--seed"]) if opts["--seed"] is not None else None
+            return make_prematch(os.path.abspath(rest[0]), os.path.abspath(rest[1]), opts["--dir"], seed, sets,
+                                 opts["--out"])
         return make(os.path.abspath(rest[0]), os.path.abspath(rest[1]), opts["--dir"], all_leagues)
     if len(rest) != 5:
         print(__doc__)

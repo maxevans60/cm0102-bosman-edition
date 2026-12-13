@@ -651,6 +651,9 @@ static int make_season(uint32_t obj)
         uint32_t va[3] = {rd32(g_mem, rec + 0x3d), fx, rd32(g_mem, obj + COMP_VENUE)};
         call_this(F_VENUE, rd32(g_mem, STADIUMS), 3, va);
         if (rt_unwinding) return 0;
+        /* The rule options bench_size and substitutes_used, as at 0x908c1e (bench_friendly.py): this maker packs the
+         * word itself. */
+        rt_fixture_subs(obj, fx);
         uint32_t aa[2] = {fx, 1};
         call_this(F_ADD_FIXTURE, rd32(g_mem, FIXTURES), 2, aa);
         if (rt_unwinding) return 0;

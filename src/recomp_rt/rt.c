@@ -11,6 +11,20 @@
 Cpu cpu;
 Fpu fpu;
 uint8_t *g_mem;
+/* The layouts of the bench of 15 (bench_layout.h): all off, and the original's bench of 9, unless the game that runs
+ * has bench_size above 9 (win/bench_game.c). */
+int rt_bench_engine_on, rt_bench_screen_on, rt_bench_selection_on;
+int rt_bench_cap = 9;
+
+extern int rt_heap_zone_once;   /* heap.c */
+
+/* The size pushed for operator new at the five engine allocations (bench_engine.py). An expanded engine goes to the
+ * zone, so the heap of the game keeps its addresses and its saves stay the same while the bench is at most 9. */
+uint32_t rt_bench_engine_alloc(void)
+{
+    if (rt_bench_engine_on) rt_heap_zone_once = 1;
+    return rt_bench_engine_bytes();
+}
 
 static uint32_t image_base, image_size;
 const uint8_t *rt_exe_data;

@@ -48,7 +48,6 @@ static uint32_t call_cdecl(uint32_t fn, int n, const uint32_t *args)
     return r;
 }
 
-#define PLAYERS 0x4796u          /* match: two sides of 0x22d8 bytes, 20 players of 0x1be bytes each */
 #define FIXTURE 0x4792u          /* match: the fixture */
 #define CLOCK 0x8ed0u            /* match: s16, rises through the match */
 #define WATCHED 16
@@ -87,8 +86,9 @@ RT_WRAP(006d0b60, engine_injured)
     uint32_t match = cpu.ecx;
     int i = options_bool(OPT_PAUSE_MINOR_INJURY) ? watched_at(match) : -1;
     for (uint32_t side = 0; i >= 0 && side < 2; side++)
-        for (uint32_t k = 0; k < 20; k++) {
-            uint32_t p = match + PLAYERS + side * 0x22d8u + k * 0x1beu;
+        for (uint32_t k = 0; k < rt_bench_engine_rows(); k++) {
+            /* The bank moves to the end of an expanded engine, 28 rows a side (bench of 15, bench_layout.h). */
+            uint32_t p = match + rt_bench_engine_bank() + side * rt_bench_side_stride() + k * BENCH_PLAYER_BYTES;
             if ((int8_t)rd8(g_mem, p + 0x19) < 0 || !rd8(g_mem, p + 0x1d) || rd8(g_mem, p + 0x1c)) continue;
             watched[i].wait[side] = 1;
             watched[i].due[side] = 0;
@@ -96,13 +96,13 @@ RT_WRAP(006d0b60, engine_injured)
     o_006d0b60();
 }
 
-/* The steps of the engine, thiscall (match, count): for a watched match, no line waits. */
-RT_WRAP(006b98c0, engine_steps)
+/* The steps of the engine, thiscall (match, count): for a watched match, no line waits. bench_engine.c's wrap of
+ * 0x6b98c0 calls this before the steps. */
+void injury_pause_steps(uint32_t match)
 {
-    int i = watched_at(cpu.ecx);
+    int i = watched_at(match);
     if (i >= 0)
         for (int side = 0; side < 2; side++) watched[i].due[side] = watched[i].wait[side];
-    o_006b98c0();
 }
 
 /* The commentary step wrap (commentary.c), before: the human game record of the match screen's call, else 0. */

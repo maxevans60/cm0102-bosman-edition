@@ -515,6 +515,7 @@ RT_WRAP(0082a9c0, load_game)
     caps_wide_reset();                          /* 0.6.2 slice 12: the season part below gives the caps back */
     if (!season_code_on()) {
         rules_reset();
+        bench_game_start();                     /* every rule option off: the original's layouts (bench_game.c) */
         real_players_reset();
         player_log_reset();
         season_cup_ages_reset();
@@ -528,6 +529,7 @@ RT_WRAP(0082a9c0, load_game)
             editor_box_test();                  /* RECOMP_TEST_EDITOR_BOX (waits.c) */
         } else {                                /* a failed or unwound load: no edited game */
             editor_parts_reset();
+            if (!rt_unwinding) bench_game_end();
         }
         return;
     }
@@ -587,6 +589,7 @@ RT_WRAP(0082a9c0, load_game)
     rules_now = rules;
     if (found) rules_take(&set);
     else rules_reset();
+    bench_game_start();                         /* the layouts of the game's bench_size, before its selection store */
     real_players_take(&real);
     /* Only display data: a damaged part is left out and the game loads. */
     if (!found) player_log_reset();
@@ -619,6 +622,7 @@ RT_WRAP(0082a9c0, load_game)
         editor_box_test();                      /* RECOMP_TEST_EDITOR_BOX (waits.c) */
     } else {                                    /* a failed load: back to the values of a new game */
         editor_parts_reset();
+        bench_game_end();
         rt_season_year = (uint32_t)new_year;
         rules_now = 0;
         rules_reset();
@@ -640,6 +644,7 @@ RT_WRAP(00828110, create_game)
     rules_now = !season_code_on() ? 0 : new_rules < 0 ? options_bool(OPT_CHANGING_RULES) : new_rules;
     if (season_code_on()) rules_new_game(rd32(g_mem, 0xae23a8u) != 0);    /* the nation table */
     else rules_reset();
+    bench_game_start();                         /* the layouts of the game's bench_size, before its selection store */
     real_players_reset();
     player_log_reset();
     season_cup_ages_reset();
@@ -657,6 +662,7 @@ RT_WRAP(00828110, create_game)
         season_change_new_game();
     } else if (!rt_unwinding) {
         rules_reset();                          /* no game was made */
+        bench_game_end();
     }
 }
 
@@ -679,6 +685,7 @@ RT_WRAP(0082ff40, free_game)
     caps_wide_reset();
     editor_parts_reset();
     o_0082ff40();
+    bench_game_end();                           /* after the game's selection store and match records are freed */
 }
 
 #define FIXTURES 0xae2a58u         /* the fixture store: one block per calendar year, +0x1130 s16 year,
