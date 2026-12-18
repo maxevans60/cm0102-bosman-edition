@@ -61,6 +61,14 @@ static const char *const ROWS[][7] = {
     {"2026", "nın", "yı", "ya", "da", "dan", "yla"},
     {"5.", "nin", "yi", "ye", "de", "den", "yle"},          /* the ordinal, beşinci */
     {"Schalke 04", "ün", "ü", "e", "te", "ten", "le"},
+    /* figures with separators: the whole figure is said */
+    {"1,000", "in", "i", "e", "de", "den", "le"},
+    {"1.000", "in", "i", "e", "de", "den", "le"},
+    {"2,000,000", "un", "u", "a", "da", "dan", "la"},
+    {"£14,500,000", "in", "i", "e", "de", "den", "le"},
+    {"Lyn", "in", "i", "e", "de", "den", "le"},            /* y is the only vowel */
+    {"Lille", "in", "i", "e", "de", "den", "le"},
+    {"Le Havre", "ın", "ı", "a", "da", "dan", "la"},
     /* the game's text pass hands over the word with the letter and the space before it */
     {"r United", "ın", "ı", "a", "da", "dan", "la"},
 };

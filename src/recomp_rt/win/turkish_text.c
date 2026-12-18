@@ -87,13 +87,14 @@ static unsigned char vowel(unsigned char c)
 static const char *const RESPELL[][2] = {
     {"arsenal", "arsenel"}, {"bolton", "bolt\x90n"}, {"united", "yunayt\x90" "d"}, {"nice", "nis"},
     {"rennes", "ren"}, {"bordeaux", "bordo"}, {"chelsea", "\xe7" "elsi"}, {"newcastle", "nyukas\x90l"},
+    {"lille", "lil"}, {"havre", "avr"},
     {"kemal", "kemel"}, {"celal", "celel"}, {"bilal", "bilel"},
 };
 
 /* How the number at the end of a word is said: its last spoken word. */
 static const char *number_word(const char *digits, size_t n)
 {
-    static const char *const ones[10] = {"s\x90" "f\x90r", "bir", "iki", "\xfc\xe7", "d\xf6rt", "be\xa4",
+    static const char *const ones[10] = {("s\x90" "f\x90r"), "bir", "iki", "\xfc\xe7", "d\xf6rt", "be\xa4",
                                          "alt\x90", "yedi", "sekiz", "dokuz"};
     static const char *const tens[10] = {"", "on", "yirmi", "otuz", "k\x90rk", "elli", "altm\x90\xa4",
                                          "yetmi\xa4", "seksen", "doksan"};
@@ -134,11 +135,20 @@ static void sound(const char *name, char *out, size_t room)
     size_t digits = n;
     int ordinal = word[n - 1] == '.';
     if (ordinal) digits--;
-    size_t first = digits;
-    while (first && word[first - 1] >= '0' && word[first - 1] <= '9') first--;
-    if (first < digits) {
-        snprintf(out, room, "%s", ordinal ? ordinal_word(word + first, digits - first)
-                                          : number_word(word + first, digits - first));
+    /* The figure at the end, without the separators of its groups of three ("14,500,000"). */
+    char figure[24];
+    size_t first = digits, at = sizeof figure, group = 0;
+    while (first && at) {
+        char c = word[first - 1];
+        if (c >= '0' && c <= '9') { figure[--at] = c; group++; }
+        else if (!((c == ',' || c == '.') && group == 3 && first > 1 && word[first - 2] >= '0' && word[first - 2] <= '9'))
+            break;
+        else group = 0;
+        first--;
+    }
+    if (at < sizeof figure) {
+        snprintf(out, room, "%s", ordinal ? ordinal_word(figure + at, sizeof figure - at)
+                                          : number_word(figure + at, sizeof figure - at));
         return;
     }
 
@@ -151,6 +161,10 @@ static void sound(const char *name, char *out, size_t room)
         vowels += vowel(c) != 0;
     }
     out[k] = 0;
+    /* A y with no other vowel is the vowel of the name ("Lyn"). */
+    if (!vowels)
+        for (size_t i = 0; i < k; i++)
+            if (out[i] == 'y') { out[i] = 'i'; vowels = 1; }
     for (size_t i = 0; i < sizeof RESPELL / sizeof RESPELL[0]; i++)
         if (!strcmp(out, RESPELL[i][0])) { snprintf(out, room, "%s", RESPELL[i][1]); return; }
     /* A final y after a consonant sounds as i ("City", "Derby"). */

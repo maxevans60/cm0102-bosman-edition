@@ -23,7 +23,7 @@
 
 #define FORMATS_MAX 32
 #define FORMAT_ROOM 512
-#define NAME_ROOM 100           /* the word buffer of the text pass of 0x66f4e0 */
+#define NAME_ROOM 256           /* a commentary name has up to 200 bytes (0x6db2d0) */
 #define RESULTS 4               /* a result stays while the next names are formed */
 
 static int state = -1;
@@ -107,6 +107,7 @@ RT_WRAP(006701f0, grammar_modifier)
     enum TrCase c = turkish_on() && text && after ? tr_case(win_str(after)) : TR_NONE;
     if (c == TR_NONE) { o_006701f0(); return; }
 
+    wr8(g_mem, 0xb64804, 0);                /* the first write of 0x6701f0 (0x67021a) */
     static uint32_t results;
     static int next;
     if (!results) results = rt_alloc(RESULTS * NAME_ROOM);
