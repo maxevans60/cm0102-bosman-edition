@@ -4837,6 +4837,36 @@
   {
    "fixed_in": "0.8.12",
    "found": "2026-12-19",
+   "id": "F557",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: a failed database import could block later imports of that database.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F558",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Squads of nations not chosen could run down to a few players. A new option fills them.",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F559",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Referees of nations not chosen never retired.",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
    "id": "F560",
    "issues": [
     286
@@ -4941,7 +4971,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 10,
+   "fixed": 13,
    "release": "0.8.12"
   },
   {
@@ -5394,8 +5424,8 @@
   }
  ],
  "totals": {
-  "fixed": 392,
-  "found": 407,
+  "fixed": 395,
+  "found": 410,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0

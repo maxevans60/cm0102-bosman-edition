@@ -604,12 +604,13 @@ static struct {
     uint64_t at;
 } script_click;
 
-/* A character of the script (the steps of "type") waits until the input poll has run once with the character
+/* A character of the script (the steps of "type") and a key (the step "key") wait until the input poll has run once with the character
  * before it in the game, or SCRIPT_CLICK_LONGEST ms. The window procedure 0x68d630 keeps only the last WM_CHAR
  * (0xb67a24), and the text entry 0x5617c0 takes it at the next input poll, so two characters in one frame lost
  * the first: under load the name "Test Smoke" became "st Sme" (item 154). One loss stays, in the original too:
  * at the start of each poll 0x569610 redraws a blinking widget (the cursor of a text entry every 1000 ms) with
- * 0x55f300, which clears 0xb67a24, so a character that comes in the frame of that redraw is lost. */
+ * 0x55f300, which clears 0xb67a24, so a character that comes in the frame of that redraw is lost. A key is kept
+ * the same way, one in each frame: 18 Backspace steps 50 ms apart under load left "ArTest1.sav" (save_folder_run.py). */
 static struct {
     int on;
     uint32_t sent_at;
@@ -1104,7 +1105,7 @@ static void run_script(void)
         if (!strcmp(s->action, "up") && script_click.on && script_click.polls < SCRIPT_CLICK_POLLS &&
             SDL_GetTicks64() - script_click.at < SCRIPT_CLICK_LONGEST)
             break;
-        if (!strcmp(s->action, "char") && script_char.on && script_char.polls < 1 &&
+        if ((!strcmp(s->action, "char") || !strcmp(s->action, "key")) && script_char.on && script_char.polls < 1 &&
             SDL_GetTicks64() - script_char.at < SCRIPT_CLICK_LONGEST)
             break;
         step_next++;
@@ -1132,11 +1133,12 @@ static void run_script(void)
         } else if (!strcmp(s->action, "rup")) {
             buttons &= ~2;
             post_mouse(WM_RBUTTONUP, s->a, s->b);
-        } else if (!strcmp(s->action, "key")) {
-            post(WM_KEYDOWN, (uint32_t)s->a, 1);
-            post(WM_KEYUP, (uint32_t)s->a, 0xC0000001u);
-        } else if (!strcmp(s->action, "char")) {
-            post(WM_CHAR, (uint32_t)s->a, 1);
+        } else if (!strcmp(s->action, "key") || !strcmp(s->action, "char")) {
+            if (s->action[0] == 'k') {
+                post(WM_KEYDOWN, (uint32_t)s->a, 1);
+                post(WM_KEYUP, (uint32_t)s->a, 0xC0000001u);
+            } else
+                post(WM_CHAR, (uint32_t)s->a, 1);
             script_char.on = 1;
             script_char.sent_at = q_tail;
             script_char.polls = 0;
