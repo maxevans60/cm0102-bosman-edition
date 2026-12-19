@@ -47,6 +47,8 @@ CALL_SITES = {
     # Holiday until next match (#30): the Go on Holiday item create of the left bar build 0x75db00
     # (docs/research/2026-10-15-holiday-next-match-inventory.md, 4a).
     "holiday_item": (0x75F1D4, 0x55F990),
+    # Holiday job filters (issue 299): the call of apply_for_job for a manager on holiday (holiday_next.c).
+    "holiday_apply": (0x69C50B, 0x69CA00),
     # Faster commentary (#31): the Very Fast item create of the speed popup on the match screen 0x718e90,
     # and the speed getter call whose result the build copies into the match (esi) at 0x719c4e.
     "speed_very_fast": (0x719861, 0x55F990),

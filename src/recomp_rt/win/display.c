@@ -11,6 +11,7 @@
  * "display = classic" or "display = widescreen". options.c reads it and writes it when it is missing. The HD mode of
  * 0.4.0 to 0.5.0 (1920x1080) is gone (Max, 2026-10-16): an old "display = hd" line gives widescreen. */
 #include "win.h"
+#include "holiday_rules.h"
 #include "host.h"
 #include "options.h"
 #include "display_scale.h"
@@ -108,6 +109,7 @@ void o_004aeaf0(void);
 
 RT_WRAP(004aeaf0, comp_text)
 {
+    holiday_box_text_before();   /* holiday_next.c: greys lines of "Go on holiday ?" */
     if (rt_screen_w != CLASSIC_W) {
         uint32_t a = cpu.esp + 4;
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_w, CLASSIC_W, 0));

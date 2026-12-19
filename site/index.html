@@ -965,7 +965,7 @@ b, strong { color: var(--ink); }
         <ul>
           <li>Space to continue, <code>space_to_continue = on</code> (or <code>off</code>). The space bar presses Continue Game.</li>
           <li>Shortcut keys, <code>shortcuts = on</code> (or <code>off</code>). Adds keys for Back, for closing a popup, for full screen and N for the next unread news. N does not work for a joiner of a network game.</li>
-          <li>Save folder, <code>save_folder = </code>. The folder for saved games, for example in iCloud Drive. Empty uses the normal folder. Applies at the next start, and old saves do not move.</li>
+          <li>Save folder, <code>save_folder = </code>. For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start.</li>
           <li>Clickable names, <code>clickable_names = on</code> (or <code>off</code>). Click a player or club name to open its profile.</li>
           <li>Faster holidays, <code>faster_days = on</code> (or <code>off</code>). Days pass faster while you are on holiday.</li>
           <li>Save backups, <code>save_backups = on</code> (or <code>off</code>). Keeps the last three copies of each save in the folder backups next to the saves.</li>
@@ -977,6 +977,7 @@ b, strong { color: var(--ink); }
           <li>Hide call-up news, <code>hide_international_news = off</code> (or <code>on</code>). Your players' national team news is not sent, except when one gets a first cap, scores or is man of the match.</li>
           <li>Hide linked players, <code>hide_linked_news = off</code> (or <code>on</code>). Leaves out the news that another club's player is linked with your club. It applies to news from then on.</li>
           <li>Right-click menu, <code>right_click_menu = on</code> (or <code>off</code>). A right-click on a player or staff name opens that person's profile with the Action menu open.</li>
+          <li>Job offer holiday, <code>holiday_job_offer = off</code> (or <code>on</code>). With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club.</li>
         </ul>
         <p>The Network tab:</p>
         <ul>
@@ -1081,6 +1082,8 @@ b, strong { color: var(--ink); }
           <li>Holiday: assistant keeps squad places, <code>holiday_keep_squad = off</code> (or <code>on</code>). On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.</li>
           <li>Holiday: stop for a national squad, <code>holiday_stop_national = off</code> (or <code>on</code>). The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.</li>
           <li>Holiday: loan out loan-listed players, <code>holiday_loan_listed = off</code> (or <code>on</code>). While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.</li>
+          <li>Holiday: job league level, <code>holiday_job_level = off</code> (or <code>8</code>, <code>12</code>, <code>16</code>). The holiday setting Apply for manager position applies only to leagues of this reputation or more, out of 20. The English Second Division has 8.</li>
+          <li>Holiday: job region, <code>holiday_job_region = off</code> (or <code>british-isles</code>, <code>central-europe</code>, <code>southern-europe</code>, <code>eastern-europe</code>, <code>scandinavia</code>, <code>europe</code>, <code>south-america</code>, <code>north-america</code>, <code>central-america</code>, <code>africa</code>, <code>north-africa</code>, <code>middle-east</code>, <code>asia</code>, <code>oceania</code>). The holiday setting Apply for manager position applies only to clubs of this part of the world.</li>
         </ul>
         <!-- options:end -->
         <p>Prints go to the <code>Prints</code> folder as PDF files. To get the old text files, set Print To to File in the game's own options.</p></details>

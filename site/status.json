@@ -4833,6 +4833,18 @@
    "status": "fixed",
    "summary": "Fixed before release: some Spanish and Turkish play-offs could run past the season change, the same fault as F550.",
    "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F560",
+   "issues": [
+    286
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: a load could stop with an error box when the tactics folder was in the new Documents folder.",
+   "version": "0.8.12"
   }
  ],
  "fixed_per_release": [
@@ -4929,7 +4941,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 9,
+   "fixed": 10,
    "release": "0.8.12"
   },
   {
@@ -5382,8 +5394,8 @@
   }
  ],
  "totals": {
-  "fixed": 391,
-  "found": 406,
+  "fixed": 392,
+  "found": 407,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0

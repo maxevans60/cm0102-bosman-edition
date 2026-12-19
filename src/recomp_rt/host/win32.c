@@ -257,6 +257,18 @@ int host_user_dir(char *out, size_t room)
     return (size_t)snprintf(out, room, "%s/cm0102", base) < room;
 }
 
+int host_documents_dir(char *out, size_t room)
+{
+    wchar_t w[MAX_PATH];
+    char base[WPATH];
+    /* CSIDL_PERSONAL follows a redirect, such as OneDrive's Documents. */
+    if (SHGetFolderPathW(NULL, CSIDL_PERSONAL, NULL, 0, w) != S_OK || !from_wide(w, base, sizeof base)) return 0;
+    DWORD a = GetFileAttributesW(w);
+    if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) return 0;
+    for (char *c = base; *c; c++) if (*c == '\\') *c = '/';
+    return (size_t)snprintf(out, room, "%s", base) < room;
+}
+
 int host_home_dir(char *out, size_t room)
 {
     wchar_t w[MAX_PATH];

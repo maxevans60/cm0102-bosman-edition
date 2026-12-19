@@ -155,6 +155,7 @@ int main(int argc, char **argv)
     }
     win_trace = getenv("RECOMP_TRACE") && *getenv("RECOMP_TRACE");
     win_read_settings();
+    win_player_folder_start();           /* issue 286, after settings.txt */
     season_init();                       /* RECOMP_START_SEASON (season.c) */
     season_rules_init(win_game_dir);     /* Seasons/rules.tsv (season_rules.c) */
     season_names_init(win_game_dir);     /* Seasons/names.tsv (season_names.c) */

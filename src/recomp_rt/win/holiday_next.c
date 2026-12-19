@@ -23,16 +23,26 @@
  * In a network game (hosting or joined) the row is not drawn and the date does nothing: a manager who left is on
  * holiday as Away, and that holiday must stay until he comes back.
  *
+ * No club (issue 299, option holiday_job_offer): the item is "Holiday until a job offer". The holiday ends just
+ * before the news of an offer is delivered (MANAGER_MANAGER::post_job_offer_to_human_news 0x6a4f80, its only caller
+ * at 0x68fc68), so that the holiday does not answer it. The box greys every setting but Apply for manager position,
+ * the only one that does something with no club.
+ *
+ * The job filters (rule options holiday_job_level and holiday_job_region): the holiday setting applies for every
+ * vacant club through MANAGER_MANAGER::apply_for_job 0x69ca00 at 0x69c50b. A club outside the filter gets no
+ * application.
+ *
  * The mark is runtime state, not in the saved game: after a load the holiday goes on as in the original.
  * Days on holiday pass as on any holiday. The end changes nothing but the flag, as a click would. */
 #include "win.h"
 #include "rules.h"
+#include "options.h"
 #include "holiday_rules.h"
 
 #include <stdio.h>
 #include <string.h>
 
-extern const uint32_t rt_site_holiday_item;
+extern const uint32_t rt_site_holiday_item, rt_site_holiday_apply;
 
 #define HUMANS 0xb63c98u            /* the human manager object: +0 records, 0xa6ef bytes each */
 #define RECORD_SIZE 0xa6efu
@@ -75,11 +85,19 @@ extern const uint32_t rt_site_holiday_item;
 #define HOLIDAY_ID 0x3ef            /* Go on Holiday */
 #define NEXT_MATCH_ID 0x4b7         /* the new item; the original uses no such id */
 #define SEARCH_DAYS 60
+#define CLUB_NATION 0x53u
+#define CLUB_DIVISION 0x57u
+#define COMP_REPUTATION 0x69u       /* s16, 0 to 20 (club_comp.dat) */
+#define NATION_REGION 0x76u         /* 1 to 14, the groups of the scout drop-down (get_region_name 0x616f20) */
+#define SETTING_ROW_ID 3            /* the lines of "Go on holiday ?" (0x6b3440) */
+#define APPLY_LINE 4                /* the fifth line: Apply for manager position (setting 1) */
+enum { UNTIL_MATCH = 1, UNTIL_OFFER };
 
 static uint32_t item_args[18];
 static uint32_t item_display;
 static int pending;                 /* the confirm of the new item is open */
-static int marked[16];              /* the holiday of this human ends before the next match */
+static int marked[16];              /* UNTIL_MATCH or UNTIL_OFFER: how this human's holiday ends by itself */
+static int box_line = -1;           /* the setting line that the box builds next, when its lines are greyed */
 static int return_pick[16];         /* the date chosen on the open box (0: none) */
 static int return_day[16];          /* the serial day on which the holiday of this human ends (0: none), RULE_HOLIDAY_RETURN_DATE */
 
@@ -154,6 +172,12 @@ static uint32_t club_of(uint32_t manager)
     return club ? club : rd32(g_mem, manager + 0x24);
 }
 
+/* 1 when the item and the box are those of a manager with no club. */
+static int jobless(uint32_t manager)
+{
+    return manager && options_bool(OPT_HOLIDAY_JOB_OFFER) && !club_of(manager);
+}
+
 /* The Go on Holiday item: keep its arguments, before the wrap scales them. */
 int holiday_widget_before(void)
 {
@@ -166,8 +190,13 @@ int holiday_widget_before(void)
 /* After Go on Holiday: the same item below it, with the new text and id. Greyed when it is greyed. */
 void holiday_widget_after(void)
 {
-    static uint32_t text;
-    if (!text) text = rt_alloc_str("Holiday until next match");
+    static uint32_t match_text, offer_text;
+    if (!match_text) match_text = rt_alloc_str("Holiday until next match");
+    uint32_t text = match_text;
+    if (jobless(current_manager())) {       /* allocated only here: with the option off the heap stays as before */
+        if (!offer_text) offer_text = rt_alloc_str("Holiday until a job offer");
+        text = offer_text;
+    }
     uint32_t args[18];
     memcpy(args, item_args, sizeof args);
     args[13] = text;
@@ -208,10 +237,10 @@ RT_WRAP(007615d0, side_bar_input)
             if (hs >= 0) return_pick[hs] = 0;
             uint32_t manager = current_manager();
             uint32_t club = manager ? club_of(manager) : 0;
-            if (!club || next_fixture(club) < 0) {
+            if (!jobless(manager) && (!club || next_fixture(club) < 0)) {
                 message("Your club has no match in the next 60 days.");
             } else {
-                pending = 1;
+                pending = jobless(manager) ? UNTIL_OFFER : UNTIL_MATCH;
                 Cpu saved = cpu;
                 rt_callback(CONFIRM_PUSH, 0, NULL);
                 cpu = saved;
@@ -238,9 +267,10 @@ RT_WRAP(005fd2f0, holiday_set)
         return_pick[slot] = 0;
     }
     if (value && pending) {
-        marked[slot] = 1;
+        marked[slot] = pending;
+        fprintf(stderr, "recomp: holiday until %s for human %d\n", pending == UNTIL_OFFER ? "a job offer" : "next match",
+                slot);
         pending = 0;
-        fprintf(stderr, "recomp: holiday until next match for human %d\n", slot);
     } else if (!value) marked[slot] = 0;
     if (!value) return_day[slot] = 0;
 }
@@ -289,7 +319,9 @@ void o_006b2d80(void);
 /* The build of "Go on holiday ?": the original's build, then the date row under the settings. */
 RT_WRAP(006b2d80, holiday_box_build)
 {
+    box_line = jobless(current_manager()) ? 0 : -1;
     o_006b2d80();
+    box_line = -1;
     if (!rule_on(RULE_HOLIDAY_RETURN_DATE) || net_session_hosting() || net_session_joined()) return;
     int slot = human_slot(0);
     if (slot < 0) return;
@@ -325,6 +357,14 @@ void o_006b3440(void);
 RT_WRAP(006b3440, holiday_box_input)
 {
     int16_t w = (int16_t)rt_arg(0);
+    if (w >= 0 && w < 1200 && jobless(current_manager())) {     /* a greyed line takes no click */
+        uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
+        uint32_t at = display + WIDGETS + (uint32_t)w * WIDGET_SIZE;
+        if ((int16_t)rd16(g_mem, at + 8) == SETTING_ROW_ID && rd32(g_mem, at + 0x48) != APPLY_LINE) {
+            rt_ret_cdecl(REBUILD);
+            return;
+        }
+    }
     if (w >= 0 && w < 1200 && rule_on(RULE_HOLIDAY_RETURN_DATE) && !net_session_hosting() && !net_session_joined()) {
         uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
         uint32_t at = display + WIDGETS + (uint32_t)w * WIDGET_SIZE;
@@ -393,8 +433,74 @@ void holiday_next_turn(void)
     }
     if (!marked[slot]) return;
     uint32_t club = club_of(manager);
+    if (marked[slot] == UNTIL_OFFER) {      /* a club without an offer, such as a network appointment */
+        if (club) holiday_end(manager);
+        return;
+    }
     int next = club ? next_fixture(club) : -1;
     if (next < 0 || next > today + 1) return;
     holiday_end(manager);
     fprintf(stderr, "recomp: holiday ends before the next match (human %d, today %d, match %d)\n", slot, today, next);
+}
+
+/* The text of a setting line of the box, thiscall on a Display (area, x, width, text, font, colour). */
+void holiday_box_text_before(void)
+{
+    if (box_line < 0) return;
+    if (box_line++ == APPLY_LINE) return;
+    Cpu saved = cpu;
+    uint32_t c[4] = {0x48, 0x48, 0x48, 0};     /* darker than a setting that is off */
+    uint32_t grey = rt_callback(COLOUR, 4, c) & 0xffff;
+    cpu = saved;
+    wr32(g_mem, cpu.esp + 4 + 5 * 4, grey);
+}
+
+/* MANAGER_MANAGER::post_job_offer_to_human_news, thiscall (club, manager): the offer of a job. */
+void o_006a4f80(void);
+RT_WRAP(006a4f80, job_offer_to_human)
+{
+    uint32_t manager = rt_arg(1);
+    int slot = manager ? human_slot(manager) : -1;
+    if (slot >= 0 && marked[slot] == UNTIL_OFFER && rd32(g_mem, record(slot) + ON_HOLIDAY)) {
+        Cpu saved = cpu;
+        holiday_end(manager);
+        cpu = saved;
+        fprintf(stderr, "recomp: holiday ends on a job offer (human %d)\n", slot);
+    }
+    o_006a4f80();
+}
+
+static int region_wanted(int word, int region)
+{
+    /* The words of holiday_job_region after off, as region numbers; 0 is all of Europe. */
+    static const int8_t regions[14] = {14, 5, 13, 6, 11, 0, 12, 9, 4, 1, 8, 7, 2, 10};
+    if (word < 1 || word > 14) return 1;
+    int want = regions[word - 1];
+    if (want) return region == want;
+    return region == 5 || region == 6 || region == 11 || region == 13 || region == 14;
+}
+
+/* MANAGER_MANAGER::apply_for_job, thiscall (club, manager). */
+void o_0069ca00(void);
+RT_WRAP(0069ca00, apply_for_job)
+{
+    int level = rule_value(RULE_HOLIDAY_JOB_LEVEL), where = rule_value(RULE_HOLIDAY_JOB_REGION);
+    if ((level || where) && rd32(g_mem, cpu.esp) == rt_site_holiday_apply) {
+        uint32_t club = rt_arg(0), division = rd32(g_mem, club + CLUB_DIVISION), nation = rd32(g_mem, club + CLUB_NATION);
+        int reputation = division ? (int16_t)rd16(g_mem, division + COMP_REPUTATION) : 0;
+        int region = nation ? g_mem[nation + NATION_REGION] : 0;
+        static const int least[4] = {0, 8, 12, 16};
+        int take = reputation >= least[level & 3] && region_wanted(where, region);
+        static int logged;
+        if (logged < 40) {
+            logged++;
+            fprintf(stderr, "recomp: holiday application %s: league reputation %d, region %d\n",
+                    take ? "sent" : "left out", reputation, region);
+        }
+        if (!take) {
+            rt_ret_stdcall(0, 2);
+            return;
+        }
+    }
+    o_0069ca00();
 }

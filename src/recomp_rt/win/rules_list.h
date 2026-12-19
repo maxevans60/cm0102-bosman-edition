@@ -119,4 +119,10 @@
     X(HOLIDAY_NATIONAL,     83, 6, "holiday_stop_national",   "off|on", 1, "Holiday: stop for a national squad", \
       "The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.") \
     X(HOLIDAY_LOAN_LISTED,  84, 6, "holiday_loan_listed",     "off|on", 1, "Holiday: loan out loan-listed players", \
-      "While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.")
+      "While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.") \
+    X(HOLIDAY_JOB_LEVEL,    85, 6, "holiday_job_level",       "off|8|12|16", 1, "Holiday: job league level", \
+      "The holiday setting Apply for manager position applies only to leagues of this reputation or more, out of 20. The English Second Division has 8.") \
+    X(HOLIDAY_JOB_REGION,   86, 6, "holiday_job_region", \
+      "off|british-isles|central-europe|southern-europe|eastern-europe|scandinavia|europe|south-america|north-america|central-america|africa|north-africa|middle-east|asia|oceania", \
+      1, "Holiday: job region", \
+      "The holiday setting Apply for manager position applies only to clubs of this part of the world.")
