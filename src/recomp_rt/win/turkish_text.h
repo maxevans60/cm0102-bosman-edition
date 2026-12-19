@@ -15,6 +15,11 @@ enum TrCase tr_case(const char *marker);
 /* The name (game bytes) with the apostrophe and the suffix of the case. The harmony comes from the last word. */
 void tr_suffix(const char *name, enum TrCase c, char *out, size_t room);
 
+/* Each case marker that is still in a text ("{dat}") becomes the suffix of the word before it, in place; with
+ * no word before it, the marker goes. Other braces stay. The text never gets longer: a marker has 5 bytes, a
+ * suffix with its apostrophe at most 4. */
+void tr_fill_markers(char *s);
+
 /* Upper case in place: the suffix after the last apostrophe by the Turkish rule (i to İ), the name before it
  * by the Turkish rule only when it holds a Turkish letter, so "Liverpool" never gets a dotted capital. */
 void tr_upper(char *s);

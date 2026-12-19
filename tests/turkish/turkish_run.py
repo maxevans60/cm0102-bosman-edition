@@ -11,7 +11,8 @@ RECOMP_TURKISH naming the Turkish formats below. "translated"
 takes the original's path for another language (below). "name" starts a new game, types a manager name with all six
 Turkish letters and dumps the screens that show it. The lines are test text for the proof, not the
 translation. Screens go to <out folder> as .png, the program's log to <out folder>/stderr.txt; each form
-that the suffix step made is a line "recomp: turkish form ..." there.
+that the grammar step made is a line "recomp: turkish form ..." there, and each drawn text with a "{" a line
+"recomp: turkish brace ..."; a brace makes the run fail.
 """
 import os
 import re
@@ -61,12 +62,10 @@ FORMATS = [
 ]
 
 
-# The reject box of record 6854 shows "{dat}" as written: the English format of its field has no grammar marker,
-# so the original calls no grammar step for it (0x66f6ef to 0x66f705).
-#
 # "translated": a French game whose French text of three records of language.ldb is Turkish test text. This is
 # the original's own path for a language (0x66f4e0 with the lookup 0x66fbb0): the layout holds 0x08 where each
-# field goes, and the case marker follows it. Record number: the layout.
+# field goes, and the case marker follows it. Record number: the layout. The field of record 6854 has no grammar
+# marker in its English format, so the format hook puts its suffix on (turkish.c).
 TRANSLATED = {
     6035: "\x08{gen} \x08{dat} teklifi",                     # Negotiate <club> bid for <player>
     6038: "\x08{dat} gelen teklifi görüş",                   # Negotiate transfer bid for <player> ?
@@ -122,7 +121,7 @@ def game_copy(game, work, translated=False):
 
 def match_steps():
     """The match check's steps with screen dumps: the bid screens, then the commentary of both halves."""
-    # The match of a Turkish game is another game than the English one, so the event of MATCH_STEPS is left out.
+    # The match of these settings has no event of MATCH_STEPS, with the switch off too.
     steps = list(smoke_run.MATCH_STEPS_ORIGINAL)
 
     def after(step, more, extra=0):
@@ -199,8 +198,12 @@ def main(argv):
             subprocess.run(["sips", "-s", "format", "png", os.path.join(out, name), "--out",
                             os.path.join(out, name[:-4] + ".png")], capture_output=True)
     forms = re.findall(r"recomp: turkish form (.*)", r.stderr)
-    print(f"code {r.returncode} after {took:.0f} s, {len(forms)} suffix forms, screens in {out}")
-    return 0 if r.returncode == 0 and forms else 1
+    braces = sorted(set(re.findall(r"recomp: turkish brace (.*)", r.stderr)))
+    for text in braces:
+        print("a brace on the screen:", text)
+    print(f"code {r.returncode} after {took:.0f} s, {len(forms)} suffix forms, {len(braces)} texts with a brace,"
+          f" screens in {out}")
+    return 0 if r.returncode == 0 and forms and not braces else 1
 
 
 if __name__ == "__main__":

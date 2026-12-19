@@ -1,6 +1,7 @@
 /* Turkish text rules: suffixes with vowel harmony, casing and the six byte slots (turkish_text.h). */
 #include "turkish_text.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -238,4 +239,31 @@ void tr_upper(char *s)
     for (char *p = s; *p && p != mark; p++) turkish |= is_slot((unsigned char)*p);
     for (char *p = s; *p; p++)
         *p = (char)upper_byte((unsigned char)*p, turkish || (mark && p > mark));
+}
+
+void tr_fill_markers(char *s)
+{
+    for (char *p = s; (p = strchr(p, '{')) != NULL;) {
+        char marker[4] = "";
+        if (strlen(p) >= 5 && p[4] == '}') memcpy(marker, p + 1, 3);
+        enum TrCase c = tr_case(marker);
+        if (c == TR_NONE) { p++; continue; }
+
+        /* The suffix rules read the last word only, and its end. */
+        char *start = p;
+        while (start > s && !strchr(" \n(", start[-1])) start--;
+        if (p - start > 63) start = p - 63;
+        char word[64], formed[72];
+        size_t n = (size_t)(p - start);
+        memcpy(word, start, n);
+        word[n] = 0;
+        int named = 0;      /* a letter or a digit: punctuation alone is an empty field */
+        for (size_t i = 0; i < n; i++)
+            named |= (unsigned char)word[i] >= 0x80 || isalnum((unsigned char)word[i]);
+        tr_suffix(word, named ? c : TR_NONE, formed, sizeof formed);
+        size_t add = strlen(formed) - n;
+        memmove(p + add, p + 5, strlen(p + 5) + 1);
+        memcpy(p, formed + n, add);
+        p += add;
+    }
 }

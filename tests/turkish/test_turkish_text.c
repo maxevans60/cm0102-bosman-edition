@@ -81,8 +81,39 @@ static void upper(const char *in, const char *want)
     check(in, s, want);
 }
 
+/* The markers that no grammar step took: the text before, the text after. */
+static const char *const LEFT[][2] = {
+    {"Thierry Henry{dat} gelen teklif reddedilsin mi?", "Thierry Henry'ye gelen teklif reddedilsin mi?"},
+    {"Barcelona{gen} Henry{dat} teklifi", "Barcelona'nın Henry'ye teklifi"},
+    {"Arsenal{acc} Arsenal{loc} Arsenal{abl} Arsenal{ins}", "Arsenal'i Arsenal'de Arsenal'den Arsenal'le"},
+    {"Lens{loc}\nBeşiktaş{abl}.", "Lens'te\nBeşiktaş'tan."},
+    {"(Liverpool){gen} (Ümit{dat})", "(Liverpool)'un (Ümit'e)"},
+    {"£14,500,000{abl} fazla", "£14,500,000'den fazla"},
+    /* an empty field leaves a marker with no word */
+    {"{dat} gelen teklif", " gelen teklif"},
+    {"Top {abl} geliyor", "Top  geliyor"},
+    {"({gen})\n{ins}", "()\n"},
+    {"- {dat} \"{gen}\"", "-  \"\""},
+    /* other braces stay */
+    {"Arsenal{s} {date} {dat", "Arsenal{s} {date} {dat"},
+    {"Arsenal{dat}{dat}", "Arsenal'e'ye"},
+    {"", ""},
+};
+
 int main(void)
 {
+    for (size_t i = 0; i < sizeof LEFT / sizeof LEFT[0]; i++) {
+        char s[256];
+        tr_from_utf8(s, sizeof s, LEFT[i][0]);
+        tr_fill_markers(s);
+        check(LEFT[i][0], s, LEFT[i][1]);
+    }
+    char longname[200];
+    memset(longname, 'x', 150);
+    strcpy(longname + 150, "Arsenal{dat}");
+    tr_fill_markers(longname);
+    check("long word", longname + 150, "Arsenal'a");     /* one word of 157 letters: its end gives the harmony */
+
     for (size_t i = 0; i < sizeof ROWS / sizeof ROWS[0]; i++)
         for (int c = TR_GEN; c <= TR_INS; c++) {
             char name[128], got[160], want[160];

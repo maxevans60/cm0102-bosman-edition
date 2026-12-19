@@ -11,7 +11,8 @@
  * The byte to code step 0x5e5060 (u16 *out, const char *text). The line draw 0x5e5160 and the text width
  * 0x5e5ad0 both call it, so the slot bytes draw and measure as the Turkish letters.
  *
- * The format call 0x66f4e0 (out, format, ...). Each line of the file is "English format<TAB>Turkish format" in
+ * The format call 0x66f4e0 (out, format, ...). It puts the suffix on each case marker that is left in the
+ * text, and it has test formats: each line of the file is "English format<TAB>Turkish format" in
  * UTF-8, "\n" as two characters; the fields are %s and %d and stay in the order of the English format. */
 #include "win.h"
 #include "turkish.h"
@@ -89,9 +90,9 @@ static int capitals_wanted(uint32_t site, uint32_t sp)
     return c == 'C' || c == 'c';
 }
 
-static void log_form(const char *s)
+static void log_text(const char *what, const char *s)
 {
-    fputs("recomp: turkish form ", stderr);
+    fprintf(stderr, "recomp: turkish %s ", what);
     for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
         unsigned cp = tr_unicode(*p) ? tr_unicode(*p) : *p;
         if (cp < 0x80) fputc((int)cp, stderr);
@@ -115,7 +116,7 @@ RT_WRAP(006701f0, grammar_modifier)
     char formed[NAME_ROOM];
     tr_suffix(win_str(text), c, formed, sizeof formed);
     if (capitals_wanted(rd32(g_mem, cpu.esp), cpu.esp + 4)) tr_upper(formed);
-    log_form(formed);
+    log_text("form", formed);
     memcpy(win_str(out), formed, sizeof formed);
     rt_ret_cdecl(out);
 }
@@ -123,7 +124,11 @@ RT_WRAP(006701f0, grammar_modifier)
 void o_005e5060(void);
 RT_WRAP(005e5060, text_codes)
 {
-    uint32_t out = rt_arg(0);
+    uint32_t out = rt_arg(0), text = rt_arg(1);
+    /* A brace on the screen is a marker that nothing took: the tests look for this line. The width step 0x5e5ad0
+     * also reads raw commentary templates (the call returns to 0x5e5aec), so only the other calls count. */
+    if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec && text && strchr(win_str(text), '{'))
+        log_text("brace", win_str(text));
     o_005e5060();
     if (rt_unwinding || !turkish_on()) return;
     for (uint16_t code; (code = rd16(g_mem, out)) != 0; out += 2)
@@ -149,12 +154,12 @@ static uint32_t field_count(const char *s)
 }
 
 void o_0066f4e0(void);
-RT_WRAP(0066f4e0, format_text)
+static void format_call(void)
 {
-    const char *english = turkish_on() ? win_str(rt_arg(1)) : NULL;
+    const char *english = win_str(rt_arg(1));
     int i = 0;
-    while (english && i < nformats && strcmp(english, formats[i].english)) i++;
-    if (!english || i >= nformats) { o_0066f4e0(); return; }
+    while (i < nformats && strcmp(english, formats[i].english)) i++;
+    if (i >= nformats) { o_0066f4e0(); return; }
 
     /* The Turkish format has its own markers, so the call gets its own argument list: one 0 for each of
      * them, then the fields of the caller. It lies below the caller's stack; the caller pops its own. */
@@ -171,4 +176,14 @@ RT_WRAP(0066f4e0, format_text)
     cpu.esp = frame;
     o_0066f4e0();
     if (!rt_unwinding) cpu.esp = entry + 4;
+}
+
+RT_WRAP(0066f4e0, format_text)
+{
+    if (!turkish_on()) { o_0066f4e0(); return; }
+    uint32_t out = rt_arg(0);
+    format_call();
+    /* A translated layout takes a marker after a field only if the English format of the field has one
+     * (0x66f6ef to 0x66f705). The others are still in the text here. */
+    if (!rt_unwinding && out) tr_fill_markers(win_str(out));
 }
