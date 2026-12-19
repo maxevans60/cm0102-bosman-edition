@@ -135,6 +135,11 @@ SAVE_LETTERS = (["2500 click 45 342", "4500 click 140 334"] + [f"{5000 + 50 * i}
                 + [f"7500 input {typed(LETTERS)}", "8700 dump {d}/save-name.bmp", "9500 click 705 572", "16500 quit"])
 
 
+def loaded_steps(name):
+    """Load the one save and wait for its first news screen. A load that does not finish times out and fails."""
+    return LATER + LOAD[:-1] + ["wait first-news", f"2000 dump {{d}}/{name}.bmp", "2500 quit"]
+
+
 def match_steps():
     """The match check's steps with screen dumps: the bid screens, then the commentary of both halves."""
     steps = list(smoke_run.MATCH_STEPS_ORIGINAL)
@@ -200,11 +205,9 @@ def main(argv):
             ok = ok and LETTERS + ".sav" in names and os.path.getsize(saved) > 0
             if ok:
                 shutil.copyfile(saved, os.path.join(out, "six-letters.sav"))
-                load = LATER + LOAD[:-1]
-                ok = play(program, game, user, out, "load-tr", load + ["3000 dump {d}/load-tr.bmp", "6500 quit"])
+                ok = play(program, game, user, out, "load-tr", loaded_steps("load-tr"))
                 set_language(user, ENGLISH)
-                ok = ok and play(program, game, user, out, "load-en",
-                                 load + ["3000 dump {d}/load-en.bmp", "6500 quit"])
+                ok = ok and play(program, game, user, out, "load-en", loaded_steps("load-en"))
         elif what == "name":
             ok = play(program, game, user, out, "name", LATER + name_steps()[1:])
         else:
