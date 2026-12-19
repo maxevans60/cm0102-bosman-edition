@@ -121,15 +121,19 @@ int fnt_dot(uint8_t *out, FntGlyph base, FntGlyph dotted, FntGlyph plain, int he
         if (y == rows) break;
         end = x;
     }
+    /* In the narrow fonts the two dots touch: a dot is not wider than the letter under it. */
+    int e, f;
+    if (!columns(plain, 0, height, &e, &f)) return 0;
+    if (end - a > f - e) end = a + f - e;
     return stamp(out, base, dotted, top, rows, a, end, (c + d - a - end) / 2, 0, height);
 }
 
-int fnt_dotless(uint8_t *out, FntGlyph g, int height)
+int fnt_dotless(uint8_t *out, FntGlyph g, FntGlyph x, int height)
 {
-    if (!usable(g, height)) return 0;
-    int y = top_row(g, height), a, b;
-    while (y < height && columns(g, y, y + 1, &a, &b)) y++;     /* the dot */
-    if (y >= height || bottom_row(g, height) <= y) return 0;    /* no gap: no dot to take away */
+    if (!usable(g, height) || !usable(x, height)) return 0;
+    /* The dot ends above the small letters. A small font has no blank row under it, so x gives the height. */
+    int y = top_row(x, height);
+    if (y >= height || top_row(g, height) >= y || bottom_row(g, height) < y) return 0;
     memset(out, 0, (size_t)((g.w + 1) / 2 * height));
     memcpy(out + y * ((g.w + 1) / 2), g.px + y * ((g.w + 1) / 2), (size_t)((g.w + 1) / 2 * (height - y)));
     return g.w;

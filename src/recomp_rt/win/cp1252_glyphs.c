@@ -94,7 +94,7 @@ static void make_turkish(int font)
         case 0x8d: c = 'g'; w = fnt_breve(out, glyph(table, 'g'), glyph(table, 0xe5), glyph(table, 'a'),
                                           glyph(table, 0xf4), glyph(table, 'o'), height); break;
         case 0x8f: c = 'I'; w = fnt_dot(out, glyph(table, 'I'), glyph(table, 0xcf), glyph(table, 'I'), height); break;
-        case 0x90: c = 'i'; w = fnt_dotless(out, glyph(table, 'i'), height); break;
+        case 0x90: c = 'i'; w = fnt_dotless(out, glyph(table, 'i'), glyph(table, 'x'), height); break;
         case 0x9d: c = 'S'; w = fnt_cedilla(out, glyph(table, 'S'), glyph(table, 0xc7), glyph(table, 'C'), height); break;
         default:   c = 's'; w = fnt_cedilla(out, glyph(table, 's'), glyph(table, 0xe7), glyph(table, 'c'), height); break;
         }

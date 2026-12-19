@@ -769,7 +769,8 @@ static void load_script(void)
         st.at = at;
         st.part = part;
         if (!strcmp(st.action, "dump") || !strcmp(st.action, "type") || !strcmp(st.action, "press") ||
-            !strcmp(st.action, "shot") || !strcmp(st.action, "wait") || !strcmp(st.action, "mod"))
+            !strcmp(st.action, "shot") || !strcmp(st.action, "wait") || !strcmp(st.action, "mod") ||
+            !strcmp(st.action, "input"))
             sscanf(rest, " %*s %511s %d", st.text, &st.a);
         else sscanf(rest, " %*s %d %d", &st.a, &st.b);
         if (!strcmp(st.action, "wait")) {
@@ -791,6 +792,24 @@ static void load_script(void)
                 c.a = (unsigned char)st.text[i];
                 c.text[0] = 0;
                 steps[step_count++] = c;
+            }
+            continue;
+        }
+        if (!strcmp(st.action, "input")) {
+            /* Test runs only: as "type", but each character (UTF-8) goes in as SDL's text event, the way of the
+             * keyboard, one every 100 ms. */
+            size_t n = strlen(st.text);
+            steps = realloc(steps, sizeof *steps * (size_t)(step_count + (int)n + 2));
+            for (size_t i = 0, k = 0; i < n; k++) {
+                Step c = st;
+                c.at = st.at + 100 * k;
+                snprintf(c.action, sizeof c.action, "textin");
+                size_t len = 1;
+                while (((unsigned char)st.text[i + len] & 0xc0) == 0x80) len++;
+                memset(c.text, 0, sizeof c.text);
+                memcpy(c.text, st.text + i, len < 8 ? len : 7);
+                steps[step_count++] = c;
+                i += len;
             }
             continue;
         }
@@ -1081,7 +1100,7 @@ static void run_script(void)
         if (!strcmp(s->action, "up") && script_click.on && script_click.polls < SCRIPT_CLICK_POLLS &&
             SDL_GetTicks64() - script_click.at < SCRIPT_CLICK_LONGEST)
             break;
-        if (!strcmp(s->action, "char") && script_char.on && script_char.polls < 1 &&
+        if ((!strcmp(s->action, "char") || !strcmp(s->action, "textin")) && script_char.on && script_char.polls < 1 &&
             SDL_GetTicks64() - script_char.at < SCRIPT_CLICK_LONGEST)
             break;
         step_next++;
@@ -1112,6 +1131,17 @@ static void run_script(void)
             post(WM_KEYUP, (uint32_t)s->a, 0xC0000001u);
         } else if (!strcmp(s->action, "char")) {
             post(WM_CHAR, (uint32_t)s->a, 1);
+            script_char.on = 1;
+            script_char.sent_at = q_tail;
+            script_char.polls = 0;
+            script_char.at = SDL_GetTicks64();
+        }
+        else if (!strcmp(s->action, "textin")) {
+            SDL_Event t;
+            memset(&t, 0, sizeof t);
+            t.type = SDL_TEXTINPUT;
+            snprintf(t.text.text, sizeof t.text.text, "%.7s", s->text);
+            handle_event(&t);
             script_char.on = 1;
             script_char.sent_at = q_tail;
             script_char.polls = 0;

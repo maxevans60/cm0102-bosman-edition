@@ -23,8 +23,8 @@ int fnt_mark(uint8_t *out, FntGlyph base, FntGlyph marked, FntGlyph plain, int h
 /* base with one dot above it: the left dot of dotted (I with diaeresis), whose letter without dots is plain. */
 int fnt_dot(uint8_t *out, FntGlyph base, FntGlyph dotted, FntGlyph plain, int height);
 
-/* g without its dot: the dotless i from i. */
-int fnt_dotless(uint8_t *out, FntGlyph g, int height);
+/* g from the top of the small letter x down: the dotless i from i. */
+int fnt_dotless(uint8_t *out, FntGlyph g, FntGlyph x, int height);
 
 /* base with a breve: the lower half of the ring of ringed (a with ring) over plain, at the height of the mark of
  * accented (o with circumflex) over unaccented. */
