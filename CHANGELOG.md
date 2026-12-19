@@ -2,6 +2,11 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.12
+
+- From 2004/05, Wimbledon are called Milton Keynes Dons (MK Dons). This applies to a new game that starts in 2004/05 or later. In a game with changing rules on, it applies at the start of that season, or at the next season for a save that is already later. AFC Wimbledon is already in the database (issue 248).
+- The Long game repair description again says: "Save a copy first. A new game never starts with it on."
+
 ## 0.8.11 (pre-release)
 
 This release adds one rule option for long games. It is off by default.

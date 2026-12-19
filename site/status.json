@@ -1052,7 +1052,7 @@
    ],
    "kind": "game",
    "status": "open",
-   "summary": "The game can close during transfers when an offer or a part exchange player has no club. The cause is not known.",
+   "summary": "Two rare crash sites of the original, in squad filling and the Dutch second tier, have no known path to them.",
    "version": "0.8.0"
   },
   {
@@ -3938,14 +3938,14 @@
    "version": "0.8.0"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-08",
    "id": "F435",
    "issues": [
     132
    ],
    "kind": "game",
-   "status": "open",
+   "status": "fixed",
    "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
    "version": "0.8.2"
   },
@@ -4789,7 +4789,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 32,
+   "fixed": 33,
    "release": "0.8.3"
   },
   {
@@ -5266,9 +5266,9 @@
   }
  ],
  "totals": {
-  "fixed": 381,
+  "fixed": 382,
   "found": 397,
-  "open": 16,
+  "open": 15,
   "test_tool": 54,
   "turbo_only": 0
  },

@@ -65,6 +65,7 @@ extern const SeasonRuleKind season_kind_intl;
 extern const SeasonRuleKind season_kind_ita_serie_c;  /* slice 20b: season_divisions_ita.c */
 extern const SeasonRuleKind season_kind_calendar;     /* gap row 2 of 0.7.2: season_calendar_game.c */
 extern const SeasonRuleKind season_kind_calendar_move;    /* 0.7.4 slice 6: season_calendar_move_game.c */
+extern const SeasonRuleKind season_kind_wimbledon;      /* issue 248: season_wimbledon.c */
 static const SeasonRuleKind season_kind_test;
 static const SeasonRuleKind *const season_rule_kinds[] = {
     &season_kind_league_late,           /* 0.8.10 F542: a late league gets the year of its season, before all others */
@@ -85,6 +86,7 @@ static const SeasonRuleKind *const season_rule_kinds[] = {
     &season_kind_divisions,             /* slice 20: new divisions (season_divisions.c) */
     &season_kind_calendar,              /* gap row 2 of 0.7.2: the Irish calendar move (season_calendar.h) */
     &season_kind_calendar_move,         /* 0.7.4 slice 6: the calendar moves of the rules table */
+    &season_kind_wimbledon,             /* issue 248: Wimbledon becomes Milton Keynes Dons */
     &season_kind_test,                  /* test only: RECOMP_SEASON_CHANGE_TEST=1 (below) */
 };
 #define KIND_COUNT ((int)(sizeof season_rule_kinds / sizeof season_rule_kinds[0]))
