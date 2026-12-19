@@ -177,6 +177,8 @@ static void limits(void)
     CHECK(infl_sum(INFL_FEE, INT32_MIN, 1.0) == INT32_MIN, "the lowest sum");
     CHECK(infl_sum(INFL_WAGE, 250000, w) < INFL_WAGE_CAP, "the highest demand is below the cap");
     CHECK(infl_sum(INFL_WAGE, 500000, w) == INFL_WAGE_CAP, "the wage cap");
+    CHECK(infl_demand_over(1007233, 1.0) == 407233 && infl_demand_over(600000, 1.0) == 0, "the demand cap today");
+    CHECK(infl_demand_over(250000, 4.0) == 100000 && infl_demand_over(100000, 4.0) == 0, "the cap in 2001 pounds");
     CHECK((int64_t)INFL_WAGE_CAP * 100 < INT32_MAX && 50 * 52 * 800000LL < INT32_MAX, "percentages and a year of wages");
     CHECK(infl_sum(INFL_WAGE, 100000, w) < INFL_WAGE_CAP, "a wage of 100,000 is below the cap");
     CHECK(4 * (int64_t)INFL_SUM_CAP < INT32_MAX, "four sums add up in 32 bits");

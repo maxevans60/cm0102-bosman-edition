@@ -175,6 +175,13 @@ RT_WRAP(0085fc50, infl_desired_contract)
     o_0085fc50();
     cpu.eax = (uint32_t)infl_result(mark, INFL_WAGE, (int32_t)cpu.eax);
     infl_close(mark);
+    /* The cap of a demand: the wage +0xc, and the same amount off the worth a week. */
+    int32_t wage = (int32_t)rd32(g_mem, contract + 0xcu);
+    int32_t over = infl_demand_over(wage, infl_depth() ? infl_wage_now() : 1.0);
+    if (over) {
+        wr32(g_mem, contract + 0xcu, (uint32_t)(wage - over));
+        if ((int32_t)cpu.eax > over) cpu.eax -= (uint32_t)over;
+    }
 }
 
 void o_0085e960(void);
