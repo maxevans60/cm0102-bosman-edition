@@ -680,6 +680,26 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
     return 0;
 }
 
+/* A right-click on a name (issue 263): a left click opens the profile, then one more opens its Action menu. */
+static uint64_t menu_at;           /* when the profile was asked for, 0 with nothing to do */
+
+static int right_click_name(int x, int y)
+{
+    if (!keys_name_at(x, y) || !click_for_key(x, y)) return 0;
+    fprintf(stderr, "recomp: right click on a name\n");
+    menu_at = SDL_GetTicks64();
+    return 1;
+}
+
+static void open_name_menu(void)
+{
+    int x, y;
+    if (!menu_at || key_click.on) return;
+    uint64_t took = SDL_GetTicks64() - menu_at;
+    if (took > 3000) menu_at = 0;                       /* the click opened no profile */
+    else if (took >= 300 && keys_action_button(&x, &y) && click_for_key(x, y)) menu_at = 0;
+}
+
 /* Windows virtual keys of SDL keys. */
 static uint32_t virtual_key(SDL_Keycode k)
 {
@@ -928,6 +948,9 @@ static void handle_event(SDL_Event *e)
         }
         uint32_t bit = e->button.button == SDL_BUTTON_LEFT ? 1u : e->button.button == SDL_BUTTON_RIGHT ? 2u : 0u;
         if (!bit) break;
+        static int right_taken;
+        if (bit == 2 && down && right_click_name(e->button.x, e->button.y)) { right_taken = 1; break; }
+        if (bit == 2 && !down && right_taken) { right_taken = 0; break; }
         PressHold *h = &real_press[bit - 1];
         if (h->up_waits) {                     /* a new press: the up of the last one goes first */
             h->up_waits = h->pressed = 0;
@@ -1094,6 +1117,8 @@ static void run_script(void)
             script_click.on = 0;
             buttons &= ~1;
             post_mouse(WM_LBUTTONUP, s->a, s->b);
+        } else if (!strcmp(s->action, "rclick") && right_click_name(s->a, s->b)) {
+            /* the clicks of the menu of the name */
         } else if (!strcmp(s->action, "rclick")) {
             post_mouse(WM_MOUSEMOVE, s->a, s->b);
             buttons |= 2;
@@ -1285,6 +1310,7 @@ void win_poll_events(void)
     if (net_session_quit_overdue()) win_quit_now();
     end_click_for_key();
     release_due_presses();
+    open_name_menu();
     if (win_work_limit != 0xffffffffu) {
         note_taken(now);
         /* The events that the work pump kept, before any later one. */

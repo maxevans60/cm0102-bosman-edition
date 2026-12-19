@@ -157,6 +157,7 @@ uint32_t rt_full_player_search_shown(uint32_t passed)
 
 void o_007af160(void);
 void o_00808690(void);
+void finding_search_screen(void);
 
 #define SCREEN_BUILD 0x808690u                  /* the player search screen (its build function) */
 #define TOP_NODE (0xb74450u + 0x7d4u + 0x0eu)   /* the top node of the screen stack S; [node] is its build */
@@ -192,5 +193,6 @@ RT_WRAP(00808690, search_screen)
     rt_heap_zone = win_heap_zone_time;
     searching++;
     o_00808690();
+    if (!rt_unwinding) finding_search_screen();
     searching--;
 }

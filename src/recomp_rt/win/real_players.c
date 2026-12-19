@@ -165,6 +165,66 @@ int real_players_write(const char *host)
     return bad;
 }
 
+/* Whom a real new player replaces (issue 261), kept after the keys in the save part: u32 "REPL", u32 count, then rows
+ * of u32 staff id and 60 bytes of name (the game's Latin-1, with its end). Bytes of another kind there are left as
+ * they are and no row is kept. */
+#define REPL_MAGIC 0x4c504552u
+#define REPL_HEAD 8u
+#define REPL_ROW 64u
+
+static uint32_t repl_count(void)
+{
+    uint32_t h[2];
+    if (closed.tail_size < REPL_HEAD) return 0;
+    memcpy(h, closed.tail, sizeof h);
+    return h[0] == REPL_MAGIC && h[1] <= (closed.tail_size - REPL_HEAD) / REPL_ROW ? h[1] : 0;
+}
+
+static uint8_t *repl_find(uint32_t id)
+{
+    for (uint32_t i = 0, n = repl_count(); i < n; i++) {
+        uint8_t *row = closed.tail + REPL_HEAD + REPL_ROW * i;
+        if (!memcmp(row, &id, 4)) return row;
+    }
+    return NULL;
+}
+
+/* The staff id goes to another player. */
+void real_players_forget(uint32_t id)
+{
+    uint8_t *row = repl_find(id);
+    if (!row) return;
+    uint32_t n = repl_count() - 1;
+    memmove(row, closed.tail + REPL_HEAD + REPL_ROW * n, REPL_ROW);
+    memcpy(closed.tail + 4, &n, 4);
+    closed.tail_size = REPL_HEAD + REPL_ROW * n;
+}
+
+static void replaced_add(uint32_t id, const char *name)
+{
+    uint32_t n = repl_count(), magic = REPL_MAGIC;
+    if (closed.tail_size && !n && memcmp(closed.tail, &magic, 4)) return;
+    uint8_t *tail = realloc(closed.tail, REPL_HEAD + REPL_ROW * (n + 1));
+    if (!tail) return;
+    closed.tail = tail;
+    uint8_t *row = tail + REPL_HEAD + REPL_ROW * n;
+    memset(row, 0, REPL_ROW);
+    memcpy(row, &id, 4);
+    snprintf((char *)row + 4, REPL_ROW - 4, "%s", name);
+    n++;
+    memcpy(tail, &magic, 4);
+    memcpy(tail + 4, &n, 4);
+    closed.tail_size = REPL_HEAD + REPL_ROW * n;
+}
+
+const char *real_players_replaced(uint32_t id)
+{
+    uint8_t *row = repl_find(id);
+    if (!row) return NULL;
+    row[REPL_ROW - 1] = 0;
+    return (const char *)row + 4;
+}
+
 static void close_player(int i)
 {
     out_now[i] = 1;
@@ -366,8 +426,9 @@ static void clear_training(uint32_t s, uint32_t p)
     if (kept != n) wr32(g_mem, t + 0x6525, kept);
 }
 
-void real_players_enter(uint32_t self, uint32_t s, const RealNew *n)
+void real_players_enter(uint32_t self, uint32_t s, const RealNew *n, const char *replaced)
 {
+    if (replaced[0]) replaced_add(rd32(g_mem, s), replaced);
     const RealPlayer *r = &list[n->list];
     uint32_t p = rd32(g_mem, s + 0x61), nation = rd32(g_mem, NATION_TABLE) + (uint32_t)n->nation * NATION_SIZE;
     int year = (int)rd16(g_mem, GAME_DATE + 2), day = (int16_t)rd16(g_mem, GAME_DATE);

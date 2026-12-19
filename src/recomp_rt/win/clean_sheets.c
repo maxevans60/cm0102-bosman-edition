@@ -19,6 +19,7 @@
  * total 0x7c3060. A cell is formatted as Con (3), so it is blank or "-" when Con is, and its number is replaced. */
 #include "win.h"
 #include "options.h"
+#include "real_players.h"
 #include "player_log.h"
 
 #include <stdio.h>
@@ -198,6 +199,7 @@ RT_WRAP(007c5fe0, stats_archive)
 RT_WRAP(007c6650, stats_reset)
 {
     uint32_t staff = rt_arg(0), data = staff ? rd32(g_mem, staff + 0x61) : 0;
+    if (staff) real_players_forget(rd32(g_mem, staff));
     if (data && player_log_needed()) player_log_forget(rd32(g_mem, data), rd32(g_mem, staff));
     o_007c6650();
 }

@@ -639,3 +639,7 @@ _Avoid_: certainty, score
 **Dossier**:
 The file of facts for one function or global that an agent reads before it names it. Dossiers stay outside the repo.
 _Avoid_: brief (for a dossier), context file
+
+**Shortlist group**:
+The letter A, B or C that a human manager gives a player, to show part of the shortlist. The original has one shortlist and no groups.
+_Avoid_: custom shortlist, list, folder

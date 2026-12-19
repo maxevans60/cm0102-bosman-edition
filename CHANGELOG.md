@@ -19,6 +19,17 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 - `plain_background` (off), on the Graphics tab. A black background takes the place of the pictures behind the screens (issue 246). The game may then play differently from a game with pictures, as it does when the original picks another picture.
 - With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
 - `motm_winning_side` (off), on the Rules tab. Man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
+Finding players.
+
+- Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
+- The Nationality filter of the original already finds players of any nation, by first or second nationality: Filters, General, Nationality, Other. With Full player search on, it also lists players your manager does not know (issue 194).
+- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. Groups are saved with a game that has Changing rules on (issue 195).
+- Scout Squad on another club's screen, and Scout These on the search screen, ask your scouts about all those players at once (issue 265).
+- A right-click on a player or staff name opens the profile with the Action menu open. Right-click menu on the Game tab turns it off (issue 263).
+- `position_fit` (off), on the Squads tab: the foot of the profile rates the five best positions and sides of a player out of 5 (issue 251).
+- `hide_linked_news` (off), on the Game tab: no news that another club's player is linked with your club. It applies to news from then on (issue 264).
+- With Real new players on, the profile of a real new player who joins from now on names the player he replaces (issue 261).
+- The site lists every real new player and the season he arrives (issue 260).
 
 ## 0.8.11 (pre-release)
 

@@ -46,6 +46,7 @@
  * first run the daily fitness update 0x62c680, which draws random numbers and changes the player. During
  * the pick the runtime wraps 0x62c680 and skips it, so the pick only reads what the records hold. A
  * record that no screen has updated today shows the value of its last update. */
+#include "options.h"
 #include "win.h"
 #include "pick_score.h"
 #include "position_keys.h"
@@ -415,6 +416,51 @@ int picker_best_rating(uint32_t viewer, uint32_t staff)
         if (shown > best) best = shown;
     }
     return best;
+}
+
+/* The line at the foot of the profile shows, in place of the position names, a rating out of 5 for each position and side that the player can take
+ * (option position_fit, issue 251). The rating is the best XI value of that place, from the shown attributes only.
+ * tools/recomp/scout_rating.py calls this at 0x875463, where the text of the line is in the buffer 0xde1f64. */
+void rt_profile_fit(uint32_t staff)
+{
+    if (!options_bool(OPT_POSITION_FIT) || !staff || !rd32(g_mem, staff + PLAYER_DATA)) return;
+    if (rd32(g_mem, staff) >= rd32(g_mem, STAFF_COUNT)) return;
+    uint32_t viewer = rd32(g_mem, 0xb74c26u + (uint32_t)(int32_t)(int16_t)rd16(g_mem, 0xb77c7au) * 0x300u);
+    Candidate c = {.staff = staff, .data = rd32(g_mem, staff + PLAYER_DATA)};
+    int was = picking;
+    picking = 1;
+    for (uint32_t k = 1; k <= ATTRIBUTES; k++) c.attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
+    picking = was;
+    uint8_t r[PK_RATINGS];
+    for (int i = 0; i < PK_RATINGS; i++) r[i] = rd8(g_mem, c.data + 0x0f + (uint32_t)i);
+
+    static const char *const names[7] = {"GK", "SW", "D", "DM", "M", "AM", "F"};
+    static const struct { uint16_t bit; int rating; char letter; } sides[3] = {
+        {0x80, PK_LEFT, 'L'}, {0x100, PK_CENTRE, 'C'}, {0x800, PK_RIGHT, 'R'}};
+    struct { char name[8]; int shown; } found[20];
+    int n = 0;
+    for (int i = 0; i < 7; i++) {
+        if (r[i] < ABLE && !((i == 2 || i == 3) && r[PK_WING_BACK] >= ABLE)) continue;
+        for (int k = 0; k < (i < 2 ? 1 : 3) && n < 20; k++) {
+            if (i >= 2 && r[sides[k].rating] < ABLE) continue;
+            uint16_t mask = (uint16_t)(pk_bits[i] | (i < 2 ? 0 : sides[k].bit));
+            int v = value(&c, mask);
+            if (v < 0 || !pick_shown(v)) continue;
+            snprintf(found[n].name, sizeof found[n].name, i < 2 ? "%s" : "%s %c", names[i], sides[k].letter);
+            found[n++].shown = pick_shown(v);
+        }
+    }
+    char *t = (char *)g_mem + 0xde1f64u;
+    size_t len = 0;                                    /* the ratings name the positions themselves */
+    for (int out = 0; out < 5 && n; out++) {           /* the five best: the line has room for no more */
+        int best = 0;
+        for (int i = 1; i < n; i++) if (found[i].shown > found[best].shown) best = i;
+        int halves = (found[best].shown + 1) / 2;       /* as the stars of the Best XI cards */
+        if (len >= 960) break;
+        len += (size_t)snprintf(t + len, 40, "%s%s %d%s", out ? ", " : "Out of 5: ", found[best].name,
+                                halves / 2, halves & 1 ? ".5" : "");
+        found[best] = found[--n];
+    }
 }
 
 /* RECOMP_VIEWS_LOG=1: what the viewer sees of a player: the 31 values (0 hidden) and the game's own answer

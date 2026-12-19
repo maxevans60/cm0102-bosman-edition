@@ -18,7 +18,9 @@ typedef struct {
 RealNew real_players_pick(void);    /* the player who is due now. Writes his names into the name tables */
 void real_players_in_call(int on);  /* around 0x7abac0: the new player gets no club there */
 int real_players_no_club(void);     /* 1 in such a call (0x7ad0e0, 0x7ad590) */
-void real_players_enter(uint32_t self, uint32_t slot, const RealNew *n);    /* after 0x7abac0 made the new player */
+void real_players_enter(uint32_t self, uint32_t slot, const RealNew *n, const char *replaced);    /* after 0x7abac0 made the new player */
+void real_players_forget(uint32_t staff_id);                /* the staff id goes to another player */
+const char *real_players_replaced(uint32_t staff_id);       /* whom this real new player replaces, or NULL */
 /* The test aid RECOMP_REAL_PLAYERS_NOW, after 0x7a65d0. */
 void real_players_test_day(uint32_t self);
 

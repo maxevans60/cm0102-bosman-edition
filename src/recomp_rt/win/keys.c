@@ -20,6 +20,7 @@
  *   0x75dd31..0x75ddaa). The left bar input 0x7615d0 decides what -2 does (0x762c97). */
 #include "win.h"
 #include "news_key.h"
+#include "options.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -173,4 +174,30 @@ int keys_news(int *x, int *y)
         list[i].y2 = (int32_t)rd32(g_mem, w + 0x1c);
     }
     return news_key_pick(waits_polled_build() == NEWS_KEY_NEWS_BUILD, (int32_t)(90u * rt_screen_w / 800u), list, n, x, y);
+}
+
+/* A right-click on a name (issue 263): 1 when a link to a staff profile is at this place. */
+int keys_name_at(int x, int y)
+{
+    uint32_t d = screen_manager();
+    if (!options_bool(OPT_RIGHT_CLICK_MENU) || !d || rd32(g_mem, d) != 0 || keys_typing() || waits_box_open()) return 0;
+    int n = widget_count(d);
+    for (int i = n - 1; i >= 0; i--) {
+        uint32_t w = widget_at(d, i);
+        if (rd16(g_mem, w + 0x08) == 0x7d7u && rd32(g_mem, w + 0x48) && clickable(d, w) &&
+            x >= (int32_t)rd32(g_mem, w + 0x10) && x <= (int32_t)rd32(g_mem, w + 0x18) &&
+            y >= (int32_t)rd32(g_mem, w + 0x14) && y <= (int32_t)rd32(g_mem, w + 0x1c))
+            return 1;
+    }
+    return 0;
+}
+
+/* The Action button of the profile that the right-click opened, at (660,4)-(785,24) of the classic screen: 1 once the
+ * profile is the screen that takes input. */
+int keys_action_button(int *x, int *y)
+{
+    if (waits_polled_build() != 0x870700u) return 0;
+    *x = (int)(720u * rt_screen_w / 800u);
+    *y = (int)(14u * rt_screen_h / 600u);
+    return 1;
 }
