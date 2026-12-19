@@ -9,6 +9,8 @@ RECOMP_DOCUMENTS_DIR stands for the Documents folder, so no run touches the play
     existing  a user folder with a save: nothing changes and Documents stays empty
     refused   a Documents folder that cannot be written: a message, and the files stay in the user folder
     change    Change with Copy: saves, tactic and training files are copied, and the old ones stay
+    keep      Change with Do not copy: the new folder names where the tactic files stay, and they load
+    cancel    Change with Cancel: nothing changes
 """
 import os
 import shutil
@@ -99,16 +101,35 @@ def main(argv):
     os.makedirs(picked)
     shutil.copyfile(start, os.path.join(user, "start.sav"))
     put(os.path.join(user, "tactics", "Mine.tct"))
-    put(os.path.join(user, "training", "Hard"))
+    put(os.path.join(user, "training", "Hard.tsh"))
     env = {"RECOMP_DOCUMENTS_DIR": docs, "RECOMP_PICK_FOLDER": picked, "RECOMP_COPY_FILES": "1"}
     run("change", user, SETUP + BOX_CHANGE, env)
     check(save_folder_of(user) == picked, f"change: save_folder is {save_folder_of(user)!r}")
-    for part in ("start.sav", "tactics/Mine.tct", "training/Hard"):
+    for part in ("start.sav", "tactics/Mine.tct", "training/Hard.tsh"):
         check(os.path.isfile(os.path.join(picked, part)) and os.path.isfile(os.path.join(user, part)),
               f"change: {part} is copied and the old one stays")
     os.unlink(os.path.join(user, "game.cfg"))
     os.unlink(os.path.join(user, "start.sav"))  # the load must find the copy
     run("change-load", user, fixtures.LOAD_STEPS + ["1000 quit"], {})
+
+    for name, answer in (("keep", "0"), ("cancel", "c")):
+        user, docs = setup(name)
+        picked = os.path.join(work, name, "Picked")
+        os.makedirs(picked)
+        shutil.copyfile(start, os.path.join(user, "start.sav"))
+        put(os.path.join(user, "tactics", "Mine.tct"))
+        env = {"RECOMP_DOCUMENTS_DIR": docs, "RECOMP_PICK_FOLDER": picked, "RECOMP_COPY_FILES": answer}
+        run(name, user, SETUP + BOX_CHANGE, env)
+        link = os.path.join(picked, "Bosman Edition files are in.txt")
+        check(not os.path.exists(os.path.join(picked, "tactics")), f"{name}: nothing is copied")
+        if name == "cancel":
+            check(save_folder_of(user) == "" and not os.path.exists(link), "cancel: the folder did not change")
+            continue
+        check(save_folder_of(user) == picked, f"keep: save_folder is {save_folder_of(user)!r}")
+        check(os.path.isfile(link) and open(link).read().split("\n")[0] == user, "keep: the tactic files stay in use")
+        shutil.copyfile(start, os.path.join(picked, "start.sav"))
+        os.unlink(os.path.join(user, "game.cfg"))
+        run("keep-load", user, fixtures.LOAD_STEPS + ["1000 quit"], {})
 
     shutil.rmtree(work, ignore_errors=True)
     return 0 if ok else 1

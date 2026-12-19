@@ -12,7 +12,7 @@ This release adds ways to find players, new options and fixes.
 - `holiday_job_offer` (off), on the Game tab: with no club, the side bar offers Holiday until a job offer. The holiday ends when an offer comes, before the news shows. The holiday box greys the settings that need a club (issue 299).
 - `holiday_job_level` and `holiday_job_region` (both off), on the Rules tab: the holiday setting Apply for manager position applies only to clubs whose league has a reputation of 8, 12 or 16 or more out of 20, or to clubs of one part of the world. A new game takes them (issue 299).
 - A new install keeps your saved games, tactics, training files and databases in the folder `CM 01-02 Bosman Edition` in Documents. If you already have saved games or other files in the old folder, they stay there and the game lists them as before. Settings and temporary files stay out of Documents (issue 286).
-- When you choose another folder with Change at Save folder, the game asks whether to copy your saved games, tactics, training files and databases there. The old files stay. The Save folder row is now at the top of the Game tab (issue 286).
+- When you choose another folder with Change at Save folder, the game asks whether to copy your saved games, tactics, training files and databases there. The old files stay. Do not copy leaves tactics, training files and databases in use where they are. The Save folder row is now at the top of the Game tab (issue 286).
 - Import old files also copies the files of a `training` folder.
 - With Inflation on, players ask for at most £600,000 a week. Before, about 500 players asked about £1,000,000 a week in a 2026/27 game.
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).

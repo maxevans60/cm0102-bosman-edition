@@ -127,6 +127,20 @@ int main(void)
     CHECK(r.databases == 1 && !r.failed);
     snprintf(p, sizeof p, "%s/new/Databases/Old game/staff.dat", root); CHECK(holds(p, "drive"));
     snprintf(p, sizeof p, "%s/new/Databases/Old game/stale.dat", root); CHECK(!holds(p, "stale"));
+    /* A whole database in a .part folder stays: Setup Game lists it, so an import does not delete its files. */
+    snprintf(p, sizeof p, "%s/new/Databases/game2.part", root); host_mkdir(p);
+    for (int i = 0; i < 20; i++) { snprintf(p, sizeof p, "%s/new/Databases/game2.part/%s.dat", root, data[i]); write_file(p, "kept"); }
+    snprintf(p, sizeof p, "%s/other", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/other/game2", root); host_mkdir(p);
+    for (int i = 0; i < 20; i++) { snprintf(p, sizeof p, "%s/other/game2/%s.dat", root, data[i]); write_file(p, "new"); }
+    snprintf(p, sizeof p, "%s/other/training", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/other/training/a.tsh", root); write_file(p, "schedule");
+    snprintf(p, sizeof p, "%s/other/training/notes.txt", root); write_file(p, "private");
+    snprintf(from, sizeof from, "%s/other", root);
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.databases == 1 && r.training == 1 && !r.failed);
+    snprintf(p, sizeof p, "%s/new/Databases/game2.part/staff.dat", root); CHECK(holds(p, "kept"));
+    snprintf(p, sizeof p, "%s/new/Databases/game2 (2)/staff.dat", root); CHECK(holds(p, "new"));
     /* The player's folder (issue 286): what counts as files, the mark, and the copy that writes over nothing. */
     char u[1100], d[1200];
     snprintf(u, sizeof u, "%s/user", root); host_mkdir(u);
@@ -137,7 +151,7 @@ int main(void)
     CHECK(folder_has_files(u));
     snprintf(p, sizeof p, "%s/career.sav", u); write_save(p, "one");
     snprintf(p, sizeof p, "%s/training", u); host_mkdir(p);
-    snprintf(p, sizeof p, "%s/training/hard", u); write_file(p, "run");
+    snprintf(p, sizeof p, "%s/training/hard.tsh", u); write_file(p, "run");
     snprintf(d, sizeof d, "%s/docs/" PLAYER_FOLDER_NAME, root);
     CHECK(folder_has_saves(u));
     CHECK(folder_usable(d) && !folder_marked(d) && !folder_has_files(d));
@@ -151,9 +165,30 @@ int main(void)
     CHECK(holds_save(p, "two"));
     snprintf(p, sizeof p, "%s/career (2).sav", d); CHECK(holds_save(p, "one"));
     snprintf(p, sizeof p, "%s/career.sav", u); CHECK(holds_save(p, "one"));
-    snprintf(p, sizeof p, "%s/training/hard", d); CHECK(holds(p, "run"));
+    snprintf(p, sizeof p, "%s/training/hard.tsh", d); CHECK(holds(p, "run"));
     snprintf(p, sizeof p, "%s/tactics/a.tct", d); CHECK(holds(p, "tac"));
     snprintf(p, sizeof p, "%s/career.sav/x", u); CHECK(!folder_usable(p));
+
+    /* One folder, however it is spelled. */
+    snprintf(p, sizeof p, "%s/", u); CHECK(folder_same(u, p) && !folder_same(u, d));
+    snprintf(p, sizeof p, "%s/nowhere", root); CHECK(!folder_same(u, p));
+    /* "Do not copy": the new folder names where the other files stay. A folder that is gone reads as empty. */
+    char linked[1200], troot[1100], droot[1100];
+    snprintf(linked, sizeof linked, "%s/linked", root);
+    CHECK(!folder_link_read(linked, troot, droot, sizeof troot));
+    snprintf(p, sizeof p, "%s/gone", root);
+    CHECK(folder_link_write(linked, u, p) && folder_link_read(linked, troot, droot, sizeof troot));
+    CHECK(!strcmp(troot, u) && !*droot && !folder_has_library(linked));
+    folder_link_remove(linked);
+    CHECK(!folder_link_read(linked, troot, droot, sizeof troot));
+    /* The saved games of one more folder, added to the counts. */
+    int before = r.saves;
+    snprintf(p, sizeof p, "%s/more", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/more/game folder.sav", root); write_save(p, "three");
+    snprintf(from, sizeof from, "%s/more", root);
+    folder_copy_saves(from, d, NULL, &r);
+    CHECK(r.saves == before + 1);
+    snprintf(p, sizeof p, "%s/game folder.sav", d); CHECK(holds_save(p, "three"));
 
     snprintf(p, sizeof p, "%s/t.zip", root);
     Zip *z = zip_create(p);

@@ -1031,13 +1031,20 @@ static void pick_save_folder(int index)
     }
     char old[1100], docs[1100];
     /* The Documents folder itself would fill with loose files: the game's own folder below it. */
-    if (host_documents_dir(docs, sizeof docs) && !strcmp(dir, docs))
+    if (host_documents_dir(docs, sizeof docs) && folder_same(dir, docs))
         snprintf(dir + strlen(dir), sizeof dir - strlen(dir), "/" PLAYER_FOLDER_NAME);
     if (!folder_usable(dir)) {
         win_tell("Your files", "The game cannot write to that folder. The folder did not change.");
         return;
     }
     snprintf(old, sizeof old, "%s", options_string(OPT_SAVE_FOLDER));
+    if (folder_same(dir, win_save_folder())) {
+        /* No files to copy. A choice of this session that waits for the next start is taken back. */
+        int waits = *old && !folder_same(old, dir);
+        if (waits) options_set(OPT_SAVE_FOLDER, dir);
+        win_tell("Your files", waits ? "The game keeps using this folder." : "The game uses this folder already.");
+        return;
+    }
     int ok = options_set(OPT_SAVE_FOLDER, dir);
     if (!ok) {
         fprintf(stderr, "recomp: option save_folder = %s refused\n", dir);
@@ -1050,8 +1057,12 @@ static void pick_save_folder(int index)
         return;
     }
     failed_row = -1;
+    if (!player_copy_files(dir)) {
+        options_set(OPT_SAVE_FOLDER, old);
+        fprintf(stderr, "recomp: save folder change cancelled, kept %s\n", old);
+        return;
+    }
     snprintf(picked, sizeof picked, "%s", dir);
-    player_copy_files(dir);
     fprintf(stderr, "recomp: option save_folder = %s (%d), from the next start\n", dir, ok);
 }
 

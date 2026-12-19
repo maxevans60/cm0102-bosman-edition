@@ -17,6 +17,7 @@
     <key>LSApplicationCategoryType</key><string>public.app-category.sports-games</string>
     <key>LSMinimumSystemVersion</key><string>11.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSDocumentsFolderUsageDescription</key><string>The game keeps your saved games, tactics, training files and databases in a folder in Documents.</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>

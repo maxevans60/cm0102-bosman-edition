@@ -96,10 +96,24 @@ static const char *save_dir(void)
     return dir;
 }
 
-/* The folder that holds Databases (custom data sets, dbfolders.h): the save folder. */
+/* The folders that a "Do not copy" left in use (folder_link_write), read once from the save folder. */
+static int linked;
+static char link_tactics[1100], link_databases[1100];
+static void link_read(void)
+{
+    static int done;
+    const char *sd = save_dir();
+    if (done) return;
+    done = 1;
+    linked = sd && folder_link_read(sd, link_tactics, link_databases, sizeof link_tactics);
+}
+
+/* The folder that holds Databases (custom data sets, dbfolders.h): the save folder, else the folder that it names. */
 const char *win_databases_root(void)
 {
     const char *sd = save_dir();
+    link_read();
+    if (linked && *link_databases) return link_databases;
     return sd ? sd : win_user_dir;
 }
 
@@ -112,11 +126,14 @@ const char *win_save_folder(void)
 }
 
 /* The folder of the tactic files and of the training files (issue 286): in the save folder when the game set it
- * up as the player's folder, else in the user folder, where an earlier version put them. */
+ * up as the player's folder, else in the user folder, where an earlier version put them. A "Do not copy" keeps
+ * them where they were. */
 static const char *subfolder_root(void)
 {
     static int marked = -1;
     const char *sd = save_dir();
+    link_read();
+    if (linked && *link_tactics) return strcmp(link_tactics, win_user_dir) ? link_tactics : win_user_dir;
     if (marked < 0) marked = sd && folder_marked(sd);
     return marked ? sd : win_user_dir;
 }
@@ -1451,7 +1468,7 @@ static Find *find_open(const char *pattern)
     int game_dir = sd && (HOST_FOLDS_CASE ? !strcasecmp(h, win_game_dir) : !strcmp(h, win_game_dir));
     /* The game looks for its tactics and training folders in the listing of the game folder (issue 286): without
      * this it does not see them, fails to make them again and stops with "utils.cpp 652". */
-    if (game_dir && subfolder_root() == sd) find_add_dir(f, sd, mask, 0, SUBFOLDERS_ONLY);
+    if (game_dir && subfolder_root() != win_user_dir) find_add_dir(f, subfolder_root(), mask, 0, SUBFOLDERS_ONLY);
     find_add_dir(f, u, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);   /* the user folder first: it wins on equal names */
     find_add_dir(f, h, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);
     if (game_dir) find_add_dir(f, sd, mask, 0, SAV_ONLY);       /* the saved games of the save folder */

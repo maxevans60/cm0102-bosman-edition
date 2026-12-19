@@ -33,7 +33,7 @@ typedef struct {
 
 /* Copies the saved games (*.sav), tactic files (*.tct) and database folders below from (four levels) into
  * save_dir, tactics_dir and databases_dir/Databases, and the files of a training folder into the training folder
- * beside tactics_dir. A Data folder counts as a database when it differs from
+ * beside tactics_dir (*.tsh, the training schedules). A Data folder counts as a database when it differs from
  * own_data, the game's own. Never writes over a file. pump (may be NULL) is called between copies. */
 void import_old(const char *from, const char *save_dir, const char *tactics_dir, const char *databases_dir,
                 const char *own_data, void (*pump)(void), Import *out);
@@ -61,6 +61,23 @@ int folder_usable(const char *dir);
 /* A folder with this mark keeps tactics and training files too, not only saved games and databases. */
 int folder_mark(const char *dir);
 int folder_marked(const char *dir);
+
+/* 1 when a and b are one folder, however each path is spelled (case, links, a last slash). Writes a probe file in
+ * a, so a folder that cannot be written is equal to none. */
+int folder_same(const char *a, const char *b);
+
+/* 1 when the folder holds a tactic file, a training file or a database. */
+int folder_has_library(const char *dir);
+
+/* "Do not copy": the saved games go to dir, and the tactics, training files and databases stay where they are. dir
+ * keeps the two folders in a file: tactics_root holds tactics/ and training/, databases_root holds Databases/.
+ * folder_link_read gives 1 when the file is there, and leaves a path empty when its folder is missing. */
+int folder_link_write(const char *dir, const char *tactics_root, const char *databases_root);
+int folder_link_read(const char *dir, char *tactics_root, char *databases_root, size_t room);
+void folder_link_remove(const char *dir);
+
+/* Adds the saved games of from, their backups and printouts to to, and counts in out (which is not cleared). */
+void folder_copy_saves(const char *from, const char *to, void (*pump)(void), Import *out);
 
 /* Copies the saved games, their backups, printouts, tactic and training files and databases into to. Never writes
  * over a file and leaves the old ones where they are. */

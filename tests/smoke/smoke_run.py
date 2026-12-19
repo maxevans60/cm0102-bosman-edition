@@ -953,7 +953,7 @@ BUILD_MARK_PARTS = ("bosman_schema.dat",)
 
 
 # A manager record holds the whole paths of its four folders. The build writes the folders of this computer after a load
-# (F550, player_files.c), an older --ref-build keeps those of the save, so a save made with another game folder differs
+# (F552, player_files.c), an older --ref-build keeps those of the save, so a save made with another game folder differs
 # in these strings. Nothing else of human_manager.dat may differ.
 FOLDER_PATH = re.compile(rb"[A-Za-z]:\\[^\0]{0,250}?\\(tactics|search|training|print)\0")
 
@@ -1047,7 +1047,7 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
                 *(save_files(saves[n])["human_manager.dat"][0] for n in (base, name))):
             differ.remove("human_manager.dat")
             if not differ:
-                print(f"ok    {name}: the save differs from {base} in the folder paths of the managers (F550) and at most the mark of its build")
+                print(f"ok    {name}: the save differs from {base} in the folder paths of the managers (F552) and at most the mark of its build")
                 continue
         if merged and not differ:
             print(f"ok    {name}: the save holds the same files as {base} (merged parts)")

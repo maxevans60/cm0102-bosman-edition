@@ -213,34 +213,52 @@ void player_import(void)
 
 /* ---- the folder that the player chose with Change (issue 286) ---- */
 
-void player_copy_files(const char *to)
+int player_copy_files(const char *to)
 {
-    char tactics[1200], training[1200], msg[900];
+    char tactics[1200], training[1200], databases[1100], msg[900];
     win_player_subfolder("tactics", tactics, sizeof tactics);
     win_player_subfolder("training", training, sizeof training);
+    snprintf(databases, sizeof databases, "%s", win_databases_root());
+    /* RECOMP_COPY_FILES: 1 Copy, 0 Do not copy, c Cancel. Escape and a box that fails are a Cancel. */
+    enum { CANCEL, KEEP, COPY } answer = KEEP;
     const char *test = getenv("RECOMP_COPY_FILES");
-    int copy = test ? *test == '1' : 0;
-    if (!test && !getenv("RECOMP_SCRIPT") && !getenv("RECOMP_NO_BOX")) {
+    if (test) {
+        answer = *test == '1' ? COPY : *test == 'c' ? CANCEL : KEEP;
+    } else if (!getenv("RECOMP_SCRIPT") && !getenv("RECOMP_NO_BOX")) {
         const SDL_MessageBoxButtonData buttons[] = {
-            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Do not copy"},
-            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Copy"},
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, CANCEL, "Cancel"},
+            {0, KEEP, "Do not copy"},
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, COPY, "Copy"},
         };
         const SDL_MessageBoxData box = {SDL_MESSAGEBOX_INFORMATION, win_sdl_window(), "Your files",
             "Copy your saved games, tactics, training files and databases to the new folder?\n\n"
-            "The old files stay where they are. Nothing is written over.", 2, buttons, NULL};
-        int pressed = 0;
-        if (!SDL_ShowMessageBox(&box, &pressed)) copy = pressed == 1;
+            "The old files stay where they are. Nothing is written over.", 3, buttons, NULL};
+        int pressed = CANCEL;
+        answer = !SDL_ShowMessageBox(&box, &pressed) && (pressed == KEEP || pressed == COPY) ? pressed : CANCEL;
     }
-    char here[1100];
-    snprintf(here, sizeof here, "%s", win_save_folder());
-    if (!copy) {
-        /* A folder set up as the player's folder stays one: its tactics and training files move with the choice. */
-        if (folder_marked(here)) folder_mark(to);
-        snprintf(msg, sizeof msg, "The game uses the new folder from the next start. The files in the old folder "
-                                  "stay there.");
+    if (answer == CANCEL) return 0;
+    if (answer == KEEP) {
+        if (folder_marked(to) && folder_has_library(to)) {
+            folder_link_remove(to);     /* an earlier "Do not copy" must not hide the files of this folder */
+            snprintf(msg, sizeof msg, "The game uses the new folder from the next start, with the tactics, training "
+                                      "files and databases that are in it. The old files stay where they are.");
+        } else {
+            char root[1200];
+            snprintf(root, sizeof root, "%.*s", (int)(strlen(tactics) - strlen("/tactics")), tactics);
+            if (!folder_link_write(to, root, databases)) {
+                win_tell("Your files", "The game cannot write to that folder. The folder did not change.");
+                return 0;
+            }
+            snprintf(msg, sizeof msg, "The game lists saved games from the new folder from the next start. It still "
+                                      "reads your tactics, training files and databases where they are now.");
+        }
     } else {
         Import r;
-        folder_copy(here, tactics, training, win_databases_root(), to, win_work_pump, &r);
+        folder_copy(win_save_folder(), tactics, training, databases, to, win_work_pump, &r);
+        /* Saved games of the user folder and of the game folder are listed now, and would not be after the change. */
+        folder_copy_saves(win_user_dir, to, win_work_pump, &r);
+        folder_copy_saves(win_game_dir, to, win_work_pump, &r);
+        folder_link_remove(to);
         folder_mark(to);
         snprintf(msg, sizeof msg, "Copied %d saved game%s, %d tactic%s and %d database%s.%s\n\nQuit and start the game "
                  "again. A game that you save before then stays in the old folder.", r.saves, r.saves == 1 ? "" : "s",
@@ -248,4 +266,5 @@ void player_copy_files(const char *to)
                  r.failed ? " Some files could not be copied." : "");
     }
     win_tell("Your files", msg);
+    return 1;
 }

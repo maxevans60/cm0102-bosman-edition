@@ -4875,6 +4875,18 @@
    "status": "fixed",
    "summary": "Fixed before release: a load could stop with an error box when the tactics folder was in the new Documents folder.",
    "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F561",
+   "issues": [
+    286
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: changing the save folder could make old saves, tactics or databases look gone.",
+   "version": "0.8.12"
   }
  ],
  "fixed_per_release": [
@@ -4971,7 +4983,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 13,
+   "fixed": 14,
    "release": "0.8.12"
   },
   {
@@ -5424,8 +5436,8 @@
   }
  ],
  "totals": {
-  "fixed": 395,
-  "found": 410,
+  "fixed": 396,
+  "found": 411,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0

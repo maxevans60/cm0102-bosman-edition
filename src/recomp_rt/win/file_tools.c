@@ -451,18 +451,24 @@ static void take_database(Walk *w, const char *dir, const char *parent_name)
     char to[1600];
     HostStat st;
     int i = 1;
+    char part[1700];
     for (; i < 10; i++) {
         numbered(to, sizeof to, w->databases, name, i, 1);
-        if (host_stat(to, &st)) break;
+        snprintf(part, sizeof part, "%s.part", to);
         char inner[1600];
-        if (dbfolders_find(to, inner, sizeof inner) && same_database(dir, inner, of_data)) {
-            w->out->there++;
-            return;
+        int taken = !host_stat(to, &st);
+        const char *held = taken ? to : part;
+        /* A .part folder that holds a whole database is listed on Setup Game: it stays, as any database. */
+        if (dbfolders_find(held, inner, sizeof inner)) {
+            if (same_database(dir, inner, of_data)) {
+                w->out->there++;
+                return;
+            }
+        } else if (!taken) {
+            break;
         }
     }
     /* Into a .part folder first: a copy that stops must not look like a database. */
-    char part[1700];
-    snprintf(part, sizeof part, "%s.part", to);
     if (i < 10) remove_part(part);      /* left by an earlier try */
     host_mkdir(part);
     HostDir *d = i < 10 ? host_opendir(dir) : NULL;
@@ -516,7 +522,7 @@ static void walk(Walk *w, const char *dir, const char *parent_name, int depth)
             if (depth < DEPTH && !is_name(name, "backups") && strncmp(name, "Data-3.9.", 9) && !has_ending(name, ".part") &&
                 !is_name(name, "Library"))
                 walk(w, path, base_of(dir), depth + 1);
-        } else if (is_name(base_of(dir), "training")) {
+        } else if (is_name(base_of(dir), "training") && has_ending(name, ".tsh")) {
             char to[1400];
             const char *cut = base_of(w->tactics_dir);
             snprintf(to, sizeof to, "%.*straining", (int)(cut - w->tactics_dir), w->tactics_dir);
@@ -586,10 +592,9 @@ static int each_file(const char *dir, const char *ending, const char *to, int *c
 
 int folder_has_saves(const char *dir) { return each_file(dir, ".sav", NULL, NULL, NULL, NULL) != 0; }
 
-int folder_has_files(const char *dir)
+int folder_has_library(const char *dir)
 {
     char sub[1400];
-    if (folder_has_saves(dir)) return 1;
     snprintf(sub, sizeof sub, "%s/tactics", dir);
     if (each_file(sub, NULL, NULL, NULL, NULL, NULL)) return 1;
     snprintf(sub, sizeof sub, "%s/training", dir);
@@ -602,6 +607,81 @@ int folder_has_files(const char *dir)
     while (!any && (name = host_readdir(d))) any = name[0] != '.';
     host_closedir(d);
     return any;
+}
+
+int folder_has_files(const char *dir) { return folder_has_saves(dir) || folder_has_library(dir); }
+
+int folder_same(const char *a, const char *b)
+{
+    char pa[1400], pb[1400], name[64];
+    HostStat st;
+    snprintf(name, sizeof name, "bosman-same-%ld.tmp", (long)time(NULL));
+    snprintf(pa, sizeof pa, "%s/%s", a, name);
+    snprintf(pb, sizeof pb, "%s/%s", b, name);
+    if (!host_stat(pb, &st)) return 0;
+    int fd = host_open(pa, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return 0;
+    host_close(fd);
+    int same = !host_stat(pb, &st);
+    host_unlink(pa);
+    return same;
+}
+
+#define LINK_FILE "Bosman Edition files are in.txt"
+
+int folder_link_write(const char *dir, const char *tactics_root, const char *databases_root)
+{
+    char path[1400], text[2400];
+    make_dirs(dir);
+    snprintf(path, sizeof path, "%s/" LINK_FILE, dir);
+    int n = snprintf(text, sizeof text, "%s\n%s\n", tactics_root, databases_root);
+    if (n < 0 || n >= (int)sizeof text) return 0;
+    int fd = host_open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return 0;
+    int ok = host_write(fd, text, (size_t)n) == n;
+    host_close(fd);
+    return ok;
+}
+
+int folder_link_read(const char *dir, char *tactics_root, char *databases_root, size_t room)
+{
+    char path[1400];
+    size_t n;
+    snprintf(path, sizeof path, "%s/" LINK_FILE, dir);
+    char *text = file_read_all(path, &n);
+    if (!text) return 0;
+    char *second = strchr(text, '\n');
+    if (second) *second++ = 0;
+    if (second) second[strcspn(second, "\r\n")] = 0;
+    text[strcspn(text, "\r")] = 0;
+    char *out[2] = {tactics_root, databases_root};
+    const char *line[2] = {text, second ? second : ""};
+    for (int i = 0; i < 2; i++) {
+        HostStat st;
+        int there = *line[i] && !host_stat(line[i], &st) && st.is_dir;
+        snprintf(out[i], room, "%s", there ? line[i] : "");
+    }
+    free(text);
+    return 1;
+}
+
+void folder_link_remove(const char *dir)
+{
+    char path[1400];
+    snprintf(path, sizeof path, "%s/" LINK_FILE, dir);
+    host_unlink(path);
+}
+
+void folder_copy_saves(const char *from, const char *to, void (*pump)(void), Import *out)
+{
+    char sub[1400], into[1400];
+    each_file(from, ".sav", to, &out->saves, pump, out);
+    snprintf(sub, sizeof sub, "%s/backups", from);
+    snprintf(into, sizeof into, "%s/backups", to);
+    each_file(sub, ".sav", into, NULL, pump, out);
+    snprintf(sub, sizeof sub, "%s/Prints", from);
+    snprintf(into, sizeof into, "%s/Prints", to);
+    each_file(sub, NULL, into, NULL, pump, out);
 }
 
 int folder_usable(const char *dir)
@@ -660,13 +740,7 @@ void folder_copy(const char *saves, const char *tactics, const char *training, c
         snprintf(into, sizeof into, "%s/tactics", to);
         import_old(from, to, into, to, NULL, pump, out);
     }
-    each_file(saves, ".sav", to, &out->saves, pump, out);
-    snprintf(from, sizeof from, "%s/backups", saves);
-    snprintf(into, sizeof into, "%s/backups", to);
-    each_file(from, ".sav", into, NULL, pump, out);
-    snprintf(from, sizeof from, "%s/Prints", saves);
-    snprintf(into, sizeof into, "%s/Prints", to);
-    each_file(from, NULL, into, NULL, pump, out);
+    folder_copy_saves(saves, to, pump, out);
     snprintf(into, sizeof into, "%s/tactics", to);
     each_file(tactics, NULL, into, &out->tactics, pump, out);
     snprintf(into, sizeof into, "%s/training", to);
