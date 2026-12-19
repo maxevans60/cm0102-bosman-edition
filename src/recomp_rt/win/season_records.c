@@ -14,6 +14,8 @@
 #include "season_names.h"
 #include "season_records.h"
 #include "season_rules.h"
+#include "season_sizes.h"
+#include "rules.h"
 #include "seasons_db.h"
 #include "../host.h"
 
@@ -1099,7 +1101,7 @@ static void sign_in_running_game(uint32_t staff, uint32_t club)
 
 /* The fill of one club, from the staff rows 0 .. n - 1. cas has room for n values. The new players joined on day/year.
  * Returns the players of the club after the fill, and adds to the counts of the caller. */
-static int fill_club(uint32_t club, int season, uint32_t n, int *cas, int day, int year, int running, int *filled)
+static int fill_club(uint32_t club, int to, int season, uint32_t n, int *cas, int day, int year, int running, int *filled)
 {
     uint32_t staff = rd32(g_mem, G_STAFF), div = rd32(g_mem, club + 0x57), nation = rd32(g_mem, club + 0x53);
     char name[52];
@@ -1114,7 +1116,7 @@ static int fill_club(uint32_t club, int season, uint32_t n, int *cas, int day, i
         uint32_t pr = rd32(g_mem, sp + 0x61);
         if (pr && g_mem[pr + 0x0f] >= KEEPER_FROM) keepers++;
     }
-    if (players >= FILL_TO) return players;
+    if (players >= to) return players;
     int ncas = 0;
     for (uint32_t i = 0; i < n; i++) {
         uint32_t sp = staff + i * STAFF_SIZE, cl = rd32(g_mem, sp + 0x39), pr = rd32(g_mem, sp + 0x61);
@@ -1123,8 +1125,8 @@ static int fill_club(uint32_t club, int season, uint32_t n, int *cas, int day, i
     int good = median_of(cas, ncas);
     uint32_t continent = nation ? rd32(g_mem, nation + 0x71) : 0;
     int from_nation = 0, from_continent = 0;
-    for (int wide = 0; wide < 2 && players < FILL_TO; wide++)
-        while (players < FILL_TO && slots < SQUAD) {
+    for (int wide = 0; wide < 2 && players < to; wide++)
+        while (players < to && slots < SQUAD) {
             int want_keeper = keepers < FILL_KEEPERS, best_key = 0;
             uint32_t best = 0;
             for (uint32_t i = 0; i < n; i++) {
@@ -1173,7 +1175,7 @@ static int fill_club(uint32_t club, int season, uint32_t n, int *cas, int day, i
     if (from_continent)
         fprintf(stderr, "recomp: club records: %s: %d players of its nation and %d of its continent with no club\n",
                 name, from_nation, from_continent);
-    if (players < MIN_SQUAD) fprintf(stderr, "recomp: club records: %s has %d players, fewer than %d\n", name, players, MIN_SQUAD);
+    if (players < MIN_SQUAD && !running) fprintf(stderr, "recomp: club records: %s has %d players, fewer than %d\n", name, players, MIN_SQUAD);
     return players;
 }
 
@@ -1192,7 +1194,7 @@ void season_records_fill(int season)
         /* A closed league's later club gets its squad when it joins (season_records_fill_club). */
         if (!rd32(g_mem, club + 0x57)) continue;
         int before = filled;
-        int players = fill_club(club, season, n, cas, 181, season, 0, &filled);    /* joined 1 July of the start year */
+        int players = fill_club(club, FILL_TO, season, n, cas, 181, season, 0, &filled);    /* joined 1 July of the start year */
         clubs_filled += filled > before || players < FILL_TO;
         short_squads += players < MIN_SQUAD;
     }
@@ -1212,9 +1214,63 @@ int season_records_fill_club(uint32_t club, int season)
     if (!cas) rt_fatal("club records: no memory");
     int filled = 0;
     joined_contracts = 0;
-    int players = fill_club(club, season, n, cas, (int16_t)rd16(g_mem, 0xae2c90u), (int16_t)rd16(g_mem, 0xae2c92u), 1, &filled);
+    int players = fill_club(club, FILL_TO, season, n, cas, (int16_t)rd16(g_mem, 0xae2c90u), (int16_t)rd16(g_mem, 0xae2c92u), 1, &filled);
     free(cas);
     return players;
+}
+
+/* The rule option fill_small_squads (issue 290). The computer signs a player only when his value for the club reaches a
+ * floor from its reputation (fill_shortlist_slot 0x83f3a0, 0x84013e) and he is willing to join (0x8407a2, at least
+ * 3.15 of staff_interest_in_joining_club 0x846920). A club of a nation that the game does not play finds nobody who
+ * passes both, so its squad runs down for years (Ajax: 20 players to 4). Every 30 days of the year, each computer club
+ * with a division and fewer than MIN_SQUAD players takes players with no club, as the fill of a new record does, up to
+ * TOP_UP_TO. The clubs of the highest reputation choose first. */
+#define TOP_UP_TO 16
+#define EMPTY_REPUTATION 3000
+
+typedef struct { uint32_t club; int reputation; } ShortClub;
+
+static int by_reputation(const void *a, const void *b)
+{
+    const ShortClub *x = a, *y = b;
+    if (x->reputation != y->reputation) return y->reputation - x->reputation;
+    return x->club < y->club ? -1 : x->club > y->club;
+}
+
+void season_records_top_up(void)
+{
+    if (!rule_on(RULE_FILL_SMALL_SQUADS) || rt_unwinding) return;
+    int day = (int16_t)rd16(g_mem, 0xae2c90u), year = (int16_t)rd16(g_mem, 0xae2c92u);
+    static int done_day = -1, done_year;
+    if (day % 30 || (day == done_day && year == done_year)) return;
+    done_day = day;
+    done_year = year;
+    uint32_t clubs = rd32(g_mem, G_CLUBS), n = rd32(g_mem, 0xae2364u);
+    /* The national sides are the last two rows of each nation. */
+    int count = (int)rd32(g_mem, 0xae235cu) - 2 * (int)rd32(g_mem, 0xae2350u);
+    if (!clubs || !rd32(g_mem, G_STAFF) || count <= 0) return;
+    ShortClub *low = malloc((size_t)count * sizeof *low);
+    int *cas = malloc(((size_t)n + 1) * sizeof *cas);
+    if (!low || !cas) rt_fatal("small squads: no memory");
+    int short_clubs = 0, filled = 0;
+    for (int i = 0; i < count; i++) {
+        uint32_t club = clubs + (uint32_t)i * CLUB_SIZE;
+        if (!rd32(g_mem, club + 0x53) || !rd32(g_mem, club + 0x57) || season_sizes_is_human(club)) continue;
+        int players = 0;
+        for (int j = 0; j < SQUAD; j++) players += rd32(g_mem, club + 0xd7 + 4 * (uint32_t)j) != 0;
+        /* A small club with no player at all is a record that the database leaves empty. A drained big one is not. */
+        int reputation = (int16_t)rd16(g_mem, club + 0x80);
+        if (players < MIN_SQUAD && (players || reputation >= EMPTY_REPUTATION))
+            low[short_clubs++] = (ShortClub){club, reputation};
+    }
+    qsort(low, (size_t)short_clubs, sizeof *low, by_reputation);
+    for (int i = 0; i < short_clubs && !rt_unwinding; i++)
+        fill_club(low[i].club, TOP_UP_TO, year, n, cas, day, year, 1, &filled);
+    if (filled)
+        fprintf(stderr, "recomp: small squads: %d/%d: %d players with no club joined %d clubs with fewer than %d\n", day,
+                year, filled, short_clubs, MIN_SQUAD);
+    free(low);
+    free(cas);
 }
 
 void o_005267c0(void);

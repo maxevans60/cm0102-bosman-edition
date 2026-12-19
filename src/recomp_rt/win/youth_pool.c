@@ -49,6 +49,8 @@
  * it. The wrap takes the old player out of the counts before it decides. */
 #include "win.h"
 #include "youth_pool.h"
+#include "season_records.h"
+#include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "real_players.h"
 
@@ -164,6 +166,8 @@ RT_WRAP(007a65d0, youth_pool_regen_queue)
     uint32_t self = cpu.ecx;
     o_007a65d0();
     real_players_test_day(self);                    /* nothing without the test aid RECOMP_REAL_PLAYERS_NOW */
+    season_records_top_up();                        /* nothing with the rule option fill_small_squads off */
+    officials_renew_day();
     counted = 0;
 }
 
