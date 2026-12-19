@@ -2,6 +2,15 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.12 (pre-release)
+
+- Five new options, all off by default:
+  - `reject_low_bids` (off), on the Rules tab: a bid for your player below his asking price is rejected without a question (issue 272).
+  - `no_dividends` (off), on the Rules tab: no club pays a dividend to its shareholders (issue 304).
+  - `holiday_loan_listed` (off), on the Rules tab: on holiday, a loan request for a player on your loan list is accepted (issue 276). "Sell only listed players" is `holiday_sell_listed_only`, from 0.8.7.
+  - `attributes_above_20` (off), on the Rules tab: player attributes that the game works out from ability are not held at 20 (issue 85). "No work permits" is `no_work_permits`.
+  - `hide_international_news` (off), on the Game tab: news of your players' national squads is not sent. A match report still comes when one of them gets a first cap, scores or is man of the match (issue 306).
+
 ## 0.8.11 (pre-release)
 
 This release adds one rule option for long games. It is off by default.

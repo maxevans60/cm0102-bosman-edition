@@ -265,7 +265,7 @@ SAME_SAVE_RUNS = [
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
              "squad_numbers_99": "off", "show_ability": "off", "hidden_attributes": "off",
              "table_colours": "off", "staff_attributes": "off", "check_updates": "off", "saved_teams": "off",
-             "tactics_pick": "off"}),
+             "tactics_pick": "off", "hide_international_news": "off"}),
     # The player screen options of 0.8.4 (issues 231, 232) draw only on the profile: on must give the save of normal.
     # tests/smoke/player_screen_run.py opens the profiles with them on and off.
     ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),

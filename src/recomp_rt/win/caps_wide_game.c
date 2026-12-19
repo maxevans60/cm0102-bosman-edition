@@ -2,6 +2,7 @@
  * tools/recomp/caps_wide.py). */
 #include "win.h"
 #include "caps_wide.h"
+#include "intl_news.h"
 #include "../rt.h"
 
 #include <stdio.h>
@@ -30,6 +31,7 @@ uint32_t rt_caps_full(uint32_t staff)
 uint32_t rt_goals_add(uint32_t staff, uint32_t byte, uint32_t goals)
 {
     uint32_t id = rd32(g_mem, staff + STAFF_ID), next = goals_wide_add(id, byte, goals);
+    if (goals & 0xffu) intl_news_goal(staff);
     if ((byte & 0xffu) + (goals & 0xffu) > CAPS_BYTE_MAX)
         fprintf(stderr, "recomp: goals: staff %u has %u international goals\n", id, goals_wide_full(id, CAPS_BYTE_MAX));
     return next;

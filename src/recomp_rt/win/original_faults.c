@@ -590,9 +590,11 @@ uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player)
 }
 
 /* The predictor 0x84af00 for a loan (0x84af77): 1 when the club is on holiday with "Reject all offers" (the answer 2
- * at 0x84b162). */
-uint32_t rt_holiday_refuses_loan(uint32_t club)
+ * at 0x84b162). 2 when holiday_loan_listed is on and a club on holiday has the player on its loan list (contract +0x4e
+ * bit 1, staff_is_loan_listed 0x5445e1): the loan is accepted (the answer 0 at 0x84b174). */
+uint32_t rt_holiday_loan(uint32_t club, uint32_t contract)
 {
+    if (contract && (rd8(g_mem, contract + 0x4eu) & 2u) && holiday_loan_listed(club)) return 2;
     return holiday_option(club, 0) == 1u;
 }
 

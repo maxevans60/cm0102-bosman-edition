@@ -75,6 +75,7 @@
  * Test switch RECOMP_TEST_FIXTURE_HOLD (season games only): "log" prints each covered move; "1" also takes the new
  * date of each covered move later in the same year as the update day, so that the free day search and the kept date
  * act on every such move (forced case of the retest). */
+#include "intl_news.h"
 #include "win.h"
 #include "season.h"
 #include "season_nat_qual.h"
@@ -807,6 +808,10 @@ RT_WRAP(005abc30, fixture_remove)
 void o_007861e0(void);
 RT_WRAP(007861e0, fixture_tv_news)
 {
+    if (intl_news_hidden(rt_arg(0), rt_arg(1))) {                 /* hide_international_news (intl_news.c) */
+        rt_ret_stdcall(0, 2);
+        return;
+    }
     uint32_t ret = rd32(g_mem, cpu.esp);
     if ((ret != 0x00685bf8u && ret != 0x00685c10u) || !season_game_changes()) {
         o_007861e0();

@@ -44,6 +44,8 @@
       "The hearing of an FA appeal comes 2 days ahead. In the original it comes 2 to 21 days ahead.") \
     X(SCOUT_ROLE,           13, 0, "scout_role_offers",       "off|on", 1, "Scout role for all staff but physios", \
       "When you offer a contract, you can offer the Scout role to any member of staff but a physio.") \
+    X(REJECT_LOW_BIDS,      14, 0, "reject_low_bids",         "off|on", 1, "Reject bids below the asking price", \
+      "A bid for your player below his asking price is rejected without a question. Set the price on the Transfer Status screen.") \
     X(NON_EU_LOANS,         20, 1, "non_eu_loans",            "off|on", 1, "Loans of non-EU players", \
       "The Loan action accepts a player who needs a work permit, and he gets the permit when he needs one. Computer clubs loan such players too.") \
     X(NO_EU_LOAN_RULE,      21, 1, "no_eu_loan_rule",         "off|on", 1, "No EU-only rule for loans", \
@@ -82,6 +84,8 @@
       "In a game on your own computer, Repair puts every player's Positioning back to the range of a new game. With the manager style fix on, it also gives computer clubs' managers a fitting style.") \
     X(REGEN_FRESH_SKILLS,   43, 2, "regen_fresh_skills",      "off|on", 1, "Fresh skills for regens", \
       "A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also Reflexes and Handling. Without it these drift each generation.") \
+    X(ATTRIBUTES_ABOVE_20,  44, 2, "attributes_above_20",     "off|on", 1, "Attributes above 20", \
+      "Player attributes that the game works out from ability are not held at 20, on your screens and in the computer's judgements.") \
     X(JOBS_ABROAD,          50, 3, "easier_jobs_abroad",      "off|on", 1, "Easier jobs abroad", \
       "For a club of another nation, a human manager gets the higher of his score and his score as a manager of that nation. Not for national teams or the sack test.") \
     X(POTENTIAL_GROWS,      51, 3, "manager_potential_grows", "off|on", 1, "Manager potential grows", \
@@ -100,6 +104,8 @@
       "Wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. After 2026/27 the last level stays.") \
     X(FIRST_SEASON_TICKETS, 71, 5, "first_season_tickets",    "off|on", 1, "First-season ticket money", \
       "Clubs get season ticket money in the first season, week by week as in later seasons. In the original the money of the first season does not come.") \
+    X(NO_DIVIDENDS,         72, 5, "no_dividends",            "off|on", 1, "No dividend payments", \
+      "No club pays a dividend to its shareholders at the end of a season. The money stays in the club.") \
     X(HOLIDAY_RETURN_DATE,  80, 6, "holiday_return_date",     "off|on", 1, "Holiday: come back on a set date", \
       "The Go on holiday box gets a row to pick a date. The holiday ends on that date, before the games of the day. Not in a network game.") \
     X(HOLIDAY_SELL_LISTED,  81, 6, "holiday_sell_listed_only", "off|on", 1, "Holiday: sell only listed players", \
@@ -107,4 +113,6 @@
     X(HOLIDAY_KEEP_SQUAD,   82, 6, "holiday_keep_squad",      "off|on", 1, "Holiday: assistant keeps squad places", \
       "On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.") \
     X(HOLIDAY_NATIONAL,     83, 6, "holiday_stop_national",   "off|on", 1, "Holiday: stop for a national squad", \
-      "The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.")
+      "The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.") \
+    X(HOLIDAY_LOAN_LISTED,  84, 6, "holiday_loan_listed",     "off|on", 1, "Holiday: loan out loan-listed players", \
+      "While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.")

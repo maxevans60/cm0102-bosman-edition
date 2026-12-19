@@ -140,6 +140,9 @@ int main(void)
     CHECK(strstr(get(), "# saved_teams = on|off (Saved teams). Save the eleven") != NULL);
     CHECK(strstr(get(), "# tactics_pick = on|off (Pick on tactics). On the tactics screen") != NULL);
     CHECK(strstr(get(), "\nscout_role_offers = off\n") != NULL);
+    CHECK(strstr(get(), "\nhide_international_news = off\n") != NULL && strstr(get(), "\nreject_low_bids = off\n") != NULL);
+    CHECK(strstr(get(), "\nno_dividends = off\n") != NULL && strstr(get(), "\nholiday_loan_listed = off\n") != NULL);
+    CHECK(strstr(get(), "\nattributes_above_20 = off\n") != NULL);
     CHECK(strstr(get(), "# scout_role_offers = off|on (Scout role for all staff but physios).") != NULL);
     CHECK(strstr(get(), "# squad_numbers_99 = on|off (Numbers 1 to 99). A new game keeps database squad numbers") != NULL);
     CHECK(strstr(get(), "# online_play = on|off (Online play). Shows online games in the game list") != NULL);

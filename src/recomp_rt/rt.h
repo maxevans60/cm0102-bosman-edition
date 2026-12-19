@@ -388,7 +388,8 @@ void rt_aus_nsl_new_season(uint32_t self);
 /* The holiday settings "Reject all offers" and "below asking price" (open item 132; win/original_faults.c,
  * tools/recomp/original_faults.py at 0x84b02f, 0x84af77 and 0x8c8264). */
 uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player);
-uint32_t rt_holiday_refuses_loan(uint32_t club);
+uint32_t rt_holiday_loan(uint32_t club, uint32_t contract);
+uint32_t rt_reject_low_bid(uint32_t manager, uint32_t slot);
 uint32_t rt_holiday_below_asking(uint32_t option, uint32_t slot);
 uint32_t rt_callup_released(uint32_t slot);
 /* Group club_regulars (open item 160; win/original_faults.c): the marks at 0x777704 and 0x777729 and the new pick of a
