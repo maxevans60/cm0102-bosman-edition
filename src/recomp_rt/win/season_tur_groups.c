@@ -1277,7 +1277,10 @@ static int build_phase(uint32_t obj, const TurBForm *f, int phase, int phases, c
                 home = away;
                 away = y;
             }
-            if (!make_tie(obj, first[phase] + g * ties + i, home, away, x->legs, x->neutral)) return 0;
+            /* Several ties of one phase share a day: at the one neutral venue (make_draw) they would spread past
+             * the season change, so each is at the ground of its home side. */
+            int neutral = x->neutral && ties * f->groups == 1;
+            if (!make_tie(obj, first[phase] + g * ties + i, home, away, x->legs, neutral)) return 0;
         }
     return 1;
 }

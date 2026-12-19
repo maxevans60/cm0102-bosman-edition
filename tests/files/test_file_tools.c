@@ -18,11 +18,31 @@ static void write_file(const char *path, const char *s)
     fclose(f);
 }
 
+/* A saved game: the 12 bytes of the archive header (save_order.h), then the text. */
+static void write_save(const char *path, const char *s)
+{
+    static const unsigned char h[12] = {3, 0, 0, 0, 0x16, 0, 0, 0, 0, 0, 0, 0};
+    FILE *f = host_fopen(path, "wb");
+    if (!f) { printf("cannot write %s\n", path); exit(1); }
+    fwrite(h, 1, sizeof h, f);
+    fputs(s, f);
+    fclose(f);
+}
+
 static int holds(const char *path, const char *s)
 {
     size_t n;
     char *b = file_read_all(path, &n);
     int ok = b && !strcmp(b, s);
+    free(b);
+    return ok;
+}
+
+static int holds_save(const char *path, const char *s)
+{
+    size_t n;
+    char *b = file_read_all(path, &n);
+    int ok = b && n == 12 + strlen(s) && b[4] == 0x16 && !strcmp(b + 12, s);
     free(b);
     return ok;
 }
@@ -33,12 +53,19 @@ int main(void)
                          "/Users/Ann/");
     CHECK(!strcmp(s, "a /Users/<user>/x C:\\users\\<user>\\y /Users/Annie /home/<user>\ngame_password =\nann\n"));
     free(s);
+    char bin[] = "C:\\Users\\ANN\\x\0/home/ann\0/annie/ ann\\";
+    bytes_scrub(bin, sizeof bin - 1, "/Users/Ann");
+    CHECK(!memcmp(bin, "C:\\Users\\xxx\\x\0/home/xxx\0/annie/ ann\\", sizeof bin));
+    s = text_scrub("x = 1\n  Game_Password\t= secret\r\ngame_passwords = kept\n", NULL);
+    CHECK(!strcmp(s, "x = 1\ngame_password =\r\ngame_passwords = kept\n"));
+    free(s);
 
     char root[64], p[600];
     snprintf(root, sizeof root, "files-test-%ld", (long)time(NULL));
     const char *dirs[] = {"", "/old", "/old/tactics", "/old/Databases", "/old/Databases/May 2026", "/new", "/own"};
     for (int i = 0; i < 7; i++) { snprintf(p, sizeof p, "%s%s", root, dirs[i]); host_mkdir(p); }
-    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_file(p, "save one");
+    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_save(p, "save one");
+    snprintf(p, sizeof p, "%s/old/Other game.sav", root); write_file(p, "a save of another game");
     snprintf(p, sizeof p, "%s/old/temp_save_file.sav", root); write_file(p, "no");
     snprintf(p, sizeof p, "%s/old/tactics/Mine.tct", root); write_file(p, "tactic");
     char from[600], saves[600], tactics[600], db[600], own[600];
@@ -50,14 +77,14 @@ int main(void)
     Import r;
     import_old(from, saves, tactics, db, own, NULL, &r);
     CHECK(r.saves == 1 && r.tactics == 1 && !r.there && !r.failed);
-    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds(p, "save one"));
+    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds_save(p, "save one"));
     import_old(from, saves, tactics, db, own, NULL, &r);
     CHECK(!r.saves && !r.tactics && r.there == 2);
-    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_file(p, "save two");
+    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_save(p, "save two");
     import_old(from, saves, tactics, db, own, NULL, &r);
     CHECK(r.saves == 1 && r.renamed == 1);
-    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds(p, "save one"));
-    snprintf(p, sizeof p, "%s/new/Career (2).sav", root); CHECK(holds(p, "save two"));
+    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds_save(p, "save one"));
+    snprintf(p, sizeof p, "%s/new/Career (2).sav", root); CHECK(holds_save(p, "save two"));
 
     /* A database folder, and a Data folder that is the game's own with one file more. */
     static const char *const data[] = {"city", "club", "club_comp", "club_comp_history", "colour", "common_names",
@@ -79,6 +106,14 @@ int main(void)
     import_old(from, saves, tactics, db, own, NULL, &r);
     CHECK(r.databases == 1);
     snprintf(p, sizeof p, "%s/new/Databases/old/staff.dat", root); CHECK(holds(p, "plain"));
+    /* The Data folder picked itself: the database takes the name of its game folder. */
+    snprintf(p, sizeof p, "%s/game2", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/game2/Data", root); host_mkdir(p);
+    for (int i = 0; i < 20; i++) { snprintf(p, sizeof p, "%s/game2/Data/%s.dat", root, data[i]); write_file(p, "two"); }
+    snprintf(from, sizeof from, "%s/game2/Data/", root);
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.databases == 1);
+    snprintf(p, sizeof p, "%s/new/Databases/game2/staff.dat", root); CHECK(holds(p, "two"));
 
     snprintf(p, sizeof p, "%s/t.zip", root);
     Zip *z = zip_create(p);

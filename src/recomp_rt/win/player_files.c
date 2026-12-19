@@ -95,13 +95,23 @@ static void tell(const char *title, const char *msg)
 
 /* ---- Report a problem ---- */
 
-/* Adds the file at path to the zip as name. A text file is scrubbed of the home folder name. 1 when added. */
+/* Adds the file at path to the zip as name. The home folder name goes out of a text file and of a save (whose
+ * manager records hold the whole paths of the game folder, HUMAN_MANAGER 0x5fb430). 1 when added. */
 static int add_file(Zip *z, const char *path, const char *name, int text)
 {
     size_t n;
     char *b = file_read_all(path, &n);
     if (!b) return 0;
-    if (text) {
+    if (!text) {
+        char home[1024];
+        if (host_home_dir(home, sizeof home)) bytes_scrub(b, n, home);
+    } else {
+        /* A log of a long session can hold hundreds of MB: the last 8 MB, from the start of a line. */
+        const size_t most = 8u << 20;
+        if (n > most) {
+            char *from = b + n - most, *line = strchr(from, '\n');
+            memmove(b, line ? line + 1 : from, strlen(line ? line + 1 : from) + 1);
+        }
         char home[1024];
         char *clean = text_scrub(b, host_home_dir(home, sizeof home) ? home : NULL);
         free(b);

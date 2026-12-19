@@ -2,6 +2,7 @@
 #include "../host.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <spawn.h>
@@ -59,8 +60,11 @@ int host_rename(const char *from, const char *to) { return rename(from, to); }
 int host_replace(const char *from, const char *to) { return rename(from, to); }
 int host_rename_new(const char *from, const char *to)
 {
-    if (link(from, to)) return -1;                /* fails with EEXIST: the file there is never replaced */
-    return unlink(from);
+    if (!link(from, to)) return unlink(from);     /* fails with EEXIST: the file there is never replaced */
+    /* A disk with no hard links (FAT, exFAT, some network shares): a rename when nothing has the name. */
+    struct stat st;
+    if (errno == EEXIST || !lstat(to, &st)) return -1;
+    return rename(from, to);
 }
 int host_sync(FILE *f) { return fsync(fileno(f)); }
 

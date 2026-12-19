@@ -77,7 +77,12 @@ def main(argv):
             check(z.testzip() is None, "every entry of the zip reads back")
             check({"start.sav", "settings.txt", "display-report.txt"} <= set(names), f"names: {names}")
             with open(os.path.join(user, "start.sav"), "rb") as f:
-                check("start.sav" in names and z.read("start.sav") == f.read(), "the save in the zip is whole")
+                plain = f.read()
+            packed = z.read("start.sav") if "start.sav" in names else b""
+            check(len(packed) == len(plain) and packed[:12] == plain[:12], "the save in the zip is whole")
+            scrubbed = os.path.join(work, "scrubbed.sav")
+            with open(scrubbed, "wb") as f:
+                f.write(packed)
             text = z.read("settings.txt").decode("utf-8", "replace") if "settings.txt" in names else ""
             check("secret" not in text, "no game password")
             size = os.path.getsize(os.path.join(reports, zips[0]))
@@ -88,6 +93,17 @@ def main(argv):
     print("\n".join(lines[:4]))
     check(any("folder of the save" in x and "moved game\\tactics is now" not in x for x in lines),
           "the load moved the folders of the save to this computer")
+    # The save of the zip still loads.
+    if os.path.isfile(os.path.join(work, "scrubbed.sav")):
+        user2 = os.path.join(work, "user2")
+        os.makedirs(user2)
+        fixtures.write_settings(user2, "classic", [])
+        shutil.copyfile(os.path.join(work, "scrubbed.sav"), os.path.join(user2, "start.sav"))
+        r2, _ = fixtures.run(program, moved, "classic", user2,
+                             smoke_run.scaled_steps("classic", out, fixtures.LOAD_STEPS + ["1000 quit"]), env, 600)
+        with open(os.path.join(out, "stderr-load.txt"), "w") as f:
+            f.write(r2.stderr)
+        check(r2.returncode == 0 and "folder of the save" in r2.stderr, f"the save of the zip loads (exit {r2.returncode})")
     shutil.rmtree(work, ignore_errors=True)
     print("PASS" if ok else "FAIL", f"(pictures in {out})")
     return 0 if ok else 1

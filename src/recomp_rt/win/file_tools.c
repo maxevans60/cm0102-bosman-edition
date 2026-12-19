@@ -2,6 +2,7 @@
 #include "file_tools.h"
 #include "dbfolders.h"
 #include "host.h"
+#include "save_order.h"
 
 #include <ctype.h>
 #include <fcntl.h>
@@ -203,24 +204,49 @@ static int same_fold(const char *a, const char *b, size_t n)
     return 1;
 }
 
-char *text_scrub(const char *text, const char *home)
+/* The last part of the home folder: its start and length (0 when there is none). */
+static size_t home_name(const char *home, const char **name)
 {
     const char *end = home ? home + strlen(home) : NULL;
     while (end && end > home && (end[-1] == '/' || end[-1] == '\\')) end--;
-    const char *name = end;
-    while (name && name > home && name[-1] != '/' && name[-1] != '\\') name--;
-    size_t nl = name ? (size_t)(end - name) : 0, n = strlen(text);
+    *name = end;
+    while (*name && *name > home && (*name)[-1] != '/' && (*name)[-1] != '\\') (*name)--;
+    return *name ? (size_t)(end - *name) : 0;
+}
+
+void bytes_scrub(char *b, size_t n, const char *home)
+{
+    const char *name;
+    size_t nl = home_name(home, &name);
+    if (!nl) return;
+    for (size_t i = 1; i + nl < n; i++)
+        if ((b[i - 1] == '/' || b[i - 1] == '\\') && (b[i + nl] == '/' || b[i + nl] == '\\' || !b[i + nl]) &&
+            same_fold(b + i, name, nl)) {
+            memset(b + i, 'x', nl);
+            i += nl;
+        }
+}
+
+char *text_scrub(const char *text, const char *home)
+{
+    const char *name;
+    size_t nl = home_name(home, &name), n = strlen(text);
     char *out = malloc(n * 6 + 1);
     if (!out) return NULL;
     size_t k = 0;
     for (size_t i = 0; i < n;) {
-        if ((i == 0 || text[i - 1] == '\n') && !strncmp(text + i, "game_password", 13)) {
-            const char *eq = text + i + 13;
-            while (*eq == ' ' || *eq == '\t') eq++;
-            if (*eq == '=') {
-                k += (size_t)sprintf(out + k, "game_password =");
-                i += strcspn(text + i, "\r\n");
-                continue;
+        /* The key as options.c read_line takes it: any case, after spaces. */
+        if (i == 0 || text[i - 1] == '\n') {
+            size_t at = i;
+            while (text[at] == ' ' || text[at] == '\t') at++;
+            const char *eq = text + at + 13;
+            if (n - at >= 13 && same_fold(text + at, "game_password", 13) && !isalnum((unsigned char)*eq) && *eq != '_') {
+                while (*eq == ' ' || *eq == '\t') eq++;
+                if (*eq == '=') {
+                    k += (size_t)sprintf(out + k, "game_password =");
+                    i += strcspn(text + i, "\r\n");
+                    continue;
+                }
             }
         }
         if (nl && i && (text[i - 1] == '/' || text[i - 1] == '\\') && n - i >= nl && same_fold(text + i, name, nl) &&
@@ -251,8 +277,19 @@ static int is_name(const char *a, const char *b) { return strlen(a) == strlen(b)
 
 static const char *base_of(const char *path)
 {
-    const char *s = strrchr(path, '/');
+    const char *s = strrchr(path, '/'), *b = strrchr(path, '\\');
+    if (b > s) s = b;
     return s ? s + 1 : path;
+}
+
+/* 1 for a saved game of CM 01/02: a .sav of another game is left out (the header test of the load list). */
+static int game_save(const char *path)
+{
+    unsigned char h[12];
+    FILE *f = host_fopen(path, "rb");
+    size_t got = f ? fread(h, 1, sizeof h, f) : 0;
+    if (f) fclose(f);
+    return save_header_ok(h, got);
 }
 
 static int same_bytes(const char *a, const char *b)
@@ -450,9 +487,11 @@ static void walk(Walk *w, const char *dir, const char *parent_name, int depth)
         if (snprintf(path, sizeof path, "%s/%s", dir, name) >= (int)sizeof path || host_stat(path, &st)) continue;
         if (st.is_dir) {
             /* backups: old copies of saves. Data-3.9.6x: data sets that the download holds already. */
-            if (depth < DEPTH && !is_name(name, "backups") && strncmp(name, "Data-3.9.", 9) && !has_ending(name, ".part"))
+            /* Library: a Mac asks the player for leave to read the data of other apps there. */
+            if (depth < DEPTH && !is_name(name, "backups") && strncmp(name, "Data-3.9.", 9) && !has_ending(name, ".part") &&
+                !is_name(name, "Library"))
                 walk(w, path, base_of(dir), depth + 1);
-        } else if (has_ending(name, ".sav") && !is_name(name, "temp_save_file.sav")) {
+        } else if (has_ending(name, ".sav") && !is_name(name, "temp_save_file.sav") && game_save(path)) {
             take_file(w, path, name, w->save_dir, &w->out->saves);
         } else if (has_ending(name, ".tct")) {
             take_file(w, path, name, w->tactics_dir, &w->out->tactics);
@@ -471,6 +510,12 @@ void import_old(const char *from, const char *save_dir, const char *tactics_dir,
     if (!host_realpath(databases_dir, real, sizeof real)) snprintf(real, sizeof real, "%s", databases_dir);
     snprintf(w.databases, sizeof w.databases, "%s/Databases", real);
     if (own_data && host_realpath(own_data, data, sizeof data)) w.own_data = data;
-    const char *parent = base_of(from);
-    walk(&w, from, parent, 0);
+    /* The name of the folder above from: a picked Data folder takes the name of its game folder. */
+    char top[1100], above[1100];
+    snprintf(top, sizeof top, "%s", from);
+    for (size_t n = strlen(top); n > 1 && (top[n - 1] == '/' || top[n - 1] == '\\'); n--) top[n - 1] = 0;
+    snprintf(above, sizeof above, "%s", top);
+    char *cut = (char *)base_of(above);
+    if (cut > above) cut[-1] = 0;
+    walk(&w, top, cut > above ? base_of(above) : "", 0);
 }

@@ -4787,6 +4787,52 @@
    "status": "fixed",
    "summary": "Tactic files did not show under Load after a restart on Linux",
    "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F553",
+   "issues": [
+    315
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: the zip of Report a problem could show the name of the home folder inside the saved game.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F554",
+   "issues": [
+    316
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: Import old files could copy the saves of other games.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F555",
+   "issues": [
+    315
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: on Windows the game log was not written for Report a problem.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F556",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: some Spanish and Turkish play-offs could run past the season change, the same fault as F550.",
+   "version": "0.7.4"
   }
  ],
  "fixed_per_release": [
@@ -4883,7 +4929,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 5,
+   "fixed": 9,
    "release": "0.8.12"
   },
   {
@@ -5336,8 +5382,8 @@
   }
  ],
  "totals": {
-  "fixed": 387,
-  "found": 402,
+  "fixed": 391,
+  "found": 406,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0

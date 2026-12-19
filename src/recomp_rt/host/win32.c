@@ -430,8 +430,11 @@ int host_stderr_unread(void)
 {
     HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
     if (h == NULL || h == INVALID_HANDLE_VALUE) return 1;
-    DWORD type = GetFileType(h);
-    return type != FILE_TYPE_PIPE && type != FILE_TYPE_DISK && !(type == FILE_TYPE_CHAR && _isatty(2));
+    DWORD type = GetFileType(h), list[2];
+    /* The program is a console program: a start from Explorer gives it a console of its own, which no one reads
+     * and which closes with it. A console of a command prompt lists that prompt too. */
+    if (type == FILE_TYPE_CHAR && _isatty(2)) return GetConsoleProcessList(list, 2) == 1;
+    return type != FILE_TYPE_PIPE && type != FILE_TYPE_DISK;
 }
 
 /* The folder picker: the shell's Browse For Folder box (shell32, as SHGetFolderPathW above). The classic box

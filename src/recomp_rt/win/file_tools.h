@@ -18,6 +18,10 @@ char *file_read_all(const char *path, size_t *n);
  * with "/" or "\", and without the value of game_password. free() it. */
 char *text_scrub(const char *text, const char *home);
 
+/* The same in a saved game, in place and with no change of length: each folder part of a path that is the last part
+ * of the home folder becomes "x" as many times. */
+void bytes_scrub(char *b, size_t n, const char *home);
+
 typedef struct {
     int saves, tactics, databases;          /* copied */
     int there;                              /* left out: the same file or database is there already */

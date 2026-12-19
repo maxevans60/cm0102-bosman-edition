@@ -8,7 +8,7 @@ This release adds ways to find players, new options and fixes.
 
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
-- Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The text files do not show the name of your home folder or your game password (issue 315).
+- Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The files in the zip do not show the name of your home folder or your game password (issue 315).
 - Bosman Edition Options has an Import old files button. Pick your old game folder and the game copies its saved games, tactics and databases to the right places. It writes over nothing (issue 316).
 - Load on the tactics screen showed an old folder after you loaded a career that was saved on another computer or with the game in another place. On Linux this happened after each restart of the AppImage, so tactic files did not show. The folders now follow your computer.
 - When you start the game from the desktop, its messages go to `game.log` in the user folder.
@@ -37,6 +37,7 @@ This release adds ways to find players, new options and fixes.
 - Greece: in a season with one second division, the competitions menu no longer lists Super League 2 twice. The empty second group keeps its own name, such as Super League 2 South. A save that already shows the name twice is put right when you load it. (issue 313, F549).
 - The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
 - Turkish third tier, 2005/06 form: the knockout of 16 at the end of the season could run past the start of the next season and stop the game with "league..cpp 3214". The rounds before the final are now played at the home ground of one club, and the final at a neutral ground (F550).
+- Spanish third tier play-offs of 2019/20 to 2021/22 and Turkish third tier play-offs of 2019/20 and from 2025/26: a round with several one-match ties is now played at the clubs' grounds. All of them at the one neutral ground could run past the start of the next season, as in the Turkish fault above (F556).
 
 ## 0.8.11 (pre-release)
 
