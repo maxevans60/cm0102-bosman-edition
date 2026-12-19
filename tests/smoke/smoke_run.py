@@ -952,6 +952,28 @@ def sample_run(name, pid, folder):
 BUILD_MARK_PARTS = ("bosman_schema.dat",)
 
 
+# A manager record holds the whole paths of its four folders. The build writes the folders of this computer after a load
+# (F550, player_files.c), an older --ref-build keeps those of the save, so a save made with another game folder differs
+# in these strings. Nothing else of human_manager.dat may differ.
+FOLDER_PATH = re.compile(rb"[A-Za-z]:\\[^\0]{0,250}?\\(tactics|search|training|print)\0")
+
+
+def only_folder_paths(a, b):
+    """True when human_manager.dat of two saves differs only in folder path strings: a path to the same one of the
+    four folders starts at the same place in both. The longer of the two strings is left out of the compare, because
+    a shorter path leaves the end of the old one behind it."""
+    if len(a) != len(b):
+        return False
+    a, b = bytearray(a), bytearray(b)
+    old = {m.start(): m for m in FOLDER_PATH.finditer(bytes(b))}
+    for m in list(FOLDER_PATH.finditer(bytes(a))):
+        other = old.get(m.start())
+        if other and other.group(1) == m.group(1):
+            start, end = m.start(), max(m.end(), other.end())
+            a[start:end] = b[start:end] = bytes(end - start)
+    return a == b
+
+
 def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, season_want=None, builds=None):
     """Compares the save of each run with the save of its reference (compare_runs) and prints a line for each run.
     Returns the count of failures. season_want: with --custom-db, the (start year, changing rules) that the normal
@@ -1021,6 +1043,12 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
                 continue
         if merged and open(saves[base], "rb").read(8) != open(saves[name], "rb").read(8):
             differ.append("the file header (version and flags)")
+        if name == "ref-build" and "human_manager.dat" in differ and only_folder_paths(
+                *(save_files(saves[n])["human_manager.dat"][0] for n in (base, name))):
+            differ.remove("human_manager.dat")
+            if not differ:
+                print(f"ok    {name}: the save differs from {base} in the folder paths of the managers (F550) and at most the mark of its build")
+                continue
         if merged and not differ:
             print(f"ok    {name}: the save holds the same files as {base} (merged parts)")
             continue
