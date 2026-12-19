@@ -18,8 +18,8 @@ int infl_season(int day, int year, int start_year);              /* the season w
 int64_t infl_mul(int64_t v, double f);                           /* rounded; f 1.0 gives v */
 int64_t infl_div(int64_t v, double f);
 int32_t infl_sum(int kind, int32_t v, double f);                 /* a sum of the code at today's level, capped */
-int32_t infl_demand_over(int32_t wage, double f);                /* the part of an asked wage above the cap; f is the
-                                                                  * wage factor when the wage is in 2001 pounds */
+int32_t infl_demand_over(int32_t wage, double f);                /* the part above the cap of an asked wage in
+                                                                  * 2001 pounds; f is the wage factor of today */
 
 /* ---- Frames (inflation_frame.c) ---- */
 int infl_on(void);                      /* the rule option is on and some factor is above 1 */

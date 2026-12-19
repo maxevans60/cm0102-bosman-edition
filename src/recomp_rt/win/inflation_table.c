@@ -91,6 +91,6 @@ int32_t infl_sum(int kind, int32_t v, double f)
  * week (docs/research/2026-12-08-inflation-start-level.md, "Wage demands"). */
 int32_t infl_demand_over(int32_t wage, double f)
 {
-    int32_t cap = (int32_t)infl_div(INFL_DEMAND_CAP, f);
+    int32_t cap = (int32_t)(INFL_DEMAND_CAP / f);     /* down, so that the cap times f is not above it */
     return wage > cap ? wage - cap : 0;
 }
