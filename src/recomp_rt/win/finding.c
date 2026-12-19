@@ -100,9 +100,19 @@ static uint32_t manager(void)
 
 static uint32_t node_slot(uint32_t n) { return call_this(NODE_SLOT, SCREENS, 1, &n); }
 
+static int zone_always(void) { return 1; }
+
+/* The text of a button or menu item that this file makes. Widget create copies it. The block comes from the zone
+ * (heap.c), not the game heap: a block of the game heap moved the game's later blocks, and a new game gave another
+ * "staff history.tmp" than 0.8.11 once the Scout Squad button was built (Q152, F549). */
 static uint32_t text(const char *s)
 {
-    if (!scratch) scratch = rt_alloc_zero(128);
+    if (!scratch) {
+        int (*was)(void) = rt_heap_zone;
+        rt_heap_zone = zone_always;
+        scratch = rt_alloc_zero(128);
+        rt_heap_zone = was;
+    }
     win_put_str(scratch, s, 120);
     return scratch;
 }
