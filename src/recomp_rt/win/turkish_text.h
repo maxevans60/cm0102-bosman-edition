@@ -41,7 +41,19 @@ struct TurkishEvent { int event, block; char kind; const char *text; };
  * "\\\"" as the characters. */
 void tr_lookup_key(const char *english, char *out, size_t room);
 
-/* FNV-1a, 64 bits. tools/turkish/make_tables.py makes the same. */
+#define TR_FIELDS 10                            /* the field numbers that a lookup result holds */
+
+/* The field format of a text as language.ldb holds it: each printf conversion of the English text, in order,
+ * with '~' after it ("%s~%d~"). The format call 0x66f4e0 prints its arguments with it (0x66f63a) and splits the
+ * result at '~'. real[n] is the place among them of field n+1: a conversion inside a <... COMMENT ...> mark is
+ * not a field. Returns the number of fields. */
+int tr_field_format(const char *english, char *out, size_t room, int real[TR_FIELDS]);
+
+/* A Turkish text with "[1]", "[2]" in any order, as the game holds a translation: 0x08 for each, and in
+ * numbers the place of its field. numbers ends with -1. 0 if the English text has no such field. */
+int tr_place_fields(const char *text, const int *real, int fields, char *out, size_t room, int numbers[TR_FIELDS]);
+
+/* FNV-1a, 64 bits. tools/turkish/export_batch.py makes the same. */
 uint64_t tr_hash(const char *s);
 
 /* The place in events_*.cfg: {-1, -1} before the first line. */

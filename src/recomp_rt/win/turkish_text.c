@@ -284,6 +284,62 @@ void tr_lookup_key(const char *english, char *out, size_t room)
     if (room) out[n] = 0;
 }
 
+/* 1 if the conversion at `at` is inside a <...> mark that says COMMENT. */
+static int in_comment(const char *english, const char *at)
+{
+    const char *open = at;
+    while (open > english && *open != '<' && open[-1] != '>') open--;
+    if (*open != '<') return 0;
+    const char *close = strchr(at, '>'), *word = strstr(open, "COMMENT");
+    return close && word && word < close;
+}
+
+int tr_field_format(const char *english, char *out, size_t room, int real[TR_FIELDS])
+{
+    int count = 0, fields = 0;
+    size_t n = 0;
+    for (const char *s = english; *s && count < 2 * TR_FIELDS; s++) {
+        if (*s != '%') continue;
+        if (s[1] == '%') { s++; continue; }
+        const char *e = s + 1 + strspn(s + 1, "-+ #0");
+        e += strspn(e, "0123456789");
+        if (*e == '.') e += 1 + strspn(e + 1, "0123456789");
+        if (*e == 'l') e++;
+        if (!((*e >= 'a' && *e <= 'z') || (*e >= 'A' && *e <= 'Z'))) continue;
+        size_t len = (size_t)(e - s) + 1;
+        if (n + len + 2 > room) break;
+        memcpy(out + n, s, len);
+        n += len;
+        out[n++] = '~';
+        if (fields < TR_FIELDS && !in_comment(english, s)) real[fields++] = count;
+        count++;
+        s = e;
+    }
+    if (room) out[n] = 0;
+    return fields;
+}
+
+int tr_place_fields(const char *text, const int *real, int fields, char *out, size_t room, int numbers[TR_FIELDS])
+{
+    int marks = 0;
+    size_t n = 0;
+    for (int i = 0; i < TR_FIELDS; i++) numbers[i] = -1;
+    while (*text && n + 1 < room) {
+        char *end;
+        long field;
+        if (text[0] == '[' && text[1] >= '1' && text[1] <= '9' && (field = strtol(text + 1, &end, 10), *end == ']')) {
+            if (field > fields || marks >= TR_FIELDS) return 0;
+            numbers[marks++] = real[field - 1];
+            out[n++] = 8;
+            text = end + 1;
+        } else {
+            out[n++] = *text++;
+        }
+    }
+    if (room) out[n] = 0;
+    return 1;
+}
+
 uint64_t tr_hash(const char *s)
 {
     uint64_t h = 0xcbf29ce484222325u;

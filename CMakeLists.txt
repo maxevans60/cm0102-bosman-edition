@@ -282,6 +282,12 @@ if(NOT WIN32)
     add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
+    # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
+    get_filename_component(TURKISH_GAME "${CM0102_EXE}" DIRECTORY)
+    if(RECOMP_PYTHON AND EXISTS "${TURKISH_GAME}/Data/language.ldb")
+        add_test(NAME turkish_keys COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tests/turkish/test_keys.py"
+            "${TURKISH_GAME}/Data/language.ldb")
+    endif()
     # The rule options and their save part (0.8.0 slice 5).
     add_executable(rules_test tests/rules/test_rules.c src/recomp_rt/win/rules.c src/recomp_rt/win/save_part.c
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)

@@ -156,11 +156,28 @@ int main(void)
     if (strcmp(six, "\xe7\xd6\xfc\x80?")) { puts("FAIL 1252 bytes"); failures++; }
 
     /* The key of an English text: as the lookup 0x66fbb0, without braces and spaces. The hash is the one of
-     * tools/turkish/make_tables.py (FNV-1a of "Ok"). */
+     * tools/turkish/export_batch.py (FNV-1a of "" and "a"). */
     char key[64];
     tr_lookup_key("{}Say \\\"Ok\\\" to %s ?\\n", key, sizeof key);
     if (strcmp(key, "Say\"Ok\"to%s?\n")) { puts("FAIL lookup key"); failures++; }
     if (tr_hash("") != 0xcbf29ce484222325u || tr_hash("a") != 0xaf63dc4c8601ec8cu) { puts("FAIL hash"); failures++; }
+
+    char format[64], placed[64];
+    int real[TR_FIELDS], numbers[TR_FIELDS];
+    int fields = tr_field_format("<%s - COMMENT - x><%s - Club> bid <%d - fee> (50%% of %.2f) 100% .", format,
+                                 sizeof format, real);
+    if (fields != 3 || strcmp(format, "%s~%s~%d~%.2f~") || real[0] != 1 || real[2] != 3) {
+        printf("FAIL field format %s %d\n", format, fields);
+        failures++;
+    }
+    if (tr_field_format("No field<%s - COMMENT - single line>", format, sizeof format, real) || strcmp(format, "%s~")) {
+        puts("FAIL comment only");
+        failures++;
+    }
+    int two[2] = {1, 2};
+    if (!tr_place_fields("[2] x [1] [case]", two, 2, placed, sizeof placed, numbers) || strcmp(placed, "\010 x \010 [case]")
+        || numbers[0] != 2 || numbers[1] != 1 || numbers[2] != -1) { puts("FAIL place fields"); failures++; }
+    if (tr_place_fields("[3]", two, 2, placed, sizeof placed, numbers)) { puts("FAIL no such field"); failures++; }
 
     /* The commentary lines by event, ">" block and kind. */
     static const struct TurkishEvent events[] = {{3, 0, 'G', "bir"}, {3, 1, 'R', "iki"}, {7, 0, 'R', "uc"}};

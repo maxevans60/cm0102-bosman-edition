@@ -4,7 +4,7 @@
  * The game keeps its language in [0x9eb2dc] and the setting in game.cfg (Config::set_language 0x5d8020).
  * language.ldb has no Turkish, and no file of the game is shipped or changed:
  * - change_language 0x66eb40 loads nothing for Turkish (as for English); the lookup 0x66fbb0 gives our text
- *   for an English text, keyed by a hash of the English (tools/turkish/make_tables.py). A text without one
+ *   for an English text, keyed by a hash of the English (tools/turkish/export_batch.py). A text without one
  *   shows in English.
  * - The commentary file is made from the player's events_eng.cfg with our G and R lines in place.
  * - The names stay English: the .lng steps (0x535930, 0x5339a0) take Turkish as English, so a Turkish game
@@ -24,18 +24,29 @@
 #define F_NEW 0x00944cf1u                       /* operator new and delete, cdecl: the caller of the lookup frees */
 #define F_DELETE 0x00944c94u                    /* its strings with delete */
 #define EVENTS_NAME 0x00a15c3cu                 /* "events_eng.cfg", a slot of 16 bytes */
-#define LOOKUP_STRINGS 3u                       /* the result of the lookup: the key, the English, the translation, */
-#define LOOKUP_NUMBERS 10u                      /* then ten numbers for grammar tags, -1 for none */
+#define LOOKUP_STRINGS 3u                       /* the result: the key, the field format, the translation, */
 #define LINE_ROOM 4096
 
 int turkish_on(void) { return rd32(g_mem, LANGUAGE) == TURKISH; }
 
+static int zone_always(void) { return 1; }
+
 void o_0066ea50(void);
 RT_WRAP(0066ea50, language_is_available)
 {
-    if (rt_arg(0) != TURKISH) { o_0066ea50(); return; }
+    /* The one more row of Game Settings moves the blocks of that screen, so later days differ from a build without
+     * Turkish for a player who opens it (Q152). The same-save runs against such a build take the row away. */
+    const char *row = getenv("RECOMP_TURKISH_ROW");
+    if (rt_arg(0) != TURKISH || (row && *row == '0')) { o_0066ea50(); return; }
     static uint32_t name;
-    if (!name) name = rt_alloc_str("T\xfcrk\xe7" "e");
+    if (!name) {
+        /* The game asks for every language in an English game too. A block of its own heap would move the blocks
+         * that follow and change later days (Q152), so the name goes into a block of the zone. */
+        int (*before)(void) = rt_heap_zone;
+        rt_heap_zone = zone_always;
+        name = rt_alloc_str("T\xfcrk\xe7" "e");
+        rt_heap_zone = before;
+    }
     wr32(g_mem, LANGUAGE_NAME, name);
     rt_ret_cdecl(1);
 }
@@ -44,9 +55,10 @@ void o_0066eb40(void);
 RT_WRAP(0066eb40, change_language)
 {
     if (rt_arg(0) != TURKISH) { o_0066eb40(); return; }
-    wr32(g_mem, cpu.esp + 4, 0);
+    uint32_t at = cpu.esp + 4;              /* the return of the original moves the stack */
+    wr32(g_mem, at, 0);
     o_0066eb40();
-    wr32(g_mem, cpu.esp + 4, TURKISH);      /* the caller's argument as it was */
+    wr32(g_mem, at, TURKISH);               /* the caller's argument as it was */
     if (!rt_unwinding && cpu.eax) wr32(g_mem, LANGUAGE, TURKISH);
 }
 
@@ -111,10 +123,17 @@ RT_WRAP(0066fbb0, lookup_translation)
     uint64_t hash = tr_hash(key);
     const struct TurkishText *t = bsearch(&hash, turkish_texts, turkish_text_count, sizeof *turkish_texts, by_key);
     if (!t) { rt_ret_cdecl(0); return; }
+    /* The second string is the field format, not the English text, and each number names the field of one 0x08
+     * of the translation (0x66f6e9 to 0x66f742). */
+    char format[LINE_ROOM], text[LINE_ROOM];
+    int real[TR_FIELDS], numbers[TR_FIELDS];
+    int fields = tr_field_format(win_str(english), format, sizeof format, real);
+    if (!tr_place_fields(t->text, real, fields, text, sizeof text, numbers)) { rt_ret_cdecl(0); return; }
     set_string(result, key);
-    set_string(result + 4, win_str(english));
-    set_string(result + 8, t->text);
-    for (uint32_t i = 0; i < LOOKUP_NUMBERS; i++) wr32(g_mem, result + 4 * (LOOKUP_STRINGS + i), 0xffffffffu);
+    set_string(result + 4, format);
+    set_string(result + 8, text);
+    for (uint32_t i = 0; i < TR_FIELDS; i++)
+        wr32(g_mem, result + 4 * (LOOKUP_STRINGS + i), (uint32_t)numbers[i]);
     rt_ret_cdecl(1);
 }
 

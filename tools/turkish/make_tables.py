@@ -4,7 +4,7 @@
 Usage: make_tables.py <data/turkish folder> <out .c>
 
 text.tsv: "key<TAB>Turkish", the key from export_batch.py (a hash of the English text of language.ldb), and
-"[1]", "[2]" where the fields go. events.tsv: "event<TAB>block<TAB>G or R<TAB>Turkish". Both in UTF-8, "\\n" as two
+"[1]", "[2]" where the fields go, in any order. events.tsv: "event<TAB>block<TAB>G or R<TAB>Turkish". Both in UTF-8, "\\n" as two
 characters. The tables hold game bytes: code page 1252 with the six Turkish slots.
 """
 import os
@@ -42,13 +42,9 @@ def rows(path, fields):
 def main(folder, out):
     texts = {}
     for key, text in rows(os.path.join(folder, "text.tsv"), 2):
-        # The game fills the fields in the English order: a field is 0x08, without its number.
-        numbers = [int(n) for n in re.findall(r"\[(\d+)\]", text)]
-        if numbers != list(range(1, len(numbers) + 1)):
-            sys.exit("%s: the fields of %r are not in order" % (folder, text))
         if int(key, 16) in texts:
             sys.exit("%s: key %s twice" % (folder, key))
-        texts[int(key, 16)] = game_bytes(re.sub(r"\[\d+\]", "\x08", unescape(text)))
+        texts[int(key, 16)] = game_bytes(unescape(text))
     events = {}
     for event, block, kind, text in rows(os.path.join(folder, "events.tsv"), 4):
         events[int(event), int(block), kind] = game_bytes(unescape(text))
