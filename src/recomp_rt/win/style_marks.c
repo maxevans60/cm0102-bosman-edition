@@ -221,11 +221,14 @@ damaged:
 #define CLUB_ROW 0x245              /* club.dat, as the game's club record */
 #define CLUB_REPUTATION 0x80
 
+static const uint8_t score_offsets[3] = {0x0e, 0x13, 0x1f};
+
 typedef struct {
     uint64_t key;                   /* of the two names; 0 a free slot */
     int32_t first, second;          /* the name rows */
     int16_t day;
     uint8_t marks;
+    int8_t values[3];               /* Attacking +0x0e, Directness +0x13, Pressing +0x1f of the record */
     int32_t next;                   /* the next person of the same key, -1 none */
 } Person;
 
@@ -420,6 +423,7 @@ StyleDb *style_db_read(const char *dir, const char *base, char *why, size_t room
         p->second = second;
         p->day = (int16_t)(r[0x10] | r[0x11] << 8);
         p->marks = style_marks_of_row(np_row);
+        for (int k = 0; k < 3; k++) p->values[k] = (int8_t)np_row[score_offsets[k]];
         p->key = name_key(db->first + (size_t)first * NAME_ROW, db->second + (size_t)second * NAME_ROW);
         uint32_t s = (uint32_t)p->key & (db->n_slots - 1);
         while (db->slots[s] >= 0 && db->people[db->slots[s]].key != p->key) s = (s + 1) & (db->n_slots - 1);
@@ -441,23 +445,74 @@ fail:
 
 uint32_t style_db_people(const StyleDb *db) { return db ? db->n : 0; }
 
+/* The first person of the key's chain, -1 none. */
+static int32_t first_of(const StyleDb *db, uint64_t key)
+{
+    uint32_t s = (uint32_t)key & (db->n_slots - 1);
+    while (db->slots[s] >= 0 && db->people[db->slots[s]].key != key) s = (s + 1) & (db->n_slots - 1);
+    return db->slots[s];
+}
+
+static int is_person(const StyleDb *db, const Person *p, const uint8_t *first, const uint8_t *second)
+{
+    return same_name(db->first + (size_t)p->first * NAME_ROW, first) &&
+           same_name(db->second + (size_t)p->second * NAME_ROW, second);
+}
+
 uint8_t style_db_marks(const StyleDb *db, const uint8_t *first, const uint8_t *second, int16_t day, int *found)
 {
     *found = 0;
     if (!db || !db->n) return 0;
-    uint64_t key = name_key(first, second);
-    uint32_t s = (uint32_t)key & (db->n_slots - 1);
-    while (db->slots[s] >= 0 && db->people[db->slots[s]].key != key) s = (s + 1) & (db->n_slots - 1);
     uint8_t any = 0, on_day = 0;
     int days = 0;
-    for (int32_t i = db->slots[s]; i >= 0; i = db->people[i].next) {
+    for (int32_t i = first_of(db, name_key(first, second)); i >= 0; i = db->people[i].next) {
         const Person *p = &db->people[i];
-        if (!same_name(db->first + (size_t)p->first * NAME_ROW, first) ||
-            !same_name(db->second + (size_t)p->second * NAME_ROW, second))
-            continue;
+        if (!is_person(db, p, first, second)) continue;
         ++*found;
         any |= p->marks;
         if (p->day == day) { on_day |= p->marks; days++; }
     }
     return *found == 1 ? any : days ? on_day : any;
+}
+
+void style_db_score(const StyleDb *db, const uint8_t *first, const uint8_t *second, int16_t day,
+                    const uint8_t *record, StyleDbScore *score)
+{
+    if (!db || !db->n || !record) return;
+    const Person *one = NULL, *on_day = NULL;
+    int found = 0, days = 0;
+    for (int32_t i = first_of(db, name_key(first, second)); i >= 0; i = db->people[i].next) {
+        const Person *p = &db->people[i];
+        if (!is_person(db, p, first, second)) continue;
+        found++;
+        one = p;
+        if (p->day == day) { on_day = p; days++; }
+    }
+    const Person *p = found == 1 ? one : days == 1 ? on_day : NULL;
+    if (!p) return;
+    for (int k = 0; k < 3; k++)
+        if (p->values[k] >= 1 && p->values[k] <= 20) {
+            score->compared++;
+            score->agree += (int8_t)record[score_offsets[k]] == p->values[k];
+        }
+}
+
+int style_db_fits(const StyleDbScore *s)
+{
+    return s->compared >= STYLE_DB_MIN_COMPARED &&
+           (uint64_t)s->agree * 100 >= (uint64_t)STYLE_DB_MIN_PERCENT * s->compared;
+}
+
+int style_db_better(const StyleDbScore *a, const StyleDbScore *b)
+{
+    if (!style_db_fits(a)) return 0;
+    return !style_db_fits(b) || (uint64_t)a->agree * b->compared > (uint64_t)b->agree * a->compared;
+}
+
+int style_db_choose(const StyleDbScore *scores, int n)
+{
+    int best = -1;
+    for (int i = 0; i < n; i++)
+        if (style_db_fits(&scores[i]) && (best < 0 || style_db_better(&scores[i], &scores[best]))) best = i;
+    return best;
 }

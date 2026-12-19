@@ -274,6 +274,66 @@ static void test_list_part(const char *save)
     CHECK(style_list_source() == 0 && style_list(&n) == NULL && n == 0);
 }
 
+/* The score of database files against the people of a game (0.8.11): a person who is one person of the files compares
+ * each researched Attacking, Directness and Pressing of the files with his record. */
+static void score_add(const StyleDb *db, const char *first, const char *second, int day, int a, int d, int m, int p,
+                      StyleDbScore *sc)
+{
+    uint8_t f[STYLE_NAME], row[STYLE_ROW];
+    memcpy(f, nm(first), sizeof f);
+    memset(row, 0, sizeof row);
+    row_style(row, a, d, m, p);
+    style_db_score(db, f, nm(second), (int16_t)day, row, sc);
+}
+
+static void test_score(const StyleDb *db)
+{
+    StyleDbScore sc = {0, 0};
+    score_add(db, "Martin", "Delgado", 1, 11, 3, 1, 9, &sc);      /* one person: Attacking and Directness agree */
+    CHECK(sc.compared == 2 && sc.agree == 2);
+    score_add(db, "John", "Collins", 218, 18, 9, 1, 5, &sc);      /* the one of the day: Pressing 16 differs */
+    CHECK(sc.compared == 5 && sc.agree == 4);
+    score_add(db, "John", "Collins", 31, 18, 9, 20, 16, &sc);     /* two of the names, none of the day: not compared */
+    score_add(db, "Ann", "Bell", 28, 6, 0, 0, 7, &sc);            /* two of the day: not compared */
+    score_add(db, "Zed", "Nobody", 5, 1, 1, 1, 1, &sc);           /* no record in the files */
+    score_add(db, "John", "Collin", 30, 1, 1, 18, 1, &sc);
+    CHECK(sc.compared == 5 && sc.agree == 4);
+    score_add(db, "John", "Collins", 30, 1, 1, 1, 1, &sc);        /* only Motivating researched: it is not compared */
+    CHECK(sc.compared == 5 && sc.agree == 4);
+    StyleDbScore none = {0, 0};
+    style_db_score(NULL, nm("John"), nm("Collins"), 30, NULL, &none);
+    CHECK(none.compared == 0 && none.agree == 0);
+}
+
+/* Which database a save without a first-day list takes (0.8.11): the scores that the game logs, first the database of
+ * settings.txt. Before 0.8.11 the game took the first always. */
+static void test_choose(void)
+{
+    /* start.sav with settings.txt on October 2026: the game's Data, November 2007, December 2025. */
+    StyleDbScore start[4] = {{434, 59}, {957, 932}, {938, 779}, {492, 84}};
+    CHECK(!style_db_fits(&start[0]) && style_db_fits(&start[1]));
+    CHECK(style_db_fits(&start[2]) && !style_db_fits(&start[3]));
+    CHECK(style_db_choose(start, 4) == 1);
+    /* issue207-2030.sav (a December 2025 game) with settings.txt on 3.9.68: Data, November 2007, December 2025,
+     * October 2026. */
+    StyleDbScore dec25[4] = {{329, 60}, {411, 73}, {8814, 8578}, {8276, 6481}};
+    CHECK(style_db_choose(dec25, 4) == 2);
+    /* The database of settings.txt keeps a tie; the right one need not score high (a 3.9.68 game in 2030: 39 of 60). */
+    StyleDbScore tie[3] = {{100, 90}, {200, 180}, {60, 39}};
+    CHECK(style_db_choose(tie, 3) == 0 && style_db_choose(tie + 2, 1) == 0);
+    /* A game from 2001 in 2035: 32 values of Data, the people of the files are gone. None fits. */
+    StyleDbScore late[3] = {{32, 9}, {181, 8}, {183, 9}};
+    CHECK(style_db_choose(late, 3) == -1);
+    /* The limits: 30 values, half of them. */
+    StyleDbScore edge[4] = {{29, 29}, {30, 14}, {30, 15}, {0, 0}};
+    CHECK(!style_db_fits(&edge[0]) && !style_db_fits(&edge[1]) && style_db_fits(&edge[2]) && !style_db_fits(&edge[3]));
+    CHECK(style_db_choose(edge, 4) == 2 && style_db_choose(edge, 0) == -1);
+    StyleDbScore sure[2] = {{100, 95}, {100, 94}};
+    CHECK(style_db_better(&sure[0], &sure[1]) && !style_db_better(&sure[1], &sure[0]) &&
+          !style_db_better(&sure[0], &sure[0]));
+    CHECK(style_db_better(&edge[2], &edge[0]) && !style_db_better(&edge[0], &edge[2]));
+}
+
 static void test_db(const char *dir)
 {
     char why[200] = "";
@@ -291,6 +351,7 @@ static void test_db(const char *dir)
     CHECK(marks_of(db, "Zed", "Nobody", 5, &found) == 0 && found == 0);
     CHECK(marks_of(db, "John", "Collin", 30, &found) == 0 && found == 0);
     CHECK(marks_of(db, "Jo", "Collins", 30, &found) == 0 && found == 0);
+    test_score(db);
     uint32_t ln = 0;
     const StyleFirstDay *l = style_db_list(db, &ln);
     CHECK(ln == 1 && l && l[0].band == 9 && l[0].attacking == 18 && l[0].directness == 9 && l[0].pressing == 16);
@@ -393,6 +454,7 @@ int main(int argc, char **argv)
     if (argc < 2) return 2;
     CHECK(style_offsets[0] == 0x0e && style_offsets[1] == 0x13 && style_offsets[2] == 0x1b && style_offsets[3] == 0x1f);
     test_rows();
+    test_choose();
     test_part(argv[1]);
     test_db(argv[1]);
     if (argc > 2) test_real(argv[2]);

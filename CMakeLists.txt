@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(cm0102-mac VERSION 0.8.10 LANGUAGES C)
+project(cm0102-mac VERSION 0.8.11 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 
@@ -1134,6 +1134,10 @@ if(NOT WIN32)
     target_include_directories(frame_test PRIVATE src/recomp_rt/win ${SDL2_INCLUDE_DIRS})
     target_link_libraries(frame_test PRIVATE ${SDL2_LIBRARIES})
     add_test(NAME frame COMMAND frame_test)
+    # The letters that the Traditional fonts do not have (cp1252_glyphs.c).
+    add_executable(fnt_compose_test tests/savename/test_fnt_compose.c src/recomp_rt/win/fnt_compose.c)
+    target_include_directories(fnt_compose_test PRIVATE src/recomp_rt/win)
+    add_test(NAME fnt_compose COMMAND fnt_compose_test)
     add_executable(savename_test tests/savename/test_cp1252.c)
     target_include_directories(savename_test PRIVATE src/recomp_rt/win)
     add_test(NAME savename COMMAND savename_test)

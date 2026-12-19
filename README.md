@@ -41,7 +41,7 @@ Each download is ready to play. It includes the game files from the free release
 - The 2001/02 tile has three versions of the official data: 3.9.60 (the default), 3.9.65 and 3.9.68.
 - A Custom database tile for your own database folder.
 - Network games with friends, online or on your own network, with no patch, VPN or router setting. Mac, Windows and Linux players play in one game.
-- A Rules tab with 37 rule options, for example inflation, real new players and no foreign player limits. Each rule option is off by default, and a game keeps its rules for its whole life.
+- A Rules tab with more than 40 rule options, for example inflation, real new players and no foreign player limits. Each rule option is off by default, and a game keeps the rules it started with.
 - Best XI and squad depth on one screen, and an Assistant that picks the best, fittest or under-21 team.
 - Clickable player and club names, three styles of attribute colours, rating colours, larger text, condition and morale.
 - Quick result on match day, holiday until the next match, faster holiday days and Faster and Fastest commentary speeds.
@@ -62,7 +62,7 @@ Saves are in `~/Library/Application Support/cm0102` (Mac), `%APPDATA%\cm0102` (W
 
 ## Roadmap
 
-The current release is 0.8.0. It is the last planned feature release. Bug fixes follow when needed. The [changelog](CHANGELOG.md) lists every release, and the [milestones](https://github.com/maxevans60/cm0102-bosman-edition/milestones) show what each version holds.
+The [changelog](CHANGELOG.md) lists every release, and the [milestones](https://github.com/maxevans60/cm0102-bosman-edition/milestones) show what each version holds.
 
 ## How it works
 

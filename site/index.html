@@ -412,22 +412,16 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-0810" aria-labelledby="news-0810-title">
+<section class="screen" id="news-0811" aria-labelledby="news-0811-title">
   <div class="inner">
-    <h2 class="bar" id="news-0810-title">New in <em>0.8.10</em></h2>
-    <p class="lead" data-in>This release fixes bugs in new games and adds a check that helps to find a missing league table row. Version 0.8.10 came out in December 2026.</p>
+    <h2 class="bar" id="news-0811-title">New in <em>0.8.11</em></h2>
+    <p class="lead" data-in>This release adds one rule option for long games. Version 0.8.11 came out in December 2026.</p>
     <div class="preview">
       <div class="release">
         <div class="panel" data-in>
-          <h3 class="sub">What it fixes</h3>
+          <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>After the Brexit rule of 1 January 2021, with changing rules on, an EU player who already plays at a club in England, Scotland, Wales or Northern Ireland needs no work permit to sign for another UK club. An EU player from abroad still needs the permit.</li>
-            <li>A league that missed its season change is a year late. Its next fixtures were made in the past and squeezed into three weeks of June and July. The league now starts its next season on the right dates. A save that already has the squeezed season keeps it.</li>
-            <li>With Real new players on, the players of Serbia, Montenegro and Kosovo now join in the season of their entry.</li>
-            <li>With changing rules on, the game no longer sends the Intertoto Cup invitation from 2009 on.</li>
-            <li>If the game cannot write a file in the save folder, it now writes the file and the system error to its log, so a report can name the cause.</li>
-            <li>The game checks every league table at the end of new-game setup and on the first day of each season. If a row is empty, it writes the details to league-table-check.txt in the save folder. It changes nothing in the game.</li>
-            <li>For the Bosman Editor: the game reads some rules from a format file and fits a language file again when names differ.</li>
+            <li>Managers keep a style that fits their club is a new option on the Rules tab, off by default. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch it on. In four long games with England to 2050 it gave about 0.07 more goals a match from 2010 on. Goals still fall after 2037 with it.</li>
           </ul>
         </div>
       </div>
@@ -631,6 +625,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.11</b> (December 2026): an option so that managers keep a style that fits their club.</li>
         <li><b>0.8.10</b> (December 2026): the Brexit work permit rule for EU players already in the UK, fixtures for a league that missed its season change, Serbian, Montenegrin and Kosovan real new players, and a check for an empty league table row.</li>
         <li><b>0.8.9</b> (December 2026): fixes for a squad numbers screen that locked the game, computer clubs that stopped signing players, strong clubs missing from new games, error boxes in some new games, strikers as sweepers, wrong qualification news and the hidden attributes on the player profile.</li>
         <li><b>0.8.7</b> (December 2026): Saved teams, team picking on the tactics screen, training multi-select, four holiday options and a description for every option.</li>
@@ -660,6 +655,18 @@ b, strong { color: var(--ink); }
       </ul>
     </div>
       <div class="faq more notes" data-in>
+        <details id="news-0810"><summary>Version 0.8.10 in full</summary>
+          <p>This release fixes bugs in new games and adds a check that helps to find a missing league table row. Version 0.8.10 came out in December 2026.</p>
+          <ul class="adds">
+            <li>After the Brexit rule of 1 January 2021, with changing rules on, an EU player who already plays at a club in England, Scotland, Wales or Northern Ireland needs no work permit to sign for another UK club. An EU player from abroad still needs the permit.</li>
+            <li>A league that missed its season change is a year late. Its next fixtures were made in the past and squeezed into three weeks of June and July. The league now starts its next season on the right dates. A save that already has the squeezed season keeps it.</li>
+            <li>With Real new players on, the players of Serbia, Montenegro and Kosovo now join in the season of their entry.</li>
+            <li>With changing rules on, the game no longer sends the Intertoto Cup invitation from 2009 on.</li>
+            <li>If the game cannot write a file in the save folder, it now writes the file and the system error to its log, so a report can name the cause.</li>
+            <li>The game checks every league table at the end of new-game setup and on the first day of each season. If a row is empty, it writes the details to league-table-check.txt in the save folder. It changes nothing in the game.</li>
+            <li>For the Bosman Editor: the game reads some rules from a format file and fits a language file again when names differ.</li>
+          </ul>
+        </details>
         <details id="news-089"><summary>Version 0.8.9 in full</summary>
           <p>This release fixes bugs, among them a squad numbers screen that locked the game, computer clubs that stopped signing players and error boxes in some new games. Version 0.8.9 came out in December 2026.</p>
           <ul class="adds">
@@ -905,16 +912,16 @@ b, strong { color: var(--ink); }
       <details><summary>Can I open a saved game of 0.8.2 in an older version?</summary>
         <p>No. A saved game of 0.8.0, 0.8.1 or 0.8.2 does not go back to an older version, and a season game can show an error box there. Saves from 0.8.0 and 0.8.1 load in 0.8.2. Saves from 0.7.2 and 0.7.3 load with every rule option off.</p></details>
       <details><summary>What are rule options?</summary>
-        <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real new players. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life, so one save keeps one set of rules. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3, except where a later release fixed a fault. From 0.8.9, for example, computer clubs shop again after a new manager.</p></details>
+        <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real new players. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life. The only exception is the manager style option, which you can switch on in a running game. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3, except where a later release fixed a fault. From 0.8.9, for example, computer clubs shop again after a new manager.</p></details>
       <details><summary>Does inflation change my wages?</summary>
         <p>Only with the <code>inflation</code> rule option on. Wages, fees and club income then grow each July by a table of the real growth. A new game gives the database wages of players and staff the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database stays as it is.</p></details>
       <details><summary>How do I update the game?</summary>
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.10?</summary>
+      <details><summary>Which settings can I change in version 0.8.11?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. Each option, its default and what it does:</p>
-        <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey.</p>
+        <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. Two rows can have a button in a running game on your own computer: Repair for Long game repair, and Turn on or Repair for the manager style option.</p>
         <!-- options:begin (made by options_doc from options.c and rules_list.h: build/options_doc --write site/index.html) -->
         <p>The Graphics tab:</p>
         <ul>

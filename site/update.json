@@ -1,36 +1,31 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.10",
-    "date": "2026-12-18",
-    "summary": "This release fixes bugs in new games and adds a check that helps to find a missing league table row.",
+    "version": "0.8.11",
+    "date": "2026-12-19",
+    "summary": "This release adds one rule option for long games. It is off by default.",
     "changes": [
-      "After the Brexit rule of 1 January 2021 (changing rules on), an EU player who already plays at a club in England, Scotland, Wales or Northern Ireland needs no work permit to sign for another UK club. Before, he went to the old permit decision and most were refused (60 of 62 decisions for Scottish clubs in a test from October 2026). An EU player from abroad still needs the permit (fault F546).",
-      "A league that missed its season change is a year late, and its next fixtures were made in the past and squeezed into three weeks of June and July (the reported French leagues of a game with the empty table row, F542). The league now starts its next season on the right dates. A save that has already made the squeezed season keeps it, and the league goes on normally from the next season change.",
-      "One report of two error boxes \"game_config..cpp 900\" when a 0.8.6 save loads. The box means the game could not write game.cfg. No run reproduced it, so the cause is open. The game now writes the failed file and the system error to its log, so the next report names the cause (F543). The same holds for a failed delete or rename of a file, after the same reporter saw the boxes \"hall_of_fame.bin is writable\" and \"Setup..cpp 11431\" when saving over a game (F544, F545).",
-      "Real new players: the players of Serbia, Montenegro and Kosovo now join in the season of their entry. The game renames Yugoslavia to Serbia and Montenegro and later to Serbia, and the list did not know these names, so they were left out or came up to two seasons late (F541).",
-      "The daily call that sends the Intertoto Cup invitation has no check that the cup is held. With changing rules on, it now sends none from 2009 on. Found by reading the code and not yet shown in a run (issue 283, F539).",
-      "The game checks every league table at the end of new-game setup and on the first day of each season. If a row is empty or a club has no row, it writes the division, the club numbers and your settings to league-table-check.txt in the save folder. It changes nothing in the game. This helps to find why one reported Ligue 1 table had no row for Angers."
+      "manager_style_fix (off), on the Rules tab, row Managers keep a style that fits their club. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch the option on. With the option on, the Repair button gives the current managers of computer-run clubs such a style once. It leaves a manager whose style comes from research or who also runs a national team. A game saved before 0.8.11 takes these first-day managers, and which styles come from research, from the database whose people match the game. This can differ from the database that settings.txt names for the next new game. Without it, the English league managers become less attacking as the real managers of 2001 retire, and their clubs give fewer attacking instructions. In four long games to 2050 the option kept their Attacking near the 2001 level and gave about 0.07 more goals a match from 2010 on, about 40% of the early fall. Goals still fall after 2037 with it (issue 289)."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.10",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.11",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.10-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.10/CM-01-02-Bosman-Edition-0.8.10-mac.dmg",
-        "sha256": "310f9493b9b98f38864814a261f0f308ccad7652c8af245950da695401addf5c",
-        "size": 521142975
+        "name": "CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
+        "sha256": "55ff60fe62f1b9c182c0a91a5b7b6f50d843896cb2f0c2efbf453580f5a89e86",
+        "size": 521159936
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.10-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.10/CM0102-Bosman-Edition-0.8.10-Setup.exe",
-        "sha256": "07d6d8697c9f072b07abe83df32e921e61f559114ef0172f8f6a1066303d442c",
-        "size": 446289376
+        "name": "CM0102-Bosman-Edition-0.8.11-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-Setup.exe",
+        "sha256": "1cb1dc659878a62440547789e56e863a02e2bfe923bb006d71969bea7f9c4e40",
+        "size": 446291875
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.10-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.10/CM0102-Bosman-Edition-0.8.10-x86_64.AppImage",
-        "sha256": "27aecabfa44dc7725c46d397f3fb1344762e6b76b1bacfea59e3439bb4b02c0e",
-        "size": 483908088
+        "name": "CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
+        "sha256": "5a09fe2bb3b1ee021e1243a5515df7f30f880522c3883417f9c3c60b67f5fba3",
+        "size": 483920376
       }
     }
   }

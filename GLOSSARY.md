@@ -303,7 +303,7 @@ The rules and league structures of one season: club counts, promotion and play-o
 _Avoid_: restructure, year patch
 
 **Rule option**:
-An option that changes how the game plays, for example no foreign player limits. It is off by default, is set for each new game and stays fixed for the whole game. It is never a season rule.
+An option that changes how the game plays, for example no foreign player limits. It is off by default, is set for each new game and stays fixed for the whole game, except the manager style fix, which a running game can switch on with Turn on. It is never a season rule.
 _Avoid_: rule (alone), cheat, patch
 
 **Regen**:

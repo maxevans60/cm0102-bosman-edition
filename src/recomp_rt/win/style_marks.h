@@ -87,6 +87,33 @@ uint8_t style_db_marks(const StyleDb *db, const uint8_t *first, const uint8_t *s
 const StyleFirstDay *style_db_list(const StyleDb *db, uint32_t *n);
 void style_db_free(StyleDb *db);
 
+/* Which database files belong to a save without its own first-day list (0.8.11). A save does not record its database:
+ * settings.txt names the database of the next new game, and the season part holds only the start year, which a date
+ * shift of 3.9.68 can make any year. So the files are checked against the people of the save. A person of the save who
+ * is one person of the files (one of the names, else the one of the names born on the day) keeps each researched value
+ * of the files: the load fills only blanks, and Attacking, Directness and Pressing do not change in a game (Motivating
+ * is rescaled by the load, so it is left out). The score counts those researched values and how many of them the
+ * save holds unchanged. Measured on the saves of test-fixtures against 56 databases (run-logs/0811-style-db):
+ * - the database of the save scores 65% to 98% while 30 or more values compare (start.sav 97.4% of 957 values; a
+ *   3.9.68 game from 2001 in 2025 89.1% of 175, in 2030 65.0% of 60; 25 seasons after an October 2021 start 75.0%);
+ * - a database of another era mostly scores lower, but some reach half; a database made from the same data, for example 3.9.60 or
+ *   October 2003 for a 3.9.68 save, scores up to 96.9%, always below the database of the save;
+ * - some 30 seasons after the start few people of the files are left (a game from 2001 in 2035: 32 values, 28.1%; in 2052: 5.8%),
+ *   and no database scores above 11%.
+ * So a database fits when 30 or more values compare and half of them agree, and the one with the highest share wins.
+ * Every candidate is read: a database made from the same data can score nearly as high as the database of the save. */
+#define STYLE_DB_MIN_COMPARED 30u
+#define STYLE_DB_MIN_PERCENT 50u
+typedef struct { uint32_t compared, agree; } StyleDbScore;
+/* Adds the person (names of STYLE_NAME bytes, day of birth, his non-player record of the save) to the score. */
+void style_db_score(const StyleDb *db, const uint8_t *first, const uint8_t *second, int16_t day,
+                    const uint8_t *record, StyleDbScore *score);
+int style_db_fits(const StyleDbScore *s);
+/* 1 when a fits and has a higher share than b, or b does not fit. */
+int style_db_better(const StyleDbScore *a, const StyleDbScore *b);
+/* The fitting score with the highest share, the first of equal shares; -1 when none fits. */
+int style_db_choose(const StyleDbScore *scores, int n);
+
 /* The game side (style_marks_game.c). The wrap of 0x535a80 sets the marks of a new game. */
 void style_marks_reused(uint32_t staff);    /* after 0x7ab340 gave the staff row a new person */
 /* Whether the id is in the list of spare non-player records of the PLAYER_REGEN (+0x1c rows of 16 bytes, the id first;

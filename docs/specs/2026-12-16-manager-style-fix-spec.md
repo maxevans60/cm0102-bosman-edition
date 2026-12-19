@@ -90,6 +90,8 @@ the refill rule above, and win where they differ.
   build of slices 1 to 3 loads the save and takes its marks from the database files (Q698).
 - A save without the list builds it from the database files: each manager (staff job 5 or 12) of a club of club.dat
   whose three values are researched, in the band of his club's reputation in club.dat (Q698).
+  The database files are those whose people match the save, not those of settings.txt, which name the next new
+  game's database (0.8.11 review, style_marks.h `style_db_choose`): a save does not record its database.
 - The rule: each of Attacking +0x0e, Directness +0x13 and Pressing +0x1f that is not researched gets the value of one
   person of the list, drawn with the game's own random numbers from the band of the club's reputation of the day. All
   three come from the same person (Q696). No ability term, no other draw (Q697). An empty band takes the nearest band

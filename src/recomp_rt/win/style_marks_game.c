@@ -18,9 +18,11 @@
  * record of the table, which another person keeps too. The marks stay: they are the other
  * person's, and a record holds one set of style values for both.
  *
- * A load: the part of the save (season.c), else the database files. The load of the database files renumbers the
- * staff and non-player rows (database_trim_staff_tables 0x524d70 drops the people of nations that are not loaded), so
- * a person is found by first and second name, with the day of birth when two people share the names (style_db_marks).
+ * A load: the part of the save (season.c), else the database files whose people fit the game (database_of_game, 0.8.11;
+ * before, the files of settings.txt, which name the next new game's database and can be another). The load of the
+ * database files renumbers the staff and non-player rows (database_trim_staff_tables 0x524d70 drops the people of
+ * nations that are not loaded), so a person is found by first and second name, with the day of birth when two people
+ * share the names (style_db_marks).
  * A record reused before the save has its new person's names and finds no one, or a namesake. In start.sav, 2,028 of
  * the 2,427 people with a non-player record find a person this way, and the 896 found once by names and day get the
  * marks of their database record. The 407 whose names the database lacks get none. A record of
@@ -29,10 +31,13 @@
  * Test log: RECOMP_STYLE_MARKS_LOG=1 prints the counts at a new game and a load, and each reused record. */
 #include "win.h"
 #include "style_marks.h"
+#include "dbfolders.h"
+#include "../host.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define STAFF_TABLE 0xae23bcu
 #define STAFF_COUNT 0xae2364u
@@ -121,15 +126,121 @@ void style_marks_spare_taken(uint32_t id)
         fprintf(stderr, "recomp: style marks: spare record %u taken for a new person, marks 0x%x cleared\n", id, old);
 }
 
+/* The score of the database files against the people of the loaded game (style_db_score). */
+static StyleDbScore score_of(const StyleDb *db)
+{
+    StyleDbScore sc = {0, 0};
+    uint32_t staff_n = (uint32_t)rd32(g_mem, STAFF_COUNT), base = rd32(g_mem, STAFF_TABLE);
+    for (uint32_t s = 0; base && (int32_t)staff_n > 0 && s < staff_n; s++) {
+        uint32_t staff = base + s * STAFF_SIZE;
+        uint32_t record = rd32(g_mem, staff + STAFF_NON_PLAYER);
+        uint32_t first = rd32(g_mem, staff + STAFF_FIRST), second = rd32(g_mem, staff + STAFF_SECOND);
+        if (np_index(record) < 0 || !first || !second) continue;
+        style_db_score(db, g_mem + first, g_mem + second, (int16_t)rd16(g_mem, staff + STAFF_BORN_DAY),
+                       g_mem + record, &sc);
+    }
+    return sc;
+}
+
+#define CANDIDATES (4 + DBFOLDER_MAX)
+
+/* The folders of database files that a save can come from: the data set of settings.txt first (the game's Data when it
+ * names none), then the game's Data, its folders Data-3.9.60 and Data-3.9.65, and each usable folder of Databases. */
+static int candidates(char dirs[][1100], const char *data)
+{
+    int n = 0;
+    const char *set = win_data_set_dir();
+    snprintf(dirs[n++], 1100, "%s", set && set[0] ? set : data);
+    if (set && set[0]) snprintf(dirs[n++], 1100, "%s", data);
+    static const char *const versions[] = {"Data-3.9.60", "Data-3.9.65"};
+    HostDir *d = host_opendir(win_game_dir);
+    const char *e;
+    while (d && (e = host_readdir(d)))
+        for (int v = 0; v < 2 && n < CANDIDATES; v++)
+            if (!strcasecmp(e, versions[v])) snprintf(dirs[n++], 1100, "%s/%s", win_game_dir, e);
+    if (d) host_closedir(d);
+    static char names[DBFOLDER_MAX][DBFOLDER_NAME];
+    int k = dbfolders_list(win_databases_root(), names, DBFOLDER_MAX);
+    for (int i = 0; i < k && n < CANDIDATES; i++)
+        if (dbfolders_path(win_databases_root(), names[i], dirs[n], 1100)) n++;
+    /* One folder once: the real path of each, the first stays. */
+    for (int i = 0; i < n; i++) {
+        char real[1100];
+        if (host_realpath(dirs[i], real, sizeof real)) snprintf(dirs[i], 1100, "%s", real);
+    }
+    int out = 0;
+    for (int i = 0; i < n; i++) {
+        int seen = 0;
+        for (int j = 0; j < out && !seen; j++) seen = !strcmp(dirs[j], dirs[i]);
+        if (!seen && out != i) memcpy(dirs[out], dirs[i], 1100);
+        out += !seen;
+    }
+    return out;
+}
+
+static char data_real[1100];         /* the game's Data, as candidates() writes it */
+
+static const char *last_part(const char *path)
+{
+    if (!strcmp(path, data_real)) return "the game's Data";
+    const char *s = strrchr(path, '/'), *b = strrchr(path, '\\');
+    if (b && (!s || b > s)) s = b;
+    return s && s[1] ? s + 1 : path;
+}
+
+/* The database files of the loaded game (0.8.11): the files of settings.txt name the next new game's database, not the
+ * save's, so each folder of candidates() is scored against the people of the game (style_marks.h) and the best that
+ * fits is taken. When none fits, the people of the files are gone from the game and nothing can tell its database:
+ * the files of settings.txt stay, as before 0.8.11. NULL when no folder can be read; *chosen names the folder. */
+static StyleDb *database_of_game(const char *data, char *chosen, size_t room, char *reason, size_t reason_room)
+{
+    static char dirs[CANDIDATES][1100];
+    int n = candidates(dirs, data);
+    if (!host_realpath(data, data_real, sizeof data_real)) snprintf(data_real, sizeof data_real, "%s", data);
+    StyleDb *best = NULL, *first = NULL;
+    StyleDbScore best_sc = {0, 0}, first_sc = {0, 0};
+    int best_i = -1;
+    for (int i = 0; i < n; i++) {
+        char why[200] = "";
+        StyleDb *db = style_db_read(dirs[i], strcmp(dirs[i], data) ? data : NULL, why, sizeof why);
+        if (!db) {
+            if (i == 0) snprintf(reason, reason_room, "%s", why);
+            continue;
+        }
+        StyleDbScore sc = score_of(db);
+        fprintf(stderr, "recomp: style marks: database %s%s: %u of %u researched values of its people are those of the "
+                "game\n", i == 0 ? "of settings.txt, " : "", last_part(dirs[i]), sc.agree, sc.compared);
+        if (i == 0) first = db, first_sc = sc;
+        if (best_i < 0 ? style_db_fits(&sc) : style_db_better(&sc, &best_sc)) {
+            if (best && best != first) style_db_free(best);
+            best = db, best_sc = sc, best_i = i;
+        } else if (db != first) {
+            style_db_free(db);
+        }
+    }
+    if (best) {
+        if (first && first != best) style_db_free(first);
+        snprintf(chosen, room, "%s%s", best_i == 0 ? "of settings.txt, " : "", last_part(dirs[best_i]));
+        if (best_i > 0)
+            fprintf(stderr, "recomp: style marks: the people of the game fit the database %s, not the one of "
+                    "settings.txt (%u of %u values agree)\n", last_part(dirs[best_i]), best_sc.agree, best_sc.compared);
+        return best;
+    }
+    if (first) {
+        snprintf(chosen, room, "of settings.txt, %s", last_part(dirs[0]));
+        fprintf(stderr, "recomp: style marks: the people of the game fit no database (%u of %u values agree with the "
+                "one of settings.txt); its files are used unchecked\n", first_sc.agree, first_sc.compared);
+    }
+    return first;
+}
+
 /* The marks of a loaded game without a fitting part (marks 1), and the first-day list of a save without one (slice 5,
- * Q698): from the database files of the data set. */
+ * Q698): from the database files of the game (database_of_game). */
 static void from_database(const char *why, int marks)
 {
-    char data[1100], reason[200] = "";
-    const char *set = win_data_set_dir();
+    char data[1100], reason[200] = "no database", chosen[1200] = "";
     snprintf(data, sizeof data, "%s/Data", win_game_dir);
-    StyleDb *db = set && set[0] ? style_db_read(set, data, reason, sizeof reason) : style_db_read(data, NULL, reason,
-                                                                                                    sizeof reason);
+    StyleDb *db = database_of_game(data, chosen, sizeof chosen, reason, sizeof reason);
     if (!db) {
         if (marks) style_marks_drop();          /* a list of the save stays */
         fprintf(stderr, "recomp: style marks: %s, and the database files cannot be read (%s); the game has no "
@@ -143,7 +254,7 @@ static void from_database(const char *why, int marks)
             fprintf(stderr, "recomp: style marks: no memory for the first-day list\n");
         else
             fprintf(stderr, "recomp: style marks: the save has no first-day list; %u researched managers of the "
-                    "database files\n", ln);
+                    "database %s\n", ln, chosen);
     }
     if (!marks) {
         style_db_free(db);
@@ -168,8 +279,7 @@ static void from_database(const char *why, int marks)
         style_marks_set((uint32_t)i, style_marks_get((uint32_t)i) | m);
     }
     style_db_free(db);
-    fprintf(stderr, "recomp: style marks: %s; %u of %u people found in the database files (%s)\n", why, found,
-            people, set && set[0] ? "a database folder" : "the game's Data");
+    fprintf(stderr, "recomp: style marks: %s; %u of %u people found in the database %s\n", why, found, people, chosen);
     log_counts("load");
 }
 
