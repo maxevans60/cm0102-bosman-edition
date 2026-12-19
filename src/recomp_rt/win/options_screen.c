@@ -720,12 +720,17 @@ static int rules_open(void);
  *    style_fix_repair_now): the Positioning repair, which turns long_game_repair on, and with the manager style fix on
  *    the style refill of every computer club's current manager, which sets a mark in the rules part.
  *  - The manager style fix: Turn on, while it is off (Q687). It acts from then on; Repair then offers the refill of the
- *    current managers. */
-static int game_button(int id) { return id == RULE_LONG_GAME_REPAIR || id == RULE_MANAGER_STYLE_FIX; }
+ *    current managers.
+ *  - Fill small squads: Turn on, while it is off (issue 290). It acts from the next 30th day. */
+static int game_button(int id)
+{
+    return id == RULE_LONG_GAME_REPAIR || id == RULE_MANAGER_STYLE_FIX || id == RULE_FILL_SMALL_SQUADS;
+}
 
 static int repair_open_id(int id)
 {
     if (!game_button(id) || !rules_open() || !season_game_on() || net_session_hosting()) return 0;
+    if (id == RULE_FILL_SMALL_SQUADS) return !rule_on(id);
     /* Turn on needs the researched marks and a first-day list: without them the fix refills no one (style_fix_refill). */
     uint32_t people = 0;
     style_list(&people);
@@ -734,7 +739,8 @@ static int repair_open_id(int id)
 
 static int repair_open(void)
 {
-    return repair_open_id(RULE_LONG_GAME_REPAIR) || repair_open_id(RULE_MANAGER_STYLE_FIX);
+    return repair_open_id(RULE_LONG_GAME_REPAIR) || repair_open_id(RULE_MANAGER_STYLE_FIX) ||
+           repair_open_id(RULE_FILL_SMALL_SQUADS);
 }
 
 static void ask_repair(int id)
@@ -749,15 +755,21 @@ static void ask_repair(int id)
             win_put_str(question[k], style_fix_confirm_text(k == 0, k), 256);
         }
     }
+    static uint32_t fill_question;
+    if (!fill_question) {
+        fill_question = win_static_alloc(256);
+        win_put_str(fill_question, "Turn on Fill small computer squads for this game? It cannot be turned off again.", 256);
+    }
     int due = id == RULE_LONG_GAME_REPAIR ? style_fix_repair_now() : 0;
     uint32_t one[1] = {1}, zero[1] = {0};
-    uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, question[id == RULE_LONG_GAME_REPAIR ? due & 3 : 0], 1,
+    uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, id == RULE_FILL_SMALL_SQUADS ? fill_question : question[id == RULE_LONG_GAME_REPAIR ? due & 3 : 0], 1,
                         call(HEADING_COLOUR, 1, one), call(HEADING_COLOUR, 1, zero), REPAIR_CODE};
     call(CONFIRM_PUSH, 7, args);
     repair_asked = id;
     repair_due_asked = due;
     fprintf(stderr, "recomp: options box: %s asked%s%s\n",
-            id == RULE_MANAGER_STYLE_FIX ? "manager style fix" : "repair",
+            id == RULE_MANAGER_STYLE_FIX ? "manager style fix"
+            : id == RULE_FILL_SMALL_SQUADS ? "fill small squads" : "repair",
             due & STYLE_REPAIR_POSITIONING ? " (positioning)" : "", due & STYLE_REPAIR_STYLE ? " (styles)" : "");
 }
 
@@ -773,10 +785,11 @@ static int repair_answer(void)
     int due = id == RULE_LONG_GAME_REPAIR ? repair_due_asked & style_fix_repair_now() : 0;
     repair_asked = 0;
     repair_due_asked = 0;
-    fprintf(stderr, "recomp: options box: %s: %s\n", id == RULE_MANAGER_STYLE_FIX ? "manager style fix" : "repair",
+    fprintf(stderr, "recomp: options box: %s: %s\n", id == RULE_MANAGER_STYLE_FIX ? "manager style fix"
+            : id == RULE_FILL_SMALL_SQUADS ? "fill small squads" : "repair",
             yes ? "yes" : "no");
     if (!yes) return 1;
-    if (id == RULE_MANAGER_STYLE_FIX) rules_switch_on(id);
+    if (id == RULE_MANAGER_STYLE_FIX || id == RULE_FILL_SMALL_SQUADS) rules_switch_on(id);
     if ((due & STYLE_REPAIR_POSITIONING) && rules_switch_on(RULE_LONG_GAME_REPAIR)) regen_long_game_repair();
     if (due & STYLE_REPAIR_STYLE) style_fix_repair();
     return 1;
@@ -835,7 +848,7 @@ static void rules_list(int first, uint32_t green, uint32_t light)
         return;
     }
     int game = season_game_on(), open = rules_open();
-    int repair = game && repair_open_id(RULE_LONG_GAME_REPAIR), style = game && repair_open_id(RULE_MANAGER_STYLE_FIX);
+    int repair = game && repair_open_id(RULE_LONG_GAME_REPAIR), style = game && (repair_open_id(RULE_MANAGER_STYLE_FIX) || repair_open_id(RULE_FILL_SMALL_SQUADS));
     const char *head = repair && style ? "Grey: this game. Buttons: your next new game. Repair, Turn on: this game."
                        : repair ? "Grey: this game. Buttons: your next new game. Repair: this game."
                        : style ? "Grey: this game. Buttons: your next new game. Turn on: this game."

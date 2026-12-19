@@ -54,4 +54,7 @@ int regen_new_game_count(int level, int original, int rows, int rows_kept, int p
 
 #define REGEN_TALENT 120            /* the potential from which an older regen goes to a strong nation */
 
+/* The yearly renewal of old referees (issue 318). */
+void officials_renew_day(void);
+
 #endif

@@ -6,6 +6,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 This release adds ways to find players, new options and fixes.
 
+- In long games, squads could run down to a few players at clubs of nations you did not choose. `fill_small_squads` (off), on the Rules tab, lets such a computer club sign players with no club until it has 16. You can turn it on in a saved game. There are not enough players with no club for every small club (issue 290).
+- Referees of nations you did not choose never retired, so in long games many were over 80. Each June, referees over 45 are now replaced by new ones, also in saved games (issue 318).
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
 - With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when neither club has more wins than the other (issue 303).

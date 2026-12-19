@@ -86,6 +86,8 @@
       "A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also Reflexes and Handling. Without it these drift each generation.") \
     X(ATTRIBUTES_ABOVE_20,  44, 2, "attributes_above_20",     "off|on", 1, "Attributes above 20", \
       "Player attributes that the game works out from ability are not held at 20, on your screens and in the computer's judgements.") \
+    X(FILL_SMALL_SQUADS,    45, 2, "fill_small_squads",       "off|on", 1, "Fill small computer squads", \
+      "A computer club with fewer than 16 players signs players with no club until it has 16. In the original, clubs of nations you did not choose can run down to a few players.") \
     X(JOBS_ABROAD,          50, 3, "easier_jobs_abroad",      "off|on", 1, "Easier jobs abroad", \
       "For a club of another nation, a human manager gets the higher of his score and his score as a manager of that nation. Not for national teams or the sack test.") \
     X(POTENTIAL_GROWS,      51, 3, "manager_potential_grows", "off|on", 1, "Manager potential grows", \
