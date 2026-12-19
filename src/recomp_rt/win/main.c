@@ -88,6 +88,7 @@ int main(int argc, char **argv)
 {
     char game[1024] = "";
     int first = 1;
+    host_restart_args(argc, argv);
     if (argc > 1 && !strcmp(argv[1], "--game")) {
         if (argc < 3) {
             fprintf(stderr, "cm0102_recomp: --game needs the folder of the original game.\n");

@@ -2,6 +2,15 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.12 (pre-release)
+
+- Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
+- The commentary speed list has a new step, Maximum, with half the delay of Fastest. A half of a test match took about 5 seconds, against 7 at Fastest (issue 245). It does not change the result of a match.
+- `rating_decimals` (off), on the Graphics tab. The match screens show the ratings of a match you play with one decimal, such as 5.6 (issue 250). Other screens, such as player statistics, do not change.
+- `plain_background` (off), on the Graphics tab. A black background takes the place of the pictures behind the screens (issue 246). The game may then play differently from a game with pictures, as it does when the original picks another picture.
+- With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
+- `motm_winning_side` (off), on the Rules tab. Man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
+
 ## 0.8.11 (pre-release)
 
 This release adds one rule option for long games. It is off by default.

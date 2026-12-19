@@ -240,7 +240,8 @@ RT_WRAP(005e40d0, picture_load)
 {
     o_005e40d0();
     uint32_t pic = cpu.eax;
-    if (rt_unwinding || !pic || rt_screen_w == CLASSIC_W) return;
+    if (rt_unwinding || !pic) return;
+    if (rt_screen_w == CLASSIC_W) return;
     uint32_t w = rd32(g_mem, pic), h = rd32(g_mem, pic + 4);
     if (h != CLASSIC_H || w > CLASSIC_W || !w) return;
     if (w == CLASSIC_W) {
@@ -253,6 +254,31 @@ RT_WRAP(005e40d0, picture_load)
         resize_picture(pic, new_w, rt_screen_h, w * 256 / new_w, CLASSIC_H * 256 / rt_screen_h, 0, 0);
     }
     cpu.eax = pic;
+}
+
+/* plain_background (issue 246): the screen draw 0x55f2f0 blits the background picture with 0x5e3fd0(0, 0,
+ * picture) at 0x55f436. For that call the pixels are black, and then they come back: a picture's memory that the
+ * game frees and uses again must hold the same bytes as with the option off. */
+void o_005e3fd0(void);
+
+RT_WRAP(005e3fd0, picture_blit)
+{
+    uint32_t pic = rt_arg(2);
+    if (rd32(g_mem, cpu.esp) != 0x55f43bu || !pic || !options_bool(OPT_PLAIN_BACKGROUND)) {
+        o_005e3fd0();
+        return;
+    }
+    uint32_t size = rd32(g_mem, pic + 8), pixels = rd32(g_mem, pic + 0xc);
+    uint8_t *kept = malloc(size);
+    if (!kept) {
+        o_005e3fd0();
+        return;
+    }
+    memcpy(kept, g_mem + pixels, size);
+    memset(g_mem + pixels, 0, size);
+    o_005e3fd0();
+    memcpy(g_mem + pixels, kept, size);
+    free(kept);
 }
 
 /* Coordinates of the classic screen on this screen: x and y of a left or top edge, xe and ye of a right

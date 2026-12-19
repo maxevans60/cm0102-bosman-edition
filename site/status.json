@@ -4721,6 +4721,18 @@
    "status": "fixed",
    "summary": "An EU player who already plays at a UK club can sign for another UK club after 1 January 2021 without a work permit. Before, most were refused.",
    "version": "0.8.9"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F548",
+   "issues": [
+    279
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Restart Game closed the game in place of going back to the start screen.",
+   "version": "0.8.11"
   }
  ],
  "fixed_per_release": [
@@ -4815,6 +4827,10 @@
   {
    "fixed": 3,
    "release": "0.8.10"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.12"
   },
   {
    "fixed": 5,
@@ -5266,11 +5282,11 @@
   }
  ],
  "totals": {
-  "fixed": 381,
-  "found": 397,
+  "fixed": 382,
+  "found": 398,
   "open": 16,
   "test_tool": 54,
   "turbo_only": 0
  },
- "updated": "2026-12-17"
+ "updated": "2026-12-19"
 }

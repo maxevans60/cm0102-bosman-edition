@@ -49,7 +49,7 @@ def main():
               "original-faults-keep (KEEP_IN_RUNS) leaves match_numbers on")
         os.environ.pop("RECOMP_ORIGINAL_FAULTS", None)
     with tempfile.TemporaryDirectory() as d:
-        new = fake_build(d, "new", ["  Fastest", "  Faster"])
+        new = fake_build(d, "new", ["  Fastest", "  Faster", "  Maximum"])
         old = fake_build(d, "old", ["  Fastest"])
         check(smoke_run.has_faster(new), "a build with the text of Faster has it")
         check(not smoke_run.has_faster(old), "Fastest alone is not Faster")

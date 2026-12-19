@@ -72,6 +72,7 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_PLAN_INJURED) == 0 && options_bool(OPT_HIDE_GREY) == 0);
     CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_OFF && options_bool(OPT_SHOW_ABILITY) == 0);   /* 0.8.4: off */
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
+    CHECK(options_bool(OPT_RATING_DECIMALS) == 0 && options_bool(OPT_PLAIN_BACKGROUND) == 0);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);
     CHECK(options_bool(OPT_SAVE_BACKUPS) == 1);
