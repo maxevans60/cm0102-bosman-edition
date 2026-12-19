@@ -797,7 +797,15 @@ static void load_script(void)
         }
         if (!strcmp(st.action, "input")) {
             /* Test runs only: as "type", but each character (UTF-8) goes in as SDL's text event, the way of the
-             * keyboard, one every 100 ms. */
+             * keyboard, one every 100 ms. A byte may be written %XX: the Windows build reads the script in its
+             * ANSI code page, which has no Turkish letters. */
+            char *out = st.text;
+            for (const char *in = st.text; *in; ) {
+                unsigned byte;
+                if (in[0] == '%' && in[1] && in[2] && sscanf(in + 1, "%2x", &byte) == 1) { *out++ = (char)byte; in += 3; }
+                else *out++ = *in++;
+            }
+            *out = 0;
             size_t n = strlen(st.text);
             steps = realloc(steps, sizeof *steps * (size_t)(step_count + (int)n + 2));
             for (size_t i = 0, k = 0; i < n; k++) {

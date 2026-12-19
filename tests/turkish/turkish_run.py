@@ -12,7 +12,8 @@ at Basel, with our commentary lines. "letters" types a manager name and a save n
 letters through SDL's text events, saves, and loads the save in Turkish and in English
 (TURKISH_FONTS=traditional picks the Traditional font first). "keyboard" starts the game on a Turkish and on a US keyboard
 (RECOMP_KEYBOARD): the first start takes Turkish from a Turkish one, and a game.cfg with English stays English. Screens go to <out folder> as .png, the program's logs to <out folder> as
-<run>.txt. A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
+<run>.txt. TURKISH_WORK=<prefix> names the temporary user folder (the Windows build under wine needs an ASCII one:
+it reads RECOMP_USER_DIR in its ANSI code page). A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
 """
 import os
 import re
@@ -45,6 +46,11 @@ LOAD = [s for s in lng_fit_run.LOAD if s not in ("1000 click 400 300", "wait set
 
 def game_bytes(text):
     return b"".join(SLOTS.get(c) or c.encode("cp1252") for c in text)
+
+
+def typed(text):
+    """The text of an "input" step as ASCII: each UTF-8 byte as %XX (the Windows build reads its script as ANSI)."""
+    return "".join("%%%02X" % b for b in text.encode("utf-8"))
 
 
 def set_language(user, language):
@@ -116,7 +122,7 @@ def name_steps():
     steps = list(NEW_GAME)
     for old, new in (("Test", "ĞŞık"), ("Smoke", "İğneşoğlu")):
         k = next(i for i, s in enumerate(steps) if s.endswith(" type " + old))
-        steps[k] = steps[k].replace(" type " + old, " input " + new)     # SDL's text events, as a keyboard
+        steps[k] = steps[k].replace(" type " + old, " input " + typed(new))     # SDL's text events, as a keyboard
     k = next(i for i, s in enumerate(steps) if s.endswith(" click 705 572") and i > k)
     steps.insert(k, "6000 dump {d}/name-entry.bmp")
     return steps + ["2000 dump {d}/name-news.bmp", "2500 click 45 165", "wait popup", "800 dump {d}/name-menu.bmp",
@@ -126,7 +132,7 @@ def name_steps():
 # Six letters in the save name, typed as a keyboard does.
 LETTERS = "ĞğİıŞş"
 SAVE_LETTERS = (["2500 click 45 342", "4500 click 140 334"] + [f"{5000 + 50 * i} key 8" for i in range(40)]
-                + [f"7500 input {LETTERS}", "8700 dump {d}/save-name.bmp", "9500 click 705 572", "16500 quit"])
+                + [f"7500 input {typed(LETTERS)}", "8700 dump {d}/save-name.bmp", "9500 click 705 572", "16500 quit"])
 
 
 def match_steps():
@@ -156,7 +162,7 @@ def main(argv):
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
     folder = argv[argv.index("--dir") + 1] if "--dir" in argv else fixtures.DEFAULT_DIR
     os.makedirs(out, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="cm0102-turkish-Çağrı Şahin ") as work:    # a Turkish user folder
+    with tempfile.TemporaryDirectory(prefix=os.environ.get("TURKISH_WORK", "cm0102-turkish-Çağrı Şahin ")) as work:    # a Turkish user folder
         user = os.path.join(work, "user")
         os.makedirs(user)
         fixtures.write_settings(user, MODE, [])
@@ -211,7 +217,7 @@ def main(argv):
             ok = play(program, game, user, out, "match", load + match_steps()) and language_of(user) == TURKISH
             ok = ok and commentary_made(game, user)
     for name in sorted(os.listdir(out)):
-        if name.endswith(".bmp"):
+        if name.endswith(".bmp") and shutil.which("sips"):      # macOS only; elsewhere the .bmp stays
             subprocess.run(["sips", "-s", "format", "png", os.path.join(out, name), "--out",
                             os.path.join(out, name[:-4] + ".png")], capture_output=True)
             os.remove(os.path.join(out, name))
