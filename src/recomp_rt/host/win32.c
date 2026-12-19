@@ -426,6 +426,14 @@ void host_display_notes(char *out, size_t room)
     if (shcore) FreeLibrary(shcore);
 }
 
+int host_stderr_unread(void)
+{
+    HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
+    if (h == NULL || h == INVALID_HANDLE_VALUE) return 1;
+    DWORD type = GetFileType(h);
+    return type != FILE_TYPE_PIPE && type != FILE_TYPE_DISK && !(type == FILE_TYPE_CHAR && _isatty(2));
+}
+
 /* The folder picker: the shell's Browse For Folder box (shell32, as SHGetFolderPathW above). The classic box
  * needs no COM set-up. */
 int host_pick_folder(const char *title, char *out, size_t room)

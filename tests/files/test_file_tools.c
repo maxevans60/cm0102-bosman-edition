@@ -1,0 +1,99 @@
+/* file_tools.c: the zip of "Report a problem", the home folder name and the copy of "Import old files". */
+#include "file_tools.h"
+#include "host.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+static int fails;
+#define CHECK(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); fails++; } } while (0)
+
+static void write_file(const char *path, const char *s)
+{
+    FILE *f = host_fopen(path, "wb");
+    if (!f) { printf("cannot write %s\n", path); exit(1); }
+    fputs(s, f);
+    fclose(f);
+}
+
+static int holds(const char *path, const char *s)
+{
+    size_t n;
+    char *b = file_read_all(path, &n);
+    int ok = b && !strcmp(b, s);
+    free(b);
+    return ok;
+}
+
+int main(void)
+{
+    char *s = text_scrub("a /Users/Ann/x C:\\users\\ann\\y /Users/Annie /home/ann\ngame_password = secret\nann\n",
+                         "/Users/Ann/");
+    CHECK(!strcmp(s, "a /Users/<user>/x C:\\users\\<user>\\y /Users/Annie /home/<user>\ngame_password =\nann\n"));
+    free(s);
+
+    char root[64], p[600];
+    snprintf(root, sizeof root, "files-test-%ld", (long)time(NULL));
+    const char *dirs[] = {"", "/old", "/old/tactics", "/old/Databases", "/old/Databases/May 2026", "/new", "/own"};
+    for (int i = 0; i < 7; i++) { snprintf(p, sizeof p, "%s%s", root, dirs[i]); host_mkdir(p); }
+    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_file(p, "save one");
+    snprintf(p, sizeof p, "%s/old/temp_save_file.sav", root); write_file(p, "no");
+    snprintf(p, sizeof p, "%s/old/tactics/Mine.tct", root); write_file(p, "tactic");
+    char from[600], saves[600], tactics[600], db[600], own[600];
+    snprintf(from, sizeof from, "%s/old", root);
+    snprintf(saves, sizeof saves, "%s/new", root);
+    snprintf(tactics, sizeof tactics, "%s/new/tactics", root);
+    snprintf(db, sizeof db, "%s/new", root);
+    snprintf(own, sizeof own, "%s/own", root);
+    Import r;
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.saves == 1 && r.tactics == 1 && !r.there && !r.failed);
+    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds(p, "save one"));
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(!r.saves && !r.tactics && r.there == 2);
+    snprintf(p, sizeof p, "%s/old/Career.sav", root); write_file(p, "save two");
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.saves == 1 && r.renamed == 1);
+    snprintf(p, sizeof p, "%s/new/Career.sav", root); CHECK(holds(p, "save one"));
+    snprintf(p, sizeof p, "%s/new/Career (2).sav", root); CHECK(holds(p, "save two"));
+
+    /* A database folder, and a Data folder that is the game's own with one file more. */
+    static const char *const data[] = {"city", "club", "club_comp", "club_comp_history", "colour", "common_names",
+        "continent", "first_names", "index", "nat_club", "nation", "nation_comp", "nation_comp_history", "officials",
+        "second_names", "stadium", "staff", "staff_comp", "staff_comp_history", "staff_history"};
+    snprintf(p, sizeof p, "%s/old/Data", root); host_mkdir(p);
+    for (int i = 0; i < 20; i++) {
+        snprintf(p, sizeof p, "%s/old/Databases/May 2026/%s.dat", root, data[i]); write_file(p, "new data");
+        snprintf(p, sizeof p, "%s/old/Data/%s.dat", root, data[i]); write_file(p, "plain");
+        snprintf(p, sizeof p, "%s/own/%s.dat", root, data[i]); write_file(p, "plain");
+    }
+    snprintf(p, sizeof p, "%s/old/Data/extra.dat", root); write_file(p, "extra");
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.databases == 1 && !r.failed);
+    snprintf(p, sizeof p, "%s/new/Databases/May 2026/staff.dat", root); CHECK(holds(p, "new data"));
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(!r.databases);
+    snprintf(p, sizeof p, "%s/own/staff.dat", root); write_file(p, "other");
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.databases == 1);
+    snprintf(p, sizeof p, "%s/new/Databases/old/staff.dat", root); CHECK(holds(p, "plain"));
+
+    snprintf(p, sizeof p, "%s/t.zip", root);
+    Zip *z = zip_create(p);
+    CHECK(z != NULL);
+    static char big[200000];
+    for (size_t i = 0; i < sizeof big; i++) big[i] = (char)(i % 251 < 200 ? i / 700 : rand());
+    CHECK(zip_add(z, "big.bin", big, sizeof big));
+    CHECK(zip_add(z, "empty.txt", "", 0));
+    CHECK(zip_close(z));
+    FILE *f = fopen("zip-path.txt", "w");
+    fprintf(f, "%s\n", p);
+    fclose(f);
+    f = fopen("zip-big.bin", "wb");
+    fwrite(big, 1, sizeof big, f);
+    fclose(f);
+    printf(fails ? "%d FAILED\n" : "file tools ok\n", fails);
+    return fails != 0;
+}

@@ -144,6 +144,8 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define TABS 5
 #define RULES_TAB 5
 #define CLOSE_ID 0x7d3cu
+#define REPORT_ID 0x7d64u           /* Report a problem (issue 315) */
+#define IMPORT_ID 0x7d65u           /* Import old files (issue 316) */
 #define ITEM_ID 0x4b8u              /* the side bar item; the side bar input 0x7615d0 uses no such id */
 #define REBUILD 0xfffffff5u         /* -0xb: build the box again */
 #define CLOSE 0xfffffff7u           /* -9: close the box, as Ok and Cancel of Game Settings (0x8259a0) */
@@ -985,10 +987,14 @@ static void options_build(void)
 
     if (tab == 3) network_rows(y, green, light);
 
-    int close = area(155, 509, 734, 539, 1, NULL, 1, 0);
-    uint32_t b[11] = {(uint32_t)close, 0, 0, 0x30, colour16(BUTTON_COLOUR), 0xc, 3, colour16(BUTTON_TEXT),
+    /* Close in the middle; the two file buttons beside it, on every tab. */
+    static const uint8_t weights_foot[3] = {33, 33, 33};
+    int close = area(155, 509, 734, 539, 3, weights_foot, 1, 0);
+    choice(close, 0, "Report a problem", REPORT_ID, 0, green);
+    uint32_t b[11] = {(uint32_t)close, 1, 0, 0x30, colour16(BUTTON_COLOUR), 0xc, 3, colour16(BUTTON_TEXT),
                       text("Close"), CLOSE_ID, 0};
     call_this(CELL_BUTTON, SCREENS, 11, b);
+    choice(close, 2, "Import old files", IMPORT_ID, 0, green);
     fprintf(stderr, "recomp: options box built, tab %d\n", tab);
     box_busy--;
     rt_ret_cdecl(0);
@@ -1123,6 +1129,12 @@ static void options_input_body(void)
         } else if (id == KICK_ID) {
             ask_kick((int)data);
             r = kick_slot ? 0xfffffffcu : REBUILD;    /* -4: build again with the confirm on top (0x7643b1) */
+        } else if (id == REPORT_ID) {
+            player_report();
+            r = REBUILD;
+        } else if (id == IMPORT_ID) {
+            player_import();
+            r = REBUILD;
         } else if (id == CLOSE_ID) {
             r = CLOSE;
         } else if (id == TAB_ID && data >= 1 && data <= TABS) {

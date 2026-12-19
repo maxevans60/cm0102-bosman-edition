@@ -273,6 +273,13 @@ void host_display_notes(char *out, size_t room)
 #endif
 }
 
+int host_stderr_unread(void)
+{
+    struct stat st;
+    if (isatty(2)) return 0;
+    return fstat(2, &st) || !S_ISFIFO(st.st_mode);
+}
+
 /* The folder picker: AppleScript's choose folder on a Mac, zenity or kdialog on Linux. Their answer is the
  * path on one line; a cancel gives no line. */
 int host_pick_folder(const char *title, char *out, size_t room)

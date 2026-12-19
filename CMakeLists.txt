@@ -345,6 +345,10 @@ if(NOT WIN32)
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
     add_test(NAME dbfolders COMMAND dbfolders_test)
+    add_executable(file_tools_test tests/files/test_file_tools.c src/recomp_rt/win/file_tools.c
+        src/recomp_rt/win/dbfolders.c src/recomp_rt/host/posix.c)
+    target_include_directories(file_tools_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    add_test(NAME file_tools COMMAND file_tools_test)
     # The Open folder buttons (0.6.1 item 5): host_open_folder starts the file manager with the folder.
     add_executable(host_folder_test tests/host/test_open_folder.c src/recomp_rt/host/posix.c)
     add_test(NAME host_folder COMMAND host_folder_test)
