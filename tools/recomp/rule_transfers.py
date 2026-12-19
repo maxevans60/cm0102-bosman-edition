@@ -26,6 +26,14 @@ SHORT_FA_APPEAL: DISPUTE::file_complaint 0x56a100 sets the hearing random(20) + 
     The draw stays, the hearing is 2 days ahead."""
 
 INSNS = {
+    # reject_low_bids (14): process_due_offer 0x8c63a0, a new bid for a human club that is not on holiday.
+    0x8C646E: ("je 0x8c6538", "if (cc_e(F)) goto L_8c6538; SYNC(); t0 = rt_reject_low_bid(edi, ebp); RT_AFTER_CALL(); "
+               "if (t0) goto L_8c6ab6;"),
+    # no_dividends (72): all paths of the dividend of season_end_club_update 0x59cfa0 join here.
+    0x59DCF2: ("mov edx, dword ptr [esi + 0x94]",
+               "if (rt_transfer_rule(72u)) goto L_59dd2a; edx = R32(esi + 0x94u);"),
+    # attributes_above_20 (44): the upper limit of 20 of a converted player attribute, 0x543540.
+    0x543624: ("je 0x543647", "if (cc_e(F)) { if (rt_transfer_rule(44u)) goto L_54364f; goto L_543647; }"),
     0x847EF8: ("jge 0x847f1f", "if (!cc_l(F) || rt_transfer_rule(5u)) goto L_847f1f;"),
     0x8CDC55: ("mov eax, 1", "eax = rt_transfer_rule(6u) ? 0u : 1u;"),
     0x8486EB: ("jl 0x846c70", "if (cc_l(F) && !rt_transfer_rule(6u)) goto L_846c70;"),

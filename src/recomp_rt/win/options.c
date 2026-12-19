@@ -122,6 +122,8 @@ static const OptionDef defs[OPT_COUNT] = {
         "Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only."},
     [OPT_STAFF_ATTRIBUTES] = {"staff_attributes", KIND_SWITCH, "off", NULL, 4, "Staff attributes",
         "Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views."},
+    [OPT_HIDE_INTERNATIONAL_NEWS] = {"hide_international_news", KIND_SWITCH, "off", NULL, 2, "Hide call-up news",
+        "Your players' national team news is not sent, except when one gets a first cap, scores or is man of the match."},
     /* Game updates U2: read at start (update_notice.c). skip_version is written by the notice, not by a row. */
     [OPT_CHECK_UPDATES] = {"check_updates", KIND_SWITCH, "on", NULL, 3, "Check for updates",
         "Looks once a day at start for a new Bosman Edition and shows a notice on the start screen. It sends no player data. Off never contacts the project site."},

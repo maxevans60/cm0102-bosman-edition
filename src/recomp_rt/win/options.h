@@ -68,6 +68,7 @@ typedef enum {
     OPT_SKIP_VERSION,          /* text, empty: the version of the notice's Skip this version (no Options box row) */
     OPT_SAVED_TEAMS,           /* switch, off: save and load the XI and subs by name (saved_teams.c, issue 67) */
     OPT_TACTICS_PICK,          /* switch, off: pick the XI and subs on the tactics screen (tactics_pick.c, issue 66) */
+    OPT_HIDE_INTERNATIONAL_NEWS, /* switch, off: routine national team news of your players is not sent (intl_news.c, issue 306) */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label, desc) OPT_RULE_##NAME,
     RULE_LIST(X)

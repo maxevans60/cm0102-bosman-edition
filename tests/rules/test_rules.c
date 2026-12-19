@@ -65,7 +65,7 @@ static void head(uint8_t *d, uint32_t version, uint32_t length)
 static void ids(void)
 {
     int seen[RULE_IDS] = {0};
-    CHECK(rule_row_count == 45);
+    CHECK(rule_row_count == 49);
     for (int i = 0; i < rule_row_count; i++) {
         const RuleRow *r = &rule_rows[i];
         CHECK(r->id > 0 && r->id < RULE_IDS && !seen[r->id]);
@@ -81,24 +81,24 @@ static void ids(void)
     CHECK(RULE_NO_UNPROTECTED == 1 && RULE_HIDE_BIDS == 2 && RULE_NO_FOREIGN_LIMITS == 3 && RULE_NO_WORK_PERMITS == 4 &&
           RULE_YOUNG_ACCEPT == 5 && RULE_FEWER_REJECTIONS == 6 && RULE_WAGE_ASKED == 7 && RULE_HALF_SIGNING_FEES == 8 &&
           RULE_NO_NATION_BIAS == 9 && RULE_FAR_FUTURE_TRANSFERS == 10 && RULE_JANUARY_CL == 11 &&
-          RULE_SHORT_FA_APPEAL == 12 && RULE_SCOUT_ROLE == 13);
+          RULE_SHORT_FA_APPEAL == 12 && RULE_SCOUT_ROLE == 13 && RULE_REJECT_LOW_BIDS == 14);
     CHECK(RULE_NON_EU_LOANS == 20 && RULE_NO_EU_LOAN_RULE == 21 && RULE_MORE_LOANS == 22 && RULE_NO_LOAN_4_MONTHS == 23 &&
           RULE_LOANS_IN_EUROPE == 25);
     CHECK(RULE_LOAD_ALL_PLAYERS == 30 && RULE_REGEN_FIXES == 31 && RULE_NO_MASKING == 32 && RULE_ANY_AGE == 33 &&
           RULE_RETIREMENTS == 34 && RULE_MANAGERS_RETIRE_LATER == 35 && RULE_REGEN_STRONG_NATIONS == 36 &&
           RULE_MORE_REGENS == 37 && RULE_BRAZIL_COMMON_NAMES == 38 && RULE_B_TEAM_50 == 39 &&
           RULE_NO_POSITION_COMPLAINTS == 40 && RULE_REAL_PLAYERS == 41 && RULE_LONG_GAME_REPAIR == 42 &&
-          RULE_REGEN_FRESH_SKILLS == 43);
+          RULE_REGEN_FRESH_SKILLS == 43 && RULE_ATTRIBUTES_ABOVE_20 == 44);
     CHECK(RULE_JOBS_ABROAD == 50 && RULE_POTENTIAL_GROWS == 51 && RULE_MANAGE_ANY_TEAM == 52 &&
           RULE_MANAGER_STYLE_FIX == 90 &&
           RULE_CREATIVITY_MARKING == 60 && RULE_FITNESS == 61 && RULE_KEEPERS == 62 && RULE_INFLATION == 70 &&
-          RULE_FIRST_SEASON_TICKETS == 71);
+          RULE_FIRST_SEASON_TICKETS == 71 && RULE_NO_DIVIDENDS == 72);
     CHECK(RULE_HOLIDAY_RETURN_DATE == 80 && RULE_HOLIDAY_SELL_LISTED == 81 && RULE_HOLIDAY_KEEP_SQUAD == 82 &&
-          RULE_HOLIDAY_NATIONAL == 83);
-    CHECK(!seen[84] && rule_rows[44].heading == 6 && !strcmp(rule_headings[6], "Holiday"));
+          RULE_HOLIDAY_NATIONAL == 83 && RULE_HOLIDAY_LOAN_LISTED == 84);
+    CHECK(!seen[85] && rule_rows[47].heading == 6 && !strcmp(rule_headings[6], "Holiday"));
     CHECK(!seen[24]);                           /* reserved */
-    CHECK(!strcmp(rule_rows[40].key, "first_season_tickets") && rule_rows[40].heading == rule_rows[39].heading);
-    CHECK(!strcmp(rule_rows[35].key, "manager_style_fix") && rule_rows[35].heading == 3);
+    CHECK(!strcmp(rule_rows[42].key, "first_season_tickets") && rule_rows[42].heading == rule_rows[41].heading);
+    CHECK(!strcmp(rule_rows[37].key, "manager_style_fix") && rule_rows[37].heading == 3);
     CHECK(!strcmp(rule_rows[12].key, "scout_role_offers") && rule_rows[12].heading == 0);
 }
 
@@ -133,8 +133,8 @@ static void new_games(void)
     rules_reset();
     CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && !rules_switch_on(RULE_LONG_GAME_REPAIR));   /* no game */
     /* Its settings.txt line does nothing: a new game always starts with it off. */
-    CHECK(rule_rows[30].id == RULE_LONG_GAME_REPAIR && options_set(OPT_RULE_LONG_GAME_REPAIR, "on") == 1 &&
-          rule_next_word(&rule_rows[30]) == 0 &&
+    CHECK(rule_rows[31].id == RULE_LONG_GAME_REPAIR && options_set(OPT_RULE_LONG_GAME_REPAIR, "on") == 1 &&
+          rule_next_word(&rule_rows[31]) == 0 &&
           rule_data_value(RULE_LONG_GAME_REPAIR) == 0);
     rules_new_game(0);
     CHECK(!rule_on(RULE_LONG_GAME_REPAIR) && rules_switch_on(RULE_LONG_GAME_REPAIR));

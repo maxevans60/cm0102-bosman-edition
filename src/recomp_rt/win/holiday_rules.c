@@ -90,6 +90,8 @@ int holiday_player_listed(uint32_t player)
 
 int holiday_sell_listed_only(void) { return rule_on(RULE_HOLIDAY_SELL_LISTED); }
 
+int holiday_loan_listed(uint32_t club) { return rule_on(RULE_HOLIDAY_LOAN_LISTED) && club_on_holiday(club); }
+
 void o_004cc0f0(void);
 
 /* CONTRACT_MANAGER::move_to_first_team 0x4cc0b0, thiscall (staff, club), ret 8. The calls of the squad assessment on
