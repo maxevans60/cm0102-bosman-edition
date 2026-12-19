@@ -149,6 +149,37 @@ def main():
         got = fr.import_checkpoints([d + "/run3"], ck, 2016, 2027, all_options=True)
         check("import all options", [g[0] for g in got], [2026])
         check("import range", fr.import_checkpoints([d + "/run3"], ck, 2030, 2040, True), [])
+    # --handoff --keep-going: leg 2005 shows a box and hands no save on. Leg 2006 has no checkpoint, and leg 2007 waits
+    # for the save of 2006. The run must end (0.8.12: 2007 waited for ever), and leg 2008 (own checkpoint) plays.
+    with tempfile.TemporaryDirectory() as d:
+        ck, keep = os.path.join(d, "ck"), os.path.join(d, "keep")
+        os.makedirs(ck)
+        for y in (2005, 2008):
+            open(os.path.join(ck, fr.cp_name(y)), "w").close()
+        played = []
+
+        def fake_leg(o, leg, work):
+            played.append(leg.year)
+            os.makedirs(work, exist_ok=True)
+            res = "box" if leg.year == 2005 else "ok"
+            return dict(result=res, seconds=1, box="Error" if res == "box" else "", md5=None, save=os.path.join(d, "x"))
+
+        saved = fr.run_leg, fr.gate, fr.write_run_info, fr.final_checks
+        fr.run_leg, fr.gate, fr.write_run_info, fr.final_checks = fake_leg, lambda k: None, lambda o: None, \
+            lambda *a: []
+        try:
+            import threading
+            o = dict(checkpoints=ck, keep=keep, first=2005, last=2008, available=False, handoff=True, games=2,
+                     times_from=None, qos="off", program="cm0102_recomp", keep_going=True, report=None)
+            out = {}
+            t = threading.Thread(target=lambda: out.setdefault("rc", fr.fanout(o)), daemon=True)
+            t.start()
+            t.join(20)
+            check("handoff after a box ends", t.is_alive(), False)
+            check("handoff after a box rc", out.get("rc"), 1)
+            check("handoff after a box played", sorted(played), [2005, 2008])
+        finally:
+            fr.run_leg, fr.gate, fr.write_run_info, fr.final_checks = saved
     for b in bad:
         print("FAIL", b)
     print("PASS" if not bad else f"FAILED: {len(bad)}")

@@ -29,6 +29,7 @@ This release adds ways to find players, new options and fixes.
 - On holiday with Reject all offers for players, loan requests for your players are rejected again. From 0.8.2 to 0.8.11 the setting did not apply to loan requests.
 - Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show (issue 308, F547).
 - The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
+- Turkish third tier, 2005/06 form: the knockout of 16 at the end of the season could run past the start of the next season and stop the game with "league..cpp 3214". The rounds before the final are now played at the home ground of one club, and the final at a neutral ground (F550).
 
 ## 0.8.11 (pre-release)
 

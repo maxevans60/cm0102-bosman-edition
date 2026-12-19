@@ -582,19 +582,30 @@ def fanout(o):
     begins, ready, handed = {}, {}, set()
 
     def job(leg):
-        if stop.is_set():
+        """One leg. Whatever way it ends (a box, no checkpoint, a stop, an exception), the leg of the next year that
+        waits for its handed-on checkpoint is released: an unset event left that leg, and the pool, waiting for ever."""
+        try:
+            play(leg)
+        finally:
             ready.setdefault(leg.year + 1, threading.Event()).set()
+
+    def play(leg):
+        if stop.is_set():
             return
         work = os.path.join(o["keep"], f"leg{leg.year}")
         gate(o["keep"])
         if stop.is_set():
-            ready.setdefault(leg.year + 1, threading.Event()).set()
             return
         if cp_name(leg.year) not in os.listdir(folder):          # --handoff: the leg of the year before makes it
             ready.setdefault(leg.year, threading.Event()).wait()
+            if stop.is_set():
+                return
             if cp_name(leg.year) not in os.listdir(folder):
                 results[leg.year] = dict(result="no checkpoint", seconds=0, box="", md5=None, begin=0, end=0, match="")
-                stop.set()
+                print(f"{time.strftime('%H:%M:%S')} leg {leg.year}: no checkpoint (the leg of {leg.year - 1} handed "
+                      f"none on)", flush=True)
+                if not o.get("keep_going"):
+                    stop.set()
                 return
         with lock:
             _LEG.prefix, is_long = qos_prefix(o["qos"], long_running[0])
@@ -623,7 +634,6 @@ def fanout(o):
                 f.write(f"{leg.year + 1}\tsave of the fan-out leg {leg.year} ({os.path.basename(o['program'])})\t"
                         f"default options\t{time.strftime('%Y-%m-%d %H:%M')}\n")
             handed.add(leg.year + 1)
-        ready.setdefault(leg.year + 1, threading.Event()).set()
         if r["result"] == "ok":
             drop_user(work)
         elif not o.get("keep_going"):
