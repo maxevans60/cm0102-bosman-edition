@@ -181,6 +181,41 @@ __attribute__((constructor)) static void raise_stack(void)
 }
 #endif
 
+/* Restart Game (host.h). */
+static char **restart_argv;
+
+void host_restart_args(int argc, char **argv)
+{
+    (void)argc;
+    restart_argv = argv;
+}
+
+int host_restart(void)
+{
+    extern char **environ;
+    static char self[4096];
+    if (!restart_argv) return 0;
+#ifdef __APPLE__
+    uint32_t room = sizeof self;
+    if (_NSGetExecutablePath(self, &room)) return 0;
+#else
+    const char *image = getenv("APPIMAGE");     /* the mount of an AppImage ends with this copy */
+    if (image && *image) snprintf(self, sizeof self, "%s", image);
+    else {
+        ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
+        if (n <= 0) return 0;
+        self[n] = 0;
+    }
+#endif
+    const char *script = getenv("RECOMP_RESTART_SCRIPT");
+    if (script) setenv("RECOMP_SCRIPT", script, 1);
+    else unsetenv("RECOMP_SCRIPT");
+    unsetenv("RECOMP_RESTART_SCRIPT");
+    fflush(NULL);
+    pid_t pid;
+    return posix_spawn(&pid, self, NULL, NULL, restart_argv, environ) == 0;
+}
+
 /* The display report (host.h). */
 #include <sys/utsname.h>
 #ifdef __APPLE__

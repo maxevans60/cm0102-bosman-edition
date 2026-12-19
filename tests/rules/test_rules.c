@@ -65,7 +65,7 @@ static void head(uint8_t *d, uint32_t version, uint32_t length)
 static void ids(void)
 {
     int seen[RULE_IDS] = {0};
-    CHECK(rule_row_count == 49);
+    CHECK(rule_row_count == 50);
     for (int i = 0; i < rule_row_count; i++) {
         const RuleRow *r = &rule_rows[i];
         CHECK(r->id > 0 && r->id < RULE_IDS && !seen[r->id]);
@@ -91,14 +91,14 @@ static void ids(void)
           RULE_REGEN_FRESH_SKILLS == 43 && RULE_ATTRIBUTES_ABOVE_20 == 44);
     CHECK(RULE_JOBS_ABROAD == 50 && RULE_POTENTIAL_GROWS == 51 && RULE_MANAGE_ANY_TEAM == 52 &&
           RULE_MANAGER_STYLE_FIX == 90 &&
-          RULE_CREATIVITY_MARKING == 60 && RULE_FITNESS == 61 && RULE_KEEPERS == 62 && RULE_INFLATION == 70 &&
+          RULE_CREATIVITY_MARKING == 60 && RULE_FITNESS == 61 && RULE_KEEPERS == 62 && RULE_MOTM_WINNERS == 63 && RULE_INFLATION == 70 &&
           RULE_FIRST_SEASON_TICKETS == 71 && RULE_NO_DIVIDENDS == 72);
     CHECK(RULE_HOLIDAY_RETURN_DATE == 80 && RULE_HOLIDAY_SELL_LISTED == 81 && RULE_HOLIDAY_KEEP_SQUAD == 82 &&
           RULE_HOLIDAY_NATIONAL == 83 && RULE_HOLIDAY_LOAN_LISTED == 84);
-    CHECK(!seen[85] && rule_rows[47].heading == 6 && !strcmp(rule_headings[6], "Holiday"));
+    CHECK(!seen[85] && rule_rows[48].heading == 6 && !strcmp(rule_headings[6], "Holiday"));
     CHECK(!seen[24]);                           /* reserved */
-    CHECK(!strcmp(rule_rows[42].key, "first_season_tickets") && rule_rows[42].heading == rule_rows[41].heading);
-    CHECK(!strcmp(rule_rows[37].key, "manager_style_fix") && rule_rows[37].heading == 3);
+    CHECK(!strcmp(rule_rows[43].key, "first_season_tickets") && rule_rows[43].heading == rule_rows[42].heading);
+    CHECK(!strcmp(rule_rows[38].key, "manager_style_fix") && rule_rows[38].heading == 3);
     CHECK(!strcmp(rule_rows[12].key, "scout_role_offers") && rule_rows[12].heading == 0);
 }
 

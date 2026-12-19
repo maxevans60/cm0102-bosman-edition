@@ -24,6 +24,12 @@
  * on first use. NULL on failure. */
 void *host_reserve(size_t size);
 
+/* Restart Game. host_restart_args keeps the arguments of this start; host_restart starts the program again with
+ * them and returns 1 when the new copy started. For test runs, the new copy gets RECOMP_RESTART_SCRIPT as its
+ * RECOMP_SCRIPT, or none, so that a script does not restart for ever. */
+void host_restart_args(int argc, char **argv);
+int host_restart(void);
+
 /* Files. host_open takes the O_ flags of <fcntl.h> and opens in binary mode. */
 int host_open(const char *path, int flags, int mode);
 long host_read(int fd, void *buf, uint32_t n);

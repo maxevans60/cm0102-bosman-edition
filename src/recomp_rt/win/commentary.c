@@ -1,5 +1,5 @@
-/* Faster commentary (#31, #81): two commentary speeds above Very Fast, "Faster" (0.8.0 slice 14) and "Fastest",
- * which is twice as fast as Very Fast.
+/* Faster commentary (#31, #81, #245): three commentary speeds above Very Fast, "Faster" (0.8.0 slice 14),
+ * "Fastest", which is twice as fast as Very Fast, and "Maximum" (data 5), twice as fast as Fastest.
  *
  * The speed is a percentage of each line's delay: Very Fast 20, Fast 55, Medium 90, Slow 125,
  * Very Slow 150. The human manager record keeps it (+0x9ad2, getter 0x5fcff0, setter 0x5fd100) and the
@@ -29,12 +29,14 @@ extern const uint32_t rt_site_speed_copy;
 #define MATCH_SPEED 0x2db0u
 #define FASTEST 10
 #define FASTER 15
+#define MAXIMUM 5
 #define VERY_FAST 20
 
 static uint32_t match;                 /* the match of the last match screen build, 0: none */
 /* smoke_run.py has_faster looks for this text in the program. The volatile pointer keeps it there: the compiler puts
  * a memcpy of the literal into the code. */
 static const char *volatile faster_text = "  Faster";
+static const char *volatile maximum_text = "  Maximum";
 
 static uint8_t in_step;                /* the speed while the commentary step runs with it shown as Very Fast, else 0 */
 
@@ -53,6 +55,16 @@ void commentary_widget_before(void)
     cpu.ecx = rd32(g_mem, HUMANS);
     int current = (int16_t)rt_callback(SPEED_GET, 1, zero);
     cpu = saved;
+    /* "Maximum" (issue 245): half the delay of Fastest. Its text goes through the buffer too, for the heap. */
+    char first[sizeof "  Maximum"];
+    memcpy(first, g_mem + TEXT_BUFFER, sizeof first);
+    memcpy(g_mem + TEXT_BUFFER, maximum_text, sizeof first);
+    args[0] = current == MAXIMUM ? 0x2002 : 2;
+    args[13] = TEXT_BUFFER;
+    args[16] = MAXIMUM;
+    rt_callback(WIDGET_CREATE, 18, args);
+    cpu = saved;
+    memcpy(g_mem + TEXT_BUFFER, first, sizeof first);
     args[0] = current == FASTEST ? 0x2002 : 2;
     args[13] = text;
     args[16] = FASTEST;
@@ -88,7 +100,7 @@ RT_WRAP(006b55c0, commentary_step)
     uint32_t record = injury_pause_before();
     win_game_work();                    /* a match runs: no idle sleep (user32.c, #58) */
     uint8_t speed = match ? g_mem[match + MATCH_SPEED] : 0;
-    if (speed != FASTEST && speed != FASTER) {
+    if (speed != FASTEST && speed != FASTER && speed != MAXIMUM) {
         o_006b55c0();
         injury_pause_after(record);
         return;

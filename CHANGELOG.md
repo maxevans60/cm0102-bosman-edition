@@ -13,6 +13,12 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
   - `holiday_loan_listed` (off), on the Rules tab: on holiday, a loan request for a player on your loan list is accepted (issue 276). "Sell only listed players" is `holiday_sell_listed_only`, from 0.8.7.
   - `attributes_above_20` (off), on the Rules tab: player attributes that the game works out from ability are not held at 20 (issue 85). "No work permits" is `no_work_permits`.
   - `hide_international_news` (off), on the Game tab: news of your players' national squads is not sent. A match report still comes when one of them gets a first cap, scores or is man of the match (issue 306).
+- Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
+- The commentary speed list has a new step, Maximum, with half the delay of Fastest. A half of a test match took about 5 seconds, against 7 at Fastest (issue 245). It does not change the result of a match.
+- `rating_decimals` (off), on the Graphics tab. The match screens show the ratings of a match you play with one decimal, such as 5.6 (issue 250). Other screens, such as player statistics, do not change.
+- `plain_background` (off), on the Graphics tab. A black background takes the place of the pictures behind the screens (issue 246). The game may then play differently from a game with pictures, as it does when the original picks another picture.
+- With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
+- `motm_winning_side` (off), on the Rules tab. Man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
 
 ## 0.8.11 (pre-release)
 

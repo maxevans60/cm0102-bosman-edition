@@ -100,6 +100,8 @@
       "Players do not lose condition in the close season, and in nations that are not selected not in their own spring. Contracts, transfers and injuries keep the original's seasons.") \
     X(KEEPERS,              62, 4, "goalkeeper_fix",          "off|on", 1, "Handling and reflexes less linked", \
       "A goalkeeper keeps the Handling and Reflexes he has. The original takes half of the two from both, which ties them together.") \
+    X(MOTM_WINNERS,         63, 4, "motm_winning_side",       "off|on", 1, "Man of the match on the winning side", \
+      "The award goes to the best player of the side that wins, unless a losing player is rated a full point higher. A draw keeps the original choice.") \
     X(INFLATION,            70, 5, "inflation",               "off|on", 1, "Inflation", \
       "Wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. After 2026/27 the last level stays.") \
     X(FIRST_SEASON_TICKETS, 71, 5, "first_season_tickets",    "off|on", 1, "First-season ticket money", \

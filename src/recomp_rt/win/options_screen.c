@@ -217,6 +217,8 @@ static const Row rows[] = {
     {1, OPT_TEXT_SIZE, ROW_CHOICE, "Applies at the next start\nWidescreen only", size_text, size_word},
     {1, OPT_SIDE_BAR_TEXT, ROW_CHOICE, "Widescreen only\nWhen a screen opens next", size_text, size_word},
     {1, OPT_RATING_COLOURS, ROW_SWITCH, "When the match screen\nopens next"},
+    {1, OPT_RATING_DECIMALS, ROW_SWITCH, "When the match screen\nopens next"},
+    {1, OPT_PLAIN_BACKGROUND, ROW_SWITCH, "When the background\nchanges next"},
     {1, OPT_CARD_ICONS, ROW_CHOICE, "When the match screen\nopens next", cards_text, cards_word},
     {1, OPT_ASSIST_ICONS, ROW_SWITCH, "When the match screen\nopens next"},
     {1, OPT_TABLE_COLOURS, ROW_SWITCH, "When a table opens next"},

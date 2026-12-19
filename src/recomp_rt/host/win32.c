@@ -457,3 +457,29 @@ int host_open_folder(const char *path)
     if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) return 0;
     return (INT_PTR)ShellExecuteW(NULL, L"open", w, NULL, NULL, SW_SHOWNORMAL) > 32;
 }
+
+/* Restart Game (host.h): the command line of this process starts the new copy. */
+void host_restart_args(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+}
+
+int host_restart(void)
+{
+    static WCHAR exe[32768], line[32768];
+    DWORD n = GetModuleFileNameW(NULL, exe, 32768);
+    if (!n || n >= 32768 || wcslen(GetCommandLineW()) >= 32768) return 0;
+    wcscpy(line, GetCommandLineW());
+    const WCHAR *script = _wgetenv(L"RECOMP_RESTART_SCRIPT");
+    _wputenv_s(L"RECOMP_SCRIPT", script ? script : L"");
+    _wputenv_s(L"RECOMP_RESTART_SCRIPT", L"");
+    fflush(NULL);
+    STARTUPINFOW si = {0};
+    PROCESS_INFORMATION pi;
+    si.cb = sizeof si;
+    if (!CreateProcessW(exe, line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return 0;
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return 1;
+}
