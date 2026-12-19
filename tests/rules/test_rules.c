@@ -98,7 +98,7 @@ static void ids(void)
     CHECK(!seen[85] && rule_rows[48].heading == 6 && !strcmp(rule_headings[6], "Holiday"));
     CHECK(!seen[24]);                           /* reserved */
     CHECK(!strcmp(rule_rows[43].key, "first_season_tickets") && rule_rows[43].heading == rule_rows[42].heading);
-    CHECK(!strcmp(rule_rows[38].key, "manager_style_fix") && rule_rows[38].heading == 3);
+    CHECK(!strcmp(rule_rows[37].key, "manager_style_fix") && rule_rows[37].heading == 3);
     CHECK(!strcmp(rule_rows[12].key, "scout_role_offers") && rule_rows[12].heading == 0);
 }
 
