@@ -115,6 +115,33 @@ int main(void)
     CHECK(r.databases == 1);
     snprintf(p, sizeof p, "%s/new/Databases/game2/staff.dat", root); CHECK(holds(p, "two"));
 
+    /* The player's folder (issue 286): what counts as files, the mark, and the copy that writes over nothing. */
+    char u[1100], d[1200];
+    snprintf(u, sizeof u, "%s/user", root); host_mkdir(u);
+    snprintf(p, sizeof p, "%s/settings.txt", u); write_file(p, "x");
+    snprintf(p, sizeof p, "%s/tactics", u); host_mkdir(p);
+    CHECK(!folder_has_files(u));
+    snprintf(p, sizeof p, "%s/tactics/a.tct", u); write_file(p, "tac");
+    CHECK(folder_has_files(u));
+    snprintf(p, sizeof p, "%s/career.sav", u); write_save(p, "one");
+    snprintf(p, sizeof p, "%s/training", u); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/training/hard", u); write_file(p, "run");
+    snprintf(d, sizeof d, "%s/docs/" PLAYER_FOLDER_NAME, root);
+    CHECK(folder_usable(d) && !folder_marked(d) && !folder_has_files(d));
+    CHECK(folder_mark(d) && folder_marked(d) && !folder_has_files(d));
+    snprintf(p, sizeof p, "%s/career.sav", d); write_save(p, "two");
+    char tdir[1200], rdir[1200];
+    snprintf(tdir, sizeof tdir, "%s/tactics", u);
+    snprintf(rdir, sizeof rdir, "%s/training", u);
+    folder_copy(u, tdir, rdir, u, d, NULL, &r);
+    CHECK(r.saves == 1 && r.tactics == 1 && r.renamed == 1 && !r.failed);
+    CHECK(holds_save(p, "two"));
+    snprintf(p, sizeof p, "%s/career (2).sav", d); CHECK(holds_save(p, "one"));
+    snprintf(p, sizeof p, "%s/career.sav", u); CHECK(holds_save(p, "one"));
+    snprintf(p, sizeof p, "%s/training/hard", d); CHECK(holds(p, "run"));
+    snprintf(p, sizeof p, "%s/tactics/a.tct", d); CHECK(holds(p, "tac"));
+    snprintf(p, sizeof p, "%s/career.sav/x", u); CHECK(!folder_usable(p));
+
     snprintf(p, sizeof p, "%s/t.zip", root);
     Zip *z = zip_create(p);
     CHECK(z != NULL);

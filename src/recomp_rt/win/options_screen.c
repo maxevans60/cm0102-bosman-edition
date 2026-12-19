@@ -89,6 +89,7 @@
  * numbers, so the box needs no leave function. */
 #include "win.h"
 #include "options.h"
+#include "file_tools.h"
 #include "option_help_layout.h"
 #include "dbfolders.h"
 #include "net_core.h"
@@ -224,6 +225,9 @@ static const Row rows[] = {
     {1, OPT_CARD_ICONS, ROW_CHOICE, "When the match screen\nopens next", cards_text, cards_word},
     {1, OPT_ASSIST_ICONS, ROW_SWITCH, "When the match screen\nopens next"},
     {1, OPT_TABLE_COLOURS, ROW_SWITCH, "When a table opens next"},
+    /* The player's files first, so that the row is on the first page of the tab (issue 286). */
+    {2, OPT_SAVE_FOLDER, ROW_PATH, "Saves, tactics, training, databases\nApplies at the next start"},
+    {2, OPT_SAVE_BACKUPS, ROW_SWITCH, ""},
     {2, OPT_SPACE_TO_CONTINUE, ROW_SWITCH, ""},
     {2, OPT_SHORTCUTS, ROW_SWITCH, ""},
     {2, OPT_CLICKABLE_NAMES, ROW_SWITCH, ""},
@@ -232,12 +236,10 @@ static const Row rows[] = {
     {2, OPT_FASTER_DAYS, ROW_SWITCH, ""},
     {2, OPT_RIGHT_CLICK_MENU, ROW_SWITCH, "On a name: its profile\nand Action menu"},
     {2, OPT_HIDE_LINKED_NEWS, ROW_SWITCH, "News from then on"},
-    {2, OPT_SAVE_BACKUPS, ROW_SWITCH, ""},
     {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, ""},
     {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Minor injuries\nOpens your tactics"},
     {2, OPT_HIDE_INTERNATIONAL_NEWS, ROW_SWITCH, "Debuts, goals and man of\nthe match still come"},
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Default for a new game\nSetup Game sets each game"},
-    {2, OPT_SAVE_FOLDER, ROW_PATH, "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Off: LAN games only"},
     {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Applies at the next start"},   /* game updates U2 */
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Beside the best three\nof a squad list"},
@@ -1013,7 +1015,14 @@ static void pick_save_folder(int index)
         fprintf(stderr, "recomp: save folder picker: %s\n", got < 0 ? "none on this computer" : "cancelled");
         return;
     }
-    char old[1100];
+    char old[1100], docs[1100];
+    /* The Documents folder itself would fill with loose files: the game's own folder below it. */
+    if (host_documents_dir(docs, sizeof docs) && !strcmp(dir, docs))
+        snprintf(dir + strlen(dir), sizeof dir - strlen(dir), "/" PLAYER_FOLDER_NAME);
+    if (!folder_usable(dir)) {
+        win_tell("Your files", "The game cannot write to that folder. The folder did not change.");
+        return;
+    }
     snprintf(old, sizeof old, "%s", options_string(OPT_SAVE_FOLDER));
     int ok = options_set(OPT_SAVE_FOLDER, dir);
     if (!ok) {
@@ -1028,6 +1037,7 @@ static void pick_save_folder(int index)
     }
     failed_row = -1;
     snprintf(picked, sizeof picked, "%s", dir);
+    player_copy_files(dir);
     fprintf(stderr, "recomp: option save_folder = %s (%d), from the next start\n", dir, ok);
 }
 

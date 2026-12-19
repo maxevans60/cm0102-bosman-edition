@@ -30,7 +30,7 @@ static const OptionDef defs[OPT_COUNT] = {
     [OPT_SHARP_PICTURE] = {"sharp_picture", KIND_SWITCH, "on", NULL, 1, "Sharp picture",
         "Keeps text crisp and even when the picture fills the window. Off gives a smoother, softer picture."},
     [OPT_SAVE_FOLDER] = {"save_folder", KIND_TEXT, "", NULL, 2, "Save folder",
-        "The folder for saved games, for example in iCloud Drive. Empty uses the normal folder. Applies at the next start, and old saves do not move."},
+        "For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start."},
     [OPT_SOUND] = {"sound", KIND_SWITCH, "on", NULL, 1, "All sound",
         "Off mutes the game. With it on, the game's own Sound setting still applies. Applies at the next start."},
     [OPT_CLICKABLE_NAMES] = {"clickable_names", KIND_SWITCH, "on", NULL, 2, "Clickable names",

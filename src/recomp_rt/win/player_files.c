@@ -33,7 +33,7 @@ static void copy_tactic(const char *name, const char *host, void *ctx)
 static void rescue(const char *old_folder)
 {
     char dir[1200];
-    snprintf(dir, sizeof dir, "%s/tactics", win_user_dir);
+    win_player_subfolder("tactics", dir, sizeof dir);
     win_list_files(old_folder, "*.tct", copy_tactic, dir);
 }
 
@@ -86,7 +86,7 @@ RT_WRAP(005fee50, load_human_managers)
 
 /* ---- the message of a button ---- */
 
-static void tell(const char *title, const char *msg)
+void win_tell(const char *title, const char *msg)
 {
     fprintf(stderr, "recomp: %s: %s\n", title, msg);
     if (getenv("RECOMP_SCRIPT") || getenv("RECOMP_NO_BOX")) return;
@@ -135,7 +135,7 @@ void player_report(void)
     snprintf(zip, sizeof zip, "%s/report-%s.zip", dir, stamp);
     Zip *z = zip_create(zip);
     if (!z) {
-        tell("Report a problem", "The report could not be written. Check that the disk is not full.");
+        win_tell("Report a problem", "The report could not be written. Check that the disk is not full.");
         return;
     }
     win_work_pump();
@@ -157,7 +157,7 @@ void player_report(void)
         add_file(z, report, "display-report.txt", 1);
     if (!zip_close(z)) {
         host_unlink(zip);
-        tell("Report a problem", "The report could not be written. Check that the disk is not full.");
+        win_tell("Report a problem", "The report could not be written. Check that the disk is not full.");
         return;
     }
     fprintf(stderr, "recomp: problem report %s\n", zip);
@@ -172,7 +172,7 @@ void player_report(void)
                  "The report is report-%s.zip, in the folder that just opened.\n\n"
                  "No saved game was found, so it holds your settings, the game log and the display report. "
                  "Nothing was sent. Attach the file to your forum post or GitHub issue.", stamp);
-    tell("Report a problem", msg);
+    win_tell("Report a problem", msg);
 }
 
 /* ---- Import old files ---- */
@@ -184,27 +184,68 @@ void player_import(void)
     int got = test ? (snprintf(from, sizeof from, "%s", test), *test ? 1 : 0)
                    : host_pick_folder("Choose your old game folder", from, sizeof from);
     if (got < 0) {
-        tell("Import old files", "This computer has no folder picker. Install zenity or kdialog, then try again.");
+        win_tell("Import old files", "This computer has no folder picker. Install zenity or kdialog, then try again.");
         return;
     }
     if (!got) return;
-    snprintf(tactics, sizeof tactics, "%s/tactics", win_user_dir);
+    win_player_subfolder("tactics", tactics, sizeof tactics);
     snprintf(data, sizeof data, "%s/Data", win_game_dir);
     Import r;
     import_old(from, win_save_folder(), tactics, win_databases_root(), data, win_work_pump, &r);
-    if (!r.saves && !r.tactics && !r.databases)
+    if (!r.saves && !r.tactics && !r.databases && !r.training)
         snprintf(msg, sizeof msg, "%s", r.there ? "Everything in that folder is here already. Nothing was copied."
-                                                : "No saved games, tactics or databases were found in that folder.");
+                                                : "No saved games, tactics, training files or databases were found in that folder.");
     else
         snprintf(msg, sizeof msg, "Copied %d saved game%s, %d tactic%s and %d database%s:\n\n%s%s", r.saves,
                  r.saves == 1 ? "" : "s", r.tactics, r.tactics == 1 ? "" : "s", r.databases,
                  r.databases == 1 ? "" : "s", r.names,
                  r.saves + r.tactics + r.databases > 8 ? "and more.\n" : "");
     size_t n = strlen(msg);
+    if (r.training)
+        n += (size_t)snprintf(msg + n, sizeof msg - n, "\nTraining files copied: %d.", r.training);
     if (r.renamed)
         n += (size_t)snprintf(msg + n, sizeof msg - n,
                               "\n%d had the name of a different file here, so the copy has a number in its name.", r.renamed);
     if (r.failed && n < sizeof msg)
         snprintf(msg + n, sizeof msg - n, "\n%d could not be copied.", r.failed);
-    tell("Import old files", msg);
+    win_tell("Import old files", msg);
+}
+
+/* ---- the folder that the player chose with Change (issue 286) ---- */
+
+void player_copy_files(const char *to)
+{
+    char tactics[1200], training[1200], msg[900];
+    win_player_subfolder("tactics", tactics, sizeof tactics);
+    win_player_subfolder("training", training, sizeof training);
+    const char *test = getenv("RECOMP_COPY_FILES");
+    int copy = test ? *test == '1' : 0;
+    if (!test && !getenv("RECOMP_SCRIPT") && !getenv("RECOMP_NO_BOX")) {
+        const SDL_MessageBoxButtonData buttons[] = {
+            {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Do not copy"},
+            {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Copy"},
+        };
+        const SDL_MessageBoxData box = {SDL_MESSAGEBOX_INFORMATION, win_sdl_window(), "Your files",
+            "Copy your saved games, tactics, training files and databases to the new folder?\n\n"
+            "The old files stay where they are. Nothing is written over.", 2, buttons, NULL};
+        int pressed = 0;
+        if (!SDL_ShowMessageBox(&box, &pressed)) copy = pressed == 1;
+    }
+    char here[1100];
+    snprintf(here, sizeof here, "%s", win_save_folder());
+    if (!copy) {
+        /* A folder set up as the player's folder stays one: its tactics and training files move with the choice. */
+        if (folder_marked(here)) folder_mark(to);
+        snprintf(msg, sizeof msg, "The game uses the new folder from the next start. The files in the old folder "
+                                  "stay there.");
+    } else {
+        Import r;
+        folder_copy(here, tactics, training, win_databases_root(), to, win_work_pump, &r);
+        folder_mark(to);
+        snprintf(msg, sizeof msg, "Copied %d saved game%s, %d tactic%s and %d database%s.%s\n\nQuit and start the game "
+                 "again. A game that you save before then stays in the old folder.", r.saves, r.saves == 1 ? "" : "s",
+                 r.tactics, r.tactics == 1 ? "" : "s", r.databases, r.databases == 1 ? "" : "s",
+                 r.failed ? " Some files could not be copied." : "");
+    }
+    win_tell("Your files", msg);
 }

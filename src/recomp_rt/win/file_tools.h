@@ -24,6 +24,7 @@ void bytes_scrub(char *b, size_t n, const char *home);
 
 typedef struct {
     int saves, tactics, databases;          /* copied */
+    int training;                           /* training files copied */
     int there;                              /* left out: the same file or database is there already */
     int renamed;                            /* copied under a new name: another file has its name */
     int failed;
@@ -31,7 +32,8 @@ typedef struct {
 } Import;
 
 /* Copies the saved games (*.sav), tactic files (*.tct) and database folders below from (four levels) into
- * save_dir, tactics_dir and databases_dir/Databases. A Data folder counts as a database when it differs from
+ * save_dir, tactics_dir and databases_dir/Databases, and the files of a training folder into the training folder
+ * beside tactics_dir. A Data folder counts as a database when it differs from
  * own_data, the game's own. Never writes over a file. pump (may be NULL) is called between copies. */
 void import_old(const char *from, const char *save_dir, const char *tactics_dir, const char *databases_dir,
                 const char *own_data, void (*pump)(void), Import *out);
@@ -39,5 +41,26 @@ void import_old(const char *from, const char *save_dir, const char *tactics_dir,
 /* Copies one file into dir under its name, else "name (2)" and so on. 1 copied, 2 copied under a new name,
  * 0 the same bytes are there, -1 failed. */
 int file_copy_new(const char *from, const char *dir, const char *name);
+
+/* ---- the player's folder (issue 286): saved games, tactics, training and databases ---- */
+
+#define PLAYER_FOLDER_NAME "CM 01-02 Bosman Edition"
+
+/* 1 when the folder holds a saved game, a tactic or training file, or a database: an install from before the
+ * Documents folder, whose files stay in use where they are. */
+int folder_has_files(const char *dir);
+
+/* Makes the folder when it is missing and writes, lists and deletes a file in it. 0 when the system refuses one of
+ * these (macOS privacy settings, Windows controlled folder access, a drive that is not there). */
+int folder_usable(const char *dir);
+
+/* A folder with this mark keeps tactics and training files too, not only saved games and databases. */
+int folder_mark(const char *dir);
+int folder_marked(const char *dir);
+
+/* Copies the saved games, their backups, printouts, tactic and training files and databases into to. Never writes
+ * over a file and leaves the old ones where they are. */
+void folder_copy(const char *saves, const char *tactics, const char *training, const char *databases_root,
+                 const char *to, void (*pump)(void), Import *out);
 
 #endif

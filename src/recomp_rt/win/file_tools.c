@@ -491,6 +491,12 @@ static void walk(Walk *w, const char *dir, const char *parent_name, int depth)
             if (depth < DEPTH && !is_name(name, "backups") && strncmp(name, "Data-3.9.", 9) && !has_ending(name, ".part") &&
                 !is_name(name, "Library"))
                 walk(w, path, base_of(dir), depth + 1);
+        } else if (is_name(base_of(dir), "training")) {
+            char to[1400];
+            const char *cut = base_of(w->tactics_dir);
+            snprintf(to, sizeof to, "%.*straining", (int)(cut - w->tactics_dir), w->tactics_dir);
+            make_dirs(to);
+            take_file(w, path, name, to, &w->out->training);
         } else if (has_ending(name, ".sav") && !is_name(name, "temp_save_file.sav") && game_save(path)) {
             take_file(w, path, name, w->save_dir, &w->out->saves);
         } else if (has_ending(name, ".tct")) {
@@ -518,4 +524,124 @@ void import_old(const char *from, const char *save_dir, const char *tactics_dir,
     char *cut = (char *)base_of(above);
     if (cut > above) cut[-1] = 0;
     walk(&w, top, cut > above ? base_of(above) : "", 0);
+}
+
+/* ---- the player's folder (issue 286) ---- */
+
+#define MARK_FILE "Bosman Edition files.txt"
+
+/* The files of dir that end in ending (any ending when NULL), copied into to. With to NULL, only counts them. */
+static int each_file(const char *dir, const char *ending, const char *to, int *count, void (*pump)(void), Import *out)
+{
+    HostDir *d = host_opendir(dir);
+    if (!d) return 0;
+    const char *name;
+    int n = 0;
+    while ((name = host_readdir(d))) {
+        char path[2200];
+        HostStat st;
+        if (name[0] == '.' || is_name(name, "temp_save_file.sav") || (ending && !has_ending(name, ending))) continue;
+        if (snprintf(path, sizeof path, "%s/%s", dir, name) >= (int)sizeof path || host_stat(path, &st) || st.is_dir)
+            continue;
+        n++;
+        if (!to) continue;
+        make_dirs(to);
+        int r = file_copy_new(path, to, name);
+        if (r < 0) out->failed++;
+        else if (!r) out->there++;
+        else {
+            if (count) ++*count;
+            out->renamed += r == 2;
+        }
+        if (pump) pump();
+    }
+    host_closedir(d);
+    return n;
+}
+
+int folder_has_files(const char *dir)
+{
+    char sub[1400];
+    if (each_file(dir, ".sav", NULL, NULL, NULL, NULL)) return 1;
+    snprintf(sub, sizeof sub, "%s/tactics", dir);
+    if (each_file(sub, NULL, NULL, NULL, NULL, NULL)) return 1;
+    snprintf(sub, sizeof sub, "%s/training", dir);
+    if (each_file(sub, NULL, NULL, NULL, NULL, NULL)) return 1;
+    snprintf(sub, sizeof sub, "%s/Databases", dir);
+    HostDir *d = host_opendir(sub);
+    if (!d) return 0;
+    const char *name;
+    int any = 0;
+    while (!any && (name = host_readdir(d))) any = name[0] != '.';
+    host_closedir(d);
+    return any;
+}
+
+int folder_usable(const char *dir)
+{
+    char probe[1400];
+    make_dirs(dir);
+    snprintf(probe, sizeof probe, "%s/bosman-write-test.tmp", dir);
+    int fd = host_open(probe, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return 0;
+    int ok = host_write(fd, "ok", 2) == 2;
+    host_close(fd);
+    HostDir *d = host_opendir(dir);
+    if (d) host_closedir(d);
+    host_unlink(probe);
+    return ok && d != NULL;
+}
+
+int folder_marked(const char *dir)
+{
+    char path[1400];
+    HostStat st;
+    snprintf(path, sizeof path, "%s/" MARK_FILE, dir);
+    return host_stat(path, &st) == 0;
+}
+
+int folder_mark(const char *dir)
+{
+    static const char text[] =
+        "CM 01/02 Bosman Edition keeps your saved games, tactics, training files and databases in this folder.\n"
+        "Keep this file here.\n";
+    char path[1400];
+    make_dirs(dir);
+    snprintf(path, sizeof path, "%s/tactics", dir);
+    host_mkdir(path);
+    snprintf(path, sizeof path, "%s/training", dir);
+    host_mkdir(path);
+    snprintf(path, sizeof path, "%s/" MARK_FILE, dir);
+    int fd = host_open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) return 0;
+    int ok = host_write(fd, text, sizeof text - 1) == (long)(sizeof text - 1);
+    host_close(fd);
+    return ok;
+}
+
+void folder_copy(const char *saves, const char *tactics, const char *training, const char *databases_root,
+                 const char *to, void (*pump)(void), Import *out)
+{
+    char from[1400], into[1400], a[1100], b[1100];
+    memset(out, 0, sizeof *out);
+    make_dirs(to);
+    if (host_realpath(saves, a, sizeof a) && host_realpath(to, b, sizeof b) && !strcmp(a, b)) return;
+    /* Databases first: import_old clears out. */
+    snprintf(from, sizeof from, "%s/Databases", databases_root);
+    HostStat st;
+    if (!host_stat(from, &st) && st.is_dir) {
+        snprintf(into, sizeof into, "%s/tactics", to);
+        import_old(from, to, into, to, NULL, pump, out);
+    }
+    each_file(saves, ".sav", to, &out->saves, pump, out);
+    snprintf(from, sizeof from, "%s/backups", saves);
+    snprintf(into, sizeof into, "%s/backups", to);
+    each_file(from, ".sav", into, NULL, pump, out);
+    snprintf(from, sizeof from, "%s/Prints", saves);
+    snprintf(into, sizeof into, "%s/Prints", to);
+    each_file(from, NULL, into, NULL, pump, out);
+    snprintf(into, sizeof into, "%s/tactics", to);
+    each_file(tactics, NULL, into, &out->tactics, pump, out);
+    snprintf(into, sizeof into, "%s/training", to);
+    each_file(training, NULL, into, NULL, pump, out);
 }

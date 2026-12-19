@@ -117,6 +117,36 @@ int host_user_dir(char *out, size_t room)
 #endif
 }
 
+int host_documents_dir(char *out, size_t room)
+{
+    const char *home = getenv("HOME");
+    if (!home || !*home) return 0;
+    char dir[1100];
+    snprintf(dir, sizeof dir, "%s/Documents", home);
+#ifndef __APPLE__
+    /* The desktop writes the folder's name in ~/.config/user-dirs.dirs, as XDG_DOCUMENTS_DIR="$HOME/Documents". */
+    const char *config = getenv("XDG_CONFIG_HOME");
+    char path[1200], line[1100];
+    if (config && *config) snprintf(path, sizeof path, "%s/user-dirs.dirs", config);
+    else snprintf(path, sizeof path, "%s/.config/user-dirs.dirs", home);
+    FILE *f = fopen(path, "r");
+    while (f && fgets(line, sizeof line, f)) {
+        if (strncmp(line, "XDG_DOCUMENTS_DIR=\"", 19)) continue;
+        char *value = line + 19, *end = strchr(value, '"');
+        if (!end) continue;
+        *end = 0;
+        if (!strncmp(value, "$HOME", 5)) snprintf(dir, sizeof dir, "%s%s", home, value + 5);
+        else if (*value == '/') snprintf(dir, sizeof dir, "%s", value);
+    }
+    if (f) fclose(f);
+#endif
+    for (size_t n = strlen(dir); n > 1 && dir[n - 1] == '/'; n--) dir[n - 1] = 0;
+    /* A desktop without a Documents folder names the home folder. */
+    struct stat st;
+    if (!strcmp(dir, home) || stat(dir, &st) || !S_ISDIR(st.st_mode)) return 0;
+    return (size_t)snprintf(out, room, "%s", dir) < room;
+}
+
 int host_home_dir(char *out, size_t room)
 {
     const char *home = getenv("HOME");
