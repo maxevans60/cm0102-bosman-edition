@@ -115,6 +115,19 @@ int main(void)
     CHECK(r.databases == 1);
     snprintf(p, sizeof p, "%s/new/Databases/game2/staff.dat", root); CHECK(holds(p, "two"));
 
+    /* A .part folder left by a failed import does not block the next one. "C:" stands for a Windows drive root. */
+    snprintf(p, sizeof p, "%s/C:", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/C:/Data", root); host_mkdir(p);
+    for (int i = 0; i < 20; i++) { snprintf(p, sizeof p, "%s/C:/Data/%s.dat", root, data[i]); write_file(p, "drive"); }
+    snprintf(p, sizeof p, "%s/new/Databases/Old game.part", root); host_mkdir(p);
+    snprintf(p, sizeof p, "%s/new/Databases/Old game.part/staff.dat", root); write_file(p, "cut short");
+    snprintf(p, sizeof p, "%s/new/Databases/Old game.part/stale.dat", root); write_file(p, "stale");
+    snprintf(from, sizeof from, "%s/C:/Data", root);
+    import_old(from, saves, tactics, db, own, NULL, &r);
+    CHECK(r.databases == 1 && !r.failed);
+    snprintf(p, sizeof p, "%s/new/Databases/Old game/staff.dat", root); CHECK(holds(p, "drive"));
+    snprintf(p, sizeof p, "%s/new/Databases/Old game/stale.dat", root); CHECK(!holds(p, "stale"));
+
     snprintf(p, sizeof p, "%s/t.zip", root);
     Zip *z = zip_create(p);
     CHECK(z != NULL);

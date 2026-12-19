@@ -418,12 +418,35 @@ static int same_database(const char *dir, const char *other, int of_data)
     return same;
 }
 
+/* Removes a .part folder of an import: the copy writes files only. */
+static void remove_part(const char *part)
+{
+    HostDir *d = host_opendir(part);
+    if (!d) return;
+    const char *file;
+    while ((file = host_readdir(d))) {
+        char p[2200];
+        HostStat st;
+        snprintf(p, sizeof p, "%s/%s", part, file);
+        if (!host_stat(p, &st) && !st.is_dir) host_unlink(p);
+    }
+    host_closedir(d);
+    host_rmdir(part);
+}
+
 static void take_database(Walk *w, const char *dir, const char *parent_name)
 {
     int of_data = is_name(base_of(dir), "Data");
     if (of_data && w->own_data && same_database(dir, w->own_data, 1)) return;   /* the plain game */
     const char *name = of_data ? parent_name : base_of(dir);
-    if (!*name || name[0] == '.') name = "Old game";
+    /* "C:" is the folder above a Data folder at a Windows drive root. */
+    if (!*name || name[0] == '.' || (strlen(name) == 2 && name[1] == ':')) name = "Old game";
+    /* Databases/<name>.part is the folder of a copy that is not complete, so no database takes that ending. */
+    char plain[300];
+    if (has_ending(name, ".part") && strlen(name) > 5) {
+        snprintf(plain, sizeof plain, "%.*s", (int)strlen(name) - 5, name);
+        name = plain;
+    }
     make_dirs(w->databases);
     char to[1600];
     HostStat st;
@@ -440,6 +463,7 @@ static void take_database(Walk *w, const char *dir, const char *parent_name)
     /* Into a .part folder first: a copy that stops must not look like a database. */
     char part[1700];
     snprintf(part, sizeof part, "%s.part", to);
+    if (i < 10) remove_part(part);      /* left by an earlier try */
     host_mkdir(part);
     HostDir *d = i < 10 ? host_opendir(dir) : NULL;
     int ok = d != NULL;
@@ -449,7 +473,7 @@ static void take_database(Walk *w, const char *dir, const char *parent_name)
         snprintf(a, sizeof a, "%s/%s", dir, file);
         if (!database_file(file, of_data) || host_stat(a, &st) || st.is_dir) continue;
         snprintf(b, sizeof b, "%s/%s", part, file);
-        ok = copy_to(a, b) || same_bytes(a, b);     /* a .part folder left by an earlier try */
+        ok = copy_to(a, b);
         if (w->pump) w->pump();
     }
     if (d) host_closedir(d);
@@ -461,6 +485,7 @@ static void take_database(Walk *w, const char *dir, const char *parent_name)
         named(w, line);
     } else {
         w->out->failed++;
+        if (i < 10) remove_part(part);
     }
 }
 
