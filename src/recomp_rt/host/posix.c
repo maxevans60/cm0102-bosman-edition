@@ -277,7 +277,14 @@ int host_stderr_unread(void)
 {
     struct stat st;
     if (isatty(2)) return 0;
-    return fstat(2, &st) || !S_ISFIFO(st.st_mode);
+    if (fstat(2, &st)) return 1;
+    if (S_ISFIFO(st.st_mode)) return 0;
+    if (!S_ISREG(st.st_mode)) return 1;                  /* /dev/null, a socket of the system log */
+    /* A file that a person or a script asked for stays; the desktop session's own catch-all does not count. */
+    char link[1024];
+    ssize_t n = readlink("/proc/self/fd/2", link, sizeof link - 1);      /* Linux only */
+    link[n > 0 ? n : 0] = 0;
+    return strstr(link, "/.xsession-errors") != NULL;
 }
 
 /* The folder picker: AppleScript's choose folder on a Mac, zenity or kdialog on Linux. Their answer is the

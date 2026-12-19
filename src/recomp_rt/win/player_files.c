@@ -60,10 +60,11 @@ static void fix_folder(uint32_t field, uint32_t recents, int count, uint32_t out
         char *r = (char *)(g_mem + recents + (uint32_t)i * 0x104u);
         char path[0x208];
         if (strncasecmp(r, old, n) || r[n] != '\\') continue;
-        if (snprintf(path, sizeof path, "%s%.259s", now, r + n) < 0x104) snprintf(r, 0x104, "%s", path);
+        if (snprintf(path, sizeof path, "%s%.259s", now, r + n) < 0x104) memcpy(r, path, strlen(path) + 1);
     }
+    if (strlen(now) >= 0x104) return;
     fprintf(stderr, "recomp: folder of the save %s is now %s\n", old, now);
-    snprintf((char *)(g_mem + field), 0x104, "%s", now);
+    memmove(g_mem + field, now, strlen(now) + 1);     /* out holds 0x104 bytes at most */
 }
 
 RT_WRAP(005fee50, load_human_managers)
