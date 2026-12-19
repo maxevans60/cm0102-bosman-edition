@@ -20,9 +20,11 @@
  * RECOMP_ZONE_GLYPHS=0 (a test switch) turns this off, for the check that shows the difference.
  *
  * The second cache also holds the letters of code page 1252 that a byte does not reach, such as the s with caron
- * of "Domžale" (below). */
+ * of "Domžale" (below), and in a Turkish game the six Turkish letters of the slot bytes. */
 #include "win.h"
 #include "cp1252.h"
+#include "turkish.h"
+#include "turkish_text.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -100,8 +102,10 @@ RT_WRAP(005b1ba0, font_get_cached_glyph)
      * them as bytes, and the fonts have them only at their Unicode code points: a byte gives the empty box. The
      * call above keeps that box in the game's cache, so the game's heap is the same as with the box on the screen
      * (with a letter's picture in its place, the same save played another day). The letter is a second glyph, in
-     * the second cache with its blocks in the zone, and the caller gets that one. */
+     * the second cache with its blocks in the zone, and the caller gets that one. A Turkish game takes the six
+     * Turkish letters the same way; its slot bytes go before 1252. */
     uint32_t code = character & 0xffffu, letter = cp1252_glyph_code((unsigned short)code);
+    if (code < 0x100 && tr_unicode((unsigned char)code) && turkish_on()) letter = tr_unicode((unsigned char)code);
     if (rt_unwinding || !state || letter == code || code == 0x80) return;
     i = find(state, 1);
     if (i < 0) return;

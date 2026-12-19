@@ -1303,7 +1303,17 @@ if(EXISTS "${CM0102_EXE}")
     else()
         set(RECOMP_HOST src/recomp_rt/host/posix.c src/recomp_rt/host/net_posix.c)
     endif()
+    # Our Turkish text (data/turkish), as the tables that turkish_lang.c reads.
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/turkish"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
+        COMMENT "Making the Turkish text tables"
+        VERBATIM)
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
+        "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}

@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
-"""The Turkish proof in the running game (slice 1): screenshots of suffixes and Turkish letters.
+"""A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> match|name|translated
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match
         [--dir <fixtures folder>]
 
-"match" loads prematch.sav (tests/fixtures/fixtures.py), answers the Henry bid and plays the friendly at
-Basel with a copy of the game folder whose events_eng.cfg holds Turkish test lines, and with
-RECOMP_TURKISH naming the Turkish formats below. "translated"
-takes the original's path for another language (below). "name" starts a new game, types a manager name with all six
-Turkish letters and dumps the screens that show it. The lines are test text for the proof, not the
-translation. Screens go to <out folder> as .png, the program's log to <out folder>/stderr.txt; each form
-that the grammar step made is a line "recomp: turkish form ..." there, and each drawn text with a "{" a line
-"recomp: turkish brace ..."; a brace makes the run fail.
+"language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
+in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
+"match" loads prematch.sav (tests/fixtures/fixtures.py) in Turkish, answers the Henry bid and plays the friendly
+at Basel, with our commentary lines. Screens go to <out folder> as .png, the program's logs to <out folder> as
+<run>.txt. A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
 """
 import os
 import re
@@ -28,100 +25,80 @@ import fixtures  # noqa: E402
 import lng_fit_run  # noqa: E402
 import smoke_run  # noqa: E402
 
+TURKISH, ENGLISH = 13, 0        # the language int of game.cfg
+MODE = "classic"
+SAVE = lng_fit_run.SAVE
 # Game bytes of the six slots (src/recomp_rt/win/turkish_text.h).
 SLOTS = {"Ğ": b"\x81", "ğ": b"\x8d", "İ": b"\x8f", "ı": b"\x90", "Ş": b"\x9d", "ş": b"\xa4"}
+
+# The first start: Game Settings, the Language list, Türkçe (its last row), Ok.
+PICK = ["1000 click 400 300", smoke_run.SETTINGS_WAIT, "3000 click 593 160", "5000 click 496 369",
+        "7000 dump {d}/settings.bmp", "7500 click 662 524", "wait setup", "3000 dump {d}/setup.bmp", "4000 quit"]
+# A later start has no settings screen.
+LATER = ["1000 click 400 300", "wait setup"]
+NEW_GAME = [s for s in lng_fit_run.NEW_GAME if s not in smoke_run.STEPS[:2] and "screen:0x823950" not in s]
+LOAD = [s for s in lng_fit_run.LOAD if s not in ("1000 click 400 300", "wait setup", "2000 quit")]
 
 
 def game_bytes(text):
     return b"".join(SLOTS.get(c) or c.encode("cp1252") for c in text)
 
 
-# Commentary lines: (the tags that the English line holds, the Turkish test lines in its place). The first
-# rule whose tags the line holds wins; its lines are used in turn.
-COMMENTARY = [
-    (("<p1>", "<p2>"), ["<p1>{abl} <p2>{dat} güzel bir pas",
-                        "Top <p1>{abl} <p2>{dat} doğru gidiyor",
-                        "<p1>, <p2>{ins} verkaç yapıyor"]),
-    (("<p1>",), ["Şimdi sıra <p1>{loc}, ışıl ışıl bir çalım",
-                 "Top <p1>{gen} ayağında",
-                 "Hakem <p1>{acc} uyarıyor",
-                 "<p1c>{gen} şutu!",
-                 "Savunma <p1>{dat} yaklaşıyor, İğne deliği kadar boşluk yok"]),
-    (("<t>",), ["<t>{gen} atağı", "Tribün <t>{dat} destek veriyor"]),
-]
-
-# Game text in an English game: the English format of the game and the Turkish test text, fields in the same
-# order. No format here has two marked names with one space between: the text pass of the English path reads
-# one byte too far back there and the first suffix loses a letter. "translated" shows that case.
-FORMATS = [
-    ("{}<%s - Club Name(e.g.Newcastle)>{s} <%s - Player name(e.g.Alan Shearer)> is currently valued at "
-     "<%s - money amount(e.g.£10 Million)>.", "%s{gen} oyuncusu %s{dat} biçilen değer: %s."),
-    ("Reject transfer bid for <%s - Player Name(e.g.Kevin James)> ?", "%s{dat} gelen teklif reddedilsin mi?"),
-    ("{}<%s - club name>{} Squad", "%s{gen} kadrosu"),
-    ("<%s - Manager Name(e.g.Walter Smith)> News", "%s{gen} haberleri"),
-]
+def set_language(user, language):
+    with open(os.path.join(user, "game.cfg"), "r+b") as f:
+        f.seek(8)
+        f.write(language.to_bytes(4, "little"))
 
 
-# "translated": a French game whose French text of three records of language.ldb is Turkish test text. This is
-# the original's own path for a language (0x66f4e0 with the lookup 0x66fbb0): the layout holds 0x08 where each
-# field goes, and the case marker follows it. Record number: the layout. The field of record 6854 has no grammar
-# marker in its English format, so the format hook puts its suffix on (turkish.c).
-TRANSLATED = {
-    6035: "\x08{gen} \x08{dat} teklifi",                     # Negotiate <club> bid for <player>
-    6038: "\x08{dat} gelen teklifi görüş",                   # Negotiate transfer bid for <player> ?
-    6854: "\x08{dat} gelen teklif reddedilsin mi?",           # Reject transfer bid for <player> ?
-    2993: "\x08{gen} kadrosu",                                # <club> Squad
-}
-LDB_HEADER, LDB_RECORD, LDB_FRENCH = 52, 20870, 2078
-FRENCH = 2                                                    # the language int of game.cfg
+def language_of(user):
+    with open(os.path.join(user, "game.cfg"), "rb") as f:
+        return int.from_bytes(f.read()[8:12], "little")
 
 
-def translated_ldb(source, target):
-    shutil.copyfile(source, target)
-    with open(target, "r+b") as f:
-        for record, text in TRANSLATED.items():
-            f.seek(LDB_HEADER + record * LDB_RECORD + LDB_FRENCH)
-            f.write(game_bytes(text) + b"\0")
+def play(program, game, user, out, name, steps):
+    r, took = fixtures.run(program, game, MODE, user, smoke_run.scaled_steps(MODE, out, steps), {}, 900)
+    with open(os.path.join(out, name + ".txt"), "w", encoding="utf-8", errors="replace") as f:
+        f.write(r.stderr)
+    bad = [line for line in r.stderr.splitlines()
+           if "recomp: message box from" in line or line.startswith("recomp: turkish brace")]
+    forms = len(re.findall("recomp: turkish form ", r.stderr))
+    print(f"{name}: code {r.returncode} after {took:.0f} s, {forms} suffix forms" + "".join("\n  " + b for b in bad))
+    return r.returncode == 0 and not bad
 
 
-def commentary(path_in, path_out):
-    """events_eng.cfg with the Turkish test lines in place of the G and R lines that have the tags."""
-    counts = [0] * len(COMMENTARY)
-    out = []
-    for line in open(path_in, "rb").read().split(b"\r\n"):
-        if line[:2] in (b"G ", b"R "):
-            for i, (tags, lines) in enumerate(COMMENTARY):
-                if all(t.encode() in line or t[:-1].encode() + b"c>" in line for t in tags):
-                    line = line[:2] + game_bytes(lines[counts[i] % len(lines)])
-                    counts[i] += 1
-                    break
-        out.append(line)
-    open(path_out, "wb").write(b"\r\n".join(out))
-    return counts
-
-
-def game_copy(game, work, translated=False):
-    """The game folder as links, with its own events_eng.cfg, or its own language.ldb for "translated"."""
-    copy = os.path.join(work, "game")
-    os.makedirs(os.path.join(copy, "Data"))
-    for name in os.listdir(game):
-        if name.lower() != "data":
-            os.symlink(os.path.join(game, name), os.path.join(copy, name))
+def commentary_made(game, user):
+    """1 when the game made events_tur.cfg with our lines in place: every line of data/turkish/events.tsv."""
+    made = next((os.path.join(folder, name) for folder, _, names in os.walk(user) for name in names
+                 if name.lower() == "events_tur.cfg"), None)
     data = next(n for n in os.listdir(game) if n.lower() == "data")
-    for name in os.listdir(os.path.join(game, data)):
-        source = os.path.join(game, data, name)
-        if translated and name.lower() == "language.ldb":
-            translated_ldb(source, os.path.join(copy, "Data", name))
-        elif not translated and name.lower() == "events_eng.cfg":
-            print("commentary lines replaced:", commentary(source, os.path.join(copy, "Data", name)))
-        else:
-            os.symlink(source, os.path.join(copy, "Data", name))
-    return copy
+    english = next(n for n in os.listdir(os.path.join(game, data)) if n.lower() == "events_eng.cfg")
+    with open(os.path.join(HERE, "..", "..", "data", "turkish", "events.tsv"), encoding="utf-8") as f:
+        ours = sum(1 for line in f if line.strip())
+    if not made:
+        print("no events_tur.cfg")
+        return False
+    with open(made, "rb") as a, open(os.path.join(game, data, english), "rb") as b:
+        a, b = a.read().split(b"\r\n"), b.read().split(b"\r\n")
+    changed = sum(x != y for x, y in zip(a, b))
+    print(f"events_tur.cfg: {changed} lines of {ours} in place")
+    return len(a) == len(b) and changed == ours
+
+
+def name_steps():
+    """A new game whose manager has every slot letter in the name."""
+    steps = list(NEW_GAME)
+    first, second = game_bytes("ĞŞık"), game_bytes("İğneşoğlu")
+    for old, new in (("Test", first), ("Smoke", second)):
+        k = next(i for i, s in enumerate(steps) if s.endswith(" type " + old))
+        steps[k] = steps[k].replace(old, new.decode("utf-8", "surrogateescape"))
+    k = next(i for i, s in enumerate(steps) if s.endswith(" click 705 572") and i > k)
+    steps.insert(k, "6000 dump {d}/name-entry.bmp")
+    return steps + ["2000 dump {d}/name-news.bmp", "2500 click 45 165", "wait popup", "800 dump {d}/name-menu.bmp",
+                    "1500 quit"]
 
 
 def match_steps():
     """The match check's steps with screen dumps: the bid screens, then the commentary of both halves."""
-    # The match of these settings has no event of MATCH_STEPS, with the switch off too.
     steps = list(smoke_run.MATCH_STEPS_ORIGINAL)
 
     def after(step, more, extra=0):
@@ -140,70 +117,52 @@ def match_steps():
     return steps
 
 
-def translated_steps():
-    """The bid and reject screens of prematch.sav."""
-    steps = list(smoke_run.MATCH_STEPS)
-    steps = steps[:steps.index("wait screen:0x8efda0") + 1]
-    steps.insert(steps.index("wait screen:0x8e9760") + 1, "800 dump {d}/bid.bmp")
-    return steps + ["800 dump {d}/bid-confirm.bmp", "1500 quit"]
-
-
-def name_steps():
-    """A new game whose manager has every slot letter in the name."""
-    steps = list(smoke_run.STEPS)
-    steps = steps[:steps.index("wait first-news") + 1]
-    first, second = game_bytes("ĞŞık"), game_bytes("İğneşoğlu Şen")
-    k = steps.index("1000 type Test")
-    steps[k] = "1000 type " + first.decode("utf-8", "surrogateescape")
-    k = steps.index("4000 type Smoke")
-    steps[k:k + 1] = ["4000 type " + second.decode("utf-8", "surrogateescape"), "6000 dump {d}/name-entry.bmp"]
-    return steps + ["2000 dump {d}/name-news.bmp", "2500 click 45 165", "wait popup", "800 dump {d}/name-menu.bmp",
-                    "1500 quit"]
-
-
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("match", "name", "translated"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
     folder = argv[argv.index("--dir") + 1] if "--dir" in argv else fixtures.DEFAULT_DIR
     os.makedirs(out, exist_ok=True)
-    mode = "classic"
     with tempfile.TemporaryDirectory(prefix="cm0102-turkish-") as work:
         user = os.path.join(work, "user")
         os.makedirs(user)
-        fixtures.write_settings(user, mode, [])
-        formats = os.path.join(work, "turkish.tsv")
-        with open(formats, "w", encoding="utf-8") as f:
-            if what != "translated":
-                f.writelines(f"{english}\t{turkish}\n" for english, turkish in FORMATS)
-        copy = game_copy(game, work, what == "translated")
-        if what == "match":
-            shutil.copyfile(os.path.join(folder, "prematch.sav"), os.path.join(user, "prematch.sav"))
-            steps = smoke_run.scaled_steps(mode, out, fixtures.LOAD_STEPS + match_steps())
-        elif what == "translated":
-            shutil.copyfile(os.path.join(folder, "prematch.sav"), os.path.join(user, "prematch.sav"))
-            assert lng_fit_run.language_cfg(program, copy, user, FRENCH)     # it keeps the folder of the game
-            load = [step for step in fixtures.LOAD_STEPS
-                    if step not in lng_fit_run.SETTINGS + [smoke_run.SETTINGS_WAIT]]
-            steps = smoke_run.scaled_steps(mode, out, load + translated_steps())
+        fixtures.write_settings(user, MODE, [])
+        ok = play(program, game, user, out, "pick", PICK) and language_of(user) == TURKISH
+        if not ok:
+            print("FAIL: game.cfg does not hold Turkish")
+        elif what == "language":
+            ok = play(program, game, user, out, "new", LATER + ["500 dump {d}/restart.bmp"] + NEW_GAME[1:]
+                      + ["2000 dump {d}/news.bmp"] + lng_fit_run.SAVE_AS[:-1]
+                      + ["13000 dump {d}/saved.bmp", "16500 quit"])
+            ok = ok and os.path.exists(os.path.join(user, SAVE + ".sav"))
+
+            def load(name):
+                return LATER + LOAD + [f"3000 dump {{d}}/{name}.bmp", "3500 press space",
+                                       f"5500 dump {{d}}/{name}-2.bmp", "6500 quit"]
+
+            ok = ok and play(program, game, user, out, "load-tr", load("load-tr"))
+            if ok:
+                set_language(user, ENGLISH)
+                ok = play(program, game, user, out, "load-en", load("load-en"))
+        elif what == "name":
+            ok = play(program, game, user, out, "name", LATER + name_steps()[1:])
         else:
-            steps = smoke_run.scaled_steps(mode, out, name_steps())
-        env = {"RECOMP_TURKISH": formats}
-        r, took = fixtures.run(program, copy, mode, user, steps, env, 900)
-        with open(os.path.join(out, "stderr.txt"), "w", encoding="utf-8", errors="replace") as f:
-            f.write(r.stderr)
+            shutil.copyfile(os.path.join(folder, "prematch.sav"), os.path.join(user, "prematch.sav"))
+            # The match check's own start, with Türkçe picked on its settings screen (times before 8200 ms).
+            os.remove(os.path.join(user, "game.cfg"))
+            load = list(fixtures.LOAD_STEPS)
+            k = load.index(smoke_run.SETTINGS_WAIT) + 1
+            load[k:k] = ["3000 click 593 160", "5000 click 496 369"]
+            ok = play(program, game, user, out, "match", load + match_steps()) and language_of(user) == TURKISH
+            ok = ok and commentary_made(game, user)
     for name in sorted(os.listdir(out)):
         if name.endswith(".bmp"):
             subprocess.run(["sips", "-s", "format", "png", os.path.join(out, name), "--out",
                             os.path.join(out, name[:-4] + ".png")], capture_output=True)
-    forms = re.findall(r"recomp: turkish form (.*)", r.stderr)
-    braces = sorted(set(re.findall(r"recomp: turkish brace (.*)", r.stderr)))
-    for text in braces:
-        print("a brace on the screen:", text)
-    print(f"code {r.returncode} after {took:.0f} s, {len(forms)} suffix forms, {len(braces)} texts with a brace,"
-          f" screens in {out}")
-    return 0 if r.returncode == 0 and forms and not braces else 1
+            os.remove(os.path.join(out, name))
+    print("PASS" if ok else "FAIL", "screens in", out)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

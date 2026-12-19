@@ -155,6 +155,27 @@ int main(void)
     tr_from_utf8(six, sizeof six, "çÖü€Ж");
     if (strcmp(six, "\xe7\xd6\xfc\x80?")) { puts("FAIL 1252 bytes"); failures++; }
 
+    /* The key of an English text: as the lookup 0x66fbb0, without braces and spaces. The hash is the one of
+     * tools/turkish/make_tables.py (FNV-1a of "Ok"). */
+    char key[64];
+    tr_lookup_key("{}Say \\\"Ok\\\" to %s ?\\n", key, sizeof key);
+    if (strcmp(key, "Say\"Ok\"to%s?\n")) { puts("FAIL lookup key"); failures++; }
+    if (tr_hash("") != 0xcbf29ce484222325u || tr_hash("a") != 0xaf63dc4c8601ec8cu) { puts("FAIL hash"); failures++; }
+
+    /* The commentary lines by event, ">" block and kind. */
+    static const struct TurkishEvent events[] = {{3, 0, 'G', "bir"}, {3, 1, 'R', "iki"}, {7, 0, 'R', "uc"}};
+    static const struct { const char *line, *want; } file[] = {
+        {"# EVENT_A", 0}, {"=3,1", 0}, {">1,2", 0}, {"G one", "bir"}, {"R two", 0}, {">1,2", 0}, {"R two", "iki"},
+        {"=7,1", 0}, {">1", 0}, {"G three", 0}, {"R three", "uc"}, {">1", 0}, {"R four", 0}};
+    struct TurkishLines at = {-1, -1};
+    for (size_t i = 0; i < sizeof file / sizeof *file; i++) {
+        const char *got = tr_event_line(&at, file[i].line, events, 3);
+        if ((got == 0) != (file[i].want == 0) || (got && strcmp(got, file[i].want))) {
+            printf("FAIL event line %zu\n", i);
+            failures++;
+        }
+    }
+
     printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures != 0;
 }

@@ -3,6 +3,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* The six slots, and the code points that they draw as. */
@@ -269,4 +270,41 @@ void tr_fill_markers(char *s)
         memcpy(p, formed + n, add);
         p += add;
     }
+}
+
+void tr_lookup_key(const char *english, char *out, size_t room)
+{
+    size_t n = 0;
+    for (const char *s = english; *s && n + 1 < room; s++) {
+        if (*s == '{' || *s == '}' || *s == ' ') continue;
+        if (s[0] == '\\' && s[1] == 'n') { out[n++] = '\n'; s++; }
+        else if (s[0] == '\\' && s[1] == '"') { out[n++] = '"'; s++; }
+        else out[n++] = *s;
+    }
+    if (room) out[n] = 0;
+}
+
+uint64_t tr_hash(const char *s)
+{
+    uint64_t h = 0xcbf29ce484222325u;
+    for (; *s; s++) h = (h ^ (unsigned char)*s) * 0x100000001b3u;
+    return h;
+}
+
+const char *tr_event_line(struct TurkishLines *at, const char *line, const struct TurkishEvent *events, size_t count)
+{
+    if (line[0] == '=') { at->event = atoi(line + 1); at->block = -1; return NULL; }
+    if (line[0] == '>') { at->block++; return NULL; }
+    if ((line[0] != 'G' && line[0] != 'R') || line[1] != ' ') return NULL;
+    size_t low = 0, high = count;
+    while (low < high) {
+        size_t mid = (low + high) / 2;
+        const struct TurkishEvent *e = &events[mid];
+        int d = e->event != at->event ? e->event - at->event : e->block != at->block ? e->block - at->block
+                                                             : e->kind - line[0];
+        if (!d) return e->text;
+        if (d < 0) low = mid + 1;
+        else high = mid;
+    }
+    return NULL;
 }
