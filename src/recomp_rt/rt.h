@@ -364,6 +364,8 @@ uint32_t rt_discipline_ban_entry(uint32_t discipline, uint32_t staff);
 /* 0 when the competition screen leaves out the History option: the object has no Comp_Stats at +8 (fault F324;
  * win/comp_history.c, tools/recomp/comp_history.py at 0x4901d3). */
 uint32_t rt_comp_history_shown(uint32_t obj);
+/* 1 when the list of a history tab must make no more widgets (comp_history.c). */
+int comp_history_list_full(uint32_t display);
 /* 1 when the fix of group 0 (captain), 1 (players), 2 (daily), 3 (stats), 4 (loans), 5 (squads), 6 (officials), 7
  * (training), 8 (contracts), 9 (schedules) or 10 (fitness) of the reads that depend on where memory lies acts (open
  * item 138b; win/layout_reads.c, tools/recomp/layout_reads.py). RECOMP_LAYOUT_FIXES=keep... turns it off. */

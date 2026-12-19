@@ -57,6 +57,38 @@ RT_WRAP(00498780, open_comp_history)      /* cdecl (int *record, int keep) */
     rt_ret_cdecl(0);
 }
 
+/* The widgets of a long history (issue 308, fault F547). A screen holds 1200 widgets (Display::add_item 0x55f990,
+ * 0x55f9a0), and a later one is dropped without a box. The list of a history tab makes a widget for every column of
+ * every season, so about 400 seasons take them all. The build adds the arrow menu 0x49d070 and the Back bar
+ * 0x5edcc0 after the list (0x499159, 0x499183), so they were gone, and the menus of the side bar had no room. The
+ * list now stops HISTORY_SPARE widgets before the end: the oldest seasons of the longest lists do not show, as
+ * before. It draws only, so the game does not change. RECOMP_BOX_FIXES=off turns it off. */
+#define DISPLAY_ITEMS 0x12e9a0u    /* Display + this: s16, the widgets in use */
+#define ITEMS_MAX 1200             /* 0x4af + 1 */
+#define HISTORY_SPARE 100          /* for the arrow menu, the Back bar and a side bar menu with its sub menu */
+
+static int in_list;
+
+int comp_history_list_full(uint32_t display)
+{
+    return in_list && fix_on() && (int16_t)rd16(g_mem, display + DISPLAY_ITEMS) >= ITEMS_MAX - HISTORY_SPARE;
+}
+
+/* The tabs of the history screen, each cdecl (competition, top, bottom). */
+void o_004991f0(void);
+void o_00499900(void);
+void o_00499e10(void);
+void o_0049a320(void);
+void o_0049a830(void);
+void o_0049ad40(void);
+
+RT_WRAP(004991f0, history_winners) { in_list++; o_004991f0(); in_list--; }
+RT_WRAP(00499900, history_attendances) { in_list++; o_00499900(); in_list--; }
+RT_WRAP(00499e10, history_results) { in_list++; o_00499e10(); in_list--; }
+RT_WRAP(0049a320, history_sequences) { in_list++; o_0049a320(); in_list--; }
+RT_WRAP(0049a830, history_teams) { in_list++; o_0049a830(); in_list--; }
+RT_WRAP(0049ad40, history_players) { in_list++; o_0049ad40(); in_list--; }
+
 /* RECOMP_COMP_HISTORY_TEST: two competition objects in the game's memory, one with a stats object and one without.
  * The option test must show History only for the first, and the opener must refuse the second without a screen.
  * With RECOMP_BOX_FIXES=off the "no stats" check fails (ctest comp_history_kept); the opener check is skipped in that mode. Gives the exit code. */

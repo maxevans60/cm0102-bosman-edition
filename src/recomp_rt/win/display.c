@@ -127,6 +127,10 @@ static int from_comp_text(void)
 RT_WRAP(0055f990, widget_create)
 {
     if (rd32(g_mem, cpu.esp) == 0x49d217u) screen_sweep_menu_item(rt_arg(13));   /* the item's text, pushed at 0x49d1e1 */
+    if (comp_history_list_full(cpu.ecx)) {   /* a long history keeps room for the Back bar (comp_history.c) */
+        rt_ret_stdcall(0xffffffffu, 18);      /* as the original at 1200 widgets (ret 0x48) */
+        return;
+    }
     side_bar_widget_before();   /* the side bar font (side_bar.c) */
     columns_widget_before();
     table_gd_widget_before();
