@@ -143,6 +143,16 @@ int main(int argc, char **argv)
         return 0;
     }
     host_link_listen(win_user_dir);
+    /* A start from the desktop has no reader for the messages: they go to game.log for Report a problem
+     * (issue 315). The log of the run before stays in game-previous.log. A test run keeps its own output. */
+    if (!(user && *user) && host_stderr_unread()) {
+        char log[1100], previous[1100];
+        snprintf(log, sizeof log, "%s/game.log", win_user_dir);
+        snprintf(previous, sizeof previous, "%s/game-previous.log", win_user_dir);
+        host_replace(log, previous);
+        if (host_freopen(log, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
+        fprintf(stderr, "Bosman Edition " CM0102_VERSION "\n");
+    }
     win_trace = getenv("RECOMP_TRACE") && *getenv("RECOMP_TRACE");
     win_read_settings();
     season_init();                       /* RECOMP_START_SEASON (season.c) */

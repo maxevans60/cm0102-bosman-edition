@@ -1,0 +1,476 @@
+/* See file_tools.h. */
+#include "file_tools.h"
+#include "dbfolders.h"
+#include "host.h"
+
+#include <ctype.h>
+#include <fcntl.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define READ_MOST (512u << 20)
+
+char *file_read_all(const char *path, size_t *n)
+{
+    HostStat st;
+    if (host_stat(path, &st) || st.is_dir || st.size > READ_MOST) return NULL;
+    FILE *f = host_fopen(path, "rb");
+    if (!f) return NULL;
+    char *b = malloc((size_t)st.size + 1);
+    size_t got = b ? fread(b, 1, (size_t)st.size, f) : 0;
+    fclose(f);
+    if (!b || got != st.size) { free(b); return NULL; }
+    b[got] = 0;
+    *n = got;
+    return b;
+}
+
+/* ---- zip ---- */
+
+typedef struct { char name[128]; uint32_t crc, packed, size, offset; uint16_t method; } Entry;
+struct Zip { FILE *f; Entry e[16]; int n, bad; uint32_t offset; uint16_t time, date; };
+
+static uint32_t crc32_of(const uint8_t *p, size_t n)
+{
+    uint32_t table[256], c = 0xffffffffu;
+    for (uint32_t i = 0; i < 256; i++) {
+        uint32_t v = i;
+        for (int k = 0; k < 8; k++) v = v & 1 ? 0xedb88320u ^ (v >> 1) : v >> 1;
+        table[i] = v;
+    }
+    for (size_t i = 0; i < n; i++) c = table[(c ^ p[i]) & 0xff] ^ (c >> 8);
+    return c ^ 0xffffffffu;
+}
+
+typedef struct { uint8_t *out; size_t len; uint32_t bits; int count; } Bits;
+
+static void put(Bits *b, uint32_t v, int n)
+{
+    b->bits |= v << b->count;
+    b->count += n;
+    while (b->count >= 8) { b->out[b->len++] = (uint8_t)b->bits; b->bits >>= 8; b->count -= 8; }
+}
+
+/* A Huffman code goes in from its highest bit. */
+static void put_code(Bits *b, uint32_t code, int n)
+{
+    uint32_t r = 0;
+    for (int i = 0; i < n; i++) r |= ((code >> i) & 1u) << (n - 1 - i);
+    put(b, r, n);
+}
+
+/* The fixed literal/length code of RFC 1951, 3.2.6. */
+static void symbol(Bits *b, int s)
+{
+    if (s < 144) put_code(b, 0x30u + (uint32_t)s, 8);
+    else if (s < 256) put_code(b, 0x190u + (uint32_t)(s - 144), 9);
+    else if (s < 280) put_code(b, (uint32_t)(s - 256), 7);
+    else put_code(b, 0xc0u + (uint32_t)(s - 280), 8);
+}
+
+static const uint16_t len_base[29] = {3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59,
+                                      67, 83, 99, 115, 131, 163, 195, 227, 258};
+static const uint8_t len_bits[29] = {0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3,
+                                     4, 4, 4, 4, 5, 5, 5, 5, 0};
+static const uint16_t dist_base[30] = {1, 2, 3, 4, 5, 7, 9, 13, 17, 25, 33, 49, 65, 97, 129, 193, 257, 385,
+                                       513, 769, 1025, 1537, 2049, 3073, 4097, 6145, 8193, 12289, 16385, 24577};
+static const uint8_t dist_bits[30] = {0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8,
+                                      9, 9, 10, 10, 11, 11, 12, 12, 13, 13};
+
+#define HASH 32768
+#define CHAIN 32
+
+/* One final block with the fixed codes. out has room for n + n / 8 + 16 bytes. */
+static size_t deflate_fixed(const uint8_t *in, size_t n, uint8_t *out)
+{
+    static int32_t head[HASH], prev[HASH];
+    memset(head, 0xff, sizeof head);
+    Bits b = {out, 0, 0, 0};
+    put(&b, 3, 3);                      /* last block, fixed codes */
+    size_t i = 0;
+    while (i < n) {
+        size_t best = 0, dist = 0;
+        if (i + 3 <= n) {
+            uint32_t h = ((uint32_t)in[i] << 10 ^ (uint32_t)in[i + 1] << 5 ^ in[i + 2]) % HASH;
+            int32_t j = head[h];
+            size_t most = n - i < 258 ? n - i : 258;
+            for (int k = 0; k < CHAIN && j >= 0 && i - (size_t)j <= HASH - 1; k++) {
+                size_t l = 0;
+                while (l < most && in[(size_t)j + l] == in[i + l]) l++;
+                if (l > best) { best = l; dist = i - (size_t)j; }
+                int32_t next = prev[j % HASH];
+                if (next >= j) break;
+                j = next;
+            }
+            prev[i % HASH] = head[h];
+            head[h] = (int32_t)i;
+        }
+        if (best < 3) { symbol(&b, in[i++]); continue; }
+        int c = 28;
+        while (len_base[c] > best) c--;
+        symbol(&b, 257 + c);
+        put(&b, (uint32_t)(best - len_base[c]), len_bits[c]);
+        int d = 29;
+        while (dist_base[d] > dist) d--;
+        put_code(&b, (uint32_t)d, 5);
+        put(&b, (uint32_t)(dist - dist_base[d]), dist_bits[d]);
+        for (size_t k = i + 1; k < i + best && k + 3 <= n; k++) {
+            uint32_t h = ((uint32_t)in[k] << 10 ^ (uint32_t)in[k + 1] << 5 ^ in[k + 2]) % HASH;
+            prev[k % HASH] = head[h];
+            head[h] = (int32_t)k;
+        }
+        i += best;
+    }
+    symbol(&b, 256);
+    put(&b, 0, 7);                      /* the last bits of the last byte */
+    return b.len;
+}
+
+static void w16(Zip *z, uint32_t v) { if (fputc(v & 0xff, z->f) < 0 || fputc(v >> 8 & 0xff, z->f) < 0) z->bad = 1; z->offset += 2; }
+static void w32(Zip *z, uint32_t v) { w16(z, v & 0xffff); w16(z, v >> 16); }
+static void wn(Zip *z, const void *p, size_t n) { if (n && fwrite(p, 1, n, z->f) != n) z->bad = 1; z->offset += (uint32_t)n; }
+
+Zip *zip_create(const char *path)
+{
+    Zip *z = calloc(1, sizeof *z);
+    if (!z || !(z->f = host_fopen(path, "wb"))) { free(z); return NULL; }
+    struct tm tm;
+    host_localtime(time(NULL), &tm);
+    z->time = (uint16_t)(tm.tm_hour << 11 | tm.tm_min << 5 | tm.tm_sec / 2);
+    z->date = (uint16_t)((tm.tm_year - 80) << 9 | (tm.tm_mon + 1) << 5 | tm.tm_mday);
+    return z;
+}
+
+/* The fields that the local header and the directory share. Flag 0x800: the name is UTF-8. */
+static void common(Zip *z, const Entry *e)
+{
+    w16(z, 20); w16(z, 0x800); w16(z, e->method); w16(z, z->time); w16(z, z->date);
+    w32(z, e->crc); w32(z, e->packed); w32(z, e->size);
+    w16(z, (uint32_t)strlen(e->name)); w16(z, 0);
+}
+
+int zip_add(Zip *z, const char *name, const void *data, size_t n)
+{
+    if (z->n >= (int)(sizeof z->e / sizeof z->e[0]) || n > READ_MOST) return 0;
+    Entry *e = &z->e[z->n];
+    uint8_t *packed = malloc(n + n / 8 + 16);
+    if (!packed) return 0;
+    size_t len = deflate_fixed(data, n, packed);
+    snprintf(e->name, sizeof e->name, "%s", name);
+    e->method = len < n ? 8 : 0;
+    e->packed = (uint32_t)(len < n ? len : n);
+    e->size = (uint32_t)n;
+    e->crc = crc32_of(data, n);
+    e->offset = z->offset;
+    z->n++;
+    w32(z, 0x04034b50u);
+    common(z, e);
+    wn(z, e->name, strlen(e->name));
+    wn(z, e->method ? packed : data, e->packed);
+    free(packed);
+    return !z->bad;
+}
+
+int zip_close(Zip *z)
+{
+    uint32_t start = z->offset;
+    for (int i = 0; i < z->n; i++) {
+        const Entry *e = &z->e[i];
+        w32(z, 0x02014b50u);
+        w16(z, 20);
+        common(z, e);
+        w16(z, 0); w16(z, 0); w16(z, 0); w32(z, 0); w32(z, e->offset);
+        wn(z, e->name, strlen(e->name));
+    }
+    uint32_t size = z->offset - start;
+    w32(z, 0x06054b50u);
+    w16(z, 0); w16(z, 0); w16(z, (uint32_t)z->n); w16(z, (uint32_t)z->n);
+    w32(z, size); w32(z, start); w16(z, 0);
+    int ok = !fclose(z->f) && !z->bad;
+    free(z);
+    return ok;
+}
+
+/* ---- text ---- */
+
+static int same_fold(const char *a, const char *b, size_t n)
+{
+    for (size_t i = 0; i < n; i++)
+        if (tolower((unsigned char)a[i]) != tolower((unsigned char)b[i])) return 0;
+    return 1;
+}
+
+char *text_scrub(const char *text, const char *home)
+{
+    const char *end = home ? home + strlen(home) : NULL;
+    while (end && end > home && (end[-1] == '/' || end[-1] == '\\')) end--;
+    const char *name = end;
+    while (name && name > home && name[-1] != '/' && name[-1] != '\\') name--;
+    size_t nl = name ? (size_t)(end - name) : 0, n = strlen(text);
+    char *out = malloc(n * 6 + 1);
+    if (!out) return NULL;
+    size_t k = 0;
+    for (size_t i = 0; i < n;) {
+        if ((i == 0 || text[i - 1] == '\n') && !strncmp(text + i, "game_password", 13)) {
+            const char *eq = text + i + 13;
+            while (*eq == ' ' || *eq == '\t') eq++;
+            if (*eq == '=') {
+                k += (size_t)sprintf(out + k, "game_password =");
+                i += strcspn(text + i, "\r\n");
+                continue;
+            }
+        }
+        if (nl && i && (text[i - 1] == '/' || text[i - 1] == '\\') && n - i >= nl && same_fold(text + i, name, nl) &&
+            !isalnum((unsigned char)text[i + nl]) && text[i + nl] != '_') {
+            memcpy(out + k, "<user>", 6);
+            k += 6;
+            i += nl;
+            continue;
+        }
+        out[k++] = text[i++];
+    }
+    out[k] = 0;
+    return out;
+}
+
+/* ---- import ---- */
+
+#define DEPTH 4
+#define ENTRIES 20000       /* a player who picks a whole drive or home folder waits seconds, not hours */
+
+static int has_ending(const char *name, const char *ending)
+{
+    size_t n = strlen(name), e = strlen(ending);
+    return n > e && same_fold(name + n - e, ending, e);
+}
+
+static int is_name(const char *a, const char *b) { return strlen(a) == strlen(b) && same_fold(a, b, strlen(a)); }
+
+static const char *base_of(const char *path)
+{
+    const char *s = strrchr(path, '/');
+    return s ? s + 1 : path;
+}
+
+static int same_bytes(const char *a, const char *b)
+{
+    HostStat sa, sb;
+    if (host_stat(a, &sa) || host_stat(b, &sb) || sa.is_dir || sb.is_dir || sa.size != sb.size) return 0;
+    FILE *x = host_fopen(a, "rb"), *y = host_fopen(b, "rb");
+    int same = x && y;
+    char p[65536], q[65536];
+    while (same) {
+        size_t i = fread(p, 1, sizeof p, x), j = fread(q, 1, sizeof q, y);
+        if (i != j || memcmp(p, q, i)) same = 0;
+        if (!i) break;
+    }
+    if (x) fclose(x);
+    if (y) fclose(y);
+    return same;
+}
+
+/* Writes a new file through a .part file, so that a copy that stops leaves no broken save. */
+static int copy_to(const char *from, const char *to)
+{
+    char part[2200];
+    snprintf(part, sizeof part, "%s.part", to);
+    FILE *in = host_fopen(from, "rb"), *out = in ? host_fopen(part, "wb") : NULL;
+    int ok = in && out;
+    char buf[65536];
+    size_t r;
+    while (ok && (r = fread(buf, 1, sizeof buf, in)) > 0)
+        if (fwrite(buf, 1, r, out) != r) ok = 0;
+    if (in && ferror(in)) ok = 0;
+    if (in) fclose(in);
+    if (out && fclose(out)) ok = 0;
+    if (ok && host_rename_new(part, to)) ok = 0;
+    if (!ok && out) host_unlink(part);
+    return ok;
+}
+
+static void make_dirs(const char *path)
+{
+    char p[2200];
+    snprintf(p, sizeof p, "%s", path);
+    for (char *c = p + 1; *c; c++)
+        if (*c == '/') { *c = 0; host_mkdir(p); *c = '/'; }
+    host_mkdir(p);
+}
+
+/* The name number i: "name.sav", "name (2).sav". */
+static void numbered(char *out, size_t room, const char *dir, const char *name, int i, int folder)
+{
+    const char *dot = folder ? NULL : strrchr(name, '.');
+    int stem = dot ? (int)(dot - name) : (int)strlen(name);
+    if (i == 1) snprintf(out, room, "%s/%s", dir, name);
+    else snprintf(out, room, "%s/%.*s (%d)%s", dir, stem, name, i, dot ? dot : "");
+}
+
+int file_copy_new(const char *from, const char *dir, const char *name)
+{
+    make_dirs(dir);
+    for (int i = 1; i < 10; i++) {
+        char to[2200];
+        HostStat st;
+        numbered(to, sizeof to, dir, name, i, 0);
+        if (host_stat(to, &st)) return !copy_to(from, to) ? -1 : i == 1 ? 1 : 2;
+        if (same_bytes(from, to)) return 0;
+    }
+    return -1;
+}
+
+typedef struct {
+    const char *save_dir, *tactics_dir, *own_data;
+    char databases[1200];
+    void (*pump)(void);
+    Import *out;
+    int entries;
+} Walk;
+
+static void named(Walk *w, const char *what)
+{
+    size_t n = strlen(w->out->names);
+    int lines = 0;
+    for (const char *c = w->out->names; *c; c++) lines += *c == '\n';
+    if (lines < 8 && n + strlen(what) + 2 < sizeof w->out->names)
+        snprintf(w->out->names + n, sizeof w->out->names - n, "%s\n", what);
+}
+
+static void take_file(Walk *w, const char *path, const char *name, const char *dir, int *count)
+{
+    int r = file_copy_new(path, dir, name);
+    if (r < 0) w->out->failed++;
+    else if (!r) w->out->there++;
+    else {
+        ++*count;
+        w->out->renamed += r == 2;
+        named(w, name);
+    }
+    if (w->pump) w->pump();
+}
+
+/* A file of a database: every file but the pictures (the game reads pictures from its own Data, Q205). A Data
+ * folder of a game gives only its database and configuration files. */
+static int database_file(const char *name, int of_data)
+{
+    if (of_data) return has_ending(name, ".dat") || has_ending(name, ".cfg");
+    return !has_ending(name, ".rgn") && !has_ending(name, ".sav") && !has_ending(name, ".tct");
+}
+
+/* 1 when every database file of the folder dir has the same bytes in other. of_data: a file that other does not
+ * have does not count, as a game's Data folder can hold more than the 20 database files. */
+static int same_database(const char *dir, const char *other, int of_data)
+{
+    HostDir *d = host_opendir(dir);
+    if (!d) return 0;
+    const char *name;
+    int same = 1;
+    while (same && (name = host_readdir(d))) {
+        char a[2200], b[2200];
+        HostStat st;
+        snprintf(a, sizeof a, "%s/%s", dir, name);
+        if (!has_ending(name, ".dat") || host_stat(a, &st) || st.is_dir) continue;
+        snprintf(b, sizeof b, "%s/%s", other, name);
+        if (of_data && host_stat(b, &st)) continue;
+        same = same_bytes(a, b);
+    }
+    host_closedir(d);
+    return same;
+}
+
+static void take_database(Walk *w, const char *dir, const char *parent_name)
+{
+    int of_data = is_name(base_of(dir), "Data");
+    if (of_data && w->own_data && same_database(dir, w->own_data, 1)) return;   /* the plain game */
+    const char *name = of_data ? parent_name : base_of(dir);
+    if (!*name || name[0] == '.') name = "Old game";
+    make_dirs(w->databases);
+    char to[1600];
+    HostStat st;
+    int i = 1;
+    for (; i < 10; i++) {
+        numbered(to, sizeof to, w->databases, name, i, 1);
+        if (host_stat(to, &st)) break;
+        char inner[1600];
+        if (dbfolders_find(to, inner, sizeof inner) && same_database(dir, inner, of_data)) {
+            w->out->there++;
+            return;
+        }
+    }
+    /* Into a .part folder first: a copy that stops must not look like a database. */
+    char part[1700];
+    snprintf(part, sizeof part, "%s.part", to);
+    host_mkdir(part);
+    HostDir *d = i < 10 ? host_opendir(dir) : NULL;
+    int ok = d != NULL;
+    const char *file;
+    while (ok && (file = host_readdir(d))) {
+        char a[2200], b[2200];
+        snprintf(a, sizeof a, "%s/%s", dir, file);
+        if (!database_file(file, of_data) || host_stat(a, &st) || st.is_dir) continue;
+        snprintf(b, sizeof b, "%s/%s", part, file);
+        ok = copy_to(a, b) || same_bytes(a, b);     /* a .part folder left by an earlier try */
+        if (w->pump) w->pump();
+    }
+    if (d) host_closedir(d);
+    if (ok && !host_rename(part, to)) {
+        char line[300];
+        snprintf(line, sizeof line, "Databases/%s", base_of(to));
+        w->out->databases++;
+        w->out->renamed += i > 1;
+        named(w, line);
+    } else {
+        w->out->failed++;
+    }
+}
+
+static void walk(Walk *w, const char *dir, const char *parent_name, int depth)
+{
+    char real[2200];
+    if (host_realpath(dir, real, sizeof real)) {
+        size_t n = strlen(w->databases);
+        if (!strncmp(real, w->databases, n) && (!real[n] || real[n] == '/')) return;     /* the game's own */
+        if (w->own_data && !strcmp(real, w->own_data)) return;
+    }
+    if (dbfolders_valid(dir)) {
+        take_database(w, dir, parent_name);
+        return;
+    }
+    HostDir *d = host_opendir(dir);
+    if (!d) return;
+    const char *name;
+    while (w->entries < ENTRIES && (name = host_readdir(d))) {
+        if (name[0] == '.') continue;
+        w->entries++;
+        char path[2200];
+        HostStat st;
+        if (snprintf(path, sizeof path, "%s/%s", dir, name) >= (int)sizeof path || host_stat(path, &st)) continue;
+        if (st.is_dir) {
+            /* backups: old copies of saves. Data-3.9.6x: data sets that the download holds already. */
+            if (depth < DEPTH && !is_name(name, "backups") && strncmp(name, "Data-3.9.", 9) && !has_ending(name, ".part"))
+                walk(w, path, base_of(dir), depth + 1);
+        } else if (has_ending(name, ".sav") && !is_name(name, "temp_save_file.sav")) {
+            take_file(w, path, name, w->save_dir, &w->out->saves);
+        } else if (has_ending(name, ".tct")) {
+            take_file(w, path, name, w->tactics_dir, &w->out->tactics);
+        }
+    }
+    host_closedir(d);
+}
+
+void import_old(const char *from, const char *save_dir, const char *tactics_dir, const char *databases_dir,
+                const char *own_data, void (*pump)(void), Import *out)
+{
+    memset(out, 0, sizeof *out);
+    Walk w = {save_dir, tactics_dir, own_data, "", pump, out, 0};
+    make_dirs(databases_dir);
+    char real[1100], data[1100];
+    if (!host_realpath(databases_dir, real, sizeof real)) snprintf(real, sizeof real, "%s", databases_dir);
+    snprintf(w.databases, sizeof w.databases, "%s/Databases", real);
+    if (own_data && host_realpath(own_data, data, sizeof data)) w.own_data = data;
+    const char *parent = base_of(from);
+    walk(&w, from, parent, 0);
+}

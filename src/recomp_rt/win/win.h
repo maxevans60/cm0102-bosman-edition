@@ -334,6 +334,10 @@ struct SDL_Texture;
 struct SDL_Window *win_sdl_window(void);
 struct SDL_Renderer *win_sdl_renderer(void);
 struct SDL_Texture *win_sdl_texture(void);
+/* The buttons of the options box (player_files.c): Report a problem (issue 315) and Import old files (316). */
+void player_report(void);
+void player_import(void);
+
 /* The display report (display_report.c). display_report_event notes a change of the window. display_report_write
  * writes display-report.txt in the user folder, puts its path in path and, when text is not NULL, the report in
  * *text; 0 when the file cannot be written. display_report_key is the work of the report key. */

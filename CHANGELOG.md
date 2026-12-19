@@ -8,6 +8,10 @@ This release adds ways to find players, new options and fixes.
 
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
+- Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The text files do not show the name of your home folder or your game password (issue 315).
+- Bosman Edition Options has an Import old files button. Pick your old game folder and the game copies its saved games, tactics and databases to the right places. It writes over nothing (issue 316).
+- Load on the tactics screen showed an old folder after you loaded a career that was saved on another computer or with the game in another place. On Linux this happened after each restart of the AppImage, so tactic files did not show. The folders now follow your computer.
+- When you start the game from the desktop, its messages go to `game.log` in the user folder.
 - Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
 - Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The save keeps the groups (issue 195).
 - Scout Squad on another club's screen asks your scouts about all its players at once. Scout These on the search screen does the same for the players on the page (issue 265).

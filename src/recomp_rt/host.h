@@ -122,6 +122,10 @@ int host_link_pass(const char *user_dir, const char *link);
 int host_link_listen(const char *user_dir);
 int host_link_take(char *out, size_t room);
 
+/* 1 when nothing reads the error output of this run (a start from the desktop): the game then writes it to
+ * game.log. 0 for a terminal or a pipe. */
+int host_stderr_unread(void);
+
 /* Time. */
 void host_gmtime(time_t t, struct tm *out);
 void host_localtime(time_t t, struct tm *out);
