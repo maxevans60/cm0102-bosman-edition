@@ -4750,6 +4750,26 @@
    "fixed_in": "0.8.12",
    "found": "2026-12-19",
    "id": "F549",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Fixed before release: a test build of 0.8.12 laid out one part of a new save differently from 0.8.11.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F550",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In a game from 2005/06, the knockout of the Turkish third tier could end after the new season began and show \"league..cpp 3214\".",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F551",
    "issues": [
     313
    ],
@@ -4757,6 +4777,16 @@
    "status": "fixed",
    "summary": "The Greece competitions menu no longer lists the same second division twice.",
    "version": "0.8.5"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F552",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Tactic files did not show under Load after a restart on Linux",
+   "version": "0.8.11"
   }
  ],
  "fixed_per_release": [
@@ -4853,7 +4883,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 3,
+   "fixed": 5,
    "release": "0.8.12"
   },
   {
@@ -5306,10 +5336,10 @@
   }
  ],
  "totals": {
-  "fixed": 385,
-  "found": 400,
+  "fixed": 387,
+  "found": 402,
   "open": 15,
-  "test_tool": 54,
+  "test_tool": 55,
   "turbo_only": 0
  },
  "updated": "2026-12-19"
