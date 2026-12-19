@@ -8,7 +8,7 @@ This release adds ways to find players, new options and fixes.
 
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
-- With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when each club won one (issue 303).
+- With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when neither club has more wins than the other (issue 303).
 - With Changing rules on, the second group of the Oceania qualifying of 2004 is played in Samoa, the first in the Solomon Islands (issue 303).
 - Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The files in the zip do not show the name of your home folder or your game password (issue 315).
 - Bosman Edition Options has an Import old files button. Pick your old game folder and the game copies its saved games, tactics and databases to the right places. It writes over nothing (issue 316).
