@@ -71,6 +71,7 @@ static const char *const ROWS[][7] = {
     {"Le Havre", "ın", "ı", "a", "da", "dan", "la"},
     /* the game's text pass hands over the word with the letter and the space before it */
     {"r United", "ın", "ı", "a", "da", "dan", "la"},
+    {"\"Arsenal", "in", "i", "e", "de", "den", "le"},
 };
 
 static void upper(const char *in, const char *want)
@@ -94,6 +95,9 @@ static const char *const LEFT[][2] = {
     {"Top {abl} geliyor", "Top  geliyor"},
     {"({gen})\n{ins}", "()\n"},
     {"- {dat} \"{gen}\"", "-  \"\""},
+    /* a quote, a tab, a bracket or a slash before the name is not part of it */
+    {"\"Arsenal{dat}\" [Chelsea{dat}]", "\"Arsenal'e\" [Chelsea'ye]"},
+    {"Ad\tArsenal{dat} Lyon/Arsenal{loc}", "Ad\tArsenal'e Lyon/Arsenal'de"},
     /* other braces stay */
     {"Arsenal{s} {date} {dat", "Arsenal{s} {date} {dat"},
     {"Arsenal{dat}{dat}", "Arsenal'e'ye"},

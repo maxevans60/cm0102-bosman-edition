@@ -121,13 +121,16 @@ static const char *ordinal_word(const char *digits, size_t n)
     return n > 2 && digits[n - 3] != '0' ? "y\xfcz\xfcnc\xfc" : "bininci";
 }
 
+/* What ends a word in front of a name. */
+#define BEFORE_NAME " \n\t\"([/"
+
 /* The last word of the name as it sounds, in lower case Turkish letters. */
 static void sound(const char *name, char *out, size_t room)
 {
     size_t end = strlen(name);
     while (end && strchr(" )]\"'", name[end - 1])) end--;
     size_t start = end;
-    while (start && !strchr(" \n(", name[start - 1])) start--;
+    while (start && !strchr(BEFORE_NAME, name[start - 1])) start--;
     const char *word = name + start;
     size_t n = end - start;
     out[0] = 0;
@@ -251,7 +254,7 @@ void tr_fill_markers(char *s)
 
         /* The suffix rules read the last word only, and its end. */
         char *start = p;
-        while (start > s && !strchr(" \n(", start[-1])) start--;
+        while (start > s && !strchr(BEFORE_NAME, start[-1])) start--;
         if (p - start > 63) start = p - 63;
         char word[64], formed[72];
         size_t n = (size_t)(p - start);
