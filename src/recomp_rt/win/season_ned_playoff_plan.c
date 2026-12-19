@@ -40,6 +40,12 @@ int ned_po_lower_clubs(NedPoForm form)
     return form == NED_PO_TEN ? 8 : form == NED_PO_SEVEN || form == NED_PO_LADDER ? 6 : 0;
 }
 
+int ned_po_best_of_three(int season, int round)
+{
+    if (season < 2005 || season > 2008 || round < 0 || round > 2) return 0;
+    return season == 2005 || round > 0;
+}
+
 int ned_po_upper_clubs(NedPoForm form) { return ned_po_brackets(form); }
 
 /* Round r is drawn on day 1 + 7r and plays on day 3 + 7r, the second leg 4 days later. */

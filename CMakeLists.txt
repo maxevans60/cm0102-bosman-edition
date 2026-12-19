@@ -625,6 +625,10 @@ if(NOT WIN32)
     add_executable(season_ned_playoff_test tests/seasons/test_season_ned_playoff.c src/recomp_rt/win/season_ned_playoff_plan.c)
     target_include_directories(season_ned_playoff_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_ned_playoff COMMAND season_ned_playoff_test)
+    add_executable(season_best_of_three_test tests/seasons/test_season_best_of_three.c
+        src/recomp_rt/win/season_best_of_three.c src/recomp_rt/win/season_ned_playoff_plan.c)
+    target_include_directories(season_best_of_three_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_best_of_three COMMAND season_best_of_three_test)
     # The European play-off shape and the Eredivisie's forms (0.7.4 slice 3, item P26).
     add_executable(season_europe_po_test tests/seasons/test_season_europe_po.c src/recomp_rt/win/season_europe_po_plan.c
         src/recomp_rt/win/season_ned_europe.c)

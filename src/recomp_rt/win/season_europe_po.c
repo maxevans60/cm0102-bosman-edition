@@ -44,6 +44,7 @@
 #include "season.h"
 #include "season_change.h"
 #include "season_europe_po.h"
+#include "season_best_of_three.h"
 #include "season_names.h"
 #include "season_ned_playoff_plan.h"
 #include "season_playoffs.h"
@@ -235,7 +236,7 @@ static int row_of(uint32_t obj, uint32_t club)
 }
 
 /* The round table of a bracket from EngFirst's (two rounds: a two-leg semi-final and a one-match final). */
-static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rounds)
+static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rounds, int best_of_three)
 {
     uint32_t outs = season_sizes_game_malloc(8);
     if (!outs) return 0;
@@ -270,6 +271,10 @@ static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rou
             g_mem[t + 0x21] = 2;
             g_mem[t + 0x22] = LEG_GAP;
         }
+        if (legs == 2 && best_of_three) {
+            wr16(g_mem, t + 0x0f, SEASON_BEST3_DECIDING);
+            wr16(g_mem, t + 0x11, SEASON_BEST3_THIRD);
+        }
     }
     season_sizes_game_free(eng);
     if (!table || rt_unwinding) return rt_unwinding ? 0 : table;
@@ -282,10 +287,10 @@ static uint32_t round_table(uint32_t obj, const SeasonEuropeBracket *k, int *rou
 }
 
 /* One bracket's Cup_Stage in slot b; clubs[] best placed first. */
-static uint32_t build_bracket(uint32_t obj, int b, const SeasonEuropeBracket *k, const uint32_t clubs[])
+static uint32_t build_bracket(uint32_t obj, int b, const SeasonEuropeBracket *k, const uint32_t clubs[], int best_of_three)
 {
     int rounds = 0, order[SEASON_EUROPE_PO_MAX_CLUBS];
-    uint32_t table = round_table(obj, k, &rounds);
+    uint32_t table = round_table(obj, k, &rounds, best_of_three);
     uint32_t list = table ? season_sizes_game_malloc(4u * (uint32_t)k->clubs) : 0;
     if (!list) {
         season_sizes_game_free(table);
@@ -357,7 +362,7 @@ static void none(uint32_t obj, const char *why)
 static int made(uint32_t obj, const SeasonEuropeForm *f, int season, int b, const uint32_t clubs[])
 {
     const SeasonEuropeBracket *k = &f->b[b];
-    if (!build_bracket(obj, b, k, clubs)) {
+    if (!build_bracket(obj, b, k, clubs, f->best_of_three)) {
         if (rt_unwinding) return 0;
         wr32(g_mem, obj + COMP_STAGE_COUNT, (uint32_t)b);
         if (b == 0) none(obj, "the stage was not made");
@@ -506,6 +511,17 @@ static int final_of(uint32_t cup, int round, uint32_t *league, SeasonEuropeForm 
     uint32_t obj = id >= 0 && id < slots ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
     *league = obj;
     return readable(obj) && live(obj, f, season) ? bracket_of(obj, cup, f->brackets) : -1;
+}
+
+int season_europe_po_best_of_three(uint32_t cup)
+{
+    uint32_t rec = readable(cup) ? rd32(g_mem, cup + COMP_RECORD) : 0, objects = rd32(g_mem, 0x00adadfcu);
+    if (!on() || !readable(rec) || !readable(objects) || rd32(g_mem, cup) != CUP_STAGE_VTABLE) return 0;
+    int32_t id = (int32_t)rd32(g_mem, rec), slots = (int32_t)rd32(g_mem, 0x00adadf8u);
+    uint32_t obj = id >= 0 && id < slots ? rd32(g_mem, objects + 4u * (uint32_t)id) : 0;
+    SeasonEuropeForm f;
+    int season;
+    return readable(obj) && live(obj, &f, &season) && f.best_of_three && bracket_of(obj, cup, f.brackets) >= 0;
 }
 
 static uint32_t final_tie(uint32_t cup)

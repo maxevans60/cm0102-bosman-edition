@@ -396,3 +396,13 @@ A shape of these nations' own (L7): `season_uk_po_plan.c` (the forms and their s
 - `entry`: a number N is N new clubs. -N is no new club and N winners of the round before with a bye to the round after it. Not in round 1, in the final or in two rounds in a row, and not in a row with groups. The rule of the original: `2026-12-02-cups-part1-rows.md`, "Byes".
 - `who` (a column that a file may leave out): the clubs that enter, the strongest first, as words `N@L` and last `N@L+`. `2@1` is two clubs of the nation's top division by their last league place. `48@3+` is the 48 strongest of the third division and below that no earlier word took. A Cup class only. When a word finds too few clubs, the strongest clubs of the nation enter and a log line says so.
 - The log line of an engine season ends with the ties of each round.
+
+## Best-of-three ties (issue 303)
+
+Real life: the Dutch promotion play-off of 2005/06 (all rounds) and 2006/07 to 2008/09 (second and third rounds), and the Eredivisie European play-off of 2008/09 (rules table rows hol-bel-54 to hol-bel-93). A third match comes when each club won one match or both were drawn. Goals over the two matches do not count. The ground of the third match goes by goal difference, then away goals. The rows also name penalties after the second match as the last rule for the ground; the game gives the first leg's home side the ground then (inference). The rows give the third-match rule for the promotion play-off; the European play-off uses the same rule (inference).
+
+The original makes a third match by itself: the two-leg result 0x51f2f0 returns 4 for a level tie with no penalties, and process_fixture copies the second leg for a new match with the round's +0x11 flags (0x51ac80). A best-of-three round has +0x0f 0x4 and +0x11 0x3. For one win each the four leg scores of the tie (+0x14, +0x15, +0x1e, +0x1f) read 0 during the call. The copy swaps the sides unless the played second leg has flag 0x2000 (0x51ad97), which also puts the third match 4 days after it. Code: `season_ties_best_of_three.c`; pure part and ctest: `season_best_of_three`.
+
+## Two hosts of the OFC qualifying of 2004 (issue 303)
+
+Group 1 was played in Honiara and group 2 in Apia (https://rsssf.org/tables/04oc.html). The HostCountry table holds one host a year, so the edition's row names Samoa while the second group's fixtures are made (`season_nat_qual_group_host`).

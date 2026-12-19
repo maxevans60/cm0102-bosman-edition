@@ -26,6 +26,9 @@ NedPoForm ned_po_form(int season);
 int ned_po_legs(int season);
 int ned_po_brackets(NedPoForm form);
 int ned_po_rounds(NedPoForm form);
+/* 1 when the ties of the round (from 0) are best of three: every round in 2005/06, the second and third round from
+ * 2006/07 to 2008/09 (rules table rows hol-bel-54 to hol-bel-93). */
+int ned_po_best_of_three(int season, int round);
 /* The Eerste Divisie clubs of the play-off, and the Eredivisie clubs. */
 int ned_po_lower_clubs(NedPoForm form);
 int ned_po_upper_clubs(NedPoForm form);
