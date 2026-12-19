@@ -10,7 +10,8 @@
  *   winner (NEC) met the loser of the semi-finalists' tie (NAC) for the last UEFA Cup place. Two legs.
  * - 2008/09 to 2018/19: four clubs below the direct European places for one Europa League place (6 to 9, 5 to 8 or
  *   4 to 7 by season), semi-finals best v 4th and 2nd v 3rd, two legs, the better placed club at home in the second leg;
- *   a cup winner among them does not play and the next club does (2016/17: 4, 6, 8 and 9 played).
+ *   a cup winner among them does not play and the next club does (2016/17: 4, 6, 8 and 9 played). In 2008/09 the
+ *   semi-finals and the final are best of three (season_best_of_three.h).
  * - 2019/20: abandoned, no play-off.
  * - 2020/21: as before, one match a round at the better placed club, for a Conference League place.
  * - 2021/22 and 2022/23: two legs.
@@ -104,6 +105,7 @@ static int ned_europe_form(int season, SeasonEuropeForm *f)
     f->brackets = 1;
     f->first = 0;
     f->b[0] = table4(legs, 1);
+    f->best_of_three = season == 2008;              /* rules table row hol-bel-93 */
     return 1;
 }
 

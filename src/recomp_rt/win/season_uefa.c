@@ -23,6 +23,7 @@
  * The stage count of a season is set when the class asks for its qualifying round table (create_round_table
  * with stage -1: the constructor and start_new_season, after the year moves; 0x584d60 frees the stages up to
  * +0x30 and never sets +0x2c). The rule kind "uefa" (season_change.h) writes the news of a change of format. */
+#include "season_best_of_three.h"
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
@@ -167,8 +168,12 @@ void o_0051f2f0(void);
  * dword is its id (as the eligibility test 0x55d29f..0x55d2a1 reads it). */
 RT_WRAP(0051f2f0, cup_tie_result)
 {
-    uint32_t fixture = rt_arg(1);
+    uint32_t cup = cpu.ecx, tie = rt_arg(0), fixture = rt_arg(1);
+    SeasonBestOfThree three;
+    int best = season_best_of_three_before(cup, tie, fixture, &three);  /* issue 303: the Dutch play-offs */
     o_0051f2f0();
+    season_best_of_three_after(&three);
+    if (best) return;
     if (!rt_unwinding && season_po_tie_result(fixture)) return;         /* 0.7.4 slice 19b: away goals, then the home side */
     if (!rt_unwinding && season_ladder_tie_result(fixture)) return;     /* 0.7.4 slice 2: extra time, then the higher place */
     if (!rt_unwinding && season_spa_po_tie_result(fixture)) return;    /* 0.7.4 slice 11: the same, Spain's third tier */

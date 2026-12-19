@@ -31,6 +31,7 @@
 #include "season.h"
 #include "season_names.h"
 #include "season_ned_playoff.h"
+#include "season_best_of_three.h"
 #include "season_ned_playoff_plan.h"
 #include "season_playoffs.h"
 #include "season_second_teams.h"
@@ -211,6 +212,10 @@ static uint32_t round_table(uint32_t self, NedPoForm form, int legs)
          * and its second legs on day 140, round 1 was drawn on day 141, and add_fixture's clash move took FC
          * Volendam v Sparta Rotterdam from day 140 to day 143. Round 1 was drawn without its winner. */
         if (g_mem[t + 0x21] == 2) g_mem[t + 0x22] = 3;
+        if (ned_po_best_of_three(season_of(self), r)) {         /* season_best_of_three.h */
+            wr16(g_mem, t + 0x0f, SEASON_BEST3_DECIDING);
+            wr16(g_mem, t + 0x11, SEASON_BEST3_THIRD);
+        }
     }
     game_free(eng);
     for (int r = 0; table && r < rounds && !rt_unwinding; r++)
@@ -378,6 +383,12 @@ int season_ned_playoff_round_waits(uint32_t cup, int round)
     fprintf(stderr, "recomp: ned playoff\twaits\t%d\tbracket %d\tround %d\ttie %d of the round before is open on day %d: "
             "the draw is a day on\n", season_of(self), bracket, round, open, (int16_t)rd16(g_mem, 0x00ae2c90u));
     return 1;
+}
+
+int season_ned_playoff_best_of_three(uint32_t cup, int round)
+{
+    uint32_t self = st_league_of(KEY_FIRST);
+    return self && bracket_of(self, cup) >= 0 && ned_po_best_of_three(season_of(self), round);
 }
 
 int season_ned_playoff_slots(uint32_t obj)
