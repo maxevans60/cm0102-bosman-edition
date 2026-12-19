@@ -85,3 +85,12 @@ int32_t infl_sum(int kind, int32_t v, double f)
     if (r > cap) r = size > cap ? size : cap;
     return (int32_t)(v < 0 ? -r : r);
 }
+
+/* The original lets a person ask up to 250,000 a week, 2.5 times the top wage of its database. Scaled by the wage
+ * factor that is about 1,000,000 in 2026/27, and about 500 people ask it. The highest real wages are about 525,000 a
+ * week (docs/research/2026-12-08-inflation-start-level.md, "Wage demands"). */
+int32_t infl_demand_over(int32_t wage, double f)
+{
+    int32_t cap = (int32_t)infl_div(INFL_DEMAND_CAP, f);
+    return wage > cap ? wage - cap : 0;
+}

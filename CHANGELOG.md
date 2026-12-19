@@ -6,6 +6,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 This release adds ways to find players, new options and fixes.
 
+- With Inflation on, players ask for at most £600,000 a week. Before, about 500 players asked about £1,000,000 a week in a 2026/27 game.
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
 - Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The files in the zip do not show the name of your home folder or your game password (issue 315).

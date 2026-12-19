@@ -152,3 +152,16 @@ After the fixes:
 
 - The median stays within 16% from 2017/18. In 2016/17 the median with the option off is small (0.39), so a few million make a large ratio. The fee factor of 2016/17 (2.61) is below the wage factor (3.77), so transfers and signing-on fees cost less against wages in that season.
 - The top 10 is within 25% to 2024/25 and 1.54 to 1.60 after. Every finance line of 2025/26 is within 10% of the off sum times the wage factor, but wages paid are 6% lower (0.94), as in every season. The richest clubs differ between the two chains (Arsenal 18.9 years of wages with the option on, not in the top 10 with it off), so the two games have drifted apart. One chain each cannot tell this from a cause. Not resolved: a second pair of chains, or a look at the wage floor of 55 (0x8626e0) and the amateur regen cap of 5,000 (0x7a6fb3), which are not scaled and lower the wages paid.
+
+## Wage demands (0.8.12, 19 December 2026)
+
+A report: in a 2026/27 game players ask for about 1,000,000 a week. Measured on a new 2026 game (October 2026 data) with a log of every call of `set_to_desired_contract` 0x85fc50 over one season:
+
+| | Inflation off | Inflation on, before |
+|---|---|---|
+| Highest usual demand | 250,000 | 1,007,233 |
+| People who ask it (of about 40,000 asked for) | 479 | 480 |
+
+The 250,000 is the original's own ceiling (0x860f10 to 0x861492: a demand above 200,000 becomes 250,000), 2.5 times the top wage of its database. The option scaled it by 4.03. The highest real wages of 2026/27 are about 525,000 a week (Haaland) and 515,000 (Mbappe), estimates based on Capology, read by web search on 19 December 2026. The Premier League top 10 mean is 337,500 (Spotrac, above).
+
+With the option on, a demand is now at most 600,000 a week at today's level. The ceiling acts from about 2012, when 250,000 times the wage factor passes it. With the option off nothing changes. The option `players_ask_wanted_wage` only shows the demand on the screen and does not change it.
