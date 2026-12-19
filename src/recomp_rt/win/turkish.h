@@ -4,6 +4,9 @@
 
 #include <stdint.h>
 
+/* Puts the Turkish letters of the Traditional fonts in their byte slots, or takes them out (cp1252_glyphs.c). */
+void fnt_turkish_letters(int on);
+
 /* 1 when the language of the game is Turkish. */
 int turkish_on(void);
 

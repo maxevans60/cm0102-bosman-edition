@@ -6,6 +6,7 @@
 #include "win.h"
 #include "fnt_compose.h"
 #include "rt_host.h"
+#include "turkish.h"
 
 #include <string.h>
 
@@ -71,11 +72,71 @@ static void add_letters(uint32_t table)
     }
 }
 
+/* The six Turkish letters, in their byte slots (turkish_text.h). A slot holds an empty box, or the currency sign,
+ * so each font keeps both records: the game's own and ours. The language decides which one is in the table. */
+static const uint8_t TURKISH_SLOTS[6] = {0x81, 0x8d, 0x8f, 0x90, 0x9d, 0xa4};
+static uint8_t own[8][6][20], turkish[8][6][20];
+static unsigned have[8];                        /* one bit for each letter that was made */
+
+static void make_turkish(int font)
+{
+    static uint8_t out[(FNT_WIDTH_MAX + 1) / 2 * FNT_HEIGHT_MAX];
+    uint32_t table = FONT_TABLES + FONT_TABLE_BYTES * (uint32_t)font;
+    int height = (int)rd32(g_mem, table);
+    have[font] = 0;
+    if (height <= 0 || height > FNT_HEIGHT_MAX) return;
+    for (int i = 0; i < 6; i++) {
+        uint8_t slot = TURKISH_SLOTS[i];
+        int c, w;                               /* c: the letter that gives the side bearings */
+        switch (slot) {
+        case 0x81: c = 'G'; w = fnt_breve(out, glyph(table, 'G'), glyph(table, 0xe5), glyph(table, 'a'),
+                                          glyph(table, 0xd4), glyph(table, 'O'), height); break;
+        case 0x8d: c = 'g'; w = fnt_breve(out, glyph(table, 'g'), glyph(table, 0xe5), glyph(table, 'a'),
+                                          glyph(table, 0xf4), glyph(table, 'o'), height); break;
+        case 0x8f: c = 'I'; w = fnt_dot(out, glyph(table, 'I'), glyph(table, 0xcf), glyph(table, 'I'), height); break;
+        case 0x90: c = 'i'; w = fnt_dotless(out, glyph(table, 'i'), height); break;
+        case 0x9d: c = 'S'; w = fnt_cedilla(out, glyph(table, 'S'), glyph(table, 0xc7), glyph(table, 'C'), height); break;
+        default:   c = 's'; w = fnt_cedilla(out, glyph(table, 's'), glyph(table, 0xe7), glyph(table, 'c'), height); break;
+        }
+        if (!w) continue;
+        uint32_t r = RECORD(table, slot), size = (uint32_t)((w + 1) / 2 * height);
+        memcpy(own[font][i], g_mem + r, 20);
+        int (*before)(void) = rt_heap_zone;
+        rt_heap_zone = zone_always;
+        uint32_t at = rt_alloc(size);
+        rt_heap_zone = before;
+        memcpy(g_mem + at, out, size);
+        uint8_t *record = turkish[font][i];
+        wr32(record, 0, (uint32_t)w);
+        wr32(record, 4, (uint32_t)(w + 1) / 2);
+        wr32(record, 8, rd32(g_mem, RECORD(table, c) + 8));
+        wr32(record, 12, rd32(g_mem, RECORD(table, c) + 12));
+        wr32(record, 16, at);
+        have[font] |= 1u << i;
+    }
+}
+
+static void place_turkish(int font, int on)
+{
+    uint32_t table = FONT_TABLES + FONT_TABLE_BYTES * (uint32_t)font;
+    for (int i = 0; i < 6; i++)
+        if (have[font] & 1u << i)
+            memcpy(g_mem + RECORD(table, TURKISH_SLOTS[i]), on ? turkish[font][i] : own[font][i], 20);
+}
+
+void fnt_turkish_letters(int on)
+{
+    for (int font = 0; font < 8; font++) place_turkish(font, on);
+}
+
 void o_005e4ba0(void);              /* the original font loader (RT_WRAP): (short font, path), 1 for success */
 
 RT_WRAP(005e4ba0, font_load)
 {
     uint32_t font = rt_arg(0) & 0xffffu;
     o_005e4ba0();
-    if (!rt_unwinding && cpu.eax == 1 && font < 8) add_letters(FONT_TABLES + FONT_TABLE_BYTES * font);
+    if (rt_unwinding || cpu.eax != 1 || font >= 8) return;
+    add_letters(FONT_TABLES + FONT_TABLE_BYTES * font);
+    make_turkish((int)font);
+    if (turkish_on()) place_turkish((int)font, 1);
 }

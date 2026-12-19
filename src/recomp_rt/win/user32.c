@@ -18,6 +18,8 @@
  * that presses something on the screen of the game becomes a click of the left button there
  * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
 #include "win.h"
+#include "turkish.h"
+#include "turkish_text.h"
 #include "native.h"
 #include "host.h"
 #include "options.h"
@@ -977,11 +979,15 @@ static void handle_event(SDL_Event *e)
         const unsigned char *t = (const unsigned char *)e->text.text;
         if (swallow_key == SDLK_SPACE && !strcmp(e->text.text, " ")) break;
         if (swallow_key == SDLK_n && (!strcmp(e->text.text, "n") || !strcmp(e->text.text, "N"))) break;
-        /* UTF-8 to code page 1252 for the Latin-1 range. */
+        /* UTF-8 to code page 1252 for the Latin-1 range. A Turkish game takes the six Turkish letters as
+         * their byte slots (turkish_text.h); the currency sign, whose byte is one of them, is left out there. */
+        int turkish = turkish_on();
         for (; *t; t++) {
             uint32_t c = *t;
             if (c >= 0xC0 && c < 0xE0 && (t[1] & 0xC0) == 0x80) { c = ((c & 0x1F) << 6) | (t[1] & 0x3F); t++; }
             else if (c >= 0x80) continue;
+            if (turkish && tr_byte(c)) c = tr_byte(c);
+            else if (turkish && c == 0xA4) continue;
             if (c < 0x100) post(WM_CHAR, c, 1);
         }
         break;

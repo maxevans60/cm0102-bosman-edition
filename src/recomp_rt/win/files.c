@@ -26,6 +26,7 @@
 #include "options.h"
 #include "dbfolders.h"
 #include "cp1252.h"
+#include "turkish_text.h"
 #include "folder_names.h"
 #include "save_order.h"
 
@@ -326,8 +327,10 @@ int win_host_path(const char *winpath, char *out, size_t room)
         ci_lookup(len ? out : "", part, found, sizeof found);
         /* On Linux a file can have a name that is not UTF-8 (written by an older version); the lookup above
          * finds it first. macOS has no such files. */
-        if (!found[0] && !utf8_ok(part)) {
-            cp1252_to_utf8(part, utf8, sizeof utf8);
+        int turkish = tr_session();         /* Turkish letters in a game string (turkish_text.h) */
+        if (!found[0] && (turkish || !utf8_ok(part))) {
+            if (turkish) tr_path_part(part, utf8, sizeof utf8);
+            else cp1252_to_utf8(part, utf8, sizeof utf8);
             part = utf8;
             ci_lookup(len ? out : "", part, found, sizeof found);
         }
@@ -1341,17 +1344,21 @@ static void find_add_dir(Find *f, const char *host, const char *mask, int is_roo
     const char *name;
     while ((name = host_readdir(d))) {
         if (is_root && (!strcmp(name, ".") || !strcmp(name, ".."))) continue;
-        if (!wild_match(mask, name)) continue;
-        if (find_hidden && find_hidden(name)) continue;
+        /* After Turkish, the game gets a name in its own bytes, so that the load list draws it. A name with a
+         * character that has no byte stays UTF-8. The host path keeps the name of the file. */
+        char game[1024];
+        const char *as_game = tr_session() && tr_game_bytes(name, game, sizeof game) ? game : name;
+        if (!wild_match(mask, as_game)) continue;
+        if (find_hidden && find_hidden(as_game)) continue;
         if ((sav == SAV_SKIP && has_sav_ending(name)) || (sav == SAV_ONLY && !has_sav_ending(name))) continue;
         int dup = 0;
-        for (int i = 0; i < f->count && !dup; i++) dup = !strcasecmp(f->names[i], name);
+        for (int i = 0; i < f->count && !dup; i++) dup = !strcasecmp(f->names[i], as_game);
         if (dup) continue;
         f->names = realloc(f->names, sizeof(char *) * (size_t)(f->count + 1));
         f->paths = realloc(f->paths, sizeof(char *) * (size_t)(f->count + 1));
         char path[2400];
         snprintf(path, sizeof path, "%s/%s", host, name);
-        f->names[f->count] = strdup(name);
+        f->names[f->count] = strdup(as_game);
         f->paths[f->count++] = strdup(path);
     }
     host_closedir(d);

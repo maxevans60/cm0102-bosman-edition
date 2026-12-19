@@ -81,6 +81,87 @@ int fnt_mark(uint8_t *out, FntGlyph base, FntGlyph marked, FntGlyph plain, int h
     return w;
 }
 
+static int bottom_row(FntGlyph g, int height)
+{
+    int first, last, y = height - 1;
+    while (y >= 0 && !columns(g, y, y + 1, &first, &last)) y--;
+    return y;
+}
+
+/* base on out, with the ink of mark at the rows [from, to) and columns [a, b], moved dy rows down and put with the
+ * column a + dx. Widens out when the mark goes over the right edge. Returns the width, or 0. */
+static int stamp(uint8_t *out, FntGlyph base, FntGlyph mark, int from, int to, int a, int b, int dx, int dy,
+                 int height)
+{
+    if (dx < -a) dx = -a;
+    int w = base.w > b + dx + 1 ? base.w : b + dx + 1;
+    if (w > FNT_WIDTH_MAX) return 0;
+    memset(out, 0, (size_t)((w + 1) / 2 * height));
+    put(out, w, base, 0, height);
+    for (int y = from; y < to; y++)
+        for (int x = a; x <= b; x++) {
+            int v = get(mark, x, y);
+            if (!v || y + dy < 0 || y + dy >= height) continue;
+            uint8_t *p = &out[(y + dy) * ((w + 1) / 2) + (x + dx) / 2];
+            int shift = (x + dx) & 1 ? 0 : 4;
+            if (v > ((*p >> shift) & 15)) *p = (uint8_t)((*p & ~(15 << shift)) | v << shift);
+        }
+    return w;
+}
+
+int fnt_dot(uint8_t *out, FntGlyph base, FntGlyph dotted, FntGlyph plain, int height)
+{
+    if (!usable(base, height) || !usable(dotted, height) || !usable(plain, height)) return 0;
+    int rows = top_row(plain, height), top = top_row(dotted, height), a, b, c, d;
+    if (top >= rows || !columns(dotted, top, rows, &a, &b) || !columns(base, 0, height, &c, &d)) return 0;
+    /* The left dot: the first run of columns with ink. */
+    int end = a, x, y;
+    while (end < b) {
+        for (x = end + 1, y = top; y < rows && !get(dotted, x, y); y++) {}
+        if (y == rows) break;
+        end = x;
+    }
+    return stamp(out, base, dotted, top, rows, a, end, (c + d - a - end) / 2, 0, height);
+}
+
+int fnt_dotless(uint8_t *out, FntGlyph g, int height)
+{
+    if (!usable(g, height)) return 0;
+    int y = top_row(g, height), a, b;
+    while (y < height && columns(g, y, y + 1, &a, &b)) y++;     /* the dot */
+    if (y >= height || bottom_row(g, height) <= y) return 0;    /* no gap: no dot to take away */
+    memset(out, 0, (size_t)((g.w + 1) / 2 * height));
+    memcpy(out + y * ((g.w + 1) / 2), g.px + y * ((g.w + 1) / 2), (size_t)((g.w + 1) / 2 * (height - y)));
+    return g.w;
+}
+
+int fnt_breve(uint8_t *out, FntGlyph base, FntGlyph ringed, FntGlyph plain, FntGlyph accented, FntGlyph unaccented,
+              int height)
+{
+    if (!usable(base, height) || !usable(ringed, height) || !usable(plain, height) || !usable(accented, height) ||
+        !usable(unaccented, height))
+        return 0;
+    int rows = top_row(plain, height), top = top_row(ringed, height), over = top_row(unaccented, height), a, b, c, d;
+    if (top >= rows || top_row(accented, height) >= over) return 0;
+    /* The last row of the ring and of the accent above their letters, with the blank rows between left out. */
+    int end = rows, accent_end = over;
+    while (end > top && !columns(ringed, end - 1, end, &a, &b)) end--;
+    while (accent_end > 0 && !columns(accented, accent_end - 1, accent_end, &a, &b)) accent_end--;
+    int from = top + (end - top) / 2;                           /* the lower half */
+    if (!columns(ringed, from, end, &a, &b) || !columns(base, 0, height, &c, &d)) return 0;
+    return stamp(out, base, ringed, from, end, a, b, (c + d - a - b) / 2, accent_end - end, height);
+}
+
+int fnt_cedilla(uint8_t *out, FntGlyph base, FntGlyph marked, FntGlyph plain, int height)
+{
+    if (!usable(base, height) || !usable(marked, height) || !usable(plain, height)) return 0;
+    int from = bottom_row(plain, height) + 1, to = bottom_row(marked, height) + 1, a, b, c, d, e, f;
+    if (from >= to || !columns(marked, from, to, &a, &b) || !columns(plain, 0, height, &c, &d) ||
+        !columns(base, 0, height, &e, &f))
+        return 0;
+    return stamp(out, base, marked, from, to, a, b, (e + f - c - d) / 2, bottom_row(base, height) - (from - 1), height);
+}
+
 int fnt_join(uint8_t *out, FntGlyph left, FntGlyph right, int height)
 {
     if (!usable(left, height) || !usable(right, height)) return 0;

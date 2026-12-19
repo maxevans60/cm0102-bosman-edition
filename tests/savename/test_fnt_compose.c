@@ -49,5 +49,27 @@ int main(void)
     if (fnt_join(out, (FntGlyph){0, 0}, make(b, e), H)) { printf("FAIL no glyph\n"); failed = 1; }
     if (!fnt_is_box(make(a, box), H)) { printf("FAIL box\n"); failed = 1; }
     if (fnt_is_box(make(a, base), H) || fnt_is_box(make(a, e), H)) { printf("FAIL not a box\n"); failed = 1; }
+    /* The Turkish marks, on glyphs of five rows. */
+    static const char *const bar[H] = {"....", "....", ".##.", ".##.", ".##."};
+    static const char *const two_dots[H] = {"#..#", "....", ".##.", ".##.", ".##."};
+    static const char *const want_dot[H] = {".#..", "....", ".##.", ".##.", ".##."};
+    static const char *const dotted[H] = {".#.", "...", ".#.", ".#.", ".#."};
+    static const char *const want_dotless[H] = {"...", "...", ".#.", ".#.", ".#."};
+    w = fnt_dot(out, make(a, bar), make(b, two_dots), make(c, bar), H);
+    check("dot", out, w, want_dot);
+    w = fnt_dotless(out, make(a, dotted), H);
+    check("dotless", out, w, want_dotless);
+    static const char *const letter[H] = {"....", ".##.", ".##.", ".##.", "...."};
+    static const char *const tailed[H] = {"....", ".##.", ".##.", ".##.", "..#."};
+    w = fnt_cedilla(out, make(a, letter), make(b, tailed), make(c, letter), H);
+    check("cedilla", out, w, tailed);
+    static const char *const ringed[H] = {"###.", "###.", "....", "###.", "###."};
+    static const char *const low[H] = {"....", "....", "....", "###.", "###."};
+    static const char *const hat[H] = {".#..", "#.#.", "....", "###.", "###."};
+    static const char *const want_breve[H] = {"....", "###.", "....", "###.", "###."};
+    uint8_t d[64 * H], e2[64 * H];
+    w = fnt_breve(out, make(a, low), make(b, ringed), make(c, low), make(d, hat), make(e2, low), H);
+    check("breve", out, w, want_breve);
+    if (fnt_dotless(out, make(a, bar), H)) { printf("FAIL no dot\n"); failed = 1; }
     return failed;
 }

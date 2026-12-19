@@ -20,9 +20,11 @@
  *
  * The club name is in code page 1252 (club.dat). The path code passes a name to the host as it is, and
  * a host path is UTF-8, so the suggestion is converted to UTF-8 (cp1252.h). Without that a club like
- * Köln or Málaga fails to save. */
+ * Köln or Málaga fails to save. After Turkish the suggestion stays in the game's bytes, so that the text entry
+ * draws it, and the path code converts it (files.c). */
 #include "win.h"
 #include "cp1252.h"
+#include "turkish_text.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -37,6 +39,12 @@
 #define CLUB_MAX 24                /* characters of the club name in the suggestion */
 #define NATION_MAX 50              /* characters of the nation's name: the whole field */
 #define NAME_BYTES 101             /* the bytes of either name as UTF-8 (cp1252.h), with the end */
+
+static void file_name(char *out, size_t size, const char *in, int max)
+{
+    if (tr_session()) tr_file_name(out, size, in, max);
+    else cp1252_file_name(out, size, in, max);
+}
 
 static int leap(int y) { return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0; }
 
@@ -60,8 +68,8 @@ static void nation_name(char *out, size_t size, uint32_t manager)
     uint32_t team = job == JOB_MANAGER || job == JOB_PLAYER_MANAGER ? rd32(g_mem, manager + 0x24) : 0;
     uint32_t nation = team ? rd32(g_mem, team + 0x53) : 0;
     out[0] = 0;
-    if (nation) cp1252_file_name(out, size, (const char *)(g_mem + nation + 4), NATION_MAX);
-    if (team && !out[0]) cp1252_file_name(out, size, (const char *)(g_mem + team + 4), NATION_MAX);
+    if (nation) file_name(out, size, (const char *)(g_mem + nation + 4), NATION_MAX);
+    if (team && !out[0]) file_name(out, size, (const char *)(g_mem + team + 4), NATION_MAX);
 }
 
 /* The suggested name in out, or 0 when the player has no club and no national team. */
@@ -74,8 +82,8 @@ static int suggest(char *out, size_t size)
     char name[NAME_BYTES];
     name[0] = 0;
     if (club) {
-        cp1252_file_name(name, sizeof name, (const char *)(g_mem + club + 0x38), CLUB_MAX);
-        if (!name[0]) cp1252_file_name(name, sizeof name, (const char *)(g_mem + club + 4), CLUB_MAX);
+        file_name(name, sizeof name, (const char *)(g_mem + club + 0x38), CLUB_MAX);
+        if (!name[0]) file_name(name, sizeof name, (const char *)(g_mem + club + 4), CLUB_MAX);
     } else {
         nation_name(name, sizeof name, manager);
     }
