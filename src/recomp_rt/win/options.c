@@ -132,6 +132,14 @@ static const OptionDef defs[OPT_COUNT] = {
         "Save the eleven, subs and captain under a name and load them from the Assistant drop-down or Tactics menu. The assistant fills the place of a player who cannot play."},
     [OPT_TACTICS_PICK] = {"tactics_pick", KIND_SWITCH, "off", NULL, 4, "Pick on tactics",
         "On the tactics screen, click a number box or shirt to pick a player for that place, or drag a name onto another row to swap two players."},
+    /* 0.8.12 (issues 264 and 263). */
+    [OPT_HIDE_LINKED_NEWS] = {"hide_linked_news", KIND_SWITCH, "off", NULL, 2, "Hide linked players",
+        "Leaves out the news that another club's player is linked with your club. It applies to news from then on."},
+    [OPT_RIGHT_CLICK_MENU] = {"right_click_menu", KIND_SWITCH, "on", NULL, 2, "Right-click menu",
+        "A right-click on a player or staff name opens that person's profile with the Action menu open."},
+    /* 0.8.12 (issue 251): read when a profile is built (picker.c). */
+    [OPT_POSITION_FIT] = {"position_fit", KIND_SWITCH, "off", NULL, 4, "Position fit",
+        "Shows at the foot of the profile a rating out of 5 for the five best positions and sides of the player, from the attributes that your manager can see."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label, desc) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, 5, \
         label, desc},
