@@ -17,6 +17,21 @@ int screen_rating_band(int rating)
     return rating == 7 ? 3 : 4;
 }
 
+size_t screen_rating_decimal(int points, char *buf, size_t size)
+{
+    if (!size) return 0;
+    int whole = (points + 500) / 1000;                 /* 0x6ce4fb..0x6ce510: add 0x1f4, signed divide by 1000 */
+    if (whole > 10) whole = 10;                        /* 0x6ce512..0x6ce519 */
+    if (whole < 1) whole = 1;                          /* 0x6ce51c..0x6ce521 */
+    int tenths = (points + 50) / 100, lo = whole * 10 - 5, hi = whole * 10 + 4;
+    if (tenths < lo) tenths = lo;
+    if (tenths > hi) tenths = hi;
+    if (tenths < 10) tenths = 10;
+    if (tenths >= 100) snprintf(buf, size, "10");
+    else snprintf(buf, size, "%d.%d", tenths / 10, tenths % 10);
+    return strlen(buf);
+}
+
 size_t screen_assist_text(int n, char *buf, size_t size)
 {
     if (!size) return 0;

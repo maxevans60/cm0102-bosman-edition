@@ -581,7 +581,18 @@ done:
  * offers" (the answer 2, reject, at 0x84b01c), 2 for "below asking price" when the player has an asking price
  * (staff +0x52 above 0, the price that the dead test takes at 0x84b0a8), else 0: the original's computer path at
  * 0x84b0ad. */
-uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player)
+/* RECOMP_TRANSFER_LOG=1 (transfer_log.c) also logs each answer of the two predictor hooks below that is not 0, so a
+ * test sees that the code which runs (native 0x84af00 by default, native_bids.c, or the recompiled code) makes them. */
+static void holiday_hook_log(const char *what, uint32_t club, uint32_t player, uint32_t r)
+{
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("RECOMP_TRANSFER_LOG"); on = e && !strcmp(e, "1"); }
+    if (on && r)
+        fprintf(stderr, "recomp: transfer log: holiday %s: club %.25s player %u answer %u\n", what, win_str(club + 4u),
+                player ? (player - rd32(g_mem, STAFF_RECORDS)) / 0x6eu : 0u, r);
+}
+
+static uint32_t holiday_predict(uint32_t club, uint32_t contract, uint32_t player)
 {
     uint32_t opt = holiday_option(club, contract);
     if (opt == 2u && holiday_sell_listed_only() && !holiday_player_listed(player)) return 1;   /* reject: not listed */
@@ -589,13 +600,22 @@ uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player)
     return opt;
 }
 
+uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player)
+{
+    uint32_t r = holiday_predict(club, contract, player);
+    if (!rt_unwinding) holiday_hook_log("predict", club, player, r);
+    return r;
+}
+
 /* The predictor 0x84af00 for a loan (0x84af77): 1 when the club is on holiday with "Reject all offers" (the answer 2
  * at 0x84b162). 2 when holiday_loan_listed is on and a club on holiday has the player on its loan list (contract +0x4e
  * bit 1, staff_is_loan_listed 0x5445e1): the loan is accepted (the answer 0 at 0x84b174). */
 uint32_t rt_holiday_loan(uint32_t club, uint32_t contract)
 {
-    if (contract && (rd8(g_mem, contract + 0x4eu) & 2u) && holiday_loan_listed(club)) return 2;
-    return holiday_option(club, 0) == 1u;
+    uint32_t r = contract && (rd8(g_mem, contract + 0x4eu) & 2u) && holiday_loan_listed(club) ? 2u
+                 : holiday_option(club, 0) == 1u;
+    if (!rt_unwinding) holiday_hook_log("loan", club, 0, r);
+    return r;
 }
 
 /* The bid reply 0x8c8090 at 0x8c8264, after its human and holiday tests (0x8c81ea..0x8c8216): 1 when option 0 (al) is

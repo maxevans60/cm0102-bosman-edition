@@ -682,12 +682,15 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
 
 /* A right-click on a name (issue 263): a left click opens the profile, then one more opens its Action menu. */
 static uint64_t menu_at;           /* when the profile was asked for, 0 with nothing to do */
+static uint32_t menu_staff;        /* the staff record of the name */
 
 static int right_click_name(int x, int y)
 {
-    if (!keys_name_at(x, y) || !click_for_key(x, y)) return 0;
+    uint32_t staff = keys_name_at(x, y);
+    if (!staff || !click_for_key(x, y)) return 0;
     fprintf(stderr, "recomp: right click on a name\n");
     menu_at = SDL_GetTicks64();
+    menu_staff = staff;
     return 1;
 }
 
@@ -697,7 +700,10 @@ static void open_name_menu(void)
     if (!menu_at || key_click.on) return;
     uint64_t took = SDL_GetTicks64() - menu_at;
     if (took > 3000) menu_at = 0;                       /* the click opened no profile */
-    else if (took >= 300 && keys_action_button(&x, &y) && click_for_key(x, y)) menu_at = 0;
+    else if (took >= 300 && keys_action_button(menu_staff, &x, &y) && click_for_key(x, y)) {
+        fprintf(stderr, "recomp: right click: the Action menu\n");
+        menu_at = 0;
+    }
 }
 
 /* Windows virtual keys of SDL keys. */

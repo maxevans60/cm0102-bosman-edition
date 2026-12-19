@@ -219,6 +219,16 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
         CALL_WORDS(sp - 0x28u, 0x84af72u, seller, 0, 1, 0, 0);
         eax = c_00600a50(sp - 0x28u, 0x84af72u, 0, seller, 0, 1, 0, 0);
         if (eax) return eax & ~0xffu;
+        /* 0x84af77: the holiday loan test of the recompiled code (tools/recomp/original_faults.py,
+         * rt_holiday_loan): 1 the answer 2 at 0x84b162 (the loan byte is 1), 2 the answer 0 at 0x84b174 (eax 0). */
+        const uint32_t esp0 = cpu.esp;
+        cpu.esp = sp - 0x10u;                                                /* the esp at 0x84af77 */
+        const uint32_t hl = rt_holiday_loan(seller, con);
+        if (rt_unwinding) native_fatal(0x84af77u, "an unwinding passed native code");
+        cpu.esp = esp0;
+        kept(seller, es, con, player);
+        if (hl == 1u) return 2u;
+        if (hl == 2u) return 0u;
         CALL_WORDS(sp - 0x1cu, 0x84af84u, player, 0);
         eax = c_00544590(sp - 0x1cu, 0x84af84u, 0, player, 0);
         if (eax) {
@@ -284,8 +294,18 @@ static uint32_t predict_response(uint32_t sp, uint32_t seller, uint32_t player, 
             }
         }
     } else {
+        /* 0x84b02f: the holiday test of the recompiled code (tools/recomp/original_faults.py, rt_holiday_predict):
+         * 1 the answer 2 at 0x84b01c (eax 0), 2 the asking price (staff +0x52) as the price at 0x84b0e7. */
+        const uint32_t esp0 = cpu.esp;
+        cpu.esp = sp - 0x10u;                                                /* the esp at 0x84b02f */
+        const uint32_t hp = rt_holiday_predict(seller, con, player);
+        if (rt_unwinding) native_fatal(0x84b02fu, "an unwinding passed native code");
+        cpu.esp = esp0;
+        if (hp == 1u) return 2u;
         int64_t ask = (int64_t)(((uint64_t)ask_hi << 32) | ask_lo);
-        if (ask >= 0)
+        if (hp == 2u)
+            price = NR32(player + 0x52);
+        else if (ask >= 0)
             price = ask_lo;
         else if (!NR32(player + 0x61))
             price = NR32(player + 0x52);

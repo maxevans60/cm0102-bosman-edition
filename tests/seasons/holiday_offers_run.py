@@ -4,7 +4,7 @@ price" (tools/recomp/original_faults.py, group holiday).
 
 Usage:
     python3 tests/seasons/holiday_offers_run.py <cm0102_recomp> <game folder> --keep <folder> [--days 50]
-        [--keep-faults]
+        [--keep-faults] [--only reject,below,loan,loanoff]
 
 Each run loads start.sav of the test fixtures (Arsenal, 14.7.01), opens "Go on holiday ?", sets the settings, clicks
 Yes and saves --days game days later (tests/fixtures/fixtures.py play). RECOMP_TEST_LIST=odd puts every odd squad slot
@@ -15,6 +15,10 @@ fee (offer +0x1b), the player's asking price (staff +0x52) and whether a release
     reject  "Reject all offers for players", "Do not buy any players" and "Use current match tactics", the settings
             of the player's report
     below   "Reject all offers below asking price"
+    loan    "Reject all offers for players" with holiday_loan_listed on and RECOMP_TEST_LIST=loan (every odd squad slot
+            on the loan list instead), issue 276
+    loanoff the same with holiday_loan_listed off
+The runs play with the default RECOMP_NATIVE (on), so the predictor 0x84af00 runs as native code (native_bids.c).
 The checks:
     - reject: no bid or loan request for an Arsenal player is accepted, no Arsenal player moves, and bids came
     - below: no bid for an Arsenal player below his asking price is accepted (a bid that meets a release clause is
@@ -22,6 +26,11 @@ The checks:
     - below: the setting (the reject at 0x8c8266) rejects only bids below the asking price, so a listed and an
       unlisted player meet the same rule, and at least one such bid came and was rejected
     - below: at least one listed player was sold
+    - the predictor's holiday hooks act (RECOMP_TRANSFER_LOG lines "holiday predict" and "holiday loan"): reject has
+      a "predict" answer 1 for Arsenal, below a "predict" answer 2, loan a "loan" answer 2 and no "loan" answer 1 for a
+      loan-listed player, loanoff a "loan" answer 1 and none 2. Without the hooks in the native predictor none comes.
+    - loan: at least one loan request for a loan-listed Arsenal player is accepted; loanoff: none is
+The loan runs play at least 150 days (in 50 days of start.sav no loan request comes; in 150 two came).
     - no message box (RECOMP_SCREEN_LOG=1: "recomp: message box from"), and each run ends with code 0
 The players of a game all have an asking price: none of 6,860 at the start, 6,842 a year later and 10,679 in a game
 of 2026 has 0 (RECOMP_TEST_LIST=census). A player with 0 keeps the computer's answer.
@@ -44,7 +53,12 @@ YES = ["10000 click 705 572"]                            # Please Confirm: Yes
 RUNS = {
     "reject": OPEN + ["6000 click 250 305", "7000 click 250 349", "8000 click 250 437"] + YES,
     "below": OPEN + ["6000 click 250 327"] + YES,
+    "loan": OPEN + ["6000 click 250 305"] + YES,
+    "loanoff": OPEN + ["6000 click 250 305"] + YES,
 }
+EXTRA = {"loan": {"RECOMP_TEST_LIST": "loan", "RECOMP_RULES_SET": "holiday_loan_listed=on"},
+         "loanoff": {"RECOMP_TEST_LIST": "loan"}}
+HOOK = re.compile(r"recomp: transfer log: holiday (predict|loan): club (.*?) player \d+ answer (\d+)")
 LINE = re.compile(r"recomp: transfer log: ([\w-]+) day (\d+)/(\d+) from 0x([0-9a-f]+): player (\d+) from (.*?) to (.*?), "
                   r"flags 0x([0-9a-f]+), fee (-?\d+), asking (-?\d+), loan (\d+), state (\d+), clause (\d+), "
                   r"seller human (\d+)")
@@ -58,6 +72,7 @@ def play(program, game, keep, name, days, keep_faults):
     with open(steps, "w") as f:
         f.write("\n".join(RUNS[name]) + "\n")
     env = dict(os.environ, RECOMP_TRANSFER_LOG="1", RECOMP_TEST_LIST="odd", RECOMP_SCREEN_LOG="1")
+    env.update(EXTRA.get(name, {}))
     if keep_faults:
         env["RECOMP_ORIGINAL_FAULTS"] = "keep:holiday"
     r = subprocess.run([sys.executable, FIXTURES, "play", program, game, "start.sav", steps, out, "--days", str(days),
@@ -77,9 +92,49 @@ def rows(log, club="Arsenal"):
     return out
 
 
+def hooks(log, club="Arsenal"):
+    """The answers of the predictor's holiday hooks for the club: {("predict" or "loan", answer): count}."""
+    out = {}
+    for m in HOOK.finditer(log):
+        if m.group(2) == club:
+            key = (m.group(1), int(m.group(3)))
+            out[key] = out.get(key, 0) + 1
+    return out
+
+
+def check_loan(name, log):
+    fails = []
+    h = hooks(log)
+    loans = [x for x in rows(log) if x["what"] in ("loan-accept", "loan-reject")]
+    print(f"{name}: predictor hooks {h}, {len(loans)} loan replies for Arsenal players "
+          f"({len([x for x in loans if x['what'] == 'loan-accept'])} accepted)")
+    if name == "loan":
+        if not h.get(("loan", 2)):
+            fails.append(("run", "loan: the predictor never took a loan-listed player (no \"holiday loan\" answer 2)"))
+        if not [x for x in loans if x["what"] == "loan-accept"]:
+            fails.append(("run", "loan: no loan request for a loan-listed Arsenal player was accepted"))
+    else:
+        if not h.get(("loan", 1)):
+            fails.append(("run", "loanoff: the predictor never rejected a loan (no \"holiday loan\" answer 1)"))
+        if h.get(("loan", 2)):
+            fails.append(("run", "loanoff: the predictor took a loan-listed player with the option off"))
+        for x in loans:
+            if x["what"] == "loan-accept":
+                fails.append(("run", f"loanoff: the loan of player {x['player']} to {x['buyer']} was accepted"))
+    return fails
+
+
 def check(name, log):
     """The failures of one run, as (kind, text); kind "below" is the fault that --keep-faults must show."""
+    if name.startswith("loan"):
+        return check_loan(name, log)
     fails = []
+    h = hooks(log)
+    want = ("predict", 1 if name == "reject" else 2)
+    print(f"{name}: predictor hooks {h}")
+    if not h.get(want):
+        fails.append(("run", f"{name}: the native predictor never made the holiday answer {want[1]} "
+                             f"(no \"holiday predict\" line)"))
     r = rows(log)
     bids = [x for x in r if x["what"] == "respond"]
     accepts = [x for x in r if x["what"] in ("accept", "loan-accept")]
@@ -120,8 +175,11 @@ def main(argv):
     days = int(argv[argv.index("--days") + 1]) if "--days" in argv else 50
     keep_faults = "--keep-faults" in argv
     fails = []
-    for name in RUNS:
-        code, log = play(program, game, keep, name, days, keep_faults)
+    only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(RUNS)
+    for name in only:
+        if keep_faults and name.startswith("loan"):
+            continue
+        code, log = play(program, game, keep, name, max(days, 150) if name.startswith("loan") else days, keep_faults)
         if code != 0:
             fails.append(("run", f"{name}: the run ended with code {code}"))
         if "recomp: message box from" in log:

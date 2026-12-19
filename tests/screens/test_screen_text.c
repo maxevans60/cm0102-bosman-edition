@@ -3,6 +3,7 @@
 #include "screen_text.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static int failures;
@@ -24,6 +25,31 @@ static void check_bands(void)
     CHECK(screen_rating_band(5) == 2 && screen_rating_band(6) == 2);
     CHECK(screen_rating_band(7) == 3);
     CHECK(screen_rating_band(8) == 4 && screen_rating_band(10) == 4 && screen_rating_band(255) == 4);
+}
+
+static void check_rating_decimal(void)
+{
+    char b[8];
+    /* points, text: the whole rating of the original is (points + 500) / 1000, clamped to 1 to 10 (0x6ce4fb). */
+    static const struct { int points; const char *text; } t[] = {
+        {6449, "6.4"}, {6450, "6.4"}, {6499, "6.4"}, {6500, "6.5"}, {6549, "6.5"}, {6550, "6.6"}, {7000, "7.0"},
+        {5450, "5.4"}, {5500, "5.5"}, {9449, "9.4"}, {9499, "9.4"}, {9500, "9.5"}, {9950, "10"}, {12000, "10"},
+        {1000, "1.0"}, {0, "1.0"}, {-200, "1.0"}, {1449, "1.4"}, {1499, "1.4"}, {1500, "1.5"},
+    };
+    for (size_t i = 0; i < sizeof t / sizeof t[0]; i++) {
+        screen_rating_decimal(t[i].points, b, sizeof b);
+        if (strcmp(b, t[i].text)) printf("points %d: \"%s\", want \"%s\"\n", t[i].points, b, t[i].text);
+        CHECK(!strcmp(b, t[i].text));
+    }
+    /* Every text rounds back to the whole rating of the original, so its colour band agrees. */
+    for (int p = -500; p <= 11000; p++) {
+        int whole = (p + 500) / 1000;
+        whole = whole > 10 ? 10 : whole < 1 ? 1 : whole;
+        screen_rating_decimal(p, b, sizeof b);
+        double v = atof(b);
+        int back = (int)(v + 0.5);
+        if (back != whole) { printf("points %d: \"%s\" for the rating %d\n", p, b, whole); failures++; break; }
+    }
 }
 
 static void check_texts(void)
@@ -161,6 +187,7 @@ int main(void)
 {
     check_scale();
     check_bands();
+    check_rating_decimal();
     check_texts();
     check_ratings_layout();
     check_table();

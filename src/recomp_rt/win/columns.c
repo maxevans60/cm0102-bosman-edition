@@ -348,15 +348,8 @@ static int ratings_condition(int team, int row)
     return -1;
 }
 
-/* The tenths of a rating from the rating points (+0x35 of a match record, the rating times 1000). The original
- * rounds the same points to the whole rating (0x6ce4f7..0x6ce521), clamped to 1 to 10. */
-static void decimal_text(int points, char *out, size_t room)
-{
-    int tenths = (points + 50) / 100;
-    if (tenths < 10) tenths = 10;
-    if (tenths >= 100) snprintf(out, room, "10");
-    else snprintf(out, room, "%d.%d", tenths / 10, tenths % 10);
-}
+/* The text of a rating from the rating points: screen_rating_decimal (screen_text.c). */
+static void decimal_text(int points, char *out, size_t room) { screen_rating_decimal(points, out, room); }
 
 /* rating_decimals: the rating points of the player in a row of the view, or -1. */
 static int ratings_points(int team, int row)

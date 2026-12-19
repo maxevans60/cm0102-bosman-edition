@@ -172,8 +172,8 @@ int keys_typing(void);                         /* 1 while a text entry takes key
 int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar */
 int keys_back(int *x, int *y);                 /* the Back arrow in the left bar */
 int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
-int keys_name_at(int x, int y);        /* a right-click there opens the Action menu of a name (issue 263) */
-int keys_action_button(int *x, int *y);
+uint32_t keys_name_at(int x, int y);   /* the staff of a name there, whose Action menu a right-click opens (issue 263) */
+int keys_action_button(uint32_t staff, int *x, int *y);
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
 /* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
