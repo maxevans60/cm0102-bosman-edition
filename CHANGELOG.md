@@ -38,6 +38,7 @@ This release adds ways to find players, new options and fixes.
 - The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
 - Turkish third tier, 2005/06 form: the knockout of 16 at the end of the season could run past the start of the next season and stop the game with "league..cpp 3214". The rounds before the final are now played at the home ground of one club, and the final at a neutral ground (F550).
 - Spanish third tier play-offs of 2019/20 to 2021/22 and Turkish third tier play-offs of 2019/20 and from 2025/26: a round with several one-match ties is now played at the clubs' grounds. All of them at the one neutral ground could run past the start of the next season, as in the Turkish fault above (F556).
+- Clickable names: the line under a name no longer starts left of the first letter, for example under a scorer on the match screen. The game puts spaces before many texts, and the line covered them.
 
 ## 0.8.11 (pre-release)
 
