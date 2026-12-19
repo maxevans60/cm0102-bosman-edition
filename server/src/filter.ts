@@ -62,7 +62,7 @@ function wordBlocked(word: string): boolean {
 
 /** Splits a name into lower-case words, with number-for-letter spellings undone. */
 function words(name: string): string[] {
-  const plain = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const plain = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\u0131/g, "i"); // the dotless i has no decomposition
   const out: string[] = [];
   for (const raw of plain.match(/[a-z0-9@$!|*]+/g) ?? []) {
     if (!/[a-z]/.test(raw) && !/[@$!|]/.test(raw)) continue; // plain numbers, such as 1874

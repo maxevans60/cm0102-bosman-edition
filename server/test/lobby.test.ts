@@ -82,6 +82,11 @@ describe("register", () => {
     const { res } = await register({ name: "Liga Española", hostName: "Zoë" });
     expect(res.status).toBe(201);
   });
+
+  it("accepts names with Turkish letters", async () => {
+    const { res } = await register({ name: "\u011ei\u015f \u0130li \u0131\u011f", hostName: "\u015e\u00fckr\u00fc" });
+    expect(res.status).toBe(201);
+  });
 });
 
 describe("word filter", () => {

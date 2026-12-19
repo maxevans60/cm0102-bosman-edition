@@ -11,7 +11,8 @@ export class FieldError extends Error {
 }
 
 /** Printable Latin-1 only, so the game's text code can draw every character. */
-const LATIN1_TEXT = /^[\x20-\x7e\xa0-\xff]+$/;
+// Latin-1, and the six Turkish letters that a game in Turkish sends.
+const LATIN1_TEXT = /^[\x20-\x7e\xa0-\xff\u011e\u011f\u0130\u0131\u015e\u015f]+$/;
 
 export const MAX_MANAGERS = 16;
 export const MAX_PING_MS = 9999;
