@@ -170,6 +170,14 @@ int season_names_init(const char *game_dir)
     return n;
 }
 
+/* A file whose second object is a regional group that later stops (Greece's second tier, Germany's Regionalliga). The
+ * idle group stays in the competitions menu, so it keeps the last name it had. With the name of the last row it showed
+ * the same name as the one division left ("Super League 2" twice, issue 313). */
+static int ends_a_group(const char *comp_file)
+{
+    return !strcmp(comp_file, "gre_second") || !strcmp(comp_file, "ger_regional");
+}
+
 static const NameRow *row_of(const char *comp_file, int season, int n)
 {
     const NameRow *exact = NULL, *last = NULL;
@@ -187,6 +195,13 @@ static const NameRow *row_of(const char *comp_file, int season, int n)
         if (r->season != season || strcmp(r->file, comp_file)) continue;
         if (r->n == n) exact = r;
         if (!last || r->n > last->n) last = r;
+    }
+    if (!exact && last && n > last->n && ends_a_group(comp_file)) {
+        for (int i = 0; i < nrows; i++) {
+            const NameRow *r = &rows[i];
+            if (r->n == n && r->season <= season && (!exact || r->season > exact->season) && !strcmp(r->file, comp_file))
+                exact = r;
+        }
     }
     /* A gap in the numbers (a row with no shown name) gives no name. An object after the last row takes the
      * name of the last row. */
@@ -396,6 +411,14 @@ static int fit_abbreviations(int season)
         if (s < nseen) k = seen[s].count++;
         else if (nseen < 512) seen[nseen].file = file, seen[nseen++].count = 1;
         const NameRow *r = row_of(file, season, k);
+        /* A save of 0.8.11 or before gave the idle group the name of the one division left (issue 313). */
+        const NameRow *one = r && k > 0 && ends_a_group(file) ? row_of(file, season, 0) : NULL;
+        if (one && strncmp(r->long_name, one->long_name, LONG_SIZE) &&
+            !strncmp(win_str(rec + LONG_AT), one->long_name, LONG_SIZE)) {
+            rename_record(rec, r);
+            fprintf(stderr, "recomp: names of the save: the idle %s group is \"%s\" again\n", file, r->long_name);
+            continue;
+        }
         if (r && !strncmp(win_str(rec + LONG_AT), r->long_name, LONG_SIZE) && abbr_wanted(rec, r)) {
             put_name(rec + ABBR_AT, ABBR_SIZE, r->abbr);
             changed++;

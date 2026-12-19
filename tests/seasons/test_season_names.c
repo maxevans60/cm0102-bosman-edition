@@ -75,6 +75,13 @@ int main(int argc, char **argv)
           is(NAME("early", 2301, 2), "Early 1"), "a file whose names end earlier keeps its last names");
     CHECK(is(NAME("gap", 2025, 0), NULL) && is(NAME("gap", 2300, 0), "Gap 2026"), "a gap inside the table stays");
     CHECK(is(NAME("none", 2300, 0), NULL), "a file with no row");
+    snprintf(path, sizeof path, "%s/names-group.tsv", argv[2]);
+    write_file(path, "#bosman-names\t2\t3\nseason\tfile\tn\tlong\tshort\tabbr\n"
+                     "2025\tgre_second\t0\tNorth\tN\tN\n2025\tgre_second\t1\tSouth\tS\tS\n"
+                     "2026\tgre_second\t0\tOne\tO\tO\n");
+    CHECK(season_names_load(path) == 3, "the group table");
+    CHECK(is(NAME("gre_second", 2026, 1), "South") && is(NAME("gre_second", 2030, 1), "South") &&
+          is(NAME("gre_second", 2026, 0), "One"), "an idle group keeps its own name (issue 313)");
     snprintf(path, sizeof path, "%s/names-bad.tsv", argv[2]);
     write_file(path, "#bosman-names\t2\t2\nseason\tfile\tn\tlong\tshort\tabbr\n2027\tlast\t0\tLast\tL\tL\n2027\tbad\n");
     CHECK(season_names_load(path) == 0 && is(NAME("last", 2300, 0), NULL), "a load that fails keeps no name");
