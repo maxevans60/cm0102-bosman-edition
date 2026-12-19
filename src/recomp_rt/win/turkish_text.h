@@ -31,9 +31,9 @@ void tr_upper(char *s);
 int tr_wants_capital(const char *before, const char *after);
 void tr_capital_first(char *s);
 
-/* A date "D.M.YY" in s becomes "DD.MM.YYYY" with the given year. Only a date whose YY is the year's counts.
+/* A date "D.M.YY" in s becomes "DD.MM.YYYY" with the given year, or "DD.MM.YY" when figures is 2. Only a date whose YY is the year's counts.
  * room is the size of the buffer of s. */
-void tr_long_date(char *s, size_t room, int year);
+void tr_long_date(char *s, size_t room, int year, int figures);
 
 /* 1 if these are the characters of a Turkish keyboard at the places of E, R and I on a US keyboard: Turkish Q
  * has the dotless i at I, Turkish F has ğ and the dotless i at E and R. */

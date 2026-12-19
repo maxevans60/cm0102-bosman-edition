@@ -197,13 +197,16 @@ int main(void)
     tr_fill_markers(word);
     check("upper after", word, "ligde İkinci.");
     strcpy(word, "Sat\n14.7.01 AM");
-    tr_long_date(word, sizeof word, 2001);
+    tr_long_date(word, sizeof word, 2001, 4);
     check("short date", word, "Sat\n14.07.2001 AM");
     strcpy(word, "3.1.75");
-    tr_long_date(word, sizeof word, 1975);
+    tr_long_date(word, sizeof word, 1975, 4);
     check("birth date", word, "03.01.1975");
+    strcpy(word, "3.1.75");
+    tr_long_date(word, sizeof word, 1975, 2);
+    check("printed date", word, "03.01.75");
     strcpy(word, "v 3.9.68");
-    tr_long_date(word, sizeof word, 2001);
+    tr_long_date(word, sizeof word, 2001, 4);
     check("not a date", word, "v 3.9.68");
     if (!tr_turkish_keys('e', 'r', 0x131) || !tr_turkish_keys(0x11f, 0x131, 'n') || tr_turkish_keys('e', 'r', 'i')) {
         puts("FAIL keyboard");

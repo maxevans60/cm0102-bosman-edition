@@ -77,6 +77,8 @@ static void note(uint32_t record, uint32_t name_at, const char *k)
     file_name(name, sizeof name, (const char *)(g_mem + record + name_at), NAME_CHARS);
 }
 
+int print_writer_runs(void) { return kind[0] != 0; }
+
 /* Competition printout (league table and player tables). */
 RT_WRAP(007d7c80, competition_printout)
 {

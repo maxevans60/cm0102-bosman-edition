@@ -414,7 +414,7 @@ int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i)
     return i == 0x131 || (e == 0x11f && r == 0x131);
 }
 
-void tr_long_date(char *s, size_t room, int year)
+void tr_long_date(char *s, size_t room, int year, int figures)
 {
     for (char *p = s; *p; p++) {
         if (!isdigit((unsigned char)*p) || (p > s && isdigit((unsigned char)p[-1]))) continue;
@@ -422,7 +422,8 @@ void tr_long_date(char *s, size_t room, int year)
         if (sscanf(p, "%2d.%2d.%2d%n", &day, &month, &yy, &used) != 3 || !used) continue;
         if (isdigit((unsigned char)p[used]) || yy != year % 100) continue;
         char date[16];
-        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%04d", day, month, year);
+        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%0*d", day, month, figures,
+                                      figures == 2 ? yy : year);
         size_t rest = strlen(p + used) + 1;
         if ((size_t)(p - s) + add + rest > room) return;
         memmove(p + add, p + used, rest);

@@ -198,7 +198,8 @@ static void short_date(void (*original)(void))
     uint32_t out = rt_arg(0), room = rt_arg(1);                 /* the size of the caller's buffer */
     int year = (int)rd16(g_mem, cpu.ecx + 2);
     original();
-    if (!rt_unwinding && out && cpu.eax) tr_long_date(win_str(out), room, year);
+    /* A printed page has a column of 8 characters for a date, so there the year keeps its two figures. */
+    if (!rt_unwinding && out && cpu.eax) tr_long_date(win_str(out), room, year, print_writer_runs() ? 2 : 4);
 }
 
 void o_0054a650(void);

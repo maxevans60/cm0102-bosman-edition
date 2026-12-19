@@ -4,6 +4,9 @@
 
 #include <stdint.h>
 
+/* 1 while a printout writer makes its page (print_pdf.c). */
+int print_writer_runs(void);
+
 /* Puts the Turkish letters of the Traditional fonts in their byte slots, or takes them out (cp1252_glyphs.c). */
 void fnt_turkish_letters(int on);
 
