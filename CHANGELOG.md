@@ -4,32 +4,31 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.12 (pre-release)
 
-- Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show.
-- From 2004/05, Wimbledon are called Milton Keynes Dons (MK Dons). This applies to a new game that starts in 2004/05 or later. In a game with changing rules on, it applies at the start of that season, or at the next season for a save that is already later. AFC Wimbledon is already in the database (issue 248).
-- The Long game repair description again says: "Save a copy first. A new game never starts with it on."
-- Five new options, all off by default:
-  - `reject_low_bids` (off), on the Rules tab: a bid for your player below his asking price is rejected without a question (issue 272).
-  - `no_dividends` (off), on the Rules tab: no club pays a dividend to its shareholders (issue 304).
-  - `holiday_loan_listed` (off), on the Rules tab: on holiday, a loan request for a player on your loan list is accepted (issue 276). "Sell only listed players" is `holiday_sell_listed_only`, from 0.8.7.
-  - `attributes_above_20` (off), on the Rules tab: player attributes that the game works out from ability are not held at 20 (issue 85). "No work permits" is `no_work_permits`.
-  - `hide_international_news` (off), on the Game tab: news of your players' national squads is not sent. A match report still comes when one of them gets a first cap, scores or is man of the match (issue 306).
-- Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
-- The commentary speed list has a new step, Maximum, with half the delay of Fastest. A half of a test match took about 5 seconds, against 7 at Fastest (issue 245). It does not change the result of a match.
-- `rating_decimals` (off), on the Graphics tab. The match screens show the ratings of a match you play with one decimal, such as 5.6 (issue 250). Other screens, such as player statistics, do not change.
-- `plain_background` (off), on the Graphics tab. A black background takes the place of the pictures behind the screens (issue 246). The game may then play differently from a game with pictures, as it does when the original picks another picture.
-- With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
-- `motm_winning_side` (off), on the Rules tab. Man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
-Finding players.
+This release adds ways to find players, new options and fixes.
 
 - Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
-- The Nationality filter of the original already finds players of any nation, by first or second nationality: Filters, General, Nationality, Other. With Full player search on, it also lists players your manager does not know (issue 194).
-- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. Groups are saved with a game that has Changing rules on (issue 195).
-- Scout Squad on another club's screen, and Scout These on the search screen, ask your scouts about all those players at once (issue 265).
-- A right-click on a player or staff name opens the profile with the Action menu open. Right-click menu on the Game tab turns it off (issue 263).
-- `position_fit` (off), on the Squads tab: the foot of the profile rates the five best positions and sides of a player out of 5 (issue 251).
+- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The groups stay after a load in a game with Changing rules on or a start in 2002/03 or later (issue 195).
+- Scout Squad on another club's screen asks your scouts about all its players at once. Scout These on the search screen does the same for the players on the page (issue 265).
+- A right-click on a player or staff name opens the profile with the Action menu open. It is on by default. To turn it off, use Right-click menu (`right_click_menu`) on the Game tab (issue 263).
+- `position_fit` (off), on the Squads tab: the foot of the profile rates the five best positions and sides of a player out of 5, in place of the position names (issue 251).
 - `hide_linked_news` (off), on the Game tab: no news that another club's player is linked with your club. It applies to news from then on (issue 264).
+- `hide_international_news` (off), on the Game tab: news of your players' national team call-ups is not sent. A match report still comes when one of them gets a first cap, scores or is man of the match (issue 306).
 - With Real new players on, the profile of a real new player who joins from now on names the player he replaces (issue 261).
-- The site lists every real new player and the season he arrives (issue 260).
+- A new page on the site lists every real new player and the season he arrives (issue 260).
+- `reject_low_bids` (off), on the Rules tab: a bid in money only for your player, below his asking price, is rejected without a question (issue 272).
+- `no_dividends` (off), on the Rules tab: no club pays a dividend to its shareholders (issue 304).
+- `holiday_loan_listed` (off), on the Rules tab: on holiday, a loan request for a player on your loan list is accepted (issue 276).
+- `attributes_above_20` (off), on the Rules tab: player attributes that the game works out from ability are not held at 20 (issue 85).
+- `motm_winning_side` (off), on the Rules tab: man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
+- `rating_decimals` (off), on the Graphics tab: the match screens show the ratings of a match you play with one decimal, such as 5.6 (issue 250). Other screens, such as player statistics, do not change. With the option on, the game may play differently from a game with it off.
+- `plain_background` (off), on the Graphics tab: a black background takes the place of the pictures behind the screens (issue 246). With the option on, the game may play differently from a game with pictures.
+- The commentary speed list has a new step, Maximum, with half the delay of Fastest (issue 245). It does not change the result of a match.
+- With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
+- From 2004/05, Wimbledon are called Milton Keynes Dons (MK Dons). This applies to a new game that starts in 2004/05 or later. In a game with Changing rules on, it applies at the start of that season, or at the next season for a save that is already later. AFC Wimbledon is already in the database (issue 248).
+- Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
+- On holiday with Reject all offers for players, loan requests for your players are rejected again. From 0.8.2 to 0.8.11 the setting did not apply to loan requests.
+- Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show (issue 308, F547).
+- The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
 
 ## 0.8.11 (pre-release)
 
