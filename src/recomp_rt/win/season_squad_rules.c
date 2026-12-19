@@ -1,0 +1,68 @@
+/* Squad registration rules without game memory: season_squad_rules.h. */
+#include "season_squad_rules.h"
+
+#include <stdlib.h>
+
+int squad_uefa_minimum(int season, int *club)
+{
+    int all = season < SQUAD_UEFA_FIRST ? 0 : season == 2006 ? 4 : season == 2007 ? 6 : 8;
+    if (club) *club = all / 2;
+    return all;
+}
+
+/* The season in which a player turns 21 starts in born + 21 for a birthday from July on, else in born + 20. */
+static int turns_21_season(int born, int born_day) { return born + (born_day >= 181 ? 21 : 20); }
+
+int squad_youth_season(int y, int born, int born_day)
+{
+    return born > 1900 && y >= turns_21_season(born, born_day) - 6 && y <= turns_21_season(born, born_day);
+}
+
+int squad_under_21(int born, int season) { return born >= season - 21; }
+
+void squad_youth_add(SquadYouth *t, int y, int born, int born_day, int in_assoc, int at_club)
+{
+    if (!squad_youth_season(y, born, born_day)) return;
+    uint32_t bit = 1u << (y - born - 14);
+    if (in_assoc) t->assoc |= bit;
+    else t->away |= bit;
+    if (at_club) t->club |= bit;
+}
+
+static int bits(uint32_t v)
+{
+    int n = 0;
+    for (; v; v &= v - 1) n++;
+    return n;
+}
+
+int squad_home_grown(const SquadYouth *t, int national)
+{
+    return bits(t->assoc) >= 3 || (national && !t->away);
+}
+
+int squad_club_trained(const SquadYouth *t) { return bits(t->club) >= 3; }
+
+static int order(const void *a, const void *b)
+{
+    const SquadMan *x = a, *y = b;
+    if (x->first != y->first) return y->first - x->first;
+    if (x->ability != y->ability) return x->ability < y->ability ? 1 : -1;
+    return x->id < y->id ? -1 : x->id > y->id;
+}
+
+void squad_list(SquadMan *m, int n, int max_list, int max_other, int max_not_club)
+{
+    if (n > 1) qsort(m, (size_t)n, sizeof *m, order);
+    int listed = 0, other = 0, not_club = 0;
+    for (int i = 0; i < n; i++) {
+        m[i].listed = 0;
+        if (listed >= max_list || (!m[i].home_grown && other >= max_other) ||
+            (!m[i].club_trained && not_club >= max_not_club))
+            continue;
+        m[i].listed = 1;
+        listed++;
+        other += !m[i].home_grown;
+        not_club += !m[i].club_trained;
+    }
+}

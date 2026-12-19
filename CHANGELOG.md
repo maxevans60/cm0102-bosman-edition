@@ -8,6 +8,7 @@ This release adds ways to find players, new options and fixes.
 
 - In long games, squads could run down to a few players at clubs of nations you did not choose. `fill_small_squads` (off), on the Rules tab, lets such a computer club sign players with no club until it has 16. You can turn it on in a saved game. There are not enough players with no club for every small club (issue 290).
 - Referees of nations you did not choose never retired, so in long games many were over 80. Each June, referees over 45 are now replaced by new ones, also in saved games (issue 318).
+- With Changing rules on, squad registration follows the real rules (issue 312). From 2010/11 a Premier League club names at most 25 players aged 21 or over, at most 17 of them not home-grown. In UEFA club competitions, 4 places of the 25 are for home-grown players in 2006/07, 6 in 2007/08 and 8 from 2008/09, half of them for the club's own. The game picks the Premier League squad from your best players. A player without a place cannot be picked. It holds for your club and the computer's clubs.
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
 - With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when neither club has more wins than the other (issue 303).

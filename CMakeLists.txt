@@ -912,6 +912,11 @@ if(NOT WIN32)
     target_include_directories(sweeper_choice_test PRIVATE src/recomp_rt/win)
     add_test(NAME sweeper_choice COMMAND sweeper_choice_test)
     # 0.8.0 slices 10 and 28: the rule options for new players.
+    # The squad registration rules (0.8.12, issue 312).
+    add_executable(season_squad_rules_test tests/seasons/test_season_squad_rules.c
+        src/recomp_rt/win/season_squad_rules.c)
+    target_include_directories(season_squad_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_squad_rules COMMAND season_squad_rules_test)
     add_executable(regen_rules_test tests/seasons/test_regen_rules.c src/recomp_rt/win/regen_rules_rule.c)
     target_include_directories(regen_rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME regen_rules COMMAND regen_rules_test)

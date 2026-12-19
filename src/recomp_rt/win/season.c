@@ -27,6 +27,7 @@
  * the name (0.6.1 item 10), and reads it before the load 0x82a9c0 runs. Neither touches the game's memory. The
  * proof: docs/research/2026-10-17-season-save-part.md. */
 #include "win.h"
+#include "season_squads.h"
 #include "season_orphan_fixtures.h"
 #include "season.h"
 #include "season_cup_forms_game.h"
@@ -730,6 +731,7 @@ RT_WRAP(00828110, create_game)
     style_marks_reset();                        /* issue 289: the player set-up 0x535a80 sets them (style_marks_game.c) */
     style_fix_reset();
     season_change_reset();
+    season_squads_reset();
     caps_wide_reset();
     editor_parts_reset();                       /* a new game is not edited */
     if (season_code_on()) season_formats_create(new_year, rules_now);     /* Bosman Editor G3, before any rule is read */
@@ -772,6 +774,7 @@ RT_WRAP(0082ff40, free_game)
     style_marks_reset();
     style_fix_reset();
     season_change_reset();
+    season_squads_reset();
     caps_wide_reset();
     editor_parts_reset();
     season_formats_reset();                     /* the file of the last data load stays for create_game */
