@@ -110,6 +110,13 @@ def keyboard(program, game, user, out):
 
     if not check("first-tr", FIRST, "tr", TURKISH):
         return False
+    # The same first start, on to a save: the six letters work before any start with Turkish in game.cfg.
+    os.remove(os.path.join(user, "game.cfg"))
+    if not check("first-save", FIRST[:2] + ["7500 click 662 524"] + NEW_GAME + SAVE_LETTERS, "tr", TURKISH):
+        return False
+    if LETTERS + ".sav" not in os.listdir(user):
+        print("FAIL: first-save: saves", ascii(sorted(n for n in os.listdir(user) if n.endswith(".sav"))))
+        return False
     set_language(user, ENGLISH)
     if not check("later-tr", LATER + ["3000 quit"], "tr", ENGLISH):
         return False

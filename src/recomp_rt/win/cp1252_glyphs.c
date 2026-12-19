@@ -76,7 +76,7 @@ static void add_letters(uint32_t table)
  * so each font keeps both records: the game's own and ours. The language decides which one is in the table. */
 static const uint8_t TURKISH_SLOTS[6] = {0x81, 0x8d, 0x8f, 0x90, 0x9d, 0xa4};
 static uint8_t own[8][6][20], turkish[8][6][20];
-static unsigned have[8];                        /* one bit for each letter that was made */
+static unsigned have[8];                        /* one bit for each glyph that was made */
 
 static void make_turkish(int font)
 {
@@ -87,7 +87,7 @@ static void make_turkish(int font)
     if (height <= 0 || height > FNT_HEIGHT_MAX) return;
     for (int i = 0; i < 6; i++) {
         uint8_t slot = TURKISH_SLOTS[i];
-        int c, w;                               /* c: the letter that gives the side bearings */
+        int c, w;                               /* c: the character that gives the side bearings */
         switch (slot) {
         case 0x81: c = 'G'; w = fnt_breve(out, glyph(table, 'G'), glyph(table, 0xe5), glyph(table, 'a'),
                                           glyph(table, 0xd4), glyph(table, 'O'), height); break;
@@ -138,5 +138,6 @@ RT_WRAP(005e4ba0, font_load)
     if (rt_unwinding || cpu.eax != 1 || font >= 8) return;
     add_letters(FONT_TABLES + FONT_TABLE_BYTES * font);
     make_turkish((int)font);
+    turkish_font_loaded();
     if (turkish_on()) place_turkish((int)font, 1);
 }

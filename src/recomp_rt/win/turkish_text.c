@@ -92,8 +92,9 @@ void tr_path_part(const char *part, char *out, size_t room)
     if (!room) return;
     int utf8 = 1;
     for (const unsigned char *p = (const unsigned char *)part; *p && utf8;) {
-        long cp = next_code(&p);
-        utf8 = cp >= 0 && game_byte((unsigned)cp) >= 0;
+        /* C, O or U with a mark before one of the six is Turkish in game bytes, although it reads as UTF-8. */
+        if ((p[0] == 0xc7 || p[0] == 0xd6 || p[0] == 0xdc) && p[1] && tr_unicode(p[1])) utf8 = 0;
+        else utf8 = next_code(&p) >= 0;
     }
     if (utf8) { snprintf(out, room, "%s", part); return; }
     size_t n = 0;

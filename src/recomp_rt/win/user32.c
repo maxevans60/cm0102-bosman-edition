@@ -18,6 +18,7 @@
  * that presses something on the screen of the game becomes a click of the left button there
  * (click_for_key), so the game's own input code runs, as for a click with the mouse. */
 #include "win.h"
+#include <ctype.h>
 #include "turkish.h"
 #include "turkish_text.h"
 #include "native.h"
@@ -802,7 +803,8 @@ static void load_script(void)
             char *out = st.text;
             for (const char *in = st.text; *in; ) {
                 unsigned byte;
-                if (in[0] == '%' && in[1] && in[2] && sscanf(in + 1, "%2x", &byte) == 1) { *out++ = (char)byte; in += 3; }
+                if (in[0] == '%' && isxdigit((unsigned char)in[1]) && isxdigit((unsigned char)in[2])
+                    && sscanf(in + 1, "%2x", &byte) == 1) { *out++ = (char)byte; in += 3; }
                 else *out++ = *in++;
             }
             *out = 0;

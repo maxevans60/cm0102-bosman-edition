@@ -51,14 +51,13 @@ unsigned char tr_byte(unsigned cp);
 void tr_session_start(void);
 int tr_session(void);
 
-/* A UTF-8 text as game bytes. 0, with out empty, when a character has no byte or out has no room. The two letters
- * with a mark that macOS or another program can store apart (G or g with breve, I with dot, S or s with cedilla,
- * and the c, o and u of Turkish) are not joined: such a name has no byte form. */
+/* A UTF-8 text as game bytes. 0, with out empty, when a character has no byte or out has no room. A letter stored
+ * apart from its mark, as macOS or another program can store it, is not joined: such a name has no byte form. */
 int tr_game_bytes(const char *utf8, char *out, size_t room);
 
-/* The path converter: a part of a path as UTF-8 (at most room - 1 bytes). A part that is already UTF-8 stays. A
- * part is UTF-8 when it is valid UTF-8 and each of its characters has a game byte; "\xc7\x90" (C with cedilla
- * and dotless i) is valid UTF-8 too, but for a character that no game text holds. */
+/* The path converter: a part of a path as UTF-8 (at most room - 1 bytes). A part that is valid UTF-8
+ * stays, unless it holds C, O or U with a mark before one of the six letters in game bytes: "\xc7\x90" (C with
+ * cedilla and dotless i) is valid UTF-8 too, but for a character that no game text holds. */
 void tr_path_part(const char *part, char *out, size_t room);
 
 /* The rows of the six letters in the game's letter table 0xaa2154: for each byte its letter without the mark,

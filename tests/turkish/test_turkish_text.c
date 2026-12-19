@@ -248,6 +248,8 @@ int main(void)
     if (strcmp(path, "\xc3\x87\xc4\xb1n")) { puts("FAIL path cedilla"); failures++; }
     tr_path_part("K\xc3\xb6ln", path, sizeof path);
     if (strcmp(path, "K\xc3\xb6ln")) { puts("FAIL path already utf8"); failures++; }
+    tr_path_part("\xc5\x81ukasz", path, sizeof path);    /* a folder with a letter that the game does not have */
+    if (strcmp(path, "\xc5\x81ukasz")) { puts("FAIL path foreign folder"); failures++; }
     tr_file_name(bytes, sizeof bytes, "\x9d" "en/: Spor ", 50);
     if (strcmp(bytes, "\x9d" "en Spor")) { puts("FAIL file name"); failures++; }
     tr_upper(strcpy(bytes, "Liverpool"));

@@ -8,6 +8,8 @@
 int print_writer_runs(void);
 
 /* Puts the Turkish letters of the Traditional fonts in their byte slots, or takes them out (cp1252_glyphs.c). */
+/* A font has loaded: the letter table and the file names follow the language (turkish_lang.c). */
+void turkish_font_loaded(void);
 void fnt_turkish_letters(int on);
 
 /* 1 when the language of the game is Turkish. */

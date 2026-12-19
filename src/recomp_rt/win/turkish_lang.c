@@ -89,19 +89,18 @@ static int screen_sort(uint32_t from)
         {0x418340, 0x4183f0},       /* award short list by name */
         {0x485470, 0x4877c0},       /* squad views */
         {0x4c06c0, 0x4c0800},       /* fixtures by round and home name */
-        {0x53ff60, 0x540130},       /* surname and club short name */
-        {0x540270, 0x540400},       /* full name */
+        {0x53ff60, 0x540400},       /* surname, club short name and full name */
         {0x545e00, 0x545f00},       /* region names */
         {0x5f1100, 0x5f1200},       /* hall of fame */
         {0x5f3410, 0x5f3500},       /* history titles */
-        {0x6b36f0, 0x6b3800},       /* manager statistics */
+        {0x6b36f0, 0x6b3c00},       /* manager statistics */
         {0x6b6510, 0x6b6600},       /* match day */
         {0x765b90, 0x765c00},       /* continents */
         {0x79b040, 0x79b580},       /* officials */
         {0x8189f0, 0x81b0e0},       /* search results */
         {0x839530, 0x839600},       /* nations by nationality */
         {0x88bc50, 0x88bd00},       /* staff screen rows */
-        {0x8bb190, 0x8bb9d0},       /* training lists */
+        {0x8bb190, 0x8bba10},       /* training lists */
     };
     for (size_t i = 0; i < sizeof ranges / sizeof ranges[0]; i++)
         if (from >= ranges[i][0] && from < ranges[i][1]) return 1;
@@ -135,6 +134,15 @@ RT_WRAP(0066eb40, change_language)
         tr_session_start();
         letter_table(1);
     }
+}
+
+/* A first start on a Turkish keyboard has no call of 0x66eb40 with Turkish: 0x66e790 only gets the number written
+ * (start_language). The fonts load after game.cfg is read, so the language is settled when the first one loads. */
+void turkish_font_loaded(void)
+{
+    if (!turkish_on()) return;
+    tr_session_start();
+    letter_table(1);
 }
 
 /* .lng: Turkish reads the English names. Called from season_comps.c, which wraps 0x5339a0. */
