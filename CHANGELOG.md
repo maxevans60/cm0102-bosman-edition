@@ -6,6 +6,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 This release adds ways to find players, new options and fixes.
 
+- With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
+- With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
 - Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
 - Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The save keeps the groups (issue 195).
 - Scout Squad on another club's screen asks your scouts about all its players at once. Scout These on the search screen does the same for the players on the page (issue 265).

@@ -29,6 +29,7 @@
 #include "win.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_nl.h"
 #include "season_rules.h"
 #include "season_tie_rules.h"
 
@@ -106,6 +107,7 @@ void season_ties_round(uint32_t cup, int round)
     const char *file;
     uint32_t comp = season_ties_competition(cup, &file);
     if (!comp) return;
+    if (season_gold_cup_of(comp)) file = "gold_cup";  /* one class with the Copa America, its own tie rules */
     int season = season_rule_year((int16_t)rd16(g_mem, comp + COMP_YEAR));
     int golden = season_tie_golden(file, season), away = season_tie_away(file, season);
     int no_et = season_tie_single_no_et(file, season);
