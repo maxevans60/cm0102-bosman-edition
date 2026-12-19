@@ -18,12 +18,26 @@ void tr_suffix(const char *name, enum TrCase c, char *out, size_t room);
 
 /* Each case marker that is still in a text ("{dat}") becomes the suffix of the word before it, in place; with
  * no word before it, the marker goes. Other braces stay. The text never gets longer: a marker has 5 bytes, a
- * suffix with its apostrophe at most 4. */
+ * suffix with its apostrophe at most 4.
+ * "{upper}" gives a capital to the word after it, or to the word before it when no letter follows. */
 void tr_fill_markers(char *s);
 
 /* Upper case in place: the suffix after the last apostrophe by the Turkish rule (i to İ), the name before it
  * by the Turkish rule only when it holds a Turkish letter, so "Liverpool" never gets a dotted capital. */
 void tr_upper(char *s);
+
+/* The {upper} modifier of the grammar step: the first letter in upper case by the Turkish rule (i to İ). The
+ * game gives "upper" as the modifier before ("{upper}word", 0x670285); "word{upper}" gives it after. */
+int tr_wants_capital(const char *before, const char *after);
+void tr_capital_first(char *s);
+
+/* A date "D.M.YY" in s becomes "DD.MM.YYYY" with the given year. Only a date whose YY is the year's counts.
+ * room is the size of the buffer of s. */
+void tr_long_date(char *s, size_t room, int year);
+
+/* 1 if these are the characters of a Turkish keyboard at the places of E, R and I on a US keyboard: Turkish Q
+ * has the dotless i at I, Turkish F has ğ and the dotless i at E and R. */
+int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i);
 
 /* The code point of a slot byte, 0 for any other byte. */
 unsigned short tr_unicode(unsigned char b);

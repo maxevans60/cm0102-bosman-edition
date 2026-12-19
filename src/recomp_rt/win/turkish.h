@@ -2,7 +2,13 @@
 #ifndef RECOMP_TURKISH_H
 #define RECOMP_TURKISH_H
 
-int turkish_on(void);      /* 1 when the language of the game is Turkish */
+#include <stdint.h>
+
+/* 1 when the language of the game is Turkish. */
+int turkish_on(void);
+
+/* The nationality of a new manager in a Turkish game. Called from the record reset (scout_rating.c). */
+void turkish_new_manager(uint32_t return_to, uint32_t manager);
 
 /* Runs fn as in an English game when the game is Turkish. */
 void turkish_as_english(void (*fn)(void));

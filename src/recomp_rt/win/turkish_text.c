@@ -245,9 +245,52 @@ void tr_upper(char *s)
         *p = (char)upper_byte((unsigned char)*p, turkish || (mark && p > mark));
 }
 
+int tr_wants_capital(const char *before, const char *after)
+{
+    return !strcmp(before, "upper") || !strcmp(after, "upper");
+}
+
+void tr_capital_first(char *s)
+{
+    *s = (char)upper_byte((unsigned char)*s, 1);
+}
+
+int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i)
+{
+    return i == 0x131 || (e == 0x11f && r == 0x131);
+}
+
+void tr_long_date(char *s, size_t room, int year)
+{
+    for (char *p = s; *p; p++) {
+        if (!isdigit((unsigned char)*p) || (p > s && isdigit((unsigned char)p[-1]))) continue;
+        int day, month, yy, used = 0;
+        if (sscanf(p, "%2d.%2d.%2d%n", &day, &month, &yy, &used) != 3 || !used) continue;
+        if (isdigit((unsigned char)p[used]) || yy != year % 100) continue;
+        char date[16];
+        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%04d", day, month, year);
+        size_t rest = strlen(p + used) + 1;
+        if ((size_t)(p - s) + add + rest > room) return;
+        memmove(p + add, p + used, rest);
+        memcpy(p, date, add);
+        return;
+    }
+}
+
 void tr_fill_markers(char *s)
 {
     for (char *p = s; (p = strchr(p, '{')) != NULL;) {
+        if (!strncmp(p, "{upper}", 7)) {
+            memmove(p, p + 7, strlen(p + 7) + 1);
+            char *word = p;
+            while (*word == '{' && word[1] == '}') word += 2;    /* "{upper}{}word" */
+            if (!isalpha((unsigned char)*word) && (unsigned char)*word < 0x80) {
+                word = p;
+                while (word > s && !strchr(BEFORE_NAME, word[-1])) word--;
+            }
+            tr_capital_first(word);
+            continue;
+        }
         char marker[4] = "";
         if (strlen(p) >= 5 && p[4] == '}') memcpy(marker, p + 1, 3);
         enum TrCase c = tr_case(marker);

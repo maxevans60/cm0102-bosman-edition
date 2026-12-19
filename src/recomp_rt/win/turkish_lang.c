@@ -11,10 +11,14 @@
  *   holds the same names and saves as an English one.
  * An older release with Turkish in game.cfg refuses the id (0x66ea50) and stays in English. */
 #include "win.h"
+#include "../host.h"
 #include "turkish.h"
 #include "turkish_data.h"
 #include "turkish_text.h"
 
+#include <SDL.h>
+
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -26,6 +30,12 @@
 #define EVENTS_NAME 0x00a15c3cu                 /* "events_eng.cfg", a slot of 16 bytes */
 #define LOOKUP_STRINGS 3u                       /* the result: the key, the field format, the translation, */
 #define LINE_ROOM 4096
+#define NATIONS 0x00ae23a8u                     /* the nation table, records of 290 bytes */
+#define NATION_BYTES 0x122u
+#define NATION_ENGLAND 0x009cf2e4u              /* the row of a nation in that table */
+#define NATION_TURKEY 0x009cf4dcu
+#define NEW_MANAGER_RESET 0x00820ed0u           /* the return of the record reset in 0x820d40 */
+#define ORDINAL_TEXT 0x00de2734u                /* the static buffer of utils_format_ordinal */
 
 int turkish_on(void) { return rd32(g_mem, LANGUAGE) == TURKISH; }
 
@@ -84,9 +94,72 @@ void turkish_as_english(void (*fn)(void))
     wr32(g_mem, LANGUAGE, TURKISH);
 }
 
-/* The default leagues of the language: an id above 12 gives an error box (Setup.cpp 7689). */
+/* The default leagues of the language: an id above 12 gives an error box (Setup.cpp 7689). A Turkish game
+ * takes the English way with Turkey's nation in the place of England's. */
 void o_00827d50(void);
-RT_WRAP(00827d50, default_leagues) { turkish_as_english(o_00827d50); }
+RT_WRAP(00827d50, default_leagues)
+{
+    if (!turkish_on()) { o_00827d50(); return; }
+    uint32_t england = rd32(g_mem, NATION_ENGLAND);
+    wr32(g_mem, NATION_ENGLAND, rd32(g_mem, NATION_TURKEY));
+    turkish_as_english(o_00827d50);
+    wr32(g_mem, NATION_ENGLAND, england);
+}
+
+/* A new manager (0x820d40) gets the nationality of the language, England for an id above 12. Its record reset
+ * comes right after the choice, so Turkey goes in there. manager is the record that the caller fills. */
+void turkish_new_manager(uint32_t return_to, uint32_t manager)
+{
+    if (return_to != NEW_MANAGER_RESET || !turkish_on()) return;
+    wr32(g_mem, manager + 0x1a, rd32(g_mem, NATIONS) + NATION_BYTES * rd32(g_mem, NATION_TURKEY));
+}
+
+/* A date and an ordinal. utils_format_ordinal (number, style): style 1 is the day of a date. A Turkish date
+ * takes the plain number, any other place "3.". */
+void o_0090c310(void);
+RT_WRAP(0090c310, ordinal)
+{
+    uint32_t number = rt_arg(0);
+    if (!turkish_on() || !number) { o_0090c310(); return; }
+    snprintf(win_str(ORDINAL_TEXT), 12, (rt_arg(1) & 0xffu) == 1 ? "%u" : "%u.", (unsigned)number);
+    rt_ret_cdecl(ORDINAL_TEXT);
+}
+
+/* The two short dates of Date.cpp (out, ...), thiscall on {day of the year, year}: "14.7.01" becomes
+ * "14.07.2001". */
+static void short_date(void (*original)(void))
+{
+    if (!turkish_on()) { original(); return; }
+    uint32_t out = rt_arg(0), room = rt_arg(1);                 /* the size of the caller's buffer */
+    int year = (int)rd16(g_mem, cpu.ecx + 2);
+    original();
+    if (!rt_unwinding && out && cpu.eax) tr_long_date(win_str(out), room, year);
+}
+
+void o_0054a650(void);
+RT_WRAP(0054a650, date_short) { short_date(o_0054a650); }
+void o_0054a950(void);
+RT_WRAP(0054a950, date_short_day) { short_date(o_0054a950); }
+
+/* 1 if the player types on a Turkish keyboard. RECOMP_KEYBOARD=tr (or any other value) answers for the tests. */
+static int turkish_keyboard(void)
+{
+    const char *test = getenv("RECOMP_KEYBOARD");
+    if (test) return !strcmp(test, "tr");
+    int primary = host_keyboard_primary();
+    if (primary) return primary == 0x1f;
+    return tr_turkish_keys((uint32_t)SDL_GetKeyFromScancode(SDL_SCANCODE_E),
+                           (uint32_t)SDL_GetKeyFromScancode(SDL_SCANCODE_R),
+                           (uint32_t)SDL_GetKeyFromScancode(SDL_SCANCODE_I));
+}
+
+/* The start language of the keyboard layout (0x66e790); it has no Turkish. game.cfg, read later, wins. */
+void o_0066e790(void);
+RT_WRAP(0066e790, start_language)
+{
+    o_0066e790();
+    if (!rt_unwinding && turkish_keyboard()) wr32(g_mem, LANGUAGE, TURKISH);
+}
 
 static uint32_t game_call(uint32_t fn, uint32_t arg)
 {

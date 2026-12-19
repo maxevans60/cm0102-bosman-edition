@@ -25,6 +25,10 @@
 void *host_reserve(size_t size);
 
 /* Files. host_open takes the O_ flags of <fcntl.h> and opens in binary mode. */
+/* The primary language of the keyboard layout (0x1f Turkish), or 0 where the system is not asked: there the
+ * keys of SDL tell. */
+int host_keyboard_primary(void);
+
 int host_open(const char *path, int flags, int mode);
 long host_read(int fd, void *buf, uint32_t n);
 long host_write(int fd, const void *buf, uint32_t n);

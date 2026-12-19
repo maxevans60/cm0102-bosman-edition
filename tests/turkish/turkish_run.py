@@ -2,13 +2,14 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard
         [--dir <fixtures folder>]
 
 "language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
 in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
 "match" loads prematch.sav (tests/fixtures/fixtures.py) in Turkish, answers the Henry bid and plays the friendly
-at Basel, with our commentary lines. Screens go to <out folder> as .png, the program's logs to <out folder> as
+at Basel, with our commentary lines. "keyboard" starts the game on a Turkish and on a US keyboard
+(RECOMP_KEYBOARD): the first start takes Turkish from a Turkish one, and a game.cfg with English stays English. Screens go to <out folder> as .png, the program's logs to <out folder> as
 <run>.txt. A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
 """
 import os
@@ -55,8 +56,8 @@ def language_of(user):
         return int.from_bytes(f.read()[8:12], "little")
 
 
-def play(program, game, user, out, name, steps):
-    r, took = fixtures.run(program, game, MODE, user, smoke_run.scaled_steps(MODE, out, steps), {}, 900)
+def play(program, game, user, out, name, steps, env=None):
+    r, took = fixtures.run(program, game, MODE, user, smoke_run.scaled_steps(MODE, out, steps), env or {}, 900)
     with open(os.path.join(out, name + ".txt"), "w", encoding="utf-8", errors="replace") as f:
         f.write(r.stderr)
     bad = [line for line in r.stderr.splitlines()
@@ -82,6 +83,30 @@ def commentary_made(game, user):
     changed = sum(x != y for x, y in zip(a, b))
     print(f"events_tur.cfg: {changed} lines of {ours} in place")
     return len(a) == len(b) and changed == ours
+
+
+# A first start that takes what Game Settings shows, and a start with game.cfg.
+FIRST = ["1000 click 400 300", smoke_run.SETTINGS_WAIT, "7000 dump {d}/keyboard-settings.bmp", "7500 click 662 524",
+         "wait setup", "3000 dump {d}/keyboard-setup.bmp", "4000 quit"]
+
+
+def keyboard(program, game, user, out):
+    """The start language by the keyboard layout."""
+    def check(name, steps, keys, want):
+        if not play(program, game, user, out, name, steps, {"RECOMP_KEYBOARD": keys}):
+            return False
+        got = language_of(user)
+        if got != want:
+            print(f"FAIL: {name}: language {got}, not {want}")
+        return got == want
+
+    if not check("first-tr", FIRST, "tr", TURKISH):
+        return False
+    set_language(user, ENGLISH)
+    if not check("later-tr", LATER + ["3000 quit"], "tr", ENGLISH):
+        return False
+    os.remove(os.path.join(user, "game.cfg"))
+    return check("first-us", [x.replace("keyboard-", "us-") for x in FIRST], "us", ENGLISH)
 
 
 def name_steps():
@@ -118,7 +143,7 @@ def match_steps():
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -128,8 +153,10 @@ def main(argv):
         user = os.path.join(work, "user")
         os.makedirs(user)
         fixtures.write_settings(user, MODE, [])
-        ok = play(program, game, user, out, "pick", PICK) and language_of(user) == TURKISH
-        if not ok:
+        ok = what == "keyboard" or (play(program, game, user, out, "pick", PICK) and language_of(user) == TURKISH)
+        if what == "keyboard":
+            ok = keyboard(program, game, user, out)
+        elif not ok:
             print("FAIL: game.cfg does not hold Turkish")
         elif what == "language":
             ok = play(program, game, user, out, "new", LATER + ["500 dump {d}/restart.bmp"] + NEW_GAME[1:]

@@ -25,6 +25,8 @@ void *host_reserve(size_t size)
     return m == MAP_FAILED ? NULL : m;
 }
 
+int host_keyboard_primary(void) { return 0; }
+
 int host_open(const char *path, int flags, int mode) { return open(path, flags, mode); }
 long host_read(int fd, void *buf, uint32_t n) { return (long)read(fd, buf, n); }
 long host_write(int fd, const void *buf, uint32_t n) { return (long)write(fd, buf, n); }

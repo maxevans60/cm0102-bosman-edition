@@ -179,6 +179,37 @@ int main(void)
         || numbers[0] != 2 || numbers[1] != 1 || numbers[2] != -1) { puts("FAIL place fields"); failures++; }
     if (tr_place_fields("[3]", two, 2, placed, sizeof placed, numbers)) { puts("FAIL no such field"); failures++; }
 
+    char word[64];
+    strcpy(word, "iki");
+    tr_capital_first(word);
+    check("capital i", word, "İki");
+    strcpy(word, "Liverpool");
+    tr_capital_first(word);
+    check("capital name", word, "Liverpool");
+    if (!tr_wants_capital("upper", "") || !tr_wants_capital("", "upper") || tr_wants_capital("the", "s")) {
+        puts("FAIL wants capital");
+        failures++;
+    }
+    strcpy(word, "{upper}{}iyi gun");
+    tr_fill_markers(word);
+    if (word[2] != (char)0x8f) { printf("FAIL upper before %s\n", word); failures++; }
+    tr_from_utf8(word, sizeof word, "ligde ikinci{upper}.");
+    tr_fill_markers(word);
+    check("upper after", word, "ligde İkinci.");
+    strcpy(word, "Sat\n14.7.01 AM");
+    tr_long_date(word, sizeof word, 2001);
+    check("short date", word, "Sat\n14.07.2001 AM");
+    strcpy(word, "3.1.75");
+    tr_long_date(word, sizeof word, 1975);
+    check("birth date", word, "03.01.1975");
+    strcpy(word, "v 3.9.68");
+    tr_long_date(word, sizeof word, 2001);
+    check("not a date", word, "v 3.9.68");
+    if (!tr_turkish_keys('e', 'r', 0x131) || !tr_turkish_keys(0x11f, 0x131, 'n') || tr_turkish_keys('e', 'r', 'i')) {
+        puts("FAIL keyboard");
+        failures++;
+    }
+
     /* The commentary lines by event, ">" block and kind. */
     static const struct TurkishEvent events[] = {{3, 0, 'G', "bir"}, {3, 1, 'R', "iki"}, {7, 0, 'R', "uc"}};
     static const struct { const char *line, *want; } file[] = {

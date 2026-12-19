@@ -54,11 +54,14 @@ static void log_text(const char *what, const char *s)
 void o_006701f0(void);
 RT_WRAP(006701f0, grammar_modifier)
 {
-    uint32_t text = rt_arg(0), after = rt_arg(2);
+    uint32_t text = rt_arg(0), before = rt_arg(1), after = rt_arg(2);
     enum TrCase c = turkish_on() && text && after ? tr_case(win_str(after)) : TR_NONE;
+    /* "{upper}" gives the first letter a capital. In a Turkish game the step's own toupper makes i into I. */
+    int capital = turkish_on() && text && tr_wants_capital(before ? win_str(before) : "", after ? win_str(after) : "") &&
+                  strlen(win_str(text)) < NAME_ROOM;
     /* The other modifiers come from English text that has no Turkish: the step knows no language 13 and would
      * drop them ("Arsenal{s}" would show without its "'s"). */
-    if (c == TR_NONE) { turkish_as_english(o_006701f0); return; }
+    if (c == TR_NONE && !capital) { turkish_as_english(o_006701f0); return; }
 
     wr8(g_mem, 0xb64804, 0);                /* the first write of 0x6701f0 (0x67021a) */
     static uint32_t results;
@@ -66,9 +69,14 @@ RT_WRAP(006701f0, grammar_modifier)
     if (!results) results = rt_alloc(RESULTS * NAME_ROOM);
     uint32_t out = results + (uint32_t)(next++ % RESULTS) * NAME_ROOM;
     char formed[NAME_ROOM];
-    tr_suffix(win_str(text), c, formed, sizeof formed);
-    if (capitals_wanted(rd32(g_mem, cpu.esp), cpu.esp + 4)) tr_upper(formed);
-    log_text("form", formed);
+    if (capital) {
+        tr_suffix(win_str(text), c, formed, sizeof formed);       /* TR_NONE copies the text */
+        tr_capital_first(formed);
+    } else {
+        tr_suffix(win_str(text), c, formed, sizeof formed);
+        if (capitals_wanted(rd32(g_mem, cpu.esp), cpu.esp + 4)) tr_upper(formed);
+        log_text("form", formed);
+    }
     memcpy(win_str(out), formed, sizeof formed);
     rt_ret_cdecl(out);
 }
