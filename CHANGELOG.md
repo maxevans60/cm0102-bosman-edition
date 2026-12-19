@@ -28,6 +28,7 @@ This release adds ways to find players, new options and fixes.
 - Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
 - On holiday with Reject all offers for players, loan requests for your players are rejected again. From 0.8.2 to 0.8.11 the setting did not apply to loan requests.
 - Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show (issue 308, F547).
+- Greece: in a season with one second division, the competitions menu no longer lists Super League 2 twice. The empty second group keeps its own name, such as Super League 2 South. A save that already shows the name twice is put right when you load it. (issue 313, F549).
 - The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
 
 ## 0.8.11 (pre-release)

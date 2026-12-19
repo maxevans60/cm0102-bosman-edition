@@ -4745,6 +4745,18 @@
    "status": "fixed",
    "summary": "Restart Game closed the game in place of going back to the start screen.",
    "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F549",
+   "issues": [
+    313
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Greece competitions menu no longer lists the same second division twice.",
+   "version": "0.8.5"
   }
  ],
  "fixed_per_release": [
@@ -4841,7 +4853,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 2,
+   "fixed": 3,
    "release": "0.8.12"
   },
   {
@@ -5294,8 +5306,8 @@
   }
  ],
  "totals": {
-  "fixed": 384,
-  "found": 399,
+  "fixed": 385,
+  "found": 400,
   "open": 15,
   "test_tool": 54,
   "turbo_only": 0
