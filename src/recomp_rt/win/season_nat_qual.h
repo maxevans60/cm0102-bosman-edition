@@ -84,6 +84,9 @@ int season_gold_prelim_fill(const uint32_t *cand, int nc, const uint32_t *taken,
 /* ---- Game part (season_nat_qual.c) ---- */
 
 int season_nat_qual_is(uint32_t obj);
+/* The second host of the OFC qualifying of 2004, around the making of a group (from 0). */
+uint32_t season_nat_qual_group_host(uint32_t cup, int group, uint32_t *nation);
+void season_nat_qual_group_host_end(uint32_t row, uint32_t nation);
 void season_nat_qual_new_game(void);     /* F461: a 2001 start with changing rules makes the qualifying of its start season */
 int season_nat_qual_record(uint32_t rec);
 /* The chain's list of national teams (season_club_chain_game.c collect); a place with no team is 0. */

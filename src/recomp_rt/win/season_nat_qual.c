@@ -880,6 +880,34 @@ static void host_rows(uint32_t rec, int gold)
     wr16(g_mem, hc + 4u, (uint32_t)(count + n));
 }
 
+/* The OFC qualifying of 2004 had two hosts: group 1 in Honiara (the host of the edition), group 2 in Apia (rsssf.org
+ * 04oc.html; issue 303). The HostCountry table has one host a year, and set_fixture_venue 0x85c260 reads it as the
+ * fixtures of a group are made, so the edition's row names Samoa while group 2 is made. Returns the row whose nation to
+ * put back (season_nat_qual_group_host_end), 0 for any other group. */
+uint32_t season_nat_qual_group_host(uint32_t cup, int group, uint32_t *nation)
+{
+    if (which(cup) != NATQ_C_OFC || group != 1 || year_of(cup) != 2004) return 0;
+    uint32_t hc = rd32(g_mem, HOSTS), rec = rd32(g_mem, cup + 4u);
+    uint32_t rows = readable(hc) ? rd32(g_mem, hc) : 0;
+    int count = readable(hc) ? (int16_t)rd16(g_mem, hc + 4u) : 0, samoa = season_nl_nation_by_name("Samoa");
+    if (!readable(rows) || !readable(rec) || count <= 0 || count > 1000 || samoa < 0) return 0;
+    uint32_t key = rd32(g_mem, rec);
+    for (int k = 0; k < count; k++) {
+        uint32_t row = rows + (uint32_t)k * HOST_ROW;
+        if (rd32(g_mem, row) != key || (int16_t)rd16(g_mem, row + 4u) != 2004) continue;
+        *nation = rd32(g_mem, row + 6u);
+        wr32(g_mem, row + 6u, (uint32_t)samoa);
+        fprintf(stderr, "recomp: national qualifying: OFC 2004 group 2 is played in Samoa\n");
+        return row;
+    }
+    return 0;
+}
+
+void season_nat_qual_group_host_end(uint32_t row, uint32_t nation)
+{
+    if (row) wr32(g_mem, row + 6u, nation);
+}
+
 /* The first edition whose first match comes after the game's day (a new game: after 15 August of the start year, the
  * update day of the entry). */
 static int first_start(int gold, int season)
@@ -915,8 +943,8 @@ static uint32_t make(const SeasonCompDef *d, uint32_t rec, int year, int loading
     if (!rt_unwinding && readable(obj)) {
         wr32(g_mem, obj, v);
         wr8(g_mem, obj + F_KIND, 4);
-        if (!loading) set_up(obj);
-        if (!rt_unwinding) host_rows(rec, gold);
+        host_rows(rec, gold);                   /* first: set_up makes the groups, which read their host */
+        if (!rt_unwinding && !loading) set_up(obj);
     }
     making_obj = 0;
     return rt_unwinding || !readable(obj) ? 0 : obj;
