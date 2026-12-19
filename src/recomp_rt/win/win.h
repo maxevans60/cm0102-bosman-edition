@@ -199,6 +199,7 @@ void squad_numbers_test_turn(void);            /* RECOMP_TEST_SQUAD_NUMBERS, at 
 void nation_job_turn(void);                    /* RECOMP_TEST_NATION_JOB, at each human turn (nation_job.c, Q15) */
 void checks_turn(void);                        /* RECOMP_CHECKS, at each human turn (checks.c) */
 void release_test_turn(void);                  /* RECOMP_TEST_RELEASE, at each human turn (original_faults.c) */
+void finding_group_test_turn(void);            /* RECOMP_TEST_SHORTLIST_GROUP, at each human turn (finding.c) */
 void holiday_next_turn(void);                  /* at each human turn, before the original */
 /* The Bosman Edition Options box (options_screen.c). */
 uint32_t options_screen_build_fn(void);        /* the build function of the box, for the wait state "options" */

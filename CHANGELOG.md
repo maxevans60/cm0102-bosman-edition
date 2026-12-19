@@ -7,7 +7,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 This release adds ways to find players, new options and fixes.
 
 - Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
-- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The groups stay after a load in a game with Changing rules on or a start in 2002/03 or later (issue 195).
+- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The save keeps the groups (issue 195).
 - Scout Squad on another club's screen asks your scouts about all its players at once. Scout These on the search screen does the same for the players on the page (issue 265).
 - A right-click on a player or staff name opens the profile with the Action menu open. It is on by default. To turn it off, use Right-click menu (`right_click_menu`) on the Game tab (issue 263).
 - `position_fit` (off), on the Squads tab: the foot of the profile rates the five best positions and sides of a player out of 5, in place of the position names (issue 251).

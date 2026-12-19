@@ -22,6 +22,7 @@
 #include "../rt_host.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define SCREENS 0xb74450u
@@ -392,6 +393,29 @@ RT_WRAP(00888260, finding_profile_input)
         return;
     }
     o_00888260();
+}
+
+/* Test switch RECOMP_TEST_SHORTLIST_GROUP (tests/smoke/shortlist_group_run.py): at the first human turn the runtime
+ * prints the group of the first player of the staff table. With =set it first gives him group B, as the Action menu
+ * does (finding_profile_input). Only the environment switches it on. */
+void finding_group_test_turn(void)
+{
+    static int done;
+    const char *v = getenv("RECOMP_TEST_SHORTLIST_GROUP");
+    uint32_t m = manager();
+    if (done || !v || !*v || !m) return;
+    done = 1;
+    uint32_t n = rd32(g_mem, STAFF_COUNT), table = rd32(g_mem, STAFF_TABLE), staff = 0;
+    for (uint32_t i = 0; i < n && !staff; i++)
+        if (rd32(g_mem, table + i * STAFF_SIZE + 0x61)) staff = table + i * STAFF_SIZE;
+    if (!staff) return;
+    if (!strcmp(v, "set")) {
+        ScoutRating r = {rd32(g_mem, m) | GROUP_ROW, rd32(g_mem, staff), rd16(g_mem, GAME_DATE),
+                         rd16(g_mem, GAME_DATE + 2), 2, 0};
+        scout_rating_set(&r);
+    }
+    fprintf(stderr, "recomp: shortlist group test: staff %u has group %d\n", rd32(g_mem, staff),
+            group_of(rd32(g_mem, staff)));
 }
 
 /* ---- News: players linked with your club (option hide_linked_news) ---- */
