@@ -239,6 +239,7 @@ static const Row rows[] = {
     {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, ""},
     {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Minor injuries\nOpens your tactics"},
     {2, OPT_HIDE_INTERNATIONAL_NEWS, ROW_SWITCH, "Debuts, goals and man of\nthe match still come"},
+    {2, OPT_HOLIDAY_JOB_OFFER, ROW_SWITCH, "With no club"},
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Default for a new game\nSetup Game sets each game"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Off: LAN games only"},
     {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Applies at the next start"},   /* game updates U2 */

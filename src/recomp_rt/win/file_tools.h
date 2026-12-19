@@ -50,6 +50,10 @@ int file_copy_new(const char *from, const char *dir, const char *name);
  * Documents folder, whose files stay in use where they are. */
 int folder_has_files(const char *dir);
 
+/* 1 when the folder itself holds a saved game. The game folder of an old install can: with a save_folder set, the
+ * load list would no longer show them. */
+int folder_has_saves(const char *dir);
+
 /* Makes the folder when it is missing and writes, lists and deletes a file in it. 0 when the system refuses one of
  * these (macOS privacy settings, Windows controlled folder access, a drive that is not there). */
 int folder_usable(const char *dir);

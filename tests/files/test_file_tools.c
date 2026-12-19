@@ -120,13 +120,14 @@ int main(void)
     snprintf(u, sizeof u, "%s/user", root); host_mkdir(u);
     snprintf(p, sizeof p, "%s/settings.txt", u); write_file(p, "x");
     snprintf(p, sizeof p, "%s/tactics", u); host_mkdir(p);
-    CHECK(!folder_has_files(u));
+    CHECK(!folder_has_files(u) && !folder_has_saves(u));
     snprintf(p, sizeof p, "%s/tactics/a.tct", u); write_file(p, "tac");
     CHECK(folder_has_files(u));
     snprintf(p, sizeof p, "%s/career.sav", u); write_save(p, "one");
     snprintf(p, sizeof p, "%s/training", u); host_mkdir(p);
     snprintf(p, sizeof p, "%s/training/hard", u); write_file(p, "run");
     snprintf(d, sizeof d, "%s/docs/" PLAYER_FOLDER_NAME, root);
+    CHECK(folder_has_saves(u));
     CHECK(folder_usable(d) && !folder_marked(d) && !folder_has_files(d));
     CHECK(folder_mark(d) && folder_marked(d) && !folder_has_files(d));
     snprintf(p, sizeof p, "%s/career.sav", d); write_save(p, "two");

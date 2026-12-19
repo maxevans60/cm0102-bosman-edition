@@ -135,7 +135,7 @@ void win_player_folder_start(void)
     char docs[1100], dir[1200], msg[2600];
     msg[0] = 0;
     if (!*options_string(OPT_SAVE_FOLDER) && !(test_user && *test_user && !test_docs)
-        && !folder_has_files(win_user_dir)) {
+        && !folder_has_files(win_user_dir) && !folder_has_saves(win_game_dir)) {
         int found = test_docs ? (snprintf(docs, sizeof docs, "%s", test_docs), *test_docs != 0)
                               : host_documents_dir(docs, sizeof docs);
         if (found) snprintf(dir, sizeof dir, "%s/" PLAYER_FOLDER_NAME, docs);

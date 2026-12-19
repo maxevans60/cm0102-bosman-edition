@@ -559,10 +559,12 @@ static int each_file(const char *dir, const char *ending, const char *to, int *c
     return n;
 }
 
+int folder_has_saves(const char *dir) { return each_file(dir, ".sav", NULL, NULL, NULL, NULL) != 0; }
+
 int folder_has_files(const char *dir)
 {
     char sub[1400];
-    if (each_file(dir, ".sav", NULL, NULL, NULL, NULL)) return 1;
+    if (folder_has_saves(dir)) return 1;
     snprintf(sub, sizeof sub, "%s/tactics", dir);
     if (each_file(sub, NULL, NULL, NULL, NULL, NULL)) return 1;
     snprintf(sub, sizeof sub, "%s/training", dir);

@@ -146,6 +146,9 @@ static const OptionDef defs[OPT_COUNT] = {
     /* 0.8.12 (issue 251): read when a profile is built (picker.c). */
     [OPT_POSITION_FIT] = {"position_fit", KIND_SWITCH, "off", NULL, 4, "Position fit",
         "Shows at the foot of the profile a rating out of 5 for the five best positions and sides of the player, from the attributes that your manager can see."},
+    /* 0.8.12 (issue 299): read when the side bar and the holiday box are built (holiday_next.c). */
+    [OPT_HOLIDAY_JOB_OFFER] = {"holiday_job_offer", KIND_SWITCH, "off", NULL, 2, "Job offer holiday",
+        "With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label, desc) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, 5, \
         label, desc},
