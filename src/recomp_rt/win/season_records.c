@@ -1241,10 +1241,7 @@ void season_records_top_up(void)
 {
     if (!rule_on(RULE_FILL_SMALL_SQUADS) || rt_unwinding) return;
     int day = (int16_t)rd16(g_mem, 0xae2c90u), year = (int16_t)rd16(g_mem, 0xae2c92u);
-    static int done_day = -1, done_year;
-    if (day % 30 || (day == done_day && year == done_year)) return;
-    done_day = day;
-    done_year = year;
+    if (day % 30) return;      /* no state outside the saved game: the daily update calls this once a day */
     uint32_t clubs = rd32(g_mem, G_CLUBS), n = rd32(g_mem, 0xae2364u);
     /* The national sides are the last two rows of each nation. */
     int count = (int)rd32(g_mem, 0xae235cu) - 2 * (int)rd32(g_mem, 0xae2350u);
