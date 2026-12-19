@@ -5,6 +5,8 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 ## 0.8.12 (pre-release)
 
 - Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show.
+- From 2004/05, Wimbledon are called Milton Keynes Dons (MK Dons). This applies to a new game that starts in 2004/05 or later. In a game with changing rules on, it applies at the start of that season, or at the next season for a save that is already later. AFC Wimbledon is already in the database (issue 248).
+- The Long game repair description again says: "Save a copy first. A new game never starts with it on."
 
 ## 0.8.11 (pre-release)
 
