@@ -2,6 +2,10 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.12 (pre-release)
+
+- Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show.
+
 ## 0.8.11 (pre-release)
 
 This release adds one rule option for long games. It is off by default.
