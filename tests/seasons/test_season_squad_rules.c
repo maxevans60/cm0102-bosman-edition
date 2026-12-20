@@ -63,6 +63,24 @@ int main(void)
     squad_list(m, 2, 1, 17, 21);
     CHECK(m[0].id == 1 && m[0].listed && !m[1].listed);
 
+    /* Registration points: windows 1 July to 31 August and 1 to 31 January. */
+    SquadWindow w[2] = {{1, 7, 31, 8}, {1, 1, 31, 1}};
+    int mo, dy;
+    squad_month_day(181, 2011, &mo, &dy);
+    CHECK(mo == 7 && dy == 1);
+    squad_month_day(60, 2012, &mo, &dy);
+    CHECK(mo == 3 && dy == 1);
+    CHECK(squad_last_point(w, 2, 2011, 7, 1) == 20110701);
+    CHECK(squad_last_point(w, 2, 2011, 8, 30) == 20110701);
+    CHECK(squad_last_point(w, 2, 2011, 8, 31) == 20110831);
+    CHECK(squad_last_point(w, 2, 2012, 1, 30) == 20110831);
+    CHECK(squad_last_point(w, 2, 2012, 2, 1) == 20120131);
+    SquadWindow june = {1, 6, 10, 6};
+    CHECK(squad_last_point(&june, 1, 2025, 6, 20) == 20240701);
+    CHECK(squad_window_open(w, 2, 7, 15, 1) && !squad_window_open(w, 2, 8, 31, 1));
+    CHECK(squad_window_open(w, 2, 1, 15, 0) && !squad_window_open(w, 2, 1, 15, 1));
+    CHECK(!squad_window_open(w, 2, 3, 1, 0));
+
     printf("season squad rules: %s\n", fails ? "FAIL" : "PASS");
     return fails != 0;
 }

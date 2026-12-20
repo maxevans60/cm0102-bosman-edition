@@ -43,6 +43,40 @@ int squad_home_grown(const SquadYouth *t, int national)
 
 int squad_club_trained(const SquadYouth *t) { return bits(t->club) >= 3; }
 
+void squad_month_day(int yday, int year, int *month, int *day)
+{
+    static const int len[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0), m = 0;
+    while (m < 11 && yday >= len[m] + (m == 1 && leap)) yday -= len[m] + (m == 1 && leap), m++;
+    *month = m + 1;
+    *day = yday + 1;
+}
+
+int squad_last_point(const SquadWindow *w, int n, int year, int month, int day)
+{
+    int today = year * 10000 + month * 100 + day, best = 0;
+    for (int i = -1; i < n; i++) {
+        int point = i < 0 ? 701 : w[i].em * 100 + w[i].ed;
+        if (point / 100 == 6) continue;          /* June belongs to the season that ends: no list then */
+        for (int y = year - 1; y <= year; y++) {
+            int at = y * 10000 + point;
+            if (at <= today && at > best) best = at;
+        }
+    }
+    return best;
+}
+
+int squad_window_open(const SquadWindow *w, int n, int month, int day, int summer)
+{
+    int at = month * 100 + day;
+    for (int i = 0; i < n; i++) {
+        if (summer && (w[i].em < 7 || w[i].em > 9)) continue;
+        int from = w[i].sm * 100 + w[i].sd, to = w[i].em * 100 + w[i].ed;
+        if (from <= to ? at >= from && at < to : at >= from || at < to) return 1;
+    }
+    return 0;
+}
+
 static int order(const void *a, const void *b)
 {
     const SquadMan *x = a, *y = b;
