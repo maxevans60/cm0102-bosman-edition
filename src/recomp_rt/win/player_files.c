@@ -178,16 +178,16 @@ void player_report(void)
 
 /* ---- the files that the Windows setup kept (setup_files.c) ---- */
 
-/* The note beside the game folder names the folder of the kept files. It is told once: the user folder keeps the
- * text that was told, as the install folder is not the player's to write. */
-void player_kept_files(void)
+/* A note beside the game folder names a folder. It is told once: the user folder keeps the text that was told, as
+ * the install folder is not the player's to write. */
+static void tell_note(const char *file, const char *told, const char *format)
 {
     char note[1200], seen[1200], msg[2000];
     size_t n, m;
-    snprintf(note, sizeof note, "%s/../" SETUP_NOTE, win_game_dir);
+    snprintf(note, sizeof note, "%s/../%s", win_game_dir, file);
     char *text = file_read_all(note, &n);
     if (!text) return;
-    snprintf(seen, sizeof seen, "%s/setup-note-seen.txt", win_user_dir);
+    snprintf(seen, sizeof seen, "%s/%s", win_user_dir, told);
     char *old = file_read_all(seen, &m);
     if (!old || strcmp(old, text)) {
         FILE *f = host_fopen(seen, "wb");
@@ -195,18 +195,23 @@ void player_kept_files(void)
             fputs(text, f);
             fclose(f);
         }
-        int stopped = strstr(text, "\nstopped") != NULL;
         text[strcspn(text, "\r\n")] = 0;
-        if (stopped)
-            snprintf(msg, sizeof msg, "The setup could not put all your files back. Nothing is deleted. The rest are "
-                     "here:\n\n%s\n\nClose any program that uses the game folder and run the setup again.", text);
-        else snprintf(msg, sizeof msg, "The setup put in a new game folder. Some files of the old one are not the same as "
-                 "the new ones, for example a game file that you changed. They are kept here:\n\n%s\n\nThe game does "
-                 "not use them from that folder.", text);
+        snprintf(msg, sizeof msg, format, text);
         win_tell("Your files", msg);
     }
     free(old);
     free(text);
+}
+
+void player_kept_files(void)
+{
+    tell_note(SETUP_NOTE, "setup-note-seen.txt",
+              "The setup put in a new game folder. Some files of the old one are not the same as the new ones, for "
+              "example a game file that you changed. They are kept here:\n\n%s\n\nThe game does not use them from "
+              "that folder.");
+    tell_note(SETUP_STOPPED, "setup-stopped-seen.txt",
+              "The setup could not put all your files back. Nothing is deleted. The rest are here:\n\n%s\n\nClose "
+              "any program that uses the game folder and run the setup again.");
 }
 
 /* ---- Import old files ---- */

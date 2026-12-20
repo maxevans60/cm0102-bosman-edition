@@ -228,28 +228,16 @@ static int merge(const char *stage, const char *game, const char *rel, const Lis
     return failed;
 }
 
-/* The note that the game tells the player: a folder of files, and "stopped" when the setup could not finish. */
-static void note_write(const char *install, const char *folder, int stopped)
+/* A note that the game tells the player: a folder of files. SETUP_NOTE and SETUP_STOPPED are two files, so that a
+ * setup that stops does not write over the name of a kept folder. */
+static void note_write(const char *install, const char *file, const char *folder)
 {
     char note[PATHS];
-    if (!join(note, install, SETUP_NOTE)) return;
+    if (!join(note, install, file)) return;
     FILE *f = host_fopen(note, "wb");
     if (!f) return;
-    fprintf(f, "%s\n%lld\n%s", folder, (long long)time(NULL), stopped ? "stopped\n" : "");  /* the time: a new note is a new text */
+    fprintf(f, "%s\n%lld\n", folder, (long long)time(NULL));    /* the time: a new note is a new text */
     fclose(f);
-}
-
-/* A note of a stopped setup no longer holds once the files are all in place. */
-static void note_end_stopped(const char *install)
-{
-    char note[PATHS], text[PATHS + 100];
-    if (!join(note, install, SETUP_NOTE)) return;
-    FILE *f = host_fopen(note, "rb");
-    if (!f) return;
-    size_t n = fread(text, 1, sizeof text - 1, f);
-    fclose(f);
-    text[n] = 0;
-    if (strstr(text, "\nstopped")) host_unlink(note);
 }
 
 /* The stage folder, under the name of a kept folder, and the note that names it. */
@@ -262,7 +250,7 @@ static int keep_stage(const char *install, const char *stage, const char *kept)
         else snprintf(name, sizeof name, "%s (%d)", kept, i);
         if (!join(to, install, name) || !host_stat(to, &st)) continue;
         if (host_rename_new(stage, to)) return 0;
-        note_write(install, to, 0);
+        note_write(install, SETUP_NOTE, to);
         return 1;
     }
     return 0;
@@ -284,11 +272,11 @@ int setup_merge(const char *install, const char *kept, int keep_zips, int resume
     }
     int listed = now.count > 0;
     if (ok && !host_stat(stage, &st)) {
-        note_end_stopped(install);
         ok = !merge(stage, game, "", &old, keep_zips);
-        if (!ok) note_write(install, stage, 1);
         /* What is left in the stage differs from the new files: it gets a folder of its own. */
         if (ok && host_rmdir(stage)) ok = keep_stage(install, stage, kept);
+        if (!ok) note_write(install, SETUP_STOPPED, stage);
+        else if (join(path, install, SETUP_STOPPED)) host_unlink(path);
     }
     if (ok && listed) {
         /* Season zips of an earlier setup that stay in game are still the setup's: the uninstaller takes them. */
@@ -334,6 +322,7 @@ int setup_remove(const char *install)
     prune(game);
     host_rmdir(aside);
     if (join(path, install, SETUP_NOTE)) host_unlink(path);
+    if (join(path, install, SETUP_STOPPED)) host_unlink(path);
     if (join(path, install, SETUP_LIST ".new")) host_unlink(path);
     int ok = 1;
     if (join(path, install, SETUP_LIST)) {

@@ -117,7 +117,7 @@ int main(void)
     CHECK(setup_merge(root, "kept", 0, 0) != 0);
     CHECK(!gone(SETUP_STAGE) && holds(SETUP_STAGE "/Data/mods/patch.dat", "patch") && holds("game/tactics/My 442.tct", "tactic"));
     CHECK(!gone(SETUP_LIST ".new"));
-    CHECK(!gone(SETUP_NOTE));                                   /* the game tells the player */
+    CHECK(!gone(SETUP_STOPPED));                                /* the game tells the player */
     CHECK(chmod(at("game/Data"), 0700) == 0);
     CHECK(setup_merge(root, "kept", 0, 1) == 0);
     CHECK(gone(SETUP_STAGE) && gone(SETUP_LIST ".new"));
@@ -130,9 +130,11 @@ int main(void)
     /* A folder that cannot be listed stops the merge: it does not pass as empty. */
     put(SETUP_STAGE "/Data/locked/mine.dat", "mine");
     CHECK(chmod(at(SETUP_STAGE "/Data"), 0300) == 0);
-    CHECK(setup_merge(root, "kept", 0, 1) != 0 && !gone(SETUP_STAGE) && !gone(SETUP_NOTE));
+    CHECK(setup_merge(root, "kept", 0, 1) != 0 && !gone(SETUP_STAGE) && !gone(SETUP_STOPPED));
+    CHECK(!gone(SETUP_NOTE));                                   /* the name of the kept folder stays */
     CHECK(chmod(at(SETUP_STAGE "/Data"), 0700) == 0);
-    CHECK(setup_merge(root, "kept", 0, 1) == 0 && holds("game/Data/locked/mine.dat", "mine") && gone(SETUP_NOTE));
+    CHECK(setup_merge(root, "kept", 0, 1) == 0 && holds("game/Data/locked/mine.dat", "mine"));
+    CHECK(gone(SETUP_STOPPED) && !gone(SETUP_NOTE));
 
     /* A setup that stopped while it wrote the new game: the player's file in game is listed nowhere, and stays. */
     put("game/tactics/in game.tct", "kept in place");
