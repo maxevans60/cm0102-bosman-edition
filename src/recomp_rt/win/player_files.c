@@ -195,8 +195,12 @@ void player_kept_files(void)
             fputs(text, f);
             fclose(f);
         }
+        int stopped = strstr(text, "\nstopped") != NULL;
         text[strcspn(text, "\r\n")] = 0;
-        snprintf(msg, sizeof msg, "The setup put in a new game folder. Some files of the old one are not the same as "
+        if (stopped)
+            snprintf(msg, sizeof msg, "The setup could not put all your files back. Nothing is deleted. The rest are "
+                     "here:\n\n%s\n\nClose any program that uses the game folder and run the setup again.", text);
+        else snprintf(msg, sizeof msg, "The setup put in a new game folder. Some files of the old one are not the same as "
                  "the new ones, for example a game file that you changed. They are kept here:\n\n%s\n\nThe game does "
                  "not use them from that folder.", text);
         win_tell("Your files", msg);

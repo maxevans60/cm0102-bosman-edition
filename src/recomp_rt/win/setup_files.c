@@ -127,7 +127,11 @@ static char **names_of(const char *dir, int *count)
     int n = 0;
     HostDir *d = host_opendir(dir);
     const char *name;
-    while (d && (name = host_readdir(d))) {
+    if (!d) {
+        *count = -1;
+        return NULL;
+    }
+    while ((name = host_readdir(d))) {
         if (!strcmp(name, ".") || !strcmp(name, "..")) continue;
         char **more = realloc(names, (size_t)(n + 1) * sizeof *names);
         char *copy = more ? malloc(strlen(name) + 1) : NULL;
@@ -136,7 +140,7 @@ static char **names_of(const char *dir, int *count)
         strcpy(copy, name);
         names[n++] = copy;
     }
-    if (d) host_closedir(d);
+    host_closedir(d);
     *count = n;
     return names;
 }
@@ -159,6 +163,7 @@ static int scan(const char *root, const char *rel, List *l)
     int n, ok = 1;
     if (!join(dir, root, rel)) return 0;
     char **names = names_of(dir, &n);
+    ok = n >= 0;
     for (int i = 0; i < n && ok; i++) {
         char below[PATHS], path[PATHS];
         HostStat st;
@@ -191,6 +196,7 @@ static int merge(const char *stage, const char *game, const char *rel, const Lis
     int n, failed = 0;
     if (!join(dir, stage, rel)) return 1;
     char **names = names_of(dir, &n);
+    if (n < 0) return 1;
     for (int i = 0; i < n; i++) {
         char below[PATHS], from[PATHS], to[PATHS];
         HostStat st, there;
@@ -222,23 +228,41 @@ static int merge(const char *stage, const char *game, const char *rel, const Lis
     return failed;
 }
 
+/* The note that the game tells the player: a folder of files, and "stopped" when the setup could not finish. */
+static void note_write(const char *install, const char *folder, int stopped)
+{
+    char note[PATHS];
+    if (!join(note, install, SETUP_NOTE)) return;
+    FILE *f = host_fopen(note, "wb");
+    if (!f) return;
+    fprintf(f, "%s\n%lld\n%s", folder, (long long)time(NULL), stopped ? "stopped\n" : "");  /* the time: a new note is a new text */
+    fclose(f);
+}
+
+/* A note of a stopped setup no longer holds once the files are all in place. */
+static void note_end_stopped(const char *install)
+{
+    char note[PATHS], text[PATHS + 100];
+    if (!join(note, install, SETUP_NOTE)) return;
+    FILE *f = host_fopen(note, "rb");
+    if (!f) return;
+    size_t n = fread(text, 1, sizeof text - 1, f);
+    fclose(f);
+    text[n] = 0;
+    if (strstr(text, "\nstopped")) host_unlink(note);
+}
+
 /* The stage folder, under the name of a kept folder, and the note that names it. */
 static int keep_stage(const char *install, const char *stage, const char *kept)
 {
     for (int i = 1; i < 100; i++) {
-        char to[PATHS], name[300], note[PATHS];
+        char to[PATHS], name[300];
         HostStat st;
         if (i == 1) snprintf(name, sizeof name, "%s", kept);
         else snprintf(name, sizeof name, "%s (%d)", kept, i);
         if (!join(to, install, name) || !host_stat(to, &st)) continue;
         if (host_rename_new(stage, to)) return 0;
-        if (join(note, install, SETUP_NOTE)) {
-            FILE *f = host_fopen(note, "wb");
-            if (f) {
-                fprintf(f, "%s\n%lld\n", to, (long long)time(NULL));     /* the time: a new note is a new text */
-                fclose(f);
-            }
-        }
+        note_write(install, to, 0);
         return 1;
     }
     return 0;
@@ -260,7 +284,9 @@ int setup_merge(const char *install, const char *kept, int keep_zips, int resume
     }
     int listed = now.count > 0;
     if (ok && !host_stat(stage, &st)) {
+        note_end_stopped(install);
         ok = !merge(stage, game, "", &old, keep_zips);
+        if (!ok) note_write(install, stage, 1);
         /* What is left in the stage differs from the new files: it gets a folder of its own. */
         if (ok && host_rmdir(stage)) ok = keep_stage(install, stage, kept);
     }
