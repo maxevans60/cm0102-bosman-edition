@@ -4902,7 +4902,9 @@
    "fixed_in": "0.8.13",
    "found": "2026-12-20",
    "id": "F563",
-   "issues": [],
+   "issues": [
+    324
+   ],
    "kind": "game",
    "status": "fixed",
    "summary": "Fixed: Scout Squad or Scout These showed an error box for a manager with no club.",
