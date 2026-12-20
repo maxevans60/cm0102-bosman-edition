@@ -666,7 +666,7 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
             player_name(id, name, sizeof name);
             int hg = 0, trained = 0;
             if (club && !europe && id < rd32(g_mem, STAFF_COUNT)) {
-                /* The rules season, as the lists use: reading news leaves their cached careers as they are. */
+                /* The rules season, so that this uses the same cache key as the lists. */
                 career_of(rd32(g_mem, STAFF_PTR) + id * STAFF_SIZE, club, 0, rules_season(), &hg, &trained);
                 if (rt_unwinding) return;
             }
