@@ -78,7 +78,7 @@
       "A club with a B team loads 50 players at a new game.") \
     X(NO_POSITION_COMPLAINTS, 40, 2, "no_position_complaints", "off|on", 1, "No complaints about a new position", \
       "A player does not complain when you train him in a new position.") \
-    X(REAL_PLAYERS,         41, 2, "real_new_players",        "off|on", 1, "Real new players", \
+    X(REAL_PLAYERS,         41, 2, "real_new_players",        "off|on", 1, "Real regens", \
       "When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.") \
     X(LONG_GAME_REPAIR,     42, 2, "long_game_repair",        "off|on", 1, "Long game repair (Positioning)", \
       "In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.") \

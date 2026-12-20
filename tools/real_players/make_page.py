@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes site/real-new-players.html: every player of Real new players and the season he arrives (issue 260).
+"""Writes site/real-new-players.html: every player of Real regens and the season he arrives (issue 260).
 
 Usage: python3 tools/real_players/make_page.py
 Run it again when docs/research/real-players-0.8.0/real_players.tsv changes.
@@ -16,7 +16,7 @@ HEAD = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Real new players by year - CM 01/02: Bosman Edition</title>
+<title>Real regens by year - CM 01/02: Bosman Edition</title>
 <style>
 body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1rem; }
 table { border-collapse: collapse; width: 100%; }
@@ -25,9 +25,9 @@ td, th { border-bottom: 1px solid #8884; padding: 2px 8px; text-align: left; }
 </style>
 </head>
 <body>
-<h1>Real new players by year</h1>
+<h1>Real regens by year</h1>
 <p><a href="index.html">CM 01/02: Bosman Edition</a></p>
-<p>With the option Real new players on, these players join your game. The year is the season in which a player is
+<p>With the option Real regens on, these players join your game. The year is the season in which a player is
 due, for example 2005 is the 2005/06 season. A player who finds no place then can join in one of the two seasons
 after it. A player whom your database already holds does not join a second time.</p>
 """

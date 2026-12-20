@@ -421,7 +421,7 @@ RT_WRAP(0082e430, save_game)
     }
     if (failed == 3) {
         fprintf(stderr, "cm0102_recomp: the real new players of this game could not be added to the save %s.\n", path);
-        season_box("Save Game", "The game could not write its list of real new players into the saved game. Do not "
+        season_box("Save Game", "The game could not write its list of real regens into the saved game. Do not "
                    "use this save: players could join a second time. Save the game again, perhaps under another name.");
         if (!rt_unwinding) cpu.eax = 0;
         return;
@@ -636,7 +636,7 @@ RT_WRAP(0082a9c0, load_game)
         caps_wide_reset();
         fprintf(stderr, "cm0102_recomp: the real new players of the save %s are damaged, so the game does not load it.\n",
                 path);
-        season_box("Load Game", "This saved game cannot be loaded. Its list of real new players is damaged, or it "
+        season_box("Load Game", "This saved game cannot be loaded. Its list of real regens is damaged, or it "
                    "comes from a newer version of the Bosman Edition.");
         if (!rt_unwinding) rt_ret_cdecl(0);
         return;
