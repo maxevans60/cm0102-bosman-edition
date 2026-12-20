@@ -1,36 +1,35 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.12",
+    "version": "0.8.13",
     "date": "2026-12-20",
-    "summary": "This release adds ways to find players, new options and fixes.",
+    "summary": "You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.",
     "changes": [
-      "Windows: an update or uninstall no longer deletes files that you put into the game folder of the install, such as tactics, training files or saved games. A game file that you changed is kept in the folder files kept from before 0.8.12 in the install folder. After such an update the game tells you the folder once. Before 0.8.12 an update deleted these files and cannot bring them back.",
-      "In long games, squads could run down to a few players at clubs of nations you did not choose. fill_small_squads (off), on the Rules tab, lets such a computer club sign players with no club until it has 16. You can turn it on in a saved game. There are not enough players with no club for every small club (issue 290).",
-      "Referees of nations you did not choose never retired, so in long games many were over 80. Each June, referees over 45 are now replaced by new ones, also in saved games (issue 318).",
-      "Squad registration follows the real rules (issue 312). From 2010/11 a Premier League club names at most 25 players aged 21 or over, at most 17 of them not home-grown. In UEFA club competitions, 4 places of the 25 are for home-grown players in 2006/07, 6 in 2007/08 and 8 from 2008/09, half of them for the club's own. The rules come with Changing rules on, from those seasons. A game that starts after 2001 with Changing rules off keeps the rules of its start season. The Premier League list is made on 1 July and when each transfer window closes. The game picks it from your best players, with two goalkeepers, and a news item names the players left out. A player without a place cannot be picked, unless fewer than 18 players or two goalkeepers could otherwise play. It holds for your club and the computer's clubs.",
-      "holiday_job_offer (off), on the Game tab: with no club, the side bar offers Holiday until a job offer. The holiday ends when an offer comes, before the news shows. The holiday box greys the settings that need a club (issue 299).",
-      "holiday_job_level and holiday_job_region (both off), on the Rules tab: the holiday setting Apply for manager position applies only to clubs whose league has a reputation of 8, 12 or 16 or more out of 20, or to clubs of one part of the world. A new game takes them (issue 299)."
+      "You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).",
+      "The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.",
+      "Position fit (position_fit) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, hidden_attributes = column shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).",
+      "The option Real new players is now called Real regens. The settings.txt line stays real_new_players.",
+      "Scout Squad and Scout These showed an error box (scout_manager..cpp 1643) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324)."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.12",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.12-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM-01-02-Bosman-Edition-0.8.12-mac.dmg",
-        "sha256": "e7fee61c1e6a37ac77b4882af8a9863d81c1bd93d87e685972a010de78639aa8",
-        "size": 521277120
+        "name": "CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
+        "sha256": "52561e8a6726a069a50a3540f01d6dc9421f9c8f8a91060739163828b66e0ec7",
+        "size": 521358028
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.12-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM0102-Bosman-Edition-0.8.12-Setup.exe",
-        "sha256": "be87a1ed9ef8caf373091a6431d7bfc1aaa1d2e70a60ae6ecc8e519abec68426",
-        "size": 446363363
+        "name": "CM0102-Bosman-Edition-0.8.13-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-Setup.exe",
+        "sha256": "7d1c9e4ec6ce79e8df53b6cb4562d26b88ac3c2a2512954a149e468b81c1d8a0",
+        "size": 446363957
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.12-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM0102-Bosman-Edition-0.8.12-x86_64.AppImage",
-        "sha256": "d965fd49a711486c7829f727048fcb36477449d60029791b8d21cd5f8a6e223a",
-        "size": 483977720
+        "name": "CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
+        "sha256": "72071a007999b2585d445dac07c721e52c313ef203beb449b8881ef451cd7d31",
+        "size": 483957240
       }
     }
   }
