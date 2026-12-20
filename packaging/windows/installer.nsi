@@ -12,8 +12,8 @@
 ; approved the permission prompt is the player: the player's user folder holds the mark of Update now.
 ;
 ; Layout: $INSTDIR holds the program and the uninstaller, $INSTDIR\game the clean files. The program
-; finds the game folder beside itself. Saves go to %APPDATA%\cm0102. An update keeps them. The
-; uninstaller never deletes them and never asks.
+; finds the game folder beside itself. Saves go to %APPDATA%\cm0102 or the folder in Documents. An update and the
+; uninstaller keep them, and also every file that the player added or changed under $INSTDIR.
 ;
 ; Two parts on the components page (issue 266): the program and game files, which cannot be unticked, and
 ; the season databases (the zips in game\Seasons, about 330 MB), ticked by default and so in a silent
@@ -54,7 +54,12 @@ ManifestDPIAware true
 !define PROGRAM "${FILE_NAME}.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CM0102BosmanEdition"
 !define APP_KEY "Software\CM0102BosmanEdition"
-; The folder that holds the season zips of an earlier install during an update with the box unticked.
+; The player can add or change files in game, so the setup never deletes that folder. It moves it aside, installs
+; the new one, and the new program puts the player's files back (src/recomp_rt/win/setup_files.c, which says which
+; files it deletes: only files of an earlier setup that nobody changed).
+!define STAGE "game being updated"
+!define KEPT "files kept from before ${VERSION}"
+; The folder where a setup of 0.8.3 to 0.8.11 kept the season zips during an update.
 !define KEPT_SEASONS "Seasons kept by setup"
 
 Name "${PRODUCT}"
@@ -93,7 +98,7 @@ Var Update     ; 1 with /UPDATE (Update now of the game)
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
-!define MUI_FINISHPAGE_TEXT "${PRODUCT} is removed.$\r$\n$\r$\nYour saved games and settings stay in:$\r$\n$APPDATA\cm0102$\r$\n$\r$\nThe uninstaller does not delete them. Delete that folder yourself to remove them."
+!define MUI_FINISHPAGE_TEXT "${PRODUCT} is removed.$\r$\n$\r$\nYour saved games and settings stay in:$\r$\n$APPDATA\cm0102$\r$\n$\r$\nThe uninstaller does not delete them. Delete that folder yourself to remove them.$\r$\n$\r$\nFiles that you put into the install folder stay there too."
 !insertmacro MUI_UNPAGE_FINISH
 !insertmacro MUI_LANGUAGE "English"
 
@@ -177,6 +182,7 @@ FunctionEnd
 Function CheckFolder
   ${If} ${FileExists} "$INSTDIR\game"
   ${AndIfNot} ${FileExists} "$INSTDIR\${PROGRAM}"
+  ${AndIfNot} ${FileExists} "$INSTDIR\installed-files.tsv"
     MessageBox MB_OK|MB_ICONSTOP "This folder already holds a folder called $\"game$\". Choose another folder." /SD IDOK
     Abort
   ${EndIf}
@@ -191,12 +197,7 @@ Section "Program and game files" SEC_GAME
   ; A silent install skips the folder page, so check here too.
   Call CheckFolder
 
-  ; Only a folder of ours has a program in it. An update replaces the clean files as a whole, except
-  ; the season zips when the season databases are unticked.
-  ${If} ${FileExists} "$INSTDIR\${PROGRAM}"
-    Call KeepSeasonZips
-    RMDir /r "$INSTDIR\game"
-  ${EndIf}
+  Call MoveGameAside
   SetOutPath "$INSTDIR"
   File "/oname=${PROGRAM}" "${EXE}"
   SetOutPath "$INSTDIR\game"
@@ -248,17 +249,31 @@ Section "-Store season choice"
   ${EndIf}
 SectionEnd
 
-; Puts back the season zips that KeepSeasonZips moved aside. A zip that the new install holds stays new, and
-; its old copy goes. A zip that cannot be moved back stays in the kept folder, and the folder stays: the next
-; setup puts it back (KeepSeasonZips reuses the folder). The folder goes only when it is empty.
-Section "-Put back kept season zips"
+; Puts the player's files of the earlier install back into the new game folder.
+Section "-Keep the player's files"
+  SetOutPath "$INSTDIR"
+  StrCpy $1 0
+  ${IfNot} ${SectionIsSelected} ${SEC_SEASONS}
+    StrCpy $1 1
+  ${EndIf}
+  ; 0.8.11 and before wrote no list of their files. The list of 0.8.11 stands for it, so that its own files do not
+  ; stay behind as the player's.
+  ${IfNot} ${FileExists} "$INSTDIR\installed-files.tsv"
+  ${AndIf} ${FileExists} "$INSTDIR\${STAGE}\*.*"
+    File "/oname=installed-files.tsv" "${__FILEDIR__}\shipped-0.8.11.tsv"
+  ${EndIf}
+  nsExec::ExecToLog '"$INSTDIR\${PROGRAM}" --setup-files merge "$INSTDIR" "${KEPT}" $1'
+  Pop $0
+  ${If} $0 != 0
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Setup installed the game, but could not put all your own files back. Files of the earlier install are in $\"$INSTDIR\${STAGE}$\". Nothing of yours is deleted." /SD IDOK
+    SetErrorLevel 4
+  ${EndIf}
+  ; Season zips that a setup of 0.8.3 to 0.8.11 left aside when it stopped part way. Nothing is written over.
   ${If} ${FileExists} "$INSTDIR\${KEPT_SEASONS}\*.*"
     CreateDirectory "$INSTDIR\game\Seasons"
     FindFirst $0 $1 "$INSTDIR\${KEPT_SEASONS}\*.zip"
     ${DoWhile} $1 != ""
-      ${If} ${FileExists} "$INSTDIR\game\Seasons\$1"
-        Delete "$INSTDIR\${KEPT_SEASONS}\$1"
-      ${Else}
+      ${IfNot} ${FileExists} "$INSTDIR\game\Seasons\$1"
         Rename "$INSTDIR\${KEPT_SEASONS}\$1" "$INSTDIR\game\Seasons\$1"
       ${EndIf}
       FindNext $0 $1
@@ -268,50 +283,41 @@ Section "-Put back kept season zips"
   ${EndIf}
 SectionEnd
 
-; On an update with the season databases unticked, moves the season zips of the earlier install out of
-; game\Seasons before game is removed. A move on one drive is quick and copies nothing.
-; A kept folder from a setup that stopped part way holds zips of the earlier install: they stay and go back
-; with the others. When a zip of game\Seasons is also in that folder, the copy in game\Seasons wins.
-; When a move fails, every zip goes back to game\Seasons and the setup stops before it removes anything, so
-; RMDir /r game never deletes a zip that was not moved.
-Function KeepSeasonZips
-  ${If} ${SectionIsSelected} ${SEC_SEASONS}
-    Return
-  ${EndIf}
-  ${IfNot} ${FileExists} "$INSTDIR\game\Seasons\*.zip"
-    Return
-  ${EndIf}
-  CreateDirectory "$INSTDIR\${KEPT_SEASONS}"
-  StrCpy $2 1
-  FindFirst $0 $1 "$INSTDIR\game\Seasons\*.zip"
-  ${DoWhile} $1 != ""
-    Delete "$INSTDIR\${KEPT_SEASONS}\$1"
+; Moves game to the folder "${STAGE}". A move on one drive is quick and copies nothing. When the folder is in use,
+; the setup stops and changes nothing.
+Function MoveGameAside
+  ; A setup that stopped part way left the earlier files aside: they go back first. A part of a new game folder
+  ; keeps a folder of its own.
+  ${If} ${FileExists} "$INSTDIR\${STAGE}\*.*"
+    ${If} ${FileExists} "$INSTDIR\game\*.*"
+      StrCpy $1 "${KEPT}"
+      StrCpy $2 1
+      ${DoWhile} ${FileExists} "$INSTDIR\$1\*.*"
+        IntOp $2 $2 + 1
+        StrCpy $1 "${KEPT} ($2)"
+      ${Loop}
+      ClearErrors
+      Rename "$INSTDIR\game" "$INSTDIR\$1"
+      ${If} ${Errors}
+        Goto failed
+      ${EndIf}
+    ${EndIf}
     ClearErrors
-    Rename "$INSTDIR\game\Seasons\$1" "$INSTDIR\${KEPT_SEASONS}\$1"
+    Rename "$INSTDIR\${STAGE}" "$INSTDIR\game"
     ${If} ${Errors}
-    ${OrIf} ${FileExists} "$INSTDIR\game\Seasons\$1"
-    ${OrIfNot} ${FileExists} "$INSTDIR\${KEPT_SEASONS}\$1"
-      StrCpy $2 0
-      StrCpy $3 $1
-      ${Break}
+      Goto failed
     ${EndIf}
-    FindNext $0 $1
-  ${Loop}
-  FindClose $0
-  ${If} $2 == 1
+  ${EndIf}
+  ${IfNot} ${FileExists} "$INSTDIR\game\*.*"
     Return
   ${EndIf}
-  ; A move failed: put every kept zip back and stop. The earlier install stays whole.
-  FindFirst $0 $1 "$INSTDIR\${KEPT_SEASONS}\*.zip"
-  ${DoWhile} $1 != ""
-    ${IfNot} ${FileExists} "$INSTDIR\game\Seasons\$1"
-      Rename "$INSTDIR\${KEPT_SEASONS}\$1" "$INSTDIR\game\Seasons\$1"
-    ${EndIf}
-    FindNext $0 $1
-  ${Loop}
-  FindClose $0
-  RMDir "$INSTDIR\${KEPT_SEASONS}"
-  MessageBox MB_OK|MB_ICONSTOP "Setup could not keep the season databases of the earlier install ($3). Nothing is changed. Close any program that uses the game folder and run the setup again." /SD IDOK
+  ClearErrors
+  Rename "$INSTDIR\game" "$INSTDIR\${STAGE}"
+  ${IfNot} ${Errors}
+    Return
+  ${EndIf}
+  failed:
+  MessageBox MB_OK|MB_ICONSTOP "Setup could not move the game folder of the earlier install. Nothing is deleted. Close any program that uses that folder and run the setup again." /SD IDOK
   SetErrorLevel 2
   Abort
 FunctionEnd
@@ -332,10 +338,14 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${FILE_NAME}.lnk"
   Delete "$DESKTOP\${FILE_NAME}.lnk"
 
+  ; Only the files that the setup wrote and nobody changed. Files of the player's stay (setup_files.c).
+  nsExec::ExecToLog '"$INSTDIR\${PROGRAM}" --setup-files remove "$INSTDIR"'
+  Pop $0
   Delete "$INSTDIR\${PROGRAM}"
-  RMDir /r "$INSTDIR\game"
-  RMDir /r "$INSTDIR\licences"
-  RMDir /r "$INSTDIR\${KEPT_SEASONS}"
+  Delete "$INSTDIR\licences\mbedtls-LICENSE.txt"
+  RMDir "$INSTDIR\licences"
+  Delete "$INSTDIR\${KEPT_SEASONS}\*.zip"
+  RMDir "$INSTDIR\${KEPT_SEASONS}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 

@@ -349,6 +349,11 @@ if(NOT WIN32)
         src/recomp_rt/win/dbfolders.c src/recomp_rt/host/posix.c)
     target_include_directories(file_tools_test PRIVATE src/recomp_rt src/recomp_rt/win)
     add_test(NAME file_tools COMMAND file_tools_test)
+    # The Windows setup and uninstaller keep the player's files under the install folder (setup_files.c).
+    add_executable(setup_files_test tests/files/test_setup_files.c src/recomp_rt/win/setup_files.c
+        src/recomp_rt/host/posix.c)
+    target_include_directories(setup_files_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    add_test(NAME setup_files COMMAND setup_files_test)
     # The Open folder buttons (0.6.1 item 5): host_open_folder starts the file manager with the folder.
     add_executable(host_folder_test tests/host/test_open_folder.c src/recomp_rt/host/posix.c)
     add_test(NAME host_folder COMMAND host_folder_test)

@@ -1,0 +1,855 @@
+The files that the setup of CM 01/02: Bosman Edition wrote. Keep this file here.
+585e044f73747ebf	610304	piced.exe
+6bb8d0a8124dbd13	336009	hall_of_fame.bin
+991c52bf97481506	65123	piccfg.exe
+c82669188ebe4473	960048	Pictures/214525.RGN
+2fb47b0e19d95a49	960048	Pictures/364029.RGN
+8a9e704146fd51d	960048	Pictures/training10.rgn
+de1036bdac3d6914	960048	Pictures/training11.rgn
+683090a9db999fee	960048	Pictures/281703.RGN
+e19bc0b81d6b4d2e	960048	Pictures/352162.RGN
+cf0e777ba9270e02	960048	Pictures/training12.rgn
+ebcb353126d5e4cf	960048	Pictures/259396.RGN
+46af210c3fe81b3d	960048	Pictures/Emp_turkey_fan_365431.RGN
+8019d60e9f7477a3	960048	Pictures/Emp_czech_fans_364208.RGN
+b9bcaba6dc49b2a7	960048	Pictures/referee.rgn
+297e28433eb4c5d8	960048	Pictures/Bosnia_204633.RGN
+417ce470aea04eac	960048	Pictures/Emp_juventus_fans_382502.RGN
+9b3c5328abca05a5	960048	Pictures/Boro5.RGN
+821c4222c094f3b7	960048	Pictures/training.rgn
+2baf710e61725511	960048	Pictures/eMP_MADRID_FANS_3617_361716.RGN
+68820741f525ee0f	960048	Pictures/Emp_asian_cup_384918.RGN
+2789ac7931c5ccc2	960048	Pictures/273050.RGN
+b6cd44f2d42e45ec	960048	Pictures/312285.RGN
+71aad1e41c5d1cb7	960048	Pictures/303175.RGN
+f3ba619f4b68bc71	960048	Pictures/Boro3.RGN
+5e0a579c712b57c8	960048	Pictures/Boro1.RGN
+8dcd5571115584c5	960048	Pictures/training9.rgn
+c0a4bccf7e7d21c3	960048	Pictures/319066.RGN
+142b2be2e8cf0ddb	960048	Pictures/training8.rgn
+c9018de2b2ed9054	960048	Pictures/default02.RGN
+317111786c07c05c	960048	Pictures/training5.rgn
+76da7fb9dd629811	960048	Pictures/training4.rgn
+39ad77704b0d5af4	960048	Pictures/marlon.RGN
+e7f7d467c84bcba1	960048	Pictures/324855.RGN
+c82669188ebe4473	960048	Pictures/default01.RGN
+6701c16493c0fe3a	960048	Pictures/training6.rgn
+23a2cd7a9e1dfcdb	960048	Pictures/team.RGN
+8659134a77f68f46	960048	Pictures/361528.RGN
+3748241803ef0bae	1533	Pictures/pics.cfg
+d38156100eac6ea1	960048	Pictures/trophy.rgn
+fb6f8aead1a38525	960048	Pictures/Emp_403580.RGN
+d962b9dee9219665	960048	Pictures/Emp_hackney_marshes_303181.RGN
+717d8ac34444cda5	960048	Pictures/training7.rgn
+93aa638906567152	960048	Pictures/264290.RGN
+eef8fc2e5f114496	960048	Pictures/training3.rgn
+11f3093ccef58c75	960048	Pictures/257458.RGN
+991b5d4c6a7aa4d3	960048	Pictures/278444.RGN
+d63d234591002c47	960048	Pictures/training2.rgn
+b63d5d8ff12ec571	960048	Pictures/407618.RGN
+ad805b92601e0437	960048	Pictures/training1.rgn
+3f529eadae79b835	960048	Pictures/holywell02.RGN
+79668884b95633d	960048	Pictures/transfer2.rgn
+932e69a5d36cfc55	960048	Pictures/transfer3.rgn
+3dc888c363acb2ef	960048	Pictures/holywell03.RGN
+af1bae67e3acd73a	960048	Pictures/349416.RGN
+d64d304d2f3b44f4	960048	Pictures/holywell01.RGN
+238fae1bbe35a157	960048	Pictures/transfer1.rgn
+1a08171ce3667742	960048	Pictures/board1.rgn
+e5721fa05ec0c22f	960048	Pictures/trophy3.rgn
+238fae1bbe35a157	960048	Pictures/transfer.rgn
+a9056f35c2c5cdff	960048	Pictures/trophy2.rgn
+5e997a0884b8600f	960048	Pictures/Emp_397043.RGN
+9d51d8c5537639bb	960048	Pictures/Emp_415964.RGN
+d38156100eac6ea1	960048	Pictures/trophy1.rgn
+1e83327e5baba18f	960048	Pictures/391250.RGN
+fa8a01849eb8d984	1482	Data-3.9.65/index.dat
+6ff1bdec930b9085	1188	Data-3.9.65/continent.dat
+1fcfe6ccfbdfddb4	1649625	Data-3.9.65/hol.lng
+11d1348e6b2e88fb	1649625	Data-3.9.65/ger.lng
+800b6f2a987cfa19	4719625	Data-3.9.65/staff_history.dat
+20602bde64d94635	1649625	Data-3.9.65/dan.lng
+ac185262ea450150	1972	Data-3.9.65/colour.dat
+dfbc49d1f4f749b9	1649625	Data-3.9.65/eng.lng
+63472f6ee22b85f2	558558	Data-3.9.65/stadium.dat
+358ae72392a75c1a	54843	Data-3.9.65/staff_comp.dat
+321453634ff90494	1649625	Data-3.9.65/ita.lng
+70cb36f49a9ba48e	305984	Data-3.9.65/city.dat
+b2816ecef5e1fc56	3718	Data-3.9.65/nation_comp_history.dat
+2d78e5e1759254dc	148909	Data-3.9.65/officials.dat
+9635262db0f5367d	46117	Data-3.9.65/club_comp.dat
+3c31b6c19ca494b	1649625	Data-3.9.65/fra.lng
+94033986072f66a9	1649625	Data-3.9.65/por.lng
+74cebeba592a896f	61770	Data-3.9.65/nation.dat
+f8e588ba99821808	663600	Data-3.9.65/common_names.dat
+440e665d2bcf65fb	5083800	Data-3.9.65/second_names.dat
+dee09900f2aef574	6287001	Data-3.9.65/club.dat
+694cf32c48648196	247506	Data-3.9.65/nat_club.dat
+addd913a53ad6ea3	206024	Data-3.9.65/club_comp_history.dat
+2dc068539f99a6fb	1649625	Data-3.9.65/esp.lng
+d4c8b144a4eb19ff	30900029	Data-3.9.65/staff.dat
+ed46ee21d1fc1404	2129220	Data-3.9.65/first_names.dat
+28f5da2035d0b6c8	1649625	Data-3.9.65/swe.lng
+b706a91cd67cba87	1649625	Data-3.9.65/nor.lng
+9c96aa040635aa7c	116638	Data-3.9.65/staff_comp_history.dat
+54b0c97f56ed78ac	2033	Data-3.9.65/nation_comp.dat
+d676a4f3d212dbf3	274700	Sounds/united2.wav
+183ddb22af61e4c2	1062368	Sounds/chant54.wav
+822db265c81e0a4a	1115812	Sounds/chant55.wav
+447af801391e3e80	534524	Sounds/metzchan.wav
+d087918b16a6811	616394	Sounds/chant69.wav
+b687943f35ea8f9f	280974	Sounds/smlchant.wav
+f206a6000bcb9965	3472848	Sounds/Fxloop2.wav
+377dff89b6d15ef1	757496	Sounds/postooh.wav
+fef10b83238cbbab	180278	Sounds/urge8mon.wav
+d64e7a2dd213b358	1047420	Sounds/okaypass.wav
+cb16d1870fc9d53c	342740	Sounds/Smlooh2.wav
+a7ed9cad8bdfa63d	79464	Sounds/ref1mon.wav
+c72748e27c293d5a	265436	Sounds/oohaah.wav
+c1d7399e05f442de	345332	Sounds/chant57.wav
+34454ac509deab54	517388	Sounds/chant56.wav
+e27abfa2feb38787	471464	Sounds/metzsing.wav
+bf547fcf20bd5a19	205884	Sounds/newmiss.wav
+2664113f1a9783f7	289956	Sounds/oohaah2.wav
+fd424d0646d9be8e	173858	Sounds/clear.wav
+e87407e03e267ce0	190060	Sounds/newuuh.wav
+bfd0ed56608b5c3d	403244	Sounds/lpool2.wav
+f45527a66fba1750	799334	Sounds/ruwatch.wav
+a707a99065d3059e	391324	Sounds/whispen.wav
+fa12cda20f08da84	660000	Sounds/sub2.wav
+df98935ba0a921c7	205884	Sounds/palm.wav
+530d4981b9b80212	445886	Sounds/chant52.wav
+58ca28219c343125	401094	Sounds/s2.wav
+f15e2aae4037c69d	198414	Sounds/smlclap1.wav
+b533b72321df4b18	218472	Sounds/newurge.wav
+19f87957ca48726	1263404	Sounds/Whist3.wav
+40c562eb0acb5fa	753640	Sounds/badtack.wav
+bad48a6670779bd1	62744	Sounds/newref.wav
+cbb651d9d717d535	20164	Sounds/chip2mon.wav
+f91ee2ed7303439f	195260	Sounds/chip4.wav
+c841928eec6491bb	507208	Sounds/chant50.wav
+661e334404e5fc5f	437384	Sounds/metzchn2.wav
+fd405d474ada5a26	269814	Sounds/cmonref.wav
+7a019b29ab5c98e1	179978	Sounds/chip5.wav
+5013915fa5c034ce	1930232	Sounds/cheatbas.wav
+bea0ef3b5c8583de	283680	Sounds/cornurge.wav
+f36a35218d746a93	425814	Sounds/lordch.wav
+6dd0fbdcbc4ea35d	191374	Sounds/heyrefm.wav
+98bf35a9edbdf245	398772	Sounds/brzfire2.wav
+4d67509c1857b273	836784	Sounds/dubchan.wav
+6fe7879a1d423483	1003202	Sounds/badfoul.wav
+a77526e107c1f20e	485422	Sounds/brazch10.wav
+7122868262bdd710	311684	Sounds/urgenew2.wav
+66d66f493818392b	476068	Sounds/metzdrm3.wav
+e38addb7140cb611	54028	Sounds/Shot2.wav
+3557225754de75e5	617434	Sounds/sund2.wav
+58122eb3ec61641b	133618	Sounds/brazhrn2.wav
+cf53b4edc319122a	695564	Sounds/sund3.wav
+f292ff7e7d03e5e	856268	Sounds/oohoohch.wav
+69c438b09f6f0767	1100000	Sounds/card.wav
+4d1575aff1dd1611	921450	Sounds/ooh4mono.wav
+c80511a14bccf5c5	328892	Sounds/angrymon.wav
+aa123047a82547a2	665348	Sounds/middles.wav
+3f33f4e7b71de80c	323724	Sounds/yeahaah.wav
+fcea97b4fbf736d1	778444	Sounds/whistpen.wav
+a51bf55e7cc1c047	652498	Sounds/villa.wav
+88f82fbae4103e58	277786	Sounds/ironic.wav
+f72b591b0cbb2f05	171392	Sounds/headooh2.wav
+d1a7236b3c17a458	421318	Sounds/brazdrm.wav
+c8fa16d7e0a22f06	13540	Sounds/shot2mon.wav
+94d52e35f356e892	375634	Sounds/Oohmono.wav
+17e4c1c287f017ca	740026	Sounds/goal11.wav
+4ed7f62717741e72	232364	Sounds/mock4mon.wav
+e0d9430fbacde8f1	192448	Sounds/tinyurg2.wav
+b9418b49d6425ff6	232364	Sounds/Missmon4.wav
+8660c5f24a63ffb8	198414	Sounds/headsml.wav
+ad61fecfea7b1ca7	407740	Sounds/goal10.wav
+11db8515d5fefc1b	61664	Sounds/Shot5.wav
+41663e216d46c8ae	245478	Sounds/uuhooh.wav
+7645e3b77573cc27	218472	Sounds/headurge.wav
+52224efd2196ffd5	397916	Sounds/dubparry.wav
+5997993f278461dc	624600	Sounds/halfwhis.wav
+4970444f64a36395	321972	Sounds/Missmono.wav
+dc2a3ebb6f7755c1	358360	Sounds/nwchance.wav
+57c379e3e99f16af	321972	Sounds/missmon8.wav
+e3fad14741674446	179978	Sounds/urge5mon.wav
+689850fed2ac353b	146790	Sounds/urgemon.wav
+c6e2ddd5541fd647	218472	Sounds/posturge.wav
+4f16b2d809dec918	670494	Sounds/newcastl.wav
+25ce16971ae863d5	791912	Sounds/goonaah.wav
+346131130a43194b	173858	Sounds/headclap.wav
+f30bf4bb2c7eb9ce	431792	Sounds/newpen2.wav
+338285a202b886f	652788	Sounds/sackthe.wav
+c69e20ba2af60d9a	184652	Sounds/smlhead.wav
+e41650014c986128	811516	Sounds/startgam.wav
+8db9a895270a7e70	192448	Sounds/headtin2.wav
+b60322c42c2de0	173858	Sounds/urgeclap.wav
+568c537a27a8a131	15448	Sounds/shot5mon.wav
+600e09d22190d649	1063278	Sounds/endclap.wav
+41bdc82875d36a	389244	Sounds/whismono.wav
+82c6b2da4d9eca7c	13540	Sounds/lowpass.wav
+717e3567532cf9c6	1575992	Sounds/linepass.wav
+f96d705c8aab42b1	486244	Sounds/metzdrum.wav
+8d8fd2a0f1f6f9d7	442260	Sounds/challeng.wav
+fcf5cf1457e8f4a8	617164	Sounds/Baddec.wav
+5c0cb58f9df354f2	1100000	Sounds/card1.wav
+f1b2f63c68e337ff	180278	Sounds/chip8.wav
+fb0c8f751d17b784	1575260	Sounds/intro3.wav
+6b577f863dfcea5e	191374	Sounds/heymono.wav
+871334c6f952260b	173858	Sounds/passclap.wav
+7554c8b7742567d0	137272	Sounds/braztrm2.wav
+fca0758d0b5ac948	257900	Sounds/intercep.wav
+5e623fad99646e92	195260	Sounds/newurge4.wav
+a7f8d7837921a845	229644	Sounds/goodblok.wav
+540e82e09e68e5b1	137246	Sounds/goodchip.wav
+56253d63044773f1	1202540	Sounds/intro2.wav
+18e2bf0c3039e9c9	849176	Sounds/Goalmono.wav
+7e3802d7eff5c0c	657740	Sounds/Angry.wav
+53237cba54bd8f83	1371856	Sounds/Kickoff.wav
+f443711aa800456d	198414	Sounds/chipclap.wav
+3a6441987ae2a6c9	218472	Sounds/passnew.wav
+fcf79963e718e21	129730	Sounds/chanmon.wav
+31544e1cbe541fb7	272840	Sounds/newooh2.wav
+bb999a5765ff7f8e	184652	Sounds/passurge.wav
+9bfba596c1aea823	194516	Sounds/weyhey.wav
+692a6375044193b4	1611084	Sounds/intro1.wav
+a5514e87915aaca7	274598	Sounds/Oohclapm.wav
+8d12776a1656e57f	251024	Sounds/whisplay.wav
+e1dc9364338a748	192448	Sounds/chiptin2.wav
+ae4233fa053b9b12	219968	Sounds/disappo.wav
+583fcbadaa323efc	434582	Sounds/yeahuuh.wav
+9d0736b4b692617d	927944	Sounds/sunder7.wav
+e2c68d618ef59cf0	229644	Sounds/goodblox.wav
+3df14c0fbcede540	325818	Sounds/brazcha9.wav
+2678efa2db767832	479894	Sounds/chant70.wav
+689bf78c5761f9f0	533634	Sounds/chant59.wav
+b151fb152e65df3f	449732	Sounds/chant71.wav
+970d45189976fdfc	488906	Sounds/brazcha8.wav
+50b0cfb5a9ed6004	192448	Sounds/passtin2.wav
+9e8dd10f1fc77ae4	348934	Sounds/shearer.wav
+2f5a6f158a506862	184652	Sounds/smlurge.wav
+aef76eeb0b4ec920	4374	changes.txt
+fabfd49bd67953ab	7188480	cm0102_GDI.exe
+ac4b3877d8551e50	322	piced.elp
+a9c1d8a501890b70	173424	History/wc_86MaradonaEng2.hsr
+a2172449954de2ad	3185	History/Danish Premier Division.his
+4534051d8174f57f	173424	History/fac_1977.hsr
+51d7689cb635da85	173424	History/wc_86SpainBelg1.hsr
+bfad89bbb4108431	1494	History/Danny McGrain.his
+f76f580e1d246911	2544	History/Diego Maradona 30.10.1960.his
+c127b9a0bcb5a154	2724	History/Italian Serie A.his
+6f95374a20d899f0	12204	History/Belgium.his
+87d16262d1bbbbe1	173424	History/wc_94Spain1Switz1.hsr
+3e478b01f0903026	173424	History/cs_Cruzerio1.hsr
+a83be9a535740d5d	10855	History/Brazil.his
+a849fb767f589972	173424	History/cs_Lazio1.hsr
+d1491ef82ba34f16	173424	History/wc_98FranceBrazil1.hsr
+a354d2f60a64f859	173424	History/wc_jules1.hsr
+f17b45ccc13b4ac8	6409	History/R Standard de Li_ge.his
+c469e2e357e08e2a	173424	History/cwc_65.hsr
+9771b4213f2f73d2	7356	History/Sampdoria.his
+4cb4fa9ac7dd382e	173424	History/wc_90VanBastenEire1.hsr
+d14e73edf699cdb5	1537	History/Luis Suarez 2.5.1935.his
+24bbdb1b5d1fd33b	173424	History/ec_88NethEng1.hsr
+fc3670bc7cd5792b	173424	History/fl_9596Newcastle.hsr
+81f43f1d97f223a5	1847	History/Glenn Hoddle 27.10.1957.his
+da2366c9adea879c	14713	History/Borussia M'gladbach.his
+5f5f0e998a0e2e40	1500	History/Greece.his
+953e78d6e611ccff	173424	History/ec_80WGerTrophy.hsr
+bd1dbc5ba099b267	173424	History/fl_30Doherty.hsr
+4437b36fd34040ac	173424	History/wc_98ArgJamaica1.hsr
+6031ca574f91d96a	1456	History/Karl-Heinz Rummenigge 25.9.1955.his
+4ad47417da04ade	173424	History/fl_70Everton.hsr
+d3b134e4746cefc6	173424	History/wc_98HollandArg1.hsr
+4ff2d03d6131fb99	173424	History/wc_94NethMorocco1.hsr
+a6de0d949d9bc183	173424	History/wc_90Totosemi1.hsr
+cdd8e7e1436563a	1721	History/Billy Wright 6.2.1924.his
+7e7ace29f0b049e3	1523	History/Duncan Edwards 1.10.1936.his
+7ba6922933bde592	173424	History/cia_Trophy.hsr
+167fe46dbd67cfea	3438	History/Australia.his
+d4de0d8586b4e02b	7002	History/Cameroon.his
+ea8dd266e3552fd0	173424	History/fl_61Spurs.hsr
+2c266eecdd2c8394	173424	History/fl_69Leeds.hsr
+fd07cf0052bca260	173424	History/fl_9293ManU.hsr
+29a0aab6bcc49603	4275	History/South Korea.his
+fdfc3ae3ee79786c	173424	History/fl_LaboneEverton.hsr
+ecb08003400ceef9	1566	History/Peter Shilton 18.9.1949.his
+a181a53933aea554	173424	History/wc_90WGerArg1.hsr
+5495f72942921df6	173424	History/wc_jules2.hsr
+6a673afb0ccdefc	1113	History/Dragan Dzajic 30.5.1946.his
+e29fc474f2814869	173424	History/wc_82EngWGer1.hsr
+6bffcd145842e8b3	173424	History/fl_72Derby.hsr
+344a0636fc2cb3fc	173424	History/ec_88NethWGer1.hsr
+f6ad3931e1999b9b	173424	History/wc_66PortugalEng1.hsr
+4da998fb24a9f907	4584	History/Club Brugge KV.his
+c7d2788841736312	8321	History/Soviet Union.his
+caaacdff3ad606bd	39520	History/England.his
+7a423496c48a523b	173424	History/wc_94BrazilSweden1.hsr
+ac58275113ac0b52	173424	History/cs_Auxerre1.hsr
+928dc28e80dfc873	173424	History/ec_80WGerNeth1.hsr
+eeac56e453c31dd9	173424	History/ec_60SovietYugo1.hsr
+c633ad26a53585ec	173424	History/fl_8788Liverpool.hsr
+f705143e26459121	173424	History/fl_Shackleton.hsr
+82904bd139e7bc8c	173424	History/cs_Chelsea70.hsr
+816a032d6b9d0496	173424	History/cs_Schalke1.hsr
+b97081fc39903507	173424	History/cs_Genoa1.hsr
+a0215b4a0b6ec769	173424	History/fl_75Leeds.hsr
+2581facf013a6dac	1690	History/Graeme Souness 6.5.1953.his
+69cfdfb0ef88bd5d	173424	History/fl_74Leeds.hsr
+1d357e5330c1fa55	1597	History/Br_ndbyernes Idr_ts Forening.his
+c36e25c735ade405	173424	History/ec_64SpainRussia1.hsr
+d461faa943a0ba20	173424	History/fl_31Arsenal.hsr
+8567b598442bf994	173424	History/fl_McDonaldNewcastle.hsr
+13b0894e502157b	173424	History/ec_76CzechsTrophy1.hsr
+e4c771145ad23f85	173424	History/fl_64Arsenal.hsr
+79ad9d3133eaa86e	6060	History/River Plate.his
+980ba5c7b213e5a7	173424	History/cs_Feyenoord1.hsr
+5606a82183fe5c7	7615	History/AS Roma.his
+6a2c3b262d1e4a6a	6023	History/Nigeria.his
+267670be5cb236c	173424	History/uefa_Newcastle.hsr
+2e02117270f21c3c	173424	History/fl_68ManU.hsr
+a50e4585ac6a8623	173424	History/cs_valez1.hsr
+cc2ba8a560b00b93	173424	History/fl_8384Liverpool.hsr
+ef07b69bbea1aefe	173424	History/cs_Roma1.hsr
+37e9b7bdff93d2e6	1704	History/Hughie Gallagher.his
+22a077fc0244e637	173424	History/fac_09ManU.hsr
+bc7eab771f508f4e	1903	History/El Salvador.his
+55331750bcc0a761	2144	History/Lev Yashin 22.10.1929.his
+969bf7c423264d5a	7842	History/West Germany.his
+51d8720084c744fa	1641	History/Gianni Rivera 18.8.1943.his
+1a34e5990c741a02	1781	History/Brazilian National Championship.his
+5412d466bfb8673f	173424	History/cs_Boca1.hsr
+824ad9080edb9f57	1163	History/Mario Coluna 6.8.1935.his
+ebf0e11a2db0938c	1238	History/Josef Masopust 9.2.1931.his
+30d769f41a46eac6	1318	History/Andoni Zubizarreta 23.10.1961.his
+affbbcce933162e0	173424	History/wc_90SpainUrug1.hsr
+4e263d60b8bb0bd9	2240	History/Copa America.his
+b79f8e9d5acb0fe3	1729	History/Guiseppe Meazza 23.8.1910.his
+10c88dc24ade1f3d	173424	History/wc_94LetchkovGermany1.hsr
+8c69a64803aaabf3	173424	History/wc_86HandofGod1.hsr
+29ef12b5398f5a74	1707	History/Dixie Dean 22.1.1907.his
+1edc54dc685dded2	173424	History/fl_73ArsenalSpurs.hsr
+72c6ce47cd26ba84	173424	History/wc_98IraqUSA1.hsr
+b73a84e013d0f115	104896	History/European Football Championship.his
+2e240c6c03e7fa33	4442	History/Iran.his
+47eee593c16561e9	173424	History/ec_68ItalyYugo2.hsr
+622c5efdcbf978c9	173424	History/ec_84PlatiniPortugal1.hsr
+4327b98ed2c92a9a	1511	History/Luigi Riva 21.6.1932.his
+cb2f3e8415a1e038	173424	History/wc_98FranceTrophy1.hsr
+486fa98d4aece287	173424	History/cs_Liege1.hsr
+fd1430a1199775a8	173424	History/wc_94Escobar1.hsr
+7e7e6942571454bd	173424	History/wc_98SukerJamaica1.hsr
+54be5e5732e040cb	173424	History/cs_Brondby1.hsr
+7ac34fd4161d0bb0	173424	History/wc_86ScotWGer1.hsr
+7332bafc699026d6	1629	History/Paul Gascoigne 27.5.1967.his
+163b73b48e755d18	3734	History/Belgian First Division.his
+e8bd909eb3e73608	173424	History/wc_98BrazilScot1.hsr
+259342733614affa	173424	History/wc_70JairzinhoItaly1.hsr
+c17093e624875520	173424	History/ec_84FranceTrophy1.hsr
+86a7a32dca6944de	173424	History/ec_76BonhofCzech1.hsr
+fcdaf13d189e793e	173424	History/wc_90EngBelgium1.hsr
+1555c85489e5482d	5152	History/French First Division.his
+9d12611b0bc7cd10	173424	History/cs_Porto1.hsr
+b9ecc8569da04fe5	173424	History/wc_94ItalyNigeria1.hsr
+fbef966f6159acd2	7171	History/Northern Ireland.his
+48635f8d060d0e70	1537	History/Steve Bloomer 20.1.1974.his
+2df54503ea2eaf6e	173424	History/wc_90BrazilScot1.hsr
+af3e22769e686567	1515	History/Commonwealth of Soviet States.his
+9b7a713e91d99f7a	9802	History/SV Werder Bremen.his
+d82e27945bcbf944	173424	History/anc_Trophy.hsr
+78a5cfbe621d2532	8237	History/Scotland.his
+332e6c7a77d7f1ca	173424	History/cs_Arsenal1.hsr
+e098dc4a1c32809	173424	History/fl_79Clough.hsr
+74ec873f78f05a18	173424	History/wc_78Menotti1.hsr
+1980bbafdfc8af2	173424	History/wc_90VollerNeth1.hsr
+df56299e4e57625e	1443	History/Alex James 14.9.1901.his
+5d11e7746191619f	1540	History/Mario Kempes.his
+bb66d5699cae48d1	173424	History/cs_Hamburg1.hsr
+4e72ecbaa0baded	2643	History/European Champions Cup.his
+4deb27dc2bca2457	447699	History/English Premier Division.his
+ee73cb000c611cea	7306	History/Lazio.his
+da7ab537f9745c84	2573	History/Bolivia.his
+15f8335ee5bc3f57	4164	History/North Korea.his
+97aea0fb8eda93b4	8013	History/Napoli.his
+97dc53d3eaf10307	6369	History/Poland.his
+fe8615b3e31021fc	173424	History/ec_92DenHol.hsr
+22731f3b1b0bbc8d	17810	History/Argentina.his
+c1e5f6f478c3f9f	173424	History/fl_61Eastman.hsr
+e5ce63b10a3639a2	1375	History/Fritz Walter 31.10.1920.his
+83df245a7839e279	173424	History/wc_94GermanyBelgium1.hsr
+66881e5a78090f30	7903	History/Hungary.his
+1937acdcc53c4bf2	1765	History/African Cup of Nations.his
+85d3cc460a5cc6ca	1772	History/Tommy Lawton 6.10.1919.his
+d3938b1507989323	3503	History/Saudi Arabia.his
+3b1fc0661c8d933a	173424	History/wc_98ParaguayNigeria1.hsr
+c278580fcf4bb00	173424	History/fl_35General.hsr
+2e59bb1dd6dc1980	5035	History/Colombia.his
+3828b66d3c58375	173424	History/wc_86GermanyFrance1.hsr
+da1135467d16ede1	173424	History/fl_79Francis.hsr
+22ec10c5a4c00872	173424	History/cs_Gothenburg1.hsr
+844071940776f05b	173424	History/wc_98FranceCroatia1.hsr
+3445d7475164a4bd	173424	History/fl_57General.hsr
+c8c074a11fbafc8e	173424	History/fl_9192Leeds1.hsr
+f9245371adf1c838	173424	History/fl_8889Arsenal.hsr
+62b0270bec4f9ad9	21314	History/English FA Cup.his
+b03074551af70e3d	1641	History/Johnny Carey 23.2.1919.his
+b3aca86ffecb8ddc	173424	History/fl_9798Arsenal2.hsr
+84fbca000185d883	173424	History/fl_75Liverpool.hsr
+3f357aa42bfd6bfc	173424	History/ec_trophy.hsr
+8cd81074f2586be2	11658	History/Genoa_C.&_F.C..his
+bed3f3f09a4efc3d	7604	History/Yugoslavia.his
+b5afe03ed129e8c6	173424	History/wc_74SchoenTrophy1.hsr
+be897fdbee754b04	4548	History/Algeria.his
+c76ee9f18435ba21	8505	History/Juventus.his
+3da788c48b3952e	173424	History/wc_86Maradona2Eng1.hsr
+dd72240a5a3d3e02	173424	History/ec_92GerSwe.hsr
+3cd2d4e707dfd73d	1468	History/Billy Bingham.his
+bfc12aa0be24764	173424	History/ec_80EngBelgium1.hsr
+d25f69243eefc6b4	173424	History/fl_81Ipswich.hsr
+f2df6c421b7872f3	173424	History/fl_65General.hsr
+9a3bafc40e703fd7	5308	History/S_o Paulo Futebol Clube.his
+37194fa3eff9b850	23333	History/Arsenal.his
+529b1ea6583fa808	173424	History/fac_1913.hsr
+c69d7c8796e11ef8	173424	History/cs_flamengo1.hsr
+d221898f2f9f6c37	173424	History/ec_76Hoeness_miss1.hsr
+686eefda888fdc0d	173424	History/cs_RiverPlate1.hsr
+5e6f62e6ce9bee04	3549	History/Scottish Premier Division.his
+e13feeea2b3c7704	1578	History/Honduras.his
+94f42a0a568ea56f	11363	History/RSC Anderlecht.his
+d0597059e64a451b	173424	History/cs_Mechelen1.hsr
+74b795745f22270c	173424	History/cl_Trophy.hsr
+b0060dcb54a11978	173424	History/fl_20Buchan.hsr
+29e7ddee1947546b	173424	History/wc_98ArgEng1.hsr
+5e766f0ab2e39643	173424	History/fl_9798Arsenal1.hsr
+52ff3aa5f2b5a841	3456	History/Tunisia.his
+eb6d490b23995d2f	173424	History/fl_8889Newcastle.hsr
+898e1a98eeb62978	2512	History/Boca Juniors.his
+9dfc87f5c8a24424	173424	History/wcc_Trophy.hsr
+42d3880ae54ed0d0	173424	History/wc_94HollandBrazil1.hsr
+eeef3082cddec0bd	173424	History/fl_9596ManUtd2.hsr
+6157eb7f85032a2c	173424	History/fl_BradyArsenal.hsr
+2adfedd4d595ab0e	173424	History/wc_90BaresiEire1.hsr
+3f31140098376cc6	1298	History/Frantisek Planicka 2.6.1904.his
+3046b1b1ec91c2c9	1521	History/Stan Mortensen 26.5.1921.his
+38a8bb986a50633b	173424	History/fl_8990Liverpool.hsr
+1b1229e4055ff6c1	26878	History/Manchester United.his
+508e4fe3c3a347f9	173424	History/default.hsr
+435849f2a57d5d30	173424	History/wc_98Ronaldo1.hsr
+a9edeb4529bb03bb	173424	History/wc_90KoreaBelg1.hsr
+4b78d6b6facb7238	1610	History/Ryan Giggs 29.11.1973.his
+8606cdcb030bb810	173424	History/wc_98JamaicaCroatia1.hsr
+a5b77dd02dfea026	9279	History/Hamburger SV.his
+6bd1671eaa86d457	1533	History/Ossie Ardiles 3.8.1952.his
+2a878536fd377de2	173424	History/cs_juventus1.hsr
+a0c0b876d5b87304	1497	History/Sepp Maier 28.2.1944.his
+8a5edb2df2512484	1550	History/Jose Altafini 27.8.1938.his
+181d62fb6a1af22d	173424	History/fl_72Keegan.hsr
+62810b5344a98b57	173424	History/sac_Trophy.hsr
+ba757f95051b8634	13359	History/Everton.his
+167ae5a6a6ccf4f0	173424	History/ec_72SchoenCeleb1.hsr
+1fd134f876f776c	173424	History/cs_Flamengo2.hsr
+7fbf269920df397	1807	History/V_lez Sarsfield.his
+f42b63934a23d30a	2072	History/George Best 22.5.1946.his
+687727191310b0cb	173424	History/fl_1920Seed.hsr
+4213693756f3e4e2	173424	History/cs_anderlecht1.hsr
+adc01644f92263f7	2403	History/Cuba.his
+e1165f1ccabe0ba8	252630	History/FIFA World Cup.his
+f35ed4bea026ab32	173424	History/fl_69Leeds2.hsr
+61a14d2622088ac9	12453	History/Holland.his
+b47930e785807a00	173424	History/fl_75Derby.hsr
+5a2cb1e1296eed27	173424	History/e_92EngSwe.hsr
+d9be412df14918dc	173424	History/wc_78PeruPoland1.hsr
+e8212cf91235bec6	173424	History/wc_86EngTeam1.hsr
+c1a78818f2659cf7	1853	History/New Zealand.his
+120c5a9a89d4117b	173424	History/wc_94SwedenSaudi1.hsr
+c1bab0b53cf9dd73	173424	History/fl_77Liverpool.hsr
+b0cf5a01673dabf0	173424	History/wc_86Arg1WGer1.hsr
+a4d741fccaf938a7	3148	History/Peru.his
+c728c2cae686fb61	173424	History/wc_74EastWestGerm1.hsr
+6993ca5f5a169b96	173424	History/ec_60SovietTrophy.hsr
+1c5391417ca94b9	173424	History/fl_9293Leeds.hsr
+d86ac8629636173d	173424	History/fl_79Arsenal.hsr
+ec2685265cbc2f25	173424	History/fl_68Everton.hsr
+b68986688dbe73d5	173424	History/wc_94Rosebowl1.hsr
+a10c678ff8490efa	173424	History/ec_88NethEire1.hsr
+39230d2f5492b079	1810	History/Gheorghe Hagi 5.2.1965.his
+2fa20385e943a614	2278	History/Garrincha 28.10.1933.his
+c2ae37ee9051cb0e	173424	History/fl_9091Arsenal.hsr
+a0542c5c03ed9239	173424	History/ec_72WGerSoviets1.hsr
+2b544557da77745	7211	History/Czechoslovakia.his
+e6cdbf3d095e2b59	173424	History/fl_92Clough.hsr
+9840b6317dd5697f	173424	History/wc_98SpainBulgaria1.hsr
+55b5978c92fdbf55	3497	History/Dutch KPN-Telecompetition.his
+ec111ca6015f35b1	1654	History/Grzegorz Lato 8.4.1950.his
+7295db6a68a3b986	173424	History/cs_BrazLeague1.hsr
+b72c82086b7d465	2944	History/UEFA Cup.his
+aa835953c1f554a2	173424	History/wc_38Final1.hsr
+613b5186a68c023b	1313	History/Iraq.his
+4e646fa2cf7c60d5	173424	History/fl_8485Everton.hsr
+8be54a98b9d36006	173424	History/wc_94ItalyNorway1.hsr
+aa38e35c7eb12f14	1142	History/Tostao 25.1.1947.his
+e0d1c2a2725860ed	173424	History/fl_66ManU2.hsr
+dd0e093dc06689b0	18316	History/Italy.his
+79cab15fcc8c8e4d	173424	History/fl_9495ManU.hsr
+cafbde3f0f5e2134	173424	History/cs_Ajax1.hsr
+9c07a38c2d6a90ba	8720	History/AC Milan.his
+5668d85f18e1c5b8	173424	History/cs_Celtic1.hsr
+8efd4647a84845a8	2777	History/KV Mechelen.his
+755367f736301969	2779	History/German First Division.his
+159a40ec11066022	173424	History/wc_98RomEng1.hsr
+e7f5015f31c89098	173424	History/wc_94GermanyKorea1.hsr
+cbe282ccc7c7b257	1808	History/Gordon Banks 20.12.1937.his
+9701121965b2ec41	173424	History/fl_ArsenalMee.hsr
+9c541fc70699169e	173424	History/fl_68ManCity.hsr
+b4cbb2066efa33b9	1731	History/Asian Cup.his
+230af140dc7ba05	173424	History/fl_30Everton.hsr
+ed6f38a215f67380	173424	History/wc_66EngTrophy1.hsr
+f7070c54d084d2fe	173424	History/wc_86EngPoland1.hsr
+55c21d67cfe46c14	1274	History/Jimmy McIlroy 25.10.1931.his
+1b74b79715666cdb	173424	History/fl_82Fagan.hsr
+a10e9a5e915fd465	9961	History/Denmark.his
+ea48e58b2adc54fe	1455	History/Sandor Kocsis 30.9.1929.his
+ae422cbd02a2a396	173424	History/ec_92DenTrophy.hsr
+e37b9ad34bd8f30b	10134	History/Uruguay.his
+1a0d569caa7ce911	1998	History/Chris Waddle 14.12.1960.his
+70ed17f3be66d5e0	173424	History/cs_Barca1.hsr
+d0bb39784b8a57e9	173424	History/fl_9394Liverpool.hsr
+e925296557ce6afc	173424	History/wc_90ArgBrazil1.hsr
+9afee35022f1251d	173424	History/wc_82ItalyBrazil1.hsr
+26a36a1f4de46a8a	173424	History/fl_SchmeichelTrophy.hsr
+f3b7adf7532a69f8	2237	History/Alan Shearer 13.8.1970.his
+c66bb71eb3354873	173424	History/wc_82SpainWGer1.hsr
+fc6c86d27e8a74f6	173424	History/fl_66ManU.hsr
+d64fe8bbb89a2c51	1800	History/Jairzinho 25.12.1944.his
+cd7fa690a44b724e	173424	History/ec_64SpainTrophy1.hsr
+f1d21480e7669b3d	173424	History/fl_22Huddersfield.hsr
+cd4baa8b2e36cd2f	1577	History/Frank Rijkaard 30.9.1962.his
+9793214682b19594	3808	History/Chile.his
+2af519116dd07f14	8715	History/Internazionale.his
+60ce0b83cfa4e7d4	173424	History/wc_98FranceRSA1.hsr
+95c1518739a9bfa7	173424	History/ec_96GerTrophy.hsr
+9f93339ad3c80f91	173424	History/wc_98ItalyCameroon1.hsr
+aff7ac68a065a6f1	173424	History/ec_68Italy1Yugo1.hsr
+87817587ff7dfc81	6752	History/Romania.his
+3859d92550afb156	5954	History/Morocco.his
+9dd8aecd5876ff16	1597	History/Hans Krankl 14.2.1953.his
+22761b4939ba2578	1778	History/Kevin Keegan 14.2.1951.his
+d990d148d218e5ad	1836	History/Denis Law 22.2.1940.his
+8daf3ea3e956fb7f	173424	History/fl_64Chelsea.hsr
+9cd4124179741567	8913	History/Mexico.his
+5ca5d73627dbc59d	173424	History/cs_SaoPaulo1.hsr
+26d88126ac6f2894	3204	History/Norway.his
+fdff364bea9d974e	1806	History/Dino Zoff 28.2.1942.his
+982ceee96dbdcd42	11602	History/FC Bayern M_nchen.his
+f224f052d0f592ad	2327	History/Ferenc Puskas 2.4.1927.his
+41b7f065d488526b	173424	History/cs_InterMilan1.hsr
+56750a9098e22acd	173424	History/wc_82SpainTeam1.hsr
+75812f78dbb103c6	173424	History/cs_antwerp1.hsr
+a3d444fa1099d450	173424	History/ec_84FranceSpain1.hsr
+ee7e0a098cae432e	1526	History/Giancarlo Antognoni 1.4.1954.his
+ca4538de5bcc5401	1794	History/Jimmy Greaves 20.2.1940.his
+490fce3b40b07860	9670	History/Borussia Dortmund.his
+745f38d16215098f	1710	History/Geoff Hurst 8.12.1941.his
+3c10d3f30c12cb33	173424	History/fl_30Gallagher.hsr
+dd21db8d846c3e3c	173424	History/fl_77Liverpool2.hsr
+b6123f7afd711a58	173424	History/wc_98IranAust1.hsr
+657a3eff6c7776c7	1624	History/Enzo Francescoli 12.11.1961.his
+106695cad9f14ac6	173424	History/wc_86Germany1Arg1.hsr
+a680eeee869a04be	173424	History/cs_DelleAlpi.hsr
+895ae7ceb771cb53	173424	History/fl_1892General.hsr
+9176b2230485cd92	1647	History/Raich Carter.his
+c7abcfd97ec01f73	173424	History/fl_Greaves.hsr
+5723f7bbb5bbc6f	173424	History/wc_90WGerColombia1.hsr
+5a1423b369133d79	173424	History/wc_82Zoff1.hsr
+8d202e2cc7f00462	1728	History/John Charles 27.12.1931.his
+79d6644b13b17563	6676	History/United States.his
+611ef0ed84b21645	4305	History/Wales.his
+dcc4765fa038b86c	8578	History/1.FC K_ln.his
+4771b816da58af0b	2875	History/Egypt.his
+c9c6af35023faaed	1527	History/Roberto Rivelino 1.1.1946.his
+e2054f1f9a812df4	1801	History/Eric Cantona 24.5.1966.his
+2dc97ba949a8aba1	173424	History/ec_trophybw.hsr
+d9cdac3ff2afed6b	5189	History/R Antwerp FC.his
+3e85c6da21f5990e	173424	History/fac_33Everton.hsr
+b3531727171bba28	1648	History/Ally McCoist 24.9.1962.his
+9bea633d5c31aaa9	173424	History/wc_94SwedenRom1.hsr
+b664ddc7dbbddb58	2285	History/Zaire.his
+49c7bb9decfd9b24	1647	History/Ian Rush 20.10.1961.his
+ed478492d7b6020d	1650	History/Tom Finney 5.4.1922.his
+82903a835d9f5440	8891	History/Bulgaria.his
+5856901fe76ba7ec	1516	History/Jackie Milburn.his
+b765b81467a2b058	2506	History/Bobby Charlton 11.10.1937.his
+2ae0ca16561b0260	11820	History/Torino.his
+bb5feb82ebc660cf	173424	History/wc_78ItalyWGer1.hsr
+f468a1270a882a0c	173424	History/fl_1892Kinnaird.hsr
+270cf7920ff91ac2	1828	History/Bryan Robson 11.1.1957.his
+2735e7835aff075d	173424	History/cs_Napoli1.hsr
+eab8a6fff3fb1e1a	1196	History/Florian Albert 15.9.1941.his
+98ebe7d57e94e348	173424	History/wc_86MaradonaTrophy1.hsr
+99fb7bf106e97202	1627	History/Just Fontaine 18.8.1933.his
+4b421cb274c26750	173424	History/cs_ACMilan1.hsr
+f6be3b860e7bd96c	173424	History/fl_8586WestHam.hsr
+68e2303b32c723f4	1322	History/Uwe Seeler 5.11.1936.his
+92ee587740254a6	21755	History/Liverpool.his
+5703dd1d665a734	173424	History/cs_SantosPele1.hsr
+d8cfcfc62ebcfed2	4726	History/Germany.his
+4d28666cf7d30998	173424	History/fl_9394ManU.hsr
+9504a78779bd240d	173424	History/ec_88NethTrophy1.hsr
+1a3009dd1ee880e7	1366	History/Gunner Nordahl 19.10.1921.his
+5813444355b0bd8a	173424	History/ec_88EngEire1.hsr
+38b2e3e6383239f0	1281	History/Antonio Rattin 16.5.1937.his
+8c935d13cb88eabc	6518	History/Republic of Ireland.his
+325221386aae5d8e	173424	History/wc_82Battiston1.hsr
+2f40aabe404f371	173424	History/fl_8384Liverpool2.hsr
+8a399aad37374a7b	173424	History/cs_Monchengladbach1.hsr
+75866c10e9ed4b3a	173424	History/cs_Bayern1.hsr
+e743ce31d57f3463	173424	History/cs_Rangers1.hsr
+b2c89320155ec32c	5560	History/Argentine Premier Division.his
+d262c73510c07e85	173424	History/wc_86MaradonaTrophy2.hsr
+2142e6b097355164	1574	History/Oleg Blokhin 5.11.1952.his
+b9b25a830cfb3815	173424	History/fl_9495Blackburn.hsr
+4d2b5bd92afadbcd	1825	History/Pat Jennings 12.6.1945.his
+62823c1e73d4329b	2698	History/Canada.his
+e32375a67c35c8aa	173424	History/fl_9596ManUtd.hsr
+bd53cd7c9fef9bb4	173424	History/wc_90ArgItaly1.hsr
+d9f212a40e375731	173424	History/ec_96EngGer2.hsr
+4af4544be9feff0a	2131	History/Ruud Gullit 1.9.1962.his
+58b0ec357b9bb8d9	12147	History/Newcastle United.his
+10c1c75ca9d5524f	1098	History/Francisco Gento 22.10.1933.his
+4754b0b3b84cd3f8	173424	History/ec_84DenSpain1.hsr
+4065b2debf56f868	173424	History/fl_8990ManU.hsr
+a7771b88a67c2120	3760	History/Japanese J-League 1.his
+f537d8e8388235a2	8333	History/Spain.his
+539a2819fd483111	173424	History/fl_9394Blackburn.hsr
+782ceee908cbba99	173424	History/wc_90EireEgypt1.hsr
+87ee283e6cbd7e10	173424	History/fl_LatchfordEverton.hsr
+57209f69b1c956a6	173424	History/wc_94BaggioBrazil1.hsr
+ec2ab5fdd9542cc6	173424	History/fl_9697ManUtd.hsr
+126058dd30cc660e	2267	History/East Germany.his
+a81e7a58f9d67e07	13201	History/FC Schalke 04.his
+1a0d10f034be403	2246	History/Kenny Dalglish 4.3.1951.his
+86b0e64aa06c2f11	173424	History/cs_ManU.hsr
+901f5694dbb7fc6a	173424	History/cs_61Puskas.hsr
+93c538232a79bcf1	4903	History/Paraguay.his
+fc09c978a40b7c6b	173424	History/ac_Trophy.hsr
+adb528315de10324	173424	History/cs_Sampdoria1.hsr
+8b42f3232b76eac7	173424	History/cwc_Trophy.hsr
+13f20ffcd8fe8c07	2181	History/Johan Cruyff 25.4.1947.his
+b36a47f261d1a109	173424	History/fl_Neill.hsr
+b14328eddd6eaa57	173424	History/wc_74MullerNeth1.hsr
+ef6b14c9e1cb83b5	173424	History/fl_64Chelsea2.hsr
+fd34a80193953650	173424	History/fl_68ManCity2.hsr
+b63d81fa9b8948b3	2372	History/Kuwait.his
+70a7aa3066008a26	173424	History/cs_Torino1.hsr
+8542d8f0591a3b1	173424	History/wc_90ArgCam.hsr
+45784c20e5fb8be6	1923	History/Rom_rio de Souza Faria 29.1.1966.his
+7f2e316095e95d0	8921	History/France.his
+78fd916f3c7807af	19164	History/Chelsea.his
+43f7bffeddd840a4	173424	History/uefa_Trophy.hsr
+1f8dddd2baff0816	173424	History/fl_90Everton.hsr
+602be6413689094	173424	History/wc_94ItalyBulgaria1.hsr
+ecc2ee9bede5c8d8	173424	History/wc_trophy.hsr
+91e04550e4f5dc4a	173424	History/fl_Preston1888.hsr
+8db5e1f04d534db0	173424	History/cs_61DiStefano.hsr
+4b01ed7d6d39f948	1460	History/Ivor Allchurch 16.10.1929.his
+a1f5bea1055ba44c	173424	History/fl_71ArsenalSpurs.hsr
+adc67129d63fa586	173424	History/wc_78Arg2Neth1.hsr
+6f13b0cecf18e1a8	3801	History/Israel.his
+119b6670c2900621	173424	History/fac_TrophyOrig.hsr
+9ff01ea5ca3fd5d0	2601	History/Costa Rica.his
+e4918fbb7592c09f	1657	History/Paulo Rossi 23.9.1956.his
+6a436946f5f5d8e9	1717	History/Haiti.his
+eb27f55f5310f29e	1947	History/Paul McGrath 4.12.1959.his
+e5e983383bf74c24	173424	History/cs_BruggesLiv1.hsr
+87f39497dc532cf7	1492	History/Johnny Haynes.his
+9477d5e6a64cc026	173424	History/fl_9192Liverpool.hsr
+4c6bdf4eb0a19940	173424	History/wc_94BaresiBrazil1.hsr
+303f954aad890c52	173424	History/wc_90CamColombia1.hsr
+32a2a8c81a05787f	2051	History/World Club Cup.his
+5f15b938bb6ba1be	1262	History/Raymond Kopa 13.10.1931.his
+615e7aa944d1b831	1494	History/Emilio Butragueno 22.7.1963.his
+de7f1c11374ecb41	1509	History/Gerd Muller 3.11.1945.his
+ea49fb34981bd9fc	173424	History/fl_81ManCity.hsr
+fb7971caf8c48c1f	441	Seasons/real_player_nations.tsv
+d9b6d2a7df0a77c3	10484640	Seasons/September 2009.zip
+16ed4743d2d8620f	11883548	Seasons/September 2008.zip
+f753b71a1b3bdb56	12283744	Seasons/November 2007.zip
+c95f49ebcaed45c	1628135	Seasons/clubs.tsv
+94e6a802f8a92641	4761555	Seasons/rules.tsv
+a63dd220074ae5bf	13020492	Seasons/October 2017.zip
+e5e01f22b4650e81	12489176	Seasons/October 2003.zip
+c28f1c7783eb5df1	11697142	Seasons/Summer 2002.zip
+a2ca2a99b8b0e0d5	17578981	Seasons/December 2025.zip
+a77e1ade8dff2654	55285	Seasons/real_player_clubs.tsv
+31944e396fae4bf9	12146456	Seasons/October 2016.zip
+379985110376a38f	11513839	Seasons/October 2014.zip
+9bdb12817cf00d37	11768804	Seasons/October 2015.zip
+25e01ed29a457af8	13074346	Seasons/Summer 2004.zip
+7f01373cdc62bf91	13281652	Seasons/Summer 2006.zip
+be18a51446fa32df	261848	Seasons/names.tsv
+bb431a9a67b1c596	16288412	Seasons/October 2022.zip
+f2ef6dbdec9d8af4	14966497	Seasons/October 2023.zip
+25cbd0a6fcf64d41	14895058	Seasons/October 2021.zip
+8498666cd878a60b	814301	Seasons/real_players.tsv
+540bad2c1c228496	108423	Seasons/club_records.tsv
+a43f27482a4b2e79	10818792	Seasons/September 2010 ODB.zip
+5fa4944c3c4b0f87	16338711	Seasons/October 2024.zip
+8ba5d05f0aee9b89	13144236	Seasons/October 2018.zip
+b1584164a078b72e	10868425	Seasons/September 2011 ODB.zip
+12ff3cf6868c9a0f	14613086	Seasons/October 2019.zip
+1d152db73488f4be	11150273	Seasons/Autumn 2013.zip
+3df7e048f0d631bd	17130494	Seasons/October 2026.zip
+ca732c5f41ea7ba	12807649	Seasons/September 2005.zip
+26165b73370eebf7	10941116	Seasons/September 2012.zip
+2f28266c788e5215	15670177	Seasons/November 2020.zip
+8df7d3d8235b8305	7192576	cm0102.exe
+53559c3e97c29380	203338	schema.json
+156f52a7ebaf7084	1482	Data-3.9.60/index.dat
+6ff1bdec930b9085	1188	Data-3.9.60/continent.dat
+a4ca4743491a4568	1621488	Data-3.9.60/hol.lng
+8ef81f81b8f6ceff	1621488	Data-3.9.60/ger.lng
+5b99d0e2cd1f953	4601118	Data-3.9.60/staff_history.dat
+2d4ab7f4cc3db07d	1621488	Data-3.9.60/dan.lng
+18ef6463b935ae4c	1972	Data-3.9.60/colour.dat
+aa214ef91c93916d	1621488	Data-3.9.60/eng.lng
+c6b14a4649092a28	553722	Data-3.9.60/stadium.dat
+9c58a10fea0ae4b0	54742	Data-3.9.60/staff_comp.dat
+dcad8dab0634b626	1621488	Data-3.9.60/ita.lng
+405d2060baf7c40f	303408	Data-3.9.60/city.dat
+71d6beaf7c45f2e1	3718	Data-3.9.60/nation_comp_history.dat
+6ac7da86a6e1caf2	134332	Data-3.9.60/officials.dat
+57556e7d1757d82c	41730	Data-3.9.60/club_comp.dat
+c7927b8189962b2f	1621488	Data-3.9.60/fra.lng
+11699003c853867e	1621488	Data-3.9.60/por.lng
+59032d948c694c49	61770	Data-3.9.60/nation.dat
+5cb6205526600130	509580	Data-3.9.60/common_names.dat
+fe430198ada8f9e5	4940280	Data-3.9.60/second_names.dat
+1a1a2c8e27b470d4	6146980	Data-3.9.60/club.dat
+e61dcb9a3922f39c	247506	Data-3.9.60/nat_club.dat
+b1142ecfa02e7aef	187044	Data-3.9.60/club_comp_history.dat
+da7fd28393cc0b41	1621488	Data-3.9.60/esp.lng
+2194166443c0ae54	30150534	Data-3.9.60/staff.dat
+238ac0cf755c1c34	2061780	Data-3.9.60/first_names.dat
+3420f6cba67b5c34	1621488	Data-3.9.60/swe.lng
+f1c6b44db2d52cc1	1621488	Data-3.9.60/nor.lng
+722cb235ba8228cf	115884	Data-3.9.60/staff_comp_history.dat
+b698167ffb78faf	2033	Data-3.9.60/nation_comp.dat
+3d51b595ab13acb8	1428	Data/532_v4.pct
+753a40d59f576091	1482	Data/index.dat
+9745f9b066d49d75	1476	Data/451_norway.pct
+5f72f40d1f15c3c8	17508	Data/large.t2k
+5176a5dfcb274070	1428	Data/424_default.pct
+78d8f3412cc9aa0e	540848	Data/logo.rgn
+1717334c59748eaa	1188	Data/continent.dat
+a7cd0c919445844a	1428	Data/532_v5.pct
+fa884c27a4f040d3	231916	Data/eidos.rgn
+566c5a5ba6858d08	1428	Data/532_v7.pct
+251c182a10b4be70	1428	Data/sweeper_default.pct
+13632695847377f5	1993486	Data/hol.lng
+d4a5ff24630873f4	960048	Data/si.rgn
+c470ee3cd3771729	4552	Data/symbol.ttf
+9f92a848ed593d2	363098	Data/events_eng.cfg
+468a3db60e7b8e21	204672142	Data/language.ldb
+aa3d7b6c36ca8bb	1428	Data/532_v6.pct
+6a7d9644d62b7aac	1428	Data/532_v2.pct
+f68406fde013eb66	1432	Data/442_wide.pct
+738e559f26c823a7	1993486	Data/ger.lng
+e6415a9a9809afcc	403991	Data/events_ita.cfg
+3f11b31f492241cc	1428	Data/532_v3.pct
+61a3da34df214471	6559382	Data/staff_history.dat
+a218732444615d5e	1993486	Data/dan.lng
+566e83f9531839c6	1428	Data/532_v1.pct
+1635dbdf4644a6f4	22416	Data/small.t2k
+91e26de26590a4ca	4176	Data/euro.cfg
+2f8ef480e9469943	1428	Data/451_default.pct
+838bfc06bacc2c0e	1476	Data/451_defensive.pct
+988ad124973a5d9e	1476	Data/442_defensive_default.pct
+6c199632ced18425	1428	Data/sweeper_v1.pct
+89dd071e90aa73d5	1428	Data/352_attacking_default.pct
+4d291f351bb47f98	108048	Data/game.mbr
+ac185262ea450150	1972	Data/colour.dat
+4af422a95a5ca66c	1993486	Data/eng.lng
+150ca6f0349cbfac	1428	Data/424_v1.pct
+88b004e733fc9245	695526	Data/stadium.dat
+358ae72392a75c1a	54843	Data/staff_comp.dat
+62101296ca26ce06	366301	Data/events_ger.cfg
+1d174cd849c9d60	1476	Data/442_attacking_default.pct
+40c03a8d491e9001	1428	Data/352_defensive_default.pct
+57f4b7c492f2331a	1993486	Data/ita.lng
+14a9784c3e29e8c2	1476	Data/442_default.pct
+fe0f6f5d7c9a18d9	374192	Data/city.dat
+67ead79ac9e5f296	7098	Data/nation_comp_history.dat
+60cffd7c45244264	373490	Data/events_dan.cfg
+ca509812ccca5784	1428	Data/442_v8.pct
+c82669188ebe4473	960048	Data/default_pic.rgn
+c924db9620919d09	1428	Data/4312_v1.pct
+38620dae90508ceb	1428	Data/352_default.pct
+5221719b5fab4a68	40605	Data/arial_18.fnt
+c6c2e7dca05a6d9	26671	Data/weather.cfg
+8526707f01c56d3a	1476	Data/532_default.pct
+e30b25989953f345	196381	Data/officials.dat
+8b027879f69754f1	46331	Data/club_comp.dat
+976a13fda84f8af7	26961	Data/arial_14.fnt
+d0f2a594f43dc7c	1993486	Data/fra.lng
+ce3f5b9e5415280a	78558	Data/trade_cond_28_bold.fnt
+aa5b93d666550f88	32964	Data/arial_16.fnt
+f4223a4d874f0df3	1476	Data/343_defensive.pct
+d9668e3dfd8484b8	1993486	Data/por.lng
+4597cc822e53bb19	1428	Data/442_v4.pct
+78ead307edb81d96	1428	Data/41212_default.pct
+9c7f90fcea4d51b1	7137	Data/fancluburls.txt
+f0fb7eabbec4503c	15875	Data/pundit.cfg
+8aff1fa89d6de0ba	1428	Data/442_v1.pct
+240c1f8cd4b985ec	1428	Data/442_push.pct
+3de67ad11437f207	373216	Data/events_swe.cfg
+c3a3905007a9617e	1428	Data/442_diamond_default.pct
+1f082fc99438985	61770	Data/nation.dat
+999f7543177ae5eb	361722	Data/events_nor.cfg
+1635dbdf4644a6f4	22416	Data/medium.t2k
+7d16da98f638b265	960048	Data/kio.rgn
+2a8497f0c21633dc	795360	Data/common_names.dat
+80ee03d4097a0df5	6263700	Data/second_names.dat
+42ee52f113a22912	540848	Data/bosman_logo.rgn
+ca97e0c6fb447dc1	1432	Data/4132.pct
+4cc8c2414ca44dc7	17070	Data/arial_narrow_11.fnt
+defcb7fa4d373269	1476	Data/532_attacking_default.pct
+b69ce72ca72a0ed4	7677334	Data/club.dat
+14e833224c10871e	13728	Data/arial_narrow_10.fnt
+e619a067dd1ed31f	386526	Data/events_fra.cfg
+49c72f54cd7b6bd2	247506	Data/nat_club.dat
+143a465d904567ac	1428	Data/433_default.pct
+69f3d01b735f5b9a	279916	Data/club_comp_history.dat
+7ec05f958947344	1432	Data/442_v10.pct
+369ea9ab71411233	960048	Data/savechip.rgn
+457328e6236762c2	19968	Data/Cpuinf32.dll
+4d291f351bb47f98	108048	Data/match.mbr
+1469f169283fa5b7	369290	Data/events_por.cfg
+42fe6a976026eff1	1993486	Data/esp.lng
+90c8e2d1a925c791	38469344	Data/staff.dat
+d20fc56806b2d2be	386441	Data/events_spa.cfg
+53dd6e1bfda0316a	60645	Data/trade_cond_24_bold.fnt
+29d051c71fb219a4	1476	Data/343_default.pct
+5cb2da7f56fc2321	1476	Data/532_defensive_default.pct
+96054af217e8ebfc	1428	Data/352_v2.pct
+a1c5c74e2f7e885a	2656860	Data/first_names.dat
+3f248055a25bb608	1993486	Data/swe.lng
+5b60a631d40a25b8	1993486	Data/nor.lng
+dcd601ad4c3fcc59	21151	Data/player_setup.cfg
+9d4c64cd3408bcef	1428	Data/defensive_counter.pct
+d420cecc8cc18f47	384385	Data/events_ned.cfg
+fd4a2890fb9876df	151322	Data/staff_comp_history.dat
+955936335599a6d2	1428	Data/352_v1.pct
+7ee7e7c7d37ae295	1428	Data/532_v9.pct
+6a2916c5bceb8ae	2033	Data/nation_comp.dat
+472e55040895157e	12413	Editor/WhatsNew.txt
+9efed0e2ec1effa6	2598912	Editor/cm0102ed.exe
+a9b18fc44a7f06c7	627	Editor/cm0102ed.exe.manifest
+99e39786f7b566f8	40448	Editor/ZipSFX.bin
+93d25620f90dd6b9	1167	Editor/cm0102ed.CNT
+3915bc1de1060a6c	132096	Editor/ZipDll.dll
+79e79d29445faf3f	5662	Editor/faq.txt
+403ea39d5c3b301	10850	Editor/CM0102ED.GID
+68f2eaeb083c4fc6	833	Editor/faq_usage.txt
+5f54d208017589c1	72688	Editor/Cm0102ed.hlp
+a574675a85e879f4	1609	Editor/faq_technical.txt
+81602bde41548ded	327	piced.his

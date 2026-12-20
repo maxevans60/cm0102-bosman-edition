@@ -4887,6 +4887,16 @@
    "status": "fixed",
    "summary": "Fixed before release: changing the save folder could make old saves, tactics or databases look gone.",
    "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-20",
+   "id": "F562",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed: a Windows update or uninstall deleted files that players had put into the game folder.",
+   "version": "0.1.0"
   }
  ],
  "fixed_per_release": [
@@ -4983,7 +4993,7 @@
    "release": "0.8.10"
   },
   {
-   "fixed": 14,
+   "fixed": 15,
    "release": "0.8.12"
   },
   {
@@ -5436,11 +5446,11 @@
   }
  ],
  "totals": {
-  "fixed": 396,
-  "found": 411,
+  "fixed": 397,
+  "found": 412,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0
  },
- "updated": "2026-12-19"
+ "updated": "2026-12-20"
 }
