@@ -887,6 +887,7 @@ uint32_t rt_hearing_days(uint32_t days);
 uint32_t rt_euro_mark(uint32_t staff, uint32_t fixture, uint32_t mark);
 /* The loan rule options (0.8.0 slice 27, win/rule_loans.c, tools/recomp/rule_loans.py). */
 uint32_t rt_loan_rule(uint32_t id);          /* 1 when the rule option is on */
+uint32_t rt_squad_picking(void);            /* 1 while the squad screen draws a Premier League list */
 uint32_t rt_loan_limit(uint32_t original);   /* the most loans, the original's number or more */
 void rt_loan_message(uint32_t text, uint32_t original);
 uint32_t rt_loan_offer_permit(uint32_t needs);

@@ -62,6 +62,9 @@ INSNS = {
     0x7F6580: ("jge 0x7f65aa", "if (!cc_l(F) && !rt_loan_rule(23u)) goto L_7f65aa;"),
     0x4758E4: ("jne 0x47590d", "if (!cc_e(F) && !rt_loan_rule(25u)) goto L_47590d;"),
     0x85AB9F: ("jne 0x85abe3", "if (!cc_e(F) && !rt_ai_loan_euro(eax)) goto L_85abe3;"),
+    # The squad screen hides players on loan and of contract type 5 from a European list (0x4758c2). The Premier
+    # League list on the same screen shows them: they need places (season_squads.c).
+    0x4758C7: ("jne 0x475915", "if (!cc_e(F) || rt_squad_picking()) goto L_475915;"),
     0x4D0B33: ("cmp byte ptr [esi + 0x6d], 0x10",
                "rt_loan_end_mark(esi); t0 = R8(esi + 0x6du); SETF(K_SUB | SZ1, t0, 0x10u, (t0 - 0x10u) & 0xffu, 0);"),
 }

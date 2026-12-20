@@ -17,7 +17,7 @@ The original's European registration screen (opened by 0x4752b0, built by 0x4755
 ## Decisions
 - Registration points do not change: 1 July and the last day of each transfer window.
 - The game's list holds until the manager submits. A submitted list is locked until the next point.
-- The screen shows each player who needs a place as In or Out. Under-21 players and players out on loan get no button.
+- The screen shows each player who needs a place as In or Out. A home-grown player shows In HG or HG. Under-21 players and players out on loan get no button. Players on loan to the club are shown.
 - A change that breaks a limit is taken back and a box says which limit. Limits: 25, at most 17 not home-grown; in Europe the home-grown and club-trained minimums.
 - Clear takes all players out. Auto picks a list inside the limits.
 - Computer clubs are unchanged.

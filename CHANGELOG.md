@@ -5,7 +5,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 ## 0.8.13 (pre-release)
 
 - You choose your Premier League squad. When the list is made, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).
-- The squad screen, for the Premier League and for Europe, marks home-grown players with HG and refuses a player who breaks the home-grown limit.
+- The squad screen, for the Premier League and for Europe, shows HG on home-grown players and refuses a player who breaks the home-grown limit.
 
 ## 0.8.12 (pre-release)
 
