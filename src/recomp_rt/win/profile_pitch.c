@@ -1,7 +1,7 @@
 /* The pitch on the player profile (option position_fit, issue 251): at the right of the attribute table, which
- * gets narrower for it, an upright pitch with a dot for each position and side (pitch_layout.h). A dot is green or
- * yellow by the rating of picker_position_ratings and has its name under it; a position that the player cannot take
- * has a faint dot and no name. Screen only: nothing here writes game data (Q152).
+ * gets narrower for it, an upright pitch with a dot for each position and side (pitch_layout.h). A dot is green,
+ * light green or yellow by the rating of picker_position_ratings; a position that the player cannot take has a grey
+ * dot and a grey name. Each dot has its name under it. Screen only: nothing here writes game data (Q152).
  *
  * The pitch is one empty widget; the runtime draws the grass and the dots on the game's draw surface after the game
  * draws it, as the stars of Best XI. The names are widgets of the game, made after it. */
@@ -13,6 +13,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define SCREENS 0xb74450u
 #define TOP_NODE (SCREENS + 0x7e4u)
@@ -24,8 +25,14 @@
 #define NO_DRAW 0xbf5298u
 #define DRAW_SURFACE 0xaebde4u
 #define PALE 0xae3184u
+#define GREY 0xae317eu              /* the grey of the game's texts */
+#define TURF 0x01c0u                /* layout C (0.8.13): a dark pitch with faint lines */
+#define TURF_STRIPE 0x0200u
+#define TURF_LINE 0x1b43u
 #define GREEN 0x37E6u
+#define LIGHT_GREEN 0xa6ccu
 #define YELLOW 0xFFE0u
+#define NO_FIT 0x4a49u
 #define TEXT_SIZE 8u
 
 static struct {
@@ -47,7 +54,20 @@ int profile_pitch_area(int y1, int x2, int y2)
     return pitch.narrowed ? x2 - PITCH_PANEL : x2;
 }
 
-int profile_pitch_table_x(int x) { return pitch.narrowed ? pitch_table_x(x) : x; }
+int profile_pitch_loan_x(int x) { return pitch.narrowed ? x - THIRD_LEFT + THIRD_LEFT_NARROW : x; }
+
+int profile_pitch_loan_right(int x) { return pitch.narrowed ? x - PITCH_PANEL : x; }
+
+uint32_t profile_pitch_weights(void)
+{
+    static uint32_t at;
+    if (!pitch.narrowed) return 0;
+    if (!at) {
+        at = win_static_alloc(sizeof pitch_weights);
+        memcpy(g_mem + at, pitch_weights, sizeof pitch_weights);
+    }
+    return at;
+}
 
 static uint32_t display(void)
 {
@@ -80,11 +100,10 @@ void profile_pitch_build(uint32_t staff)
     int log = getenv("RECOMP_COLOUR_LOG") != NULL;
     if (log) fprintf(stderr, "recomp: position fit pitch %d %d %d %d\n", x1, y1, x2, y2);
     for (int i = 0; i < PITCH_SPOTS; i++) {
-        if (!pitch_class(pitch.shown[i])) continue;
         int x, y;
         pitch_dot(&pitch_spots[i], x1, y1, x2, y2, &x, &y);
-        item(x - 21, y + 6, x + 21, y + 19, rd16(g_mem, PALE), pitch_spots[i].name);
-        if (log) fprintf(stderr, "recomp: position fit dot %s rating %d class %d\n", pitch_spots[i].name,
+        item(x - 24, y + 6, x + 24, y + 19, rd16(g_mem, pitch_class(pitch.shown[i]) ? PALE : GREY), pitch_spots[i].name);
+        if (log && pitch_class(pitch.shown[i])) fprintf(stderr, "recomp: position fit dot %s rating %d class %d\n", pitch_spots[i].name,
                          pitch.shown[i], pitch_class(pitch.shown[i]));
     }
 }
@@ -116,15 +135,13 @@ void profile_pitch_widget_drawn(uint32_t w)
                     (int)rd32(g_mem, surface + 8), (int)rd32(g_mem, surface + 0xc)};
     int x1 = (int32_t)pitch.box[0], y1 = (int32_t)pitch.box[1];
     int x2 = (int32_t)pitch.box[2], y2 = (int32_t)pitch.box[3];
-    draw_pitch(&t, x1, y1, x2, y2);
-    int r = (x2 - x1) / 24;
+    draw_pitch_coloured(&t, x1, y1, x2, y2, TURF, TURF_STRIPE, TURF_LINE);
+    int r = (x2 - x1) / 30;
     for (int i = 0; i < PITCH_SPOTS; i++) {
         int x, y, c = pitch_class(pitch.shown[i]);
         pitch_dot(&pitch_spots[i], x1, y1, x2, y2, &x, &y);
-        if (!c) dot(&t, x, y, r - 2, 0xffffu, 90);
-        else {
-            dot(&t, x, y, r + 1, 0x0000u, 256);
-            dot(&t, x, y, r, c == 2 ? GREEN : YELLOW, 256);
-        }
+        static const uint16_t colours[4] = {NO_FIT, YELLOW, LIGHT_GREEN, GREEN};
+        dot(&t, x, y, r + 1, 0x0000u, 256);
+        dot(&t, x, y, r, colours[c], 256);
     }
 }

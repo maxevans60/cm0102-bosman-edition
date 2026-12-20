@@ -96,20 +96,21 @@ int main(void)
     CHECK(!pitch_able(r, 0x4 | 0x800) && !pitch_able(r, 0x1) && !pitch_able(r, 0x2));
     ratings(r, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
     CHECK(pitch_able(r, 0x1) && !pitch_able(r, 0x40 | 0x100));
-    CHECK(pitch_class(0) == 0 && pitch_class(1) == 1 && pitch_class(12) == 1 && pitch_class(13) == 2);
-    CHECK(pitch_class(20) == 2);
+    CHECK(pitch_class(0) == 0 && pitch_class(1) == 1 && pitch_class(10) == 1 && pitch_class(11) == 2);
+    CHECK(pitch_class(14) == 2 && pitch_class(15) == 3 && pitch_class(20) == 3);
     for (int i = 0; i < PITCH_SPOTS; i++) {
         int x, y;
-        pitch_dot(&pitch_spots[i], 650, 160, 778, 379, &x, &y);
-        CHECK(x - 21 >= 650 && x + 21 <= 778 && y > 160 && y + 19 <= 379);    /* the name stays on the pitch */
+        pitch_dot(&pitch_spots[i], 616, 160, 778, 379, &x, &y);
+        CHECK(x - 24 >= 616 && x + 24 <= 778 && y > 160 && y + 19 <= 379);    /* the name stays on the pitch */
         for (int j = 0; j < i; j++) {
             int x2, y2;
-            pitch_dot(&pitch_spots[j], 650, 160, 778, 379, &x2, &y2);
+            pitch_dot(&pitch_spots[j], 616, 160, 778, 379, &x2, &y2);
             CHECK(x != x2 || y != y2);
         }
     }
-    CHECK(pitch_table_x(TABLE_LEFT) == TABLE_LEFT);
-    CHECK(pitch_table_x(TABLE_RIGHT) == TABLE_RIGHT - PITCH_PANEL);
+    int width = 0;
+    for (int i = 0; i < 6; i++) width += pitch_weights[i];
+    CHECK(width == TABLE_RIGHT - TABLE_LEFT - PITCH_PANEL);
 
     if (failures) return 1;
     printf("positions: ok\n");

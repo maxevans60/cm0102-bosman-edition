@@ -231,10 +231,10 @@ uint32_t rt_groups_last_value_column(void) { return 2u * (uint32_t)groups.column
 uint32_t rt_groups_area_columns(void) { return 2u * (uint32_t)groups.columns; }
 uint32_t rt_groups_loan_x(uint32_t x)
 {
-    return (uint32_t)profile_pitch_table_x((int)(groups.columns > GROUP_COLUMNS ? x - LOAN_X + LOAN_X_FOUR : x));
+    return (uint32_t)profile_pitch_loan_x((int)(groups.columns > GROUP_COLUMNS ? x - LOAN_X + LOAN_X_FOUR : x));
 }
 
-uint32_t rt_groups_loan_right(uint32_t x) { return (uint32_t)profile_pitch_table_x((int)x); }
+uint32_t rt_groups_loan_right(uint32_t x) { return (uint32_t)profile_pitch_loan_right((int)x); }
 
 /* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
  * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). Arguments of the area
@@ -245,6 +245,8 @@ void groups_area_before(void)
     /* position_fit: the table gives its right side to the pitch (profile_pitch.c). */
     wr32(g_mem, cpu.esp + 4 + 4 * 2,
          (uint32_t)profile_pitch_area((int)rt_arg(1), (int)rt_arg(2), (int)rt_arg(3)));
+    uint32_t narrow = profile_pitch_weights();
+    if (narrow) wr32(g_mem, cpu.esp + 4 + 4 * 5, narrow);
     groups.widened = own_table();
     if (groups.widened && (int)(rt_arg(6) & 0xff) < GROUP_ROWS) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)GROUP_ROWS);
     /* hidden_attributes = column: 8 columns, names five parts wide and values two (the original: 3 and 2), so the
