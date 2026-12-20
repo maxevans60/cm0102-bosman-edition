@@ -61,4 +61,11 @@ typedef struct {
  * home-grown and max_not_club that are not club-trained. It sorts m into that order. */
 void squad_list(SquadMan *m, int n, int max_list, int max_other, int max_not_club);
 
+/* What a hand-chosen list holds: players in it, those not home-grown, those not club-trained. */
+typedef struct { int in, other, not_club; } SquadCount;
+
+/* 1 when the list after a change breaks a limit that it broke less, or not at all, before it. A list that is already
+ * over a limit can still lose players. */
+int squad_over_limit(SquadCount before, SquadCount after, int max_list, int max_other, int max_not_club);
+
 #endif
