@@ -2,11 +2,15 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
-## 0.8.13 (unreleased)
+## 0.8.13 (pre-release)
 
-- Scout Squad and Scout These showed an error box (`scout_manager..cpp 1643`) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons.
-- The option Real new players is now called Real regens. The `settings.txt` line stays `real_new_players`.
+You choose your Premier League squad, Position fit is a pitch on the player profile, and two faults are dealt with.
+
+- You choose your Premier League squad. When the list is made, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).
+- The squad screen, for the Premier League and for Europe, shows HG on home-grown players and refuses a player who breaks the home-grown limit.
 - Position fit (`position_fit`) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, `hidden_attributes = column` shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).
+- The option Real new players is now called Real regens. The `settings.txt` line stays `real_new_players`.
+- Scout Squad and Scout These showed an error box (`scout_manager..cpp 1643`) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons.
 
 ## 0.8.12 (pre-release)
 

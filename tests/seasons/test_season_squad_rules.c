@@ -81,6 +81,15 @@ int main(void)
     CHECK(squad_window_open(w, 2, 1, 15, 0) && !squad_window_open(w, 2, 1, 15, 1));
     CHECK(!squad_window_open(w, 2, 3, 1, 0));
 
+    /* A hand-chosen list: a change may not break a limit more than before (limits 25, 17 and 25). */
+    SquadCount ok = {24, 17, 0};
+    CHECK(!squad_over_limit(ok, (SquadCount){25, 17, 0}, 25, 17, 25));
+    CHECK(squad_over_limit(ok, (SquadCount){25, 18, 0}, 25, 17, 25));
+    CHECK(squad_over_limit((SquadCount){25, 0, 0}, (SquadCount){26, 0, 0}, 25, 17, 25));
+    CHECK(squad_over_limit((SquadCount){20, 0, 21}, (SquadCount){21, 0, 22}, 25, 17, 21));
+    CHECK(!squad_over_limit((SquadCount){25, 19, 0}, (SquadCount){24, 18, 0}, 25, 17, 25));
+    CHECK(squad_over_limit((SquadCount){25, 19, 0}, (SquadCount){25, 20, 0}, 25, 17, 25));
+
     printf("season squad rules: %s\n", fails ? "FAIL" : "PASS");
     return fails != 0;
 }

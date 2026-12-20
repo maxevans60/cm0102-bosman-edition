@@ -412,27 +412,20 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-0812" aria-labelledby="news-0812-title">
+<section class="screen" id="news-0813" aria-labelledby="news-0813-title">
   <div class="inner">
-    <h2 class="bar" id="news-0812-title">New in <em>0.8.12</em></h2>
-    <p class="lead" data-in>This release adds ways to find players, new options and fixes. Version 0.8.12 came out in December 2026.</p>
+    <h2 class="bar" id="news-0813-title">New in <em>0.8.13</em></h2>
+    <p class="lead" data-in>You can now choose your Premier League squad, and Position fit is a pitch on the player profile. Version 0.8.13 came out in December 2026.</p>
     <div class="preview">
       <div class="release">
         <div class="panel" data-in>
           <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>On Player search, Filters has a More tab with Age from and Age to. With Ability on it also has Ability at least and Potential at least.</li>
-            <li>You can put shortlisted players in group A, B or C, and show one group at a time. The save keeps the groups.</li>
-            <li>Scout Squad and Scout These ask your scouts about many players at once.</li>
-            <li>A right-click on a player or staff name opens the profile with the Action menu open.</li>
-            <li>The player profile can rate the five best positions and sides of a player out of 5.</li>
-            <li>Two options hide news: national team call-ups of your players, and stories that link other clubs' players with your club.</li>
-            <li>With Real new players on, the profile of a real new player who joins from now on names the player he replaces. A <a href="real-new-players.html">page on this site</a> lists them all by season.</li>
-            <li>New rule options: reject low bids, no dividends, loan out loan-listed players on holiday, attributes above 20, and man of the match on the winning side. Each is off by default.</li>
-            <li>On the Graphics tab, match ratings with one decimal and a plain black background. Both are off by default.</li>
-            <li>A Maximum commentary speed, and attribute colours for staff and chairmen.</li>
-            <li>From 2004/05, Wimbledon are called Milton Keynes Dons.</li>
-            <li>Fixes: Restart Game goes back to the start screen, holiday loan requests follow Reject all offers again, and long competition histories keep their Back button.</li>
+            <li>You choose your Premier League squad. When the list is made, the news has a Respond button that opens the squad screen.</li>
+            <li>The squad screen, for the Premier League and for Europe, shows HG on home-grown players and refuses a player who breaks the home-grown limit.</li>
+            <li>Position fit now shows a pitch on the player profile, with a coloured dot for each position and side the player can take.</li>
+            <li>The option Real new players is now called Real regens.</li>
+            <li>Fix: Scout Squad and Scout These no longer show an error box when your manager has no club.</li>
           </ul>
         </div>
       </div>
@@ -636,6 +629,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.13</b> (December 2026): your choice of Premier League squad, Position fit on a pitch, and a fix for Scout Squad with no club.</li>
         <li><b>0.8.12</b> (December 2026): age and ability filters, shortlist groups, scouting many players at once, new options and fixes.</li>
         <li><b>0.8.11</b> (December 2026): an option so that managers keep a style that fits their club.</li>
         <li><b>0.8.10</b> (December 2026): the Brexit work permit rule for EU players already in the UK, fixtures for a league that missed its season change, Serbian, Montenegrin and Kosovan real new players, and a check for an empty league table row.</li>
@@ -667,6 +661,23 @@ b, strong { color: var(--ink); }
       </ul>
     </div>
       <div class="faq more notes" data-in>
+        <details id="news-0812"><summary>Version 0.8.12 in full</summary>
+          <p>This release adds ways to find players, new options and fixes. Version 0.8.12 came out in December 2026.</p>
+          <ul class="adds">
+            <li>On Player search, Filters has a More tab with Age from and Age to. With Ability on it also has Ability at least and Potential at least.</li>
+            <li>You can put shortlisted players in group A, B or C, and show one group at a time. The save keeps the groups.</li>
+            <li>Scout Squad and Scout These ask your scouts about many players at once.</li>
+            <li>A right-click on a player or staff name opens the profile with the Action menu open.</li>
+            <li>The player profile can rate the five best positions and sides of a player out of 5.</li>
+            <li>Two options hide news: national team call-ups of your players, and stories that link other clubs' players with your club.</li>
+            <li>With Real new players on, the profile of a real new player who joins from now on names the player he replaces. A <a href="real-new-players.html">page on this site</a> lists them all by season.</li>
+            <li>New rule options: reject low bids, no dividends, loan out loan-listed players on holiday, attributes above 20, and man of the match on the winning side. Each is off by default.</li>
+            <li>On the Graphics tab, match ratings with one decimal and a plain black background. Both are off by default.</li>
+            <li>A Maximum commentary speed, and attribute colours for staff and chairmen.</li>
+            <li>From 2004/05, Wimbledon are called Milton Keynes Dons.</li>
+            <li>Fixes: Restart Game goes back to the start screen, holiday loan requests follow Reject all offers again, and long competition histories keep their Back button.</li>
+          </ul>
+        </details>
         <details id="news-0811"><summary>Version 0.8.11 in full</summary>
           <p>This release adds one rule option for long games. Version 0.8.11 came out in December 2026.</p>
           <ul class="adds">
@@ -937,7 +948,7 @@ b, strong { color: var(--ink); }
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.12?</summary>
+      <details><summary>Which settings can I change in version 0.8.13?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. Each option, its default and what it does:</p>
         <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. Two rows can have a button in a running game on your own computer: Repair for Long game repair, and Turn on or Repair for the manager style option.</p>
         <!-- options:begin (made by options_doc from options.c and rules_list.h: build/options_doc --write site/index.html) -->

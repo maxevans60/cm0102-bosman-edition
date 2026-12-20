@@ -100,3 +100,9 @@ void squad_list(SquadMan *m, int n, int max_list, int max_other, int max_not_clu
         not_club += !m[i].club_trained;
     }
 }
+
+int squad_over_limit(SquadCount before, SquadCount after, int max_list, int max_other, int max_not_club)
+{
+    return (after.in > max_list && after.in > before.in) || (after.other > max_other && after.other > before.other) ||
+           (after.not_club > max_not_club && after.not_club > before.not_club);
+}

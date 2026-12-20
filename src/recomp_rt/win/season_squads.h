@@ -15,5 +15,7 @@ int season_squads_read(const char *host);           /* 1 read, 0 no part, -1 dam
 /* The news item of a list: 1 when the item is one; the text is then written. */
 int season_squads_is_news(uint32_t item);
 void season_squads_news(uint32_t item, uint32_t text, int full);
+/* NewsItem::get_action_button for an item with the "Respond" button: 1 when the label and handler are written. */
+int season_squads_button(uint32_t item, uint32_t manager, uint32_t label, uint32_t handler);
 
 #endif

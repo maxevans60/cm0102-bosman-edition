@@ -760,6 +760,12 @@ RT_WRAP(0077bc80, news_write_text)
 /* NewsItem::get_action_button, thiscall (manager, label, label size, handler): no button. */
 RT_WRAP(00782b70, news_action_button)
 {
+    uint32_t item = cpu.ecx, manager = rt_arg(0);
+    if (season_squads_button(item, manager, rt_arg(1), rt_arg(3))) {
+        /* 1: a button that the manager may leave. 2, as the European news has, holds Continue until answered. */
+        if (!rt_unwinding) rt_ret_stdcall(1, 4);
+        return;
+    }
     if (!our_item(cpu.ecx)) {
         o_00782b70();
         return;

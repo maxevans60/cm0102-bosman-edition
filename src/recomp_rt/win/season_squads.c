@@ -10,6 +10,9 @@
  *   "not registered", for a player with no place. It reads the list and the squad and writes nothing.
  * - A club never drops under SQUAD_MATCH_FLOOR fit players, or two fit goalkeepers: the best of those with no
  *   place then play too.
+ * - The human manager chooses the Premier League list on the original's European registration screen (see "The squad
+ *   screen" below), from the news item of a registration point. The game's list holds until the manager confirms.
+ *   The same screen refuses a change that breaks a home-grown limit, for UEFA too.
  * - UEFA: the original's list is the mark 2 at staff +0x6d (process_euro_registration 0x85a9b0), for players of 20
  *   or more (0x5832f9). A computer club's pick 0x85aae0 is changed so that home-grown players take the places that
  *   others may not; the list made from the marks holds a human's to the same limits.
@@ -86,6 +89,15 @@
 #define NEWS_MAGIC 0x4e534f42u          /* "BOSN" in slot 0, as the season news of season_change.c */
 #define NEWS_SQUAD 0x5153u              /* "SQ" in the high half of slot 2, where that news holds its part */
 #define NEWS_NAMES 40                   /* slots 0 to 4: magic, season, mark, club, count; the players after them */
+/* The item of a Premier League list with the "Respond" button. Slots 3 and 6 are the screen's: its confirm writes 1
+ * and a count there (0x47ad35..0x47ad76). Slots: magic, season, mark, submitted, club, registration point, the
+ * screen's, count; the players after them. */
+#define NEWS_PICK 0x5350u               /* "PS" */
+#define PICK_HEAD 8
+#define SLOT_SUBMITTED 1u               /* slot 3: the screen's confirm wrote this */
+#define SLOT_AFTER 2u                   /* slot 3: the item was sent after the list was submitted: no button */
+#define REG_CHOSEN 1u                   /* the manager confirmed this list */
+#define REG_OFFERED 2u                  /* the news with the button went out for this list */
 #define NATION_COUNT 0xae2350u
 #define C_NATION 0x53u
 #define C_DIVISION 0x57u
@@ -137,7 +149,7 @@ static Career careers[CAREERS];
 typedef struct {
     uint32_t club;                  /* club id */
     uint32_t key;                   /* the registration point of a Premier League list; a UEFA list's season */
-    uint8_t europe, told, n;
+    uint8_t europe, told, n, flags;
     uint64_t listed;
     uint32_t who[SLOTS];            /* staff ids */
 } Reg;
@@ -149,6 +161,19 @@ static uint32_t count_cell;
 static int inside_list;                 /* the check below asks the original's eligibility only */
 static int league_refusal;              /* 1: the last "not registered" was for the Premier League */
 
+/* The Premier League screen: the marks of the manager's choice, which stand at staff +0x6d only while the original's
+ * screen code runs. One for each manager: each has a screen stack of his own. */
+typedef struct {
+    uint32_t news, club;            /* the news id and the club of the open screen; 0: none */
+    int n;
+    uint32_t who[SLOTS];
+    uint8_t mark[SLOTS], uefa[SLOTS];
+} SquadScreen;
+static SquadScreen picks[MANAGERS];
+static SquadScreen *pick = picks;              /* that of the screen whose code runs */
+static int picking;                     /* 1 while the screen code runs with the Premier League marks */
+static int euro_screen;                 /* 1 while it runs for a European list */
+
 void season_squads_reset(void)
 {
     memset(careers, 0, sizeof careers);
@@ -158,6 +183,10 @@ void season_squads_reset(void)
     count_cell = 0;
     inside_list = 0;
     league_refusal = 0;
+    memset(picks, 0, sizeof picks);
+    pick = picks;
+    picking = 0;
+    euro_screen = 0;
 }
 
 static Reg *reg_of(uint32_t club_id, int europe)
@@ -384,21 +413,28 @@ static int tell(const Reg *r, uint32_t club)
     int season = date_season();
     static uint32_t item;
     if (!item) item = win_static_alloc(NEWS_ITEM_ROOM);
-    uint32_t store = rd32(g_mem, NEWS_STORE), slot[5 + NEWS_NAMES];
+    uint32_t store = rd32(g_mem, NEWS_STORE), slot[PICK_HEAD + NEWS_NAMES];
     uint32_t staff = rd32(g_mem, STAFF_PTR), count = rd32(g_mem, STAFF_COUNT), manager = 0;
     for (uint32_t i = 0; readable(staff) && count >= MANAGERS && i < MANAGERS && !manager; i++) {
         uint32_t s = staff + (count - MANAGERS + i) * STAFF_SIZE;
         if (rd8(g_mem, s + S_ACTIVE) == 1 && rd32(g_mem, s + S_CLUB) == club) manager = s;
     }
     if (!readable(store) || !manager) return 0;
-    int n = 0;
+    int n = 0, head = r->europe ? 5 : PICK_HEAD;
     for (int i = 0; i < r->n && n < NEWS_NAMES; i++)
-        if (!(r->listed >> i & 1)) slot[5 + n++] = r->who[i];
-    slot[0] = NEWS_MAGIC, slot[1] = (uint32_t)season, slot[2] = NEWS_SQUAD << 16 | r->europe;
-    slot[3] = r->club, slot[4] = (uint32_t)n;
+        if (!(r->listed >> i & 1)) slot[head + n++] = r->who[i];
+    slot[0] = NEWS_MAGIC, slot[1] = (uint32_t)season;
+    if (r->europe) {
+        slot[2] = NEWS_SQUAD << 16 | r->europe;
+        slot[3] = r->club, slot[4] = (uint32_t)n;
+    } else {
+        slot[2] = NEWS_PICK << 16;
+        slot[3] = r->flags & REG_CHOSEN ? SLOT_AFTER : 0, slot[4] = r->club;
+        slot[5] = r->key, slot[6] = 0, slot[7] = (uint32_t)n;
+    }
     uint32_t a[2] = {NEWS_TYPE, 0};
     call_this(NEWS_ITEM_NEW, item, 2, a);
-    for (int k = 0; k < 5 + n && !rt_unwinding; k++) {
+    for (int k = 0; k < head + n && !rt_unwinding; k++) {
         uint32_t b[2] = {(uint32_t)k, slot[k]};
         call_this(NEWS_SET_SLOT, item, 2, b);
     }
@@ -445,7 +481,7 @@ static void make_list(uint32_t club, int europe, int season, uint32_t key)
         if (reg_count >= REGS) return;
         old = &regs[reg_count++];
     }
-    *old = (Reg){id, key, (uint8_t)europe, 0, (uint8_t)n, 0, {0}};
+    *old = (Reg){id, key, (uint8_t)europe, 0, (uint8_t)n, 0, 0, {0}};
     int home = 0, listed = 0;
     for (int i = 0; i < n; i++) {
         old->who[i] = rd32(g_mem, who[m[i].id] + S_ID);
@@ -563,11 +599,12 @@ void season_squads_day(void)
             make_list(club, 1, season, (uint32_t)season);
         for (int e = 0; e < 2 && !rt_unwinding; e++) {
             r = reg_of((uint32_t)c, e);
-            if (!r || r->told) continue;
+            if (!r || (r->told && (e || (r->flags & (REG_OFFERED | REG_CHOSEN))))) continue;
             int out = 0;
             for (int i = 0; i < r->n; i++) out += !(r->listed >> i & 1);
             if (!out || !human(club)) continue;
             r->told = (uint8_t)tell(r, club);
+            if (!e && r->told) r->flags |= REG_OFFERED;
         }
     }
     if (!rt_unwinding) cpu = saved;
@@ -575,10 +612,18 @@ void season_squads_day(void)
 
 /* ---- The news text ---- */
 
+#define SLOT(item, k) rd32(g_mem, (item) + 5u + 4u * (uint32_t)(k))
+
+static int is_pick(uint32_t item)
+{
+    return readable(item) && rd32(g_mem, item) == NEWS_TYPE && SLOT(item, 0) == NEWS_MAGIC &&
+           SLOT(item, 2) >> 16 == NEWS_PICK;
+}
+
 int season_squads_is_news(uint32_t item)
 {
-    return readable(item) && rd32(g_mem, item) == NEWS_TYPE && rd32(g_mem, item + 5) == NEWS_MAGIC &&
-           rd32(g_mem, item + 13) >> 16 == NEWS_SQUAD;
+    return is_pick(item) || (readable(item) && rd32(g_mem, item) == NEWS_TYPE && SLOT(item, 0) == NEWS_MAGIC &&
+                             SLOT(item, 2) >> 16 == NEWS_SQUAD);
 }
 
 static void player_name(uint32_t id, char *out, size_t size)
@@ -597,23 +642,37 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
 {
     static uint32_t buf;
     if (!buf) buf = win_static_alloc(NEWS_TEXT);
-    int season = (int)rd32(g_mem, item + 9), europe = rd32(g_mem, item + 13) & 1, n = (int)rd32(g_mem, item + 21);
-    uint32_t club = club_by_id((int32_t)rd32(g_mem, item + 17));
+    int chosen_item = is_pick(item), head = chosen_item ? PICK_HEAD : 5;
+    int season = (int)SLOT(item, 1), europe = SLOT(item, 2) & 1, n = (int)SLOT(item, head - 1);
+    uint32_t club = club_by_id((int32_t)SLOT(item, chosen_item ? 4 : 3));
     char t[NEWS_TEXT];
     int at;
     if (!full)
         at = snprintf(t, sizeof t, "%.40s: players not registered for %s", club ? win_str(club + 4) : "",
                       europe ? "Europe" : "the Premier League");
+    else if (chosen_item && SLOT(item, 3) == SLOT_SUBMITTED)
+        at = snprintf(t, sizeof t, "You have submitted the Premier League squad list of %d/%02d. It holds until the "
+                      "list is made again, when the next transfer window closes.\n", season, (season + 1) % 100);
     else {
         at = snprintf(t, sizeof t, "These players have no place in the %s squad list of %d/%02d and cannot be "
                       "picked for those matches%s:\n\n", europe ? "UEFA" : "Premier League", season,
                       (season + 1) % 100, europe ? "" : " until the list is made again, when the next transfer "
                       "window closes");
-        for (int i = 0; i < n && i < NEWS_NAMES && at < (int)sizeof t - 100; i++) {
+        for (int i = 0; i < n && i < NEWS_NAMES && at < (int)sizeof t - 300; i++) {
             char name[80];
-            player_name(rd32(g_mem, item + 25 + 4u * (uint32_t)i), name, sizeof name);
-            at += snprintf(t + at, sizeof t - (size_t)at, "%s\n", name);
+            uint32_t id = SLOT(item, head + i);
+            player_name(id, name, sizeof name);
+            int hg = 0, trained = 0;
+            if (club && !europe && id < rd32(g_mem, STAFF_COUNT)) {
+                career_of(rd32(g_mem, STAFF_PTR) + id * STAFF_SIZE, club, 0, season, &hg, &trained);
+                if (rt_unwinding) return;
+            }
+            at += snprintf(t + at, sizeof t - (size_t)at, "%s%s\n", name, hg ? " (home-grown)" : "");
         }
+        const Reg *r = chosen_item && !SLOT(item, 3) ? reg_of(SLOT(item, 4), 0) : NULL;
+        if (r && !(r->flags & REG_CHOSEN) && r->key == SLOT(item, 5))   /* as open_choice: Respond is still there */
+            at += snprintf(t + at, sizeof t - (size_t)at, "\nPress Respond to choose the squad yourself. The list "
+                           "above holds until you submit yours.\n");
     }
     win_put_str(buf, t, NEWS_TEXT);
     Cpu saved = cpu;
@@ -649,7 +708,7 @@ int season_squads_write(const char *host)
         const Reg *r = &regs[i];
         put32(p, r->club);
         put32(p + 4, r->key);
-        put32(p + 8, (uint32_t)r->europe | (uint32_t)r->told << 8 | (uint32_t)r->n << 16);
+        put32(p + 8, (uint32_t)r->europe | (uint32_t)r->told << 8 | (uint32_t)r->n << 16 | (uint32_t)r->flags << 24);
         put32(p + 12, (uint32_t)r->listed);
         put32(p + 16, (uint32_t)(r->listed >> 32));
         for (int k = 0; k < r->n; k++) put32(p + 20 + 4 * k, r->who[k]);
@@ -676,7 +735,7 @@ int season_squads_read(const char *host)
         const uint8_t *p = data + HEAD + ROW * i;
         uint32_t w = get32(p + 8);
         Reg *r = &regs[i];
-        *r = (Reg){get32(p), get32(p + 4), (uint8_t)w, (uint8_t)(w >> 8), (uint8_t)(w >> 16), 0, {0}};
+        *r = (Reg){get32(p), get32(p + 4), (uint8_t)w, (uint8_t)(w >> 8), (uint8_t)(w >> 16), (uint8_t)(w >> 24), 0, {0}};
         if (r->n > SLOTS) r->n = SLOTS;
         r->listed = (uint64_t)get32(p + 12) | (uint64_t)get32(p + 16) << 32;
         for (int k = 0; k < r->n; k++) r->who[k] = get32(p + 20 + 4 * k);
@@ -743,9 +802,20 @@ RT_WRAP(008cf5e0, squad_eligibility)
 #define TEXT_MANY 0xa1773cu
 void o_0066f4e0(void);
 
+static const char *screen_text(uint32_t format, uint32_t staff);
+
 RT_WRAP(0066f4e0, squad_text)
 {
     uint32_t format = rd32(g_mem, cpu.esp + 8u);
+    if (picking || euro_screen) {
+        static uint32_t buf;
+        const char *s = screen_text(format, cpu.edi);
+        if (s) {
+            if (!buf) buf = win_static_alloc(128);
+            win_put_str(buf, s, 128);
+            wr32(g_mem, cpu.esp + 8u, buf);
+        }
+    }
     if (league_refusal && (format == TEXT_ONE || format == TEXT_MANY)) {
         static uint32_t one, many;
         uint32_t *ours = format == TEXT_ONE ? &one : &many;
@@ -806,6 +876,76 @@ static void fill_home_grown(uint32_t club, int season)
                 win_str(club + 4), season, marked, changed);
 }
 
+uint32_t rt_squad_picking(void) { return (uint32_t)picking; }
+
+static int hand_counts(int8_t mark) { return mark == 1 || mark == 2; }
+
+/* The Auto button of the Premier League screen: the game's list, as at a registration point. */
+static void auto_league(void)
+{
+    uint32_t club = club_by_id((int32_t)pick->club);
+    SquadMan m[SLOTS];
+    uint32_t who[SLOTS];
+    int n = 0, season = rules_season();
+    for (int i = 0; club && i < pick->n && !rt_unwinding; i++) {
+        uint32_t s = pick->who[i];
+        if (g_mem[s + S_MARK] == 8) continue;
+        int hg = 0, trained = 0;
+        career_of(s, club, 0, season, &hg, &trained);
+        who[n] = s;
+        m[n] = (SquadMan){(uint32_t)n, ability(s), 0, (uint8_t)hg, 1, 0};
+        n++;
+    }
+    for (int k = 0; k < 2 && !rt_unwinding; k++) {
+        int best = -1;
+        for (int i = 0; i < n; i++)
+            if (m[i].first < 2 && keeper(who[m[i].id]) && !injured(who[m[i].id]) &&
+                (best < 0 || m[i].ability > m[best].ability))
+                best = i;
+        if (best >= 0) m[best].first = 2;
+    }
+    if (rt_unwinding) return;
+    squad_list(m, n, SQUAD_LIST, SQUAD_PL_NOT_HOME_GROWN, SQUAD_LIST);
+    for (int i = 0; i < n; i++) g_mem[who[m[i].id] + S_MARK] = m[i].listed ? 1 : 0;
+}
+
+/* The Auto button of a European screen: the players in stay, the best of the others fill the places the limits allow. */
+static void auto_europe(uint32_t club, int season)
+{
+    int club_min = 0, min = squad_uefa_minimum(season, &club_min);
+    SquadMan m[SLOTS];
+    uint32_t who[SLOTS];
+    int n = 0, in = 0;
+    for (uint32_t i = 0; i < SLOTS && !rt_unwinding; i++) {
+        uint32_t s = rd32(g_mem, club + C_SQUAD + 4 * i);
+        if (!readable(s) || !readable(rd32(g_mem, s + S_PLAYER)) || (int8_t)g_mem[s + S_AGE] < 20) continue;
+        int mark = g_mem[s + S_MARK], hg = 0, trained = 0, has = hand_counts((int8_t)mark);
+        if (!has) {
+            uint32_t a[1] = {s};
+            uint32_t deal = call_this(CONTRACT, rd32(g_mem, CONTRACTS), 1, a);
+            if (mark || (readable(deal) && (g_mem[deal + 0x35] & 0x3f) == 5) || loaned_out(s, club)) continue;
+        }
+        career_of(s, club, 1, season, &hg, &trained);
+        who[n] = s;
+        m[n] = (SquadMan){(uint32_t)n, ability(s), has ? 3 : 0, (uint8_t)hg, (uint8_t)trained, 0};
+        in += has;
+        n++;
+    }
+    for (int k = 0; k < 2 && !rt_unwinding; k++) {
+        int best = -1;
+        for (int i = 0; i < n; i++)
+            if (m[i].first < 2 && keeper(who[m[i].id]) && !injured(who[m[i].id]) &&
+                (best < 0 || m[i].ability > m[best].ability))
+                best = i;
+        if (best >= 0) m[best].first = 2;
+    }
+    if (rt_unwinding) return;
+    squad_list(m, n, SQUAD_LIST, SQUAD_LIST - min, SQUAD_LIST - club_min);
+    for (int i = 0; i < n; i++)
+        if (m[i].listed && !g_mem[who[m[i].id] + S_MARK]) g_mem[who[m[i].id] + S_MARK] = 1;
+    if (logging()) fprintf(stderr, "recomp: squads: screen Auto, Europe, %d in before\n", in);
+}
+
 /* SQUAD_MANAGER::select_euro_registered_players 0x85aae0, thiscall (club, stage, flag), ret 0xc. */
 void o_0085aae0(void);
 
@@ -813,11 +953,405 @@ RT_WRAP(0085aae0, squad_euro_pick)
 {
     uint32_t club = rd32(g_mem, cpu.esp + 4u), stage = rd32(g_mem, cpu.esp + 8u) & 0xff;
     uint32_t flag = rd32(g_mem, cpu.esp + 12u);
-    o_0085aae0();
     int season = rules_season();
+    /* The screen's Auto button (flag 1): the original's pick has no home-grown test. */
+    if (picking || (flag && stage != 3 && season >= SQUAD_UEFA_FIRST && readable(club))) {
+        Cpu before = cpu;
+        if (picking) auto_league();
+        else auto_europe(club, season);
+        if (!rt_unwinding) {
+            cpu = before;
+            rt_ret_stdcall(0, 3);
+        }
+        return;
+    }
+    o_0085aae0();
     /* The winter registration changes two places at most (0x85acec): it stays the original's. */
     if (rt_unwinding || flag || stage == 3 || season < SQUAD_UEFA_FIRST || !readable(club)) return;
     Cpu saved = cpu;
     fill_home_grown(club, season);
     if (!rt_unwinding) cpu = saved;
+}
+
+/* ---- The squad screen ----
+ *
+ * The original's European registration screen: open 0x4752b0 (cdecl manager, news id), build 0x475520, handler
+ * 0x47a9e0, leave 0x47c070. It keeps its choice at staff +0x6d: 0 out, 1 added, 2 registered, 4 to be removed, 8 or
+ * 0x10 not eligible. A row click changes 0 and 1, or 2 and 4 (0x47bbb8). A button is drawn on a player who is out only
+ * while slot 0xd + slot 0xe - slot 0xf is under slot 0xc (0x478f72). Confirm (code 0x17) turns 1 into 2 and 4 into 0
+ * (0x47ae1c).
+ *
+ * For the Premier League the same screen runs with slot 2 = 2, stage 2, a limit of 25, and marks of our own: in 1
+ * (a mark 2 cannot be taken out again before stage 3), out 4, no place needed 8. They go in before each call of the
+ * screen's code and the UEFA marks come back after it. Slots 0xd and 0xf are both 1: the count stays the players in,
+ * and a slot 0xd other than 0 keeps Submit from "Incomplete" (0x47be79) for a small squad. */
+#define SCREENS 0xb74450u
+#define SCREEN_PUSH 0x007fe600u
+#define SCREEN_GET 0x007ff010u
+#define SCREEN_SET 0x007ff270u
+#define NEWS_FIND 0x00786b70u           /* News::find, thiscall (manager, id, out item) */
+#define INPUT_SEEN 0xb77c84u            /* the handler reads a box answer only then (0x47ab19) */
+#define CONFIRM_CODE 0xdd6be0u
+#define CONFIRM_BUTTON 0xdd6be4u
+#define SUBMIT_CODE 0x17u
+#define OUR_CODE 0x7cu                  /* the box of a refused change; the original's codes are below 0x40 */
+#define CONFIRM_PUSH 0x591840u          /* cdecl (title, heading, text, 1, colour, colour, code) */
+#define GAME_TITLE 0x839570u
+#define HEADING_COLOUR 0x839590u
+#define SPRINTF 0x66f4e0u
+#define RESPOND_TEXT 0xa69488u
+#define BACK_RESULT 0xfffffff7u
+#define REDRAW_RESULT 0xfffffff5u
+
+static uint32_t call_c(uint32_t fn, int n, const uint32_t *args)
+{
+    Cpu saved = cpu;
+    uint32_t r = rt_callback(fn, n, args);
+    if (!rt_unwinding) cpu = saved;
+    return r;
+}
+
+static uint32_t screen_slot(uint32_t n)
+{
+    uint32_t a[1] = {n};
+    return call_this(SCREEN_GET, SCREENS, 1, a);
+}
+
+static void screen_set(uint32_t n, uint32_t value)
+{
+    uint32_t a[3] = {n, value, 0};
+    call_this(SCREEN_SET, SCREENS, 3, a);
+}
+
+static uint32_t manager_club(uint32_t manager)
+{
+    uint32_t club = readable(manager) ? rd32(g_mem, manager + S_CLUB) : 0;
+    return readable(club) ? club : 0;
+}
+
+/* The list an item offers a choice of, when the choice is still open. */
+static Reg *open_choice(uint32_t item, uint32_t manager)
+{
+    uint32_t club = manager_club(manager);
+    if (!is_pick(item) || !club || SLOT(item, 3) || rules_season() < SQUAD_PL_FIRST || !premier_league(club) ||
+        SLOT(item, 4) != rd32(g_mem, club))
+        return NULL;
+    Reg *r = reg_of(rd32(g_mem, club), 0);
+    return r && !(r->flags & REG_CHOSEN) && r->key == SLOT(item, 5) ? r : NULL;
+}
+
+int season_squads_button(uint32_t item, uint32_t manager, uint32_t label, uint32_t handler)
+{
+    if (!open_choice(item, manager) || !readable(label) || !readable(handler)) return 0;
+    uint32_t a[2] = {label, RESPOND_TEXT};
+    call_c(SPRINTF, 2, a);
+    wr32(g_mem, handler, 0x4752b0u);
+    return 1;
+}
+
+/* Opens the screen on the club's Premier League list. */
+static void open_league(uint32_t manager, uint32_t news, const Reg *r)
+{
+    uint32_t club = manager_club(manager);
+    pick = NULL;
+    for (int i = 0; i < MANAGERS; i++)
+        if (picks[i].n && picks[i].club == rd32(g_mem, club)) { pick = &picks[i]; break; }
+        else if (!pick && !picks[i].n) pick = &picks[i];
+    if (!pick) pick = picks;
+    memset(pick, 0, sizeof *pick);
+    int seniors = 0, in = 0;
+    for (uint32_t i = 0; i < SLOTS && !rt_unwinding; i++) {
+        uint32_t s = rd32(g_mem, club + C_SQUAD + 4 * i);
+        if (!readable(s) || !readable(rd32(g_mem, s + S_PLAYER))) continue;
+        uint8_t mark = 8;
+        if (squad_man(club, i) && needs_place(s, 0)) {
+            int had = reg_has(r, rd32(g_mem, s + S_ID));
+            mark = had >= 0 && (r->listed >> had & 1) ? 1 : 4;
+            seniors++;
+            in += mark == 1;
+        }
+        pick->who[pick->n] = s;
+        pick->mark[pick->n++] = mark;
+    }
+    if (rt_unwinding) return;
+    pick->news = news;
+    pick->club = rd32(g_mem, club);
+    uint32_t push[5] = {0x475520u, 0x47a9e0u, 1, 0x47c070u, 0};
+    if (!call_this(SCREEN_PUSH, SCREENS, 5, push)) return;
+    /* As 0x4752b0 fills them (0x4753c6..0x4754f9); 0xb the stage, 0xc the limit, 0xd to 0xf the count. */
+    const uint32_t value[19] = {manager, news, 2, 0, 0x41, 8, 6, 0, 0, 0xffffffffu, 0xffffffffu, 2, SQUAD_LIST,
+                                1, (uint32_t)in, 1, 0, 0, 0};
+    for (uint32_t i = 0; i < 19 && !rt_unwinding; i++) screen_set(i, value[i]);
+    if (logging())
+        fprintf(stderr, "recomp: squads: screen of %.40s: %d need a place, %d in\n", win_str(club + 4), seniors, in);
+}
+
+void o_004752b0(void);
+
+RT_WRAP(004752b0, squad_screen_open)
+{
+    uint32_t manager = rd32(g_mem, cpu.esp + 4u), news = rd32(g_mem, cpu.esp + 8u);
+    uint32_t store = rd32(g_mem, NEWS_STORE);
+    static uint32_t item;
+    if (!item) item = win_static_alloc(NEWS_ITEM_ROOM);
+    Cpu saved = cpu;
+    uint32_t a[2] = {0, 0}, f[3] = {manager, news, item};
+    call_this(NEWS_ITEM_NEW, item, 2, a);
+    int found = readable(store) && call_this(NEWS_FIND, store, 3, f);
+    const Reg *r = found && !rt_unwinding ? open_choice(item, manager) : NULL;
+    if (!r) {
+        if (rt_unwinding) return;
+        cpu = saved;
+        o_004752b0();
+        return;
+    }
+    open_league(manager, news, r);
+    if (!rt_unwinding) {
+        cpu = saved;
+        cpu.esp += 4;                   /* cdecl */
+    }
+}
+
+/* 1 when the screen on top is the Premier League one, 2 when a European one that the limits act on. */
+static int screen_kind(void)
+{
+    if (screen_slot(2) != 2 || rt_unwinding) return 0;
+    uint32_t news = screen_slot(1), club = manager_club(screen_slot(0));
+    for (int i = 0; i < MANAGERS && club && !rt_unwinding; i++)
+        if (picks[i].news && picks[i].news == news && picks[i].club == rd32(g_mem, club)) {
+            pick = &picks[i];
+            return 1;
+        }
+    return rules_season() >= SQUAD_UEFA_FIRST ? 2 : 0;
+}
+
+static void marks_in(void)
+{
+    for (int i = 0; i < pick->n; i++) {
+        pick->uefa[i] = g_mem[pick->who[i] + S_MARK];
+        g_mem[pick->who[i] + S_MARK] = pick->mark[i];
+    }
+    picking = 1;
+}
+
+/* The marks are kept as 1 in and 4 out: the screen draws "Out" for 4 and a click makes 2, which it cannot take out
+ * again. After a confirm they stay as the screen left them, 2 in and 0 out. */
+static void marks_out(int submitted)
+{
+    for (int i = 0; i < pick->n; i++) {
+        uint8_t m = g_mem[pick->who[i] + S_MARK];
+        pick->mark[i] = submitted ? m : m == 2 ? 1 : !m ? 4 : m;
+        g_mem[pick->who[i] + S_MARK] = pick->uefa[i];
+    }
+    picking = 0;
+}
+
+/* The squad as the screen counts it now. */
+static SquadCount screen_count(uint32_t club, int europe, const uint32_t *who, const uint8_t *mark, int n)
+{
+    SquadCount c = {0, 0, 0};
+    int season = rules_season();
+    for (int i = 0; i < n && !rt_unwinding; i++) {
+        if (!hand_counts((int8_t)mark[i])) continue;
+        int hg = 0, trained = 0;
+        career_of(who[i], club, europe, season, &hg, &trained);
+        c.in++;
+        c.other += !hg;
+        c.not_club += !trained;
+    }
+    return c;
+}
+
+/* The players of the screen's club with their marks as they stand. */
+static int screen_men(uint32_t club, uint32_t *who, uint8_t *mark)
+{
+    int n = 0;
+    for (uint32_t i = 0; i < SLOTS; i++) {
+        uint32_t s = rd32(g_mem, club + C_SQUAD + 4 * i);
+        if (!readable(s) || !readable(rd32(g_mem, s + S_PLAYER))) continue;
+        who[n] = s;
+        mark[n++] = g_mem[s + S_MARK];
+    }
+    return n;
+}
+
+static void refuse_box(const char *text)
+{
+    static uint32_t heading, body;
+    if (!heading) {
+        heading = win_static_alloc(64);
+        body = win_static_alloc(256);
+        win_put_str(heading, "Home-grown players", 64);
+    }
+    win_put_str(body, text, 256);
+    uint32_t one[1] = {1}, zero[1] = {0};
+    uint32_t a[7] = {call_c(GAME_TITLE, 0, NULL), heading, body, 1, call_c(HEADING_COLOUR, 1, one),
+                     call_c(HEADING_COLOUR, 1, zero), OUR_CODE};
+    call_c(CONFIRM_PUSH, 7, a);
+    if (logging()) fprintf(stderr, "recomp: squads: screen refused: %s\n", text);
+}
+
+/* After the handler: a click that breaks a limit is taken back. Auto and Clear change many marks: Auto keeps the
+ * limits itself. */
+static void check_change(int kind, uint32_t club, const uint32_t *who, const uint8_t *before, int n, uint32_t added,
+                         uint32_t removed)
+{
+    uint32_t now_who[SLOTS];
+    uint8_t now[SLOTS];
+    int m = screen_men(club, now_who, now), changed = 0;
+    if (m != n) return;
+    for (int i = 0; i < n; i++) {
+        if (now_who[i] != who[i]) return;
+        changed += now[i] != before[i];
+    }
+    if (changed != 1) return;
+    int europe = kind == 2, season = rules_season(), club_min = 0;
+    int min = europe ? squad_uefa_minimum(season, &club_min) : 0;
+    SquadCount was = screen_count(club, europe, who, before, n), is = screen_count(club, europe, who, now, n);
+    int max_other = europe ? SQUAD_LIST - min : SQUAD_PL_NOT_HOME_GROWN;
+    int max_club = europe ? SQUAD_LIST - club_min : SQUAD_LIST;
+    if (rt_unwinding || !squad_over_limit(was, is, SQUAD_LIST, max_other, max_club)) return;
+    for (int i = 0; i < n; i++) g_mem[who[i] + S_MARK] = before[i];
+    screen_set(0xe, added);
+    screen_set(0xf, removed);
+    char t[256];
+    if (is.other > max_other && is.other > was.other)
+        snprintf(t, sizeof t, "The squad can have at most %d players who are not home-grown.", max_other);
+    else if (is.not_club > max_club && is.not_club > was.not_club)
+        snprintf(t, sizeof t, "The squad can have at most %d players who are not club-trained.", max_club);
+    else
+        snprintf(t, sizeof t, "The squad can have at most %d players.", SQUAD_LIST);
+    refuse_box(t);
+}
+
+/* The Premier League's Clear: the original takes the added out and puts the removed back (0x47b2d4), so here it
+ * moves both ways at once. All go out. */
+static void clear_league(const uint32_t *who, const uint8_t *before, int n)
+{
+    int back = 0, gone = 0;
+    for (int i = 0; i < n; i++) {
+        uint8_t now = g_mem[who[i] + S_MARK];
+        back += before[i] == 4 && now == 2;
+        gone += before[i] == 1 && now == 0;
+    }
+    if (back < 2 && !(back && gone)) return;
+    for (int i = 0; i < n; i++)
+        if (hand_counts((int8_t)g_mem[who[i] + S_MARK])) g_mem[who[i] + S_MARK] = 4;
+}
+
+/* The manager confirmed: the list is the marks. */
+static void commit_league(void)
+{
+    Reg *r = reg_of(pick->club, 0);
+    uint32_t club = club_by_id((int32_t)pick->club);
+    if (!r || !club) return;
+    for (int i = 0; i < pick->n; i++)
+        if (pick->mark[i] == 1) return;         /* the confirm failed for lack of memory (0x47ad8c) */
+    r->n = 0, r->listed = 0;
+    int listed = 0;
+    for (uint32_t i = 0; i < SLOTS && !rt_unwinding; i++) {
+        uint32_t s = squad_man(club, i);
+        if (!s || !needs_place(s, 0)) continue;
+        for (int k = 0; k < pick->n; k++) {
+            if (pick->who[k] != s) continue;
+            r->who[r->n] = rd32(g_mem, s + S_ID);
+            if (pick->mark[k] == 2) r->listed |= 1ull << r->n, listed++;
+            r->n++;
+            break;
+        }
+    }
+    r->flags |= REG_CHOSEN;
+    r->told = 1;
+    if (logging()) fprintf(stderr, "recomp: squads: the manager's list of %.40s: %d of %d\n", win_str(club + 4), listed, r->n);
+}
+
+void o_00475520(void);
+void o_0047a9e0(void);
+
+RT_WRAP(00475520, squad_screen_build)
+{
+    Cpu saved = cpu;
+    int kind = screen_kind();
+    if (rt_unwinding) return;
+    cpu = saved;
+    if (kind == 1) marks_in();
+    euro_screen = kind == 2;
+    o_00475520();
+    euro_screen = 0;
+    if (kind == 1) marks_out(0);
+}
+
+RT_WRAP(0047a9e0, squad_screen_event)
+{
+    Cpu saved = cpu;
+    int kind = screen_kind();
+    if (rt_unwinding) return;
+    if (!kind) {
+        cpu = saved;
+        o_0047a9e0();
+        return;
+    }
+    if (rd32(g_mem, CONFIRM_CODE) == OUR_CODE && rd32(g_mem, INPUT_SEEN)) {
+        wr32(g_mem, CONFIRM_CODE, 0);
+        wr32(g_mem, CONFIRM_BUTTON, 0);
+    }
+    int submit = rd32(g_mem, INPUT_SEEN) && rd32(g_mem, CONFIRM_CODE) == SUBMIT_CODE &&
+                 rd32(g_mem, CONFIRM_BUTTON) == 2;
+    uint32_t club = manager_club(screen_slot(0)), added = screen_slot(0xe), removed = screen_slot(0xf);
+    uint32_t who[SLOTS];
+    uint8_t before[SLOTS];
+    if (kind == 1) marks_in();
+    int n = club ? screen_men(club, who, before) : 0;
+    euro_screen = kind == 2;
+    cpu = saved;
+    o_0047a9e0();
+    Cpu after = cpu;
+    euro_screen = 0;
+    if (!rt_unwinding && kind == 1 && after.eax == REDRAW_RESULT) clear_league(who, before, n);
+    if (!rt_unwinding && club && after.eax == REDRAW_RESULT) check_change(kind, club, who, before, n, added, removed);
+    if (kind != 1) {
+        if (!rt_unwinding) cpu = after;
+        return;
+    }
+    if (!rt_unwinding && after.eax == REDRAW_RESULT) {      /* the counts from the marks: Clear and Auto move many */
+        int one = 0;
+        for (int i = 0; i < pick->n; i++) one += hand_counts((int8_t)g_mem[pick->who[i] + S_MARK]);
+        screen_set(0xd, 1);
+        screen_set(0xe, (uint32_t)one);
+        screen_set(0xf, 1);
+    }
+    marks_out(submit);
+    if (!rt_unwinding && submit && after.eax == BACK_RESULT) commit_league();
+    if (!rt_unwinding) cpu = after;
+}
+
+/* The words of the screen: "In HG" on a home-grown player who is in; for the Premier League "HG" on one who is out,
+ * and its name where the original says Europe. A European Out stays, as it marks a player to be removed (0x478f4b). */
+static const char *screen_text(uint32_t format, uint32_t staff)
+{
+    uint32_t club = picking ? club_by_id((int32_t)pick->club) : 0;
+    if (!picking) {
+        Cpu saved = cpu;
+        uint32_t m = screen_slot(0);
+        club = manager_club(m);
+        if (rt_unwinding) return NULL;
+        cpu = saved;
+    }
+    if (format == 0x9910f8u || (format == 0x9910c8u && picking)) { /* In, Out: the row's player is in edi (0x478e88) */
+        int hg = 0, trained = 0;
+        if (club && readable(staff) && readable(rd32(g_mem, staff + S_PLAYER)))
+            career_of(staff, club, !picking, rules_season(), &hg, &trained);
+        if (!hg) return NULL;
+        return format == 0x9910f8u ? "In HG" : "HG";     /* the button cuts "Out HG" */
+    }
+    if (!picking) return NULL;
+    switch (format) {
+    case 0x9911d8u: return "{}<%s - club>{} Premier League Squad";
+    case 0x99123cu: return "Submit Premier League Squad";
+    case 0x991218u: return "Submit the current Premier League squad ?";
+    case 0x991124u: return "PL";
+    case 0x98e994u:
+        return readable(staff) && squad_under_21((int16_t)rd16(g_mem, staff + S_BORN + 2), date_season()) ? "U21" : NULL;
+    default: return NULL;
+    }
 }

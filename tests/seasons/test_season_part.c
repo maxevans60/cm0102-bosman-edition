@@ -36,6 +36,7 @@ void o_00784eb0(void) {}
 void season_squads_day(void) {}
 int season_squads_is_news(uint32_t item) { (void)item; return 0; }
 void season_squads_news(uint32_t item, uint32_t text, int full) { (void)item, (void)text, (void)full; }
+int season_squads_button(uint32_t item, uint32_t manager, uint32_t label, uint32_t handler) { (void)item, (void)manager, (void)label, (void)handler; return 0; }
 int season_start_year(void) { return 2001; }
 int season_game_changes(void) { return 1; }
 int season_changing_rules(void) { return 1; }
