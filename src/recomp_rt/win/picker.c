@@ -49,6 +49,7 @@
 #include "win.h"
 #include "pick_score.h"
 #include "position_keys.h"
+#include "turkish.h"
 
 #include <limits.h>
 #include <stdio.h>
@@ -370,6 +371,7 @@ static FILE *dump_to;
  * to name records with the text at +0). */
 static void staff_name(uint32_t staff, char *out, size_t size)
 {
+    staff = turkish_person_record(staff);
     uint32_t common = rd32(g_mem, staff + 0xc), first = rd32(g_mem, staff + 0x4), second = rd32(g_mem, staff + 0x8);
     if (common && g_mem[common]) snprintf(out, size, "%s", (const char *)(g_mem + common));
     else snprintf(out, size, "%s %s", first ? (const char *)(g_mem + first) : "",

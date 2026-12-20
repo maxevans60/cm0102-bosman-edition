@@ -94,9 +94,16 @@ RT_WRAP(005b1ba0, font_get_cached_glyph)
     uint32_t self = cpu.ecx, entry = cpu.esp;
     uint32_t ret = rd32(g_mem, entry), style = rt_arg(0), size = rt_arg(1), character = rt_arg(2);
     uint32_t state = self ? rd32(g_mem, self) : 0;
+    uint32_t code = character & 0xffffu;
+    /* In a Turkish game the game's cache takes the plain letter of a Turkish letter, and the letter itself goes
+     * into the second cache below. Each new character in the game's cache takes a block of its heap, so a club or
+     * player shown in Turkish spelling would else move later blocks and change later days (Q152). */
+    uint32_t plain = code < 0x100 && turkish_on() ? tr_plain((unsigned char)code) : code;
+    if (plain != code) wr32(g_mem, entry + 12, plain);
     int i = state && zone_now() ? find(state, 1) : -1;
     if (i < 0) o_005b1ba0();
     else second_cache_call(state, i);
+    if (plain != code && rd32(g_mem, entry + 12) == plain) wr32(g_mem, entry + 12, character);
 
     /* The letters of the bytes 0x80 to 0x9f (0x80, the euro sign, draws without this). The game's text holds
      * them as bytes, and the fonts have them only at their Unicode code points: a byte gives the empty box. The
@@ -104,9 +111,9 @@ RT_WRAP(005b1ba0, font_get_cached_glyph)
      * (with a letter's picture in its place, the same save played another day). The letter is a second glyph, in
      * the second cache with its blocks in the zone, and the caller gets that one. A Turkish game takes the six
      * Turkish letters the same way; its slot bytes go before 1252. */
-    uint32_t code = character & 0xffffu, letter = cp1252_glyph_code((unsigned short)code);
+    uint32_t letter = cp1252_glyph_code((unsigned short)code);
     if (code < 0x100 && tr_unicode((unsigned char)code) && turkish_on()) letter = tr_unicode((unsigned char)code);
-    if (rt_unwinding || !state || letter == code || code == 0x80) return;
+    if (rt_unwinding || !state || (letter == code && plain == code) || code == 0x80) return;
     i = find(state, 1);
     if (i < 0) return;
     wr32(g_mem, entry, ret);

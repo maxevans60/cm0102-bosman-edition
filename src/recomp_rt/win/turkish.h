@@ -24,4 +24,12 @@ void turkish_as_english(void (*fn)(void));
 /* A call of a .lng step, whose first argument is a language: English names for Turkish. */
 void turkish_names_call(void (*fn)(void));
 
+/* The Turkish names (turkish_names_game.c). Start: at the start of a Turkish session. The record: a copy of a
+ * staff record with the Turkish name, for a person of the list in a Turkish game; else staff itself. */
+void turkish_names_start(void);
+int turkish_names_shown(void);
+#define TURKISH_DRAWN_ROOM 16384                /* a drawn text that holds a club or stadium name */
+uint32_t turkish_drawn_room(void);                      /* game memory for that text, 0 before the start */
+uint32_t turkish_person_record(uint32_t staff);
+
 #endif

@@ -33,6 +33,7 @@
 #include "draw.h"
 #include "views.h"
 #include "compare_layout.h"
+#include "turkish.h"
 #include "groups_layout.h"
 
 #include <stdio.h>
@@ -232,6 +233,7 @@ static void positions(uint32_t data, char *out, size_t size)
 /* The name as the squad list shows it: the common name, else the first and second names. */
 static void full_name(uint32_t staff, char *out, size_t size)
 {
+    staff = turkish_person_record(staff);
     uint32_t common = rd32(g_mem, staff + 0xc), first = rd32(g_mem, staff + 0x4), second = rd32(g_mem, staff + 0x8);
     if (common && g_mem[common]) snprintf(out, size, "%s", win_str(common));
     else snprintf(out, size, "%s%s%s", first ? win_str(first) : "", first && second ? " " : "",
@@ -245,6 +247,7 @@ static void short_name(uint32_t staff, char *out, size_t size)
         snprintf(out, size, "-");
         return;
     }
+    staff = turkish_person_record(staff);
     uint32_t common = rd32(g_mem, staff + 0xc), second = rd32(g_mem, staff + 0x8);
     uint32_t at = common && g_mem[common] ? common : second;
     snprintf(out, size, "%s", at ? win_str(at) : "");

@@ -1,5 +1,6 @@
 /* Turkish text rules: suffixes with vowel harmony, casing and the six byte slots (turkish_text.h). */
 #include "turkish_text.h"
+#include "turkish_name.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -22,6 +23,17 @@ unsigned short tr_unicode(unsigned char b)
     for (int i = 0; i < 6; i++)
         if (SLOTS[i].byte == b) return SLOTS[i].code;
     return 0;
+}
+
+unsigned char tr_plain(unsigned char b)
+{
+    static const unsigned char pairs[][2] = {
+        {0x81, 'G'}, {0x8d, 'g'}, {0x8f, 'I'}, {0x90, 'i'}, {0x9d, 'S'}, {0xa4, 's'},
+        {0xc7, 'C'}, {0xe7, 'c'}, {0xd6, 'O'}, {0xf6, 'o'}, {0xdc, 'U'}, {0xfc, 'u'},
+    };
+    for (size_t i = 0; i < sizeof pairs / sizeof pairs[0]; i++)
+        if (pairs[i][0] == b) return pairs[i][1];
+    return b;
 }
 
 static int is_slot(unsigned char c) { return tr_unicode(c) != 0; }
@@ -280,6 +292,15 @@ static const char *ordinal_word(const char *digits, size_t n)
 /* What ends a word in front of a name. */
 #define BEFORE_NAME " \n\t\"([/"
 
+static const struct TurkishPlace *sound_words;
+static size_t sound_word_count;
+
+void tr_sound_words(const struct TurkishPlace *words, size_t count)
+{
+    sound_words = words;
+    sound_word_count = count;
+}
+
 /* The last word of the name as it sounds, in lower case Turkish letters. */
 static void sound(const char *name, char *out, size_t room)
 {
@@ -289,6 +310,8 @@ static void sound(const char *name, char *out, size_t room)
     while (start && !strchr(BEFORE_NAME, name[start - 1])) start--;
     const char *word = name + start;
     size_t n = end - start;
+    for (size_t i = 0; i < sound_word_count; i++)
+        if (!strncmp(word, sound_words[i].stored, n) && !sound_words[i].stored[n]) { word = sound_words[i].shown; break; }
     out[0] = 0;
     if (!n) return;
 
@@ -391,13 +414,33 @@ static unsigned char upper_byte(unsigned char c, int turkish)
     return c;
 }
 
+static const char *const *upper_words;
+static size_t upper_word_count;
+
+void tr_upper_words(const char *const *words, size_t count)
+{
+    upper_words = words;
+    upper_word_count = count;
+}
+
+/* 1 if the word that starts at p is a word of a Turkish name with i. */
+static int listed_word(const char *p)
+{
+    size_t n = strcspn(p, " -'");
+    for (size_t i = 0; i < upper_word_count; i++)
+        if (!strncmp(p, upper_words[i], n) && !upper_words[i][n]) return 1;
+    return 0;
+}
+
 void tr_upper(char *s)
 {
     char *mark = strrchr(s, '\'');
-    int turkish = 0;
+    int turkish = 0, listed = 0;
     for (char *p = s; *p && p != mark; p++) turkish |= is_slot((unsigned char)*p);
-    for (char *p = s; *p; p++)
-        *p = (char)upper_byte((unsigned char)*p, turkish || (mark && p > mark));
+    for (char *p = s; *p; p++) {
+        if (p == s || p[-1] == ' ' || p[-1] == '-') listed = listed_word(p);
+        *p = (char)upper_byte((unsigned char)*p, turkish || listed || (mark && p > mark));
+    }
 }
 
 int tr_wants_capital(const char *before, const char *after)

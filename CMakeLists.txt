@@ -279,7 +279,8 @@ if(NOT WIN32)
     target_include_directories(news_key_test PRIVATE src/recomp_rt/win)
     add_test(NAME news_key COMMAND news_key_test)
     # The Turkish suffix table, casing and byte slots.
-    add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c)
+    add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c
+        src/recomp_rt/win/turkish_name.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
     # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
@@ -1316,6 +1317,7 @@ if(EXISTS "${CM0102_EXE}")
         COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
             "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
+            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"

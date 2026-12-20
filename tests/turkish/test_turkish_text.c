@@ -1,4 +1,5 @@
 /* The suffix table of the Turkish slice 1. Names and forms are written in UTF-8 and compared in game bytes. */
+#include "turkish_name.h"
 #include "turkish_text.h"
 
 #include <stdio.h>
@@ -10,7 +11,7 @@ static void check(const char *what, const char *got, const char *want_utf8)
 {
     char want[256];
     tr_from_utf8(want, sizeof want, want_utf8);
-    if (strcmp(got, want)) { printf("FAIL %s: want %s\n", what, want_utf8); failures++; }
+    if (strcmp(got, want)) { printf("FAIL %s: want %s got ", what, want_utf8); for (const char *g = got; *g; g++) printf((unsigned char)*g < 128 ? "%c" : "<%02x>", (unsigned char)*g); printf("\n"); failures++; }
 }
 
 /* name, genitive, accusative, dative, locative, ablative, instrumental: the suffix after the apostrophe, or NULL. */
@@ -103,6 +104,44 @@ static const char *const LEFT[][2] = {
     {"Arsenal{dat}{dat}", "Arsenal'e'ye"},
     {"", ""},
 };
+
+/* A person is found by all of name and birth date; a place name changes only as a whole word. */
+static void names(void)
+{
+    static const struct TurkishPerson people[] = {
+        {"Ali", "Kaya", "", 3, 1980, "Ali", "Kaya", ""},
+        {"Yavuz", "Ibrahim", "", 40, 1982, "Yavuz", "\x8f" "brahim", ""},
+    };
+    const struct TurkishPerson *p = tr_person(people, 2, "Yavuz", "Ibrahim", "", 40, 1982);
+    check("person", p ? p->new_second : "", "İbrahim");
+    if (tr_person(people, 2, "Yavuz", "Ibrahim", "", 41, 1982) || tr_person(people, 2, "Yavuz", "Ibrahim", "Yavuz", 40, 1982)) {
+        printf("FAIL person: another birth date or common name matched\n");
+        failures++;
+    }
+
+    static const struct TurkishPlace places[] = {
+        {"Cebeci In\xf6n\xfc", "Cebeci \x8fn\xf6n\xfc"}, {"Besiktas", "Be\xa4ikta\xa4"},
+        {"In\xf6n\xfc", "\x8fn\xf6n\xfc"},
+    };
+    char text[128];
+    tr_from_utf8(text, sizeof text, "Besiktas'a, Cebeci Inönü, Besiktasli XBesiktas Inönü.");
+    if (tr_places(text, places, 3) != 3) { printf("FAIL places: count\n"); failures++; }
+    check("places", text, "Beşiktaş'a, Cebeci İnönü, Besiktasli XBesiktas İnönü.");
+
+    static const struct TurkishPlace sounds[] = {{"Kartali", "Kartal\x90"}};
+    tr_sound_words(sounds, 1);
+    tr_suffix("Konya Kartali", TR_DAT, text, sizeof text);
+    check("sound word", text, "Konya Kartali'ya");
+    tr_sound_words(NULL, 0);
+
+    static const char *const words[] = {"Ali"};
+    tr_upper_words(words, 1);
+    upper("Ali Kaya", "ALİ KAYA");
+    upper("Alison", "ALISON");
+    upper("Liverpool", "LIVERPOOL");
+    tr_upper_words(NULL, 0);
+    upper("Ali Kaya", "ALI KAYA");
+}
 
 int main(void)
 {
@@ -269,6 +308,7 @@ int main(void)
         }
     }
 
+    names();
     printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures != 0;
 }
