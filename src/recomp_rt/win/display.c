@@ -89,8 +89,8 @@ RT_WRAP(0055fba0, area_create)
     columns_area_before();
     squad_columns_area_before();
     table_gd_area_before();
+    groups_area_before();      /* classic numbers: position_fit narrows the profile table (profile_pitch.c) */
     scale_rect_args(0);
-    groups_area_before();
     o_0055fba0();
     columns_area_after((int16_t)cpu.eax, rt_unwinding);
     squad_columns_area_after((int16_t)cpu.eax, rt_unwinding);

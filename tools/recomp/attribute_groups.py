@@ -28,4 +28,8 @@ PATCHES = {
     0x87A8A4: (0x22E, "rt_groups_loan_x(0x22eu)"),
     0x87A94E: (0x238, "rt_groups_loan_x(0x238u)"),
     0x87A9BA: (0x238, "rt_groups_loan_x(0x238u)"),
+    # The right edge of On Loan's widget and text: the table is narrower with position_fit (profile_pitch.c).
+    0x87A89A: (0x30C, "rt_groups_loan_right(0x30cu)"),
+    0x87A949: (0x30C, "rt_groups_loan_right(0x30cu)"),
+    0x87A9B5: (0x30C, "rt_groups_loan_right(0x30cu)"),
 }

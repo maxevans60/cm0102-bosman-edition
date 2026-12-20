@@ -868,6 +868,7 @@ uint32_t rt_groups_last_column(void);
 uint32_t rt_groups_last_value_column(void);
 uint32_t rt_groups_area_columns(void);
 uint32_t rt_groups_loan_x(uint32_t x);
+uint32_t rt_groups_loan_right(uint32_t x);
 /* Current and potential ability after the Born line of the profile (0.8.4 issue 231, win/ability.c). */
 void rt_profile_ability(uint32_t staff);
 
@@ -916,7 +917,6 @@ uint32_t rt_keeper_columns(uint32_t original);
 void rt_clean_sheet(uint32_t data, uint32_t category, uint32_t index, uint32_t entry, uint32_t against);
 void rt_scout_rating(uint32_t search, uint32_t staff, uint32_t ability, uint32_t potential, uint32_t asked);
 void rt_profile_born(uint32_t staff);
-void rt_profile_fit(uint32_t staff);
 uint32_t rt_finding_filtering(void);
 
 /* Staff attributes (win/staff_attributes.c, tools/recomp/staff_attributes.py), issue 233: the original's limit of the
