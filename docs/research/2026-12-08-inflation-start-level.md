@@ -165,3 +165,14 @@ A report: in a 2026/27 game players ask for about 1,000,000 a week. Measured on 
 The 250,000 is the original's own ceiling (0x860f10 to 0x861492: a demand above 200,000 becomes 250,000), 2.5 times the top wage of its database. The option scaled it by 4.03. The highest real wages of 2026/27 are about 525,000 a week (Haaland) and 515,000 (Mbappe), estimates based on Capology, read by web search on 19 December 2026. The Premier League top 10 mean is 337,500 (Spotrac, above).
 
 With the option on, a demand is now at most 600,000 a week at today's level. The ceiling acts from about 2012, when 250,000 times the wage factor passes it. With the option off nothing changes. The option `players_ask_wanted_wage` only shows the demand on the screen and does not change it.
+
+### Staff, and a lower league club (20 December 2026)
+
+A second report: a new game with a lower league club and `players_ask_wanted_wage` on shows many players and staff who ask 1,000,000 a week. The contract screen 0x4deac0 builds every demand, of players and staff, with 0x85fc50 (0x4decca), so the ceiling above covers both. Measured: the demand of each of 69,577 players and 35,019 staff of a new 2026 game for Accrington Stanley (a direct call of 0x85fc50 with the person's job, not through the screen).
+
+| | Staff asking the highest sum | Players asking the highest sum | Highest sum |
+|---|---|---|---|
+| Inflation off | 26,930 | 9,346 | 250,000 |
+| Inflation on | 27,552 | 12,236 | 600,000 (before the ceiling: 1,007,233) |
+
+The original asks its ceiling of a club that is too small for the person, and the screen does not name a wage of 175,000 or more (0x4e0f30). `players_ask_wanted_wage` names it. So with the option on, most staff show the ceiling at a small club, also with inflation off (250,000). With inflation off no demand is above 250,000.

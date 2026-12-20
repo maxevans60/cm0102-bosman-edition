@@ -15,7 +15,7 @@ This release adds ways to find players, new options and fixes.
 - A new install keeps your saved games, tactics, training files and databases in the folder `CM 01-02 Bosman Edition` in Documents. If you already have saved games or other files in the old folder, they stay there and the game lists them as before. Settings and temporary files stay out of Documents (issue 286).
 - When you choose another folder with Change at Save folder, the game asks whether to copy your saved games, tactics, training files and databases there. The old files stay. Do not copy leaves tactics, training files and databases in use where they are. The Save folder row is now at the top of the Game tab (issue 286).
 - Import old files also copies the files of a `training` folder.
-- With Inflation on, players ask for at most £600,000 a week. Before, about 500 players asked about £1,000,000 a week in a 2026/27 game.
+- With Inflation on, players and staff ask for at most £600,000 a week. Before, many of them asked about £1,000,000 a week in a 2026/27 game, most of all at a small club with "Players ask for the wage they want" on.
 - With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
 - With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
 - With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when neither club has more wins than the other (issue 303).
