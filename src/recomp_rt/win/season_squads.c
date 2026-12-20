@@ -669,7 +669,8 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
             }
             at += snprintf(t + at, sizeof t - (size_t)at, "%s%s\n", name, hg ? " (home-grown)" : "");
         }
-        if (chosen_item && !SLOT(item, 3))
+        const Reg *r = chosen_item && !SLOT(item, 3) ? reg_of(SLOT(item, 4), 0) : NULL;
+        if (r && !(r->flags & REG_CHOSEN) && r->key == SLOT(item, 5))   /* as open_choice: Respond is still there */
             at += snprintf(t + at, sizeof t - (size_t)at, "\nPress Respond to choose the squad yourself. The list "
                            "above holds until you submit yours.\n");
     }
@@ -1052,11 +1053,11 @@ int season_squads_button(uint32_t item, uint32_t manager, uint32_t label, uint32
 static void open_league(uint32_t manager, uint32_t news, const Reg *r)
 {
     uint32_t club = manager_club(manager);
-    pick = picks;
+    pick = NULL;
     for (int i = 0; i < MANAGERS; i++)
-        if (picks[i].club == rd32(g_mem, club)) { pick = &picks[i]; break; }
-        else if (!picks[i].club && !pick->club) pick = &picks[i];
-        else if (pick->club && !picks[i].club) pick = &picks[i];
+        if (picks[i].n && picks[i].club == rd32(g_mem, club)) { pick = &picks[i]; break; }
+        else if (!pick && !picks[i].n) pick = &picks[i];
+    if (!pick) pick = picks;
     memset(pick, 0, sizeof *pick);
     int seniors = 0, in = 0;
     for (uint32_t i = 0; i < SLOTS && !rt_unwinding; i++) {
@@ -1324,8 +1325,8 @@ RT_WRAP(0047a9e0, squad_screen_event)
     if (!rt_unwinding) cpu = after;
 }
 
-/* The words of the screen: the Premier League for Europe, "In HG" on a home-grown player who is in and "HG" on one who
- * is out. */
+/* The words of the screen: "In HG" on a home-grown player who is in; for the Premier League "HG" on one who is out,
+ * and its name where the original says Europe. A European Out stays, as it marks a player to be removed (0x478f4b). */
 static const char *screen_text(uint32_t format, uint32_t staff)
 {
     uint32_t club = picking ? club_by_id((int32_t)pick->club) : 0;
@@ -1336,7 +1337,7 @@ static const char *screen_text(uint32_t format, uint32_t staff)
         if (rt_unwinding) return NULL;
         cpu = saved;
     }
-    if (format == 0x9910f8u || format == 0x9910c8u) {          /* In, Out: the row's player is in edi (0x478e88) */
+    if (format == 0x9910f8u || (format == 0x9910c8u && picking)) { /* In, Out: the row's player is in edi (0x478e88) */
         int hg = 0, trained = 0;
         if (club && readable(staff) && readable(rd32(g_mem, staff + S_PLAYER)))
             career_of(staff, club, !picking, rules_season(), &hg, &trained);
