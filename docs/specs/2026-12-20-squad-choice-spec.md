@@ -43,7 +43,7 @@ None.
 Blocked by: none
 Delivers: all the user stories.
 Merge danger: two-way door until a release. After a release, saves hold the new flags and news form.
-- [ ] The news has Respond, and the screen opens with the game's list.
-- [ ] A change to In and Out, then Submit, is the list after a save and a load.
-- [ ] The 18th player who is not home-grown is refused.
+- [x] The news has Respond, and the screen opens with the game's list.
+- [x] A change to In and Out, then Submit, is the list after a save and a load.
+- [x] The 18th player who is not home-grown is refused.
 - [ ] The UEFA marks of the squad are the same before and after the Premier League screen.
