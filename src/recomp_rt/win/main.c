@@ -92,7 +92,8 @@ int main(int argc, char **argv)
     /* The Windows setup and uninstaller (packaging/windows/installer.nsi): file work only, no game. */
     if (argc > 3 && !strcmp(argv[1], "--setup-files")) {
         if (!strcmp(argv[2], "remove")) return setup_remove(argv[3]);
-        if (!strcmp(argv[2], "merge") && argc > 5) return setup_merge(argv[3], argv[4], !strcmp(argv[5], "1"));
+        if ((!strcmp(argv[2], "merge") || !strcmp(argv[2], "resume")) && argc > 5)
+            return setup_merge(argv[3], argv[4], !strcmp(argv[5], "1"), argv[2][0] == 'r');
         return 2;
     }
     host_restart_args(argc, argv);
@@ -163,6 +164,7 @@ int main(int argc, char **argv)
     win_trace = getenv("RECOMP_TRACE") && *getenv("RECOMP_TRACE");
     win_read_settings();
     win_player_folder_start();           /* issue 286, after settings.txt */
+    player_kept_files();
     season_init();                       /* RECOMP_START_SEASON (season.c) */
     season_rules_init(win_game_dir);     /* Seasons/rules.tsv (season_rules.c) */
     season_names_init(win_game_dir);     /* Seasons/names.tsv (season_names.c) */

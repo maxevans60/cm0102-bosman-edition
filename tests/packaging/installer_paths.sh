@@ -23,7 +23,10 @@
 #   7. a kept folder of 0.8.3 to 0.8.11 left by a setup that stopped part way: a zip that game\Seasons lacks goes back
 #   8. a move that fails (a file in the way): the setup stops and changes nothing
 #   9. update over 0.8.11 with files of the player's in game (tactics, training, a save, a database, a changed
-#      shipped file), then uninstall and a new install: none of them is deleted or written over
+#      shipped file), then uninstall and a new install: none of them is deleted or written over. A note names the
+#      kept folder
+#  10. a setup that stopped part way through the merge (files both in game and in "game being updated"): the next
+#      setup has every file in game
 #
 # The app key is one for the whole bottle, so the script deletes the stored choice where a path needs a
 # first install (a silent install with no stored choice installs the zips).
@@ -71,7 +74,7 @@ G() { echo "$DRIVE/$1/game"; }
 has() { [ -f "$1" ] && [ "$(cat "$1")" = "$2" ]; }
 
 # The test folders in the bottle. With _?= the uninstaller cannot delete itself, so Uninstall.exe stays.
-clean() { for f in cm266a cm266b cm266c cm266d cm266e cm266f cm266g; do rm -rf "${DRIVE:?}/$f"; done; }
+clean() { for f in cm266a cm266b cm266c cm266d cm266e cm266f cm266g cm266h; do rm -rf "${DRIVE:?}/$f"; done; }
 clean
 forget_choice
 
@@ -147,11 +150,23 @@ check "9a update over 0.8.11: the game is new, the changed file is in the kept f
     'has "$P/cm0102.exe" new && has "$K/cm0102.exe" patched && [ ! -e "$DRIVE/cm266g/game being updated" ]'
 run "$WORK/cm-new-setup.exe" cm266g
 check "9b a second install: the player's files stay" 'kept && has "$K/cm0102.exe" patched'
+check "9b the note names the kept folder" 'grep -q "files kept from before 0.8.4" "$DRIVE/cm266g/Files kept by setup.txt"'
 uninstall cm266g
 check "9c uninstall: the files of the setup are gone, the player's stay" \
     'kept && [ ! -e "$P/cm0102.exe" ] && [ ! -e "$P/Seasons/rules.tsv" ] && has "$K/cm0102.exe" patched'
 run "$WORK/cm-new-setup.exe" cm266g
 check "9d a new install into that folder: the player's files stay" 'kept && has "$P/cm0102.exe" new'
+
+# 10. The state of a merge that stopped: one file of the player's is back in game, one is not.
+run "$WORK/cm-new-setup.exe" cm266h
+mkdir -p "$(G cm266h)/tactics" "$DRIVE/cm266h/game being updated/tactics" "$DRIVE/cm266h/game being updated/Databases/Mine"
+echo mine > "$(G cm266h)/tactics/moved.tct"
+echo mine > "$DRIVE/cm266h/game being updated/tactics/left.tct"
+echo mine > "$DRIVE/cm266h/game being updated/Databases/Mine/staff.dat"
+run "$WORK/cm-new-setup.exe" cm266h
+P="$(G cm266h)"
+check "10 after a stopped merge: every file is in game, none aside" \
+    'has "$P/tactics/moved.tct" mine && has "$P/tactics/left.tct" mine && has "$P/Databases/Mine/staff.dat" mine && has "$P/cm0102.exe" new && [ ! -e "$DRIVE/cm266h/game being updated" ] && [ ! -e "$DRIVE/cm266h/files kept from before 0.8.4" ]'
 
 for f in cm266a cm266b cm266c cm266d cm266e cm266f; do uninstall $f; done
 check "5 uninstall: the files of the setup are gone" \

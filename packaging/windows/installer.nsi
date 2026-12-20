@@ -251,21 +251,10 @@ SectionEnd
 
 ; Puts the player's files of the earlier install back into the new game folder.
 Section "-Keep the player's files"
-  SetOutPath "$INSTDIR"
-  StrCpy $1 0
-  ${IfNot} ${SectionIsSelected} ${SEC_SEASONS}
-    StrCpy $1 1
-  ${EndIf}
-  ; 0.8.11 and before wrote no list of their files. The list of 0.8.11 stands for it, so that its own files do not
-  ; stay behind as the player's.
-  ${IfNot} ${FileExists} "$INSTDIR\installed-files.tsv"
-  ${AndIf} ${FileExists} "$INSTDIR\${STAGE}\*.*"
-    File "/oname=installed-files.tsv" "${__FILEDIR__}\shipped-0.8.11.tsv"
-  ${EndIf}
-  nsExec::ExecToLog '"$INSTDIR\${PROGRAM}" --setup-files merge "$INSTDIR" "${KEPT}" $1'
-  Pop $0
+  StrCpy $3 "merge"
+  Call MergeFiles
   ${If} $0 != 0
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Setup installed the game, but could not put all your own files back. Files of the earlier install are in $\"$INSTDIR\${STAGE}$\". Nothing of yours is deleted." /SD IDOK
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Setup installed the game, but could not put all your own files back. The rest are in $\"$INSTDIR\${STAGE}$\". Nothing of yours is deleted. Close any program that uses the game folder and run the setup again." /SD IDOK
     SetErrorLevel 4
   ${EndIf}
   ; Season zips that a setup of 0.8.3 to 0.8.11 left aside when it stopped part way. Nothing is written over.
@@ -283,28 +272,45 @@ Section "-Keep the player's files"
   ${EndIf}
 SectionEnd
 
+; Puts the files of "${STAGE}" into game (setup_files.c). $3 is merge, or resume for a setup that stopped. $0 is 0
+; when done.
+Function MergeFiles
+  SetOutPath "$INSTDIR"
+  StrCpy $1 0
+  ${IfNot} ${SectionIsSelected} ${SEC_SEASONS}
+    StrCpy $1 1
+  ${EndIf}
+  ; 0.8.11 and before wrote no list of their files. The list of 0.8.11 stands for it, so that its own files do not
+  ; stay behind as the player's.
+  ${IfNot} ${FileExists} "$INSTDIR\installed-files.tsv"
+  ${AndIf} ${FileExists} "$INSTDIR\${STAGE}\*.*"
+    File "/oname=installed-files.tsv" "${__FILEDIR__}\shipped-0.8.11.tsv"
+  ${EndIf}
+  nsExec::ExecToLog '"$INSTDIR\${PROGRAM}" --setup-files $3 "$INSTDIR" "${KEPT}" $1'
+  Pop $0
+FunctionEnd
+
 ; Moves game to the folder "${STAGE}". A move on one drive is quick and copies nothing. When the folder is in use,
 ; the setup stops and changes nothing.
 Function MoveGameAside
-  ; A setup that stopped part way left the earlier files aside: they go back first. A part of a new game folder
-  ; keeps a folder of its own.
+  ; A setup that stopped or failed left the earlier files aside. They go into game first, so that no file leaves
+  ; game: the new program finishes that merge (setup_files.c).
   ${If} ${FileExists} "$INSTDIR\${STAGE}\*.*"
-    ${If} ${FileExists} "$INSTDIR\game\*.*"
-      StrCpy $1 "${KEPT}"
-      StrCpy $2 1
-      ${DoWhile} ${FileExists} "$INSTDIR\$1\*.*"
-        IntOp $2 $2 + 1
-        StrCpy $1 "${KEPT} ($2)"
-      ${Loop}
-      ClearErrors
-      Rename "$INSTDIR\game" "$INSTDIR\$1"
-      ${If} ${Errors}
-        Goto failed
-      ${EndIf}
-    ${EndIf}
+  ${AndIfNot} ${FileExists} "$INSTDIR\game\*.*"
     ClearErrors
     Rename "$INSTDIR\${STAGE}" "$INSTDIR\game"
     ${If} ${Errors}
+      Goto failed
+    ${EndIf}
+  ${EndIf}
+  ; installed-files.tsv.new alone: a setup stopped after the merge and before it wrote the list.
+  ${If} ${FileExists} "$INSTDIR\${STAGE}\*.*"
+  ${OrIf} ${FileExists} "$INSTDIR\installed-files.tsv.new"
+    SetOutPath "$INSTDIR"
+    File "/oname=${PROGRAM}" "${EXE}"
+    StrCpy $3 "resume"
+    Call MergeFiles
+    ${If} $0 != 0
       Goto failed
     ${EndIf}
   ${EndIf}
@@ -317,7 +323,7 @@ Function MoveGameAside
     Return
   ${EndIf}
   failed:
-  MessageBox MB_OK|MB_ICONSTOP "Setup could not move the game folder of the earlier install. Nothing is deleted. Close any program that uses that folder and run the setup again." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "Setup could not move the files of the earlier install. Nothing is deleted. Close any program that uses that folder and run the setup again." /SD IDOK
   SetErrorLevel 2
   Abort
 FunctionEnd
@@ -344,8 +350,6 @@ Section "Uninstall"
   Delete "$INSTDIR\${PROGRAM}"
   Delete "$INSTDIR\licences\mbedtls-LICENSE.txt"
   RMDir "$INSTDIR\licences"
-  Delete "$INSTDIR\${KEPT_SEASONS}\*.zip"
-  RMDir "$INSTDIR\${KEPT_SEASONS}"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"
 
