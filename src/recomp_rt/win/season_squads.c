@@ -164,7 +164,7 @@ static int league_refusal;              /* 1: the last "not registered" was for 
 /* The Premier League screen: the marks of the manager's choice, which stand at staff +0x6d only while the original's
  * screen code runs. One for each manager: each has a screen stack of his own. */
 typedef struct {
-    uint32_t news, club;            /* the news id and the club of the open screen; 0: none */
+    uint32_t manager, news, club;   /* the manager, the news id and the club of the open screen; 0: none */
     int n;
     uint32_t who[SLOTS];
     uint8_t mark[SLOTS], uefa[SLOTS];
@@ -647,7 +647,9 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
     uint32_t club = club_by_id((int32_t)SLOT(item, chosen_item ? 4 : 3));
     char t[NEWS_TEXT];
     int at;
-    if (!full)
+    if (!full && chosen_item && SLOT(item, 3) == SLOT_SUBMITTED)
+        at = snprintf(t, sizeof t, "%.40s: Premier League squad list submitted", club ? win_str(club + 4) : "");
+    else if (!full)
         at = snprintf(t, sizeof t, "%.40s: players not registered for %s", club ? win_str(club + 4) : "",
                       europe ? "Europe" : "the Premier League");
     else if (chosen_item && SLOT(item, 3) == SLOT_SUBMITTED)
@@ -664,7 +666,8 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
             player_name(id, name, sizeof name);
             int hg = 0, trained = 0;
             if (club && !europe && id < rd32(g_mem, STAFF_COUNT)) {
-                career_of(rd32(g_mem, STAFF_PTR) + id * STAFF_SIZE, club, 0, season, &hg, &trained);
+                /* The rules season, as the lists use: reading news leaves their cached careers as they are. */
+                career_of(rd32(g_mem, STAFF_PTR) + id * STAFF_SIZE, club, 0, rules_season(), &hg, &trained);
                 if (rt_unwinding) return;
             }
             at += snprintf(t + at, sizeof t - (size_t)at, "%s%s\n", name, hg ? " (home-grown)" : "");
@@ -1055,8 +1058,8 @@ static void open_league(uint32_t manager, uint32_t news, const Reg *r)
     uint32_t club = manager_club(manager);
     pick = NULL;
     for (int i = 0; i < MANAGERS; i++)
-        if (picks[i].n && picks[i].club == rd32(g_mem, club)) { pick = &picks[i]; break; }
-        else if (!pick && !picks[i].n) pick = &picks[i];
+        if (picks[i].manager == manager) { pick = &picks[i]; break; }
+        else if (!pick && !picks[i].manager) pick = &picks[i];
     if (!pick) pick = picks;
     memset(pick, 0, sizeof *pick);
     int seniors = 0, in = 0;
@@ -1074,6 +1077,7 @@ static void open_league(uint32_t manager, uint32_t news, const Reg *r)
         pick->mark[pick->n++] = mark;
     }
     if (rt_unwinding) return;
+    pick->manager = manager;
     pick->news = news;
     pick->club = rd32(g_mem, club);
     uint32_t push[5] = {0x475520u, 0x47a9e0u, 1, 0x47c070u, 0};
@@ -1091,6 +1095,10 @@ void o_004752b0(void);
 RT_WRAP(004752b0, squad_screen_open)
 {
     uint32_t manager = rd32(g_mem, cpu.esp + 4u), news = rd32(g_mem, cpu.esp + 8u);
+    if (rules_season() < SQUAD_PL_FIRST) {      /* no Premier League choice yet: the original alone */
+        o_004752b0();
+        return;
+    }
     uint32_t store = rd32(g_mem, NEWS_STORE);
     static uint32_t item;
     if (!item) item = win_static_alloc(NEWS_ITEM_ROOM);
@@ -1116,9 +1124,9 @@ RT_WRAP(004752b0, squad_screen_open)
 static int screen_kind(void)
 {
     if (screen_slot(2) != 2 || rt_unwinding) return 0;
-    uint32_t news = screen_slot(1), club = manager_club(screen_slot(0));
+    uint32_t news = screen_slot(1), manager = screen_slot(0), club = manager_club(manager);
     for (int i = 0; i < MANAGERS && club && !rt_unwinding; i++)
-        if (picks[i].news && picks[i].news == news && picks[i].club == rd32(g_mem, club)) {
+        if (picks[i].manager == manager && picks[i].news == news && picks[i].club == rd32(g_mem, club)) {
             pick = &picks[i];
             return 1;
         }
