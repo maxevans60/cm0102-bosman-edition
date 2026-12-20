@@ -27,6 +27,7 @@ extern char win_user_dir[1024];        /* host folder of every write: ~/Library/
 int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath));   /* files.c: the newest loadable save (0.8.0 slice 19) */
 void win_player_folder_start(void);   /* files.c: the Documents folder of a new install */
 void win_player_subfolder(const char *name, char *out, size_t room);   /* "tactics" or "training" of the player */
+void player_kept_files(void);              /* player_files.c: what the Windows setup kept, told once */
 int player_copy_files(const char *to);    /* player_files.c: Change of the Save folder row; 0 on Cancel */
 void win_tell(const char *title, const char *msg);   /* player_files.c: a message with an OK button */
 const char *win_save_folder(void);   /* files.c: the folder of the saved games (save_folder or the user folder) */

@@ -4,6 +4,7 @@
 #include "host.h"
 #include "options.h"
 #include "file_tools.h"
+#include "setup_files.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -173,6 +174,35 @@ void player_report(void)
                  "No saved game was found, so it holds your settings, the game log and the display report. "
                  "Nothing was sent. Attach the file to your forum post or GitHub issue.", stamp);
     win_tell("Report a problem", msg);
+}
+
+/* ---- the files that the Windows setup kept (setup_files.c) ---- */
+
+/* The note beside the game folder names the folder of the kept files. It is told once: the user folder keeps the
+ * text that was told, as the install folder is not the player's to write. */
+void player_kept_files(void)
+{
+    char note[1200], seen[1200], msg[2000];
+    size_t n, m;
+    snprintf(note, sizeof note, "%s/../" SETUP_NOTE, win_game_dir);
+    char *text = file_read_all(note, &n);
+    if (!text) return;
+    snprintf(seen, sizeof seen, "%s/setup-note-seen.txt", win_user_dir);
+    char *old = file_read_all(seen, &m);
+    if (!old || strcmp(old, text)) {
+        FILE *f = host_fopen(seen, "wb");
+        if (f) {
+            fputs(text, f);
+            fclose(f);
+        }
+        text[strcspn(text, "\r\n")] = 0;
+        snprintf(msg, sizeof msg, "The setup put in a new game folder. Some files of the old one are not the same as "
+                 "the new ones, for example a game file that you changed. They are kept here:\n\n%s\n\nThe game does "
+                 "not use them from that folder.", text);
+        win_tell("Your files", msg);
+    }
+    free(old);
+    free(text);
 }
 
 /* ---- Import old files ---- */

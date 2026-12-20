@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
 
 static int failed;
@@ -56,7 +57,7 @@ static void setup(const char *version, int zips)
     put("game/Seasons/rules.tsv", version);
     if (zips) put("game/Seasons/Summer 2002.zip", version);
     if (!strcmp(version, "v1")) put("game/Data/dropped.dat", "v1 only");
-    CHECK(setup_merge(root, "kept", !zips) == 0);
+    CHECK(setup_merge(root, "kept", !zips, 0) == 0);
 }
 
 int main(void)
@@ -99,6 +100,43 @@ int main(void)
     CHECK(holds("kept (3)/Data/staff.dat", "v4") && gone("kept (3)/cm0102.exe"));
     CHECK(holds("game/tactics/My 442.tct", "tactic"));
 
+    /* A merge that fails part way: a folder that takes no file stops one move. Nothing leaves game, and the next run
+     * goes on. The stage and the new game are set up as the installer does. */
+    put("game/tactics/My 442.tct", "tactic");
+    char from[1200], to[1200];
+    snprintf(from, sizeof from, "%s", at("game"));
+    snprintf(to, sizeof to, "%s", at(SETUP_STAGE));
+    host_rename(from, to);
+    put("game/cm0102.exe", "exe");
+    put("game/Data/staff.dat", "v5b");
+    put("game/Seasons/rules.tsv", "v5b");
+    put(SETUP_STAGE "/Data/mods/patch.dat", "patch");
+    put("game/blocker", "x");
+    put(SETUP_STAGE "/blocker/inside.tct", "cannot move");       /* a folder where the new game has a file */
+    CHECK(chmod(at("game/Data"), 0500) == 0);
+    CHECK(setup_merge(root, "kept", 0, 0) != 0);
+    CHECK(!gone(SETUP_STAGE) && holds(SETUP_STAGE "/Data/mods/patch.dat", "patch") && holds("game/tactics/My 442.tct", "tactic"));
+    CHECK(!gone(SETUP_LIST ".new"));
+    CHECK(chmod(at("game/Data"), 0700) == 0);
+    CHECK(setup_merge(root, "kept", 0, 1) == 0);
+    CHECK(gone(SETUP_STAGE) && gone(SETUP_LIST ".new"));
+    CHECK(holds("game/Data/mods/patch.dat", "patch") && holds("game/tactics/My 442.tct", "tactic"));
+    CHECK(holds("kept (4)/blocker/inside.tct", "cannot move") && !gone(SETUP_NOTE));
+    /* The files that moved back are not taken for the setup's: a later update and the uninstaller keep them. */
+    setup("v5c", 1);
+    CHECK(holds("game/Data/mods/patch.dat", "patch") && holds("game/tactics/My 442.tct", "tactic"));
+
+    /* A setup that stopped while it wrote the new game: the player's file in game is listed nowhere, and stays. */
+    put("game/tactics/in game.tct", "kept in place");
+    put(SETUP_STAGE "/tactics/still aside.tct", "aside");
+    CHECK(setup_merge(root, "kept", 0, 1) == 0);
+    setup("v5d", 1);
+    CHECK(holds("game/tactics/in game.tct", "kept in place") && holds("game/tactics/still aside.tct", "aside"));
+
+    /* Season zips that a setup of 0.8.3 to 0.8.11 left aside: the uninstaller takes only its own. */
+    put("Seasons kept by setup/Summer 2002.zip", "v5d");
+    put("Seasons kept by setup/My season.zip", "mine");
+
     /* The uninstaller. */
     put("game/Seasons/rules.tsv", "changed rules");
     CHECK(setup_remove(root) == 0);
@@ -106,11 +144,12 @@ int main(void)
     CHECK(holds("game/tactics/My 442.tct", "tactic") && holds("game/career.sav", "save"));
     CHECK(holds("game/Data/extra.dat", "added") && holds("game/Seasons/rules.tsv", "changed rules"));
     CHECK(!gone(SETUP_LIST));                                   /* the folder is still ours */
+    CHECK(gone("Seasons kept by setup/Summer 2002.zip") && holds("Seasons kept by setup/My season.zip", "mine"));
 
     /* A new install into that folder keeps them too. */
     setup("v6", 1);
     CHECK(holds("game/career.sav", "save") && holds("game/Data/staff.dat", "v6"));
-    CHECK(holds("kept (4)/Seasons/rules.tsv", "changed rules"));
+    CHECK(holds("kept (5)/Seasons/rules.tsv", "changed rules"));
 
     char cmd[1200];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);

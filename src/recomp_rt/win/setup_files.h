@@ -9,15 +9,22 @@
 
 #define SETUP_STAGE "game being updated"
 #define SETUP_LIST "installed-files.tsv"
+#define SETUP_NOTE "Files kept by setup.txt"     /* the folder of the kept files, which the game tells the player once */
 
 /* <install>\game is the new install and <install>\SETUP_STAGE the old one. SETUP_LIST holds the files that the last
  * setup wrote; it is written again for the new ones. An old file that the new install does not have moves into game.
  * A copy of a new file, or a file of the last setup that is unchanged, goes. A file that the player changed where the
- * new install has another stays in <install>\<kept> (or "<kept> (2)"). keep_zips: season zips that this setup left
- * out (the box is unticked) move into game too. 0 when done. */
-int setup_merge(const char *install, const char *kept, int keep_zips);
+ * new install has another stays in <install>\<kept> (or "<kept> (2)"), and SETUP_NOTE names that folder. keep_zips:
+ * season zips that this setup left out (the box is unticked) move into game too. 0 when done.
+ *
+ *
+ * A run that stops or fails leaves SETUP_STAGE, and no file leaves game. The next setup calls setup_merge with resume
+ * before it moves anything. A resume never lists the files of game, which holds files of the player's by then: it
+ * takes the list that the stopped run wrote first (SETUP_LIST ".new"), else it leaves SETUP_LIST as it is. */
+int setup_merge(const char *install, const char *kept, int keep_zips, int resume);
 
-/* The uninstaller: deletes the files of the last setup that are unchanged, then the folders that are empty. */
+/* The uninstaller: deletes the files of the last setup that are unchanged, also the season zips that an earlier
+ * setup left in "Seasons kept by setup", then the folders that are empty. */
 int setup_remove(const char *install);
 
 #endif
