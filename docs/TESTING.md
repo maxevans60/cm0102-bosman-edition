@@ -139,6 +139,8 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 
 `RECOMP_STATE_DUMP=<folder>` writes TSV files of the game state at the data load, the first human turn and each season start and end. `tests/audit/state_audit.py` reads them.
 
+`RECOMP_TURKISH_NAMES=0` takes the Turkish spellings of people, clubs and stadiums out of a Turkish game. A season with and without it must play the same game: the saves may differ only in stored memory addresses. `tests/turkish/turkish_run.py ... names` takes screenshots of the names.
+
 `RECOMP_TEST_CHAIN_FAIL=<chain file>` (for example `new_acn_qual`) stops that chain cup's group draw after its first group, as a draw that finds no club does. The game removes the fixtures of the half-made cup again (`season_orphan_fixtures.c`).
 
 `RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.

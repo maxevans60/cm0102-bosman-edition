@@ -128,6 +128,12 @@ static void names(void)
     if (tr_places(text, places, 3) != 3) { printf("FAIL places: count\n"); failures++; }
     check("places", text, "Beşiktaş'a, Cebeci İnönü, Besiktasli XBesiktas İnönü.");
 
+    if (tr_plain(0xa4) != 's' || tr_plain(0x90) != 'i' || tr_plain(0xc7) != 'C' || tr_plain('x') != 'x' ||
+        tr_plain(0xe9) != 0xe9) {
+        printf("FAIL plain letters\n");
+        failures++;
+    }
+
     static const struct TurkishPlace sounds[] = {{"Kartali", "Kartal\x90"}};
     tr_sound_words(sounds, 1);
     tr_suffix("Konya Kartali", TR_DAT, text, sizeof text);

@@ -273,7 +273,8 @@ static void load(Player *p, uint32_t staff)
         p->hidden[k] = (uint8_t)!picker_attribute_known(viewer, staff, k);
     }
     full_name(staff, p->name, sizeof p->name);
-    uint32_t first = rd32(g_mem, staff + 0x4), second = rd32(g_mem, staff + 0x8), common = rd32(g_mem, staff + 0xc);
+    uint32_t shown = turkish_person_record(staff);      /* the parts of the name, for the fitted box name */
+    uint32_t first = rd32(g_mem, shown + 0x4), second = rd32(g_mem, shown + 0x8), common = rd32(g_mem, shown + 0xc);
     snprintf(p->first, sizeof p->first, "%s", first ? win_str(first) : "");
     snprintf(p->second, sizeof p->second, "%s", second ? win_str(second) : "");
     snprintf(p->common, sizeof p->common, "%s", common ? win_str(common) : "");

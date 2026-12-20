@@ -47,8 +47,10 @@ static int zone_always(void) { return 1; }
 /* A block of the zone: a block of the game heap would move the blocks that follow and change later days. */
 void turkish_names_start(void)
 {
-    tr_upper_words(turkish_upper_words, turkish_upper_word_count);
-    if (turkish_names_shown()) tr_sound_words(turkish_sound_words, turkish_sound_word_count);
+    if (turkish_names_shown()) {
+        tr_upper_words(turkish_upper_words, turkish_upper_word_count);
+        tr_sound_words(turkish_sound_words, turkish_sound_word_count);
+    }
     if (copies) return;
     int (*before)(void) = rt_heap_zone;
     rt_heap_zone = zone_always;
@@ -61,7 +63,7 @@ uint32_t turkish_drawn_room(void) { return drawn; }
 
 uint32_t turkish_person_record(uint32_t staff)
 {
-    static int next;
+    static unsigned next;
     if (!staff || !copies || !turkish_names_shown()) return staff;
     if (rd32(g_mem, staff + 0x1a) != rd32(g_mem, NATIONS) + NATION_BYTES * rd32(g_mem, NATION_TURKEY)) return staff;
     uint32_t rows[3];
@@ -74,7 +76,7 @@ uint32_t turkish_person_record(uint32_t staff)
                                               rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12));
     if (!p) return staff;
     const char *shown[3] = {p->new_first, p->new_second, p->new_common};
-    uint32_t copy = copies + (uint32_t)(next++ % COPIES) * COPY_BYTES;
+    uint32_t copy = copies + (next++ % COPIES) * COPY_BYTES;
     memcpy(g_mem + copy, g_mem + staff, STAFF_BYTES);
     for (int i = 0; i < 3; i++) {
         if (!rows[i]) continue;
@@ -105,7 +107,8 @@ RT_WRAP(0053e140, format_name_from_ids)
     for (int i = 3; i < 6; i++) args[i] = rt_arg(i);
     int index = (int)rt_arg(6);
     o_0053e140();
-    if (rt_unwinding || !args[3] || index < 0 || (uint32_t)index >= rd32(g_mem, STAFF_COUNT) || !turkish_names_shown()) return;
+    /* A size under 0x69 is the error box of the original, which was shown already. */
+    if (rt_unwinding || !args[3] || (int16_t)args[4] < 0x69 || index < 0 || (uint32_t)index >= rd32(g_mem, STAFF_COUNT) || !turkish_names_shown()) return;
     uint32_t staff = rd32(g_mem, STAFF_TABLE) + (uint32_t)index * STAFF_BYTES;
     /* The ids may be those of another person than the index, as the original allows for. */
     for (int i = 0; i < 3; i++) {

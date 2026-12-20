@@ -28,6 +28,7 @@
  * Item 0 is the player's current tactic, where the tab opens. A choice sets node slot 2 and builds the
  * screen again; the cards are then made for the chosen tactic's slots. The team does not change. */
 #include "win.h"
+#include "turkish.h"
 #include "views.h"
 #include "options.h"
 #include "position_keys.h"
@@ -109,6 +110,7 @@ static uint32_t human_manager(void)
 /* The short name of a player: the common name, else the second name (staff +0xc, +0x8). */
 static void short_name(uint32_t staff, char *out, size_t size)
 {
+    staff = turkish_person_record(staff);
     uint32_t common = rd32(g_mem, staff + 0xc), second = rd32(g_mem, staff + 0x8);
     uint32_t at = common && g_mem[common] ? common : second;
     snprintf(out, size, "%s", at ? (const char *)(g_mem + at) : "");

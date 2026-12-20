@@ -55,6 +55,8 @@ def names(folder, f):
         if key in people:
             sys.exit("%s: person %s twice" % (folder, row[:4]))
         people[key] = [game_bytes(v) for v in row[4:7]]
+        if [len(v) for v in people[key]] != [len(v) for v in key[:3]]:
+            sys.exit("%s: person %s: a name changes its length" % (folder, row[:4]))
     f.write("const struct TurkishPerson turkish_people[] = {\n")
     f.writelines("    {%s, %s, %s, %d, %d, %s},\n" % (c_string(k[0]), c_string(k[1]), c_string(k[2]), k[4], k[3],
                  ", ".join(c_string(v) for v in people[k])) for k in sorted(people))
@@ -65,12 +67,17 @@ def names(folder, f):
         if len(old) != len(new):
             sys.exit("%s: %s and %s differ in length" % (folder, stored, shown))
         places[old] = new
+        # The same name in capitals, as the game makes them (i to I); the Turkish capital of i is the dotted one.
+        capitals = game_bytes(stored.upper()), game_bytes(shown.replace("i", "\u0130").replace("\u0131", "I").upper())
+        places.setdefault(*capitals)
     f.write("const struct TurkishPlace turkish_places[] = {\n")
     f.writelines("    {%s, %s},\n" % (c_string(k), c_string(places[k]))
                  for k in sorted(places, key=lambda k: (-len(k), k)))
     f.write("};\nconst size_t turkish_place_count = %d;\n\n" % len(places))
     sounds = {}
     for old, new in places.items():
+        if old == old.upper():
+            continue
         for a, b in zip(old.split(b" "), new.split(b" ")):
             if a != b:
                 sounds[a] = b
