@@ -4,7 +4,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.13 (pre-release)
 
-You choose your Premier League squad, Position fit is a pitch on the player profile, and two faults are dealt with.
+You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.
 
 - You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).
 - The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.
