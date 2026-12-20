@@ -26,6 +26,7 @@ int random_hook_self_test(void);    /* random_hook_test.c (fault F371) */
 #include "invite.h"
 #include "update_now.h"
 #include "format_command.h"
+#include "setup_files.h"
 
 #include <SDL.h>
 #include <stdlib.h>
@@ -88,6 +89,12 @@ int main(int argc, char **argv)
 {
     char game[1024] = "";
     int first = 1;
+    /* The Windows setup and uninstaller (packaging/windows/installer.nsi): file work only, no game. */
+    if (argc > 3 && !strcmp(argv[1], "--setup-files")) {
+        if (!strcmp(argv[2], "remove")) return setup_remove(argv[3]);
+        if (!strcmp(argv[2], "merge") && argc > 5) return setup_merge(argv[3], argv[4], !strcmp(argv[5], "1"));
+        return 2;
+    }
     host_restart_args(argc, argv);
     if (argc > 1 && !strcmp(argv[1], "--game")) {
         if (argc < 3) {
