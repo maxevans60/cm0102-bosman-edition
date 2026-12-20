@@ -1,31 +1,36 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.11",
-    "date": "2026-12-19",
-    "summary": "This release adds one rule option for long games. It is off by default.",
+    "version": "0.8.12",
+    "date": "2026-12-20",
+    "summary": "This release adds ways to find players, new options and fixes.",
     "changes": [
-      "manager_style_fix (off), on the Rules tab, row Managers keep a style that fits their club. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch the option on. With the option on, the Repair button gives the current managers of computer-run clubs such a style once. It leaves a manager whose style comes from research or who also runs a national team. A game saved before 0.8.11 takes these first-day managers, and which styles come from research, from the database whose people match the game. This can differ from the database that settings.txt names for the next new game. Without it, the English league managers become less attacking as the real managers of 2001 retire, and their clubs give fewer attacking instructions. In four long games to 2050 the option kept their Attacking near the 2001 level and gave about 0.07 more goals a match from 2010 on, about 40% of the early fall. Goals still fall after 2037 with it (issue 289)."
+      "Windows: an update or uninstall no longer deletes files that you put into the game folder of the install, such as tactics, training files or saved games. A game file that you changed is kept in the folder files kept from before 0.8.12 in the install folder. After such an update the game tells you the folder once. Before 0.8.12 an update deleted these files and cannot bring them back.",
+      "In long games, squads could run down to a few players at clubs of nations you did not choose. fill_small_squads (off), on the Rules tab, lets such a computer club sign players with no club until it has 16. You can turn it on in a saved game. There are not enough players with no club for every small club (issue 290).",
+      "Referees of nations you did not choose never retired, so in long games many were over 80. Each June, referees over 45 are now replaced by new ones, also in saved games (issue 318).",
+      "Squad registration follows the real rules (issue 312). From 2010/11 a Premier League club names at most 25 players aged 21 or over, at most 17 of them not home-grown. In UEFA club competitions, 4 places of the 25 are for home-grown players in 2006/07, 6 in 2007/08 and 8 from 2008/09, half of them for the club's own. The rules come with Changing rules on, from those seasons. A game that starts after 2001 with Changing rules off keeps the rules of its start season. The Premier League list is made on 1 July and when each transfer window closes. The game picks it from your best players, with two goalkeepers, and a news item names the players left out. A player without a place cannot be picked, unless fewer than 18 players or two goalkeepers could otherwise play. It holds for your club and the computer's clubs.",
+      "holiday_job_offer (off), on the Game tab: with no club, the side bar offers Holiday until a job offer. The holiday ends when an offer comes, before the news shows. The holiday box greys the settings that need a club (issue 299).",
+      "holiday_job_level and holiday_job_region (both off), on the Rules tab: the holiday setting Apply for manager position applies only to clubs whose league has a reputation of 8, 12 or 16 or more out of 20, or to clubs of one part of the world. A new game takes them (issue 299)."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.11",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.12",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
-        "sha256": "55ff60fe62f1b9c182c0a91a5b7b6f50d843896cb2f0c2efbf453580f5a89e86",
-        "size": 521159936
+        "name": "CM-01-02-Bosman-Edition-0.8.12-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM-01-02-Bosman-Edition-0.8.12-mac.dmg",
+        "sha256": "e7fee61c1e6a37ac77b4882af8a9863d81c1bd93d87e685972a010de78639aa8",
+        "size": 521277120
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.11-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-Setup.exe",
-        "sha256": "1cb1dc659878a62440547789e56e863a02e2bfe923bb006d71969bea7f9c4e40",
-        "size": 446291875
+        "name": "CM0102-Bosman-Edition-0.8.12-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM0102-Bosman-Edition-0.8.12-Setup.exe",
+        "sha256": "be87a1ed9ef8caf373091a6431d7bfc1aaa1d2e70a60ae6ecc8e519abec68426",
+        "size": 446363363
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
-        "sha256": "5a09fe2bb3b1ee021e1243a5515df7f30f880522c3883417f9c3c60b67f5fba3",
-        "size": 483920376
+        "name": "CM0102-Bosman-Edition-0.8.12-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.12/CM0102-Bosman-Edition-0.8.12-x86_64.AppImage",
+        "sha256": "d965fd49a711486c7829f727048fcb36477449d60029791b8d21cd5f8a6e223a",
+        "size": 483977720
       }
     }
   }
