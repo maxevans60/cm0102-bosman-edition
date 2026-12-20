@@ -59,6 +59,7 @@
 #define S_BORN 0x10u                    /* s16 day of the year, s16 year */
 #define S_AGE 0x18u                     /* the age byte that 0x5832f9 tests */
 #define S_CLUB 0x39u
+#define S_ACTIVE 0x5fu
 #define S_PLAYER 0x61u
 #define S_MARK 0x6du
 #define P_ABILITY 0x5u
@@ -76,13 +77,15 @@
 #define NEWS_STORE 0xb7431cu            /* News *, as season_change.c */
 #define NEWS_ITEM_NEW 0x0077bbe0u
 #define NEWS_SET_SLOT 0x00785790u
-#define NEWS_SEND_ALL 0x00786780u
+#define NEWS_SEND 0x00785d40u           /* News::send, thiscall (item, manager staff, 0), as 0x786780 calls it */
+#define MANAGERS 16                     /* the last rows of the staff table; +0x5f 1: in the game (0x786825) */
 #define TEXT_CLEAR 0x004afa40u
 #define TEXT_APPEND 0x004ae770u
 #define NEWS_ITEM_ROOM 0x100u
 #define NEWS_TYPE 0x300u
-#define NEWS_SQUAD 0x51534f42u          /* "BOSQ" in slot 0 */
-#define NEWS_NAMES 40                   /* slots 0 to 3: mark, club, season, count; the players after them */
+#define NEWS_MAGIC 0x4e534f42u          /* "BOSN" in slot 0, as the season news of season_change.c */
+#define NEWS_SQUAD 0x5153u              /* "SQ" in the high half of slot 2, where that news holds its part */
+#define NEWS_NAMES 40                   /* slots 0 to 4: magic, season, mark, club, count; the players after them */
 #define NATION_COUNT 0xae2350u
 #define C_NATION 0x53u
 #define C_DIVISION 0x57u
@@ -143,6 +146,9 @@ static Reg *regs;
 static int reg_count;
 static uint32_t count_cell;
 
+static int inside_list;                 /* the check below asks the original's eligibility only */
+static int league_refusal;              /* 1: the last "not registered" was for the Premier League */
+
 void season_squads_reset(void)
 {
     memset(careers, 0, sizeof careers);
@@ -150,6 +156,8 @@ void season_squads_reset(void)
     regs = NULL;
     reg_count = 0;
     count_cell = 0;
+    inside_list = 0;
+    league_refusal = 0;
 }
 
 static Reg *reg_of(uint32_t club_id, int europe)
@@ -226,8 +234,6 @@ static void career_of(uint32_t staff, uint32_t club, int europe, int season, int
     *c = (Career){staff, club, season * 2 + europe, (uint8_t)*home_grown, (uint8_t)*club_trained};
 }
 
-static int inside_list;                 /* the check below asks the original's eligibility only */
-static int league_refusal;              /* 1: the last "not registered" was for the Premier League */
 
 /* 1 when the player is fit and the original's check (bans and the rest) lets him play. */
 static int fit(uint32_t staff, uint32_t fixture)
@@ -370,27 +376,36 @@ static int human(uint32_t club)
     return (r & 0xff) != 0;
 }
 
-/* The news of a list: the club, the season and the players left out, in the item's slots. */
-static int tell(const Reg *r)
+/* The news of a list, to the club's manager alone: the season, the club and the players left out, in the item's
+ * slots. The item has the form of the season news (season_change.c), so 0.8.11 and older show it as one: an item of
+ * an unknown kind stops them with "news..cpp 4646". */
+static int tell(const Reg *r, uint32_t club)
 {
     int season = date_season();
     static uint32_t item;
     if (!item) item = win_static_alloc(NEWS_ITEM_ROOM);
-    uint32_t store = rd32(g_mem, NEWS_STORE), slot[4 + NEWS_NAMES];
-    if (!readable(store)) return 0;
+    uint32_t store = rd32(g_mem, NEWS_STORE), slot[5 + NEWS_NAMES];
+    uint32_t staff = rd32(g_mem, STAFF_PTR), count = rd32(g_mem, STAFF_COUNT), manager = 0;
+    for (uint32_t i = 0; readable(staff) && count >= MANAGERS && i < MANAGERS && !manager; i++) {
+        uint32_t s = staff + (count - MANAGERS + i) * STAFF_SIZE;
+        if (rd8(g_mem, s + S_ACTIVE) == 1 && rd32(g_mem, s + S_CLUB) == club) manager = s;
+    }
+    if (!readable(store) || !manager) return 0;
     int n = 0;
     for (int i = 0; i < r->n && n < NEWS_NAMES; i++)
-        if (!(r->listed >> i & 1)) slot[4 + n++] = r->who[i];
-    slot[0] = NEWS_SQUAD, slot[1] = r->club, slot[2] = (uint32_t)(season * 2 + r->europe), slot[3] = (uint32_t)n;
+        if (!(r->listed >> i & 1)) slot[5 + n++] = r->who[i];
+    slot[0] = NEWS_MAGIC, slot[1] = (uint32_t)season, slot[2] = NEWS_SQUAD << 16 | r->europe;
+    slot[3] = r->club, slot[4] = (uint32_t)n;
     uint32_t a[2] = {NEWS_TYPE, 0};
     call_this(NEWS_ITEM_NEW, item, 2, a);
-    for (int k = 0; k < 4 + n && !rt_unwinding; k++) {
+    for (int k = 0; k < 5 + n && !rt_unwinding; k++) {
         uint32_t b[2] = {(uint32_t)k, slot[k]};
         call_this(NEWS_SET_SLOT, item, 2, b);
     }
     if (rt_unwinding) return 0;
-    uint32_t c[1] = {item};
-    call_this(NEWS_SEND_ALL, store, 1, c);
+    g_mem[item + 0xde] = 4;                     /* 0x786802 */
+    uint32_t c[3] = {item, manager, 0};
+    call_this(NEWS_SEND, store, 3, c);
     if (logging())
         fprintf(stderr, "recomp: squads: news for club %u: %d players without a place\n", r->club, n);
     return !rt_unwinding;
@@ -552,7 +567,7 @@ void season_squads_day(void)
             int out = 0;
             for (int i = 0; i < r->n; i++) out += !(r->listed >> i & 1);
             if (!out || !human(club)) continue;
-            r->told = (uint8_t)tell(r);
+            r->told = (uint8_t)tell(r, club);
         }
     }
     if (!rt_unwinding) cpu = saved;
@@ -562,7 +577,8 @@ void season_squads_day(void)
 
 int season_squads_is_news(uint32_t item)
 {
-    return readable(item) && rd32(g_mem, item) == NEWS_TYPE && rd32(g_mem, item + 5) == NEWS_SQUAD;
+    return readable(item) && rd32(g_mem, item) == NEWS_TYPE && rd32(g_mem, item + 5) == NEWS_MAGIC &&
+           rd32(g_mem, item + 13) >> 16 == NEWS_SQUAD;
 }
 
 static void player_name(uint32_t id, char *out, size_t size)
@@ -581,8 +597,8 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
 {
     static uint32_t buf;
     if (!buf) buf = win_static_alloc(NEWS_TEXT);
-    uint32_t club = club_by_id((int32_t)rd32(g_mem, item + 9));
-    int code = (int)rd32(g_mem, item + 13), season = code / 2, europe = code & 1, n = (int)rd32(g_mem, item + 17);
+    int season = (int)rd32(g_mem, item + 9), europe = rd32(g_mem, item + 13) & 1, n = (int)rd32(g_mem, item + 21);
+    uint32_t club = club_by_id((int32_t)rd32(g_mem, item + 17));
     char t[NEWS_TEXT];
     int at;
     if (!full)
@@ -595,7 +611,7 @@ void season_squads_news(uint32_t item, uint32_t text, int full)
                       "window closes");
         for (int i = 0; i < n && i < NEWS_NAMES && at < (int)sizeof t - 100; i++) {
             char name[80];
-            player_name(rd32(g_mem, item + 21 + 4u * (uint32_t)i), name, sizeof name);
+            player_name(rd32(g_mem, item + 25 + 4u * (uint32_t)i), name, sizeof name);
             at += snprintf(t + at, sizeof t - (size_t)at, "%s\n", name);
         }
     }

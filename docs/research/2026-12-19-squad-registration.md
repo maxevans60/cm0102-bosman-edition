@@ -30,7 +30,7 @@ Read on 19 December 2026. Rows R4 and U11 of `2026-10-16-season-change-points.md
 - Club-trained: three such seasons at the club.
 - The list is made at registration points, at the end of the day (`game_season_update_pass` 0x5d5ae0): for the Premier League on 1 July and on the last day of each window of England's rules object (transfer manager [0xde1f54] +0x8ac, 12-byte window records); for UEFA when the marks change and in each new season. It is kept in the save, part `bosman_squads.dat`.
 - A window that ends in June gives no point. Ages count from the season of the date, also when changing rules off keeps the rules of the start year.
-- A news item goes to every human manager, also in a network game.
+- A news item goes to the club's manager alone (`News` send 0x785d40, the per-manager call of 0x786780). It has the form of the season news (type 0x300, `BOSN`): 0.8.11 stops with "news..cpp 4646" on an item of an unknown kind (run of 20 December 2026) and shows this one as season news.
 - The game picks the list, the best by current ability, two goalkeepers (rating 15 or more) first.
 - Before a summer window closes, a player who joins after the list was made may play. In a later window he takes a free place when there is one. Outside the windows he waits for the next point. A player who leaves frees his place.
 - A human manager gets a news item with the players left out. The two "not registered" texts (0xa1743c, 0xa1773c) name the Premier League for a league match.
