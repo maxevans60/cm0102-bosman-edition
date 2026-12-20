@@ -4,6 +4,7 @@ CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes 
 
 ## 0.8.13 (unreleased)
 
+- Scout Squad and Scout These showed an error box (`scout_manager..cpp 1643`) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons.
 - The option Real new players is now called Real regens. The `settings.txt` line stays `real_new_players`.
 - Position fit (`position_fit`) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, `hidden_attributes = column` shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).
 

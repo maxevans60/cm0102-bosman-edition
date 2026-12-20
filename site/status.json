@@ -4897,6 +4897,16 @@
    "status": "fixed",
    "summary": "Fixed: a Windows update or uninstall deleted files that players had put into the game folder.",
    "version": "0.1.0"
+  },
+  {
+   "fixed_in": "0.8.13",
+   "found": "2026-12-20",
+   "id": "F563",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed: Scout Squad or Scout These showed an error box for a manager with no club.",
+   "version": "0.8.12"
   }
  ],
  "fixed_per_release": [
@@ -4995,6 +5005,10 @@
   {
    "fixed": 15,
    "release": "0.8.12"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.13"
   },
   {
    "fixed": 5,
@@ -5446,8 +5460,8 @@
   }
  ],
  "totals": {
-  "fixed": 397,
-  "found": 412,
+  "fixed": 398,
+  "found": 413,
   "open": 15,
   "test_tool": 55,
   "turbo_only": 0

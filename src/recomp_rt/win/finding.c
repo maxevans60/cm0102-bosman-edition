@@ -261,6 +261,11 @@ RT_WRAP(00818100, finding_filters_input)
 
 /* ---- The search screen ---- */
 
+/* 1 when the manager can ask his scouts: he has a club. The original's get_scout_request_status 0x7f8ff0 stops with
+ * the box "scout_manager.cpp 1643" (0x7f9064) for a manager with none: before Take Control of a new game, or after he
+ * left his job. */
+static int has_scouts(uint32_t m) { return m && rd32(g_mem, m + 0x39); }
+
 /* Called after the search screen's build (playersearch.c). */
 void finding_search_screen(void)
 {
@@ -275,7 +280,7 @@ void finding_search_screen(void)
     char t[32] = "Scout These";
     if (f->asked) snprintf(t, sizeof t, "Asked: %d", f->asked - 1);
     f->asked = 0;
-    button(444, 124, 526, 144, t, SCOUT_PAGE_ID, 0);
+    if (has_scouts(manager())) button(444, 124, 526, 144, t, SCOUT_PAGE_ID, 0);
     cpu.eax = eax;
 }
 
@@ -335,7 +340,7 @@ RT_WRAP(00482a40, finding_club_button)
 {
     uint32_t club = rt_arg(0), m = manager();
     o_00482a40();
-    if (rt_unwinding || !club || !m || club == rd32(g_mem, m + 0x39)) return;
+    if (rt_unwinding || !club || !has_scouts(m) || club == rd32(g_mem, m + 0x39)) return;
     uint32_t eax = cpu.eax;
     char t[32] = "Scout Squad";
     if (mine()->asked) snprintf(t, sizeof t, "Asked: %d", mine()->asked - 1);
