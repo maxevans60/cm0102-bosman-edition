@@ -30,6 +30,7 @@
 #include "season_comps.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_squads.h"
 #include "season_club_chain_game.h"
 #include "news_text.h"
 #include "season_divisions.h"
@@ -714,6 +715,11 @@ void o_00784100(void);
 RT_WRAP(0077bc80, news_write_text)
 {
     uint32_t item = cpu.ecx, text = rt_arg(1);
+    if (season_squads_is_news(item) && readable(text)) {
+        season_squads_news(item, text, rt_arg(2) != 0);
+        if (!rt_unwinding) rt_ret_stdcall(1, 4);
+        return;
+    }
     if (!our_item(item) || !readable(text)) {
         uint32_t full_text = rt_arg(2);
         o_0077bc80();
@@ -754,7 +760,7 @@ RT_WRAP(0077bc80, news_write_text)
 /* NewsItem::get_action_button, thiscall (manager, label, label size, handler): no button. */
 RT_WRAP(00782b70, news_action_button)
 {
-    if (!our_item(cpu.ecx)) {
+    if (!our_item(cpu.ecx) && !season_squads_is_news(cpu.ecx)) {
         o_00782b70();
         return;
     }
@@ -767,7 +773,7 @@ RT_WRAP(00782b70, news_action_button)
 /* NewsItem::is_important_for, thiscall (manager): not important. */
 RT_WRAP(00784eb0, news_important)
 {
-    if (!our_item(cpu.ecx)) {
+    if (!our_item(cpu.ecx) && !season_squads_is_news(cpu.ecx)) {
         o_00784eb0();
         return;
     }
@@ -777,7 +783,7 @@ RT_WRAP(00784eb0, news_important)
 /* NewsItem::auto_respond, thiscall (manager, club): the item needs no reply. */
 RT_WRAP(00784100, news_auto_respond)
 {
-    if (!our_item(cpu.ecx)) {
+    if (!our_item(cpu.ecx) && !season_squads_is_news(cpu.ecx)) {
         o_00784100();
         return;
     }
@@ -942,6 +948,8 @@ RT_WRAP(005d5ae0, season_update_pass)
     season_new_cups_day();
     if (rt_unwinding) return;
     season_arg_cal_january_day();   /* 0.7.4 slice 22b: the Argentine change of January */
+    if (rt_unwinding) return;
+    season_squads_day();            /* issue 312: the squad registration points */
 }
 
 int season_change_late_start(uint32_t comp)

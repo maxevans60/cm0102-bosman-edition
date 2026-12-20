@@ -35,6 +35,20 @@ void squad_youth_add(SquadYouth *t, int y, int born, int born_day, int in_assoc,
 int squad_home_grown(const SquadYouth *t, int national);
 int squad_club_trained(const SquadYouth *t);
 
+/* Registration points. A window holds the days and months (1 to 12) of a transfer window of the club's nation. */
+typedef struct { int sd, sm, ed, em; } SquadWindow;
+
+/* The month (1 to 12) and day of a day of the year, 0 for 1 January. */
+void squad_month_day(int yday, int year, int *month, int *day);
+
+/* The date, as year * 10000 + month * 100 + day, of the last registration point up to today: 1 July (the start of
+ * the season) and the last day of each transfer window. */
+int squad_last_point(const SquadWindow *w, int n, int year, int month, int day);
+
+/* 1 while a window is open: from its first day to the day before its last, on which the list is made. With summer
+ * 1, only the windows that end from July to September: the first list of a season is not final before they close. */
+int squad_window_open(const SquadWindow *w, int n, int month, int day, int summer);
+
 typedef struct {
     uint32_t id;
     int ability;

@@ -213,6 +213,9 @@ static int add_parts(const char *host)
         if (season_formats_part_needed() && season_formats_write(host)) return 8;     /* Bosman Editor G3 */
         if (player_log_needed() && player_log_write(host)) return 4;
         if (season_cup_ages_needed() && season_cup_ages_write(host)) return 5;     /* 0.8.3 */
+        /* Issue 312: without the part the lists are made again at the next end of day, so a failure is only logged. */
+        if (season_squads_needed() && season_squads_write(host))
+            fprintf(stderr, "cm0102_recomp: the squad lists could not be added to the save %s.\n", host);
     }
     int mark = editor_parts_write(host);
     /* Issue 289: the researched style marks, after the parts of Bosman Editor, so a container near its 999 parts gives
@@ -666,6 +669,9 @@ RT_WRAP(0082a9c0, load_game)
     if (!found) season_cup_ages_reset();
     else if (season_cup_ages_read(host) < 0)
         fprintf(stderr, "cm0102_recomp: the cup ages of the save %s are damaged and left out.\n", path);
+    if (!found) season_squads_reset();
+    else if (season_squads_read(host) < 0)
+        fprintf(stderr, "cm0102_recomp: the squad lists of the save %s are damaged and left out.\n", path);
     /* Issue 289: the researched style marks. A damaged part is left out: after the load they come from the database
      * files (style_marks_loaded). */
     int style_part = found ? style_marks_read(host) : 0;
@@ -708,6 +714,7 @@ RT_WRAP(0082a9c0, load_game)
         real_players_reset();
         player_log_reset();
         season_cup_ages_reset();
+        season_squads_reset();
         style_marks_reset();
         season_change_reset();
         caps_wide_reset();

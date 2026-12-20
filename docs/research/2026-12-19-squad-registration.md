@@ -28,13 +28,20 @@ Read on 19 December 2026. Rows R4 and U11 of `2026-10-16-season-change-points.md
 - The data is the career of each player (`PlayerStats::build_career_history` 0x7c3e40): one row a season and club.
 - Home-grown: three seasons up to the season in which the player turns 21 at clubs of the association (England and Wales for the Premier League, the club's nation for UEFA). Where the career holds no season at a club outside it before that age, a national of the association counts too, because many careers start late in the data.
 - Club-trained: three such seasons at the club.
-- No list is saved. The game works out the list each day from the squad, the best by current ability. A computer club's UEFA pick gives free places to its home-grown players.
-- A club with fewer than 18 fit players who may play takes the best of the others.
+- The list is made at registration points, at the end of the day (`game_season_update_pass` 0x5d5ae0): for the Premier League on 1 July and on the last day of each window of England's rules object (transfer manager [0xde1f54] +0x8ac, 12-byte window records); for UEFA when the marks change and in each new season. It is kept in the save, part `bosman_squads.dat`.
+- A window that ends in June gives no point. Ages count from the season of the date, also when changing rules off keeps the rules of the start year.
+- A news item goes to every human manager, also in a network game.
+- The game picks the list, the best by current ability, two goalkeepers (rating 15 or more) first.
+- Before a summer window closes, a player who joins after the list was made may play. In a later window he takes a free place when there is one. Outside the windows he waits for the next point. A player who leaves frees his place.
+- A human manager gets a news item with the players left out. The two "not registered" texts (0xa1743c, 0xa1773c) name the Premier League for a league match.
+- The eligibility check reads the list and writes nothing. A club with fewer than 18 fit players, or two fit goalkeepers, who may play takes the best of the others for that match, so bans count for that match only.
+- A computer club's UEFA pick gives free places to its home-grown players.
+- National teams (the last two rows a nation of the club table, `club_is_national_team` 0x5409b0) have no lists.
 
 ## Not modelled
 
-- The player does not choose the Premier League list. The game takes the best players.
-- No registration windows for the Premier League list.
+- The player does not choose the Premier League list.
+- A player who signs in an open January window takes a free place at the end of that day, so he cannot play on the day he signs.
 - UEFA List B with its two years at the club. The original's rule for players under 20 stays.
 - Months: the data holds seasons only.
 - The Europa Conference League has no registration, as before.
