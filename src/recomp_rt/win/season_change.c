@@ -762,7 +762,8 @@ RT_WRAP(00782b70, news_action_button)
 {
     uint32_t item = cpu.ecx, manager = rt_arg(0);
     if (season_squads_button(item, manager, rt_arg(1), rt_arg(3))) {
-        if (!rt_unwinding) rt_ret_stdcall(2, 4);
+        /* 1: a button that the manager may leave. 2, as the European news has, holds Continue until answered. */
+        if (!rt_unwinding) rt_ret_stdcall(1, 4);
         return;
     }
     if (!our_item(cpu.ecx)) {
