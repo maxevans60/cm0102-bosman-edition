@@ -55,7 +55,12 @@ def main():
         bad.append("run set: a quick game is in the release set")
     if len([r for r in release if r["tier"] == "A" and r["last"] == 2100 and r["nations"] == "all"]) != 25:
         bad.append("run set: not 25 Tier A games of all nations to 2100 (8 starts with Q56's 2026, three seeds, and Q15)")
-    for r in (r for r in release if r["start"] == 2026):
+    # The database check of the 2026 rows needs the test databases (run_set.DATABASES), which only the machine that
+    # plays the run set has. Elsewhere it is skipped, so ctest passes there; the other checks still run.
+    have_databases = os.path.isdir(run_set.DATABASES)
+    if not have_databases:
+        print(f"skip  run set: the October 2026 database of the 2026 rows (no folder {run_set.DATABASES})")
+    for r in (r for r in release if r["start"] == 2026 and have_databases):
         db = run_set.database_of(r, {"databases": run_set.DATABASES, "out": "", "own": run_set.OWN_DBS,
                                      "data": run_set.DATA_FOLDERS})[0]
         if not (os.path.relpath(db, run_set.DATABASES).startswith("October 2026")
