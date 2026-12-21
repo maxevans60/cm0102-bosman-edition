@@ -32,4 +32,10 @@ int turkish_names_shown(void);
 uint32_t turkish_drawn_room(void);                      /* game memory for that text, 0 before the start */
 uint32_t turkish_person_record(uint32_t staff);
 
+/* "Report a bad line" (turkish_report.c). Drawn: a text in game bytes that a Turkish game draws. Reset: the
+ * game builds the screen again. Key: saves the report and opens the form. */
+void turkish_report_drawn(const char *text);
+void turkish_report_reset(void);
+void turkish_report_key(void);
+
 #endif

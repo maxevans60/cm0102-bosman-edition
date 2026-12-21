@@ -11,6 +11,7 @@
  * - with clickable_names = on, a line under the name under the mouse. The line goes on the frame that the
  *   runtime shows (and on the screen dumps), never into the game's screen. */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 
 #include <SDL.h>
@@ -77,6 +78,7 @@ RT_WRAP(0055f7c0, display_reset)
 {
     star_players_forget(cpu.ecx);               /* the marks and the ranking of the squad list (star_players.c) */
     if (cpu.ecx == DISPLAY) {
+        turkish_report_reset();             /* the texts of the report key (turkish_report.c) */
         foreign_forget();                   /* the rules of the foreign player colour (foreign.c) */
         memset(hashed, 0, sizeof hashed);
         memset(drawn_hash, 0, sizeof drawn_hash);

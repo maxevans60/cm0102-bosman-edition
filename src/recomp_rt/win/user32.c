@@ -542,19 +542,26 @@ void win_present(void)
     if (SDL_GetTicks64() - last_present >= 16) present_now();
 }
 
-void win_dump_screen(const char *path)
+SDL_Surface *win_screen_rgb(void)
 {
     uint32_t px = win_primary_pixels();
-    if (!px) { fprintf(stderr, "recomp: no screen to save to %s\n", path); return; }
+    if (!px) return NULL;
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(g_mem + px, (int)rt_screen_w, (int)rt_screen_h, 16,
                                                         (int)rt_screen_w * 2, SDL_PIXELFORMAT_RGB565);
     SDL_Surface *rgb = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGB24, 0) : NULL;
     names_draw_surface(rgb);
     option_help_draw_surface(rgb);
+    SDL_FreeSurface(s);
+    return rgb;
+}
+
+void win_dump_screen(const char *path)
+{
+    if (!win_primary_pixels()) { fprintf(stderr, "recomp: no screen to save to %s\n", path); return; }
+    SDL_Surface *rgb = win_screen_rgb();
     if (!rgb || SDL_SaveBMP(rgb, path)) fprintf(stderr, "recomp: cannot save %s: %s\n", path, SDL_GetError());
     else fprintf(stderr, "recomp: screen saved to %s\n", path);
     SDL_FreeSurface(rgb);
-    SDL_FreeSurface(s);
 }
 
 /* The window as shown, after the scaling, to a BMP file. The read comes before the present: after it, the
@@ -671,6 +678,13 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
         fprintf(stderr, "recomp: key display report\n");
         display_report_key();
         return 2;    /* not swallowed: the release of D may go to the message box, and a kept swallow would lose the next D */
+    }
+    /* Report a bad line: a Turkish game only, also with the option shortcuts off (turkish_report.c). */
+    if (k == SDLK_r && (mod & KMOD_SHIFT) && (mod & (windows ? KMOD_CTRL : KMOD_GUI)) && !(mod & KMOD_ALT) &&
+        turkish_on()) {
+        fprintf(stderr, "recomp: key turkish report\n");
+        turkish_report_key();
+        return 2;    /* not swallowed, as for the display report key */
     }
     if (k == SDLK_SPACE && plain && options_bool(OPT_SPACE_TO_CONTINUE))
         return keys_continue_game(&x, &y) && click_for_key(x, y);

@@ -2,7 +2,7 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report
         [--dir <fixtures folder>]
 
 "names" starts a new game in Turkish, opens the Fenerbahçe squad from the player search and then its General
@@ -11,7 +11,8 @@ in Turkish and then in English. "name" types a manager name with all six Turkish
 "match" loads prematch.sav (tests/fixtures/fixtures.py) in Turkish, answers the Henry bid and plays the friendly
 at Basel, with our commentary lines. "letters" types a manager name and a save name with all six
 letters through SDL's text events, saves, and loads the save in Turkish and in English
-(TURKISH_FONTS=traditional picks the Traditional font first). "keyboard" starts the game on a Turkish and on a US keyboard
+(TURKISH_FONTS=traditional picks the Traditional font first). "report" starts a new game in Turkish, presses the report key on the news screen and checks the report files (text, hash,
+screenshot, no folder path), then loads the save in English and checks that the key saves nothing. "keyboard" starts the game on a Turkish and on a US keyboard
 (RECOMP_KEYBOARD): the first start takes Turkish from a Turkish one, and a game.cfg with English stays English. Screens go to <out folder> as .png, the program's logs to <out folder> as
 <run>.txt. TURKISH_WORK=<prefix> names the temporary user folder (the Windows build under wine needs an ASCII one:
 it reads RECOMP_USER_DIR in its ANSI code page). A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
@@ -22,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "fixtures"))
@@ -173,8 +175,61 @@ FENERBAHCE = ["1500 click 45 165", "wait popup", "800 click 180 302", "3500 clic
               "7000 click 721 97", "10000 dump {d}/info.bmp", "11000 quit"]
 
 
+# The report key: Cmd+Shift+R on a Mac, Ctrl+Shift+R elsewhere.
+def report_key():
+    elsewhere = sys.platform != "darwin" or os.environ.get("TURKISH_WINDOWS_KEYS")
+    return ("ctrl" if elsewhere else "gui") + "+shift+r"
+
+
+def report_dirs(user):
+    folder = os.path.join(user, "reports")
+    return sorted(os.path.join(folder, n) for n in os.listdir(folder)) if os.path.isdir(folder) else []
+
+
+def report_check(user, out, work):
+    """The one report of the run: its lines, hashes and screenshot, and no folder path."""
+    made = report_dirs(user)
+    if len(made) != 1 or sorted(os.listdir(made[0])) != ["report.txt", "screen.png"]:
+        print("FAIL: report folders", [(d, os.listdir(d)) for d in made])
+        return False
+    shutil.copyfile(os.path.join(made[0], "report.txt"), os.path.join(out, "report.txt"))
+    shutil.copyfile(os.path.join(made[0], "screen.png"), os.path.join(out, "report-screen.png"))
+    with open(os.path.join(made[0], "report.txt"), encoding="utf-8") as f:
+        text = f.read()
+    with open(os.path.join(made[0], "screen.png"), "rb") as f:
+        png = f.read()
+    keys = set()
+    with open(os.path.join(HERE, "..", "..", "data", "turkish", "text.tsv"), encoding="utf-8") as f:
+        keys = {line.split("\t")[0] for line in f if line.strip() and not line.startswith("#")}
+    found = [h for h in re.findall(r"^([0-9a-f]{16})\tgame text\t", text, re.M) if h in keys]
+    raw = b""
+    at = 8
+    while at < len(png):
+        n = int.from_bytes(png[at:at + 4], "big")
+        kind, data = png[at + 4:at + 8], png[at + 8:at + 8 + n]
+        if zlib.crc32(kind + data) != int.from_bytes(png[at + 8 + n:at + 12 + n], "big"):
+            print("FAIL: png chunk", kind)
+            return False
+        if kind == b"IHDR":
+            width, height = int.from_bytes(data[:4], "big"), int.from_bytes(data[4:8], "big")
+        elif kind == b"IDAT":
+            raw += data
+        at += 12 + n
+    pixels = zlib.decompress(raw)
+    ok = png.startswith(b"\x89PNG") and len(pixels) == (width * 3 + 1) * height and len(set(pixels)) > 8
+    private = [p for p in (os.path.expanduser("~"), work, os.path.realpath(work), "/Users/", "/home/", ":\\")
+               if p and p.lower() in text.lower()]
+    on_screen = text.split("Text on the screen:")[-1].strip()
+    print(f"report: {len(found)} hashes of text.tsv, {len(on_screen.splitlines())} screen texts, {width}x{height} png")
+    if private:
+        print("FAIL: the report holds", private)
+    if not found or not on_screen:
+        print("FAIL: no hash or no screen text")
+    return ok and bool(found) and bool(on_screen) and not private
+
+
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -221,6 +276,18 @@ def main(argv):
                 ok = play(program, game, user, out, "load-tr", loaded_steps("load-tr"))
                 set_language(user, ENGLISH)
                 ok = ok and play(program, game, user, out, "load-en", loaded_steps("load-en"))
+        elif what == "report":
+            ok = play(program, game, user, out, "report", LATER + NEW_GAME[1:]
+                      + ["2000 dump {d}/news.bmp", f"2500 press {report_key()}"] + lng_fit_run.SAVE_AS[:-1]
+                      + ["16500 quit"])
+            ok = ok and report_check(user, out, work)
+            if ok:
+                set_language(user, ENGLISH)
+                ok = play(program, game, user, out, "report-en", LATER + LOAD + [f"3000 press {report_key()}",
+                                                                                 "5000 quit"])
+                if len(report_dirs(user)) != 1:
+                    print("FAIL: the key saved a report in an English game")
+                    ok = False
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":
