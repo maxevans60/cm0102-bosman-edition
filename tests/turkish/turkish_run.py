@@ -281,7 +281,7 @@ def main(argv):
         elif what == "report":
             ok = play(program, game, user, out, "report", LATER + NEW_GAME[1:]
                       + ["2000 dump {d}/news.bmp", f"2500 press {report_key()}"] + lng_fit_run.SAVE_AS[:-2]
-                      + ["8000 dump {d}/save-dialog.bmp", f"8500 press {report_key()}", "10000 quit"])
+                      + ["8000 dump {d}/save-dialog.bmp", f"8500 press {report_key()}", "9500 click 705 572", "16500 quit"])
             ok = ok and report_check(user, out, work)
             if ok:
                 set_language(user, ENGLISH)

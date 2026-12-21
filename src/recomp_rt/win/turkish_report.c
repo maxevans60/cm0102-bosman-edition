@@ -70,17 +70,11 @@ void turkish_report_drawn(const char *text)
     if (was_drawn(one)) return;
     one[n++] = '\n';
     one[n] = 0;
-    if (seen_used > SEEN / 2) {                             /* a long match: start the set again */
+    if (seen_used > SEEN / 2 || drawn_used + n >= DRAWN_ROOM) {     /* a long match: start again */
         turkish_report_reset();
         one[n - 1] = 0;
         was_drawn(one);
         one[n - 1] = '\n';
-    }
-    while (drawn_used + n >= DRAWN_ROOM) {                  /* a long match: the oldest half goes */
-        const char *keep = strchr(drawn + drawn_used / 2, '\n');
-        drawn_used = keep ? drawn_used - (size_t)(keep + 1 - drawn) : 0;
-        if (keep) memmove(drawn, keep + 1, drawn_used);
-        drawn[drawn_used] = 0;
     }
     memcpy(drawn + drawn_used, one, n + 1);
     drawn_used += n;
