@@ -42,11 +42,13 @@ def make_certificates(d):
                 "keyUsage=critical,keyCertSign,cRLSign\n[server]\nbasicConstraints=CA:FALSE\n"
                 "keyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:localhost\n")
     run("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", "ca.key")
-    run("req", "-x509", "-new", "-key", "ca.key", "-out", "ca.pem", "-days", "2", "-subj", "/CN=Bosman Test Root",
-        "-config", "ca.cnf", "-extensions", "ca")
+    # -sha256 on both signatures: the openssl of macOS (/usr/bin/openssl, LibreSSL) signs with SHA-1 by default, and
+    # macOS refuses such a certificate ("The certificate is signed with an unacceptable hash"), so test 1 failed there.
+    run("req", "-x509", "-new", "-sha256", "-key", "ca.key", "-out", "ca.pem", "-days", "2",
+        "-subj", "/CN=Bosman Test Root", "-config", "ca.cnf", "-extensions", "ca")
     run("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", "server.key")
     run("req", "-new", "-key", "server.key", "-out", "server.csr", "-subj", "/CN=localhost", "-config", "ca.cnf")
-    run("x509", "-req", "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial",
+    run("x509", "-req", "-sha256", "-in", "server.csr", "-CA", "ca.pem", "-CAkey", "ca.key", "-CAcreateserial",
         "-out", "server.pem", "-days", "2", "-extfile", "ca.cnf", "-extensions", "server")
 
 
