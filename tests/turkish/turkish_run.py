@@ -177,7 +177,7 @@ FENERBAHCE = ["1500 click 45 165", "wait popup", "800 click 180 302", "3500 clic
 
 # The report key: Cmd+Shift+R on a Mac, Ctrl+Shift+R elsewhere.
 def report_key():
-    elsewhere = sys.platform != "darwin" or os.environ.get("TURKISH_WINDOWS_KEYS")
+    elsewhere = sys.platform != "darwin" or os.environ.get("RECOMP_KEYS_WINDOWS")
     return ("ctrl" if elsewhere else "gui") + "+shift+r"
 
 
@@ -189,7 +189,9 @@ def report_dirs(user):
 def report_check(user, out, work):
     """The one report of the run: its lines, hashes and screenshot, and no folder path."""
     made = report_dirs(user)
-    if len(made) != 1 or sorted(os.listdir(made[0])) != ["report.txt", "screen.png"]:
+    # The second report is from the file dialog: its text file only.
+    if len(made) != 2 or os.listdir(made[1]) != ["report.txt"] or sorted(os.listdir(made[0])) != ["report.txt",
+                                                                                                "screen.png"]:
         print("FAIL: report folders", [(d, os.listdir(d)) for d in made])
         return False
     shutil.copyfile(os.path.join(made[0], "report.txt"), os.path.join(out, "report.txt"))
@@ -219,7 +221,7 @@ def report_check(user, out, work):
     ok = png.startswith(b"\x89PNG") and len(pixels) == (width * 3 + 1) * height and len(set(pixels)) > 8
     private = [p for p in (os.path.expanduser("~"), work, os.path.realpath(work), "/Users/", "/home/", ":\\")
                if p and p.lower() in text.lower()]
-    on_screen = text.split("Text on the screen:")[-1].strip()
+    on_screen = text.split("Text drawn since the screen opened:")[-1].strip()
     print(f"report: {len(found)} hashes of text.tsv, {len(on_screen.splitlines())} screen texts, {width}x{height} png")
     if private:
         print("FAIL: the report holds", private)
@@ -278,14 +280,14 @@ def main(argv):
                 ok = ok and play(program, game, user, out, "load-en", loaded_steps("load-en"))
         elif what == "report":
             ok = play(program, game, user, out, "report", LATER + NEW_GAME[1:]
-                      + ["2000 dump {d}/news.bmp", f"2500 press {report_key()}"] + lng_fit_run.SAVE_AS[:-1]
-                      + ["16500 quit"])
+                      + ["2000 dump {d}/news.bmp", f"2500 press {report_key()}"] + lng_fit_run.SAVE_AS[:-2]
+                      + ["8000 dump {d}/save-dialog.bmp", f"8500 press {report_key()}", "10000 quit"])
             ok = ok and report_check(user, out, work)
             if ok:
                 set_language(user, ENGLISH)
                 ok = play(program, game, user, out, "report-en", LATER + LOAD + [f"3000 press {report_key()}",
                                                                                  "5000 quit"])
-                if len(report_dirs(user)) != 1:
+                if len(report_dirs(user)) != 2:
                     print("FAIL: the key saved a report in an English game")
                     ok = False
         elif what == "names":

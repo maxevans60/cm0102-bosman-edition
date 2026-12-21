@@ -18,7 +18,7 @@ void tr_report_fold(const char *in, char *out, size_t room);
 int tr_report_shows(const char *template_text, const char *screen);
 
 /* 1 when a drawn text holds a folder of this computer: one of folders (UTF-8, as the system gives them), the
- * start of a Windows path ("C:\"), "/Users/", "/home/" or a shortened path ("..." and a slash). */
+ * start of a Windows path ("C:"), any backslash, "/Users/", "/home/" or a shortened path ("..." and a slash). */
 int tr_report_has_path(const char *text, const char *const *folders, size_t count);
 
 /* A 24-bit PNG of width x height pixels, rows of pitch bytes, red first. 0 on success. The pixels are stored as

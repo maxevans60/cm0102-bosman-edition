@@ -37,6 +37,11 @@ int main(void)
                  "bu maç 0123456789012345678901234567890123456789012345678901234567890123456789 bitti"));
     /* The first place of a part can be the wrong one. */
     CHECK(shows("top [1] kaleci", "top top top kaleci"));
+    /* A fixed end is a whole word. */
+    CHECK(!shows("Kupa", "Kupas\x90"));
+    CHECK(!shows("Kupa", "Avkupa"));
+    CHECK(shows("Kupa", "Kupa."));
+    CHECK(shows("[1] Kupa", "Fener Kupa"));
     /* Too little fixed text to say anything. */
     CHECK(!shows("[1] - [2]", "Ali - Veli"));
     CHECK(!shows("<p1>{dat}.", "Ali'ye."));
@@ -44,6 +49,7 @@ int main(void)
     CHECK(has_path("/Users/ayse/Library/Application Support/cm0102"));
     CHECK(has_path("C:\\Oyunlar\\CM"));
     CHECK(has_path("...\\Documents\\saves"));
+    CHECK(has_path("rs\\Ay\xfe""e\\Docum"));
     CHECK(has_path("/srv/oyun/saves"));
     CHECK(!has_path("14.07.2001"));
     CHECK(!has_path("W/D/L"));
@@ -60,6 +66,9 @@ int main(void)
         /* signature, IHDR (25), IDAT (12 + 2 + 5 + 14 + 4), IEND (12) */
         CHECK(n == 8 + 25 + 37 + 12);
         CHECK(!memcmp(b, "\x89PNG", 4) && !memcmp(b + n - 8, "IEND\xae\x42\x60\x82", 8));
+        /* The stored rows, their Adler-32 and the CRC of IDAT, as zlib.crc32 and zlib.adler32 give them. */
+        static const unsigned char rows[] = {0, 255, 0, 0, 0, 255, 0, 0, 0, 0, 255, 1, 2, 3};
+        CHECK(!memcmp(b + 48, rows, sizeof rows));
         fclose(f);
     }
     if (!failed) printf("PASS\n");

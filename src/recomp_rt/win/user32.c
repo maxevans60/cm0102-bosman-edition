@@ -655,7 +655,8 @@ static void end_click_for_key(void)
 }
 
 /* The keys of the options. Returns 1 when the key did its work; the game then does not get it, nor its repeats
- * and release. Returns 2 for the display report key: the game does not get the press, and nothing is swallowed. */
+ * and release. Returns 2 for the display report key and the
+ * Turkish report key: the game does not get the press, and nothing is swallowed. */
 static int shortcut_key(SDL_Keycode k, Uint16 mod)
 {
     int x, y;

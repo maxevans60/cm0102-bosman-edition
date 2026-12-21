@@ -1,5 +1,6 @@
 /* The pure parts of "Report a bad line" (turkish_report_text.h). */
 #include "turkish_report_text.h"
+#include "seasons_zip.h"
 #include "turkish_text.h"
 
 #include <stdlib.h>
@@ -44,12 +45,17 @@ static size_t field_length(const char *p)
     return 0;
 }
 
-/* The parts from i on, the first of them at from or at most PART_GAP bytes after it. */
-static int follows(char *const *parts, int count, int i, const char *from)
+/* A letter or a figure; a byte of 0x80 or more is a letter of 1252. */
+static int in_word(unsigned char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c >= 0x80; }
+
+/* The parts from i on, the first of them at from or at most PART_GAP bytes after it. With ends_word the last
+ * part must not stop in the middle of a word ("kupa" is not in "kupas\x90"). */
+static int follows(char *const *parts, int count, int i, const char *from, int ends_word)
 {
-    if (i == count) return 1;
-    for (const char *at = strstr(from, parts[i]); at && at - from <= PART_GAP; at = strstr(at + 1, parts[i]))
-        if (follows(parts, count, i + 1, at + strlen(parts[i]))) return 1;
+    if (i == count) return !ends_word || !in_word((unsigned char)*from);
+    size_t m = strlen(parts[i]);
+    for (const char *at = from; *at && at - from <= PART_GAP; at++)
+        if (!strncmp(at, parts[i], m) && follows(parts, count, i + 1, at + m, ends_word)) return 1;
     return 0;
 }
 
@@ -58,7 +64,7 @@ int tr_report_shows(const char *template_text, const char *screen)
     static char pool[8192];
     char raw[4096];
     char *parts[PARTS];
-    int count = 0, fixed = 0;
+    int count = 0, fixed = 0, begins_fixed = 0, ends_fixed = 0;
     size_t used = 0, n = 0;
     for (const char *p = template_text;; ) {
         size_t skip = *p ? field_length(p) : 0;
@@ -75,15 +81,21 @@ int tr_report_shows(const char *template_text, const char *screen)
             while (*part == ' ') part++;
             size_t m = strlen(part);
             while (m && part[m - 1] == ' ') part[--m] = 0;
-            if (m) parts[count++] = part, fixed += (int)m;
+            if (m) {
+                if (!count) begins_fixed = p == template_text + n;
+                ends_fixed = !*p;
+                parts[count++] = part, fixed += (int)m;
+            }
         }
         n = 0;
         if (!*p) break;
         p += skip;
     }
     if (fixed < FIXED_LEAST) return 0;
-    for (const char *at = strstr(screen, parts[0]); at; at = strstr(at + 1, parts[0]))
-        if (follows(parts, count, 1, at + strlen(parts[0]))) return fixed;
+    for (const char *at = strstr(screen, parts[0]); at; at = strstr(at + 1, parts[0])) {
+        if (begins_fixed && at > screen && in_word((unsigned char)at[-1]) && in_word((unsigned char)*at)) continue;
+        if (follows(parts, count, 1, at + strlen(parts[0]), ends_fixed)) return fixed;
+    }
     return 0;
 }
 
@@ -101,6 +113,7 @@ static void path_form(const char *in, char *out, size_t room)
 int tr_report_has_path(const char *text, const char *const *folders, size_t count)
 {
     static char shown[4096];
+    if (strchr(text, '\\')) return 1;       /* no text of the game's own screens has one */
     path_form(text, shown, sizeof shown);
     if (strstr(shown, "/users/") || strstr(shown, "/home/")) return 1;
     const char *cut = strstr(shown, "...");
@@ -118,15 +131,6 @@ int tr_report_has_path(const char *text, const char *const *folders, size_t coun
     return 0;
 }
 
-static uint32_t crc(uint32_t c, const uint8_t *p, size_t n)
-{
-    while (n--) {
-        c ^= *p++;
-        for (int k = 0; k < 8; k++) c = c >> 1 ^ (0xedb88320u & (0u - (c & 1)));
-    }
-    return c;
-}
-
 static void big_endian(uint8_t *p, uint32_t v)
 {
     p[0] = (uint8_t)(v >> 24), p[1] = (uint8_t)(v >> 16), p[2] = (uint8_t)(v >> 8), p[3] = (uint8_t)v;
@@ -138,7 +142,7 @@ static int chunk(FILE *f, const char *type, const uint8_t *data, size_t n)
     big_endian(word, (uint32_t)n);
     if (fwrite(word, 1, 4, f) != 4 || fwrite(type, 1, 4, f) != 4) return 1;
     if (n && fwrite(data, 1, n, f) != n) return 1;
-    big_endian(word, ~crc(crc(0xffffffffu, (const uint8_t *)type, 4), data, n));
+    big_endian(word, seasons_crc32(seasons_crc32(0, type, 4), data, n));
     return fwrite(word, 1, 4, f) != 4;
 }
 
