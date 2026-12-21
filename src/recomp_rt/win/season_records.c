@@ -1099,6 +1099,38 @@ static void sign_in_running_game(uint32_t staff, uint32_t club)
     if (!rt_unwinding) cpu = saved;
 }
 
+/* Issue 326: a player with no club can have a contract offer that is still open. A human manager's offer, or an offer
+ * that the player accepted, keeps him out of the fill: else he joins another club with no news while the talks stay on
+ * the screen. Only with fill_small_squads on: with it off the game stays as it was. CONTRACT_MANAGER [0xae1050]: find_agreed_contract_offer 0x4cca30 (staff id) and find_contract_offer
+ * 0x4cc9e0 (staff id, club id), both thiscall; a staff row and a club record start with their id. */
+#define G_CONTRACT_MANAGER 0xae1050u
+#define F_FIND_AGREED_OFFER 0x4cca30u
+#define F_FIND_OFFER 0x4cc9e0u
+
+static uint32_t contract_call(uint32_t f, int argc, const uint32_t *args)
+{
+    Cpu saved = cpu;
+    cpu.ecx = rd32(g_mem, G_CONTRACT_MANAGER);
+    uint32_t r = rt_callback(f, argc, args);
+    if (!rt_unwinding) cpu = saved;
+    return r;
+}
+
+static int spoken_for(uint32_t staff)
+{
+    if (!rd32(g_mem, G_CONTRACT_MANAGER)) return 0;
+    uint32_t args[2] = {rd32(g_mem, staff), 0};
+    if (contract_call(F_FIND_AGREED_OFFER, 1, args)) return 1;
+    uint32_t clubs = rd32(g_mem, G_CLUBS), n = rd32(g_mem, 0xae235cu);
+    for (uint32_t i = 0; i < n && !rt_unwinding; i++) {
+        uint32_t club = clubs + i * CLUB_SIZE;
+        if (!season_sizes_is_human(club)) continue;
+        args[1] = rd32(g_mem, club);
+        if (contract_call(F_FIND_OFFER, 2, args)) return 1;
+    }
+    return 0;
+}
+
 /* The fill of one club, from the staff rows 0 .. n - 1. cas has room for n values. The new players joined on day/year.
  * Returns the players of the club after the fill, and adds to the counts of the caller. */
 static int fill_club(uint32_t club, int to, int season, uint32_t n, int *cas, int day, int year, int running, int *filled)
@@ -1141,8 +1173,9 @@ static int fill_club(uint32_t club, int to, int season, uint32_t n, int *cas, in
                 if (want_keeper && g_mem[pr + 0x0f] < KEEPER_FROM) continue;
                 int ca = (int16_t)rd16(g_mem, pr + 5);
                 int key = ca >= good ? 100000 + (60 - age) * 1000 + ca : ca;  /* good ones youngest first */
-                if (!best || key > best_key) best_key = key, best = sp;
+                if ((!best || key > best_key) && !(running && rule_on(RULE_FILL_SMALL_SQUADS) && spoken_for(sp))) best_key = key, best = sp;
             }
+            if (rt_unwinding) return players;
             if (!best) {
                 if (want_keeper) { keepers = FILL_KEEPERS; continue; }   /* no goalkeeper left: any player */
                 break;

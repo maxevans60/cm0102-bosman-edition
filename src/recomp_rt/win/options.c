@@ -145,7 +145,7 @@ static const OptionDef defs[OPT_COUNT] = {
         "A right-click on a player or staff name opens that person's profile with the Action menu open."},
     /* 0.8.12 (issue 251): read when a profile is built (picker.c). */
     [OPT_POSITION_FIT] = {"position_fit", KIND_SWITCH, "off", NULL, 4, "Position fit",
-        "Shows a pitch on the profile. A green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button."},
+        "Shows a pitch on the profile. A green, light green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button."},
     /* 0.8.12 (issue 299): read when the side bar and the holiday box are built (holiday_next.c). */
     [OPT_HOLIDAY_JOB_OFFER] = {"holiday_job_offer", KIND_SWITCH, "off", NULL, 2, "Job offer holiday",
         "With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club."},
