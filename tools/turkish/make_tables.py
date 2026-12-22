@@ -74,7 +74,22 @@ def names(folder, f):
     f.writelines("    {%s, %s},\n" % (c_string(k), c_string(places[k]))
                  for k in sorted(places, key=lambda k: (-len(k), k)))
     f.write("};\nconst size_t turkish_place_count = %d;\n\n" % len(places))
+    # Nations, continents and competitions: the length may change. Each also in capitals.
+    nations, nation_words = {}, set()
+    for kind, stored, shown, _ in rows(os.path.join(folder, "nations.tsv"), 4):
+        old, new = game_bytes(stored), game_bytes(shown)
+        nations[old] = new
+        if kind in ("nation", "continent"):
+            nation_words.add(old)
+        nations.setdefault(game_bytes(stored.upper()), game_bytes(shown.replace("i", "\u0130").replace("\u0131", "I").upper()))
+    f.write("const struct TurkishPlace turkish_nations[] = {\n")
+    f.writelines("    {%s, %s},\n" % (c_string(k), c_string(nations[k]))
+                 for k in sorted(nations, key=lambda k: (-len(k), k)))
+    f.write("};\nconst size_t turkish_nation_count = %d;\n\n" % len(nations))
     sounds = {}
+    for old, new in nations.items():
+        if b" " not in old and b"." not in old and old != old.upper() and old in nation_words:
+            sounds[old] = new           # a one word name: the suffix follows the Turkish sound
     for old, new in places.items():
         if old == old.upper():
             continue

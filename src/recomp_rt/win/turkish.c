@@ -18,6 +18,7 @@
 #include "turkish_text.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define NAME_ROOM 256           /* a commentary name has up to 200 bytes (0x6db2d0) */
@@ -98,11 +99,13 @@ RT_WRAP(005e5060, text_codes)
     if (length < TURKISH_DRAWN_ROOM) {
         memcpy(shown, win_str(text), length + 1);
         placed = turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count);
+        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */
+        if (turkish_names_shown() && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) placed = 1;
     }
     if (on_screen) turkish_report_drawn(placed ? shown : win_str(text));
     if (!placed) { o_005e5060(); return; }
     uint32_t drawn = turkish_drawn_room();
-    memcpy(win_str(drawn), shown, length + 1);
+    memcpy(win_str(drawn), shown, strlen(shown) + 1);
     uint32_t at = cpu.esp + 8;
     wr32(g_mem, at, drawn);
     o_005e5060();

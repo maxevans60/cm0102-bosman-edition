@@ -50,3 +50,26 @@ int tr_places(char *s, const struct TurkishPlace *places, size_t count)
     }
     return changed;
 }
+
+int tr_names(char *s, size_t room, const struct TurkishPlace *names, size_t count)
+{
+    unsigned char first[256] = {0};
+    for (size_t i = 0; i < count; i++) first[(unsigned char)names[i].stored[0]] = 1;
+    int changed = 0;
+    size_t length = strlen(s);
+    for (size_t at = 0; at < length; at++) {
+        if (!first[(unsigned char)s[at]] || (at && in_word((unsigned char)s[at - 1]))) continue;
+        for (size_t i = 0; i < count; i++) {
+            size_t n = strlen(names[i].stored), m = strlen(names[i].shown);
+            if (n > length - at || memcmp(s + at, names[i].stored, n) || in_word((unsigned char)s[at + n])) continue;
+            if (length - n + m + 1 > room) break;
+            memmove(s + at + m, s + at + n, length - at - n + 1);
+            memcpy(s + at, names[i].shown, m);
+            length = length - n + m;
+            changed++;
+            at += m - 1;
+            break;
+        }
+    }
+    return changed;
+}

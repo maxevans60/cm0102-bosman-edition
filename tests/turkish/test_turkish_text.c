@@ -128,6 +128,16 @@ static void names(void)
     if (tr_places(text, places, 3) != 3) { printf("FAIL places: count\n"); failures++; }
     check("places", text, "Beşiktaş'a, Cebeci İnönü, Besiktasli XBesiktas İnönü.");
 
+    static const struct TurkishPlace nations[] = {
+        {"Czech Republic", "\xc7" "ek Cumhuriyeti"}, {"Friendly", "Haz\x90rl\x90k Ma\xe7\x90"}, {"Turkey", "T\xfcrkiye"},
+    };
+    tr_from_utf8(text, sizeof text, "Turkey v Czech Republic, Friendly, Turkeys, XTurkey.");
+    if (tr_names(text, sizeof text, nations, 3) != 3) { printf("FAIL names: count\n"); failures++; }
+    check("names", text, "Türkiye v Çek Cumhuriyeti, Hazırlık Maçı, Turkeys, XTurkey.");
+    tr_from_utf8(text, sizeof text, "Turkey");
+    if (tr_names(text, 7, nations, 3) != 0) { printf("FAIL names: room\n"); failures++; }
+    check("names room", text, "Turkey");
+
     if (tr_plain(0xa4) != 's' || tr_plain(0x90) != 'i' || tr_plain(0xc7) != 'C' || tr_plain('x') != 'x' ||
         tr_plain(0xe9) != 0xe9) {
         printf("FAIL plain letters\n");
