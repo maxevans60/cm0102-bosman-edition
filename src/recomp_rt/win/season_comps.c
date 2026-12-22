@@ -10,6 +10,7 @@
 #include "season_uefa.h"
 #include "season_divisions.h"
 #include "season_nat_qual.h"
+#include "turkish.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -995,5 +996,7 @@ static void hidden_once(void (*fn)(void))
 }
 
 RT_WRAP(00601a40, set_key_ids) { hidden_once(o_00601a40); }
-RT_WRAP(005339a0, database_load_language_names) { hidden_once(o_005339a0); }
+static void names_hidden_once(void) { hidden_once(o_005339a0); }
+
+RT_WRAP(005339a0, database_load_language_names) { turkish_names_call(names_hidden_once); }
 RT_WRAP(00544fc0, eng_lng_load_tables) { hidden_once(o_00544fc0); }

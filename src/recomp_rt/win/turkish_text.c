@@ -3,6 +3,7 @@
 
 #include <ctype.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* The six slots, and the code points that they draw as. */
@@ -244,9 +245,52 @@ void tr_upper(char *s)
         *p = (char)upper_byte((unsigned char)*p, turkish || (mark && p > mark));
 }
 
+int tr_wants_capital(const char *before, const char *after)
+{
+    return !strcmp(before, "upper") || !strcmp(after, "upper");
+}
+
+void tr_capital_first(char *s)
+{
+    *s = (char)upper_byte((unsigned char)*s, 1);
+}
+
+int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i)
+{
+    return i == 0x131 || (e == 0x11f && r == 0x131);
+}
+
+void tr_long_date(char *s, size_t room, int year)
+{
+    for (char *p = s; *p; p++) {
+        if (!isdigit((unsigned char)*p) || (p > s && isdigit((unsigned char)p[-1]))) continue;
+        int day, month, yy, used = 0;
+        if (sscanf(p, "%2d.%2d.%2d%n", &day, &month, &yy, &used) != 3 || !used) continue;
+        if (isdigit((unsigned char)p[used]) || yy != year % 100) continue;
+        char date[16];
+        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%04d", day, month, year);
+        size_t rest = strlen(p + used) + 1;
+        if ((size_t)(p - s) + add + rest > room) return;
+        memmove(p + add, p + used, rest);
+        memcpy(p, date, add);
+        return;
+    }
+}
+
 void tr_fill_markers(char *s)
 {
     for (char *p = s; (p = strchr(p, '{')) != NULL;) {
+        if (!strncmp(p, "{upper}", 7)) {
+            memmove(p, p + 7, strlen(p + 7) + 1);
+            char *word = p;
+            while (*word == '{' && word[1] == '}') word += 2;    /* "{upper}{}word" */
+            if (!isalpha((unsigned char)*word) && (unsigned char)*word < 0x80) {
+                word = p;
+                while (word > s && !strchr(BEFORE_NAME, word[-1])) word--;
+            }
+            tr_capital_first(word);
+            continue;
+        }
         char marker[4] = "";
         if (strlen(p) >= 5 && p[4] == '}') memcpy(marker, p + 1, 3);
         enum TrCase c = tr_case(marker);
@@ -269,4 +313,97 @@ void tr_fill_markers(char *s)
         memcpy(p, formed + n, add);
         p += add;
     }
+}
+
+void tr_lookup_key(const char *english, char *out, size_t room)
+{
+    size_t n = 0;
+    for (const char *s = english; *s && n + 1 < room; s++) {
+        if (*s == '{' || *s == '}' || *s == ' ') continue;
+        if (s[0] == '\\' && s[1] == 'n') { out[n++] = '\n'; s++; }
+        else if (s[0] == '\\' && s[1] == '"') { out[n++] = '"'; s++; }
+        else out[n++] = *s;
+    }
+    if (room) out[n] = 0;
+}
+
+/* 1 if the conversion at `at` is inside a <...> mark that says COMMENT. */
+static int in_comment(const char *english, const char *at)
+{
+    const char *open = at;
+    while (open > english && *open != '<' && open[-1] != '>') open--;
+    if (*open != '<') return 0;
+    const char *close = strchr(at, '>'), *word = strstr(open, "COMMENT");
+    return close && word && word < close;
+}
+
+int tr_field_format(const char *english, char *out, size_t room, int real[TR_FIELDS])
+{
+    int count = 0, fields = 0;
+    size_t n = 0;
+    for (const char *s = english; *s && count < 2 * TR_FIELDS; s++) {
+        if (*s != '%') continue;
+        if (s[1] == '%') { s++; continue; }
+        const char *e = s + 1 + strspn(s + 1, "-+ #0");
+        e += strspn(e, "0123456789");
+        if (*e == '.') e += 1 + strspn(e + 1, "0123456789");
+        if (*e == 'l') e++;
+        if (!((*e >= 'a' && *e <= 'z') || (*e >= 'A' && *e <= 'Z'))) continue;
+        size_t len = (size_t)(e - s) + 1;
+        if (n + len + 2 > room) break;
+        memcpy(out + n, s, len);
+        n += len;
+        out[n++] = '~';
+        if (fields < TR_FIELDS && !in_comment(english, s)) real[fields++] = count;
+        count++;
+        s = e;
+    }
+    if (room) out[n] = 0;
+    return fields;
+}
+
+int tr_place_fields(const char *text, const int *real, int fields, char *out, size_t room, int numbers[TR_FIELDS])
+{
+    int marks = 0;
+    size_t n = 0;
+    for (int i = 0; i < TR_FIELDS; i++) numbers[i] = -1;
+    while (*text && n + 1 < room) {
+        char *end;
+        long field;
+        if (text[0] == '[' && text[1] >= '1' && text[1] <= '9' && (field = strtol(text + 1, &end, 10), *end == ']')) {
+            if (field > fields || marks >= TR_FIELDS) return 0;
+            numbers[marks++] = real[field - 1];
+            out[n++] = 8;
+            text = end + 1;
+        } else {
+            out[n++] = *text++;
+        }
+    }
+    if (room) out[n] = 0;
+    return 1;
+}
+
+uint64_t tr_hash(const char *s)
+{
+    uint64_t h = 0xcbf29ce484222325u;
+    for (; *s; s++) h = (h ^ (unsigned char)*s) * 0x100000001b3u;
+    return h;
+}
+
+const char *tr_event_line(struct TurkishLines *at, const char *line, const struct TurkishEvent *events, size_t count)
+{
+    if (line[0] == '=') { at->event = atoi(line + 1); at->block = -1; return NULL; }
+    if (line[0] == '>') { at->block++; return NULL; }
+    if ((line[0] != 'G' && line[0] != 'R') || line[1] != ' ') return NULL;
+    size_t low = 0, high = count;
+    while (low < high) {
+        size_t mid = (low + high) / 2;
+        const struct TurkishEvent *e = &events[mid];
+        int d = e->event != at->event ? e->event - at->event : e->block != at->block ? e->block - at->block
+                                                             : e->kind - line[0];
+        if (!d) return e->text;
+        if (d < 0) low = mid + 1;
+        else high = mid;
+    }
+    return NULL;
 }

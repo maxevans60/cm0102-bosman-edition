@@ -91,6 +91,8 @@ FILE *host_freopen(const char *utf8_path, const char *mode, FILE *stream)
     return _wfreopen(w, m, stream);
 }
 
+int host_keyboard_primary(void) { return PRIMARYLANGID(LOWORD((DWORD_PTR)GetKeyboardLayout(0))); }
+
 int host_open(const char *path, int flags, int mode)
 {
     wchar_t w[WPATH];

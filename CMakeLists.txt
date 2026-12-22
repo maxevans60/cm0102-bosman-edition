@@ -282,6 +282,12 @@ if(NOT WIN32)
     add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
+    # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
+    get_filename_component(TURKISH_GAME "${CM0102_EXE}" DIRECTORY)
+    if(RECOMP_PYTHON AND EXISTS "${TURKISH_GAME}/Data/language.ldb")
+        add_test(NAME turkish_keys COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tests/turkish/test_keys.py"
+            "${TURKISH_GAME}/Data/language.ldb")
+    endif()
     # The rule options and their save part (0.8.0 slice 5).
     add_executable(rules_test tests/rules/test_rules.c src/recomp_rt/win/rules.c src/recomp_rt/win/save_part.c
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
@@ -1321,7 +1327,17 @@ if(EXISTS "${CM0102_EXE}")
     else()
         set(RECOMP_HOST src/recomp_rt/host/posix.c src/recomp_rt/host/net_posix.c)
     endif()
+    # Our Turkish text (data/turkish), as the tables that turkish_lang.c reads.
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/turkish"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
+        COMMENT "Making the Turkish text tables"
+        VERBATIM)
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
+        "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}
