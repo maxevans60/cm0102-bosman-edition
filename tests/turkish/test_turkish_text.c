@@ -197,18 +197,63 @@ int main(void)
     tr_fill_markers(word);
     check("upper after", word, "ligde İkinci.");
     strcpy(word, "Sat\n14.7.01 AM");
-    tr_long_date(word, sizeof word, 2001);
+    tr_long_date(word, sizeof word, 2001, 4);
     check("short date", word, "Sat\n14.07.2001 AM");
     strcpy(word, "3.1.75");
-    tr_long_date(word, sizeof word, 1975);
+    tr_long_date(word, sizeof word, 1975, 4);
     check("birth date", word, "03.01.1975");
+    strcpy(word, "3.1.75");
+    tr_long_date(word, sizeof word, 1975, 2);
+    check("printed date", word, "03.01.75");
     strcpy(word, "v 3.9.68");
-    tr_long_date(word, sizeof word, 2001);
+    tr_long_date(word, sizeof word, 2001, 4);
     check("not a date", word, "v 3.9.68");
     if (!tr_turkish_keys('e', 'r', 0x131) || !tr_turkish_keys(0x11f, 0x131, 'n') || tr_turkish_keys('e', 'r', 'i')) {
         puts("FAIL keyboard");
         failures++;
     }
+
+    /* Slice 5: the Turkish letters in file names, the sort and the letter table. */
+    static const unsigned char plain_base[256] = {[0xc7] = 'C', [0xe7] = 'c', [0xe9] = 'e', [0xd6] = 'O', [0xf6] = 'o'};
+    unsigned char base[256];
+    for (int i = 0; i < 256; i++) base[i] = plain_base[i] ? plain_base[i] : (unsigned char)i;
+    static const char *const sorted[] = {"Cz", "\xc7" "a", "Da", "Gz", "\x81" "a", "Ha", "Il\x90", "\x8f" "a", "Ira",
+                                         "Ja", "Oz", "\xd6" "a", "Pa", "Sz", "\x9d" "a", "Ta", "ca", "\xe7" "a"};
+    for (size_t i = 0; i + 1 < sizeof sorted / sizeof *sorted; i++)
+        if (tr_compare(sorted[i], sorted[i + 1], 1, 0, base) != -1 ||
+            tr_compare(sorted[i + 1], sorted[i], 1, 0, base) != 1) {
+            printf("FAIL sort %zu\n", i);
+            failures++;
+        }
+    if (tr_compare("R\xe9my", "Remy", 1, 0, base) || tr_compare("\x9d" "en", "\xa4" "EN", 0, 0, base) ||
+        !tr_compare("\x9d" "a", "\xa4" "a", 1, 0, base) || tr_compare("Abc", "Abd", 1, 2, base)) {
+        puts("FAIL sort equal");
+        failures++;
+    }
+
+    char bytes[64], path[128];
+    if (!tr_game_bytes("\xc4\x9e\xc4\x9f\xc4\xb0\xc4\xb1\xc5\x9e\xc5\x9f.sav", bytes, sizeof bytes) ||
+        strcmp(bytes, "\x81\x8d\x8f\x90\x9d\xa4.sav")) {
+        puts("FAIL game bytes");
+        failures++;
+    }
+    /* No byte: the currency sign, whose slot is s with cedilla, and a Greek letter. */
+    if (tr_game_bytes("\xc2\xa4", bytes, sizeof bytes) || tr_game_bytes("\xce\xb1", bytes, sizeof bytes)) {
+        puts("FAIL no game byte");
+        failures++;
+    }
+    tr_path_part("\x81\x8d\x8f\x90\x9d\xa4.sav", path, sizeof path);
+    if (strcmp(path, "\xc4\x9e\xc4\x9f\xc4\xb0\xc4\xb1\xc5\x9e\xc5\x9f.sav")) { puts("FAIL path six letters"); failures++; }
+    tr_path_part("\xc7\x90n", path, sizeof path);         /* valid UTF-8 (U+01D0) and also "C-cedilla dotless-i n" */
+    if (strcmp(path, "\xc3\x87\xc4\xb1n")) { puts("FAIL path cedilla"); failures++; }
+    tr_path_part("K\xc3\xb6ln", path, sizeof path);
+    if (strcmp(path, "K\xc3\xb6ln")) { puts("FAIL path already utf8"); failures++; }
+    tr_path_part("\xc5\x81ukasz", path, sizeof path);    /* a folder with a letter that the game does not have */
+    if (strcmp(path, "\xc5\x81ukasz")) { puts("FAIL path foreign folder"); failures++; }
+    tr_file_name(bytes, sizeof bytes, "\x9d" "en/: Spor ", 50);
+    if (strcmp(bytes, "\x9d" "en Spor")) { puts("FAIL file name"); failures++; }
+    tr_upper(strcpy(bytes, "Liverpool"));
+    if (strcmp(bytes, "LIVERPOOL")) { puts("FAIL foreign capitals"); failures++; }
 
     /* The commentary lines by event, ">" block and kind. */
     static const struct TurkishEvent events[] = {{3, 0, 'G', "bir"}, {3, 1, 'R', "iki"}, {7, 0, 'R', "uc"}};

@@ -404,7 +404,7 @@ if(NOT WIN32)
     find_package(Threads REQUIRED)
     add_executable(lobby_test tests/net/test_lobby.c src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c
         src/recomp_rt/win/lobby_rows.c src/recomp_rt/win/net_core.c src/recomp_rt/win/secure.c
-        src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(lobby_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(lobby_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME lobby COMMAND lobby_test)
@@ -422,12 +422,12 @@ if(NOT WIN32)
     add_executable(net_errors_test tests/net/test_net_errors.c src/recomp_rt/win/net_errors.c
         src/recomp_rt/win/net_test.c src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c
         src/recomp_rt/win/lobby_rows.c src/recomp_rt/win/net_core.c src/recomp_rt/win/secure.c
-        src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(net_errors_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(net_errors_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME net_errors COMMAND net_errors_test)
     add_executable(invite_test tests/net/test_invite.c src/recomp_rt/win/invite.c src/recomp_rt/win/lobby_rows.c
-        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(invite_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(invite_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME invite COMMAND invite_test)
@@ -1202,7 +1202,7 @@ if(NOT WIN32)
     add_executable(offer_budget_test tests/money/test_offer_budget.c)      # issue 281
     target_include_directories(offer_budget_test PRIVATE src/recomp_rt/win)
     add_test(NAME offer_budget COMMAND offer_budget_test)
-    add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c)
+    add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(pdf_test PRIVATE src/recomp_rt/win)
     add_test(NAME pdf COMMAND pdf_test)
     add_executable(groups_test tests/groups/test_groups.c src/recomp_rt/win/groups_layout.c)

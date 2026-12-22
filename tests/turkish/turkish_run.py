@@ -2,15 +2,18 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters
         [--dir <fixtures folder>]
 
 "language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
 in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
 "match" loads prematch.sav (tests/fixtures/fixtures.py) in Turkish, answers the Henry bid and plays the friendly
-at Basel, with our commentary lines. "keyboard" starts the game on a Turkish and on a US keyboard
+at Basel, with our commentary lines. "letters" types a manager name and a save name with all six
+letters through SDL's text events, saves, and loads the save in Turkish and in English
+(TURKISH_FONTS=traditional picks the Traditional font first). "keyboard" starts the game on a Turkish and on a US keyboard
 (RECOMP_KEYBOARD): the first start takes Turkish from a Turkish one, and a game.cfg with English stays English. Screens go to <out folder> as .png, the program's logs to <out folder> as
-<run>.txt. A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
+<run>.txt. TURKISH_WORK=<prefix> names the temporary user folder (the Windows build under wine needs an ASCII one:
+it reads RECOMP_USER_DIR in its ANSI code page). A run fails on a message box, on a "{" in a drawn text (a marker that nothing took) and on an exit code.
 """
 import os
 import re
@@ -43,6 +46,11 @@ LOAD = [s for s in lng_fit_run.LOAD if s not in ("1000 click 400 300", "wait set
 
 def game_bytes(text):
     return b"".join(SLOTS.get(c) or c.encode("cp1252") for c in text)
+
+
+def typed(text):
+    """The text of an "input" step as ASCII: each UTF-8 byte as %XX (the Windows build reads its script as ANSI)."""
+    return "".join("%%%02X" % b for b in text.encode("utf-8"))
 
 
 def set_language(user, language):
@@ -102,6 +110,13 @@ def keyboard(program, game, user, out):
 
     if not check("first-tr", FIRST, "tr", TURKISH):
         return False
+    # The same first start, on to a save: the six letters work before any start with Turkish in game.cfg.
+    os.remove(os.path.join(user, "game.cfg"))
+    if not check("first-save", FIRST[:2] + ["7500 click 662 524"] + NEW_GAME + SAVE_LETTERS, "tr", TURKISH):
+        return False
+    if LETTERS + ".sav" not in os.listdir(user):
+        print("FAIL: first-save: saves", ascii(sorted(n for n in os.listdir(user) if n.endswith(".sav"))))
+        return False
     set_language(user, ENGLISH)
     if not check("later-tr", LATER + ["3000 quit"], "tr", ENGLISH):
         return False
@@ -112,14 +127,24 @@ def keyboard(program, game, user, out):
 def name_steps():
     """A new game whose manager has every slot letter in the name."""
     steps = list(NEW_GAME)
-    first, second = game_bytes("ĞŞık"), game_bytes("İğneşoğlu")
-    for old, new in (("Test", first), ("Smoke", second)):
+    for old, new in (("Test", "ĞŞık"), ("Smoke", "İğneşoğlu")):
         k = next(i for i, s in enumerate(steps) if s.endswith(" type " + old))
-        steps[k] = steps[k].replace(old, new.decode("utf-8", "surrogateescape"))
+        steps[k] = steps[k].replace(" type " + old, " input " + typed(new))     # SDL's text events, as a keyboard
     k = next(i for i, s in enumerate(steps) if s.endswith(" click 705 572") and i > k)
     steps.insert(k, "6000 dump {d}/name-entry.bmp")
     return steps + ["2000 dump {d}/name-news.bmp", "2500 click 45 165", "wait popup", "800 dump {d}/name-menu.bmp",
                     "1500 quit"]
+
+
+# Six letters in the save name, typed as a keyboard does.
+LETTERS = "ĞğİıŞş"
+SAVE_LETTERS = (["2500 click 45 342", "4500 click 140 334"] + [f"{5000 + 50 * i} key 8" for i in range(40)]
+                + [f"7500 input {typed(LETTERS)}", "8700 dump {d}/save-name.bmp", "9500 click 705 572", "16500 quit"])
+
+
+def loaded_steps(name):
+    """Load the one save and wait for its first news screen. A load that does not finish times out and fails."""
+    return LATER + LOAD[:-1] + ["wait first-news", f"2000 dump {{d}}/{name}.bmp", "2500 quit"]
 
 
 def match_steps():
@@ -143,13 +168,13 @@ def match_steps():
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
     folder = argv[argv.index("--dir") + 1] if "--dir" in argv else fixtures.DEFAULT_DIR
     os.makedirs(out, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="cm0102-turkish-") as work:
+    with tempfile.TemporaryDirectory(prefix=os.environ.get("TURKISH_WORK", "cm0102-turkish-Çağrı Şahin ")) as work:    # a Turkish user folder
         user = os.path.join(work, "user")
         os.makedirs(user)
         fixtures.write_settings(user, MODE, [])
@@ -172,6 +197,24 @@ def main(argv):
             if ok:
                 set_language(user, ENGLISH)
                 ok = play(program, game, user, out, "load-en", load("load-en"))
+        elif what == "letters":
+            fonts = os.environ.get("TURKISH_FONTS") == "traditional"
+            if fonts:
+                os.remove(os.path.join(user, "game.cfg"))
+                k = PICK.index("5000 click 496 369") + 1
+                steps = PICK[:k] + ["6000 click 593 205", "7000 dump {d}/fonts.bmp", "7500 click 504 206"] \
+                    + ["8500 dump {d}/settings.bmp", "9000 click 662 524", "wait setup", "4000 quit"]
+                ok = play(program, game, user, out, "pick-fonts", steps)
+            ok = ok and play(program, game, user, out, "name", LATER + name_steps()[1:-4] + SAVE_LETTERS)
+            saved = os.path.join(user, LETTERS + ".sav")
+            names = sorted(n for n in os.listdir(user) if n.endswith(".sav"))
+            print("saves:", ascii(names))
+            ok = ok and LETTERS + ".sav" in names and os.path.getsize(saved) > 0
+            if ok:
+                shutil.copyfile(saved, os.path.join(out, "six-letters.sav"))
+                ok = play(program, game, user, out, "load-tr", loaded_steps("load-tr"))
+                set_language(user, ENGLISH)
+                ok = ok and play(program, game, user, out, "load-en", loaded_steps("load-en"))
         elif what == "name":
             ok = play(program, game, user, out, "name", LATER + name_steps()[1:])
         else:
@@ -184,7 +227,7 @@ def main(argv):
             ok = play(program, game, user, out, "match", load + match_steps()) and language_of(user) == TURKISH
             ok = ok and commentary_made(game, user)
     for name in sorted(os.listdir(out)):
-        if name.endswith(".bmp"):
+        if name.endswith(".bmp") and shutil.which("sips"):      # macOS only; elsewhere the .bmp stays
             subprocess.run(["sips", "-s", "format", "png", os.path.join(out, name), "--out",
                             os.path.join(out, name[:-4] + ".png")], capture_output=True)
             os.remove(os.path.join(out, name))

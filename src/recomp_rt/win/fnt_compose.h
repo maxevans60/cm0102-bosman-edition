@@ -18,6 +18,22 @@ int fnt_is_box(FntGlyph g, int height);
  * mark. out has room for (FNT_WIDTH_MAX + 1) / 2 * height bytes. Returns the width of out, or 0 for no result. */
 int fnt_mark(uint8_t *out, FntGlyph base, FntGlyph marked, FntGlyph plain, int height);
 
+/* The marks of the Turkish letters, which no byte of code page 1252 has. Each makes out as above. */
+
+/* base with one dot above it: the left dot of dotted (I with diaeresis), whose letter without dots is plain. */
+int fnt_dot(uint8_t *out, FntGlyph base, FntGlyph dotted, FntGlyph plain, int height);
+
+/* g from the top of the small letter x down: the dotless i from i. */
+int fnt_dotless(uint8_t *out, FntGlyph g, FntGlyph x, int height);
+
+/* base with a breve: the lower half of the ring of ringed (a with ring) over plain, at the height of the mark of
+ * accented (o with circumflex) over unaccented. */
+int fnt_breve(uint8_t *out, FntGlyph base, FntGlyph ringed, FntGlyph plain, FntGlyph accented, FntGlyph unaccented,
+              int height);
+
+/* base with the cedilla of marked below it (C with cedilla), whose letter without it is plain. */
+int fnt_cedilla(uint8_t *out, FntGlyph base, FntGlyph marked, FntGlyph plain, int height);
+
 /* left and right as one letter, such as o and e as the ligature oe: right starts on the last stem of left. */
 int fnt_join(uint8_t *out, FntGlyph left, FntGlyph right, int height);
 

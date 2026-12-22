@@ -24,12 +24,169 @@ unsigned short tr_unicode(unsigned char b)
     return 0;
 }
 
+static int is_slot(unsigned char c) { return tr_unicode(c) != 0; }
+
+unsigned char tr_byte(unsigned cp)
+{
+    for (int i = 0; i < 6; i++)
+        if (SLOTS[i].code == cp) return SLOTS[i].byte;
+    return 0;
+}
+
+static int session;
+
+void tr_session_start(void) { session = 1; }
+int tr_session(void) { return session; }
+
+/* The 1252 bytes 0x80 to 0x9f that have a character. cp1252.h holds the same table for names. */
+static const unsigned short HIGH[32] = {0x20ac, 0, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030,
+    0x160, 0x2039, 0x152, 0, 0x17d, 0, 0, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122,
+    0x161, 0x203a, 0x153, 0, 0x17e, 0x178};
+
+/* The game byte of a code point, -1 for none. 0xa4 is a slot, so the currency sign has no byte. */
+static int game_byte(unsigned cp)
+{
+    if (cp < 0x80) return (int)cp;
+    if (tr_byte(cp)) return tr_byte(cp);
+    if (cp >= 0xa0 && cp < 0x100) return tr_unicode((unsigned char)cp) ? -1 : (int)cp;
+    for (int i = 0; i < 32; i++)
+        if (HIGH[i] && HIGH[i] == cp) return 0x80 + i;
+    return -1;
+}
+
+/* The next code point of UTF-8 text, -1 for a byte that does not start a whole, shortest sequence. */
+static long next_code(const unsigned char **at)
+{
+    const unsigned char *p = *at;
+    unsigned cp = *p, min;
+    int more = cp < 0x80 ? 0 : cp >= 0xc2 && cp <= 0xdf ? 1 : cp >= 0xe0 && cp <= 0xef ? 2
+               : cp >= 0xf0 && cp <= 0xf4 ? 3 : -1;
+    if (more < 0) return -1;
+    if (more) cp &= 0x3fu >> more;
+    min = more == 1 ? 0x80 : more == 2 ? 0x800 : more == 3 ? 0x10000 : 0;
+    for (int i = 1; i <= more; i++) {
+        if ((p[i] & 0xc0) != 0x80) return -1;
+        cp = cp << 6 | (p[i] & 0x3f);
+    }
+    if (cp < min) return -1;
+    *at = p + 1 + more;
+    return (long)cp;
+}
+
+int tr_game_bytes(const char *utf8, char *out, size_t room)
+{
+    size_t n = 0;
+    if (!room) return 0;
+    for (const unsigned char *p = (const unsigned char *)utf8; *p;) {
+        long cp = next_code(&p);
+        int b = cp < 0 ? -1 : game_byte((unsigned)cp);
+        if (b < 0 || n + 1 >= room) { out[0] = 0; return 0; }
+        out[n++] = (char)b;
+    }
+    out[n] = 0;
+    return 1;
+}
+
+void tr_path_part(const char *part, char *out, size_t room)
+{
+    if (!room) return;
+    int utf8 = 1;
+    for (const unsigned char *p = (const unsigned char *)part; *p && utf8;) {
+        /* C, O or U with a mark before one of the six is Turkish in game bytes, although it reads as UTF-8. */
+        if ((p[0] == 0xc7 || p[0] == 0xd6 || p[0] == 0xdc) && p[1] && tr_unicode(p[1])) utf8 = 0;
+        else utf8 = next_code(&p) >= 0;
+    }
+    if (utf8) { snprintf(out, room, "%s", part); return; }
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)part; *p; p++) {
+        unsigned cp = tr_unicode(*p) ? tr_unicode(*p) : *p < 0xa0 && *p >= 0x80 && HIGH[*p - 0x80] ? HIGH[*p - 0x80] : *p;
+        size_t w = cp < 0x80 ? 1 : cp < 0x800 ? 2 : 3;
+        if (n + w >= room) break;
+        if (w == 1) out[n] = (char)cp;
+        else if (w == 2) out[n] = (char)(0xc0 | cp >> 6), out[n + 1] = (char)(0x80 | (cp & 0x3f));
+        else out[n] = (char)(0xe0 | cp >> 12), out[n + 1] = (char)(0x80 | ((cp >> 6) & 0x3f)),
+             out[n + 2] = (char)(0x80 | (cp & 0x3f));
+        n += w;
+    }
+    out[n] = 0;
+}
+
+void tr_letter_rows(unsigned char bytes[6], unsigned char rows[6][3])
+{
+    static const struct { unsigned char byte, base, upper, lower; } ROWS[6] = {
+        {CAP_G, 'G', CAP_G, LOW_G},             {LOW_G, 'g', CAP_G, LOW_G},
+        {CAP_DOTTED_I, 'I', CAP_DOTTED_I, 'i'}, {DOTLESS_I, 'i', 'I', DOTLESS_I},
+        {CAP_S, 'S', CAP_S, LOW_S},             {LOW_S, 's', CAP_S, LOW_S},
+    };
+    for (int i = 0; i < 6; i++) {
+        bytes[i] = ROWS[i].byte;
+        rows[i][0] = ROWS[i].base, rows[i][1] = ROWS[i].upper, rows[i][2] = ROWS[i].lower;
+    }
+}
+
+/* The place of a letter in the Turkish alphabet, small letters; q, w and x where English has them. */
+static int place(unsigned char c)
+{
+    static const char order[] = "abc\xe7" "defg\x8d" "h\x90" "ijklmno\xf6" "pqrs\xa4" "tu\xfc" "vwxyz";
+    const char *at = c ? strchr(order, c) : NULL;
+    return at ? (int)(at - order) : -1;
+}
+
+/* The key of one byte of a name: capitals in one block and small letters in the next when the case counts, at the
+ * places of A and a among the other bytes. */
+static int key(unsigned char c, int turkish, int case_sensitive, const unsigned char base[256])
+{
+    int capital = 0;
+    unsigned char small = c;
+    if (c == 'I') small = turkish ? DOTLESS_I : 'i', capital = 1;
+    else if (c >= 'A' && c <= 'Z') small = (unsigned char)(c + 32), capital = 1;
+    else if (c == CAP_DOTTED_I) small = 'i', capital = 1;
+    else if (c == CAP_G) small = LOW_G, capital = 1;
+    else if (c == CAP_S) small = LOW_S, capital = 1;
+    else if (c == 0xc7 || c == 0xd6 || c == 0xdc) small = (unsigned char)(c + 32), capital = 1;
+    if (place(small) < 0) {                 /* any other letter without its mark */
+        unsigned char b = base[c];
+        if (b >= 'A' && b <= 'Z') small = (unsigned char)(b + 32), capital = 1;
+        else if (b >= 'a' && b <= 'z') small = b, capital = 0;
+    }
+    if (place(small) < 0) return c << 8;
+    return ((case_sensitive && capital ? 'A' : 'a') << 8) + place(small);
+}
+
+static int has_slot(const char *s)
+{
+    for (; *s; s++)
+        if (is_slot((unsigned char)*s)) return 1;
+    return 0;
+}
+
+int tr_compare(const char *a, const char *b, int case_sensitive, size_t max, const unsigned char base[256])
+{
+    int ta = has_slot(a), tb = has_slot(b);
+    for (size_t i = 0; !max || i < max; i++) {
+        int x = key((unsigned char)a[i], ta, case_sensitive, base), y = key((unsigned char)b[i], tb, case_sensitive, base);
+        if (x != y) return x < y ? -1 : 1;
+        if (!a[i]) break;
+    }
+    return 0;
+}
+
+void tr_file_name(char *out, size_t size, const char *in, int max)
+{
+    size_t n = 0;
+    if (!size) return;
+    for (; *in && max > 0 && n + 1 < size; in++) {
+        unsigned char c = (unsigned char)*in;
+        if (c < 0x20 || c == 0x7f || strchr("\\/:*?\"<>|", c)) continue;
+        if (c >= 0x80 && c < 0xa0 && !tr_unicode(c) && !HIGH[c - 0x80]) continue;
+        out[n++] = (char)c, max--;
+    }
+    while (n && out[n - 1] == ' ') n--;
+    out[n] = 0;
+}
+
 void tr_from_utf8(char *out, size_t room, const char *in)
 {
-    /* The 1252 bytes 0x80 to 0x9f that have a character (cp1252.h holds the same table for names). */
-    static const unsigned short high[32] = {0x20ac, 0, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030,
-        0x160, 0x2039, 0x152, 0, 0x17d, 0, 0, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122,
-        0x161, 0x203a, 0x153, 0, 0x17e, 0x178};
     const unsigned char *p = (const unsigned char *)in;
     size_t n = 0;
     while (*p && n + 1 < room) {
@@ -41,7 +198,7 @@ void tr_from_utf8(char *out, size_t room, const char *in)
         for (int i = 0; i < 6; i++)
             if (SLOTS[i].code == cp) b = SLOTS[i].byte;
         for (int i = 0; i < 32; i++)
-            if (high[i] && high[i] == cp) b = 0x80 + i;
+            if (HIGH[i] && HIGH[i] == cp) b = 0x80 + i;
         out[n++] = (char)b;
     }
     if (room) out[n] = 0;
@@ -54,8 +211,6 @@ enum TrCase tr_case(const char *marker)
         if (!strcmp(marker, names[i])) return (enum TrCase)(TR_GEN + i);
     return TR_NONE;
 }
-
-static int is_slot(unsigned char c) { return tr_unicode(c) != 0; }
 
 /* Lower case by the sound: capital I is dotless only in a word with a Turkish letter ("Inter" is not Turkish). */
 static unsigned char lower(unsigned char c, int turkish)
@@ -260,7 +415,7 @@ int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i)
     return i == 0x131 || (e == 0x11f && r == 0x131);
 }
 
-void tr_long_date(char *s, size_t room, int year)
+void tr_long_date(char *s, size_t room, int year, int figures)
 {
     for (char *p = s; *p; p++) {
         if (!isdigit((unsigned char)*p) || (p > s && isdigit((unsigned char)p[-1]))) continue;
@@ -268,7 +423,8 @@ void tr_long_date(char *s, size_t room, int year)
         if (sscanf(p, "%2d.%2d.%2d%n", &day, &month, &yy, &used) != 3 || !used) continue;
         if (isdigit((unsigned char)p[used]) || yy != year % 100) continue;
         char date[16];
-        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%04d", day, month, year);
+        size_t add = (size_t)snprintf(date, sizeof date, "%02d.%02d.%0*d", day, month, figures,
+                                      figures == 2 ? yy : year);
         size_t rest = strlen(p + used) + 1;
         if ((size_t)(p - s) + add + rest > room) return;
         memmove(p + add, p + used, rest);

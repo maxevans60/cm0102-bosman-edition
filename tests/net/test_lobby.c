@@ -2,6 +2,7 @@
  * (lobby.c), the rows of the game list (lobby_rows.c) and the join check of net_core.c. A child process plays
  * a fake lobby or a host. The real lobby's own tests are in server/test. */
 #include "lobby.h"
+#include "turkish_text.h"
 #include "lobby_http.h"
 #include "lobby_rows.h"
 #include "net_core.h"
@@ -170,6 +171,16 @@ static void test_json(void)
     char clean[LOBBY_TEXT];
     lobby_clean(clean, sizeof clean, "  a\x81" "b\tc  ");
     CHECK(!strcmp(clean, "a?b?c"), "clean: %s", clean);
+
+    /* Once Turkish has been on, the six bytes go to the lobby as their code points and come back. */
+    tr_session_start();
+    lobby_clean(clean, sizeof clean, "\x81\x8d\x8f\x90\x9d\xa4");
+    CHECK(!strcmp(clean, "\x81\x8d\x8f\x90\x9d\xa4"), "clean, Turkish: %s", clean);
+    snprintf(g.name, sizeof g.name, "\x9d" "\x90k");
+    CHECK(lobby_game_json(json, sizeof json, &g, "pw", NULL, NULL) > 0 && strstr(json, "\"name\":\"\\u015e\\u0131k\""),
+          "registration JSON, Turkish: %s", json);
+    CHECK(lobby_parse_games("{\"games\":[{\"code\":\"C\",\"name\":\"\xc5\x9e\\u0131k\"}]}", rows, 4) == 1 &&
+          !strcmp(rows[0].g.name, "\x9d" "\x90k"), "list parse, Turkish: %s", rows[0].g.name);
 }
 
 /* ---- game list rows ---- */

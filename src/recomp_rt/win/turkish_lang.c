@@ -27,6 +27,7 @@
 #define LANGUAGE_NAME (0x009eb290u + 4 * TURKISH)
 #define F_NEW 0x00944cf1u                       /* operator new and delete, cdecl: the caller of the lookup frees */
 #define F_DELETE 0x00944c94u                    /* its strings with delete */
+#define LETTERS 0x00aa2154u                     /* 3 bytes for each character code */
 #define EVENTS_NAME 0x00a15c3cu                 /* "events_eng.cfg", a slot of 16 bytes */
 #define LOOKUP_STRINGS 3u                       /* the result: the key, the field format, the translation, */
 #define LINE_ROOM 4096
@@ -61,15 +62,87 @@ RT_WRAP(0066ea50, language_is_available)
     rt_ret_cdecl(1);
 }
 
+/* The six letters in the game's letter table (letter without the mark, capital, small letter): the case helpers
+ * 0x90c2d0 and 0x90c2f0 and the name compare 0x90c1d0 read it. Another language gets the game's own rows back. */
+static void letter_table(int turkish)
+{
+    static unsigned char own[6][3];
+    static int on;
+    unsigned char bytes[6], rows[6][3];
+    if (turkish == on) return;
+    tr_letter_rows(bytes, rows);
+    for (int i = 0; i < 6; i++) {
+        uint32_t at = LETTERS + 3u * bytes[i];
+        if (turkish) memcpy(own[i], g_mem + at, 3);
+        memcpy(g_mem + at, turkish ? rows[i] : own[i], 3);
+    }
+    fnt_turkish_letters(turkish);
+    on = turkish;
+}
+
+/* The name compare of the game (a, b, case sensitive, letters to compare or 0). The sorts of the screens call it;
+ * in a Turkish game they sort in Turkish alphabet order. Only those callers: a search by name and the match engine
+ * keep the game's compare, which holds two names equal as before. */
+static int screen_sort(uint32_t from)
+{
+    static const uint32_t ranges[][2] = {
+        {0x418340, 0x4183f0},       /* award short list by name */
+        {0x485470, 0x4877c0},       /* squad views */
+        {0x4c06c0, 0x4c0800},       /* fixtures by round and home name */
+        {0x53ff60, 0x540400},       /* surname, club short name and full name */
+        {0x545e00, 0x545f00},       /* region names */
+        {0x5f1100, 0x5f1200},       /* hall of fame */
+        {0x5f3410, 0x5f3500},       /* history titles */
+        {0x6b36f0, 0x6b3c00},       /* manager statistics */
+        {0x6b6510, 0x6b6600},       /* match day */
+        {0x765b90, 0x765c00},       /* continents */
+        {0x79b040, 0x79b580},       /* officials */
+        {0x8189f0, 0x81b0e0},       /* search results */
+        {0x839530, 0x839600},       /* nations by nationality */
+        {0x88bc50, 0x88bd00},       /* staff screen rows */
+        {0x8bb190, 0x8bba10},       /* training lists */
+    };
+    for (size_t i = 0; i < sizeof ranges / sizeof ranges[0]; i++)
+        if (from >= ranges[i][0] && from < ranges[i][1]) return 1;
+    return 0;
+}
+
+void o_0090c1d0(void);
+RT_WRAP(0090c1d0, compare_names)
+{
+    uint32_t a = rt_arg(0), b = rt_arg(1);
+    if (!turkish_on() || !a || !b || !screen_sort(rd32(g_mem, cpu.esp))) { o_0090c1d0(); return; }
+    static unsigned char base[256];
+    for (int c = 0; c < 256; c++) base[c] = rd8(g_mem, LETTERS + 3u * (uint32_t)c);
+    rt_ret_cdecl((uint32_t)tr_compare(win_str(a), win_str(b), rt_arg(2) != 0, rt_arg(3), base));
+}
+
 void o_0066eb40(void);
 RT_WRAP(0066eb40, change_language)
 {
-    if (rt_arg(0) != TURKISH) { o_0066eb40(); return; }
+    if (rt_arg(0) != TURKISH) {
+        o_0066eb40();
+        if (!rt_unwinding && cpu.eax) letter_table(0);
+        return;
+    }
     uint32_t at = cpu.esp + 4;              /* the return of the original moves the stack */
     wr32(g_mem, at, 0);
     o_0066eb40();
     wr32(g_mem, at, TURKISH);               /* the caller's argument as it was */
-    if (!rt_unwinding && cpu.eax) wr32(g_mem, LANGUAGE, TURKISH);
+    if (!rt_unwinding && cpu.eax) {
+        wr32(g_mem, LANGUAGE, TURKISH);
+        tr_session_start();
+        letter_table(1);
+    }
+}
+
+/* A first start on a Turkish keyboard has no call of 0x66eb40 with Turkish: 0x66e790 only gets the number written
+ * (start_language). The fonts load after game.cfg is read, so the language is settled when the first one loads. */
+void turkish_font_loaded(void)
+{
+    if (!turkish_on()) return;
+    tr_session_start();
+    letter_table(1);
 }
 
 /* .lng: Turkish reads the English names. Called from season_comps.c, which wraps 0x5339a0. */
@@ -133,7 +206,8 @@ static void short_date(void (*original)(void))
     uint32_t out = rt_arg(0), room = rt_arg(1);                 /* the size of the caller's buffer */
     int year = (int)rd16(g_mem, cpu.ecx + 2);
     original();
-    if (!rt_unwinding && out && cpu.eax) tr_long_date(win_str(out), room, year);
+    /* A printed page has a column of 8 characters for a date, so there the year keeps its two figures. */
+    if (!rt_unwinding && out && cpu.eax) tr_long_date(win_str(out), room, year, print_writer_runs() ? 2 : 4);
 }
 
 void o_0054a650(void);

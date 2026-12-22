@@ -10,6 +10,7 @@
  * List: GET /v1/games.
  * One game (the invite link, slice 8): GET /v1/games/<code>. */
 #include "lobby.h"
+#include "turkish_text.h"
 #include "lobby_http.h"
 #include "../host_net.h"
 
@@ -49,7 +50,7 @@ void lobby_clean(char *out, unsigned room, const char *in)
     while (*in == ' ') in++;
     for (; *in && n + 1 < room; in++) {
         unsigned char c = (unsigned char)*in;
-        out[n++] = (char)((c >= 0x20 && c <= 0x7e) || c >= 0xa0 ? c : '?');
+        out[n++] = (char)((c >= 0x20 && c <= 0x7e) || c >= 0xa0 || (tr_session() && tr_unicode(c)) ? c : '?');
     }
     while (n && out[n - 1] == ' ') n--;
     out[n] = 0;
@@ -74,7 +75,8 @@ static void put_str(Out *o, const char *s)
     for (; *s; s++) {
         unsigned char c = (unsigned char)*s;
         if (c == '"' || c == '\\') snprintf(e, sizeof e, "\\%c", c);
-        else if (c < 0x20 || c >= 0x7f) snprintf(e, sizeof e, "\\u%04x", c);
+        else if (c < 0x20 || c >= 0x7f)    /* a Turkish letter goes as its own code point */
+            snprintf(e, sizeof e, "\\u%04x", tr_session() && tr_unicode(c) ? tr_unicode(c) : c);
         else e[0] = (char)c, e[1] = 0;
         put(o, "%s", e);
     }
@@ -183,6 +185,7 @@ static int read_str(J *j, char *out, unsigned room)
             c &= 0x3fu >> more;
             for (int i = 0; i < more && (*j->p & 0xc0) == 0x80; i++) c = c << 6 | (*j->p++ & 0x3fu);
         }
+        if (tr_session() && tr_byte(c)) c = tr_byte(c);
         if (n + 1 < room) out[n++] = (char)(c > 0xff ? '?' : c);
     }
     if (*j->p != '"') return 0;

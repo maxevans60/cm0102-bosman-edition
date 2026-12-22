@@ -31,9 +31,9 @@ void tr_upper(char *s);
 int tr_wants_capital(const char *before, const char *after);
 void tr_capital_first(char *s);
 
-/* A date "D.M.YY" in s becomes "DD.MM.YYYY" with the given year. Only a date whose YY is the year's counts.
+/* A date "D.M.YY" in s becomes "DD.MM.YYYY" with the given year, or "DD.MM.YY" when figures is 2. Only a date whose YY is the year's counts.
  * room is the size of the buffer of s. */
-void tr_long_date(char *s, size_t room, int year);
+void tr_long_date(char *s, size_t room, int year, int figures);
 
 /* 1 if these are the characters of a Turkish keyboard at the places of E, R and I on a US keyboard: Turkish Q
  * has the dotless i at I, Turkish F has ğ and the dotless i at E and R. */
@@ -41,6 +41,39 @@ int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i);
 
 /* The code point of a slot byte, 0 for any other byte. */
 unsigned short tr_unicode(unsigned char b);
+
+/* The slot byte of a code point (U+011E and the five others), 0 for any other code point. */
+unsigned char tr_byte(unsigned cp);
+
+/* 1 once the player has had Turkish on in this session (turkish_lang.c sets it): from then on the game can hold
+ * Turkish letters, so file names, printed pages and lobby text use the Turkish table. A session that never was
+ * Turkish keeps the 1252 table, as before. */
+void tr_session_start(void);
+int tr_session(void);
+
+/* A UTF-8 text as game bytes. 0, with out empty, when a character has no byte or out has no room. A letter stored
+ * apart from its mark, as macOS or another program can store it, is not joined: such a name has no byte form. */
+int tr_game_bytes(const char *utf8, char *out, size_t room);
+
+/* The path converter: a part of a path as UTF-8 (at most room - 1 bytes). A part that is valid UTF-8
+ * stays, unless it holds C, O or U with a mark before one of the six letters in game bytes: "\xc7\x90" (C with
+ * cedilla and dotless i) is valid UTF-8 too, but for a character that no game text holds. */
+void tr_path_part(const char *part, char *out, size_t room);
+
+/* The rows of the six letters in the game's letter table 0xaa2154: for each byte its letter without the mark,
+ * its capital and its small letter. rows gets 3 bytes for each of the six, in the order of bytes. */
+void tr_letter_rows(unsigned char bytes[6], unsigned char rows[6][3]);
+
+/* Compares two names in Turkish alphabet order: a b c c-cedilla d e f g g-breve h dotless-i i j ... In a name
+ * with a Turkish letter, I is the dotless i; in any other name it is i. base is the game's letter without the
+ * mark for each byte, for the letters that Turkish does not have (e with acute sorts as e). With case_sensitive
+ * capitals sort before small letters, as the game's byte compare does. max is the number of letters to compare,
+ * 0 for all. Returns -1, 0 or 1. */
+int tr_compare(const char *a, const char *b, int case_sensitive, size_t max, const unsigned char base[256]);
+
+/* The first max characters of a name in game bytes, without the characters that a file name cannot hold on
+ * Windows and without trailing spaces (cp1252_file_name for a Turkish session, which keeps the game's bytes). */
+void tr_file_name(char *out, size_t size, const char *in, int max);
 
 /* UTF-8 to game bytes; a character without a byte becomes '?'. */
 void tr_from_utf8(char *out, size_t room, const char *in);

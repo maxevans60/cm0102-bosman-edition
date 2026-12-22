@@ -1,6 +1,7 @@
 /* Test of the PDF writer (src/recomp_rt/win/pdf.c): the text that a PDF holds equals the text that
  * went in. Usage: pdf_test */
 #include "pdf.h"
+#include "turkish_text.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -144,6 +145,18 @@ int main(void)
     CHECK(pdf_file_name(name, sizeof name, "Table", "K\xc3\xb6ln", 2002, 12, 1) && !strcmp(name, "Table - K\xc3\xb6ln 2002-12-01.pdf"));
     CHECK(pdf_file_name(name, sizeof name, "Squad", "A/B:C*D", 2001, 7, 20) && !strcmp(name, "Squad - A B C D 2001-07-20.pdf"));
     CHECK(!pdf_file_name(name, 10, "Squad", "Arsenal", 2001, 7, 20));
+
+    /* Once Turkish has been on, the font object names the six letters at their bytes. */
+    {
+        size_t n;
+        char *pdf = pdf_build("\x81\n", 2, 0, &n);
+        CHECK(pdf && !strstr(pdf, "/Differences"));
+        free(pdf);
+        tr_session_start();
+        pdf = pdf_build("\x81\n", 2, 0, &n);
+        CHECK(pdf && strstr(pdf, "/Differences [129 /Gbreve 141 /gbreve 143 /Idotaccent /dotlessi 157 /Scedilla 164 /scedilla]"));
+        free(pdf);
+    }
 
     printf(failures ? "FAILED\n" : "ok\n");
     return failures != 0;

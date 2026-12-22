@@ -20,6 +20,7 @@
  * The PDF goes to Prints in the save folder. The game shows its message box with the path. */
 #include "win.h"
 #include "cp1252.h"
+#include "turkish_text.h"
 #include "pdf.h"
 #include "../host.h"
 
@@ -60,12 +61,23 @@ static const char *kind_of(unsigned flags, unsigned mask, const char *const *nam
     return n == 1 ? one : "Printout";
 }
 
+/* The name as a file name in UTF-8. */
+static void file_name(char *out, size_t size, const char *in, int max)
+{
+    if (!tr_session()) { cp1252_file_name(out, size, in, max); return; }
+    char game[128];
+    tr_file_name(game, sizeof game, in, max);
+    tr_path_part(game, out, size);
+}
+
 static void note(uint32_t record, uint32_t name_at, const char *k)
 {
     snprintf(kind, sizeof kind, "%s", k);
     name[0] = 0;
-    cp1252_file_name(name, sizeof name, (const char *)(g_mem + record + name_at), NAME_CHARS);
+    file_name(name, sizeof name, (const char *)(g_mem + record + name_at), NAME_CHARS);
 }
+
+int print_writer_runs(void) { return kind[0] != 0; }
 
 /* Competition printout (league table and player tables). */
 RT_WRAP(007d7c80, competition_printout)
@@ -82,7 +94,7 @@ RT_WRAP(007d4460, club_printout)
     static const char *const kinds[] = {"Squad", "Stats", "Transfers", "Fixtures", NULL};
     uint32_t club = rt_arg(0);
     note(club, 0x38, kind_of(rt_arg(2) & 0xff, 1, kinds));
-    if (!name[0]) cp1252_file_name(name, sizeof name, (const char *)(g_mem + club + 4), NAME_CHARS);
+    if (!name[0]) file_name(name, sizeof name, (const char *)(g_mem + club + 4), NAME_CHARS);
     o_007d4460();
     kind[0] = name[0] = 0;
 }
@@ -105,7 +117,8 @@ static void box(const char *title, const char *text)
         text_at = win_static_alloc(BOX_TEXT_SIZE);
     }
     char t[BOX_TEXT_SIZE];
-    cp1252_from_utf8(t, sizeof t, text);
+    if (tr_session()) tr_from_utf8(t, sizeof t, text);
+    else cp1252_from_utf8(t, sizeof t, text);
     snprintf((char *)g_mem + title_at, BOX_TITLE_SIZE, "%s", title);
     snprintf((char *)g_mem + text_at, BOX_TEXT_SIZE, "%s", t);
     uint32_t args[3] = {title_at, text_at, 0};
@@ -120,8 +133,8 @@ static void club_of_manager(char *out, size_t size)
     uint32_t manager = rd32(g_mem, PLAYER_MANAGER + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
     uint32_t club = manager ? rd32(g_mem, manager + STAFF_CLUB) : 0;
     if (!club) return;
-    cp1252_file_name(out, size, (const char *)(g_mem + club + 0x38), NAME_CHARS);
-    if (!out[0]) cp1252_file_name(out, size, (const char *)(g_mem + club + 4), NAME_CHARS);
+    file_name(out, size, (const char *)(g_mem + club + 0x38), NAME_CHARS);
+    if (!out[0]) file_name(out, size, (const char *)(g_mem + club + 4), NAME_CHARS);
 }
 
 /* Makes the folder and its parents. */
