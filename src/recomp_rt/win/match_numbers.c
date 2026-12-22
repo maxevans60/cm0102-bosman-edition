@@ -39,6 +39,8 @@
 #include "win.h"
 
 #include <stdint.h>
+#include <stdlib.h>
+#include <unistd.h>
 
 #define RND_PTR 0xde1f60u          /* the pointer into the pool (one word on per call) */
 #define RND_OFF 0xde1f5cu          /* the offset added to each word */
@@ -112,10 +114,42 @@ static void with_stream(void (*original)(void))
     }
 }
 
+static uint32_t bg_steps;           /* the count of steps of a live background match, for user32.c */
+
+/* 1 when the match day has a background match in progress: [day+0x2f] is its index (0 or more), and its entry
+ * ([day+0x19] + index * 0x69) has an engine at +0x57. 0x6b5ce0 reads them so (0x6b5ce0 returns 0 without them). */
+static int bg_live(uint32_t day)
+{
+    if (!day) return 0;
+    int32_t i = (int32_t)rd32(g_mem, day + 0x2fu);
+    return i >= 0 && rd32(g_mem, rd32(g_mem, day + 0x19u) + (uint32_t)i * 0x69u + 0x57u) != 0;
+}
+
 /* MATCH_DAY::step_background_match, thiscall (MATCH_DAY, run_to_end). */
 RT_WRAP(006b5ce0, step_background_match)
 {
+    /* Test runs only: RECOMP_TEST_BG_SLOW=<us> sleeps before each step of a background match, as a slow machine
+     * (tests/smoke/smoke_run.py --match, run bg-slow). */
+    static int slow = -1;
+    if (slow < 0) slow = getenv("RECOMP_TEST_BG_SLOW") ? atoi(getenv("RECOMP_TEST_BG_SLOW")) : 0;
+    if (bg_live(cpu.ecx)) {
+        if (slow > 0) usleep((useconds_t)slow);
+        bg_steps++;
+    }
     with_stream(o_006b5ce0);
+}
+
+/* For the script runner of the tests (user32.c, bg_hold): 1 while a background match of the match day
+ * [0xb67a50] is in progress. [day+0x2f] is the index of the current background match: start_next_background_match
+ * 0x6b5a70 sets it to the new match (0x6b5cac), to -1 for its second round (0x6b5c86, then it looks again at once)
+ * and to -2 when no match is left (0x6b5cb6). The step 0x6b55c0 ends a match and starts the next in the same call
+ * (0x6b55d4..0x6b55e3), so the index stays 0 or more from the first start to the end of the last match. The match
+ * check saw an index of 0 or more with no engine after the Continue of 18.7.01, so bg_live also needs the engine
+ * (0x6b5ecd clears it at the end of a match). *steps gets the count of steps of a live background match. */
+int win_background_match_running(uint32_t *steps)
+{
+    *steps = bg_steps;
+    return bg_live(rd32(g_mem, 0xb67a50u));
 }
 
 /* MATCH_DAY::start_next_background_match, fastcall (MATCH_DAY in ecx). */
