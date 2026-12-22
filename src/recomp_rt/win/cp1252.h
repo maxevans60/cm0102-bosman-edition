@@ -17,6 +17,13 @@ static const unsigned short cp1252_high[32] = {
     0x20ac, 0, 0x201a, 0x0192, 0x201e, 0x2026, 0x2020, 0x2021, 0x02c6, 0x2030, 0x0160, 0x2039, 0x0152, 0, 0x017d, 0,
     0, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x02dc, 0x2122, 0x0161, 0x203a, 0x0153, 0, 0x017e, 0x0178};
 
+/* The character code of a byte of game text for a font that holds Unicode: the code point of a byte 0x80 to
+ * 0x9f that 1252 defines, and any other code as it is. */
+static inline unsigned short cp1252_glyph_code(unsigned short code)
+{
+    return code >= 0x80 && code < 0xa0 && cp1252_high[code - 0x80] ? cp1252_high[code - 0x80] : code;
+}
+
 /* Copies a club name (code page 1252) to out as UTF-8: at most max characters and size - 1 bytes, without
  * the characters that a file name cannot hold on Windows and without trailing spaces. */
 static inline void cp1252_file_name(char *out, size_t size, const char *in, int max)

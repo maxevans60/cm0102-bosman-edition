@@ -17,8 +17,12 @@
  * box open or not, also its order. The second cache keeps its blocks in the zone from one zone time to the next.
  * FONT::unload 0x5b1940 (a new font file, 0x5b0b60, and the end of the program) frees the second cache of that font
  * as it frees the game's, so a new font file never shows the old pictures. Nothing changes outside the zone time.
- * RECOMP_ZONE_GLYPHS=0 (a test switch) turns this off, for the check that shows the difference. */
+ * RECOMP_ZONE_GLYPHS=0 (a test switch) turns this off, for the check that shows the difference.
+ *
+ * The second cache also holds the letters of code page 1252 that a byte does not reach, such as the s with caron
+ * of "Domžale" (below). */
 #include "win.h"
+#include "cp1252.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -67,12 +71,9 @@ static void call1(uint32_t fn, uint32_t arg)
     cpu = saved;
 }
 
-/* FONT::get_cached_glyph, thiscall (FONT *, style flags, size, character), returns the GlyphEntry. */
-RT_WRAP(005b1ba0, font_get_cached_glyph)
+/* One call with the second cache of the state in place of the game's. */
+static void second_cache_call(uint32_t state, int i)
 {
-    uint32_t state = cpu.ecx ? rd32(g_mem, cpu.ecx) : 0;
-    int i = state && zone_now() ? find(state, 1) : -1;
-    if (i < 0) { o_005b1ba0(); return; }
     uint32_t game_cache = rd32(g_mem, state + STATE_CACHE), game_count = rd32(g_mem, state + STATE_COUNT);
     wr32(g_mem, state + STATE_CACHE, second[i].cache);
     wr32(g_mem, state + STATE_COUNT, second[i].count);
@@ -81,6 +82,39 @@ RT_WRAP(005b1ba0, font_get_cached_glyph)
     second[i].count = rd32(g_mem, state + STATE_COUNT);
     wr32(g_mem, state + STATE_CACHE, game_cache);
     wr32(g_mem, state + STATE_COUNT, game_count);
+}
+
+static int zone_always(void) { return 1; }
+
+/* FONT::get_cached_glyph, thiscall (FONT *, style flags, size, character), returns the GlyphEntry. */
+RT_WRAP(005b1ba0, font_get_cached_glyph)
+{
+    uint32_t self = cpu.ecx, entry = cpu.esp;
+    uint32_t ret = rd32(g_mem, entry), style = rt_arg(0), size = rt_arg(1), character = rt_arg(2);
+    uint32_t state = self ? rd32(g_mem, self) : 0;
+    int i = state && zone_now() ? find(state, 1) : -1;
+    if (i < 0) o_005b1ba0();
+    else second_cache_call(state, i);
+
+    /* The letters of the bytes 0x80 to 0x9f (0x80, the euro sign, draws without this). The game's text holds
+     * them as bytes, and the fonts have them only at their Unicode code points: a byte gives the empty box. The
+     * call above keeps that box in the game's cache, so the game's heap is the same as with the box on the screen
+     * (with a letter's picture in its place, the same save played another day). The letter is a second glyph, in
+     * the second cache with its blocks in the zone, and the caller gets that one. */
+    uint32_t code = character & 0xffffu, letter = cp1252_glyph_code((unsigned short)code);
+    if (rt_unwinding || !state || letter == code || code == 0x80) return;
+    i = find(state, 1);
+    if (i < 0) return;
+    wr32(g_mem, entry, ret);
+    wr32(g_mem, entry + 4, style);
+    wr32(g_mem, entry + 8, size);
+    wr32(g_mem, entry + 12, letter);
+    cpu.esp = entry;
+    cpu.ecx = self;
+    int (*before)(void) = rt_heap_zone;
+    rt_heap_zone = zone_always;
+    second_cache_call(state, i);
+    rt_heap_zone = before;
 }
 
 /* FONT::unload, thiscall (FONT *): frees the game's cache, then the second cache of the same state. */
