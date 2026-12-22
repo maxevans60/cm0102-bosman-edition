@@ -85,7 +85,18 @@ def commentary_made(game, user):
     data = next(n for n in os.listdir(game) if n.lower() == "data")
     english = next(n for n in os.listdir(os.path.join(game, data)) if n.lower() == "events_eng.cfg")
     with open(os.path.join(HERE, "..", "..", "data", "turkish", "events.tsv"), encoding="utf-8") as f:
-        ours = sum(1 for line in f if line.strip())
+        wanted = [line.rstrip("\n").split("\t") for line in f if line.strip()]
+    with open(os.path.join(game, data, english), "rb") as f:
+        plain, event, block = {}, -1, -1
+        for line in f.read().decode("latin-1").split("\r\n"):        # as tr_event_line (turkish_text.c) reads it
+            if line.startswith("="):
+                event, block = int((re.match(r"=\s*(\d*)", line).group(1)) or 0), -1
+            elif line.startswith(">"):
+                block += 1
+            elif line[:1] in ("G", "R") and line[1:2] == " ":
+                plain[(event, block, line[0])] = line[2:]
+    # A line that is the same in both languages (a row of "***") shows no change.
+    ours = sum(1 for e, b, k, text in wanted if plain.get((int(e), int(b), k)) != text.encode("cp1252", "replace").decode("latin-1"))
     if not made:
         print("no events_tur.cfg")
         return False
