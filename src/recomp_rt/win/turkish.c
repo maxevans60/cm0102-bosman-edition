@@ -111,8 +111,10 @@ RT_WRAP(005e5060, text_codes)
 }
 
 void o_0066f4e0(void);
+void season_squads_format_text(void);      /* season_squads.c: the squad screen texts, before the original */
 RT_WRAP(0066f4e0, format_text)
 {
+    season_squads_format_text();
     if (!turkish_on()) { o_0066f4e0(); return; }
     uint32_t out = rt_arg(0);
     o_0066f4e0();
