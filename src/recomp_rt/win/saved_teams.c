@@ -26,6 +26,7 @@
  * and its fixture search take their game memory from the zone (heap.c, saved_teams_zone_time), as the Options box
  * does, so the game's heap is as before. The daily fitness update does not run during the load (picker.c). */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 #include "saved_teams_file.h"
 #include "../host.h"
@@ -200,6 +201,7 @@ static void staff_name(uint32_t staff, char *out, size_t size)
 {
     out[0] = 0;
     if (!staff) return;
+    staff = turkish_person_record(staff);
     uint32_t common = rd32(g_mem, staff + 0xc), first = rd32(g_mem, staff + 4), second = rd32(g_mem, staff + 8);
     if (common && rd8(g_mem, common)) snprintf(out, size, "%s", win_str(common));
     else if (first && second) snprintf(out, size, "%s %s", win_str(first), win_str(second));

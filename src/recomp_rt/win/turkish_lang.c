@@ -8,7 +8,8 @@
  *   shows in English.
  * - The commentary file is made from the player's events_eng.cfg with our G and R lines in place.
  * - The names stay English: the .lng steps (0x535930, 0x5339a0) take Turkish as English, so a Turkish game
- *   holds the same names and saves as an English one.
+ *   holds the same names and saves as an English one. Turkish spellings show only on the screen
+ *   (turkish_names_game.c).
  * An older release with Turkish in game.cfg refuses the id (0x66ea50) and stays in English. */
 #include "win.h"
 #include "../host.h"
@@ -132,6 +133,7 @@ RT_WRAP(0066eb40, change_language)
     if (!rt_unwinding && cpu.eax) {
         wr32(g_mem, LANGUAGE, TURKISH);
         tr_session_start();
+        turkish_names_start();
         letter_table(1);
     }
 }
@@ -142,6 +144,7 @@ void turkish_font_loaded(void)
 {
     if (!turkish_on()) return;
     tr_session_start();
+    turkish_names_start();
     letter_table(1);
 }
 

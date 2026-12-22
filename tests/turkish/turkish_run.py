@@ -2,10 +2,11 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names
         [--dir <fixtures folder>]
 
-"language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
+"names" starts a new game in Turkish, opens the Fenerbahçe squad from the player search and then its General
+Info, so that the screens show Turkish players, the club and the stadium. "language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
 in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
 "match" loads prematch.sav (tests/fixtures/fixtures.py) in Turkish, answers the Henry bid and plays the friendly
 at Basel, with our commentary lines. "letters" types a manager name and a save name with all six
@@ -167,8 +168,13 @@ def match_steps():
     return steps
 
 
+# The manager menu, Player & Staff Search, the club link of a Fenerbahçe player, then General Info.
+FENERBAHCE = ["1500 click 45 165", "wait popup", "800 click 180 302", "3500 click 380 346", "6000 dump {d}/squad.bmp",
+              "7000 click 721 97", "10000 dump {d}/info.bmp", "11000 quit"]
+
+
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -215,6 +221,8 @@ def main(argv):
                 ok = play(program, game, user, out, "load-tr", loaded_steps("load-tr"))
                 set_language(user, ENGLISH)
                 ok = ok and play(program, game, user, out, "load-en", loaded_steps("load-en"))
+        elif what == "names":
+            ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":
             ok = play(program, game, user, out, "name", LATER + name_steps()[1:])
         else:

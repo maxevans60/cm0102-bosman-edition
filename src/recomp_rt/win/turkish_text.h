@@ -16,6 +16,11 @@ enum TrCase tr_case(const char *marker);
 /* The name (game bytes) with the apostrophe and the suffix of the case. The harmony comes from the last word. */
 void tr_suffix(const char *name, enum TrCase c, char *out, size_t room);
 
+/* Words whose spoken form is another spelling: the suffix follows shown, the text keeps stored. For a club or
+ * stadium name, which the game holds in its stored spelling and draws in the Turkish one. The array stays. */
+struct TurkishPlace;
+void tr_sound_words(const struct TurkishPlace *words, size_t count);
+
 /* Each case marker that is still in a text ("{dat}") becomes the suffix of the word before it, in place; with
  * no word before it, the marker goes. Other braces stay. The text never gets longer: a marker has 5 bytes, a
  * suffix with its apostrophe at most 4.
@@ -23,8 +28,12 @@ void tr_suffix(const char *name, enum TrCase c, char *out, size_t room);
 void tr_fill_markers(char *s);
 
 /* Upper case in place: the suffix after the last apostrophe by the Turkish rule (i to İ), the name before it
- * by the Turkish rule only when it holds a Turkish letter, so "Liverpool" never gets a dotted capital. */
+ * by the Turkish rule when it holds a Turkish letter, so "Liverpool" never gets a dotted capital. A word of
+ * tr_upper_words takes the Turkish rule too. */
 void tr_upper(char *s);
+
+/* The words of confirmed Turkish names with i, as the game holds them (turkish_name.h). The array stays. */
+void tr_upper_words(const char *const *words, size_t count);
 
 /* The {upper} modifier of the grammar step: the first letter in upper case by the Turkish rule (i to İ). The
  * game gives "upper" as the modifier before ("{upper}word", 0x670285); "word{upper}" gives it after. */
@@ -38,6 +47,10 @@ void tr_long_date(char *s, size_t room, int year, int figures);
 /* 1 if these are the characters of a Turkish keyboard at the places of E, R and I on a US keyboard: Turkish Q
  * has the dotless i at I, Turkish F has ğ and the dotless i at E and R. */
 int tr_turkish_keys(uint32_t e, uint32_t r, uint32_t i);
+
+/* The plain ASCII letter of a Turkish letter in game bytes (the six slots and c, o, u with their marks), else
+ * the byte itself. */
+unsigned char tr_plain(unsigned char b);
 
 /* The code point of a slot byte, 0 for any other byte. */
 unsigned short tr_unicode(unsigned char b);

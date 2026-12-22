@@ -5,8 +5,10 @@ Usage: make_tables.py <data/turkish folder> <out .c>
 
 text.tsv: "key<TAB>Turkish", the key from export_batch.py (a hash of the English text of language.ldb), and
 "[1]", "[2]" where the fields go, in any order. events.tsv: "event<TAB>block<TAB>G or R<TAB>Turkish". Both in UTF-8, "\\n" as two
-characters. The tables hold game bytes: code page 1252 with the six Turkish slots.
+characters. people.tsv, places.tsv and words.tsv hold the Turkish names; their header lines say what each
+column is. The tables hold game bytes: code page 1252 with the six Turkish slots.
 """
+import datetime
 import os
 import re
 import sys
@@ -39,6 +41,55 @@ def rows(path, fields):
             yield parts
 
 
+def born(date):
+    """(day of the year from 0, year), as a staff record holds a birth date."""
+    d = datetime.date.fromisoformat(date)
+    return (d - datetime.date(d.year, 1, 1)).days, d.year
+
+
+def names(folder, f):
+    people = {}
+    for row in rows(os.path.join(folder, "people.tsv"), 8):
+        day, year = born(row[3])
+        key = (game_bytes(row[0]), game_bytes(row[1]), game_bytes(row[2]), year, day)
+        if key in people:
+            sys.exit("%s: person %s twice" % (folder, row[:4]))
+        people[key] = [game_bytes(v) for v in row[4:7]]
+        if [len(v) for v in people[key]] != [len(v) for v in key[:3]]:
+            sys.exit("%s: person %s: a name changes its length" % (folder, row[:4]))
+    f.write("const struct TurkishPerson turkish_people[] = {\n")
+    f.writelines("    {%s, %s, %s, %d, %d, %s},\n" % (c_string(k[0]), c_string(k[1]), c_string(k[2]), k[4], k[3],
+                 ", ".join(c_string(v) for v in people[k])) for k in sorted(people))
+    f.write("};\nconst size_t turkish_people_count = %d;\n\n" % len(people))
+    places = {}
+    for _, stored, shown, _ in rows(os.path.join(folder, "places.tsv"), 4):
+        old, new = game_bytes(stored), game_bytes(shown)
+        if len(old) != len(new):
+            sys.exit("%s: %s and %s differ in length" % (folder, stored, shown))
+        places[old] = new
+        # The same name in capitals, as the game makes them (i to I); the Turkish capital of i is the dotted one.
+        capitals = game_bytes(stored.upper()), game_bytes(shown.replace("i", "\u0130").replace("\u0131", "I").upper())
+        places.setdefault(*capitals)
+    f.write("const struct TurkishPlace turkish_places[] = {\n")
+    f.writelines("    {%s, %s},\n" % (c_string(k), c_string(places[k]))
+                 for k in sorted(places, key=lambda k: (-len(k), k)))
+    f.write("};\nconst size_t turkish_place_count = %d;\n\n" % len(places))
+    sounds = {}
+    for old, new in places.items():
+        if old == old.upper():
+            continue
+        for a, b in zip(old.split(b" "), new.split(b" ")):
+            if a != b:
+                sounds[a] = b
+    f.write("const struct TurkishPlace turkish_sound_words[] = {\n")
+    f.writelines("    {%s, %s},\n" % (c_string(k), c_string(sounds[k])) for k in sorted(sounds))
+    f.write("};\nconst size_t turkish_sound_word_count = %d;\n\n" % len(sounds))
+    words = [game_bytes(w) for w, _ in rows(os.path.join(folder, "words.tsv"), 2)]
+    f.write("const char *const turkish_upper_words[] = {\n")
+    f.writelines("    %s,\n" % c_string(w) for w in words)
+    f.write("};\nconst size_t turkish_upper_word_count = %d;\n\n" % len(words))
+
+
 def main(folder, out):
     texts = {}
     for key, text in rows(os.path.join(folder, "text.tsv"), 2):
@@ -50,6 +101,7 @@ def main(folder, out):
         events[int(event), int(block), kind] = game_bytes(unescape(text))
     with open(out, "w", encoding="ascii") as f:
         f.write('/* Made by tools/turkish/make_tables.py from data/turkish. */\n#include "turkish_data.h"\n\n')
+        names(folder, f)
         f.write("const struct TurkishText turkish_texts[] = {\n")
         f.writelines("    {0x%016xu, %s},\n" % (k, c_string(texts[k])) for k in sorted(texts))
         f.write("};\nconst size_t turkish_text_count = %d;\n\n" % len(texts))

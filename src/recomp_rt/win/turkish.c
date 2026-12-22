@@ -14,6 +14,7 @@
  * text. */
 #include "win.h"
 #include "turkish.h"
+#include "turkish_data.h"
 #include "turkish_text.h"
 
 #include <stdio.h>
@@ -69,11 +70,10 @@ RT_WRAP(006701f0, grammar_modifier)
     if (!results) results = rt_alloc(RESULTS * NAME_ROOM);
     uint32_t out = results + (uint32_t)(next++ % RESULTS) * NAME_ROOM;
     char formed[NAME_ROOM];
+    tr_suffix(win_str(text), c, formed, sizeof formed);           /* TR_NONE copies the text */
     if (capital) {
-        tr_suffix(win_str(text), c, formed, sizeof formed);       /* TR_NONE copies the text */
         tr_capital_first(formed);
     } else {
-        tr_suffix(win_str(text), c, formed, sizeof formed);
         if (capitals_wanted(rd32(g_mem, cpu.esp), cpu.esp + 4)) tr_upper(formed);
         log_text("form", formed);
     }
@@ -89,7 +89,19 @@ RT_WRAP(005e5060, text_codes)
      * also reads raw commentary templates (the call returns to 0x5e5aec), so only the other calls count. */
     if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec && text && strchr(win_str(text), '{'))
         log_text("brace", win_str(text));
+    /* A club or stadium name is drawn and measured in its Turkish spelling. The caller's text stays. */
+    static char shown[TURKISH_DRAWN_ROOM];
+    size_t length = turkish_on() && text && turkish_drawn_room() ? strlen(win_str(text)) : TURKISH_DRAWN_ROOM;
+    if (length >= TURKISH_DRAWN_ROOM) { o_005e5060(); return; }
+    memcpy(shown, win_str(text), length + 1);
+    if (!turkish_names_shown() || !tr_places(shown, turkish_places, turkish_place_count)) { o_005e5060(); return; }
+    uint32_t drawn = turkish_drawn_room();
+    memcpy(win_str(drawn), shown, length + 1);
+    uint32_t at = cpu.esp + 8;
+    wr32(g_mem, at, drawn);
     o_005e5060();
+    /* The original keeps the length in this slot; a later read of the stack must find what it left (Q152). */
+    if (rd32(g_mem, at) == drawn) wr32(g_mem, at, text);
 }
 
 void o_0066f4e0(void);

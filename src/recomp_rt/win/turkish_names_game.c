@@ -1,0 +1,124 @@
+/* The Turkish names in a Turkish game (data/turkish: people.tsv and places.tsv). Only shown text changes. No
+ * staff record, name row, club or stadium record changes, so the season rules find their clubs by the stored
+ * name and a save holds the same names as an English game.
+ *
+ * A person is changed by record, never by name: the two name formatters of the game get a copy of the record
+ * with the Turkish name rows. A person of another nation with the same name keeps it.
+ * - database_format_staff_name 0x53dba0 (staff, buffer, size, style).
+ * - database_format_name_from_ids 0x53e140 (first, second, common id, buffer, size, style, staff index).
+ *
+ * Clubs and stadiums are changed only as they are drawn (turkish.c): the game reads its own formatted texts
+ * back, so a text keeps the stored name, and its suffix follows the Turkish spelling (tr_sound_words).
+ *
+ * RECOMP_TURKISH_NAMES=0 takes all of it away, for the test that compares a Turkish game with and without. */
+#include "win.h"
+#include "turkish.h"
+#include "turkish_data.h"
+
+#include <stdlib.h>
+#include <string.h>
+
+#define NATIONS 0x00ae23a8u             /* the nation table, records of 290 bytes */
+#define NATION_BYTES 0x122u
+#define NATION_TURKEY 0x009cf4dcu       /* the row of Turkey in it */
+#define STAFF_COUNT 0x00ae2364u
+#define STAFF_TABLE 0x00ae23bcu
+#define STAFF_BYTES 0x6eu
+#define FIRST_NAMES 0x00ae23f0u
+#define NAME_ROW 60u
+#define FORMAT_STRINGS 0x0053e2e0u      /* (first, second, common, buffer, size, style) */
+#define COPIES 8                        /* a copy stays while the next names are formatted */
+#define COPY_BYTES (STAFF_BYTES + 3 * NAME_ROW)
+
+static uint32_t copies, drawn;
+
+int turkish_names_shown(void)
+{
+    static int off = -1;
+    if (off < 0) {
+        const char *test = getenv("RECOMP_TURKISH_NAMES");
+        off = test && *test == '0';
+    }
+    return !off && turkish_on();
+}
+
+static int zone_always(void) { return 1; }
+
+/* A block of the zone: a block of the game heap would move the blocks that follow and change later days. */
+void turkish_names_start(void)
+{
+    if (turkish_names_shown()) {
+        tr_upper_words(turkish_upper_words, turkish_upper_word_count);
+        tr_sound_words(turkish_sound_words, turkish_sound_word_count);
+    }
+    if (copies) return;
+    int (*before)(void) = rt_heap_zone;
+    rt_heap_zone = zone_always;
+    copies = rt_alloc(COPIES * COPY_BYTES);
+    drawn = rt_alloc(TURKISH_DRAWN_ROOM);
+    rt_heap_zone = before;
+}
+
+uint32_t turkish_drawn_room(void) { return drawn; }
+
+uint32_t turkish_person_record(uint32_t staff)
+{
+    static unsigned next;
+    if (!staff || !copies || !turkish_names_shown()) return staff;
+    if (rd32(g_mem, staff + 0x1a) != rd32(g_mem, NATIONS) + NATION_BYTES * rd32(g_mem, NATION_TURKEY)) return staff;
+    uint32_t rows[3];
+    const char *stored[3];
+    for (int i = 0; i < 3; i++) {
+        rows[i] = rd32(g_mem, staff + 4 + 4 * (uint32_t)i);
+        stored[i] = rows[i] ? win_str(rows[i]) : "";
+    }
+    const struct TurkishPerson *p = tr_person(turkish_people, turkish_people_count, stored[0], stored[1], stored[2],
+                                              rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12));
+    if (!p) return staff;
+    const char *shown[3] = {p->new_first, p->new_second, p->new_common};
+    uint32_t copy = copies + (next++ % COPIES) * COPY_BYTES;
+    memcpy(g_mem + copy, g_mem + staff, STAFF_BYTES);
+    for (int i = 0; i < 3; i++) {
+        if (!rows[i]) continue;
+        uint32_t row = copy + STAFF_BYTES + (uint32_t)i * NAME_ROW;
+        memcpy(g_mem + row, g_mem + rows[i], NAME_ROW);
+        memcpy(g_mem + row, shown[i], strlen(shown[i]) + 1);    /* the same length as the stored name */
+        wr32(g_mem, copy + 4 + 4 * (uint32_t)i, row);
+    }
+    return copy;
+}
+
+void o_0053dba0(void);
+RT_WRAP(0053dba0, format_staff_name)
+{
+    uint32_t staff = rt_arg(0), shown = turkish_person_record(staff);
+    if (shown == staff) { o_0053dba0(); return; }
+    uint32_t at = cpu.esp + 4;              /* the return of the original moves the stack */
+    wr32(g_mem, at, shown);
+    o_0053dba0();
+    if (rd32(g_mem, at) == shown) wr32(g_mem, at, staff);    /* a slot that the original reused stays */
+}
+
+void o_0053e140(void);
+RT_WRAP(0053e140, format_name_from_ids)
+{
+    uint32_t ids[3], args[6];
+    for (int i = 0; i < 3; i++) ids[i] = rt_arg(i);
+    for (int i = 3; i < 6; i++) args[i] = rt_arg(i);
+    int index = (int)rt_arg(6);
+    o_0053e140();
+    /* A size under 0x69 is the error box of the original, which was shown already. */
+    if (rt_unwinding || !args[3] || (int16_t)args[4] < 0x69 || index < 0 || (uint32_t)index >= rd32(g_mem, STAFF_COUNT) || !turkish_names_shown()) return;
+    uint32_t staff = rd32(g_mem, STAFF_TABLE) + (uint32_t)index * STAFF_BYTES;
+    /* The ids may be those of another person than the index, as the original allows for. */
+    for (int i = 0; i < 3; i++) {
+        uint32_t row = rd32(g_mem, staff + 4 + 4 * (uint32_t)i);
+        if (row && row != rd32(g_mem, FIRST_NAMES + 4 * (uint32_t)i) + ids[i] * NAME_ROW) return;
+    }
+    uint32_t shown = turkish_person_record(staff);
+    if (shown == staff) return;
+    for (int i = 0; i < 3; i++) args[i] = rd32(g_mem, shown + 4 + 4 * (uint32_t)i);
+    Cpu saved = cpu;
+    rt_callback(FORMAT_STRINGS, 6, args);
+    cpu = saved;
+}
