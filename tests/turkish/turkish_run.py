@@ -163,9 +163,9 @@ def loaded_steps(name):
 
 def match_steps():
     """The match check's steps with screen dumps: the bid screens, then the commentary of both halves."""
-    # The left bar buttons of a Turkish game, as game bytes (%XX): Maçı Başlat, Maçı Yeniden Başlat, Oyuna Devam Et.
+    # The left bar buttons of a Turkish game, as game bytes (%XX): Maçı Başlat, Maça Devam Et, Oyuna Devam Et.
     turkish = {"wait label:Kick Off": "wait label:Ma%E7%90%0ABa%A4lat",
-               "wait label:Re-start 600000": "wait label:Ma%E7%90%0AYeniden 600000",
+               "wait label:Re-start 600000": "wait label:Ma%E7a%0ADevam 600000",
                "wait label:Continue 600000": "wait label:Oyuna%0ADevam 600000"}
     steps = [turkish.get(s, s) for s in smoke_run.MATCH_STEPS_ORIGINAL]
 

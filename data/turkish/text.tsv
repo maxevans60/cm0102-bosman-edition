@@ -65,7 +65,7 @@
 01ce46f3d0ac5867	Takım
 01d4f1f79e612247	[1] kulübüne
 01d9e0921a77b487	Bu mağlubiyet serisinin play-off'a kalma şansımızı elimizden almasından endişe ediyoruz.
-01e25d4e4f9c8785	[1] Başkanı [2], teknik direktör [3]{gen} [4]{gen} son performanslarına sahip çıkmasını takdirle karşıladığını belirtti.
+01e25d4e4f9c8785	[1] Başkanı [2], teknik direktör [3]{gen}, [4]{gen} son performanslarına sahip çıkmasını takdirle karşıladığını belirtti.
 01e43b48fbec7efb	İrlanda Ligi
 01ed2b5afcafb5b7	Mükemmel
 01ed335081836156	Sürüm\n[1]
@@ -222,7 +222,7 @@
 067f56df151199f4	[1] takımında [2] olarak görev yapan [3], basına yaptığı açıklamada [4]{gen} baskı altında olduğunu ve sonuçlar kısa sürede düzelmezse şampiyonluk şansını kaçırabileceğini söyledi.
 068917959c2e78f7	[1]{gen} [2]{dat} katıldığından beri gösterdiği performanslar, ulusal bir gazetenin köşe yazarının dikkatini çekti.\n\nYazıda, [3] [4]{gen} kulüpte hızla taraftarların gözdesi olduğu belirtildi.
 069a5ed6a1ae401f	Hırssız
-069b14de9095e087	Basın, [1]{acc} bu sezon beklentilerin altında kalmakla suçladı.\n\nBasına vereceğiniz yanıtı seçin
+069b14de9095e087	Basın, [1]{acc} bu sezon beklentilerin altında kalmakla suçladı.\n\n Basına vereceğiniz yanıtı seçin
 06a02fe7b847e997	[1], [2]{abl} küme düştü.
 06b46558edf71f3b	\n\n[1], onu mükemmel bir transfer olarak öneriyor.
 06be91977322aea8	Basın, ev sahibi [1]{gen} [2]{acc} koruma şansının çok yüksek olduğunu yazıyor.
@@ -286,7 +286,7 @@
 0820b494206d1c02	[1]{gen} menajeri, A takımının kilit oyuncularından biri olan müvekkilinin kulüpte daha iyi bir sözleşmeyi hak ettiğini size bildirdi.\n\nMenajer, görüşmelere hemen başlamak istiyor.
 08275a2831aa3d5d	Eski milli futbolcu [1], profesyonel futbol kariyerini noktaladığını açıkladı.\n\nTeknik direktör olarak iş arayacak.
 0828c0aae5c2feba	KL
-082b2a9a1e6b2e13	Futbol Federasyonu, [1]{dat} [2] para cezası verdi. Ceza, teknik direktör [3]{gen} son maçlardaki hakem yönetimleri hakkında medyaya yaptığı açıklamalar yüzünden verildi.\n\n[4] ayrıca [5] maç boyunca saha kenarından men cezası çekecek.
+082b2a9a1e6b2e13	Futbol Federasyonu, [1]{dat} [2] para cezası verdi. Ceza, teknik direktör [3]{gen} son maçlardaki hakem yönetimleri hakkında medyaya yaptığı açıklamalar yüzünden verildi.\n\n[4] ayrıca [5] maçlık saha kenarı men cezası çekecek.
 083e9bc76e7f2eb3	Maçı\nBaşlat
 083f134c616f6511	[1] taraftarları, [2]{gen} son çıkışına büyük tepki gösterdi.\n\nTaraftarlar, oyuncunun kötü formu için bahane aramayı bırakıp daha çok çalışmasının zamanı geldiğini düşünüyor.
 0841e9c7e4be513a	Teknik direktör [1], yayımladığı basın açıklamasında [2]{gen} [3] kulübüne hâlâ katacağı çok şey olduğunu belirtti.
@@ -517,7 +517,7 @@
 0e3a408f0f8f15dd	Cava dili
 0e434cabc23e9b93	Ürün Müdürü
 0e488f283f0d905b	[1] sözleşme görüşmesini kabul etti
-0e50245dffe85125	Basın, kulüpten ayrılmaya karar verdiğinden beri [1]{gen} maçlarda elinden geleni yapıp yapmadığını sorguluyor.\n\nBasına vereceğiniz yanıtı seçin
+0e50245dffe85125	Basın, kulüpten ayrılmaya karar verdiğinden beri [1]{gen} maçlarda elinden geleni yapıp yapmadığını sorguluyor.\n\n Basına vereceğiniz yanıtı seçin
 0e58d4856c71509d	[1] için kiralama teklifi üzerine pazarlık yap
 0e5b7882602214ec	[1] ameliyat olacak
 0e5bdc45839192b7	Hazırlık Ligi
@@ -836,7 +836,7 @@
 16825319b12834bc	Ces
 16825a287dec523f	Yarı Final Tekrar Maçları
 168f8f19899126c6	Play-off 1 İlk Maçları
-169140ec935aac66	Bir [1] taraftar derneği sözcüsü, [2]{gen} [3]{gen} son performanslarına sahip çıkmasına şaşırdığını söyledi.
+169140ec935aac66	Bir [1] taraftar derneği sözcüsü, [2]{gen}, [3]{gen} son performanslarına sahip çıkmasına şaşırdığını söyledi.
 16a1ddab38894a81	Belçika Kupası
 16a44458274a7143	[1] deneme antrenmanı teklifini reddetti
 16a5d3f110300979	1. Ön Eleme Tekrar Maçı
@@ -1020,7 +1020,7 @@
 1b45b8a90acfb6dd	İkinci Tur Grup 5
 1b46bd04916130c3	[1], [2] [3]{acc} [4]{abl} bonservissiz transferle kadrosuna kattı.
 1b522e11c891755e	[1], ileride basında yeni spekülasyonlar çıkarsa kulübe yaptığı katkılar için kamuoyu önünde desteklenmek istediğini belirtti.
-1b58e29e023dabb3	[1] kulübünden [2], kulüpteki [3] görevinden ayrılmaya karar verdi.\n\nSezon sonunda emekli olacağını resmen açıklıyor.
+1b58e29e023dabb3	[1] kulübünden [2], [3] görevinden ayrılmaya karar verdi.\n\nSezon sonunda emekli olacağını resmen açıklıyor.
 1b620e282964a434	Tek istediği medyanın peşini bırakması
 1b64717189883c38	Satışta
 1b6bba6fca80a6fc	[1] kulübünden [2], [3]{gen} [4] berabere kaldığı [5] karşılaşmasında [6] karşısında gol attı.\n\n[7], gösterdiği performansla daha sonra maçın oyuncusu seçildi.
@@ -1520,7 +1520,7 @@
 28023169a7ea5998	[1], [2]{gen} kulübün A takımında oynamanın baskısını kaldırmakta zorlandığını düşündüğünü size iletti.
 28041cab2b2355bd	[1] haftalık deneme antrenmanı [2]{dat} teklif edilsin mi?
 2812061c809b22f9	En Farklı Mağlubiyet
-28148161b7b2ef8e	[1] Başkanı [2], teknik direktör [3]{gen} [4]{gen} son performanslarına sahip çıkmasını takdirle karşıladığını belirtti.\n\n[5], yönetim ile oyuncular arasındaki bu birlikteliğin kulübün parlak bir geleceği olduğunu gösterdiğini vurguladı.
+28148161b7b2ef8e	[1] Başkanı [2], teknik direktör [3]{gen}, [4]{gen} son performanslarına sahip çıkmasını takdirle karşıladığını belirtti.\n\n[5], yönetim ile oyuncular arasındaki bu birlikteliğin kulübün parlak bir geleceği olduğunu gösterdiğini vurguladı.
 281846ef0421c71f	Kasım
 28188379ef0efa43	Huzursuz
 281ccaad914031e5	Bir gazete köşe yazarı, [1] teknik direktörü [2]{gen} [3]{dat} karşı sabrının tükenmez göründüğünü, ancak vasat performanslardan bıkıp oyuncuyu ilk 11'den çıkaracağı günün geleceğini yazdı.
@@ -1682,7 +1682,7 @@
 2bf70b48b2ab4301	Play-off Finalleri
 2bf989dce73e0a8a	Genel Maç Karnesi
 2bfa16676d74cebc	Son maçınızda [1] kulübünden bir scout görüldü.\n\n[2]{gen} performansından etkilendiği düşünülüyor.
-2bfcf495b0818c18	[1], kulüpte kendisinden beklenen performansın biraz gerisinde kaldığını size özel olarak itiraf etti.\n\nOnu kamuoyu önünde savunmanızı çok takdir ettiğini belirtiyor.
+2bfcf495b0818c18	[1], kulüpte kendisinden beklenen performansın biraz gerisinde kaldığını size özel olarak itiraf etti.\n\nKendisini kamuoyu önünde savunmanızı çok takdir ettiğini belirtiyor.
 2bff4a7b72a86fb1	Galler Ligi
 2c0b2075656bc4a9	Oyuncular hazırlanıyor
 2c0f4f0ebcdd927e	Kıtalararası Play-off
@@ -1692,7 +1692,7 @@
 2c36048f8ecc4eec	Güney Küme Düşme Grubu
 2c3d641a23882045	Orta Doğu
 2c3d9cb49efa1158	[1], [2] [3] finallerine katılmaya hak kazandı. Turnuva [4]{loc} düzenlenecek.
-2c3fec7b5d73720b	[1] Başkanı [2]{gen}, teknik direktör [3]{gen} [4]{gen} son davranışlarını savunmasından büyük üzüntü duyduğu belirtiliyor.
+2c3fec7b5d73720b	[1] Başkanı [2]{gen}, teknik direktör [3]{gen}, [4]{gen} son davranışlarını savunmasından büyük üzüntü duyduğu belirtiliyor.
 2c444e7afd1995f8	İngilizce
 2c5510200475700c	Eski futbolcu [1], [2]{gen} bu sezon [3]{abl} küme düşmekten kurtulacağını öngördü.
 2c578288dd960ae9	[1], [2] ile çalışmaktan memnun olmadığını belirtti.
@@ -1721,7 +1721,7 @@
 2cdcb68bbea75f1f	İş insanı olarak zayıf, kulübe ek gelir kazandırması pek olası değil
 2ce3461c8b31844b	Yıllık
 2ceb11be2290bb1b	İptal
-2cf46a519235bdfd	[1]{dat} verdiği röportajda [2] forması giyen [3] [4], [5]{loc} sıradan bir oyuncudan fazlası olarak görülmesi gerektiğine inandığını söyledi.\n\nA takımında daha sık forma şansı bulamazsa yeni bir kulüp aramak zorunda kalabileceğini [6]{dat} ilettiğini belirtti.
+2cf46a519235bdfd	Bir [1]{dat} verdiği röportajda [2] forması giyen [3] [4], [5]{loc} sıradan bir oyuncudan fazlası olarak görülmesi gerektiğine inandığını söyledi.\n\nA takımında daha sık forma şansı bulamazsa yeni bir kulüp aramak zorunda kalabileceğini [6]{dat} ilettiğini belirtti.
 2cf76b579e2f8914	[1], [2] ile anlaştı ve [3]{abl} ayrılıyor.\n\nVeda açıklamasında, bu kararda eski teknik direktörü [4] ile yaşadığı anlaşmazlığın da etkili olduğunu söyledi.
 2cffcfb311509f2f	Kaptan seçmediniz. [1] kaptan olarak belirlenecek.
 2d055a41c22392a4	Başkan [1], son performansları göz önüne alındığında [2]{dat} yeterince destek vermemenizden büyük hayal kırıklığı yaşadı.
@@ -1783,7 +1783,7 @@
 2e0c05ce7482d90b	[1] yönetim kurulu, [2]{gen} [3]{gen} son davranışlarını savunmasına destek veriyor.
 2e0c1b19ed0b576a	Hız
 2e1110b916a07cfe	[1]{gen} görüşüne göre [2], mevcut sakatlığının yanı sıra [3] ile de boğuşuyor ve bu durum ileride sorun çıkarabilir.
-2e1244ced79caabc	"[1]" adlı scout araması kaydedilmedi. Scout [2], [3] ülkesine gönderilsin mi?
+2e1244ced79caabc	"[1]" adlı scout araması kaydedilmedi. Scout [2], [3]{dat} gönderilsin mi?
 2e14d48f691d775d	[1] yöneticileri teknik direktör olarak genel performansınızdan memnun, ancak ligdeki kötü sonuçlarımızdan giderek daha fazla endişe duyuyor.\n\nNe yazık ki kulübün mali durumu büyük bir endişe kaynağı.
 2e152aa830160b81	[1], [2] milli takımının [3] ile oynayacağı maçların kadrosuna çağrıldı.
 2e36f0b0923d98e7	Ağ Oyunundan Çık
@@ -1811,9 +1811,9 @@
 2ec5a39be9d811b7	"[1]" kısa listesi [2] tarafından kilitlendi.
 2ec5f88f1f8e58c4	A
 2ed10cda26eb5db1	Yardım BMP
-2ed9d36e48c17bc1	Basın, [1]{gen} A takımında oynamak için fazla disiplinsiz olduğunu öne sürdü.\n\nBasına vereceğiniz yanıtı seçin
+2ed9d36e48c17bc1	Basın, [1]{gen} A takımında oynamak için fazla disiplinsiz olduğunu öne sürdü.\n\n Basına vereceğiniz yanıtı seçin
 2eded95d1df1b6ce	Şu anda oyunda insan teknik direktör yok. Oyuna teknik direktör eklemek için 'Teknik Direktör Ekle' düğmesine tıklayın.
-2ee9a6fd06716709	[1] yönetimi Avrupa kupalarında başarı ve sezon sonunda ligde çok iyi bir sıralama bekliyor.
+2ee9a6fd06716709	[1] yönetimi kıta kupalarında başarı ve sezon sonunda ligde çok iyi bir sıralama bekliyor.
 2eea6e8f796627a1	[1] kaptanı [2], takımının [3] kazandığı [4] maçında [5] karşısında iki gol attı.
 2ef0318e76f094db	Sizinle yaptıkları özel görüşmede, bunun görevinizi bir sezon daha korumanızı sağlayabileceğini belirttiler
 2efb4211ecc386ae	Belçika Ligi
@@ -1858,8 +1858,8 @@
 3007545f7c38db82	\n\nKendisine kilit oyuncu olduğu söylendi, ancak satış listesine kondu.
 300ff9c61de732d8	[1]{dat} [2] maçlık [3] men cezası daha verildi. Oyuncu, [4] kapsamında [5] ile [6] arasında oynanan maçtaki çirkin hareketi nedeniyle cezalandırıldı.
 3011ca19bf83690f	Bir
-3014c550c6ac96c7	[1]{dat} [2] maçlarında bir maçlık men cezası verildi. Oyuncu, [3] disiplin puanına ulaştı.
-301a0c70bfad0530	Taraftarlarınızın son sonuçtan sonra takıma karşı sabrının tükendiği bildiriliyor.\n\nTaraftarlara vereceğiniz yanıtı seçin
+3014c550c6ac96c7	[1]{dat} [2] maçlarında bir maçlık men cezası verildi. Oyuncu, [3] ceza puanına ulaştı.
+301a0c70bfad0530	Taraftarlarınızın son sonuçtan sonra takıma karşı sabrının tükendiği bildiriliyor.\n\n Taraftarlara vereceğiniz yanıtı seçin
 3025fbc05825637f	[1] zaten [2] milli takımına çağrıldı.
 3026aed773c66f99	8. Tur
 3026ce96ee402b24	[1] medyasında, [2]{gen} mevcut formunu sürdürüp beklenmedik bir şampiyonluk yarışına girip giremeyeceği yoğun şekilde tartışılıyor.
@@ -1875,7 +1875,7 @@
 308a7f9e9ee7578f	Yönetim kurulunun görüşü: [1] ve [2]. Ayrıca şu da düşünülüyor: [3].\n\nKulübün bu kadar kalabalık bir kadroyu kaldıramayacağını düşünüyoruz. İşe yaramayan oyuncular kadrodan çıkarılmalı.
 308eea5013a1f902	[1] araması tamamlandı
 309e5c3197b2b342	Almanya Ligi
-30a14d077f7f4efe	[1]{dat} [2] maçlarında [3] günlük men cezası verildi. Ceza [4]{abl} itibaren geçerli. Oyuncu, [5]{gen} [6] galibiyetle sonuçlanan [7] maçında kırmızı kart görmüştü.
+30a14d077f7f4efe	[1]{dat} [2] maçlarında [3] günlük men cezası verildi. Ceza [4]{abl} itibaren geçerli. Oyuncu, [5]{gen} [6] kazandığı [7] maçında kırmızı kart görmüştü.
 30a25ce76577bef7	[1], [2] [3] finallerine katılma hakkı kazandı. Turnuva [4] ve [5]{gen} ev sahipliğinde oynanacak.
 30a35e1d97406251	[1] ve [2]
 30a8e41782bc06c6	Transfer
@@ -1891,7 +1891,7 @@
 30fd0435b90f7b52	Play-off 1 Rövanşı
 310c88db17a4614e	[1] ile 30 Eylül'deki son tarihten önce sözleşme imzalanamadı.
 310c8ccc8ed6c50c	[1], [2] sahalardan uzak kalacak. Oyuncu bu sürede [3] nedeniyle fizyoterapist tedavisi görecek.
-31104251f4026eb2	[1] yöneticileri Avrupa kupalarına katılım hakkı ve kulübün mali durumunda iyileşme bekliyor.
+31104251f4026eb2	[1] yöneticileri kıta kupalarına katılım hakkı ve kulübün mali durumunda iyileşme bekliyor.
 311300097a6ac755	A
 31222bd6283d155d	[1].\n
 312690bc881ce1a3	[1]{gen} [2]{loc} A takımında oynamanın baskısını kaldıramayacağı yönündeki basın iddiaları [3] tarafından öyle kesin bir dille reddedildi ki oyuncu, teknik direktörüne açıkça teşekkür etti.
@@ -2068,7 +2068,7 @@
 364297ef4fc66f62	Kulübün daha geniş bir kadroya ihtiyacı olduğuna inanıyor
 3652fa941e671ea2	\n\n[1] sözleşme teklif etti.
 3654dc9f71c1de42	En Kötü Disiplin
-366317a3e023778c	Basın, [1]{gen} ikiniz arasında bir anlaşmazlık olduğunu söylediğini yazdı.\n\nBasına vereceğiniz yanıtı seçin
+366317a3e023778c	Basın, [1]{gen} ikiniz arasında bir anlaşmazlık olduğunu söylediğini yazdı.\n\n Basına vereceğiniz yanıtı seçin
 366991b9c9287765	Sağ
 3672980487f784f4	Scout [1], [2] yaşındaki [3] [4]{acc} öneriyor. [5] oyuncusunun iyi bir transfer olabileceğini düşünüyor.
 3687049d1af562c4	Kopyala
@@ -2103,7 +2103,7 @@
 379e3fb1c40c4bab	[1] takımında [2] olarak görev yapan [3], [4] forması giyen [5] [6]{gen} kendi ülkesinin ev sahipliği yapacağı [7]{loc} parlayacağını öngördü.
 37ac8993b201c031	[1] ile [2] tarihinde oynanacak hazırlık maçını iptal etmek istiyor musunuz?
 37b1518d13dd4c92	Maç kadrosunda en fazla [1] oyuncu [2] yaşın üzerinde olabilir
-37c20643eac937ce	Basın, [1]{gen} A takımında oynamaya hazır olup olmadığını sorguluyor.\n\nBasına vereceğiniz yanıtı seçin
+37c20643eac937ce	Basın, [1]{gen} A takımında oynamaya hazır olup olmadığını sorguluyor.\n\n Basına vereceğiniz yanıtı seçin
 37cdb7dce622c698	Yalnızca [1] A takımını yönetmek ister misiniz?
 37d240c5189779d8	Sıkıcı [1]
 37f31eac21290e88	yaklaşık 18 ay
@@ -2225,7 +2225,7 @@
 3a94d8fa93c8a7d4	[1]{dat} [2] maçlarında [3] gün daha men cezası verildi. Ceza, oyuncunun [4]{gen} [5] berabere kaldığı [6] maçındaki disiplinsiz davranışı nedeniyle verildi.
 3aa65cee5b399c67	FV
 3aac6d7335fc28ac	Yeterli sayıda oyuncu kaydedilmedi. En az 20 oyuncu kaydetmelisiniz.
-3ab0b4b68c9a2a44	[1], [2]{gen} A takımda oynamanın baskısını iyi kaldıramadığından ve ileriki maçlarda hata yapabileceğinden endişeli.
+3ab0b4b68c9a2a44	[1], [2]{gen} A takımında oynamanın baskısını iyi kaldıramadığından ve ileriki maçlarda hata yapabileceğinden endişeli.
 3ac25e004d6b8e6c	T.Direktör
 3ac5cb08ddb3aa4d	[1] forması giyen [2], [3] milli takımının [4] kazandığı [5] maçında [6] karşısında sahaya çıktı.
 3ac5dd51ea6fdbfe	virüs
@@ -2293,7 +2293,7 @@
 3ca1d25643750012	Başlangıç Sezonunu Seç
 3cb516b16cf4373a	Kilit
 3cb5e61de6e01f5a	Kulübün mali durumu sağlam olsa da [1] yöneticileri, genel olarak performansınızdan hiç memnun değil.\n\nAncak takımın üst üste [2] galibiyeti yönetime umut veriyor.
-3cb8d52710f7fab6	[1] başkanı [2], [3]{gen} [4]{gen} son davranışlarına sahip çıkmasını destekliyor.
+3cb8d52710f7fab6	[1] başkanı [2], [3]{gen}, [4]{gen} son davranışlarına sahip çıkmasını destekliyor.
 3cbbb9a81db54de7	\n\nTeklif kabul edilirse oyuncu, mevcut sözleşmesinin sonunda takıma katılacak.
 3cda579ac72692a9	Karar maçı
 3cdd5d5140a52375	Kısa Liste Kaydedilmedi
@@ -2312,7 +2312,7 @@
 3d30552267721ab3	Bir [1], [2] [3]{gen} performanslarına övgüler yağdırıyor. Oyuncunun yaklaşan [4]{loc} büyük ses getirmesi bekleniyor. Turnuva [5] ve [6]{loc} düzenlenecek.
 3d32d37881f6b920	Test Kısa Liste Yöneticisi
 3d5461c2fc607162	Play-off 1 Rövanşları
-3d551436989818b1	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son performanslarına sahip çıkmasından çok memnun olduğu belirtiliyor.
+3d551436989818b1	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son performanslarına sahip çıkmasından çok memnun olduğu belirtiliyor.
 3d56fb4474e982ad	Scout Araması Kaydedilmedi
 3d76995c11f788c8	[1] ülke [2] biletini aldı
 3d7e7bd7e18c9dd2	[1], elemelerde 2. tura yükseldi
@@ -2389,10 +2389,10 @@
 3f4c9d449d9bc6c2	Antrenman tesisleri geliştirildi
 3f4ece579f6a1d76	Taraftarların kendisine karşı tutumundan bıktı
 3f52dd10ef65460c	[1] için [2] kulübüne transfer teklifi yapmak istiyor musunuz ? \n\nBu transfer [3] tarihinden önce tamamlanamaz.
-3f5653dd6aa48131	[1], [2]{gen} bu kulübün bir parçası olacak kadar iyi olmadığı görüşünde.\n\nOyuncuyu transfer listesine koymakla doğru kararı verdiğinizi düşünüyor.
+3f5653dd6aa48131	[1], [2]{gen} bu kulübün bir parçası olacak kadar iyi olmadığı görüşünde.\n\nOyuncuyu transfere açmakla doğru kararı verdiğinizi düşünüyor.
 3f5a81607681567b	6. Tur İlk Maçı
 3f5b72da3a6402c4	[1] taraftarları yaratıcılık konusunda hak ettiklerini alamıyor. Bu görüşü dile getiren bir [2], kulübün orta sahasındaki yaratıcılık eksikliğini ayrıntılı biçimde anlattı.\n\n[3] gibi mevcut oyuncuların sorunu çözmesinin zor olduğu vurgulandı ve köklü değişiklikler yapılması önerildi.
-3f5d42de57d8624c	[1] Başkanı [2], [3]{gen} [4]{gen} son performanslarına sahip çıkmasını destekliyor.
+3f5d42de57d8624c	[1] Başkanı [2], [3]{gen}, [4]{gen} son performanslarına sahip çıkmasını destekliyor.
 3f66bd3bed84c7f7	[1] kısa listeye eklensin mi?
 3f6d80ee4b93e918	[1] ve takas olarak [2] içeren, [3]{gen} oyuncusu [4]{gen} [5] kulübüne geçmesini sağlayacak transfer artık tamamlanabilir.
 3f7589165695c00a	[1]{gen} oyuncusu [2], [3] ile anlaşmaya varmaktan büyük mutluluk duyuyor.
@@ -2842,7 +2842,7 @@
 49fb230df630d5ec	En kısa sürede daha büyük bir kulübe transfer olmak istiyor
 4a003e6d45d4b515	Teknik direktör [1], basına yaptığı açıklamada takımının bu sezon şampiyon olacağına inandığını söyledi.
 4a14e0d787c30116	Pozisyon Alma
-4a202ad8311c2802	Bir [1] taraftar derneği temsilcisi, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasını sorguladı.
+4a202ad8311c2802	Bir [1] taraftar derneği temsilcisi, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasını sorguladı.
 4a20a2127da015e0	Uzaktan Şut
 4a21b45cf187ebb5	[1], [2] [3]{gen} büyük yeteneğe sahip bir oyuncu olduğunu düşünüyor.\n\nOyuncunun kulüpten ayrılmasına üzülüyor.
 4a2600920c92a8ae	Scout [1], [2] yaşındaki [3] [4]{acc} mükemmel bir transfer olarak öneriyor.
@@ -2916,7 +2916,7 @@
 4c12e19d19951e75	parmak burkulması
 4c19bd63ee465050	Bu Yıl
 4c1b85fa0e55f887	[1], [2]{gen} [3] kaybettiği [4] karşılaşmasında gole imza attı.
-4c1db7d5c05f0c0a	[1] başkanı [2]{gen}, teknik direktör [3]{gen} [4]{gen} son davranışlarını savunmasından çok memnun olduğu düşünülüyor.
+4c1db7d5c05f0c0a	[1] başkanı [2]{gen}, teknik direktör [3]{gen}, [4]{gen} son davranışlarını savunmasından çok memnun olduğu düşünülüyor.
 4c21bd777331f8b2	Şifre ile tekrar girilen şifre eşleşmiyor.
 4c2c847933b91fad	[1], bugün [2] kaybettiğimiz hazırlık derbisinde [3] karşısındaki silik oyunumuza çok öfkeli.
 4c2d091cf0fb0c99	[1], kıdemli oyuncu [2]{gen} kadroda deneyimli ve faydalı bir isim olduğunu düşünüyor.
@@ -2934,7 +2934,7 @@
 4cb08fb0af6d8371	Scout [1], [2] yaşındaki [3] [4]{acc} gelecek vaat eden bir oyuncu olarak öneriyor.
 4cb124eeefa3e50c	[1] bu kupada başka bir takımda oynadığı için bu maçta forma giyemez.
 4cb49f17504f9a1c	Çeyrek Final Karar Maçı
-4cb96479cd195306	[1] B Takımı Kadrosundan Çıkar
+4cb96479cd195306	[1] 'B' Milli Takım Kadrosundan Çıkar
 4cbabaeb27f14e35	Medyada, [1]{gen} mevcut formunu sürdürüp sürdüremeyeceği ve bu sezon [2] şampiyonluğunu koruyup koruyamayacağı yoğun şekilde tartışılıyor.
 4cbd566c6024c975	[1], [2]{gen} kronikleşen bir [3] yaşadığını ve bunun ileride yeniden ortaya çıkabileceğini düşünüyor.
 4cbdaf8603777a81	[1] kulübünden, yeni sezon için forma numaralarını içeren kadro listesini teslim etmesi istendi.
@@ -3001,7 +3001,7 @@
 4e1acda71818e796	[1] yönetimi, teknik direktör olarak genel performansınızdan memnun. Ancak ligdeki kötü sonuçlar ve özellikle art arda [2] maç kaybetmemiz yönetimi endişelendirmeye başladı.\n\nKulübün mali durumu son derece sağlam.
 4e2616f1175d3649	[1] ilk maçına çıkmaya hazır
 4e299d855abd0211	[1]{dat} yapılan sözleşme teklifi iptal edildi
-4e33bd2c10b47877	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son performanslarına sahip çıkmasından memnun olduğu belirtiliyor.
+4e33bd2c10b47877	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son performanslarına sahip çıkmasından memnun olduğu belirtiliyor.
 4e3719aa91554945	Eski milli futbolcu [1], profesyonel futbol kariyerini noktaladığını açıkladı.\n\nİleride bir şekilde futbolun içinde kalmak istiyor.
 4e3993fce46feecf	[1]-[2] [3] maçı ertelendi
 4e3a8048f4b3c381	Sevdiği Kulüpler
@@ -3099,7 +3099,7 @@
 50d2ea76252dc704	Bir [1], [2]{gen} antrenmanlardaki gevşek tavrının [3] kulübündeki gençlere kötü örnek olduğunu yazıyor.
 50f4bd9b1266997d	Championship Manager 2000/01
 50ff60135382c968	Medya, takımınızın [1]{gen} zirvesine çıkacağını öngörüyor.\n\nVereceğiniz yanıtı seçin
-51021b8aa8b38f86	[1] bir kez daha sinirlerine hakim olamadı ve [2]{gen} [3] galibiyetle sonuçlanan [4] maçında oyundan atıldı.\n\n[5] bu sezon [6] kez oyundan atıldı ve 'kötü çocuk' olarak ün salmaya başladı.
+51021b8aa8b38f86	[1] bir kez daha sinirlerine hakim olamadı ve [2]{gen} [3] kazandığı [4] maçında oyundan atıldı.\n\n[5] bu sezon [6] kez oyundan atıldı ve 'kötü çocuk' olarak ün salmaya başladı.
 510854d33a0b9104	Kaptan [1], [2]{gen} [3]{acc} [4] yendiği maçta oyundan atıldı.
 5121b18360f0fb73	Lütfen Seçin
 5125a9dc99dafe50	Daha büyük bir kulübe gitmek istiyor
@@ -3166,14 +3166,14 @@
 52987c7d998f7507	A takımında düzenli oynaması gerektiğini düşünüyor
 529ad33039436af0	Bir [1]{gen} haberine göre, [2] forması giyen [3] memleket hasreti çekiyor ve [4]{dat} geri dönmek istiyor.
 529ae7baa89be86d	Kısa Listeyi Yükle
-529b0a763ffcc888	Takımınızın turnuvayı kazanmaya hazır olduğunu yalanladınız.
+529b0a763ffcc888	Takımınızın turnuvayı kazanmaya hazır olmadığını söylediniz.
 529ffc84505de448	[1] ([2] A2 Takımı)
 52a021cadfaa1592	[1] yeni sözleşmeyi reddetti
 52a17b7b524f7c44	Scout [1], [2] yaşındaki [3] [4]{acc} iyi bir transfer olarak öneriyor. Scout, oyuncuyu [5]{gen} [6] kazandığı [7] maçında izledi.
 52b522505125c9a4	[1] yarı finale yükseldi
 52b6d6a13eafd66f	Ek transfer bütçesi ayır
 52bb1d9a3e32dba9	Kritik
-52beb4f9ca1aff5c	[1], açılır kapanır çatılı
+52beb4f9ca1aff5c	[1] kişilik, açılır kapanır çatılı
 52cb2c51883da33f	İkinci Ön Eleme Turu Tekrar Maçları
 52cc2d8974f970e2	Kayıtlı Oyun Bilgisi
 52cfa1d198476806	Öğe
@@ -3334,7 +3334,7 @@
 56bd61359b6d4a75	İkinci torba
 56c73df5350473c5	[1] ayrıca [2]{gen} [3] ile oynadığını ve bunun ileride sorun çıkarabileceğini düşünüyor.
 56cf7aeba514eaee	Teknik direktör [1], basına [2]{gen} kadrosunun kilit oyuncularından biri olduğunu söyledi.
-56d33c234eb14b65	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] beraberlikle sonuçlanan [7] maçında oyundan atılmıştı.
+56d33c234eb14b65	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] berabere kaldığı [7] maçında oyundan atılmıştı.
 56d42270c2cbdda2	[1] yönetimi, teknik direktör olarak genel performansınızdan çok memnun. Ancak son dönemdeki toparlanmaya rağmen ligdeki formumuz konusunda biraz endişeliyiz.\n\nNe yazık ki kulübün mali durumu büyük bir endişe kaynağı.
 56e0f729b3ac77c5	[1], [2]{gen} antrenmanlarda motive olmakta zorlandığını fark etti. Bunun, A takımında düzenli forma giyememenin verdiği hayal kırıklığından kaynaklandığını düşünüyor.
 56e27e27abc3a384	Kısa Listeyi Sil
@@ -3359,7 +3359,7 @@
 576e7fd65edcec72	Dürüst
 576ed9909f2fa0bd	Forma Numaraları
 576f71fcf3bac726	[1] milli takım oyuncusu [2] profesyonel futbolu bıraktı.\n\n[3] görevini [4] kulübünde sürdürecek.
-578009ce1f64fdf3	[1], [2]{gen} [3] için yaptığı oyuncu takası içeren teklifi reddetti.\n\nGerekçe: [4].
+578009ce1f64fdf3	[1], [2]{gen} [3] için yaptığı oyuncu takası içeren teklifi reddetti.\n\nKulüp [4].
 5780c1e245c2983c	[1], radyoterapi tedavisi gördüğü için uzun bir süre forma giyemeyecek.
 578afde07f771cf1	yedek
 578c3007e93c45ae	Yük. 1
@@ -3496,7 +3496,7 @@
 5b2877ec1c0acca8	Medyanın sözlerini çarpıttığını düşünüyor
 5b2c265f272c8b46	Tüm Rekorlar
 5b2ee08241c20440	Gürcüce
-5b33a025cae51bd9	[1] Kulübü Başkanı [2]{gen}, teknik direktör [3]{gen} [4]{gen} [5] kariyerinin fiilen sona erdiğini açıklamasına şaşırdığı belirtiliyor.\n\nBaşkan, oyuncunun kulübe hâlâ katacağı çok şey olduğunu düşünüyor.
+5b33a025cae51bd9	[1] Kulübü Başkanı [2]{gen}, teknik direktör [3]{gen}, [4]{gen} [5] kariyerinin fiilen sona erdiğini açıklamasına şaşırdığı belirtiliyor.\n\nBaşkan, oyuncunun kulübe hâlâ katacağı çok şey olduğunu düşünüyor.
 5b33aa91eec9f77a	[1] U23 Kadrosu
 5b41c7e3c0f9597a	Bir şifacıdan tedavi gördüğü için [1] boyunca forma giyemeyecek
 5b499e19d7f789bc	Tem
@@ -3666,7 +3666,7 @@
 5ee7b60f847eee36	Cmt.
 5ef2aa908b12c676	[1], [2]{loc} [3]-[4] toplam skorla berabere kaldığı [5]{acc} deplasman golü kuralıyla yendi.
 5efbf9d92f752843	4-3-3
-5f02a05c9cbd6fd3	[1] size özel olarak, beklentilerin altında kalan performansları için üzgün olduğunu iletti.\n\nAyrıca medyada onu savunmanızdan memnun olduğunu söyledi.
+5f02a05c9cbd6fd3	[1] size özel olarak, beklentilerin altında kalan performansları için üzgün olduğunu iletti.\n\nAyrıca medyada kendisini savunmanızdan memnun olduğunu söyledi.
 5f0bfb23754540e3	[1], soğuk algınlığının ardından tam antrenmanlara başladı.
 5f10832586f906c3	[1], [2] şampiyonu oldu. Takım, [3]-[4] biten güzel bir maçta [5]{acc} yendi.
 5f1608b2b7f270df	3. Tur 2. Tekrar Maçı
@@ -3697,7 +3697,7 @@
 5fc3367cac9ad255	Oyuncuların [1]{dat} olan güvenini kaybettiğine dair haberler üzerine [2] başkanı [3], kulübün başına yeni bir teknik direktör getirmeye ve [4]{gen} sözleşmesini derhal feshetmeye karar verdi.
 5fcd33c52e3eb4b6	[1]
 5fd1495b40d2215b	Basında [1]{gen} kulübün taraftarlarına hakaret ettiğine dair sözler yer aldı.\n\n Basına vereceğiniz yanıtı seçin
-5fdea3dcde14e20c	Üçüncülük Mücadelesi Rövanşı
+5fdea3dcde14e20c	Üçüncülük Play-off Rövanşı
 5fe0f23b8447d0ed	[1], [2]{dat} transferini reddetti.
 5ff55952057ce414	[1], yaklaşan [2] [3] için vize alan son ülke oldu. Turnuva [4] ve [5] ortaklığında düzenlenecek.
 5ff720d877bf7402	[1], [2]{gen} [3] kazandığı [4] maçında [5] karşısında parladı.\n\nupper[6] [7], bu yılki turnuvanın yıldızlarından biri olarak gösteriliyor.
@@ -3753,7 +3753,7 @@
 6175062d21225a56	[1] ve takas olarak [2] içeren anlaşmayla [3]{gen} oyuncusu [4]{gen} [5] kulübüne transferi artık tamamlanabilir.
 617905400198b1e1	[1] - [2] yaşında, [3] karşısında ([4]) [5] [6]
 6187109ca63fbcd9	[1] - [2] [3] maçı [4] tarihine alındı. Bunun nedeni, maçın [5] - [6] [7] maçıyla [8] tarihinde çakışması.
-619105cc1676033b	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son performanslarını savunmasına şaşırdığı belirtiliyor.
+619105cc1676033b	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son performanslarını savunmasına şaşırdığı belirtiliyor.
 61929221e017bc5a	"[1]" dizilişi [2] tarafından kilitlendi. Lütfen dizilişi farklı bir dosya adıyla kaydedin.
 619757994b22c6c1	Maçın oyuncusu [1], [2] takımını [3] biten [4] maçında galibiyete taşıdı ve takımının [5] maçlık galibiyetsizlik serisine son verdi.
 61980397b2031572	[1], önüne çıkan her fırsatı değerlendirecek yaratıcı bir forvet.
@@ -3969,7 +3969,7 @@
 673b3cf45b08ac82	[1] teknik direktörüne teşekkür etti
 674523c039559d28	[1], basına yaptığı açıklamada [2]{gen} kendisine, [3]{loc} yeni bir hayata alışma sürecinde sahip çıkmasının karşılığını tam bir bağlılık, istek ve özveriyle vereceğini söyledi.
 67495075f76b280a	göğüs sakatlığı
-674b64c27af3bea4	arka adale yırtığı
+674b64c27af3bea4	arka adale yırtılması
 6753a76c791d7d30	[1] yöneticileri, teknik direktör olarak genel performansınızdan çok memnun ve ligdeki formumuzun kısa sürede düzeleceğinden emin.
 675bcdf30a4a7dbf	\n\n[1], oyuncuyu hemen fark yaratabilecek, çok umut vadeden bir isim olarak oybirliğiyle öneriyor.
 6768476d3d9eb5d1	Bir [1] yorumcu, [2]{gen} oyuncusu [3]{acc} anlatacak övgü sözcüğü bulamadığını söyledi.
@@ -4054,7 +4054,7 @@
 699f79e9c32f27c9	[1] - [2] ile [3] arası
 69a1dfcc5c328c2d	[1] kurası bugün çekiliyor
 69a1fa4c966de636	[1] yönetim kurulu, yayımladığı basın açıklamasında istemeyerek de olsa teknik direktör [2]{gen} görevine son verdiğini duyurdu.\n\nYönetim, bu kararın kendileri ile [3] arasındaki anlaşmazlık söylentileriyle hiçbir ilgisi olmadığını hemen vurguladı. Açıklamaya göre kulübün yalnızca yeni bir yüze ihtiyacı vardı.\n\nKulüp şimdi yeni bir teknik direktör arayacak.
-69cc5efa0cc75c36	[1] yönetim kurulunun, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasından biraz hayal kırıklığına uğradığı konuşuluyor.
+69cc5efa0cc75c36	[1] yönetim kurulunun, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasından biraz hayal kırıklığına uğradığı konuşuluyor.
 69d111c692032918	[1], [2] [3]{gen} çok iyi bir oyuncu olmak için gereken tüm özellikleri gösterdiğini düşünüyor.
 69e184e9ea536561	Genç oyuncu araması başladı
 69e19f58704ebdf2	Scout [1], şu ana kadar [2] uygun oyuncu buldu ([3] taraması).
@@ -4133,7 +4133,7 @@
 6c04a02b36fa09c8	En Çok Takım Puanı
 6c0aed94f5cab695	B.G
 6c0e92301dec704f	[1], [2]{acc} satış listesine koydu
-6c137572762132a4	[1], [2] nakit ve oyuncudan oluşan takas teklifini iptal etti. Teklif, [3] kulübünden [4] için gelmişti.\n\nYeni personel almalarına izin verilmiyor.
+6c137572762132a4	[1], [2] ve oyuncu içeren takas teklifini iptal etti. Teklif, [3] kulübüne [4] için yapılmıştı.\n\nYeni personel almalarına izin verilmiyor.
 6c1d0c387bfbbc3e	Scout [1], [2] yaşındaki [3] [4]{gen} takımınızda düzenli forma şansı bulmakta zorlanabileceğini düşünüyor. Scout oyuncuyu, [5]{gen} [6] yenildiği [7] maçında, [8] karşısında izledi.
 6c25060f9484d64a	[1] taraftarlarından bir sözcü, [2]{gen} takımın geleceğine dair karamsarlığını sert bir dille eleştirdi.\n\nSözcü, [3]{gen} taraftarların bu sezon takımdan başarısızlığa tahammül etmeyeceğini anlaması gerektiğini söyledi.
 6c29da6be851f406	yüz sakatlığı
@@ -4335,7 +4335,7 @@
 710c88dc4a09dee5	Sözleşme bitimi
 711484404840da06	Ön Eleme Turu İkinci Tekrar Maçı
 712795da385d7230	Yerelleştirme Baş Test Uzmanı
-713acf28161163d0	[1]{gen} [2]{loc} geleceği, [3] kadrosundaki yetenek bolluğundan duyduğu rahatsızlığı dile getirmesinin ardından güvende görünmüyor.\n\nBir [4], [5] kendisine A takımda daha fazla şans vermezse oyuncunun seçeneklerini ciddi şekilde yeniden düşünmesi gerekeceğini öne sürdü.
+713acf28161163d0	[1]{gen} [2]{loc} geleceği, [3] kadrosundaki yetenek bolluğundan duyduğu rahatsızlığı dile getirmesinin ardından güvende görünmüyor.\n\nBir [4], [5] kendisine A takımında daha fazla şans vermezse oyuncunun seçeneklerini ciddi şekilde yeniden düşünmesi gerekeceğini öne sürdü.
 7140082758c13a8b	[1] tatilden döndü ve hemen antrenmanlara başlayacak.
 714b7d69ef14de39	bacakta derin kesik
 7153fcc4f37e3fb7	[1]{gen} [2] kulübünden [3] kulübüne transferi suya düştü. [4] kulübünde teknik direktör değişti.
@@ -4389,7 +4389,7 @@
 725f7c3aafb1cd32	[1], [2]{gen} kariyerinin bu son döneminde hâlâ verecek çok şeyi olduğunu düşünüyor.
 726374d4410e6fb1	Sözleşme Yenileme
 7265d48c868f5db6	[1], [2] milli takımının maç kadrosuna çağrıldı
-7266c48ad0558d11	[1] yönetim kurulunun, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasından büyük rahatsızlık duyduğu sanılıyor.
+7266c48ad0558d11	[1] yönetim kurulunun, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasından büyük rahatsızlık duyduğu sanılıyor.
 726bdcd0bd61f0b0	hızlı bek
 726f8a5ea14c2a5d	Orta
 72704aea6c4c0df0	\n\n[1]{gen} teknik direktörlük performansı kulübün taraftarlarını etkilemedi. Taraftarların onun yeteneğine pek güveni yok gibi görünüyor.
@@ -4552,7 +4552,7 @@
 75f179ad7ef5147f	Dördüncü Tur
 75fa420455e431f2	[1] uyarıyı sert buluyor
 75fe95a39455484a	Canlı Puan Durumu
-76096fb620e7ff92	[1]{dat} [2] maçlık [3] men cezası daha verildi. Oyuncu, [4] disiplin puanına ulaştı.
+76096fb620e7ff92	[1]{dat} [2] maçlık [3] men cezası daha verildi. Oyuncu, [4] ceza puanına ulaştı.
 76112e30389fd4e7	Play-off Finali
 761414adc0c3ca6c	[1], [2] berabere biten hazırlık maçında [3] karşısında ortaya konan performanstan memnun.
 761a3fbb22565180	çıkış [1]
@@ -4716,7 +4716,7 @@
 7aeb5001dc3a704f	Kulüp değiştirmesine izin verilmediği için hayal kırıklığı yaşıyor
 7af9a395b22bf2e7	[1], şiddet içeren hareketi nedeniyle aldığı para cezasını hak ettiğini isteksizce kabul etti. Ancak saldırgan yapısının oyununun önemli bir parçası olduğunu düşündüğünü de belirtti.
 7afbd9e2e3121cca	[1], [2] [3]{gen} umduğumuz oyuncuya dönüşmediğini düşünüyor.\n\nBu oyuncunun kulüpten ayrılmasına izin vermekle doğru karar verdiğinizi düşünüyor.
-7afc001ed32ed7e4	[1] yönetimi, kulübün mevcut maaş yapısının başarı için yeterli kalitede oyuncuları çekmenize olanak tanıması gerektiğini düşünüyor.
+7afc001ed32ed7e4	[1] yönetimi, kulübün mevcut maaş yapısının başarı için yeterli kalitede oyuncuları çekmenize olanak tanıyacağını düşünüyor.
 7b03bb3e5a4ed625	[1] yöneticileri teknik direktörlük performansınızdan hayal kırıklığına uğradı ve ligdeki kötü sonuçlarımızdan son derece endişe duyuyor.\n\nSon galibiyetimizin üzerinden [2] maç geçti.
 7b0953df52b2cda4	Kıtalararası PO İlk Maçı
 7b0956df52b2d2bd	Kıtalararası PO Rövanşı
@@ -4753,7 +4753,7 @@
 7b8e043b709aa324	Personel Aramasını Kilitle
 7b8ed30fa32287e1	[1] forması giyen [2], [3]{gen} [4] berabere kaldığı [5] maçında [6] karşısında kaptanlık yaptı.\n\nMaçın oyuncusu seçilen [7], maçın son bölümünde oyundan atıldı.
 7b8edd08a2750778	[1] kaygısını dile getirdi
-7b952f9cc4d96449	Bir [1] taraftar derneği temsilcisi, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasını "rezalet" olarak nitelendirdi.
+7b952f9cc4d96449	Bir [1] taraftar derneği temsilcisi, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasını "rezalet" olarak nitelendirdi.
 7b9806d17106013e	Teknik direktör [1], takımının hâlâ gelişim sürecinde olduğunu söyledi.
 7b9d13ea440cd1d7	Perşembe
 7ba5d90171d96583	Kulübün gelecekte de yıldız oyuncularını elinde tutabilmesini umuyor
@@ -4797,7 +4797,7 @@
 7ccc5fc4e121b679	Son gün yardımları için
 7cccdc377b2d5e76	Hazırlık Maçı Teklif Et
 7cd3ca76e3672381	Galibiyet Puanı
-7cd6ad5c9bf9a342	Bir emlakçı, [1] ile yaptığı görüşmede [2]{gen} kendisinden [3]{loc} bir ev bulmasını istediğini söyledi. Oyuncunun [4]{loc} daha uzun süre kalmaya niyeti yok.
+7cd6ad5c9bf9a342	Bir emlakçı, bir [1] ile yaptığı görüşmede [2]{gen} kendisinden [3]{loc} bir ev bulmasını istediğini söyledi. Oyuncunun [4]{loc} daha uzun süre kalmaya niyeti yok.
 7cd868107a40f86b	Sağanak
 7cd95e8ea6f89687	[1], [2] [3]{gen} A takımında iyi bir oyuncu olarak yerini sağlamlaştırdığını bildirdi.\n\nOyuncunun kulüpten ayrıldığında çok aranacağını düşünüyor.
 7ce641bb513f3b33	yardımcı antrenörü sevmiyor
@@ -4931,7 +4931,7 @@
 7ff2df69947c7c50	[1], [2]{gen} antrenmanlardaki gevşek tavrının ileride maçlara kötü performans olarak yansıyacağından endişeli.
 8001d5155fe64c95	[1], [2] ile [3]{loc} karşılaşacak.
 8003add459512b4d	Eski milli yıldız [1], [2]{dat} [3]{acc} [4]{loc} kazanma şansı tanımıyor.
-80094ecf60797131	[1], [2] nakit ve oyuncudan oluşan takas teklifini iptal etti. Teklif, [3] kulübünden [4] için gelmişti.\n\nKadrolarında transferin gerçekleşmesi için yeterli yer yok.
+80094ecf60797131	[1], [2] ve oyuncu içeren takas teklifini iptal etti. Teklif, [3] kulübüne [4] için yapılmıştı.\n\nKadrolarında transferin gerçekleşmesi için yeterli yer yok.
 800e0dd23646874e	[1] yönetim kuruluna ültimatom vermek istediğinizden emin misiniz?\n\nBu kısa açıklamada, yönetim daha fazla transfer bütçesi ayırmazsa görevinizden istifa edeceğinizi bildirirsiniz.
 8019b2ce588cc8eb	[1], [2] ve [3], [4] kadrosuna [5] sezonu için seçildi.
 801bd353b9f294bd	[1] 'geleceğin milli oyuncusu'
@@ -5034,7 +5034,7 @@
 82b999a4672e6a42	Sağlam bir savunma omurgaları var ama hücumda yaratıcılıktan yoksun görünüyorlar.
 82c21acdbcd6e830	Güç
 82c7048d211c66b6	Kulübün ligdeki sırasından gurur duyuyor
-82e266df119549a3	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasından son derece rahatsız olduğu sanılıyor.
+82e266df119549a3	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasından son derece rahatsız olduğu sanılıyor.
 82e29919524278ce	Scout [1], [2]{abl} geri çağrılsın mı?
 82e9005f86aa99ad	\n\nAncak [1], [2], [3] ve [4] kulüpleri de oyuncuyu transfer etmek için yarışa girebilir.
 82e9db136b8e1087	[1] yöneticileri, teknik direktör olarak genel performansınızdan çok memnun.\n\nAncak ligde kötüye giden formumuzu yakından izliyoruz ve kulübün mali durumu daha iyi olabilirdi.
@@ -5262,7 +5262,7 @@
 8960f02d168abbdf	[1] maçlık [2] men cezası
 896874a178b13204	Şu an [1], tecrübeli oyuncu [2] takımda yeterince uzun süredir bulunmadığı için dengeli bir rapor hazırlayamayacağını düşünüyor.
 89770bb7ad04128b	A Takımına Yükselt
-897c724aecca3e3f	[1], [2] [3]{gen} performanslarını övüyor. Oyuncunun yaklaşan [4]{loc} büyük etki yaratacağı düşünülüyor. Turnuva [5] ve [6]{loc} oynanacak.
+897c724aecca3e3f	Bir [1], [2] [3]{gen} performanslarını övüyor. Oyuncunun yaklaşan [4]{loc} büyük etki yaratacağı düşünülüyor. Turnuva [5] ve [6]{loc} oynanacak.
 897f1676274066ff	[1] üst lige çıkmaya aday gösteriliyor
 899141dcffeabc4c	kararlılık
 89abf78480d386c1	Son zamanlarda hiç maç oynanmadı.
@@ -5327,7 +5327,7 @@
 8b1f21848a6ef7a9	Teknik direktör [1], [2]{gen} yaşadığı şehirde mutsuz olmadığını söyledi.
 8b2137c2fd2b3aba	Son 25 Yıl
 8b2c8b38ddc1fbec	[1], sert müdahaleleriyle bilinen orta saha oyuncularıyla sahanın ortasında üstünlük kurup maçı kazanmaya çalışacak.
-8b338abb3b41dc08	[1] ile [2] (ortak başvuru), [3] ve [4], [5] [6] ev sahipliği için başvuru yaptı.
+8b338abb3b41dc08	[1] ile [2] (ortak başvuru), [3] ve [4], [5] [6]{gen} ev sahipliği için başvuru yaptı.
 8b35149f716998a1	Menajeri, başka bir kulüpte daha iyi bir sözleşme imzalayabileceğini düşünüyor
 8b3dbed841522c55	Yeni Oyun Başlat
 8b3f54995fe9da65	Kulübün mali durumu sağlıklı olsa da [1] yöneticileri, teknik direktör olarak performansınızdan hayal kırıklığı duyuyor ve ligdeki berbat sonuçlarımızdan son derece endişeli.\n\nYine de takımın [2] maçlık yenilmezlik serisi, yönetim kuruluna işlerin düzeldiği konusunda güven veriyor.
@@ -5348,15 +5348,15 @@
 8b9933c0f96e4c2e	[1], [2] defterini kapattı
 8b9afcf03988b523	[1]{loc}
 8b9c49524866e5fa	İspanya Ligi
-8b9fe3826ea4fd1b	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] skorla galibiyet aldığı [7] maçında sarı kart görmüştü.
+8b9fe3826ea4fd1b	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] kazandığı [7] maçında sarı kart görmüştü.
 8ba3b76f54e68ddc	Antrenman sahası çalışmaları iptal edildi
 8bae6e63a9620b63	[1] cezalı
 8bb09dfeb94d53c3	Teknik direktör [1], oyuncunun son dönemdeki formunun tartışmaya açık olduğunu kabul etti.
-8bc129eaa5795c18	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasından hayal kırıklığına uğradığı sanılıyor.
+8bc129eaa5795c18	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasından hayal kırıklığına uğradığı sanılıyor.
 8bc5b243abef545c	Dünya Çapında Ün
 8bd8845a07c38d4e	İkinci Ön Eleme Turu[1]
 8bdd446c47f6c9a6	[1]{dat} 1 haftalık deneme antrenmanı teklif edilsin mi?
-8be90754ba61dc9b	boyun incinmesi
+8be90754ba61dc9b	boyunda zorlanma
 8bf04d1cdbc4a833	Oluşturulamadı
 8bf86a05e09ec0da	Kulüpler sözleşme yenilemek için çırpınıyor
 8bfe454f0da25f08	[1], [2] (Stadın sahibi: )
@@ -5390,7 +5390,7 @@
 8cd7128416990634	Ülkeler\n& Kulüpler
 8cdc652ed304b797	[1], [2]{abl} küme düştü
 8ce4c1f32a688974	Bir taraftar sözcüsü, [1]{gen} dünya çapında bir takım kurduğunu söyledi.
-8cec212539cae4c9	[1], [2] kulübünde [3] olarak görev yapan [4]{acc} yeni teknik direktörü olarak atadı.\n\n[5] kulübü yeni bir [6] arayacak.
+8cec212539cae4c9	[1], [2] takımında [3] olarak görev yapan [4]{acc} yeni teknik direktörü olarak atadı.\n\n[5] kulübü yeni bir [6] arayacak.
 8cedcf2713953258	[1], [2] maçlarında bir maçlık men cezası daha aldı. Oyuncu [3] ceza puanına ulaştı.
 8cf02dfb476c8d1d	İtibar ([1])
 8cf066e8f3dbb002	[1], [2]-[3] biten [4] maçının ardından penaltı atışlarıyla tur atladı.
@@ -5434,7 +5434,7 @@
 8dd45c2b889bb4a8	[1], [2] ile yeni bir sözleşme imzaladı.\n\nBu anlaşmayla [3] tarihine kadar kulüpte kalacak.
 8dd63c00c99e6425	[1]{gen} oyuncusu [2], teknik direktör [3]{gen} kendisine yönelik eleştirilerini kabul etti.\n\nGelecekte [4]{acc} kendi değerine ikna edebileceğinden emin.
 8dd738826ef13de4	Kulübün son sözleşme teklifini reddeden [1]{gen} [2] kulübündeki geleceği belirsizleşti.
-8ddb1b30ae65552b	bilek incinmesi
+8ddb1b30ae65552b	el bileğinde zorlanma
 8ddddc2ab5329201	stoper
 8de8b919ecfed21e	Korumasız
 8de95f1c2e3f8f76	Tümü
@@ -5777,7 +5777,7 @@
 972a016eada1170e	Ofsayt Taktiği
 9735061d74559e2c	\n\nOyuncuya A takımının bir parçası olarak görüldüğü bildirildi.
 9739fecc9703ab65	[1]{gen}, [2]{gen} yerine geçebilecek teknik direktör adaylarından kısa liste hazırladığı söyleniyor.
-973ef24ba4f99f74	baldır kasında yırtık
+973ef24ba4f99f74	baldır kasında yırtılma
 9745a741256e7083	[1] kapsamındaki [2] - [3] maçı tatil edildi ve ileri bir tarihte yeniden oynanacak.
 974ceb5572338275	[1] (tamamı koltuklu)
 9758a32b927c8e04	Maç olay ayarlarında bilinmeyen olay simgesi "[1]"
@@ -5833,7 +5833,7 @@
 98b930cef2b8458e	Kupa maçlarında oynayamaz
 98bae7bdb00a313c	ayak kırığı
 98d2ea8b1fcaba68	[1], [2]{loc} [3]-[4] biten maçta [5]{acc} [6]{loc} güzel bir oyunla yendi.
-98dac8a90d088697	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] galibiyetle sonuçlanan [7] maçında oyundan atılmıştı.
+98dac8a90d088697	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] kazandığı [7] maçında oyundan atılmıştı.
 98f712f8e8ee4b49	[1] teknik direktörlüğünden istifa edip futbolu bırakmak istiyor musunuz?
 98fefc2d43c78833	[1] yerel radyosu
 9907551c3d8f4d43	Teknik direktör [1], basına şampiyonluk için mücadele edeceklerinden emin olduğunu söyledi.
@@ -5886,12 +5886,12 @@
 9a726c58438ae2ef	[1] ([2]) - [3] sarı kart / [4] kırmızı kart
 9a7ca0644d94aa0d	\n\n[1] farklı kulübün teklifini reddetti. Bu kulüpler arasında [2], [3] ve [4] bulunuyordu.
 9a8c1d1f73c6d4a8	\n\n[1], [2] tazminat almaya hak kazanacak.
-9a999223996af1b7	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son performanslarını savunmasından son derece rahatsız olduğu sanılıyor.
+9a999223996af1b7	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son performanslarını savunmasından son derece rahatsız olduğu sanılıyor.
 9a9a6884683f0390	[1], [2] ödülüne [3] dönemi için layık görüldü.\n\nİkinci sırada [4] yer aldı.
 9aa51c5a208ac3e8	Takım
 9aa540da75d11890	Scout Aramasını Sil
 9aa5eff3081b5d51	[1]{gen} görevine son verildi. Kararı [2] Başkanı [3] verdi.\n\nOyuncu olarak kulüpte kalmaya devam edecek.\n[4] şimdi yeni bir teknik direktör arayacak.
-9aa6710089006e15	[1] taraftar derneği sözcüsü, teknik direktör [2]{gen} [3]{gen} artık kulüpteki planlarında yer almadığını kabul etmekten çekindiğini düşündüğünü belirtti.\n\nSözcü ayrıca bu liderlik eksikliğinin kulübe yarar getirmeyeceğini söyledi.
+9aa6710089006e15	[1] taraftar derneği sözcüsü, teknik direktör [2]{gen}, [3]{gen} artık kulüpteki planlarında yer almadığını kabul etmekten çekindiğini düşündüğünü belirtti.\n\nSözcü ayrıca bu liderlik eksikliğinin kulübe yarar getirmeyeceğini söyledi.
 9aaa164720bf29ac	[1] ve [2] olan oyuncu
 9ab34a86288ce1c9	11. Tur
 9abbe9b2e85d4488	[1], tecrübeli [2]{gen} kariyerinin bu ileri döneminde takımda yerini korumakta zorlanacağını düşünüyor.\n\nBu oyuncuyu satış listesine koymakla doğru bir karar verdiğinizi düşünüyor.
@@ -5911,7 +5911,7 @@
 9b1c5f581a3beaf4	el bileğinde zorlanma
 9b21a833fab113bf	[1] halka açıldı
 9b22358ded6a5b87	[1] [2] için hazır
-9b2c8beac8822226	[1] taraftarlarının, teknik direktör [2]{gen} [3]{gen} son performanslarını savunmasından biraz hayal kırıklığına uğradığı sanılıyor.
+9b2c8beac8822226	[1] taraftarlarının, teknik direktör [2]{gen}, [3]{gen} son performanslarını savunmasından biraz hayal kırıklığına uğradığı sanılıyor.
 9b2e3c0dbd3d3e93	[1], [2] kadrosundan [3] kadrosuna geçirilsin mi?
 9b373ea1d0b5948e	[1] takımında [2] olarak görev yapan [3], [4] takımının son dönemdeki iyi sonuçların ardından [5] şampiyonluğunu büyük olasılıkla koruyacağını söyledi.
 9b444cb3df899fc2	Toplam Değer
@@ -5981,7 +5981,7 @@
 9d73e6d55439c3d8	Kulüp Zaten İzleniyor
 9d8920b3ca08620f	[1] kulüpleri için transfer dönemi sona erdi.
 9d8b8aa2b404c2c8	Ayarlar
-9d8d0bb6effac55a	Yardımcınız [1], [2]{gen} antrenmanlarda iki kat fazla çalıştığını bildirdi.\n\nBunun, oyuncunun ona verdiğiniz desteğe karşılık verme çabası olduğunu düşünüyor.
+9d8d0bb6effac55a	Yardımcınız [1], [2]{gen} antrenmanlarda iki kat fazla çalıştığını bildirdi.\n\nBunun, oyuncunun kendisine verdiğiniz desteğe karşılık verme çabası olduğunu düşünüyor.
 9d9ecb317c397044	Sportmenlik dışı
 9da492fd0c93f238	[1] Milli Takım Kadrosuna Çağır
 9dac23f76a0774e3	[1]{gen} oyuncusu [2], [3]{gen} [4] kazandığı [5] maçında [6] karşısında hat-trick yaptı.
@@ -6167,11 +6167,11 @@ a135db99ef56ec6a	T
 a13c5276e02f6f77	[1] yarı finale yükseldi
 a13cf76501e877e4	Yedinci Tur İlk Maçı
 a140f746ba8c4e6a	[1], [2]{gen} oyuncusu [3] için yaptığı teklifi, bonservis bedelini karşılayamadığından geri çekti.
-a1499bf9ff5be4b1	[1], [2] kulübünde [3] olarak görev yapan [4]{acc} yeni teknik direktörü olarak atadı.
+a1499bf9ff5be4b1	[1], [2] takımında [3] olarak görev yapan [4]{acc} yeni teknik direktörü olarak atadı.
 a177d7c5a11d345a	Bir [1] taraftar derneğinin temsilcisi, bölgeye uyum sağlayamadığı yönünde basında çıkan son haberlere rağmen taraftarların [2]{dat} verdiği desteği dile getirdi.\n\nTemsilci, taraftarların çoğunun bu haberin medyanın boş bir spekülasyonu olduğunu bildiğini söyledi.
 a17c1fc076688cd1	Karlı
 a185ac685325b070	[1]{acc} yeni bir yönetim kurulu devraldı. Kulübün borçları kapatıldı ve yeni oyuncu transferleri için [2] ayrıldı.
-a18aae578bcb455a	[1] teknik direktörü [2]{gen} [3] [4]{gen} transferini tamamlamasıyla sevinçli [5] taraftarları stadın önünde toplanıp kutlama yaptı.
+a18aae578bcb455a	[1] teknik direktörü [2], [3] [4]{gen} transferini tamamlayınca sevinçli [5] taraftarları stadın önünde toplanıp kutlama yaptı.
 a195fa61884543ee	Yönetim derbi performansından memnun
 a19672fb6801d6bd	[1] yöneticileri, teknik direktör olarak genel performansınızdan memnun.\n\nLigdeki çok kötü sonuçlarımız bizi giderek daha fazla endişelendiriyor, ancak takımın üst üste [2] galibiyet alması yönetim kurulunun durumu düzelteceğinize olan güvenini artırıyor.\n\nKulübün mali durumu son derece sağlıklı.
 a1a63700188c1f80	[1] yönetimi, kısa süre önce size zaten ek transfer bütçesi verdiğini kibarca hatırlatıyor.
@@ -6528,7 +6528,7 @@ ab995c8371826217	Ş
 aba2e8e84200b9e8	Çeyrek Final İlk Maçları
 abae6cbb7c20a9a4	Ofs.
 abbf804540412cf4	Açık
-abc07d6ecd539987	[1] takımında [2] olarak oynayan [3]{gen} bu sezonki formu, dünyanın en büyük oyuncularından birine yakışır nitelikte. [4] ekibinde [5] olarak görev yapan [6] böyle düşünüyor.
+abc07d6ecd539987	[1] takımında [2] olarak oynayan [3]{gen} bu sezonki formu, dünyanın en büyük oyuncularından birine yakışır nitelikte. [4] takımında [5] olarak görev yapan [6] böyle düşünüyor.
 abc76338442d9153	Uluslararası
 abcc3feed80bb293	Kadro Dahil
 abcf1e6dbd202493	TD
@@ -6739,7 +6739,7 @@ b1ce28471ebbbdcb	[1] - [2] [3]
 b1d04f18f61e27d8	Doğum: [1] (Yaş: [2])
 b1dfdd0553f774e9	[1], [2] forması giyen [3]{dat} sözleşme teklif etti.\n\nOyuncu teklifi kabul ederse içinde bulunulan uluslararası transfer döneminde yeni kulübüne katılacak.
 b1e17a8412cc5f57	Kısa
-b1e21e4a9d7bb0a6	[1], [2]{loc} [3]-[4] toplam skorla berabere kaldığı [5]{acc} [6]{loc} deplasman golü kuralıyla yendi.
+b1e21e4a9d7bb0a6	[1], [2]{loc} toplamda [3]-[4] berabere kaldığı [5]{acc} [6]{loc} deplasman golü kuralıyla yendi.
 b1e3b88cff0786a4	Basına, takımın son dönemde şanssız olduğunu ve sonuçların yakında düzelmesini beklediğinizi söylediniz.
 b1e902f670f74815	[1] size teknik direktörlük görevini teklif ediyor.\n\n[2]\n\nBu hedeflere ulaşmanız için [3] tutarında bir transfer bütçesi hazır.\n\nYönetim, teklifi kabul etmenizi bekliyor.
 b1fc2a6c74f05904	Güçlü forvet [1], [2] savunmasıyla boğuşmaktan keyif alacak işe yarar bir oyuncu.
@@ -6959,11 +6959,11 @@ b77dd6f30976afd3	[1]{gen} morali bozuk
 b781ac016d69cd9e	Kendisi gibi yetenekli bir oyuncunun kiralık listesine konmaması gerektiğini düşünüyor
 b785b0450e783afa	[1] yöneticileri, teknik direktör olarak genel performansınızdan çok memnun ve son dönemdeki kötü sonuç serisinin yakında sona ermesini bekliyor.\n\nAncak kulübün mali durumu büyük endişe kaynağı.
 b79297c86408c5cb	genç oyuncu arama
-b79d90334233ad67	[1] takımında [2] olarak oynayan [3]{gen} bu sezonki formu, dünyanın en büyük oyuncularından birine yakışır nitelikte. [4] ekibinde [5] olarak görev yapan [6] böyle düşünüyor.
+b79d90334233ad67	[1] takımında [2] olarak oynayan [3]{gen} bu sezonki formu, dünyanın en büyük oyuncularından birine yakışır nitelikte. [4] takımında [5] olarak görev yapan [6] böyle düşünüyor.
 b7a4aadfe76ea805	[1], [2]-[3] biten maçta [4]{acc} [5]{loc} güzel bir oyunla yenip bir sonraki tura kaldı.
 b7a66d7f5eeaf865	[1] teknik direktörüne inanmıyor
 b7ae876afebf096e	[1] yöneticileri, genel olarak performansınızdan hiç memnun değil.\n\nAncak takımın [2] maçlık yenilmezlik serisi yönetime umut veriyor.
-b7b9dc9646ebfe94	[1] Başkanı [2]{gen}, teknik direktör [3]{gen} kulübün geleceğiyle ilgili açıklamalarıyla kulübün taraftarlarına bu sezon için boş umutlar vermesinden endişe duyduğu düşünülüyor.
+b7b9dc9646ebfe94	[1] Başkanı [2]{gen}, teknik direktör [3]{gen} kulübün geleceği hakkındaki açıklamalarıyla taraftarlara bu sezon için boş umutlar vermesinden endişe duyduğu düşünülüyor.
 b7bc16ad3e3d86bb	Yarı Final Grubu 1
 b7bc17ad3e3d886e	Yarı Final Grubu 2
 b7bc18ad3e3d8a21	Yarı Final Grubu 3
@@ -7049,7 +7049,7 @@ b973e1938605bbd6	[1] gazeteleri, [2] teknik direktörü [3]{gen} mevcut kadronun
 b9757863f203144e	Yeni kulübü yakın olduğu için [1]{gen} oyuncusu [2], [3]{dat} kiralık olarak katılmaya karar verdi.
 b975c259ae9dd045	Tam Zamanlı Deneme Sözleşmesi
 b97709543b85a4e2	T. Direktör
-b97bdf5147dc5313	[1], [2] turnuvasına katılamıyor. Turnuva [3] tarihinde başlıyor.
+b97bdf5147dc5313	[1], [2]{dat} katılamıyor. Turnuva [3] tarihinde başlıyor.
 b98b665beeecb77e	[1], [2] yenilgiyle biten ve rakip [3] ile oynanan hazırlık derbisinde, sonuca rağmen takımın iyi oyununu takdir ediyor.
 b99c5d514ed00ce1	[1], [2]{gen} oyuncusu [3] için pazarlığa kapalı bir teklif yaptı.
 b9b3d4971940ac5e	[1] fizik tedavisini tamamladı ve tam antrenmana döndü.\n\nFizyoterapisti, oyuncunun bu sakatlıkla ilgili hâlâ sorun yaşayabileceğini düşünüyor.
@@ -7139,7 +7139,7 @@ bbc83c9c1d7d94c6	[1] üç maçlık seride 1-0 önde
 bbc8a518590794e9	Bağımsız
 bbccada3946fb3b0	Eleme Finali İlk Maçı
 bbcfa4c4b21f8f6e	[1], [2] sezonunun ilk çeyreğindeki performansıyla play-off oynamaya hak kazandı.
-bbdcc0ae56226a0f	[1] kulübünün [2] için yaptığı kiralık teklifini kabul ediyor musunuz ?
+bbdcc0ae56226a0f	[1] kulübünün [2] için yaptığı kiralama teklifini kabul ediyor musunuz ?
 bbed9a999a92e476	\n\nAntrenör [1], oyuncunun geleceği çok parlak bir yetenek olduğunu ve çok geçmeden takıma katkı sağlayabileceğini düşünüyor.
 bbf7f959267b5313	[1]{gen} raporu [2]{gen} [3] özelliğini de olumlu değerlendiriyor, ancak oyuncunun [4] olarak bilindiği konusunda uyarıyor.
 bbf94df5767882c0	Bir [1], [2]{gen} yeni transferi [3]{gen} kulübe geldiğinden bu yana yarattığı etkiyi övüyor.
@@ -7202,17 +7202,17 @@ bd52627a9e812cac	[1], [2]{acc} [3]{abl} [4] ve [5] karşılığında transfer et
 bd5be9c76e1a863a	[1] yöneticileri, teknik direktör olarak genel performansınızdan çok memnun.\n\nLigdeki performansımız bizi endişelendirmeye başladı, ancak takımın [2] maçlık yenilmezlik serisi, yönetime işlerin düzeldiğine dair güven veriyor.\n\nKulübün mali durumu son derece sağlam.
 bd5f25876925de8e	Sakatlıklar & Cezalar
 bd64adc53273debc	Galibiyette [1] ve [2]{gen} büyük payı olduğunu düşünüyoruz.
-bd6a233191122e9b	Deneme Süresi Öner
+bd6a233191122e9b	Deneme Antrenmanı Öner
 bd6da1d5b97da096	6. Tur 2. Tekrar Maçı
 bd750c031d282865	Kulüpteki mevcut koşullardan memnun
 bd79fb27675534dc	Oyunu Hazırla
 bd7ce956b5ab139e	[1]{gen} [2] kulübüne planlanan kiralık transferi iptal edildi. [3] kulüpleri arasında kiralık transfere izin verilmiyor.
 bd7ea7b61cf05188	[1] yönetimi, teknik direktör olarak performansınızdan memnun. Ancak son dönemdeki toparlanmaya rağmen ligdeki vasat gidişatımızdan hâlâ oldukça endişeliyiz.\n\nKulübün mali durumu da daha iyi olabilirdi.
 bd800aac938d25c9	[1], [2] ile oynanan [3] derbisindeki performanstan çok memnun.
-bd865283202169be	[1], [2] ve [3], [4] [5] ev sahipliği için başvuru yaptı.
+bd865283202169be	[1], [2] ve [3], [4] [5]{gen} ev sahipliği için başvuru yaptı.
 bd8e8196e922467e	Yedi
 bd917ecec57875c0	Başkan [1], medya karşısındaki tutumunuzdan memnun olduğunu belirtti.\n\nAkıllıca sözlerinizin [2]{gen} aşırı özgüvene kapılmasını önleyeceğini düşünüyor.
-bd9340153dd07f3c	[1] yönetim kurulunun, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmasından çok memnun olduğu belirtiliyor.
+bd9340153dd07f3c	[1] yönetim kurulunun, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmasından çok memnun olduğu belirtiliyor.
 bda1aa58cb42117f	[1] oyuncusu [2]{gen} son dönemdeki hayal kırıklığı yaratan performansları, basında sorunun saha dışından kaynaklanabileceği yönünde spekülasyonlara yol açtı.\n\nSöylentilere göre [3]{gen} teknik direktör [4] ile ilişkisi son zamanlarda gerilmiş olabilir.
 bda2ac8b1ed03a9a	Yönetim şampiyonluk istiyor
 bda7df7e1957c71e	Yükselme Finali
@@ -7281,7 +7281,7 @@ bf6457457b8846b0	[1] basınında, [2]{gen} [3]{loc} A takımı formasını düze
 bf67ada5dfa6f63c	[1], [2] ve [3]
 bf68e1b55acd8867	[1]{dat} [2] maçlarında ek men cezası verildi. Oyuncu, [3]{gen} [4] berabere kaldığı [5] maçında kırmızı kart görmüştü.
 bf6f767beebcac81	Bir [1], [2] [3]{gen} performanslarına övgüler yağdırıyor. Oyuncunun, ülkesinin ev sahipliği yapacağı [4]{loc} büyük ses getirmesi bekleniyor.
-bf7d15b24761768f	[1] Başkanı [2]{gen}, teknik direktör [3]{gen} [4]{gen} son performanslarını savunmasından büyük üzüntü duyduğu belirtiliyor.
+bf7d15b24761768f	[1] Başkanı [2]{gen}, teknik direktör [3]{gen}, [4]{gen} son performanslarını savunmasından büyük üzüntü duyduğu belirtiliyor.
 bf81da78e0c46c56	[1]{gen} oyuncusu [2], teknik direktör [3]{gen} kendisine yönelik eleştirilerini önemsemedi.\n\nZaten [4]{gen} görevinde uzun süre kalmasını beklemediğini söyledi.
 bf9292dec257a83e	Eyl [1]
 bfa5d92e7502b977	[1], [2] biten derbide [3]{dat} karşı alınan muhteşem galibiyetten, iki maçın sonunda [4]{dat} veda edilmesine rağmen memnun.
@@ -7415,7 +7415,7 @@ c37631747c7d124c	Güney Kore
 c379792c34354ede	[1] - [2] ([3] kulübünden) - [4]
 c380a289eb27b41a	[1] basını, son şampiyon [2] için artık övgü sözcüğü bulamıyor. Takım, [3]{loc} önüne çıkanı ezip geçmeyi sürdürüyor.
 c388e440566cd548	Toplam Maaş - Kadro (haftalık)
-c399e2a072a0cc41	[1]{dat} göre [2], [3] A takımındaki yerini, transferi konuşulan rakip [4] [5] yüzünden tehlikede görüyor.
+c399e2a072a0cc41	Bir [1]{dat} göre [2], [3] A takımındaki yerini, transferi konuşulan rakip [4] [5] yüzünden tehlikede görüyor.
 c39c00d653298b6b	Temettüler
 c39d4840567e283e	Toplam Maaş - Kadro (aylık)
 c39fc4fcec59410e	[1], [2] (pen.)
@@ -7875,7 +7875,7 @@ d09227098b8d068c	Basına, takımınızın gücüne içten içe güvendiğinizi s
 d0a5b8e326c3ad86	[1] scoutunuz [2] yaşındaki [3] [4]{dat} hayran kaldı. Scoutlar, [5] takımının [6] biten [7] maçında [8]{ins} berabere kalışını izliyordu.
 d0b4404ac7bc2619	Sözleşme Teklifi
 d0b6b38309fa44fe	"[1]" adlı hızlı arama kaydedilemedi.
-d0c091d8e063ec75	Bir [1] taraftar derneğinin temsilcisi, teknik direktör [2]{gen} [3]{gen} son davranışlarını savunmakla hata yaptığını düşündüğünü belirtti.
+d0c091d8e063ec75	Bir [1] taraftar derneğinin temsilcisi, teknik direktör [2]{gen}, [3]{gen} son davranışlarını savunmakla hata yaptığını düşündüğünü belirtti.
 d0c9ad05b1c1363d	Oyuncu Gözlemleri
 d0ca3852283e39d0	[1] karşılaştırmada 1. oyuncu olarak seçilsin mi?
 d0cd931841727421	Normalde güvenilir bir forvet olan [1] son zamanlarda form düşüklüğü yaşıyor.
@@ -7886,14 +7886,14 @@ d0f9ff907c421a65	[1] taraftar derneği sözcüsü, teknik direktör [2]{gen} tak
 d100447b2caac8b0	[1]{acc} transfer teklifinden çıkar
 d105b00b01c9f82d	Belirli
 d10707027bdc7ef1	40-50
-d10811b7451b83d4	Ek veri yazmak için onur listesi dosyası açılamadı.\nKaydetmeden önce onur listesi dosyasının yazılabilir olduğundan emin olun.
+d10811b7451b83d4	Ek veri yazmak için onur listesi dosyası açılamadı.\n Kaydetmeden önce onur listesi dosyasının yazılabilir olduğundan emin olun.
 d10e66b40a4d46f8	[1]{gen} [2] teknik direktörlüğünü üstlenmeyi düşündüğü konuşuluyor.
 d113631e32af3047	A takımı kadrosunda yer alan [1], kulüpte daha iyi bir sözleşmeyi hak ettiğini düşünüyor ve hemen görüşmelere başlamak istiyor.
 d125209f030efc6e	Ad Girin
 d1374bd55d7b1000	Oyuna devam etmek için [1]: sürücüsünde yeterli boş disk alanı yok. Lütfen biraz yer açıp yeniden deneyin.
 d14464c73aeae097	[1]{loc} forma giyen [2] [3], bu yılın [4] ödülünün sahibi oldu.\n\n[5], ikinci olan [6]{gen} rekabetini geride bıraktı.
 d1481a30623a9c41	Hocası Yok
-d15252d00e4974ed	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] mağlubiyetle sonuçlanan [7] maçında oyundan atılmıştı.
+d15252d00e4974ed	[1], [2] maçlık [3] men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] kaybettiği [7] maçında oyundan atılmıştı.
 d1529548c2c408bf	Bu sezonki forma numarası değişikliklerini onaylamak istiyor musunuz ?
 d157b89400dfd7ff	[1] profesyonel futbolculuk kariyerini noktaladı.\n\nKulüpteki [2] görevine devam edecek.
 d158a5fc0f062f18	Uygun
@@ -7902,7 +7902,7 @@ d1601539e7e241ac	[1]{dat} deneme antrenmanı teklif et
 d16723347b96a217	[1], [2] sahalardan uzak kalacak. Oyuncu, sakatlığı ([3]) [4] günü antrenmanda yaşadı.
 d16cfe7a6d0a1dea	[1] bir kez daha sinirlerine hakim olamadı ve [2]{gen} [3] mağlubiyetle sonuçlanan [4] maçında oyundan atıldı.\n\n[5] bu sezon [6] kez oyundan atıldı ve 'kötü çocuk' olarak ün salmaya başladı.
 d1704470b3fd0bde	[1]{dat} [2] maçlarında bir maçlık men cezası verildi. Oyuncu, üst üste oynadığı karşılaşmalarda [3] sarı kart görmüştü.
-d1732e8b1e70d987	[1], [2] skorla [3]{dat} kaybedilen [4] derbisindeki performanstan hiç memnun değil.
+d1732e8b1e70d987	[1], [2] biten ve [3]{dat} kaybedilen [4] derbisindeki performanstan hiç memnun değil.
 d179c69179056bdc	M
 d17d9462aa027d28	[1], [2] ile oynanan [3] derbisinde gösterilen performanstan büyük hayal kırıklığına uğradı.
 d183532ca3042852	[1] yönetimi, teknik direktör olarak genel performansınızdan çok memnun.\n\nÖzellikle takımın üst üste [2] galibiyet almasını göz önüne alırsak, ligdeki sıralamamızın kısa sürede yükseleceğinden eminiz.\n\nKulübün mali durumu son derece iyi.
@@ -8020,7 +8020,7 @@ d456d112f776be23	\n\nBonservis bedeli, oyuncunun forma giyeceği maç sayısına
 d45aed669d34c877	Bir radyo programının sunucusu, [1]{gen} başında olsaydı [2]{gen} kapının önüne konan ilk oyuncu olacağını söyledi.
 d461a58366307a36	Medya, takımınızın küme düşmekten kurtulacağını öngörüyor.\n\n Vereceğiniz yanıtı seçin
 d46362fbc86c6a33	İlk Fırsatta
-d46d703c2a9a7d60	Bir [1] taraftar derneğinin kadın sözcüsü, [2]{gen} [3]{gen} son performanslarına sahip çıkmasına şaşırdığını söyledi.
+d46d703c2a9a7d60	Bir [1] taraftar derneğinin kadın sözcüsü, [2]{gen}, [3]{gen} son performanslarına sahip çıkmasına şaşırdığını söyledi.
 d46f07b99d0f2bef	Kiralık listesine konulduğu için üzgün
 d47754bbd81a2efb	güvenilirlik
 d47871b9f94f46f6	Şut
@@ -8190,7 +8190,7 @@ d8b6e3e8ffb99587	[1] bu maçta oynama hakkına sahip değil.
 d8c65434e1ac6c48	[1] (bugün)
 d8cbdde37a44152a	[1] size teknik direktörlük görevi teklif ediyor
 d8cffe171b6d86bf	oyn./yrd. antrenör
-d8d1617cfede7f5d	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] skorla galibiyet aldığı [7] maçındaki kötü davranışı yüzünden cezalandırıldı.
+d8d1617cfede7f5d	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] kazandığı [7] maçındaki kötü davranışı yüzünden cezalandırıldı.
 d8da52a470387183	Basına, oyuncunun profesyonel futbolun zorluklarına rahatça uyum sağladığını söylediniz.
 d8e53de1a5e55cd2	Scout [1], [2] yaşındaki [3] [4]{acc} mükemmel bir transfer olarak öneriyor. Oyuncuyu, [5]{gen} [6] kazandığı [7] maçında [8] karşısında izledi.
 d8f6e8eabd2a05e9	[1], [2] karşılaşmalarında [3] tarihinden itibaren geçerli bir maçlık men cezası aldı. Oyuncu, [4]{gen} [5] kazandığı [6] maçında sarı kart görmüştü.
@@ -8243,7 +8243,7 @@ d9e2903c884447e3	[1] Maçı
 d9e7419c1109bcac	[1], [2] kadrosunun geri kalanına güven veren sağlam bir defans oyuncusu.
 d9e76ff5e0fde2ab	[1], [2] ve [3]
 d9ed94802b7dc97c	Kulüp mali krizde
-d9f3efa105478c9b	Basın, [1]{acc} rehavete kapılmakla suçladı.\n\nBasına vereceğiniz yanıtı seçin
+d9f3efa105478c9b	Basın, [1]{acc} rehavete kapılmakla suçladı.\n\n Basına vereceğiniz yanıtı seçin
 d9f525d17e19b64c	Birinci(Güney)/İkinci
 d9f9f0abff9a0fd7	Yok
 da2b139449de2017	Yönetim [1] için verilen destekten çok memnun
@@ -8377,7 +8377,7 @@ de1b41f4a869dc5b	Kulüp değiştirmeden önce üniversite eğitimini bitirmek is
 de1cddabf4979f4d	[1], [2] maçında [3]-[4] yenildi ve [5]{dat} elenerek taraftarını hayal kırıklığına uğrattı.
 de274b3a68e3eb5d	Kısıtlama yok
 de28f9f7a0845126	Çeyrek Final Karar Maçları
-de3d35d84a523df2	Medyada [1]{gen} gözden düştüğü iddia ediliyor.\n\nMedyaya vereceğiniz yanıtı seçin
+de3d35d84a523df2	Medyada [1]{gen} gözden düştüğü iddia ediliyor.\n\n Medyaya vereceğiniz yanıtı seçin
 de3e14b23bdbef50	Daha saygın kulüplerdeki teknik direktörlük görevlerine başvur
 de4d12e268e68394	[1] maçtır yenilmeyen [2], sonunda [3]{dat} [4] mağlup oldu.\n\n[5]{gen} galibiyetinde [6]{gen} başarılı oyunu belirleyici oldu.
 de4f02b6e5d04fec	[1] sahalardan uzak ([2])
@@ -8503,7 +8503,7 @@ e1b078c6dcf0d53f	Brezilya ulusal ligi
 e1b21cb724b278a0	Bir [1], [2] takımında [3] olarak oynayan [4]{gen} performanslarını övüyor. \n\nPek çok kişinin geleceğin [5] milli oyuncusu olarak gördüğü yetenekli bir genç.
 e1ba37de77ad400c	Yaş Ortalaması - Kadro
 e1bd7dd5a946f398	[1], [2] için teklif verdi
-e1c82847c64a120a	[1], [2] değerindeki [3] teklifini geri çevirdi. Teklif [4] için yapılmıştı.\n\nKulübün açıklaması: [5].
+e1c82847c64a120a	[1], [2] değerindeki [3] teklifini geri çevirdi. Teklif [4] için yapılmıştı.\n\nKulüp [5].
 e1d82ff3048bbe9c	Scout [1], [2] yaşındaki [3] [4]{gen} kadronuza katkı yapmasının pek olası olmadığını düşünüyor. Scout, oyuncuyu [5]{gen} [6] kaybettiği [7] maçında izledi.
 e1e45d4e5f7a8616	Teknik direktör [1], sezonun bu aşamasında şampiyonluktan söz etmek için henüz erken olduğunu söyledi.
 e1e8e86599916b67	On Birinci Tur İkinci Tekrar Maçı
@@ -8534,12 +8534,12 @@ e2b58c164954009c	İkinci Yarı
 e2bd83c8ef2e6fd3	[1] tatilden döndü ve hemen antrenmanlara başlayacak.\n\nTatilin ardından kafaca çok daha rahat olduğu görülüyor.
 e2e76bb3e104dc16	Kulübün mali durumu sağlam olsa da [1] yönetim kurulu, teknik direktör olarak performansınızdan hayal kırıklığı duyuyor. Yine de ligdeki çok kötü sonuçlarımızın son dönemde düzeldiği dikkat çekiyor.
 e2e9c3bca51f06e1	[1] duran topları kullanacak oyuncular olarak belirlendi, ancak artık sahada değiller.
-e2f00b7fdf50d10f	[1] fizik tedavisini tamamladı ve tam antrenmana döndü.\n\nOyuncu, kendini hiç bu kadar iyi hissetmediğini söyledi ve onu ameliyata ikna ettiğiniz için size teşekkür etti.
+e2f00b7fdf50d10f	[1] fizik tedavisini tamamladı ve tam antrenmana döndü.\n\nOyuncu, kendini hiç bu kadar iyi hissetmediğini söyledi ve kendisini ameliyata ikna ettiğiniz için size teşekkür etti.
 e2f4e96714ffb148	UEFA Katsayıları
 e2f5c678cb46138f	Rakibin ataklarını durdurmak istiyorsak yaratıcı orta saha oyuncusu [1]{dat} sıkı baskı yapmalıyız.
 e2f7f1c0a52fd0a7	Defansif Özellikler
 e2fb429086c9676c	Özel bir görüşmede [1], basınla yaşanan sorunu yatıştırmaya çalıştığınız için size teşekkür etti, ancak suçlamalarda bir miktar gerçek payı olabileceğinin farkında.
-e30933e3f5d489a2	[1]{gen} bölgede yaşamaktan mutsuz olduğu iddiasını yalanladınız.
+e30933e3f5d489a2	[1]{gen} bölgede yaşamaktan mutsuz olmadığını söylediniz.
 e30c604d9ad32c60	Basın, [1]{gen} sezon arasında yeni oyunculara yaklaşık [2] harcamasının ardından tüm kulvarlarda iddialı olmasını bekliyor.
 e30ff7a23e033595	Yedinci Tur İlk Maçları
 e315c5c6a0d82cb3	Yönetim kurulu, [1]{gen} son çıkışından dolayı hayal kırıklığı içinde.\n\nYöneticiler, konuyu doğru biçimde ele aldığınızı düşünüyor.
@@ -8814,7 +8814,7 @@ eb038819987820b7	Gol
 eb087eb62af5a5cd	Kıtalararası Play-off İlk Maçları
 eb18c5f1dec6ea53	[1], [2] hakkında rapor hazırlamak için oyuncunun bir süre daha bizimle olmasını bekliyor.
 eb4546edd0f6e55d	Resim Editörü - Yardım Resmini Yükle
-eb4896e998876e67	[1], çok mutlu olan [2]{ins} yeni bir sözleşme imzaladı. Oyuncu [3] yıl daha kulüpte kalacak.\n\n[4]{gen} geleceği, [5]{gen} önceki teklifini reddetmesinin ardından belirsiz görünüyordu.
+eb4896e998876e67	[1], çok mutlu olan [2]{ins} yeni bir sözleşme imzaladı. Oyuncu [3] yıl daha kulüpte kalacak.\n\n[4]{gen} geleceği, kendisinin [5]{gen} önceki teklifini reddetmesinin ardından belirsiz görünüyordu.
 eb4a7adab8ebafee	[1], [2] biten derbide [3]{dat} karşı alınan galibiyetten memnun.
 eb67c8002a08c4c3	[1] oyuncuları [2] Ümit Milli Takım kadrosuna çağrıldı
 eb6d21d32bc7117f	[1]{dat} beşinci turdan mı katılmak istiyorsunuz?
@@ -8837,7 +8837,7 @@ ebbd8b922aa74192	[1] yöneticileri, teknik direktör olarak genel performansın�
 ebbfeb082f55d41f	"[1]" dosyası [2] tarafından kilitlendi.
 ebc51417512ab8ef	[1], takasla gelecek oyuncu ya da oyuncular için kadrosunda şu an yer olmadığından [2]{gen} [3] kulübüne transferini bir hafta ertelemek istiyor.
 ebd0dd8a0ceb46ad	[1], [2] yenilgiyle biten [3] derbisinde, sonuca rağmen takımın iyi oyununu takdir ediyor. Karşılaşma [4] kapsamında oynandı.
-ebd82d842bd56297	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] skorla beraberlik aldığı [7] maçındaki kötü davranışı yüzünden cezalandırıldı.
+ebd82d842bd56297	[1], [2] maçlarından [3] gün men cezası aldı. Ceza [4] tarihinde başlıyor. Oyuncu, [5]{gen} [6] berabere kaldığı [7] maçındaki kötü davranışı yüzünden cezalandırıldı.
 ebdd24c8aee66ff8	[1]{gen} sağlık raporu
 ebec5e2b4cd5fbf1	[1] bu organizasyonda ikinci bir kulüpte forma giyemez.
 ebee8cc0b752157b	oyn./T.D.
@@ -9061,7 +9061,7 @@ f24af08f160dfed5	Eski futbolcu [1], [2] oyuncularının şampiyonluk yarışınd
 f25d3036479b5252	[1] Antrenman
 f2616221e0cf59b2	[1] maçtır yenilmeyen [2], sonunda [3] karşısında [4] mağlup oldu.\n\n[5]{gen} galibiyetinde [6]{gen} başarılı performansı belirleyici oldu.
 f2644d1b8b548576	[1]{gen} [2] skorla [3]{dat} karşı [4] maçında aldığı mağlubiyet, kulübün yeni rekor mağlubiyeti oldu.
-f2646f85a87cc10d	[1]{gen} oyuncusu [2], [3]{gen} [4] kaybettiği [5] [6] maçında kaptanlık yaptı.\n\n[7] hat-trick yaptıktan sonra oyundan atıldı ve kahramanken bir anda kötü adam oldu.
+f2646f85a87cc10d	[1]{gen} oyuncusu [2], [3]{gen} [4] kaybettiği [5] maçında [6] karşısında kaptanlık yaptı.\n\n[7] hat-trick yaptıktan sonra oyundan atıldı ve kahramanken bir anda kötü adam oldu.
 f273ce517d0853c4	[1] yöneticileri teknik direktör olarak genel performansınızdan çok memnun. Ancak son iyi sonuçlarımıza rağmen ligdeki kötü performansımız onları endişelendirmeye başladı.\n\nKulübün mali durumu daha iyi olabilirdi.
 f274728e3ede15c3	[1], [2]{loc} play-off hattına geriledi.
 f27594b55928ae8f	[1]{gen} sözleşmesi gelecek ay sona eriyor.
@@ -9415,7 +9415,7 @@ fc0761ac20d19047	Baskı [1]{acc} yıprattı
 fc13d9dd3a002f63	Katılınamadı
 fc219c55278b0635	[1] hakkında verilen men cezasına itiraz et
 fc2b29a70337be62	Bu turnuvada daha iyisini yapmayı ummuştuk.
-fc32ef4d5d7cddcd	Üçüncülük Mücadelesi Rövanşları
+fc32ef4d5d7cddcd	Üçüncülük Play-off Rövanşları
 fc3fd8f6493fe17a	Teknik direktör [1], basına [2]{gen} birçok mevkide oynayabilen değerli bir oyuncu olduğunu söyledi.
 fc64093a6b29571c	Scout [1], [2] yaşındaki [3] [4]{gen} kadronuza katkı yapmasının pek olası olmadığını düşünüyor. Scout, oyuncuyu [5]{gen} [6] berabere kaldığı [7] maçında izledi.
 fc6568be0b2f8eb6	[1], bir [2] mağlubiyeti daha alarak küme düşme bataklığına iyice saplandı.\n\n[3] basınındaki genel kanı, kulübün mevcut kadroyla ligde kalmasının zor olduğu yönünde.
