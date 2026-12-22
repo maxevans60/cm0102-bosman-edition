@@ -157,9 +157,10 @@ static void screen(void)
         {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Jordan", "\xdcrd\xfcn", 1}, {"Turkey", "T\x81rkiye", 0}};
     static const struct TurkishScreen formats[] = {
         {"Edited save: changed by Bosman Editor %s, %u time%s\n", "D\xfczenlenmi\xfe %s %u kez\n", 0},
-        {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0},
+        {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0}, {"  %d online", "  %d \xe7" "evrimi\xe7" "i", 0},
+        {", %d away", ", %d uzakta", 0}, {", password", ", \xfe" "ifreli", 0},
         {"%s may not go up from %s", "%s takimi %s liginden \xfcst lige \xe7\xfdkamaz", 0}};
-    const struct TurkishScreenTable t = {exact, 3, formats, 3};
+    const struct TurkishScreenTable t = {exact, 3, formats, 6};
     char out[200];
     struct { const char *in; int person; const char *want; } rows[] = {
         {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"Display mode ", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
@@ -168,7 +169,9 @@ static void screen(void)
          "D\xfczenlenmi\xfe 1.2 3 kez\n"},
         {"Edited save: changed by Bosman Editor 1.2, 1 time\n", 0, "D\xfczenlenmi\xfe 1.2 1 kez\n"},
         {"Arsenal may not go up from Turkey", 0, "Arsenal takimi T\x81rkiye liginden \xfcst lige \xe7\xfdkamaz"},
-        {"Arsenal may not go up from Jordan", 0, "Arsenal takimi Jordan liginden \xfcst lige \xe7\xfdkamaz"}, {"", 0, 0}};
+        {"Arsenal may not go up from Jordan", 0, "Arsenal takimi Jordan liginden \xfcst lige \xe7\xfdkamaz"}, {"Game  2005/06 3 Jul  2 online, 40 ms, 1 away, password (2)", 0,
+         "Game  2005/06 3 Jul  2 \xe7" "evrimi\xe7" "i, 40 ms, 1 uzakta, \xfe" "ifreli (2)"},
+        {"Game  2 online", 0, "Game  2 \xe7" "evrimi\xe7" "i"}, {"Game  2 online, bad", 0, 0}, {"", 0, 0}};
     for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) {
         int got = tr_screen_text(&t, rows[i].in, out, sizeof out, rows[i].person);
         if (got != (rows[i].want != 0) || (got && strcmp(out, rows[i].want))) {

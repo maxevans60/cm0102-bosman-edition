@@ -104,6 +104,51 @@ static int fill(const struct TurkishScreenTable *t, const char *turkish, const s
     return 1;
 }
 
+/* The tail of a lobby game row (lobby_rows.c row_text): "  N online", ", N ms", ", N away", ", password", " (N)". The
+ * name and the date before it stay as they are. Each piece is a format of the table, so its Turkish is the table's. */
+static size_t digits(const char *p) { size_t n = 0; while (p[n] >= '0' && p[n] <= '9') n++; return n; }
+
+/* The length of the piece at p ("  N online", ", N ms", ", N away" or ", password"), or 0. */
+static size_t lobby_piece(const char *p)
+{
+    size_t d;
+    if (p[0] == ' ' && p[1] == ' ' && (d = digits(p + 2)) && !strncmp(p + 2 + d, " online", 7)) return 2 + d + 7;
+    if (p[0] == ',' && p[1] == ' ' && (d = digits(p + 2))) {
+        if (!strncmp(p + 2 + d, " ms", 3)) return 2 + d + 3;
+        if (!strncmp(p + 2 + d, " away", 5)) return 2 + d + 5;
+    }
+    if (!strncmp(p, ", password", 10)) return 10;
+    return 0;
+}
+
+static int lobby_row(const struct TurkishScreenTable *t, const char *in, char *out, size_t room)
+{
+    for (const char *start = strstr(in, "  "); start; start = strstr(start + 1, "  ")) {
+        if (!lobby_piece(start) || strncmp(start + 2 + digits(start + 2), " online", 7)) continue;
+        size_t at = (size_t)(start - in);
+        if (at >= room) return 0;
+        memcpy(out, in, at);
+        const char *p = start;
+        int changed = 0;
+        for (size_t n; (n = lobby_piece(p)) != 0; p += n) {
+            char piece[64], turkish[96];
+            if (n >= sizeof piece) return 0;
+            memcpy(piece, p, n); piece[n] = 0;
+            if (tr_screen_text(t, piece, turkish, sizeof turkish, 0)) changed = 1;
+            else memcpy(turkish, piece, n + 1);         /* ", N ms" is the same in Turkish: no row */
+            if (at + strlen(turkish) >= room) return 0;
+            memcpy(out + at, turkish, strlen(turkish)); at += strlen(turkish);
+        }
+        if (*p && !(p[0] == ' ' && p[1] == '(' && digits(p + 2) && p[2 + digits(p + 2)] == ')' && !p[3 + digits(p + 2)])) return 0;
+        if (!changed) return 0;
+        size_t rest = strlen(p);
+        if (at + rest >= room) return 0;
+        memcpy(out + at, p, rest + 1);
+        return 1;
+    }
+    return 0;
+}
+
 int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person)
 {
     if (!*in) return 0;
@@ -121,5 +166,5 @@ int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out
         struct Capture caps[MAX_MARKS];
         if (match(fmt, in, caps, 0)) return fill(t, t->formats[i].turkish, caps, out, room);
     }
-    return 0;
+    return lobby_row(t, in, out, room);
 }

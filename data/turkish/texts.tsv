@@ -1,16 +1,20 @@
 # The Turkish screen texts: the English text as the game draws it (C escapes), the Turkish, 1 when the
 # English is also a name of a person, and the row of names-ui-turkish.tsv. Drawn text only.
+  %d online	  %d çevrimiçi	0	gap:10
  (a later year needs the date jump switch RECOMP_DATE_JUMP=1)	 (daha sonraki bir yıl için tarih atlama anahtarı RECOMP_DATE_JUMP=1 gerekir)	0	ig:522
  This line does nothing: the Repair button of the Rules tab turns it on in a running game.	 Bu satır bir şey yapmaz: Kurallar sekmesindeki Onar düğmesi süren bir oyunda bunu açar.	0	join:options.c
  With attribute_groups = off the profile keeps the original's layout. An old on means page.	 attribute_groups = off iken profil, orijinal oyunun düzenini korur. Eski "on" değeri "page" anlamına gelir.	0	join:options.c
 # CM 01/02: Bosman Edition settings.\n# Each option has one line: name = value. A switch takes on or off. Yes, no, true and false work too.\n	# CM 01/02: Bosman Edition ayarları.\n# Her seçenek tek satırdır: ad = değer. Açma/kapama seçenekleri on ya da off alır. Yes, no, true ve false da geçerlidir.\n	0	join:options.c
+%d folders	%d klasör	0	gap:7
 %s comes back to %s	%s geri döndü: %s	0	bosman:8
+%s data	%s verisi	0	gap:8
 %s goes down from %s	%s, %s liginden düşüyor	0	bosman:4
 %s goes down from %s at the season change	%s takımı %s liginden sezon geçişinde küme düşüyor	0	bosman:11
 %s goes to the Serie D (its first team plays %s)	%s, Serie D'ye gidiyor (A takımının ligi: %s)	0	bosman:7
 %s may not go up from %s	%s takımı %s liginden üst lige çıkamaz	0	bosman:1
 %s stays up in %s	%s, %s kümesinde kaldı	0	bosman:5
 %s takes the place in %s	%s, %s liginde boşalan yeri alıyor	0	bosman:2
+%s%s%s, age %d	%s%s%s, %d yaşında	0	gap:9
 %s: no club comes back to %s	%s: %s kümesine hiçbir kulüp dönmüyor	0	bosman:10
 %s: no club takes its place in %s	%s: %s içinde yerini alan kulüp yok	0	bosman:3
 %s: no relegated club of %s to stay up (left to the season change)	%s: %s liginde küme düşüp ligde kalacak kulüp yok (sezon geçişine bırakıldı)	0	bosman:6
@@ -22,6 +26,8 @@
 (start season)	(başlangıç sezonu)	0	bosman:984
 (styles)	(stiller)	0	bosman:396
 (winner to come)	(galip belli değil)	0	bosman:830
+, %d away	, %d uzakta	0	gap:12
+, password	, şifreli	0	gap:13
 1 folder	1 klasör	0	ig:318
 2. Division Category A	2. Lig A Kategorisi	0	comp:285:short
 2. Division Category B	2. Lig B Kategorisi	0	comp:286:short
@@ -30,6 +36,9 @@
 2. Division Category B G3	2. Lig B Kategorisi 3. Grup	0	comp:291:short
 2. Division Category B G4	2. Lig B Kategorisi 4. Grup	0	comp:292:short
 2. Division Category B G5	2. Lig B Kategorisi 5. Grup	0	comp:293:short
+2001/02 to 2009/10	2001/02 - 2009/10	0	gap:4
+2010/11 to 2019/20	2010/11 - 2019/20	0	gap:5
+2020/21 to 2026/27	2020/21 - 2026/27	0	gap:6
 3.9.60, original data	3.9.60, orijinal veri	0	bosman:850
 3.9.65, December 2001 update	3.9.65, Aralık 2001 güncellemesi	0	bosman:851
 3.9.68 data	3.9.68 verisi	0	ig:295
@@ -69,6 +78,7 @@ A star beside the three best players of a squad list, by the best XI rating from
 A-League	A Ligi	0	todo:424
 Ability	Yetenek	0	ig:90
 Ability at least	En az yetenek	0	bosman:1169
+Acceleration	Hızlanma	0	gap:r15
 Adaptability	Uyum	0	ig:442
 Adds Team views (best XI, squad depth, compare players) to the Assistant drop-down of a squad screen, and the polygon to the comparison of two players.	Kadro ekranının Yardımcı açılır menüsüne Takım görünümlerini (en iyi 11, kadro derinliği, oyuncu karşılaştırma) ekler. İki oyuncunun karşılaştırmasına da çokgen grafiği ekler.	0	bosman:1023
 Adds a GD column, goals for minus goals against, to the league tables.	Puan durumlarına AV sütunu ekler: atılan gollerden yenilen goller çıkarılır.	0	bosman:1070
@@ -89,6 +99,8 @@ Afro-Asian Champions Cup	Afro-Asya Şampiyonlar Kupası	0	todo:874
 After a minor injury of one of your players, the match pauses at the next stop in play and opens your tactics.	Oyuncularınızdan biri hafif bir sakatlık geçirince maç, oyunun ilk duruşunda durur ve taktik ekranınızı açar.	0	bosman:1046
 Age from	Yaş (en az)	0	bosman:1167
 Age to	Yaş (en çok)	0	bosman:1168
+Aggression	Agresiflik	0	gap:r16
+Agility	Çeviklik	0	gap:r17
 Albania	Arnavutluk	0	todo:3
 Albanian	Arnavut	0	todo:4
 Algeria	Cezayir	0	todo:5
@@ -114,6 +126,7 @@ Angolan	Angolalı	0	todo:12
 Anguillan	Anguillalı	0	todo:14
 Another program on this computer uses port 6667, which network games need. It may be a 	Bu bilgisayardaki başka bir program, ağ oyunlarının kullandığı 6667 numaralı bağlantı noktasını kullanıyor. Bu, 	0	ig:357
 Another program on this computer uses port 6667, which network games need. It may be a second copy of the game. Close it and try again.	Bu bilgisayardaki başka bir program, ağ oyunlarının ihtiyaç duyduğu 6667 numaralı bağlantı noktasını kullanıyor. Bu, oyunun ikinci bir kopyası olabilir. Programı kapatıp tekrar deneyin.	0	bosman:1145
+Anticipation	Önsezi	0	gap:r18
 Antigua & Barbuda	Antigua ve Barbuda	0	todo:15
 Antigua & Barbudan	Antigua ve Barbudalı	0	todo:16
 Any	Tümü	0	bosman:1171
@@ -188,6 +201,7 @@ Bahia Lower	Bahia Alt Lig	0	todo:732
 Bahia State C'ship	Bahia Eyalet Şamp.	0	todo:730
 Bahrain	Bahreyn	0	todo:28
 Bahraini	Bahreynli	0	todo:29
+Balance	Denge	0	gap:r19
 Bangalore Lower Division	Bangalore Alt Ligi	0	todo:923
 Bangalore Super Division	Bangalore Süper Ligi	0	todo:902
 Bangladesh	Bangladeş	0	todo:30
@@ -222,6 +236,7 @@ Big Matches	Büyük Maçlar	0	ig:445
 Blaxnit Cup	Blaxnit Kupası	0	todo:800
 Bolivia	Bolivya	0	todo:45
 Bolivian	Bolivyalı	0	todo:46
+Born	Doğum	1	gap:1
 Bosman Edition %s is out	Bosman Edition %s sürümü çıktı	0	bosman:1184
 Bosman Edition Options	Bosman Edition Seçenekleri	0	bosman:409
 Bosman Edition database, data from CM 02/03	Bosman Edition veritabanı, CM 02/03 verileri	0	ig:280
@@ -233,6 +248,7 @@ Bosnia-Herzegovina	Bosna-Hersek	0	todo:47
 Bosnian	Bosnalı	0	todo:49
 Botswana	Botsvana	0	todo:50
 Botswanan	Botsvanalı	0	todo:51
+Bravery	Cesaret	0	gap:r20
 Brazilian	Brezilyalı	0	todo:52
 Brazilian Bahia Lower Division	Brezilya Bahia Alt Ligi	0	todo:731
 Brazilian Bahia State Championship	Brezilya Bahia Eyalet Şampiyonası	0	todo:729
@@ -334,6 +350,7 @@ Chinese First Division B	Çin 1. Lig B	0	todo:649
 Chinese Lower Division	Çin Alt Ligi	0	todo:645
 Chinese Second Division	Çin 2. Lig	0	todo:644
 Chinese Taipei	Çin Taipei	0	todo:83
+Choose	Seç	0	gap:2
 Choose Season	Sezon Seç	0	bosman:866
 Choose Season: %d/%02d\n%s	Sezon Seç: %d/%02d\n%s	0	ig:206
 Choose it in Game Options, Display mode, then start the game again.	Oyun Seçenekleri, Görüntü modu bölümünden seçin, sonra oyunu yeniden başlatın.	0	bosman:1117
@@ -366,6 +383,7 @@ Commonwealth of Soviet St	BDT	0	todo:63
 Commonwealth of Soviet States	Bağımsız Devletler Topluluğu	0	todo:62
 Compare players	Oyuncuları karşılaştır	0	ig:505
 Competition names, e.g. Turkish 2. Division Category B, Turkish Cup, UEFA Cup, other cup and league names	Turnuva adları, ör. Türkiye 2. Lig B Kategorisi, Türkiye Kupası, UEFA Kupası, diğer kupa ve lig adları	0	ig:658
+Competitions	Turnuvalar	0	gap:r4
 Condition colours	Kondisyon renkleri	0	bosman:1019
 Confederation of African Football	Afrika Futbol Konfederasyonu	0	todo:990
 Confederation of North and Central American and Car	Kuzey-Orta Amerika ve Karayip Futbol Konfederasyonu	0	todo:997
@@ -401,6 +419,7 @@ Could not unpack %s: %s.	%s açılamadı: %s.	0	ig:266
 Counts the clean sheets of goalkeepers from now on and shows them in a CS column of their statistics, in place of the shots on target percentage. The counts go into the save.	Kalecilerin gole kapattığı maçları bundan sonra sayar ve istatistiklerinde isabetli şut yüzdesinin yerine ayrı bir sütunda gösterir. Sayılar kayda yazılır.	0	bosman:1076
 County Antrim Shield	County Antrim Kalkanı	0	todo:597
 Coupe de la Ligue ties are now settled by penalties after 90 minutes. Only the final has extra time.	Fransa Lig Kupası'nda eşleşmeler artık 90 dakikanın ardından penaltı atışlarıyla belirleniyor. Uzatma yalnızca finalde oynanıyor.	0	bosman:509
+Creativity	Yaratıcılık	0	gap:r21
 Creativity and marking fixes	Yaratıcılık ve markaj düzeltmeleri	0	bosman:957
 Croatian	Hırvat	0	todo:93
 Croatian Cup	Hırvatistan Kupası	0	todo:567
@@ -420,6 +439,7 @@ Croatian Third Division S	Hırvatistan 3. Lig Güney	0	todo:577
 Croatian Third Division South	Hırvatistan 3. Lig Güney	0	todo:576
 Croatian Third Division W	Hırvatistan 3. Lig Batı	0	todo:581
 Croatian Third Division West	Hırvatistan 3. Lig Batı	0	todo:580
+Crossing	Orta Yapma	0	gap:r22
 Cuba	Küba	1	todo:94
 Cuban	Kübalı	0	todo:95
 Cup Winners Cup	Kupa Galipleri Kupası	0	todo:815
@@ -454,19 +474,23 @@ Danish Second Division	Danimarka 2. Lig	0	todo:393
 Danish Super Cup	Danimarka Süper Kupası	0	ig:624
 Data by Sports Interactive	Veriler: Sports Interactive	0	bosman:834
 Database	Veritabanı	0	ig:29
+Database by the CM 01/02 Update Team	Veritabanı: CM 01/02 Update Team	0	gap:3
 Days pass faster while you are on holiday.	Tatildeyken günler daha hızlı geçer.	0	bosman:1012
 Dec	Ara	0	ig:401
 December 2008	Aralık 2008	0	ig:218
 December 2010 SIM	Aralık 2010 SIM	0	ig:228
 December 2025	Aralık 2025	0	ig:259
 Deciders	Karar Maçları	0	bosman:826
+Decisions	Kararlar	0	gap:r23
 Def	Sav	0	ig:403
 Default for a new game\nSetup Game sets each game	Yeni oyun için varsayılan\nHer oyunu Oyunu Hazırla belirler	0	ig:136
 Defending	Savunma	0	ig:402
 Dehli Senior Division	Delhi Büyükler Ligi	0	todo:897
 Delete	Sil	0	ig:475
+Delete Saved Game	Kayıtlı Oyunu Sil	0	gap:r12
 Democratic Republic of Co	Kongo DC	0	todo:282
 Democratic Republic of Congo	Kongo Demokratik Cumhuriyeti	0	todo:280
+Determination	Kararlılık	0	gap:r24
 Dirtiness	Sertlik	0	ig:452
 Dis	Pas	0	ig:425
 Display mode	Görüntü modu	0	bosman:995
@@ -484,6 +508,7 @@ Download only	Yalnızca indir	0	ig:568
 Download to get the new version from the release page.	Yeni sürümü yayın sayfasından almak için İndir düğmesini kullanın.	0	ig:575
 Downloading the update	Güncelleme indiriliyor	0	ig:570
 Draws a black background in place of the pictures behind the screens, so that text is easier to read.	Metinler daha kolay okunsun diye ekranların arkasındaki resimler yerine siyah bir arka plan çizer.	0	bosman:1064
+Dribbling	Çalım	0	gap:r25
 Dublin City Cup	Dublin Şehir Kupası	0	todo:792
 Dutch	Hollandalı	0	todo:154
 Dutch Cup	Hollanda Kupası	0	todo:826
@@ -568,6 +593,7 @@ Fewer: no player retires before 34, or 37 for goalkeepers. None: no player retir
 Fijian	Fijili	0	todo:127
 Filipino	Filipinli	0	todo:273
 Fill small computer squads	Küçük bilgisayar kadrolarını doldur	0	bosman:947
+Finishing	Bitiricilik	0	gap:r26
 Finnish	Fin	0	todo:128
 Finnish Cup	Finlandiya Kupası	0	todo:531
 Finnish First Division	Finlandiya 1. Lig	0	todo:538
@@ -592,6 +618,7 @@ First Qualifying Round	1. Eleme Turu	0	bosman:351
 First XI	İlk 11	0	ig:479
 First-season ticket money	İlk sezon bilet geliri	0	bosman:966
 Fixtures	Fikstür	0	ig:516
+Flair	Fantezi	0	gap:r27
 For a club of another nation, a human manager gets the higher of his score and his score as a manager of that nation. Not for national teams or the sack test.	Başka bir ülkenin kulübü için insan teknik direktör, kendi değeri ile o ülkenin teknik direktörü olarak sahip olacağı değerden yüksek olanı alır. Milli takımlar ve görevden alma testi için geçerli değildir.	0	bosman:950
 For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start.	Kayıtlar, taktikler, antrenman ve veritabanları için. Boş: yeni bir kurulum Belgeler klasörünü kullanır. Bir sonraki açılışta geçerli olur.	0	bosman:1004
 For your next new game. A game keeps its rules from start to end.	Bir sonraki yeni oyununuz için geçerlidir. Bir oyun, kurallarını baştan sona korur.	0	bosman:403
@@ -624,6 +651,7 @@ Gambia	Gambiya	0	todo:133
 Gambian	Gambiyalı	0	todo:134
 Game	Oyun	1	bosman:413
 Game Password	Oyun Şifresi	0	ig:382
+Game Settings	Oyun Ayarları	0	gap:r5
 Game code %s  %s	Oyun kodu %s  %s	0	ig:167
 Game folder: %s\n	Oyun klasörü: %s\n	0	ig:591
 Game only	Yalnızca oyun	0	bosman:408
@@ -679,10 +707,12 @@ Guwahati Super Division	Guwahati Süper Ligi	0	todo:918
 Guyanese	Guyanalı	0	todo:151
 Haitian	Haitili	0	todo:153
 Half signing-on fees	Yarım imza parası	0	bosman:894
+Hall Of Fame	Onur Listesi	0	gap:r14
 Han	Tut	1	ig:421
 Handling	Topu Tutma	0	ig:420
 Handling and reflexes less linked	Topu tutma ve refleks daha az bağlı	0	bosman:961
 Haryana State Ch'ship	Haryana Eyalet Şamp.	0	todo:937
+Heading	Kafa Vuruşu	0	gap:r29
 Hidden	Gizli	0	ig:437
 Hidden attributes	Gizli özellikler	0	bosman:1073
 Hide call-up news	Milli takım haberlerini gizle	0	bosman:1084
@@ -747,6 +777,7 @@ Indonesian Premier Division East	Endonezya Premier Ligi Doğu	0	todo:862
 Indonesian Premier Division West	Endonezya Premier Ligi Batı	0	todo:864
 Indonesian Second Division	Endonezya 2. Lig	0	todo:861
 Inflation	Enflasyon	0	bosman:965
+Influence	Etki	0	gap:r30
 Inj	Sak	0	ig:430
 Injury Proneness	Sakatlanma Eğilimi	0	ig:441
 Installed	Yüklü	0	bosman:846
@@ -826,9 +857,12 @@ Japanese University Leagu	Japonya Üniversite Ligi	0	todo:488
 Japanese University League	Japonya Üniversite Ligi	0	todo:487
 Job offer holiday	İş teklifi tatili	0	bosman:1100
 Join	Katıl	0	ig:386
+Join :	Katıl:	0	gap:r8
+Join :%s	Katıl:%s	0	prefix:gap:r8
 Jordan	Ürdün	1	todo:179
 Jordanian	Ürdünlü	0	todo:180
 Jul	Tem	0	ig:396
+Jumping	Zıplama	0	gap:r31
 Jun	Haz	1	ig:395
 June 2010	Haziran 2010	0	ig:225
 Junior Shield	Gençler Kalkanı	0	todo:891
@@ -874,6 +908,7 @@ League Cup ties are now settled by penalties after 90 minutes before the final. 
 Leaves out the news that another club's player is linked with your club. It applies to news from then on.	Başka bir kulübün oyuncusunun kulübünüzle ilişkilendirildiği haberleri göstermez. Bu ayar o andan sonraki haberler için geçerlidir.	0	bosman:1095
 Lebanese	Lübnanlı	0	todo:194
 Lebanon	Lübnan	0	todo:193
+Left Foot	Sol Ayak	0	gap:16
 Leinster Division One	Leinster 1. Lig	0	todo:780
 Leinster Senior Cup	Leinster Kupası	0	todo:784
 Leinster Senior Premier	Leinster Büyükler Ligi	0	todo:547
@@ -892,6 +927,7 @@ Load every player	Tüm oyuncuları yükle	0	bosman:917
 Loan players in European cups	Avrupa kupalarında kiralık oyuncular	0	bosman:915
 Loans	Kiralıklar	0	bosman:875
 Loans of non-EU players	AB dışı oyuncuların kiralanması	0	bosman:907
+Long Shots	Uzaktan Şut	0	gap:r32
 Long game repair (Positioning done)	Uzun oyun onarımı (Pozisyon Alma yapıldı)	0	bosman:407
 Long game repair (Positioning)	Uzun oyun onarımı (Pozisyon Alma)	0	bosman:941
 Looks once a day at start for a new Bosman Edition and shows a notice on the start screen. It sends no player data. Off never contacts the project site.	Açılışta günde bir kez yeni bir Bosman Edition sürümüne bakar ve başlangıç ekranında bir bildirim gösterir. Hiçbir oyuncu verisi göndermez. Kapalıyken proje sitesine hiç bağlanmaz.	0	bosman:1087
@@ -936,6 +972,7 @@ March 2014	Mart 2014	0	ig:237
 March 2018	Mart 2018	0	ig:244
 March 2019	Mart 2019	0	ig:246
 March 2020	Mart 2020	0	ig:248
+Marking	Markaj	0	gap:r33
 Match columns	Maç sütunları	0	bosman:1013
 Match engine	Maç motoru	0	bosman:877
 Mauritania	Moritanya	0	todo:219
@@ -999,6 +1036,7 @@ Nepali	Nepalli	0	todo:241
 Netherlands Antilles	Hollanda Antilleri	0	todo:242
 Network	Ağ	0	bosman:414
 Network Game	Ağ Oyunu	0	ig:387
+Network Play	Ağ Oyunu	0	gap:r6
 New Caledonia	Yeni Kaledonya	0	todo:243
 New Caledonian	Yeni Kaledonyalı	0	todo:244
 New South Wales State League	Yeni Güney Galler Eyalet Ligi	0	todo:770
@@ -1006,6 +1044,7 @@ New South Wales Super League	Yeni Güney Galler Süper Ligi	0	todo:602
 New Zealand	Yeni Zelanda	0	todo:245
 New manager	Yeni teknik direktör	0	bosman:392
 News from then on	O andan sonraki haberler	0	bosman:376
+Next Unread	Sonraki Okunmamış	0	gap:r2
 Next folder	Sonraki klasör	0	bosman:859
 Next start. Classic\nsuits this screen	Sonraki açılışta. Klasik\nbu ekrana uyar	0	ig:161
 Nicaragua	Nikaragua	0	todo:246
@@ -1101,6 +1140,7 @@ October 2023	Ekim 2023	0	ig:257
 October 2024	Ekim 2024	0	ig:258
 October 2026	Ekim 2026	0	ig:261
 Off	Kapalı	0	bosman:368
+Off The Ball	Topsuz Oyun	0	gap:r34
 Off mutes the game. With it on, the game's own Sound setting still applies. Applies at the next start.	Kapalı olunca oyunun sesi kesilir. Açıkken oyunun kendi Ses ayarı yine geçerlidir. Bir sonraki açılışta geçerli olur.	0	bosman:1006
 Off: LAN games only	Kapalı: yalnızca LAN oyunları	0	bosman:378
 Official	Resmi	0	bosman:845
@@ -1110,7 +1150,7 @@ Olympic Games	Olimpiyat Oyunları	0	todo:982
 Olympics	Olimpiyatlar	0	todo:983
 Oman	Umman	1	todo:255
 Omani	Ummanlı	0	todo:256
-On	Açık	0	word:ig:202
+On	Açık	0	gap:r1
 On   Off	Açık   Kapalı	0	ig:202
 On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.	Tatildeyken yardımcı antrenör, kadro kontrolünde veya maç sonrasında oyuncularınızı A takımı ile A2 takımı arasında taşımaz.	0	bosman:975
 On the tactics screen, click a number box or shirt to pick a player for that place, or drag a name onto another row to swap two players.	Taktik ekranında, o mevkiye oyuncu seçmek için bir numara kutusuna ya da formaya tıklayın. İki oyuncunun yerini değiştirmek için bir adı başka bir satıra sürükleyin.	0	bosman:1093
@@ -1131,6 +1171,7 @@ Open jobs in %.80s	Boş görevler: %.80s	0	ig:499
 Opens the window with the size, place and full screen state that it had when you last quit.	Pencereyi, son çıkışınızdaki boyutu, yeri ve tam ekran durumuyla açar.	0	bosman:1016
 Out	Dışarıda	1	bosman:990
 P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
+Pace	Hız	1	gap:r35
 Page	Sayfa	1	bosman:369
 Page adds a button to the profile for a second page with the attributes that the original hides. Column shows them in a fourth column, with a button for the personality ones.	Sayfa, orijinal oyunun gizlediği özellikler için profile ikinci bir sayfa düğmesi ekler. Sütun bunları dördüncü bir sütunda gösterir, kişilik özellikleri için de bir düğme ekler.	0	bosman:1074
 Page: own button\nColumn: a fourth column	Sayfa: ayrı düğme\nSütun: dördüncü sütun	0	ig:144
@@ -1142,6 +1183,7 @@ Papua New Guinea	Papua Yeni Gine	0	todo:263
 Papuan	Papualı	0	todo:264
 Paraguayan	Paraguaylı	0	todo:266
 Paran	Parana Ligi	0	todo:743
+Passing	Pas	0	gap:r36
 Pause on injury	Sakatlıkta duraklat	0	bosman:1045
 Pays Basque	Bask Ülkesi	0	todo:267
 Penalties	Penaltılar	0	ig:454
@@ -1193,6 +1235,7 @@ Portuguese Super Cup	Portekiz Süper Kupası	0	todo:513
 Portuguese Third Division	Portekiz 3. Lig	0	todo:447
 Position colours	Mevki renkleri	0	bosman:1047
 Position fit	Mevki uyumu	0	bosman:1098
+Positioning	Pozisyon Alma	0	gap:r37
 Potential at least	En düşük potansiyel	0	bosman:1170
 PreLibertadores	Ön Libertadores	0	todo:671
 Prelim. Rnd	Ön Eleme	0	bosman:355
@@ -1221,10 +1264,13 @@ Qatar	Katar	0	todo:278
 Qatari	Katarlı	0	todo:279
 Qld Premier League	Qld Premier Ligi	0	todo:605
 Queensland Premier League	Queensland Premier Ligi	0	todo:604
+Quick Start Game	Hızlı Oyun Başlat	0	gap:r11
 Quick\nResult	Hızlı\nSonuç	0	ig:491
 Rating colours	Not renkleri	0	bosman:1059
 Rating decimals	Ondalıklı notlar	0	bosman:1061
 Real regens	Gerçek yeni oyuncular	0	bosman:939
+Reflexes	Refleks	0	gap:r38
+Refresh	Yenile	0	gap:r9
 Regen fixes	Yeni oyuncu düzeltmeleri	0	bosman:919
 Regional	Bölge Ligi	0	todo:521
 Regional Division East	Bölge Ligi Doğu	0	todo:410
@@ -1246,7 +1292,10 @@ Replays	Tekrar Maçları	0	bosman:824
 Report a problem	Sorun bildir	0	bosman:415
 Republic of Congo	Kongo Cumhuriyeti	0	todo:281
 Reserve	A2 Ligi	0	todo:495
+Restore Last Saved Game	Son Kayıtlı Oyunu Yükle	0	gap:14
+Restore Saved Game	Kayıtlı Oyunu Yükle	0	gap:r13
 Retirements	Emeklilikler	0	bosman:925
+Right Foot	Sağ Ayak	0	gap:17
 Right-click menu	Sağ tık menüsü	0	bosman:1096
 Rio Lower	Rio Alt Lig	0	todo:480
 Rio State C'ship	Rio Eyalet Şamp.	0	todo:465
@@ -1336,6 +1385,7 @@ Second League	2. Lig	0	todo:440
 Second Qualifying Round	2. Eleme Turu	0	bosman:352
 Second Replay	İkinci Tekrar Maçı	0	bosman:823
 Second Replays	İkinci Tekrar Maçları	0	bosman:825
+Select Network Game	Ağ Oyunu Seç	0	gap:r7
 Select all	Tümünü Seç	0	ig:503
 Select none	Hiçbirini seçme	0	ig:502
 Senegalese	Senegalli	0	todo:296
@@ -1349,6 +1399,7 @@ September 2010 ODB	Eylül 2010 ODB	0	ig:230
 September 2011 ODB	Eylül 2011 ODB	0	ig:233
 September 2012	Eylül 2012	0	ig:235
 Serie C Cup	Serie C Kupası	0	todo:829
+Set Pieces	Duran Toplar	0	gap:r39
 Setanta Cup	Setanta Kupası	0	ig:614
 Setanta Sports Cup	Setanta Sports Kupası	0	ig:612
 Setup Game sets the rules of a new game.	Oyunu Hazırla, yeni bir oyunun kurallarını belirler.	0	bosman:404
@@ -1444,14 +1495,17 @@ Sta Catarina Lower	Sta Catarina Alt Ligi	0	todo:747
 Sta Catarina State C'ship	Sta Catarina Eyalet Şamp.	0	todo:745
 Staff attributes	Personel özellikleri	0	bosman:1082
 Staff who do not play, coaches too, retire at 65 plus 0 to 9 years without a club, and at 70 plus 0 to 4 years with one.	Oyuncu olmayan personel ve antrenörler, kulüpsüzse 65 yaşından 0-9 yıl sonra, kulübü varsa 70 yaşından 0-4 yıl sonra emekli olur.	0	bosman:928
+Stamina	Dayanıklılık	0	gap:r40
 Star	Yıldız	1	bosman:366
 Star players	Yıldız oyuncular	0	bosman:1039
 Star style	Yıldız stili	0	bosman:1041
 Start	Başla	0	ig:326
 Start %d/%02d	Başlat %d/%02d	0	ig:325
+Start New Game	Yeni Oyun Başlat	0	gap:r10
 Starts July %d	Başlangıç: Temmuz %d	0	ig:306
 Stats	İstatistikler	0	ig:514
 Stopping the download	İndirme durduruluyor	0	ig:571
+Strength	Güç	0	gap:r41
 Sub %d	Yedek %d	0	ig:464
 Sudanese	Sudanlı	0	todo:321
 Summer 2002	2002 Yazı	0	bosman:837
@@ -1506,6 +1560,7 @@ System: %s	Sistem: %s	0	ig:585
 Table	Puan Durumu	0	ig:508
 Table colours	Tablo renkleri	0	bosman:1080
 Taca da Liga	Lig Kupası	0	ig:649
+Tackling	Müdahale	0	gap:r42
 Tahitian	Tahitili	0	todo:331
 Tajik	Tacik	0	todo:333
 Tajikistan	Tacikistan	0	todo:332
@@ -1515,6 +1570,7 @@ Tanzanian	Tanzanyalı	0	todo:335
 Team %d	Takım %d	0	ig:478
 Team Loaded	Takım Yüklendi	0	ig:476
 Team views	Takım görünümleri	0	bosman:1022
+Teamwork	Takım Oyunu	0	gap:r43
 Tec	Tek	0	ig:413
 Technical	Teknik	0	ig:434
 Technique	Teknik	0	ig:412
@@ -2037,6 +2093,7 @@ This saved game cannot be loaded. Its season data is damaged, or it comes from 	
 This saved game cannot be loaded. Its season data is damaged, or it comes from a newer version of the Bosman Edition.	Bu kayıtlı oyun yüklenemiyor. Sezon verileri bozuk ya da kayıt Bosman Edition'ın daha yeni bir sürümüne ait.	0	join:season.c
 Three	Üç	0	ig:120
 Three lists the players of the Position(s) squad view in three columns. Widescreen only.	Üç seçeneği, Mevki(ler) kadro görünümündeki oyuncuları üç sütunda listeler. Yalnızca geniş ekranda.	0	bosman:1072
+Throw Ins	Taç Atışı	0	gap:18
 Timori	Timorlu	0	todo:339
 Togolese	Togolu	0	todo:341
 Tongan	Tongalı	0	todo:343
@@ -2066,7 +2123,7 @@ Turkish 2. Division Group 5	Türkiye 2. Lig 5. Grup	0	comp:172:name
 Turkish Cup ties are all single matches this season.	Türkiye Kupası'nda bu sezon tüm eşleşmeler tek maç üzerinden oynanıyor.	0	bosman:755
 Turkish FA Cup	Türkiye Kupası	0	todo:613
 Turkish Lower Division	Türkiye Alt Ligi	0	todo:612
-Turkish Premier Division	Süper Lig	0	comp:174:name
+Turkish Premier Division	Türkiye Süper Ligi	0	todo:614
 Turkish Super Cup	TFF Süper Kupa	0	ig:602
 Turkmenistan	Türkmenistan	0	todo:349
 Turkmenistani	Türkmen	0	todo:350
@@ -2105,6 +2162,7 @@ Vans Trophy	Vans Kupası	0	todo:846
 Vanuatuan	Vanuatulu	0	todo:367
 Venezuelan	Venezuelalı	0	todo:369
 Versatility	Çok Yönlülük	0	ig:451
+Version	Sürüm	0	gap:r3
 Very young and older players	Çok genç ve yaşlı oyuncular	0	bosman:923
 Vic Premier League	Vic Premier Ligi	0	todo:609
 Vic State League	Vic Eyalet Ligi	0	todo:765
@@ -2143,6 +2201,7 @@ Windows did not get permission to install Bosman Edition %s. You still have vers
 With no club	Kulüpsüz	0	bosman:377
 With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club.	Kulüpsüzken: yan çubukta İş teklifine kadar tatil seçeneği çıkar, kulüp gerektiren tatil ayarları gri olur.	0	bosman:1101
 With the holiday setting Reject all offers below asking price, a bid for a player who is not transfer-listed is rejected too.	Tatil ayarı "İstenen bedelin altındaki tüm teklifleri reddet" iken, satış listesinde olmayan bir oyuncuya gelen teklif de reddedilir.	0	bosman:973
+Work Rate	Çalışkanlık	0	gap:r45
 World Championship	Dünya Şampiyonası	0	todo:519
 World Cup	Dünya Kupası	0	todo:981
 World Cup African Qualifying Section	Dünya Kupası Afrika Elemeleri	0	todo:971
