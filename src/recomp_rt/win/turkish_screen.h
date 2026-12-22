@@ -1,0 +1,35 @@
+/* The Turkish screen texts of the Bosman Edition (data/turkish/texts.tsv): the texts of the game's C code, the
+ * competitions, nations and nationalities. Pure: no game memory. All strings are game bytes (turkish_text.h).
+ * Only the drawn text changes: no record, save or setting holds a Turkish text (rule Q152). */
+#ifndef RECOMP_TURKISH_SCREEN_H
+#define RECOMP_TURKISH_SCREEN_H
+
+#include <stddef.h>
+
+/* One English text and its Turkish. A text with format marks (%s %d %i %u %c, with flags and a width) is a
+ * format: it matches a drawn text that the C code made from it, and the Turkish takes the same arguments in
+ * the same order (it may stop before the last ones). ambiguous: the English text is also the name of a person. */
+struct TurkishScreen { const char *english, *turkish; unsigned char ambiguous; };
+
+/* The Turkish name of a competition text in the game seasons first to last (data/turkish/comp_eras.tsv). The
+ * rows of a text are in order of season. A text with a row for the season takes it before the exact texts. */
+struct TurkishEra { const char *english; int first, last; const char *turkish; };
+
+/* The exact texts, sorted by strcmp of the English, then the formats (most literal text first), then the eras
+ * (sorted by strcmp of the English, then the first season). */
+struct TurkishScreenTable {
+    const struct TurkishScreen *exact; size_t exact_count;
+    const struct TurkishScreen *formats; size_t format_count;
+    const struct TurkishEra *eras; size_t era_count;
+};
+
+/* The game season that the eras are looked up in: a function that gives it, or NULL for none (then the eras
+ * are not used). It runs only for a text that has an era row. A negative result: no season. */
+void tr_screen_season_source(int (*season)(void));
+
+/* The Turkish of a drawn text, in out (room bytes), or 0 when the text has none or does not fit. person: 1 when
+ * the text is a name of a person, which keeps an ambiguous English text. A format takes an argument that is a
+ * known text in its Turkish too, never an ambiguous one. */
+int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person);
+
+#endif

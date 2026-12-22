@@ -16,6 +16,7 @@
 #include "turkish.h"
 #include "turkish_data.h"
 #include "turkish_text.h"
+#include "turkish_screen.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,6 +83,18 @@ RT_WRAP(006701f0, grammar_modifier)
     rt_ret_cdecl(out);
 }
 
+uint32_t turkish_screen_arg(uint32_t text, unsigned which)
+{
+    uint32_t room = turkish_arg_room(which);
+    char out[TURKISH_ARG_ROOM];
+    if (!text || !room || !turkish_screen_shown()) return 0;
+    const char *s = win_str(text);
+    if (strlen(s) >= TURKISH_ARG_ROOM || !tr_screen_text(&turkish_screen_table, s, out, sizeof out, turkish_person_text(text)))
+        return 0;
+    memcpy(win_str(room), out, strlen(out) + 1);
+    return room;
+}
+
 void o_005e5060(void);
 RT_WRAP(005e5060, text_codes)
 {
@@ -90,19 +103,29 @@ RT_WRAP(005e5060, text_codes)
      * also reads raw commentary templates (the call returns to 0x5e5aec), so only the other calls count. */
     if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec && text && strchr(win_str(text), '{'))
         log_text("brace", win_str(text));
-    /* A club or stadium name is drawn and measured in its Turkish spelling. The caller's text stays. */
-    static char shown[TURKISH_DRAWN_ROOM];
+    /* A text of the C code, a competition or a nation, and a club or stadium name, is drawn and measured in its
+     * Turkish spelling. The caller's text stays. */
+    static char shown[TURKISH_DRAWN_ROOM], texts[TURKISH_DRAWN_ROOM];
     /* The report key holds the texts on the screen. The width step is left out, as above. */
     int on_screen = turkish_on() && text && rd32(g_mem, cpu.esp) != 0x5e5aec;
     size_t length = turkish_on() && text && turkish_drawn_room() ? strlen(win_str(text)) : TURKISH_DRAWN_ROOM;
-    int placed = 0;
+    int changed = 0;
     if (length < TURKISH_DRAWN_ROOM) {
         memcpy(shown, win_str(text), length + 1);
-        placed = turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count);
+        if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, shown, texts, sizeof texts,
+                                                     turkish_person_text(text))) {
+            memcpy(shown, texts, strlen(texts) + 1);
+            changed = 1;
+        }
+        if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
         /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */
-        if (turkish_names_shown() && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) placed = 1;
+        if (turkish_names_shown() && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) changed = 1;
+        static int draw_log = -1;
+        if (draw_log < 0) draw_log = getenv("RECOMP_TURKISH_DRAWLOG") != NULL;    /* every drawn text, for the screen checks */
+        if (draw_log && length > 2) log_text(changed ? "shown" : "plain", changed ? shown : win_str(text));
     }
-    if (on_screen) turkish_report_drawn(placed ? shown : win_str(text));
+    if (on_screen) turkish_report_drawn(changed ? shown : win_str(text));
+    int placed = changed;
     if (!placed) { o_005e5060(); return; }
     uint32_t drawn = turkish_drawn_room();
     memcpy(win_str(drawn), shown, strlen(shown) + 1);
@@ -124,4 +147,26 @@ RT_WRAP(0066f4e0, format_text)
     /* A translated layout takes a marker after a field only if the English format of the field has one
      * (0x66f6ef to 0x66f705). The others are still in the text here. */
     if (!rt_unwinding && out) tr_fill_markers(win_str(out));
+}
+
+/* The Turkish of a text for a message box of the host (SDL takes UTF-8), else the English text as it is. The text stays
+ * valid until three more calls. */
+const char *turkish_box_text(const char *english)
+{
+    static char out[4][2048];
+    static unsigned next;
+    char game[1024];
+    if (!turkish_screen_shown() || !tr_screen_text(&turkish_screen_table, english, game, sizeof game, 0)) return english;
+    char *to = out[next++ % 4];
+    size_t at = 0;
+    for (const unsigned char *p = (const unsigned char *)game; *p && at < sizeof out[0] - 3; p++) {
+        unsigned cp = tr_unicode(*p) ? tr_unicode(*p) : *p;
+        if (cp < 0x80) to[at++] = (char)cp;
+        else {
+            to[at++] = (char)(0xc0 | cp >> 6);
+            to[at++] = (char)(0x80 | (cp & 0x3f));
+        }
+    }
+    to[at] = 0;
+    return to;
 }

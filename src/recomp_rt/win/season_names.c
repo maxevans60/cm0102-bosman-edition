@@ -436,6 +436,11 @@ static int season_of_date(void)
     return s < season_start_year() ? season_start_year() : s;
 }
 
+int season_names_shown_season(void)
+{
+    return season_changing_rules() ? season_of_date() : season_start_year();
+}
+
 void o_008386f0(void);
 
 /* build_comp_object_table 0x8386f0, cdecl, no arguments: one slot per club competition record (count

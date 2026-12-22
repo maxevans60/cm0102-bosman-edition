@@ -2,9 +2,15 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens|eras
         [--dir <fixtures folder>]
 
+"screens" shows the Bosman Edition screens in Turkish (data/turkish/texts.tsv): the Options box with its tabs and a help
+line, Choose Season, the game list of Network Play and the Best XI tab; RECOMP_TURKISH_DRAWLOG=1 puts every drawn text in
+the logs ("turkish shown" for a text of the table, "turkish plain" for the others).
+"eras" starts a new game in Turkish in the seasons 2004 and 2012 (RECOMP_START_SEASON, changing rules on, the names
+table of the build) and opens the Fenerbahçe General Info: the Turkish league is "Süper Lig" in one and "Spor Toto Süper
+Lig" in the other (data/turkish/comp_eras.tsv, one Turkish name per season of the game).
 "names" starts a new game in Turkish, opens the Fenerbahçe squad from the player search and then its General
 Info, so that the screens show Turkish players, the club and the stadium. "language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
 in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
@@ -76,6 +82,37 @@ def play(program, game, user, out, name, steps, env=None):
     forms = len(re.findall("recomp: turkish form ", r.stderr))
     print(f"{name}: code {r.returncode} after {took:.0f} s, {forms} suffix forms" + "".join("\n  " + b for b in bad))
     return r.returncode == 0 and not bad
+
+
+# The Bosman Edition screens, each in its own start: positions for 800x600 (tests/smoke/options_box_run.py,
+# season_screen_run.py, network_run.py and best_xi_run.py).
+OPTIONS_STEPS = LATER + ["1500 click 277 425", "3500 dump {d}/options-1.bmp", "4000 move 250 192", "4500 dump {d}/options-help.bmp",
+                         "5000 click 584 155", "6000 dump {d}/options-2.bmp", "6500 click 680 155", "7500 dump {d}/options-3.bmp",
+                         "8000 click 485 155", "9000 dump {d}/options-rules.bmp", "9500 click 395 155",
+                         "10500 dump {d}/options-4.bmp", "11000 click 444 524", "wait setup", "1000 quit"]
+SEASON_STEPS = LATER + ["1500 click 277 109", "wait seasons", "2500 dump {d}/season.bmp", "3000 click 132 182",
+                        "4000 dump {d}/season-tile.bmp", "4500 quit"]
+LOBBY_STEPS = LATER + ["1000 click 277 346", "3500 click 612 243", "5500 dump {d}/lobby.bmp", "6000 quit"]
+BEST_XI = ["2500 click 45 165", "4000 click 150 156 | 199 203", "wait screen:0x454900", "1500 click 592 135",
+           "3000 click 540 241 | 928 288", "5000 dump {d}/best-xi.bmp", "5500 click 712 25",
+           "7000 dump {d}/best-xi-formation.bmp", "7500 quit"]
+
+
+# Compare players: the tour of tests/smoke/compare_run.py up to the comparison screen (full and 3-letter axis names).
+import compare_run  # noqa: E402
+COMPARE = [x for x in compare_run.TOUR[:compare_run.TOUR.index("2000 dump {d}/5-comparison-screen.bmp") + 1]
+           if "4b-best-xi" not in x] + ["3000 quit"]
+
+
+def screens(program, game, user, out, folder):
+    log = {"RECOMP_TURKISH_DRAWLOG": "1"}
+    ok = True
+    for name, steps in (("options", OPTIONS_STEPS), ("season", SEASON_STEPS), ("lobby", LOBBY_STEPS)):
+        ok = play(program, game, user, out, name, steps, log) and ok
+    shutil.copyfile(os.path.join(folder, "start.sav"), os.path.join(user, "start.sav"))
+    ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
+    ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok
+    return ok
 
 
 def commentary_made(game, user):
@@ -260,7 +297,7 @@ def report_check(user, out, work):
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -320,7 +357,14 @@ def main(argv):
                     print("FAIL: the key saved a report in an English game")
                     ok = False
         elif what == "screens":
-            ok = play(program, game, user, out, "screens", LATER + NEW_GAME[1:] + SCREENS)
+            ok = screens(program, game, user, out, folder)
+        elif what == "eras":
+            fixtures.write_settings(user, MODE, [("changing_rules", "on")])
+            table = os.path.join(os.path.dirname(program), "seasons", "rules.tsv")
+            for year in (2004, 2012):
+                env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
+                ok = play(program, game, user, out, f"era-{year}", LATER + NEW_GAME[1:] + FENERBAHCE, env) and ok
+                os.replace(os.path.join(out, "info.bmp"), os.path.join(out, f"era-{year}-info.bmp"))
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

@@ -451,9 +451,10 @@ static void short_screen_hint(void)
         fclose(f);
     }
     if (!getenv("RECOMP_NO_BOX"))
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "Screen size",
-                                 "Your screen is less than 800 pixels high. Classic mode fits it better. "
-                                 "Choose it in Game Options, Display mode, then start the game again.", window);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, turkish_box_text("Screen size"),
+                                 turkish_box_text("Your screen is less than 800 pixels high. Classic mode fits it better. "
+                                                  "Choose it in Game Options, Display mode, then start the game again."),
+                                 window);
 }
 
 /* The window. CM0102_VERSION comes from the CMake project version. */
@@ -1832,7 +1833,8 @@ RT_IMPORT(MessageBoxA)
     const char *text = rt_arg(1) ? win_str(rt_arg(1)) : "";
     const char *caption = rt_arg(2) ? win_str(rt_arg(2)) : "";
     fprintf(stderr, "recomp: message box \"%s\": %s\n", caption, text);
-    if (!getenv("RECOMP_NO_BOX")) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, caption, text, window);
+    if (!getenv("RECOMP_NO_BOX"))
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, turkish_box_text(caption), turkish_box_text(text), window);
     rt_ret_stdcall(1, 4);
 }
 

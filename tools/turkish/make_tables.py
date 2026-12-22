@@ -105,6 +105,43 @@ def names(folder, f):
     f.write("};\nconst size_t turkish_upper_word_count = %d;\n\n" % len(words))
 
 
+def c_unescape(text):
+    """A text of texts.tsv: the C escapes of the source (\\n, \\xNN, \\\\) as characters."""
+    def one(m):
+        e = m.group(1)
+        if e[0] == "x":
+            return chr(int(e[1:], 16))
+        return {"n": "\n", "t": "\t"}.get(e, e)
+    return re.sub(r"\\(x[0-9a-fA-F]{2}|.)", one, text)
+
+
+def screen_texts(folder, f):
+    """texts.tsv: the exact texts sorted for bsearch, then the formats, the most literal text first."""
+    exact, formats = {}, {}
+    mark = re.compile(rb"%[-+ 0#]*[0-9]*(?:\.[0-9]+)?[a-z%]")
+    for english, turkish, ambiguous, _ in rows(os.path.join(folder, "texts.tsv"), 4):
+        key, value = game_bytes(c_unescape(english)), game_bytes(c_unescape(turkish))
+        (formats if mark.search(key) else exact)[key] = (value, ambiguous)
+    for name, table, order in (("exact", exact, lambda k: k),
+                               ("formats", formats, lambda k: (-len(mark.sub(b"", k)), k))):
+        f.write("static const struct TurkishScreen turkish_screen_%s[] = {\n" % name)
+        f.writelines("    {%s, %s, %s},\n" % (c_string(k), c_string(table[k][0]), table[k][1])
+                     for k in sorted(table, key=order))
+        f.write("};\n")
+    eras = []
+    path = os.path.join(folder, "comp_eras.tsv")
+    if os.path.exists(path):
+        for english, first, last, turkish in rows(path, 4):
+            eras.append((game_bytes(c_unescape(english)), int(first), int(last), game_bytes(c_unescape(turkish))))
+    eras.sort(key=lambda e: (e[0], e[1]))
+    f.write("static const struct TurkishEra turkish_screen_eras[] = {\n")
+    f.writelines("    {%s, %d, %d, %s},\n" % (c_string(e), a, b, c_string(t)) for e, a, b, t in eras)
+    f.write("    {0, 0, 0, 0}};\n")
+    f.write("const struct TurkishScreenTable turkish_screen_table = {\n"
+            "    turkish_screen_exact, %d, turkish_screen_formats, %d, turkish_screen_eras, %d};\n\n"
+            % (len(exact), len(formats), len(eras)))
+
+
 def main(folder, out):
     texts = {}
     for key, text in rows(os.path.join(folder, "text.tsv"), 2):
@@ -117,6 +154,7 @@ def main(folder, out):
     with open(out, "w", encoding="ascii") as f:
         f.write('/* Made by tools/turkish/make_tables.py from data/turkish. */\n#include "turkish_data.h"\n\n')
         names(folder, f)
+        screen_texts(folder, f)
         f.write("const struct TurkishText turkish_texts[] = {\n")
         f.writelines("    {0x%016xu, %s},\n" % (k, c_string(texts[k])) for k in sorted(texts))
         f.write("};\nconst size_t turkish_text_count = %d;\n\n" % len(texts))

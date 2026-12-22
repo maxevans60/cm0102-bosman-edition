@@ -141,7 +141,10 @@ static int text_width(int font, uint32_t text)
 RT_WRAP(005e6d80, text_box)
 {
     int i = drawn_widget ? widget_index(drawn_widget) : -1;
-    uint32_t text = rt_arg(7);
+    uint32_t original = rt_arg(7), text = original;
+    /* A Turkish game wraps and draws the whole Turkish text: the box draws the pieces of the text it gets. */
+    uint32_t turkish = turkish_screen_arg(original, 0), at = cpu.esp + 4 + 4 * 7;
+    if (turkish) { text = turkish; wr32(g_mem, at, turkish); }
     if (i >= 0 && text) {
         TextPlace *p = &places[i];
         int x1 = (int32_t)rt_arg(0), x2 = (int32_t)rt_arg(2), flags = (int)rt_arg(4);
@@ -175,6 +178,7 @@ RT_WRAP(005e6d80, text_box)
         }
     }
     o_005e6d80();
+    if (turkish && rd32(g_mem, at) == turkish) wr32(g_mem, at, original);    /* a slot that the original reused stays */
 }
 
 /* The underline that the frame shows: on, x1..x2 at row y, in an RGB565 colour, for widget i. */

@@ -280,7 +280,7 @@ if(NOT WIN32)
     add_test(NAME news_key COMMAND news_key_test)
     # The Turkish suffix table, casing and byte slots.
     add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c
-        src/recomp_rt/win/turkish_name.c)
+        src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
     add_executable(turkish_report_test tests/turkish/test_turkish_report.c src/recomp_rt/win/turkish_report_text.c
@@ -1340,6 +1340,7 @@ if(EXISTS "${CM0102_EXE}")
             "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
             data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/nations.tsv
+            data/turkish/texts.tsv data/turkish/comp_eras.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"

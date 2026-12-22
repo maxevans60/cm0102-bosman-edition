@@ -14,6 +14,7 @@
 #include "win.h"
 #include "turkish.h"
 #include "turkish_data.h"
+#include "season_names.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -30,7 +31,31 @@
 #define COPIES 8                        /* a copy stays while the next names are formatted */
 #define COPY_BYTES (STAFF_BYTES + 3 * NAME_ROW)
 
-static uint32_t copies, drawn;
+static uint32_t copies, drawn, arg_rooms;
+
+/* The buffers that the name formatters filled lately (a drawn text that is one of them is a person's name). */
+#define RECENT 64
+static uint32_t recent[RECENT];
+static unsigned recent_next;
+static void note_name_buffer(uint32_t buffer)
+{
+    if (buffer) recent[recent_next++ % RECENT] = buffer;
+}
+int turkish_person_text(uint32_t text)
+{
+    for (unsigned i = 0; i < RECENT; i++) if (recent[i] == text) return 1;
+    return 0;
+}
+
+int turkish_screen_shown(void)
+{
+    static int off = -1;
+    if (off < 0) {
+        const char *test = getenv("RECOMP_TURKISH_SCREEN");
+        off = test && *test == '0';
+    }
+    return !off && turkish_on();
+}
 
 int turkish_names_shown(void)
 {
@@ -51,15 +76,18 @@ void turkish_names_start(void)
         tr_upper_words(turkish_upper_words, turkish_upper_word_count);
         tr_sound_words(turkish_sound_words, turkish_sound_word_count);
     }
+    tr_screen_season_source(season_names_shown_season);   /* the name of a competition depends on the season */
     if (copies) return;
     int (*before)(void) = rt_heap_zone;
     rt_heap_zone = zone_always;
     copies = rt_alloc(COPIES * COPY_BYTES);
     drawn = rt_alloc(TURKISH_DRAWN_ROOM);
+    arg_rooms = rt_alloc(TURKISH_ARG_ROOMS * TURKISH_ARG_ROOM);
     rt_heap_zone = before;
 }
 
 uint32_t turkish_drawn_room(void) { return drawn; }
+uint32_t turkish_arg_room(unsigned which) { return arg_rooms && which < TURKISH_ARG_ROOMS ? arg_rooms + which * TURKISH_ARG_ROOM : 0; }
 
 uint32_t turkish_person_record(uint32_t staff)
 {
@@ -92,6 +120,7 @@ void o_0053dba0(void);
 RT_WRAP(0053dba0, format_staff_name)
 {
     uint32_t staff = rt_arg(0), shown = turkish_person_record(staff);
+    note_name_buffer(rt_arg(1));
     if (shown == staff) { o_0053dba0(); return; }
     uint32_t at = cpu.esp + 4;              /* the return of the original moves the stack */
     wr32(g_mem, at, shown);
@@ -106,6 +135,7 @@ RT_WRAP(0053e140, format_name_from_ids)
     for (int i = 0; i < 3; i++) ids[i] = rt_arg(i);
     for (int i = 3; i < 6; i++) args[i] = rt_arg(i);
     int index = (int)rt_arg(6);
+    note_name_buffer(args[3]);
     o_0053e140();
     /* A size under 0x69 is the error box of the original, which was shown already. */
     if (rt_unwinding || !args[3] || (int16_t)args[4] < 0x69 || index < 0 || (uint32_t)index >= rd32(g_mem, STAFF_COUNT) || !turkish_names_shown()) return;

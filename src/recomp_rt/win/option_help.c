@@ -16,6 +16,8 @@
 #include "options.h"
 #include "help_font.h"
 #include "option_help_layout.h"
+#include "turkish.h"
+#include "turkish_data.h"
 
 #include <SDL.h>
 
@@ -69,6 +71,15 @@ static void rgb(uint16_t c, uint8_t *r, uint8_t *g, uint8_t *b)
     *b = (uint8_t)((c & 0x1f) * 255 / 31);
 }
 
+/* The description of the shown option, in Turkish in a Turkish game (data/turkish/texts.tsv; the help font has the Turkish letters). */
+static const char *description(void)
+{
+    static char text[512];
+    const char *english = options_description((OptionId)shown.id);
+    if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, english, text, sizeof text, 0)) return text;
+    return english;
+}
+
 /* The rect of the line on the screen, and its text cut into lines. Returns the number of lines, 0 with nothing to draw. */
 typedef struct { int x1, y1, x2, y2, top, lines, starts[OPTION_HELP_LINES], lengths[OPTION_HELP_LINES]; } Place;
 
@@ -80,7 +91,7 @@ static int place(Place *p)
     p->x2 = (int)rt_net_screen_x(OPTION_HELP_X2, 1);
     p->y1 = (int)rt_net_screen_y(OPTION_HELP_Y1, 0);
     p->y2 = (int)rt_net_screen_y(OPTION_HELP_Y2, 1);
-    int n = help_font_wrap(options_description((OptionId)shown.id), p->x2 - p->x1 + 1, OPTION_HELP_LINES, p->starts,
+    int n = help_font_wrap(description(), p->x2 - p->x1 + 1, OPTION_HELP_LINES, p->starts,
                            p->lengths);
     if (n > OPTION_HELP_LINES) n = OPTION_HELP_LINES;   /* ctest options_doc keeps every description to two lines */
     if (n <= 0) return 0;
@@ -115,7 +126,7 @@ static void draw(SDL_Renderer *renderer, SDL_Surface *surface)
     Place p;
     int pitch = place(&p);
     if (!pitch) return;
-    const char *text = options_description((OptionId)shown.id);
+    const char *text = description();
     static Pixels px;
     uint8_t r, g, b;
     SDL_Rect area = {p.x1 - 2, p.y1, p.x2 - p.x1 + 3, p.y2 - p.y1 + 1};    /* the box colour under the text */
