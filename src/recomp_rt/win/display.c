@@ -77,6 +77,7 @@ void table_gd_area_before(void);
 void table_gd_area_after(int area, int unwound);
 void table_gd_widget_before(void);
 void o_0055f990(void);
+void turkish_row_call(void (*fn)(void));   /* turkish_lang.c */
 void o_005e40d0(void);
 void o_00800890(void);
 void o_005e5ad0(void);
@@ -149,7 +150,7 @@ RT_WRAP(0055f990, widget_create)
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_h, CLASSIC_H, 0));
         wr32(g_mem, a + 12, scale(rd32(g_mem, a + 12), rt_screen_h, CLASSIC_H, 1));
     } else scale_rect_args(1);
-    o_0055f990();
+    turkish_row_call(o_0055f990);
     if (holiday) holiday_widget_after();
     if (options_item) options_screen_widget_after();
     if (bid) bid_list_after();
