@@ -104,10 +104,60 @@
 6	4	R	<p1> topla buluştu
 6	5	G	<p1> boşta kalan topa sahip çıkıyor
 6	5	R	<p1> boşta kalan topa sahip çıktı
+7	0	G	<p1> topa doğru hamle yapıyor
+7	0	R	<p1> topa doğru hamle yaptı
+7	1	G	<p1> topu alıyor
+7	1	R	<p1> topu gördü ve aldı
+7	2	G	<p1> topu kapıyor
+7	2	R	<p1> topu kaptı
+7	3	G	<p1> topa koşuyor
+7	3	R	<p1> topa koştu
+7	4	G	<p1> topu sahipleniyor
+7	4	R	<p1> topu sahiplendi
+7	5	G	<p1> topa yöneliyor
+7	5	R	<p1> topa yöneldi
+7	6	G	<p1> koşarak topa ulaşıyor
+7	6	R	<p1> koşarak topa ulaştı
+7	7	G	<p1> topu yakalıyor
+7	7	R	<p1> topu yakaladı
+7	8	G	Topu <p1> alıyor
+7	8	R	Topu <p1> aldı
+8	0	G	<p1> topla dönüyor
+8	0	R	<p1> topla döndü
+8	1	G	<p1> ayaklarını iyi kullanarak topla dönüyor
+8	1	R	<p1> ayaklarını iyi kullanarak topla döndü
+8	2	G	<p1> topla şık bir dönüş yapıyor
+8	2	R	<p1> topla şık bir dönüş yaptı
+8	3	G	<p1> topla dönmeyi başarıyor
+8	3	R	<p1> topla dönmeyi başardı
+8	4	G	<p1> top ayağında hızla dönüyor
+8	4	R	<p1> top ayağında hızla döndü
+9	0	G	<p1> dönüp <p2>{acc} arkasında bırakıyor
+9	0	R	<p1> dönüp <p2>{acc} arkasında bıraktı
+9	1	G	<p1> güzel dönüyor ve <p2>{acc} geride bırakıyor
+9	1	R	<p1> iyi bir dönüşle <p2>{acc} ekarte etti
+9	2	G	<p1> dönüyor ve <p2>{acc} ekarte ediyor|Harika bir hareket
+9	2	R	<p1> güzel bir dönüşle <p2>{abl} kurtuldu
+9	3	G	<p1> dönüyor ve <p2>{acc} çaresiz bırakıyor
+9	3	R	<p2>, <p1>{gen} dönüşü karşısında çaresiz kaldı
+9	4	G	<p1> dönüp <p2>{acc} geçiyor
+9	4	R	<p1> dönüp <p2>{acc} geçti
+9	5	G	<p1>, <p2>{abl} kurtuluyor
+9	5	R	<p1>, <p2>{abl} kurtuldu
+9	6	G	<p1>, <p2>{abl} sıyrılıyor
+9	6	R	<p1>, <p2>{abl} sıyrıldı
+9	7	G	<p2>, <p1>{gen} dönüşüyle geride kalıyor
+9	7	R	<p2>, <p1>{gen} dönüşüyle geride kaldı
+9	8	G	<p1> dönüyor ve <p2>{acc} geçiyor
+9	8	R	<p1> döndü ve <p2>{acc} geçti
+9	9	G	<p1> topla dönüyor...|<p2> olduğu yerde kaldı
+9	9	R	<p1> topla dönüp <p2>{acc} olduğu yerde bıraktı
+9	10	G	<p1> kendi etrafında dönüp <p2>{acc} geçiyor
+9	10	R	<p1> kendi etrafında dönüp <p2>{acc} geçti
 10	0	G	<p1>, <p2>{acc} geçiyor
 10	0	R	<p1>, <p2>{acc} geçti
-10	1	G	<p1> topla birlikte <p2>{acc} geride bırakıyor
-10	1	R	<p1> topla birlikte <p2>{acc} geride bıraktı
+10	1	G	<p1> topu sürüp <p2>{acc} geride bırakıyor
+10	1	R	<p1> topu sürüp <p2>{acc} geride bıraktı
 10	2	G	<p1> becerisini konuşturup <p2>{acc} geçiyor
 10	2	R	<p1> becerisini konuşturup <p2>{acc} geçti
 10	3	G	<p2>, yanından sıyrılan <p1>{acc} durduramıyor
@@ -136,14 +186,60 @@
 11	2	R	<p1> topu ileri sürdü
 11	3	G	<p1> topla ileri atılıyor
 11	3	R	<p1> topla ileri atıldı
-11	4	G	Top şimdi <p1>{gen} ayağında, <t> topa sahip
-11	4	R	Top <p1>{gen} ayağındaydı, <t> topa sahipti
+11	4	G	Top şimdi <p1>{gen} ayağında, <t> hücumda
+11	4	R	Top <p1>{dat} geçti, <t> hücuma kalktı
 11	5	G	<p1> topu sürmeye devam ediyor
 11	5	R	<p1> topu sürmeye devam etti
 11	6	G	<p1> topla koşuyor
 11	6	R	<p1> topla koştu
 11	7	G	<p1> topu ileriye taşıyor
 11	7	R	<p1> topu ileriye taşıdı
+12	0	G	<p1> hâlâ ilerliyor
+12	0	R	<p1> ilerlemeyi sürdürdü
+12	1	G	<p1> topu ileri taşımaya devam ediyor
+12	1	R	Topu ileri taşımayı sürdürdü
+12	2	G	<p1> rakip kaleye doğru akınını sürdürüyor
+12	2	R	<p1> rakip kaleye doğru akınını sürdürdü
+12	3	G	<p1> koşusuna devam etmeye karar veriyor
+12	3	R	<p1> koşusuna devam etmeye karar verdi
+12	4	G	<p1> ileri koşusunu sürdürüyor
+12	4	R	<p1> ileri koşusunu sürdürdü
+12	5	G	Top hâlâ <p1>{loc}...
+12	5	R	<p1> durmadı
+12	6	G	<p1> devam ediyor...
+12	6	R	Koşusunu sürdürdü
+12	7	G	<p1> ileri çıkmaya devam ediyor
+12	7	R	<p1> ileri çıkmaya devam etti
+12	8	G	<p1> topu ileri sürmeye devam ediyor
+12	8	R	Topu ileri sürmeye devam etti
+12	9	G	<p1> koşusuna devam ediyor
+12	9	R	<p1> koşusuna devam etti
+12	10	G	<p1> topla ilerlemeyi sürdürüyor
+12	10	R	<p1> topla ilerlemeyi sürdürdü
+13	0	G	<p1>, <p2>{gen} üzerine gidiyor
+13	0	R	<p1>, <p2>{gen} üzerine gitti
+13	1	G	<p1>, <p2>{gen} üzerine gitmeye hazırlanıyor
+13	1	R	<p1>, <p2>{gen} üzerine gitmeye hazırlandı
+13	2	G	<p1>{gen} <p2>{acc} geçmesi gerekiyor
+13	2	R	<p1>{gen} <p2>{acc} geçmenin bir yolunu bulması gerekiyordu
+13	3	G	<p1>, <p2>{gen} müdahalesiyle karşılaşıyor
+13	3	R	<p1>, <p2>{gen} müdahalesiyle karşılaştı
+13	4	G	<p1>, <p2>{acc} geçmeye çalışıyor
+13	4	R	<p1>, <p2>{acc} geçmeye çalıştı
+13	5	G	<p1>, <p2>{gen} yanından geçmeye çalışıyor
+13	5	R	<p1>, <p2>{gen} yanından geçmeye çalıştı
+13	6	G	<p1>, <p2>{acc} çalımla geçmek istiyor
+13	6	R	<p1>, <p2>{acc} çalımla geçmek istedi
+13	7	G	<p1> topu <p2>{gen} yanından geçirmeye çalışıyor
+13	7	R	<p1> topu <p2>{gen} yanından geçirmeye çalıştı
+13	8	G	<p1> topu <p2>{gen} arkasına atmak istiyor
+13	8	R	<p1> topu <p2>{gen} arkasına atmak istedi
+13	9	G	<p1>, topu <p2>{gen} bacak arasından geçirmek istiyor
+13	9	R	<p1>, topu <p2>{gen} bacak arasından geçirmek istedi
+13	10	G	<p1> topu <p2>{gen} üzerine sürüyor
+13	10	R	<p1> topu <p2>{gen} üzerine sürdü
+13	11	G	<p1>, <p2>{acc} geçmek istiyor...
+13	11	R	<p1>, <p2>{acc} geçmek istedi
 14	0	G	<p1> içeri kat ediyor
 14	0	R	<p1> içeri kat etti
 14	1	G	<p1> topu içeri taşıyor
@@ -152,8 +248,8 @@
 14	2	R	<p1> oyunu içeriye çekti
 14	3	G	<p1> içeri dalıyor
 14	3	R	<p1> oyunu içeriye yöneltti
-14	4	G	<p1> topla birlikte içeri kat ediyor
-14	4	R	<p1> topla birlikte içeri kat etti
+14	4	G	<p1> topla içeri kat ediyor
+14	4	R	<p1> topla içeri kat etti
 14	5	G	<p1> topla içeri doğru hareketleniyor
 14	5	R	<p1> topla içeri doğru hareketlendi
 14	6	G	<p1> içeriden sızmaya çalışıyor
@@ -162,6 +258,64 @@
 14	7	R	<p1> defans oyuncusunun arkasından içeri sızdı
 14	8	G	<p1> topu ustaca içeri sokuyor
 14	8	R	<p1> topu ustaca içeri soktu
+15	0	G	<p1> çizgiye iniyor
+15	0	R	<p1> çizgiye indi
+15	1	G	<p1> çizgiye doğru kayıyor
+15	1	R	<p1> çizgiye doğru kaydı
+15	2	G	<p1> sahanın kenarına doğru açılıyor
+15	2	R	<p1> topla sahanın kenarına açıldı
+15	3	G	<p1> oyunu çizgiye taşıyor
+15	3	R	<p1> oyunu çizgiye taşıdı
+15	4	G	<p1> oyunu kale çizgisine yönlendiriyor
+15	4	R	<p1> oyunu kale çizgisine yönlendirdi
+15	5	G	<p1> topu kanada açıyor
+15	5	R	<p1> topu kanada açtı
+15	6	G	<p1> dip çizgiye kadar iniyor
+15	6	R	<p1> dip çizgiye kadar indi
+15	7	G	<p1> topu kanada açıyor
+15	7	R	<p1> topu kanada açtı
+15	8	G	<p1> oyunu kanada yayıyor
+15	8	R	<p1> oyunu kanada yaydı
+15	9	G	<p1> oyunu kanada taşıyor
+15	9	R	<p1> oyunu kanada taşıdı
+16	0	G	<p1> topu ceza sahasına sokuyor
+16	0	R	<p1> topu ceza sahasına soktu
+16	1	G	<p1> burada iyi iş çıkarıyor|Artık ceza sahasında
+16	1	R	<p1> başarılı bir hareketle topu ceza sahasına soktu
+16	2	G	<p1> ceza sahasına giriyor
+16	2	R	<p1> topu ceza sahasına sokmayı başardı
+16	3	G	<p1> ilerleyişini ceza sahasına kadar sürdürüyor
+16	3	R	<p1> ceza sahasına kadar ilerledi
+16	4	G	<p1> topu ceza sahasına taşıyor
+16	4	R	<p1> topu ceza sahasına taşıdı
+16	5	G	<p1> ilerlemeyi sürdürüp ceza sahasına giriyor
+16	5	R	<p1> ilerlemeyi sürdürüp ceza sahasına girdi
+16	6	G	<p1> ceza sahasının içinde...
+16	6	R	<p1> topu ceza sahasının içine taşıdı
+16	7	G	<p1> ceza sahasına dalıyor
+16	7	R	<p1> ceza sahasına daldı
+16	8	G	<p1> artık ceza sahasında
+16	8	R	<p1> ceza sahasına girdi
+16	9	G	<p1> topu ceza sahasının içine sokuyor
+16	9	R	<p1> topu ceza sahasının içine soktu
+16	10	G	<p1> ceza sahasının içine ilerliyor
+16	10	R	<p1> ceza sahasının içine ilerledi
+16	11	G	<p1>{gen} koşusu ceza sahasına kadar sürüyor...
+16	11	R	<p1>{gen} koşusu ceza sahasına kadar sürdü
+17	0	G	<p1> topu orta çizginin ötesine taşıyor
+17	0	R	<p1> topu orta çizginin ötesine taşıdı
+17	1	G	<p1> topla orta çizgiyi geçiyor
+17	1	R	<p1> topla orta çizgiyi geçti
+17	2	G	<p1> topu kendi yarı sahasından çıkarıyor
+17	2	R	<p1> topu kendi yarı sahasından çıkardı
+17	3	G	<p1> topu orta çizgiden geçiriyor
+17	3	R	<p1> topu orta çizgiden geçirdi
+17	4	G	<p1> oyunu orta çizginin ötesine taşıyor
+17	4	R	<p1> oyunu orta çizginin ötesine taşıdı
+17	5	G	<p1> oyunu rakip yarı sahaya taşıyor
+17	5	R	<p1> oyunu rakip yarı sahaya taşıdı
+17	6	G	<p1> topu rakip yarı sahaya sokuyor
+17	6	R	<p1> topu rakip yarı sahaya soktu
 18	0	G	<p1> topu sol kanattan sürüyor
 18	0	R	<p1> topu sol kanattan sürdü
 18	1	G	<p1> sol kanattan ilerliyor
@@ -184,6 +338,28 @@
 18	9	R	<p1> sol kanattan ilerledi
 18	10	G	Soldan <p1> ilerliyor
 18	10	R	<p1> soldan ilerledi
+19	0	G	<p1> topu sağ kanattan sürüyor
+19	0	R	<p1> topu sağ kanattan sürdü
+19	1	G	<p1> sağ kanatta ilerliyor
+19	1	R	<p1> sağ kanatta ilerledi
+19	2	G	<p1> oyunu sağ kanada taşıyor
+19	2	R	<p1> oyunu sağ kanada taşıdı
+19	3	G	<p1> topu sahanın sağından götürüyor
+19	3	R	<p1> topu sahanın sağından götürdü
+19	4	G	<p1> atağı sağ taraftan devam ettiriyor
+19	4	R	<p1> atağı sağ taraftan devam ettirdi
+19	5	G	<p1> sağ koridoru kullanıyor
+19	5	R	<p1> sağ koridoru kullandı
+19	6	G	<p1> topu sağ kanattan ileri taşıyor
+19	6	R	<p1> topu sağ kanattan ileri taşıdı
+19	7	G	<p1> sağ kanada açılıyor
+19	7	R	<p1> sağ kanada açıldı
+19	8	G	<p1> sahanın sağ tarafına kaymak istiyor
+19	8	R	<p1> sahanın sağ tarafına kaydı
+19	9	G	<p1> sağ kanattan yol alıyor
+19	9	R	<p1> sağ kanattan yol aldı
+19	10	G	<p1> sağdan ilerliyor
+19	10	R	<p1> sağdan ilerledi
 20	0	G	<p1> baskı altında geri çekiliyor
 20	0	R	<p1> baskı altında geri çekilmek zorunda kaldı
 20	1	G	<p1> burada biraz geri dönmek zorunda kalıyor
@@ -224,6 +400,26 @@
 21	9	R	<p1> vücut çalımıyla kaleciyi geçmeye çalıştı
 21	10	G	<p1> topu <p2>{gen} yanından geçiriyor...
 21	10	R	<p1> topu <p2>{gen} yanından geçirdi
+22	0	G	<p1> sakatlandı, oyundan çıkmak zorunda
+22	0	R	<p1> sakatlandı ve oyundan çıkmak zorunda kaldı
+22	1	G	Görünüşe göre <p1> sakatlık nedeniyle oyundan çıkmak zorunda
+22	1	R	<p1> sakatlık nedeniyle oyundan çıkmak zorunda kaldı
+22	2	G	<p1> için maç sona erdi|Sakatlanıp oyundan çıkmak zorunda kaldı
+22	2	R	<p1> sakatlanarak oyundan çıkmak zorunda kaldı
+22	3	G	<p1> için maç bitti|Sakatlık geçirdi
+22	3	R	<p1> için maç sakatlık nedeniyle erken bitti
+22	4	G	<p1> sakatlandı|Oyundan çıkması gerekecek
+22	4	R	<p1> sakatlandı ve oyundan çıkmak zorunda kaldı
+22	5	G	<p1> darbe aldı|Oyundan çıkması gerekecek
+22	5	R	<p1> darbe aldı ve oyundan çıkmak zorunda kaldı
+22	6	G	<p1> acı içinde...|Oyuna devam edemeyecek
+22	6	R	<p1> darbe aldı ve oyundan çıktı
+22	7	G	<p1> oyundan çıkıyor|Darbe almıştı
+22	7	R	<p1> aldığı darbenin ardından oyundan çıktı
+22	8	G	<p1> için maç sona erdi|Sakatlanarak oyundan çıkıyor
+22	8	R	<p1> sakatlanarak sahadan çıktı ve maç onun için sona erdi
+22	9	G	<p1> için maç burada bitti|Sakatlandı
+22	9	R	<p1> sakatlanarak sahayı terk etti, maç onun için sona erdi
 23	0	G	Üstelik <p1> sakatlandı!!!
 23	0	R	<p1> ayrıca sakatlandı
 23	1	G	<p1> o pozisyonda sakatlandı!!!
@@ -268,6 +464,52 @@
 25	9	R	<t> yedeklerini oyuna sokarak oyunun gidişatını değiştirmek istedi
 25	10	G	<t> oyuncu değişikliği yapmaya hazır...
 25	10	R	<t> oyuncu değişikliği yapmaya hazırdı
+26	0	G	<t> oyuncu değişikliğine gidiyor...
+26	0	R	<t> oyuncu değişikliği yaptı
+26	1	G	<t> oyuncu değişikliğine hazırlanıyor...
+26	1	R	<t> oyuncu değişikliğine hazırlandı
+26	2	G	<t> oyuncu değişikliği yapıyor
+26	2	R	<t> oyuncu değişikliği yaptı
+26	3	G	<t> değişiklik yapacak...
+26	3	R	<t> değişiklik yaptı
+26	4	G	<t> bir değişiklik yapıyor
+26	4	R	<t> bir oyuncu değişikliği yaptı
+26	5	G	<t> değişiklik yapmak istiyor
+26	5	R	<t> değişiklik yapmak istedi
+26	6	G	<t> cephesinde oyuncu değişikliği
+26	6	R	<t> cephesinde oyuncu değişikliği
+26	7	G	<t> oyuna yedek bir oyuncu sokarak gidişatı değiştirmek istiyor...
+26	7	R	<t> oyuna yedek bir oyuncu sokarak gidişatı değiştirmek istedi
+26	8	G	<t> oyuna yeni bir isim sürüyor...
+26	8	R	<t> oyuna yeni bir isim sürdü
+26	9	G	<t> oyuna taze kan katacak...
+26	9	R	<t> oyuna taze kan kattı
+26	10	G	<t> kadrosunda bir değişikliğe gidecek...
+26	10	R	<t> kadrosunda bir değişikliğe gitti
+27	0	G	<p1>, <p2>{gen} yerine giriyor
+27	0	R	<p1>, <p2>{gen} yerine girdi
+27	1	G	<p2> oyundan çıkıyor, yerine <p1> giriyor
+27	1	R	<p2> oyundan çıktı, yerine <p1> girdi
+27	2	G	<p1>, <p2>{gen} yerini almak için sahaya giriyor
+27	2	R	<p1>, <p2>{gen} yerini almak için sahaya girdi
+27	3	G	Görünüşe göre oyundan çıkan <p2>|Yerine <p1> girecek
+27	3	R	<p2> oyundan çıktı, yerine <p1> girdi
+27	4	G	<p1>, <p2>{gen} yerine oyuna giriyor
+27	4	R	<p1>, <p2>{gen} yerine oyuna girdi
+27	5	G	<p2> oyundan çıkıyor, yerine <p1> giriyor
+27	5	R	<p2> oyundan çıktı, yerine <p1> girdi
+27	6	G	<p2> sahayı terk ediyor...|ve yerine <p1> giriyor
+27	6	R	<p2> sahayı terk etti, yerine <p1> girdi
+27	7	G	<p1>, <p2>{gen} yerine oyuna giriyor
+27	7	R	<p1>, <p2>{gen} yerine oyuna girdi
+27	8	G	<p2> sahadan çıkıyor...|Yerine <p1> giriyor
+27	8	R	<p2> sahadan çıktı, yerine <p1> girdi
+27	9	G	<p1> giriyor, <p2> çıkıyor
+27	9	R	<p1> girdi, <p2> çıktı
+27	10	G	<p1>, <p2>{gen} yerini alıyor
+27	10	R	<p1>, <p2>{gen} yerini aldı
+27	11	G	<p2> oyundan alınıyor...|Yerine <p1> giriyor
+27	11	R	<p2> oyundan alındı, yerine <p1> girdi
 28	0	G	<t> çift oyuncu değişikliğine gidiyor...
 28	0	R	<t> çift oyuncu değişikliği yaptı
 28	1	G	<t> aynı anda iki değişiklik yapıyor...
@@ -282,6 +524,66 @@
 28	5	R	<t> cephesinde çift değişiklik
 28	6	G	<t> cephesinde çift değişiklik yapılacak...
 28	6	R	<t> cephesinde çift değişiklik yapıldı
+29	0	G	<p1>, <p2>{gen} üzerinden yükseliyor
+29	0	R	<p1>, <p2>{gen} üzerinden yükseldi
+29	1	G	<p1>, <p2>{gen} üzerinden yükselip topu kazanıyor
+29	1	R	<p1>, <p2>{gen} üzerinden yükselip topu kazandı
+29	2	G	<p1> hava topunda <p2>{acc} geçiyor
+29	2	R	<p1> hava topunda <p2>{acc} geçti
+29	3	G	<p1> hava topunu <p2>{dat} karşı kazanıyor
+29	3	R	<p1> hava topunu <p2>{dat} karşı kazandı
+29	4	G	<p1>, <p2>{abl} daha yükseğe çıkıyor
+29	4	R	<p1>, <p2>{abl} daha yükseğe çıktı
+29	5	G	<p1>, <p2>{ins} birlikte yükseliyor...
+29	5	R	<p1>, <p2>{ins} birlikte yükseldi ve topu kazandı
+29	6	G	<p1>, <p2>{gen} üzerinden yükselip topu alıyor
+29	6	R	<p1>, <p2>{gen} üzerinden yükselip topu aldı
+29	7	G	<p1>, <p2>{ins} girdiği hava mücadelesini kazanıyor
+29	7	R	<p1>, <p2>{ins} girdiği hava mücadelesini kazandı
+29	8	G	<p1>, <p2>{dat} havada şans tanımıyor
+29	8	R	<p1>, <p2>{abl} daha yükseğe sıçradı
+29	9	G	<p1> hava topunda <p2>{dat} üstünlük kuruyor
+29	9	R	<p1> hava topunda <p2>{dat} üstün geldi
+30	0	G	Top <p1>{dat} çarpıyor
+30	0	R	Top <p1>{dat} çarptı
+30	1	G	<p1> topun önünde kalıyor
+30	1	R	<p1> topun önünde kaldı
+30	2	G	Top <p1>{dat} çarpıp dönüyor
+30	2	R	Top <p1>{dat} çarpıp döndü
+30	3	G	Top <p1>{dat} çarpıp sekiyor
+30	3	R	Top <p1>{dat} çarpıp sekti
+30	4	G	<p1> topun önüne giriyor
+30	4	R	<p1> topun önüne girdi
+30	5	G	Top <p1>{dat} çarpıyor...
+30	5	R	Top <p1>{dat} değdi
+30	6	G	Top <p1>{dat} değip dönüyor...
+30	6	R	Top <p1>{dat} değip döndü
+30	7	G	Top <p1>{abl} sekiyor...
+30	7	R	Top <p1>{abl} sekti
+31	0	G	<p1> pası kesiyor
+31	0	R	<p1> pası kesti
+31	1	G	<p1> araya giriyor ve pası kesiyor
+31	1	R	<p1> araya girdi ve pası kesti
+31	2	G	<p1> pası iyi okuyor ve araya giriyor
+31	2	R	<p1> pası iyi okudu ve araya girdi
+31	3	G	<p1> pası iyi okuyor|Araya girip o pası çok güzel kesti
+31	3	R	<p1> o pası iyi okudu ve kesti
+31	4	G	<p1> soğukkanlılıkla pası kesiyor
+31	4	R	<p1> soğukkanlılıkla pası kesti
+31	5	G	<p1> harika bir şekilde araya girip pası kesiyor
+31	5	R	<p1> harika bir şekilde araya girip pası kesti
+31	6	G	<p1> topu çok güzel kesiyor
+31	6	R	Top <p1> tarafından güzel kesildi
+31	7	G	<p1> oyunu iyi okuyor|Pası kesiyor
+31	7	R	<p1> oyunu iyi okudu ve topu kesti
+31	8	G	<p1> araya girip topu iyi kesiyor|Büyük bir soğukkanlılık gösterdi
+31	8	R	<p1> topu keserken büyük bir soğukkanlılık gösterdi
+31	9	G	<p1> o topu kesmekte hiç zorlanmıyor
+31	9	R	<p1> topu kesmekte hiç zorlanmadı
+31	10	G	<p1> üzerine gidiyor ve topu kesiyor
+31	10	R	<p1> üzerine gitti ve topu kesti
+31	11	G	<p1> topa herkesten önce ulaşıyor ve araya giriyor
+31	11	R	<p1> topa herkesten önce ulaştı ve araya girdi
 32	0	G	Ama <p1> önce davranıp araya giriyor
 32	0	R	ve sonra <p1> yetişip topu kesti
 32	1	G	Ancak <p1> pası sezip araya giriyor
@@ -300,6 +602,20 @@
 32	7	R	Ama <p1> oyunu iyi okudu ve pası kesti
 32	8	G	<p1> ise pası kesmekte hiç zorlanmıyor
 32	8	R	<p1> ise ara pasını kesmekte hiç zorlanmadı
+33	0	G	<p1> topun üzerine kapanıyor
+33	0	R	<p1> topun üzerine kapandı
+33	1	G	<p1> yere yatıp topun üzerine kapanıyor
+33	1	R	<p1> yere yatıp topun üzerine kapandı
+33	2	G	<p1> zamanında yere inip topu rakibin ayağından alıyor
+33	2	R	<p1> zamanında yere inip topu rakibin ayağından aldı
+33	3	G	<p1>{abl} yerden iyi bir kurtarış
+33	3	R	<p1> yerden iyi bir kurtarış yaptı
+33	4	G	<p1> zamanında yere yatıp topu kurtarıyor!
+33	4	R	<p1> zamanında yere yatarak topu kurtardı
+33	5	G	<p1> gövdesiyle topu kapatıyor
+33	5	R	<p1> gövdesiyle topu kapattı
+33	6	G	<p1> cesurca yerden topu alıyor
+33	6	R	<p1> cesurca yerden topu aldı
 34	0	G	<p1>, <p2>{dat} kayarak müdahale ediyor
 34	0	R	<p1>, <p2>{dat} kayarak müdahale etti
 34	1	G	<p1>{abl} müthiş bir kayarak müdahale, <p2> topu kaybetti
@@ -338,6 +654,22 @@
 35	6	R	<p1> tam zamanında önden müdahale etti
 35	7	G	<O><p2>, <p1> engeline takılıyor|Temiz ve iyi bir müdahaleydi
 35	7	R	<p1>, temiz ve iyi bir müdahaleyle <p2>{dat} geçit vermedi
+36	0	G	<p1>, <p2>{gen} önünü kesiyor
+36	0	R	<p1>, <p2>{gen} önünü kesti
+36	1	G	<p2>, <p1> engeline takılıyor
+36	1	R	<p2>, <p1> engeline takıldı
+36	2	G	<p2>, <p1> engelini bir türlü aşamıyor
+36	2	R	<p2>, <p1> engelini aşamadı
+36	3	G	<p1>, <p2>{acc} durduruyor
+36	3	R	<p1>, <p2>{acc} durdurdu
+36	4	G	<p1>, <p2>{acc} durduruyor|Ama hakem oyunu devam ettiriyor
+36	4	R	<p1>, <p2>{acc} durdurdu ama hakem oyunu devam ettirdi
+36	5	G	Hakeme göre <p1>, <p2>{acc} kurallara uygun şekilde durduruyor
+36	5	R	Hakeme göre <p1>, <p2>{acc} kurallara uygun şekilde durdurdu
+36	6	G	<p1> rakibinin önünü kesmiş gibi görünüyor...|Ama <rf> devam diyor
+36	6	R	<p1>, <p2>{gen} önünü kesmiş gibi göründü ama <rf> devam dedi
+36	7	G	<p1> gücünü kullanıp <p2>{acc} toptan uzaklaştırıyor...|<rf> devam diyor
+36	7	R	<p1> gücünü kullanıp <p2>{acc} toptan uzaklaştırdı ama <rf> oyunu durdurmadı
 37	0	G	<p1> araya girip şutu kesiyor
 37	0	R	<p1> araya girip şutu kesti
 37	1	G	<p1> şutun önünü kesiyor
@@ -370,6 +702,42 @@
 38	5	R	<p1> kafa vuruşunu blokladı
 38	6	G	Kafa vuruşunu <p1> blokluyor
 38	6	R	Kafa vuruşunu <p1> engelledi
+39	0	G	<p1> topu aşırtarak <p2>{dat} gönderiyor
+39	0	R	<p1> topu aşırtarak <p2>{dat} gönderdi
+39	1	G	<p1> aşırtma bir pasla <p2>{acc} bulmaya çalışıyor
+39	1	R	<p1> aşırtma bir pasla <p2>{acc} bulmaya çalıştı
+39	2	G	<p1> topu aşırtarak <p2>{acc} arıyor
+39	2	R	<p1> topu aşırtarak <p2>{acc} aradı
+39	3	G	<p1> topu havadan ileri gönderiyor|<p2> topu almaya çalışıyor
+39	3	R	<p1> topu havadan ileri gönderdi, <p2> topu almaya çalıştı
+39	4	G	<p1> topu aşırtarak <p2>{dat} ara pas veriyor
+39	4	R	<p1> topu aşırtarak <p2>{dat} ara pas verdi
+39	5	G	<p1> topu havadan <p2>{dat} gönderiyor
+39	5	R	<p1> topu havadan <p2>{dat} gönderdi
+39	6	G	<p1> topu hafif bir dokunuşla <p2>{dat} aktarıyor
+39	6	R	<p1> topu hafif bir dokunuşla <p2>{dat} aktardı
+39	7	G	<p1> topu aşırtarak <p2>{dat} veriyor
+39	7	R	<p1> topu aşırtarak <p2>{dat} verdi
+40	0	G	<p1> ortayı yapıyor
+40	0	R	<p1> orta yaptı
+40	1	G	<p1> topu içeri göndermeye çalışıyor
+40	1	R	<p1> topu içeri göndermeye çalıştı
+40	2	G	<p1> topu ceza sahasına göndermek için elinden geleni yapıyor
+40	2	R	<p1> topu ceza sahasına göndermek için elinden geleni yaptı
+40	3	G	<p1> orta açmaya çalışıyor
+40	3	R	<p1> orta açmaya çalıştı
+40	4	G	<p1> topu havadan ceza sahasına bırakıyor
+40	4	R	<p1> topu havadan ceza sahasına bıraktı
+40	5	G	<p1> topu içeriye yolluyor
+40	5	R	<p1> topu içeriye yolladı
+40	6	G	<p1> ceza sahasına orta yapıyor
+40	6	R	<p1> ceza sahasına orta yaptı
+40	7	G	<p1> iyi ayarlanmış bir top kaldırıyor
+40	7	R	<p1> iyi ayarlanmış bir top kaldırdı
+40	8	G	<p1> topu ortalıyor
+40	8	R	<p1> topu ortaladı
+40	9	G	<p1> topu içeri çeviriyor
+40	9	R	<p1> topu içeri çevirdi
 41	0	G	<p1> yerden bir pasla <p2>{acc} buluyor
 41	0	R	<p1>, <p2>{dat} pas verdi
 41	1	G	Ayağa bir pas...|<p1>, <p2>{acc} bulmaya çalışıyor
@@ -421,6 +789,29 @@
 43	7	G	<p1>, <p2>{dat} uzun bir top gönderiyor
 43	7	R	<p1> topu uzun bir vuruşla <p2>{dat} gönderdi
 43	8	G	<p1>, <p2>{dat} havadan pas veriyor
+43	8	R	<p1> havadan <p2>{dat} pas verdi
+44	0	G	<p1> topu <p2>{gen} önüne bırakıyor
+44	0	R	<p1> topu <p2>{gen} önüne bıraktı
+44	1	G	<p1> pasını <p2>{gen} önüne atmaya çalışıyor
+44	1	R	<p1> pasını <p2>{gen} önüne atmaya çalıştı
+44	2	G	<p1> topu <p2>{gen} önüne atmak istiyor
+44	2	R	<p1> topu <p2>{gen} önüne atmak istedi
+44	3	G	<p1> boşluğu görüyor|<p2>{dat} ara pası veriyor
+44	3	R	<p1> boşluğu gördü ve <p2>{dat} ara pası verdi
+44	4	G	<p1> topu aradan <p2>{dat} uzatıyor
+44	4	R	<p1> topu aradan <p2>{dat} uzattı
+44	5	G	<p1> savunmayı yaracak pası arıyor|<p2> topa doğru koşuyor
+44	5	R	<p1> savunmayı yaran bir pasla <p2>{acc} aradı
+44	6	G	<p1> yerden araya pas atıyor|<p2> topa yetişmeye çalışıyor...
+44	6	R	<p1> yerden ara pasıyla <p2>{acc} buldu
+44	7	G	<p1> yerden sert bir ara pası atıyor|<p2> topa hamle ediyor...
+44	7	R	<p1> yerden <p2>{dat} sert bir ara pası gönderdi
+44	8	G	<p1> yerden ara pası atıyor|<p2> topa ulaşmak istiyor...
+44	8	R	<p1> yerden <p2>{dat} ara pası verdi
+44	9	G	<p1> topu ileri oynuyor|<p2> topa doğru depar atıyor
+44	9	R	<p1> topu koşu yapan <p2>{gen} önüne oynadı
+44	10	G	<p1> ara pasıyla <p2>{acc} buluyor
+44	10	R	<p1> ara pasıyla <p2>{acc} buldu
 45	0	G	<p1> kafayla topu <p2>{dat} aktarıyor
 45	0	R	<p1> topu kafa vuruşuyla <p2>{dat} aktardı
 45	1	G	<p1> kafayla topu <p2>{dat} uzatıyor
@@ -495,6 +886,16 @@
 48	9	R	<p1> topu savuşturdu
 48	10	G	<p1> topu güçlükle uzaklaştırıyor
 48	10	R	<p1> topu güçlükle uzaklaştırdı
+49	0	G	<p1>{gen} kafa vuruşu
+49	0	R	<p1> kafayla vurdu
+49	1	G	<p1> topu kafayla uzatıyor
+49	1	R	<p1> topu kafayla uzattı
+49	2	G	<p1> topu kafayla ileri aktarıyor
+49	2	R	<p1> topu kafayla ileri aktardı
+49	3	G	<p1> kafayla topa dokunuyor
+49	3	R	<p1> kafayla topa dokundu
+49	4	G	<p1> topu kafayla ileri yolluyor
+49	4	R	<p1> topu kafayla ileri yolladı
 50	0	G	<p1> pas veriyor
 50	0	R	<p1> pas verdi
 50	1	G	<p1>{gen} pası
@@ -511,6 +912,30 @@
 51	1	R	<p1> topu ortaya çevirdi
 52	0	G	<t> başlama vuruşunu yapıyor
 52	0	R	Başlama vuruşunu <t> yaptı
+53	0	G	Korner var
+53	0	R	Korner
+53	1	G	Bu bir korner
+53	1	R	Korner
+53	2	G	Korner
+53	2	R	Korner
+53	3	G	Korner olacak
+53	3	R	Korner
+53	4	G	<t> korner kazanıyor
+53	4	R	<t> lehine korner
+54	0	G	Taç atışı
+54	0	R	Taç
+54	1	G	Taç oldu
+54	1	R	Taç
+54	2	G	Top oyun alanını terk ediyor, taç
+54	2	R	Top oyun alanını terk etti, taç oldu
+54	3	G	Top dışarı çıktı, taç
+54	3	R	Top dışarı çıktı, taç oldu
+54	4	G	Top çizgiyi geçiyor, taç
+54	4	R	Top çizgiyi geçti, taç oldu
+54	5	G	Top taça çıktı
+54	5	R	Top taça çıktı
+54	6	G	Top oyun alanının dışına çıktı...|Taç
+54	6	R	Top oyun alanı dışına çıktı, taç oldu
 55	0	G	Kale vuruşu
 55	0	R	Kale vuruşu
 55	1	G	Aut, kale vuruşu
@@ -557,6 +982,22 @@
 57	6	R	<Rf>, <t> lehine serbest vuruş verdi
 57	7	G	Serbest vuruş
 57	7	R	<t> lehine serbest vuruş
+58	0	G	Penaltı var !!!
+58	0	R	<Rf> penaltı verdi
+58	1	G	Penaltı kararı verildi !!!
+58	1	R	Penaltı kararı verildi
+58	2	G	<Rf> penaltıyı veriyor !!!
+58	2	R	Penaltı verildi
+58	3	G	Penaltı vuruşu !!!
+58	3	R	Penaltı vuruşu
+58	4	G	<Rf> beyaz noktayı gösteriyor !!!
+58	4	R	<Rf> penaltı için beyaz noktayı gösterdi
+58	5	G	<Rf> yardımcı hakeme bakıyor...|Ve penaltıyı veriyor !!!
+58	5	R	<Rf> yardımcı hakeme baktı ve penaltı verdi
+58	6	G	Penaltı !!!
+58	6	R	Penaltı vuruşu
+58	7	G	Hakem penaltı kararını verdi !!!
+58	7	R	<Rf> penaltı kararı verdi
 59	0	G	<p1> tacı kullanıyor
 59	0	R	<p1> tacı kullandı
 59	1	G	<p1> taç atışı için çizgiye geçiyor
@@ -597,6 +1038,88 @@
 61	8	R	<p1> serbest vuruşu kullandı
 61	9	G	Vuruşu <p1> yapacak
 61	9	R	Serbest vuruşu <p1> kullandı
+62	0	G	Kale vuruşunu <p1> kullanıyor
+62	0	R	Kale vuruşunu <p1> kullandı
+62	1	G	<p1> kale vuruşunu kullanıyor
+62	1	R	<p1> kale vuruşunu kullandı
+62	2	G	Kale vuruşunu <p1> yapıyor
+62	2	R	Kale vuruşunu <p1> yaptı
+62	3	G	<p1> kale vuruşuyla topu ileri gönderiyor
+62	3	R	<p1> kale vuruşuyla topu ileri gönderdi
+62	4	G	<p1> kale vuruşunu çabuk kullanıyor
+62	4	R	Kale vuruşunu <p1> çabuk kullandı
+62	5	G	<p1> oyunu kale vuruşuyla yeniden başlatıyor
+62	5	R	<p1> oyunu kale vuruşuyla yeniden başlattı
+62	6	G	<p1> kale vuruşunu hızla kullanıyor
+62	6	R	Kale vuruşunu <p1> hızla kullandı
+62	7	G	<p1> topu yeniden oyuna sokuyor ve ileri yolluyor
+62	7	R	<p1> kale vuruşuyla oyunu yeniden başlattı
+63	0	G	Penaltıda <p1>...
+63	0	R	Penaltıyı <p1> kullandı
+63	1	G	Penaltıyı <p1> kullanacak...
+63	1	R	<p1> penaltıyı kullandı
+63	2	G	Penaltı noktasına <p1> geliyor...
+63	2	R	<p1> penaltıyı kullanmak için topun başına geçti
+63	3	G	Beyaz noktadan gol fırsatı <p1>{loc}...
+63	3	R	<p1> beyaz noktadan gol fırsatı yakaladı
+63	4	G	<p1> topun başında...
+63	4	R	<p1> topun başına geçti ve penaltıyı vurdu...
+63	5	G	<p1> kendinden emin, topun başında...
+63	5	R	<p1> topun başına kendinden emin geçti
+63	6	G	<p1> vuruşu kullanmak için topa koşuyor...
+63	6	R	<p1> vuruşu kullanmak için topa koştu
+63	7	G	<p1> topa doğru koşuyor...
+63	7	R	<p1> vuruşu yapmak için topa koştu
+63	8	G	<p1> topu penaltı noktasına koyuyor...
+63	8	R	<p1> topu penaltı noktasına koydu
+63	9	G	<p1> penaltıyı vurmak için topa koşuyor...
+63	9	R	<p1> penaltıyı vurmak için topa koştu
+63	10	G	<p1> topa doğru koşmaya başlıyor...
+63	10	R	<p1> topa doğru koşmaya başladı
+64	0	G	Kornerde <p1>
+64	0	R	Korneri <p1> kullandı
+64	1	G	<p1> korneri kullanmak için köşeye gidiyor
+64	1	R	<p1> köşeye gitti ve korneri kullandı
+64	2	G	Korneri <p1> kullanacak
+64	2	R	Korner vuruşunu <p1> yaptı
+64	3	G	<p1> kornerden topu ceza sahasına havalandırıyor
+64	3	R	<p1> kornerden topu ceza sahasına havalandırdı
+64	4	G	<p1> topu yumuşak bir vuruşla ceza sahasına bırakıyor
+64	4	R	<p1> topu yumuşak bir vuruşla ceza sahasına bıraktı
+64	5	G	<p1> kornerde topu falsoyla ceza sahasına çeviriyor
+64	5	R	<p1> kornerde topu falsoyla ceza sahasına çevirdi
+64	6	G	<p1> kornerden sert bir orta yapıyor
+64	6	R	<p1> kornerden sert bir orta yaptı
+64	7	G	<p1> topun başında...|Ve kornerden topu yumuşakça içeri bırakıyor
+64	7	R	<p1> topun başına geçti ve kornerden topu yumuşakça içeri bıraktı
+64	8	G	<p1> korneri arka direğe gönderiyor
+64	8	R	<p1> korneri arka direğe gönderdi
+64	9	G	<p1> ön direği hedefleyen bir korner kullanıyor
+64	9	R	<p1> ön direği hedefleyen bir korner kullandı
+64	10	G	<p1> korner için topun başına koşuyor
+64	10	R	<p1> korneri kullanmak için topa koştu
+64	11	G	<p1> kornerde kaleye doğru falsolu bir top deniyor
+64	11	R	<p1> kornerde kaleye doğru falsolu bir top denedi
+64	12	G	<p1> kornerde kaleden dışarı doğru falsolu bir top deniyor
+64	12	R	<p1> topa koştu ve kornerden dışarı doğru falsolu bir top denedi
+64	13	G	<p1> havada asılı kalacak bir top göndermeye çalışıyor
+64	13	R	<p1> kornerden havada asılı kalacak bir top göndermeye çalıştı
+65	0	G	<p1> garip bir şut çekiyor!
+65	0	R	<p1> garip bir şut çekti
+65	1	G	<p1> tuhaf bir vuruş yapıyor!
+65	1	R	<p1> tuhaf bir vuruş yaptı
+65	2	G	<p1> kaleye zayıf bir şut gönderiyor!
+65	2	R	<p1> kaleye zayıf bir şut gönderdi
+65	3	G	<p1> kaleye şut atıyor!
+65	3	R	<p1> kaleye şut attı
+65	4	G	<p1> şutunu çekiyor!
+65	4	R	<p1> kaleye şut çekti
+65	5	G	<p1> bekletmeden vuruyor!
+65	5	R	<p1> bekletmeden vurdu!
+65	6	G	<p1> şut denemesi yapıyor!
+65	6	R	<p1> şut çekti
+65	7	G	Şut <p1>{abl}!
+65	7	R	Şut <p1>{abl} geldi
 66	0	G	Top sekip dışarı gidiyor...
 66	0	R	Top sekerek dışarı gitti
 66	1	G	Ama top sekiyor ve çerçeveyi bulmuyor
@@ -605,6 +1128,26 @@
 66	2	R	Şut sekti ve kıl payı auta çıktı
 66	3	G	Ama top sekip tribüne gidiyor
 66	3	R	Şut sekip tribüne gitti
+67	0	G	Top sekip dışarı gidiyor...
+67	0	R	Top sekerek dışarı gitti
+67	1	G	Kalenin yanından dışarı
+67	1	R	Top sekip kalenin yanından dışarı gitti
+67	2	G	Top yan ağlarda
+67	2	R	Top yan ağlara gitti
+67	3	G	Sanki top birine çarpıp sekti
+67	3	R	Top dışarı giderken birine çarpıp sekmiş gibi göründü
+68	0	G	<p1> şutu sektiriyor
+68	0	R	<p1> şutu sektirdi
+68	1	G	Şut <p1>{dat} çarpıp sekiyor
+68	1	R	Şut, <p1>{dat} çarpıp sekmiş gibi göründü
+68	2	G	Top <p1>{dat} çarpıp dönüyor
+68	2	R	Top <p1>{dat} çarpıp döndü
+68	3	G	Top <p1>{dat} çarpıyor
+68	3	R	Top <p1>{dat} çarptı
+68	4	G	Şut <p1>{dat} çarpıyor
+68	4	R	Şut <p1>{dat} çarptı
+68	5	G	Şut <p1>{abl} sekiyor
+68	5	R	Şut <p1>{abl} sekti
 69	0	G	<p1> kafa vuruşunun yönünü değiştiriyor
 69	0	R	<p1> kafa vuruşunun yönünü değiştirdi
 69	1	G	Kafa vuruşu <p1>{dat} çarparak sekiyor
@@ -639,6 +1182,28 @@
 70	9	R	<p1> yerden vurmayı denedi
 71	0	G	<p1> sol ayağıyla yerden sert vuruyor!
 71	0	R	<p1> sol ayağıyla yerden sert bir şut denedi
+71	1	G	<p1> sol ayağıyla kaleye yerden sert bir şut çekiyor!
+71	1	R	<p1> sol ayağıyla kaleye sert ve yerden bir şut çekti
+71	2	G	<p1> yerden şutunu çekiyor!!
+71	2	R	<p1> yerden bir şut çekti
+71	3	G	<p1> sol ayağıyla vuruyor!!
+71	3	R	<p1> sol ayağıyla vurdu
+71	4	G	<p1> sol ayağıyla büyük bir fırsat yakalıyor!
+71	4	R	<p1> sol ayağıyla büyük bir fırsat yakaladı
+71	5	G	<p1> sol ayağıyla yerden füze gibi vuruyor!
+71	5	R	<p1> sol ayağıyla yerden füze gibi vurdu
+71	6	G	<p1> sol ayağıyla yerden çok sert vuruyor!!
+71	6	R	<p1> sol ayağıyla yerden çok sert vurdu
+71	7	G	Sol ayakla, <p1> yerden sert vuruyor!!
+71	7	R	<p1> sol ayağıyla yerden sert vurdu
+71	8	G	Sol ayağına geldi...|<p1> bekletmeden yerden sert vuruyor!!
+71	8	R	<p1> sol ayağıyla bekletmeden yerden sert vurdu
+71	9	G	<p1> sol ayağıyla bekletmeden sert vuruyor!!
+71	9	R	<p1> sol ayağıyla bekletmeden sert vurdu
+71	10	G	<p1> sol ayağıyla yerden sert vurmaya çalışıyor!!
+71	10	R	<p1> sol ayağıyla yerden vurmaya çalıştı
+71	11	G	<p1> kaleye yerden sert bir şut çekiyor!!
+71	11	R	<p1> sol ayağıyla yerden vurmaya çalıştı
 72	0	G	<p1>{abl} sağ ayakla yerden sert bir şut!
 72	0	R	<p1> sağ ayağıyla yerden sert bir şut denedi
 72	1	G	<p1> sağ ayağıyla kaleye yerden sert bir şut çıkarıyor!
@@ -681,6 +1246,46 @@
 73	7	R	<p1> topu kalecinin üzerinden aşırtmak istedi
 73	8	G	<p1> ufak bir dokunuşla topu kalecinin üstünden aşırtmayı deniyor!!
 73	8	R	<p1> ufak bir dokunuşla topu kalecinin üstünden aşırtmayı denedi
+74	0	G	<p1>, <p2>{gen} üzerinden aşırtmayı deniyor!
+74	0	R	<p1>, <p2>{gen} üzerinden aşırtmayı denedi
+74	1	G	<p1>, <p2>{gen} kalesinden çıktığını görüyor|Topu kaleye doğru aşırtıyor!
+74	1	R	<p1>, <p2>{gen} kalesinden çıktığını gördü ve topu kaleye doğru aşırttı
+74	2	G	<p1> topu <p2>{gen} üzerinden havalandırmaya çalışıyor!
+74	2	R	<p1> topu <p2>{gen} üzerinden havalandırmaya çalıştı
+74	3	G	<p1> topu <p2>{gen} üzerinden aşırtmak istiyor!
+74	3	R	<p1> topu <p2>{gen} üzerinden aşırtmak istedi
+74	4	G	<p1> topu <p2>{gen} üzerinden süzdürmeye çalışıyor!!
+74	4	R	<p1> topu <p2>{gen} üzerinden süzdürmeye çalıştı
+74	5	G	<p1> topu kaleci <p2>{gen} üzerinden yumuşakça aşırtmak istiyor!
+74	5	R	<p1> topu kaleci <p2>{gen} üzerinden yumuşakça aşırtmak istedi
+74	6	G	<p1>, kalesinden çıkan <p2>{acc} avlamaya çalışıyor!
+74	6	R	<p1>, kalesinden çıkan <p2>{acc} avlamaya çalıştı
+75	0	G	<p1> aşırtma deniyor!
+75	0	R	<p1> aşırtma denedi
+75	1	G	<p1> kurnaz bir aşırtma deniyor!
+75	1	R	<p1> kurnaz bir aşırtma denedi
+75	2	G	<p1> aşırtıyor...
+75	2	R	<p1> aşırtma yapmaya çalıştı
+75	3	G	<p1> köşesini seçip aşırtmayı deniyor!
+75	3	R	<p1> köşesini seçip aşırtmayı denedi
+75	4	G	<p1> aşırtmaya yöneliyor!
+75	4	R	<p1> aşırtmaya yöneldi
+75	5	G	<p1> topu kaleye aşırtmaya çalışıyor!
+75	5	R	<p1> topu kaleye aşırtmaya çalıştı
+75	6	G	<p1>{gen} aşırtması kaleye gidiyor!!
+75	6	R	<p1>{gen} aşırtması kaleye yöneldi
+75	7	G	<p1> topu kaleye aşırtmak istiyor!!
+75	7	R	<p1> topu kaleye aşırtmak istedi
+75	8	G	<p1> aşırtmayla şansını deniyor!!
+75	8	R	<p1> aşırtmayla şansını denedi
+75	9	G	<p1> aşırtma peşinde!!
+75	9	R	<p1> aşırtma yapmak istedi
+75	10	G	<p1> aşırtacak!!
+75	10	R	<p1> aşırtmaya hazırlandı
+75	11	G	<p1> kaleciyi aşırtmayla geçmeye bakıyor!!
+75	11	R	<p1> kaleciyi aşırtmayla geçmeye çalıştı
+75	12	G	<p1> topu kalecinin üzerinden aşırtmaya çalışıyor!!
+75	12	R	<p1> topu kalecinin üzerinden aşırtmaya çalıştı
 76	0	G	<p1>, <p2>{acc} lobla geçmeye çalışıyor!
 76	0	R	<p1>, <p2>{acc} lobla geçmeye çalıştı
 76	1	G	<p1> topu <p2>{gen} üzerinden aşırtmak istiyor!
@@ -699,6 +1304,22 @@
 76	7	R	<p1>, kalesini terk eden <p2>{acc} geçmeye çalıştı
 76	8	G	<p1>, <p2>{acc} kalesinden açık yakalamaya çalışıyor !
 76	8	R	<p1>, <p2>{acc} kalesinden açık yakalamaya çalıştı
+77	0	G	<p1> falsolu bir şut!
+77	0	R	<p1> falsolu bir şut denedi
+77	1	G	<p1> o şuta güzel falso verdi!
+77	1	R	<p1> şutuna falso verdi
+77	2	G	<p1> ayağının dışıyla sert vuruyor!
+77	2	R	<p1> ayağının dışıyla sert vurdu
+77	3	G	<p1> kaleye son anda düşen sert bir şut çekiyor!
+77	3	R	<p1> kaleye son anda düşen sert bir şut çekti
+77	4	G	<p1> topu falsoyla kaleye gönderiyor!
+77	4	R	<p1> topu falsoyla kaleye gönderdi
+77	5	G	<p1> kaleye falsolu bir vuruş yapıyor!
+77	5	R	<p1> kaleye falsolu bir şut gönderdi
+77	6	G	<p1> kavisli bir şut atıyor!
+77	6	R	<p1>{gen} kavisli şutu
+77	7	G	<p1> falsolu bir şut deniyor!
+77	7	R	<p1> falsolu bir şut denedi!
 78	0	G	<p1> şansını deniyor!
 78	0	R	<p1> şansını denedi
 78	1	G	<p1> uzaktan şansını zorluyor!
@@ -711,6 +1332,24 @@
 78	4	R	<p1> kaleye bir şutla şansını denedi
 78	5	G	<p1> kaleyi deniyor!
 78	5	R	<p1> kaleyi denedi
+79	0	G	<p1> sol ayağıyla vuruyor!
+79	0	R	<p1> sol ayağıyla vurdu
+79	1	G	<p1> sol ayakla kaleye doğru vuruyor!
+79	1	R	<p1> sol ayakla kaleye doğru vurdu
+79	2	G	Sol ayağıyla <p1> topu kaleye gönderiyor!
+79	2	R	<p1> sol ayağıyla kaleye şut çekti
+79	3	G	<p1> sol ayağıyla kaleye sert vuruyor!!
+79	3	R	<p1> sol ayağıyla kaleye sert vurdu
+79	4	G	<p1> sol ayağıyla şansını deniyor!
+79	4	R	<p1> sol ayağıyla şansını denedi
+79	5	G	Sol ayağıyla <p1> şansını deniyor !
+79	5	R	<p1> şansını sol ayağıyla denedi
+79	6	G	<p1> sol ayağıyla umutla bir şut çekiyor!
+79	6	R	<p1> sol ayağıyla umutla bir şut çekti
+79	7	G	<p1> sol ayağıyla şansına kaleye bir şut çekiyor!
+79	7	R	<p1> sol ayağıyla şansına kaleye bir şut çekti
+79	8	G	<p1> sol ayağıyla bir vuruş deniyor!
+79	8	R	<p1> sol ayağıyla kaleyi denedi
 80	0	G	<p1> sağ ayağıyla vuruyor!
 80	0	R	<p1> sağ ayağıyla vurdu
 80	1	G	<p1> sağ ayağıyla şutunu çekiyor!
@@ -745,7 +1384,7 @@
 81	5	R	<p1> kaleye sırtı dönüktü ama rövaşatayla şut çekti
 81	6	G	<p1>{abl} göz alıcı bir rövaşata!!
 81	6	R	<p1>{abl} göz alıcı bir rövaşata
-82	0	G	<p1> kafayı vuruyor!
+82	0	G	<p1> kafayla vuruyor!
 82	0	R	<p1> topa kafa vurdu
 82	1	G	<p1> kafayla kaleye yönlendiriyor!
 82	1	R	<p1> topu kafayla kaleye yönlendirdi
@@ -753,7 +1392,7 @@
 82	2	R	<p1> kafa vuruşu yaptı
 82	3	G	Top <p1>{gen} kafasında!!
 82	3	R	Topa <p1>{gen} kafası değdi
-82	4	G	<p1> yükseliyor ve kaleye kafayı vuruyor!
+82	4	G	<p1> yükseliyor ve kaleye kafayla vuruyor!
 82	4	R	<p1> yükseldi ve kaleye kafa vurdu
 82	5	G	<p1> kaleye sert bir kafa vuruşu yapıyor!
 82	5	R	<p1> kaleye sert bir kafa vuruşu yaptı
@@ -791,6 +1430,18 @@
 86	3	R	<p1> top yerden sekerken şutunu çekti
 86	4	G	<p1> yarım voleyle sert bir şut çıkarıyor!
 86	4	R	<p1> yarım voleyle sert bir şut çıkardı
+87	0	G	<p1> sol ayağıyla yarım vole!
+87	0	R	<p1> sol ayağıyla yarım vole vurdu
+87	1	G	Sol ayağıyla|<p1> yarım voleyi vuruyor!
+87	1	R	Sol ayağıyla <p1> yarım vole vurdu
+87	2	G	<p1> topun düşmesini bekliyor|Ve sol ayağıyla vuruyor!!
+87	2	R	<p1> topun düşmesini bekledi ve sol ayağıyla vurdu
+87	3	G	<p1> sol ayağıyla müthiş bir yarım vole!!
+87	3	R	<p1> sol ayağıyla müthiş bir yarım vole vurdu
+87	4	G	<p1> sol ayakla yarım voleden vuruyor!
+87	4	R	<p1> sol ayakla yarım voleden vurdu
+87	5	G	<p1> sol ayağıyla yarım voleyi deniyor!
+87	5	R	<p1> sol ayağıyla yarım voleyi denedi
 88	0	G	<p1> sağ ayağıyla yarım vole!
 88	0	R	<p1> sağ ayağıyla yarım voleden vurdu
 88	1	G	<p1> topa sağ ayağıyla yarım vole vuruyor!
@@ -799,6 +1450,8 @@
 88	2	R	<p1> sağ ayakla yarım voleden şut çekti
 88	3	G	Sağ ayakla <p1> kaleye sert bir yarım vole gönderiyor!
 88	3	R	Sağ ayakla <p1> kaleye sert bir yarım vole gönderdi
+88	4	G	<p1> topun sekmesini bekliyor|Ve sağ ayağıyla yarım voleye vuruyor!!
+88	4	R	<p1> topun sekmesini bekledi ve sağ ayağıyla yarım voleye vurdu
 89	0	G	<p1>{abl} sert bir şut!
 89	0	R	<p1> sert bir şut çekti
 89	1	G	<p1> topa tüm gücüyle vuruyor!
@@ -827,8 +1480,8 @@
 92	0	R	<p1> balıklama bir kafa vuruşu denedi
 92	1	G	<p1> topu balıklama kafayla karşılıyor!
 92	1	R	<p1> topu balıklama kafayla karşıladı
-92	2	G	<p1> balıklama kafayı vuruyor!
-92	2	R	<p1> balıklama kafayı vurdu
+92	2	G	<p1> balıklama kafayla vuruyor!
+92	2	R	<p1> balıklama kafayla vurdu
 92	3	G	<p1>{abl} balıklama kafa!
 92	3	R	<p1>{abl} balıklama kafa vuruşu
 92	4	G	<p1>{abl} sert bir kafa vuruşu!
@@ -860,6 +1513,11 @@
 95	0	G	<d> metreden gelen şut !
 95	0	R	Şut <d> metreden geldi
 95	1	G	Bu şutu <d> metreden çekti !
+95	1	R	<d> metreden kaleye şut çekildi
+95	2	G	Bu şut <d> metreden geldi!
+95	2	R	Bu şut <d> metreden çekildi
+95	3	G	Epey uzaktan vurdu!
+95	3	R	Top epey uzaktan vuruldu
 96	0	G	Tam <d> metreden vurdu !
 96	0	R	Şut tam <d> metreden geldi
 97	0	G	<d> metreden inanılmaz bir şut!
@@ -892,6 +1550,18 @@
 100	2	R	<p2> kalesinden çıkmıştı ve <p1> uzaktan aşırtma denedi
 100	3	G	<p1> kaleye epey uzak...|Ama topu <p2>{gen} üzerinden aşırtmayı deniyor!
 100	3	R	<p1> kaleye epey uzaktı ama topu <p2>{gen} üzerinden aşırtmayı denedi
+101	0	G	<p1>{abl} cesur bir aşırtma denemesi !
+101	0	R	<p1> cesur bir aşırtma denedi
+101	1	G	<p1> uzaktan <p2>{gen} üzerinden aşırtmayı deniyor !
+101	1	R	<p1> uzaktan <p2>{gen} üzerinden aşırtmayı denedi
+101	2	G	Kaleye daha epey uzak...|Ama <p1>, <p2>{gen} üzerinden aşırtmayı deniyor !
+101	2	R	<p1>, kaleye henüz epey uzakken <p2>{gen} üzerinden aşırtmayı denedi
+101	3	G	<p1> uzak mesafeden topu <p2>{gen} üzerinden aşırtmak istiyor !
+101	3	R	<p1> uzak mesafeden topu <p2>{gen} üzerinden aşırtmak istedi
+101	4	G	<p1> kaleye oldukça uzak|Ama topu <p2>{gen} üzerinden aşırtmaya çalışıyor !
+101	4	R	<p1> kaleye uzaktı ama topu <p2>{gen} üzerinden aşırtmaya çalıştı
+101	5	G	<p1> şansını deniyor, <p2>{gen} üzerinden aşırtma !
+101	5	R	<p1> şansını <p2>{gen} üzerinden bir aşırtmayla denedi
 102	0	G	<p1>, <p2>{gen} üzerinden muhteşem bir aşırtma deniyor!
 102	0	R	<p1>, <p2>{gen} üzerinden muhteşem bir aşırtma denedi
 102	1	G	<p1>, <p2>{gen} kafasının üstünden harika bir aşırtma deniyor!
@@ -908,6 +1578,14 @@
 103	2	R	<p1> ceza sahası dışından sert, falsolu bir şut çıkardı
 103	3	G	<p1> uzaktan topu falsoyla ağlara göndermeye çalışıyor!
 103	3	R	<p1> uzaktan topu falsoyla ağlara göndermeye çalıştı
+104	0	G	<p1> uzaktan şansını deniyor!
+104	0	R	<p1> uzaktan şansını denedi
+104	1	G	<p1> uzak mesafeden vuruyor!
+104	1	R	<p1> topa uzak mesafeden vurdu
+104	2	G	<p1> uzaktan umutla şut çekiyor
+104	2	R	<p1> uzaktan umutla şut çekti
+104	3	G	<p1> uzaktan bir şut sallıyor!
+104	3	R	<p1> uzaktan bir şut salladı
 105	0	G	<p1> iddialı bir röveşataya kalkışıyor!
 105	0	R	<p1> iddialı bir röveşata denedi
 105	1	G	<p1>{gen} sırtı kaleye dönük|Cesur bir röveşata deniyor!
@@ -920,9 +1598,9 @@
 106	0	R	<p1> aşırtma bir kafa vuruşu denedi
 106	1	G	<p1> yükseliyor ve aşırtma bir kafa vuruşu yapıyor!
 106	1	R	<p1> yükseldi ve aşırtma bir kafa vuruşu yaptı
-106	2	G	<p1> iyi yükseliyor, uzaktan kafayı vuruyor!
-106	2	R	<p1> iyi yükseldi ve uzaktan kafayı vurdu
-106	3	G	<p1> ceza sahası dışından kaleye kafayı vuruyor!
+106	2	G	<p1> iyi yükseliyor, uzaktan kafayla vuruyor!
+106	2	R	<p1> iyi yükseldi ve uzaktan kafayla vurdu
+106	3	G	<p1> ceza sahası dışından kaleye kafayla vuruyor!
 106	3	R	<p1> ceza sahası dışından kaleye kafa vurdu
 107	0	G	<p1>{gen} uzaktan vole vuruşu!
 107	0	R	<p1>{gen} uzaktan vole vuruşu
@@ -940,10 +1618,24 @@
 108	2	R	<p1> yarım voleyle sert bir şut çıkardı
 108	3	G	Yarım vole, <p1> vuruyor!
 108	3	R	<p1> topa yarım voleyle vurdu
+109	0	G	<p1> uzaktan çok sert vuruyor!
+109	0	R	<p1> uzaktan çok sert bir şut çekti
+109	1	G	<p1> kaleye doğru bombayı patlatıyor!
+109	1	R	<p1> uzaktan kaleye doğru bombayı patlattı
+109	2	G	<p1> uzaktan deniyor!!!
+109	2	R	<p1> uzaktan şansını denedi
+109	3	G	<p1> uzaktan vuruyor...
+109	3	R	<p1> uzaktan şut çekti
+109	4	G	<p1> doksanı hedefliyor!
+109	4	R	<p1> uzaktan topu sertçe doksana doğru gönderdi
+109	5	G	<p1> füze gibi bir şut çekiyor!!
+109	5	R	<p1> uzaktan füze gibi bir şut çekti!
+109	6	G	<p1> muhteşem bir şut deniyor!!
+109	6	R	<p1> uzaktan golü aradı!
 110	0	G	<p1>{abl} çok uzaktan balıklama bir kafa vuruşu!!
 110	0	R	<p1> çok uzaktan balıklama bir kafa vuruşu yaptı
-110	1	G	<p1> hızla geliyor ve balıklama kafayı vuruyor!!
-110	1	R	<p1> balıklama kafayı vurdu
+110	1	G	<p1> koşuyor ve balıklama kafayla vuruyor!!
+110	1	R	<p1> balıklama kafayla vurdu
 111	0	G	<p1> serbest vuruşu kullanıyor...
 111	0	R	<p1> serbest vuruşu kullandı
 111	1	G	<p1> topun başına geçiyor ve serbest vuruşu kullanıyor...
@@ -1000,6 +1692,14 @@
 116	2	R	Açı dardı ama <p1>, <p2>{gen} üstünden aşırtmak istedi
 116	3	G	<p1>, <p2>{gen} üstünden uzak direğe aşırtmaya çalışıyor
 116	3	R	<p1>, <p2>{gen} üstünden uzak direğe aşırtmaya çalıştı
+117	0	G	<p1> açılı yerden falsolu bir şut çekiyor!
+117	0	R	<p1> açılı yerden falsolu bir şut çekti
+117	1	G	Açı dar ama <p1> falsolu bir şut çıkarmayı başarıyor!
+117	1	R	Dar açıdan <p1> falsolu bir şut çıkarmayı başardı
+117	2	G	Kanattan|<p1> kaleye falsolu bir şut gönderiyor
+117	2	R	Kanattan <p1> kaleye falsolu bir şut gönderdi
+117	3	G	<p1> dar açıdan falsolu bir şut deniyor!
+117	3	R	<p1> dar açıdan falsolu bir şut denedi
 118	0	G	<p1> dar açıdan şut çekmeye çalışıyor!
 118	0	R	<p1> dar açıdan şut çekmeye çalıştı
 118	1	G	Dar açıdan|<p1>{gen} biraz da umutla çektiği bir şut!
@@ -1016,12 +1716,20 @@
 119	2	R	<p1> dar açıya rağmen röveşatayla kaleyi yokladı
 120	0	G	<p1> kafayla topu kale önüne çeviriyor!
 120	0	R	<p1> kafayla topu kale önüne çevirdi
-120	1	G	<p1> topa kafayı vuruyor ve kale ağzına gönderiyor!
-120	1	R	<p1> topa kafayı vurdu ve kale ağzına gönderdi
+120	1	G	<p1> topa kafayla vuruyor ve kale ağzına gönderiyor!
+120	1	R	<p1> topa kafayla vurdu ve kale ağzına gönderdi
 120	2	G	<p1> kafayla topu tehlikeli bölgeye indiriyor!
 120	2	R	<p1> kafayla topu tehlikeli bölgeye indirdi!
 120	3	G	<p1> sert bir kafa vuruşuyla topu kaleye yöneltiyor
 120	3	R	<p1> sert bir kafa vuruşuyla topu kaleye yöneltti
+121	0	G	<p1> dar açıdan vole deniyor!
+121	0	R	<p1> dar açıdan vole denedi
+121	1	G	Açı çok dar ama <p1> yine de voleyi deniyor!
+121	1	R	Dar açıdan <p1> voleyi denedi
+121	2	G	Çizgiye çok yakın|Ama <p1> voleye vuruyor!
+121	2	R	<p1> kenardan voleyle şut çekti
+121	3	G	Kanattan...|<p1> voleyle topu kaleye çeviriyor!
+121	3	R	Kanattan <p1> voleyle topu kaleye çevirdi
 122	0	G	<p1> dar açıdan yarım vole deniyor!
 122	0	R	<p1> dar açıdan yarım vole denedi
 122	1	G	<p1> topun düşmesini bekliyor...|Ve dar açıdan yarım voleyi patlatıyor!
@@ -1030,6 +1738,16 @@
 122	2	R	<p1> dar açıdan sert bir yarım vole vurdu
 122	3	G	<p1> kanatta, çizgiye yakın...|Ama topa yarım voleyle vuruyor!
 122	3	R	<p1> kanattaydı ve topa yarım voleyle vurdu
+123	0	G	<p1> dar açıdan vuruyor!
+123	0	R	<p1> dar açıdan vurdu
+123	1	G	Açı dar ama <p1> topu sertçe üst köşeye gönderiyor!
+123	1	R	<p1> dar açıdan topu sertçe üst köşeye gönderdi
+123	2	G	<p1> dar açıdan kaleye şutunu çıkarıyor!
+123	2	R	<p1> dar açıdan kaleye şutunu çıkardı
+123	3	G	<p1> üst köşeye sert vuruyor!
+123	3	R	<p1> üst köşeye sert vurdu
+123	4	G	Dar açıdan <p1> topu üst köşeye doğru gönderiyor!
+123	4	R	Dar açıdan <p1> topu üst köşeye doğru gönderdi
 124	0	G	<p1> dar açıdan balıklama kafa vuruşu yapıyor!
 124	0	R	<p1> dar açıdan balıklama kafa vuruşu denedi
 124	1	G	<p1> dar açıdan havalanıp balıklama kafa vuruşu yapıyor!
@@ -1050,6 +1768,14 @@
 125	3	R	<p1> serbest vuruşu plase vurmak istedi
 125	4	G	Açı çok dar...|<p1> serbest vuruşla topu içeri gönderiyor...
 125	4	R	<p1> dar açıdan serbest vuruşla topu içeri gönderdi
+126	0	G	<p1> serbest vuruşu kullanıyor...
+126	0	R	<p1> serbest vuruşu kullandı
+126	1	G	<p1> serbest vuruşu kaleye gönderiyor...
+126	1	R	<p1> serbest vuruşu kaleye gönderdi
+126	2	G	<p1> serbest vuruşta sert vuruyor...
+126	2	R	<p1> serbest vuruşu sert kullandı
+126	3	G	<p1> serbest vuruşta topu havadan gönderiyor...
+126	3	R	<p1> serbest vuruşta topu havadan gönderdi
 127	0	G	Ama <p1> topu kalenin çok dışına gönderiyor!
 127	0	R	Ama <p1> topu kalenin çok dışına gönderdi
 127	1	G	Ancak <p1>{gen} şutu kaleye hiç yaklaşmıyor!
@@ -1122,6 +1848,18 @@
 133	4	R	Ancak şut auta gitti
 133	5	G	Top kalenin arkasındaki tribüne gitti!
 133	5	R	Top yükselip kalenin arkasındaki tribüne gitti
+134	0	G	<p1>{gen} şutu az farkla dışarıda!
+134	0	R	<p1>{gen} şutu az farkla dışarı gitti
+134	1	G	<p1> topu direğin birkaç santim yanından dışarı yolluyor!
+134	1	R	<p1> topu direğin birkaç santim yanından dışarı yolladı
+134	2	G	Çok yaklaştı <p1>!
+134	2	R	<p1> gole çok yaklaştı
+134	3	G	<p1> topu yan ağlara gönderiyor!
+134	3	R	Ama top yan ağlarda kaldı
+134	4	G	<p1> kıl payı ıskalıyor!
+134	4	R	Top kıl payı dışarı gitti
+134	5	G	Santimlerle dışarıda!|<p1> golü kıl payı kaçırıyor!
+134	5	R	Ama vuruşu santimlerle dışarı gitti
 135	0	G	Ama <p1>{gen} vuruşu az farkla üstten dışarıda!
 135	0	R	Ama <p1> topu az farkla üstten dışarı gönderdi
 135	1	G	<p1> çok yaklaştı| Top üst direği yalayıp çıktı!!
@@ -1154,6 +1892,14 @@
 137	3	R	Ama top üst direği yaladı
 137	4	G	Direkten dönüyor...|Ve top üstten auta gidiyor!!
 137	4	R	Top direkten döndü ve üstten auta çıktı
+138	0	G	<p1>{gen} şutu direkten dönüyor!
+138	0	R	<p1>{gen} şutu direkten döndü
+138	1	G	Direk <p1>{dat} geçit vermiyor!
+138	1	R	Direk <p1>{dat} geçit vermedi
+138	2	G	Top direkte !!
+138	2	R	Top direğe çarpıp geri döndü
+138	3	G	Top direğe çarpıyor...|Ve uzaklaşıyor !!
+138	3	R	Top direkten döndü ve uzaklaştı
 139	0	G	<p1>{gen} şutu üst direkte!
 139	0	R	<p1>{gen} şutu üst direkten döndü
 139	1	G	Üst direkten döndü !!
@@ -1162,6 +1908,22 @@
 139	2	R	Ama top üst direkten döndü !
 139	3	G	Top üst direğe çarpıp geri dönüyor !!
 139	3	R	Ama top üst direğe çarpıp geri döndü
+140	0	G	<p1> golü atıyor!!!
+140	0	R	<p1> golü attı!!
+140	1	G	<p1> ağları sarsıyor!!!
+140	1	R	<p1> ağları sarstı!!
+140	2	G	Golü atan <p1>!!!
+140	2	R	<p1> gol attı!!
+140	3	G	Golün sahibi <p1>!!!
+140	3	R	Golün sahibi <p1> oldu!!
+140	4	G	<p1> golü buluyor!!!
+140	4	R	<p1>, <t> adına golü attı!!
+140	5	G	Top ağlarda, <p1> golü atıyor!!!
+140	5	R	<p1> golü buldu!!
+140	6	G	Ve gol! Golü atan <p1>!!!
+140	6	R	<p1> golü kaydetti!!
+140	7	G	Top ağlarla buluştu|Golün sahibi <p1>!
+140	7	R	<p1>, <t> adına gol attı!!
 141	0	G	<p1> kendi kalesine gol atıyor!!!
 141	0	R	<p1> kendi kalesine gol attı!!
 141	1	G	<p1> topu kendi kalesine gönderiyor!!!
@@ -1172,6 +1934,45 @@
 141	3	R	<p1> topu kendi kalesine yolladı!!
 141	4	G	Kendi kalesine gol!!|<p1> için büyük talihsizlik!!
 141	4	R	<p1> topu kendi ağlarına gönderdi!!
+142	0	G	<p1> penaltıyı kaçırıyor!!
+142	0	R	<p1> penaltıyı kaçırdı!!
+143	0	G	<p1> golü atıyor !!!
+143	0	R	<p1> penaltıyı gole çevirdi!!!
+143	1	G	<p1> hata yapmıyor!!!
+143	1	R	<p1> penaltıda hata yapmadı!!!
+143	2	G	<p1> topu ağlara yerleştiriyor!!!
+143	2	R	<p1> topu ağlara yerleştirdi
+143	3	G	<p1> kaleciyi ters köşeye yatırıyor ve gol !!!
+143	3	R	<p1> kaleciyi ters köşeye yatırarak golü attı
+144	0	G	Bu gol <t> için işi bitirir!
+144	0	R	<t> maçı koparır gibi görünen golü attı
+144	1	G	Bu gol herhalde maçı bitirir!!
+144	1	R	<t>{gen} galibiyetini mühürleyecek goldü bu
+144	2	G	Artık kimse <t>{acc} yakalayamaz!
+144	2	R	Artık kimse <t>{acc} yakalayamayacak gibiydi
+145	0	G	Bu kesinlikle galibiyet golü!!!
+145	1	G	Bu gol galibiyeti getirir!!!
+145	2	G	Bu gol işi bitirir herhalde!!
+146	0	G	<t> altın golle kazanıyor!!!
+146	0	R	<t> altın golle kazandı
+147	0	G	<p1> şutu sektiriyor...
+147	0	R	<p1> şutu sektirdi
+147	1	G	Şut <p1>{dat} çarpıp yön değiştiriyor...
+147	1	R	Şut <p1>{dat} çarpıp yön değiştirdi
+147	2	G	<p1> şutun önüne atlıyor...
+147	2	R	<p1> şutun önüne atladı
+147	3	G	Top <p1>{dat} çarpıp sekiyor...
+147	3	R	Şut <p1>{dat} çarptı
+148	0	G	<p1> kafa vuruşuna dokunup topun yönünü değiştiriyor...
+148	0	R	<p1> kafa vuruşunu sektirdi
+148	1	G	Kafa vuruşu <p1>{abl} sekiyor...
+148	1	R	Kafa vuruşu <p1>{abl} sekti
+148	2	G	Kafa vuruşu <p1>{dat} çarpıyor...
+148	2	R	Kafa vuruşu <p1>{dat} çarptı
+148	3	G	Top <p1>{abl} sekiyor...
+148	3	R	Kafa vuruşu <p1>{dat} çarptı
+148	4	G	Kafa vuruşu <p1>{dat} çarpıp yön değiştiriyor...
+148	4	R	Kafa vuruşu <p1>{dat} çarpıp yön değiştirdi
 149	0	G	Bu golle hat-trick yaptı!!!
 149	0	R	Bu, onun hat-trick golüydü
 149	1	G	Ve hat-trick tamam!!!
@@ -1190,6 +1991,12 @@
 150	4	R	<t> beraberlik golünü attı
 150	5	G	<t> skoru eşitliyor !!
 150	5	R	<t> beraberliği yakaladı
+151	0	G	<t> sadece <d> kişiyle beraberliği yakaladı !!
+151	0	R	<t> sadece <d> kişiyle beraberliği yakaladı
+151	1	G	<t> beraberliği yakaladı !!|Sadece <d> kişiyle geri döndüler !!
+151	1	R	<t> sadece <d> kişiyle geri dönüp beraberliği yakaladı
+151	2	G	<d> kişi kalan <t> beraberliği yakaladı !!
+151	2	R	<d> kişi kalan <t> beraberliği yakaladı
 152	0	G	<t> için nefes kesen bir beraberlik golü!!
 152	0	R	<t> son anda nefes kesen bir golle beraberliği yakaladı
 152	1	G	<t> son dakikalarda beraberlik golünü buldu!!
@@ -1204,6 +2011,16 @@
 153	2	R	Eksik oynamasına rağmen <t> skoru eşitledi!!
 153	3	G	<d> kişi kalan <t> dramatik bir beraberlik golü atıyor!!
 153	3	R	<d> kişi kalan <t> dramatik bir beraberlik golü attı!!
+154	0	G	<t> için bir umut ışığı!
+154	0	R	<t> için bir umut ışığı doğdu
+154	1	G	<t> için çok önemli bir gol|Maça geri dönme şansı buluyorlar
+154	1	R	Bu gol <t> takımına maça dönme şansı verdi
+154	2	G	<t> için bir umut ışığı !!
+154	2	R	Bu gol <t> takımına umut verdi
+154	3	G	<t> farkı azalttı!
+154	3	R	<t> farkı azalttı
+154	4	G	<t> yeniden maçın içinde !
+154	4	R	<t> yeniden maçın içine girdi
 155	0	G	Sadece teselli golü olsa gerek...
 155	0	R	Sadece bir teselli golü gibi görünüyordu
 155	1	G	Ama <t> için artık çok geç
@@ -1231,6 +2048,12 @@
 157	6	R	<t> için boşa giden bir fırsat oldu
 157	7	G	<t> için net bir gol pozisyonuydu
 157	7	R	<t> net bir gol pozisyonunu harcadı
+158	0	G	En azından çerçeveyi bulmalıydı
+158	0	R	En azından çerçeveyi bulmalıydı
+158	1	G	Çok kötü bir vuruştu|Bunu ağlara göndermeliydi
+158	1	R	Çok kötü bir vuruştu, bu pozisyonu asla kaçırmamalıydı
+158	2	G	Buna çok hayıflanacak|Çok kolaydı!
+158	2	R	Bu kadar kolay bir pozisyonu kaçırdığı için çok hayıflanmalıydı
 159	0	G	Hat-trick'i burada yapmalıydı
 159	0	R	Bu pozisyonda hat-trick yapması gerekiyordu
 159	1	G	Hat-trick şansı bu pozisyonla gitmiş olabilir
@@ -1243,6 +2066,20 @@
 160	1	R	<p1>, <p2>{gen} kalesinden çıktığını fark etti
 160	2	G	<p1> buradan <p2>{acc} aşırtmayla geçebilir
 160	2	R	<p1>, <p2>{acc} aşırtmayla geçme fırsatı yakaladı
+161	0	G	<p1> yanlış yerdeydi!
+161	0	R	<p1> kötü pozisyonda yakalandı
+161	1	G	<p1> burada hatalıydı|Yanlış yerde duruyordu
+161	1	R	<p1> kötü yer tuttu
+161	2	G	<p1> o pozisyonda iyi yerleşemedi!
+161	2	R	<p1> kötü yerleşti ve hiç şansı yoktu
+161	3	G	<p1> ne topta ne kalede!
+161	3	R	<p1> arada kalakaldı
+161	4	G	<p1> kalesinden çok uzaklaşmıştı!
+161	4	R	<p1> kalesini boş bıraktı
+161	5	G	<p1>{gen} hiç şansı yoktu|Tamamen ters köşede kaldı!
+161	5	R	<p1> ters köşede kaldı ve topu kurtaramadı
+161	6	G	<p1> çizgisinden fazla açılmıştı!
+161	6	R	<p1> çizgisinden fazla açıldı
 162	0	G	<p1> topu tutuyor
 162	0	R	<p1> topu tuttu
 162	1	G	<p1> için kolay bir top
@@ -1263,6 +2100,20 @@
 163	2	R	<p1> topu yumruklayıp uzaklaştırmayı başardı !
 163	3	G	<p1> topu yumruklayıp güvenli bölgeye göndermeyi tercih ediyor !
 163	3	R	<p1> topu yumruklayıp güvenli bölgeye göndermeyi tercih etti !
+164	0	G	<p1> topu kornere çeliyor!
+164	0	R	<p1> topu kornere çeldi!
+164	1	G	<p1> yere yatıp topu kornere çeliyor !
+164	1	R	<p1> yere yatıp topu kornere çeldi
+164	2	G	<p1> topu kornere çelmeyi başarıyor !
+164	2	R	<p1> topu kornere çelmeyi başardı !
+164	3	G	<p1> uzanıp parmak uçlarıyla topu dışarı çeliyor !
+164	3	R	<p1> uzanıp parmak uçlarıyla topu dışarı çeldi
+164	4	G	<p1> soluna uzanıyor...|Ve topu kornere çeliyor !
+164	4	R	<p1> uzanıp parmak uçlarıyla topu dışarı çeldi
+164	5	G	<p1> sağına uzanıyor...|Ve topu kornere çeliyor !
+164	5	R	<p1> uzanıp parmak uçlarıyla topu dışarı çeldi
+164	6	G	<p1> parmak uçlarıyla topu dışarı çeliyor, müthiş kurtarış
+164	6	R	<p1> parmak uçlarıyla güzel bir kurtarış yaptı ve topu dışarı çeldi
 165	0	G	<p1> kurtarıyor ve topu bloke ediyor
 165	0	R	<p1> kurtardı ve topu bloke etti
 165	1	G	<p1> soluna uçuyor...|Ve topu kucaklıyor
@@ -1327,6 +2178,20 @@
 169	3	R	<p1>, <p2>{acc} faulle durdurdu
 169	4	G	<O><p2>{dat} faul!!
 169	4	R	<p2>{dat} faul yapıldı
+170	0	G	<p1>, <p2>{acc} çelme takarak düşürüyor !!
+170	0	R	<p1>, <p2>{dat} çelme taktı
+170	1	G	<O><p2> yerde, <p1> çelme taktı !!
+170	1	R	<p2>, <p1> tarafından çelmeyle düşürüldü
+170	2	G	<p1> ayağını uzatıyor...|Ve <p2>{acc} düşürüyor !!
+170	2	R	<p1> ayağını uzatıp <p2>{acc} düşürdü
+170	3	G	<p1> ayağını uzatıyor...|Ve <p2>{acc} düşürüyor !!
+170	3	R	<p1>, <p2>{acc} yere serdi
+170	4	G	<p1> topa uzanıyor...|Ama <p2>{acc} yere seriyor !!
+170	4	R	<p1>, <p2>{acc} yere serdi
+170	5	G	<p1>{gen} <p2>{dat} taktığı çelmede hakem faul çalıyor !!
+170	5	R	<p1>{gen} <p2>{dat} taktığı çelmede hakem faul çaldı
+170	6	G	<O><p2> yerde...|<p1> çelme taktı !!
+170	6	R	<p2>, <p1> çelme takınca yere düştü
 171	0	G	<p1>, <p2>{acc} tutup durduruyor!!
 171	0	R	<p1>, <p2>{acc} tutup durdurdu
 171	1	G	Faul!|<p1>, <p2>{gen} formasını çekiyor!
@@ -1337,6 +2202,22 @@
 171	3	R	<p1>, <p2>{acc} tuttuğu için cezalandırıldı
 171	4	G	<O><p2> formasından çekiliyor, <p1> bırakmıyor!
 171	4	R	<p2>{gen} forması <p1> tarafından çekildi
+172	0	G	<p1>, <p2>{acc} engelliyor!!
+172	0	R	<p1>, <p2>{acc} engelledi
+172	1	G	<p1> açıkça <p2>{acc} engelliyor!!
+172	1	R	<p1>, <p2> tarafından açıkça engellendi
+172	2	G	<p1> faul yapıyor!|<p2>{acc} engelliyor!!
+172	2	R	<p1> faul yaptı, <p2>{acc} engelledi
+172	3	G	<O><p2> yerde...|<p1> vücuduyla önünü kesti
+172	3	R	<p2>, <p1> vücuduyla önünü kesince yere düştü
+173	0	G	<p1>, <p2>{dat} iki ayakla müdahale ediyor!!
+173	0	R	<p1>, <p2>{dat} iki ayakla girip onu yere serdi
+173	1	G	<p1> tehlikeli giriyor!|<p2>{dat} iki ayakla zamansız bir giriş!!
+173	1	R	<p1>, <p2>{dat} iki ayakla zamansız ve tehlikeli bir şekilde girdi
+173	2	G	<p1>{abl} çok sert bir müdahale!|<p2>{dat} iki ayakla girdi!!
+173	2	R	<p1> çok sert bir müdahale yaptı, <p2>{dat} iki ayakla girdi
+173	3	G	<p1>{abl} tehlikeli bir müdahale...|<p2>{dat} iki ayakla girdi!!
+173	3	R	<p1>, <p2>{dat} tehlikeli bir şekilde iki ayakla müdahale etti
 174	0	G	<p1> kayarak <p2>{dat} müdahale ediyor|Faul kararı
 174	0	R	<p1>, <p2>{dat} kayarak sert girdi!!
 174	1	G	<p1>{abl} kayarak müdahale...|Ama topu değil <p2>{acc} biçiyor!!
@@ -1367,6 +2248,16 @@
 177	2	R	<p2>, <p1>{ins} birlikte yükselirken faule uğradı
 177	3	G	Hakem, <p1>{gen} <p2>{dat} faul yaptığına karar veriyor
 177	3	R	Hava topu mücadelesinde <p2>{gen} <p1>{dat} faul yaptığına karar verildi
+178	0	G	<p1>, <p2>{acc} sert biçimde yere seriyor
+178	0	R	<p1>, <p2>{acc} sert biçimde yere serdi
+178	1	G	<p1> müdahale ediyor...|Ve <p2>{acc} yere deviriyor
+178	1	R	<p1> müdahale etti ve <p2>{acc} yere devirdi
+178	2	G	<O><p2> yerde...|<p1> onu sert bir şekilde yere serdi
+178	2	R	<p2>, <p1>{gen} müdahalesiyle yere düştü
+178	3	G	<p1>, <p2>{acc} arkadan itiyor
+178	3	R	<p1>, <p2>{acc} arkadan itti
+178	4	G	<p1>, <p2>{acc} yere seriyor...|Sert bir müdahaleydi
+178	4	R	<p1> sert bir müdahaleyle <p2>{acc} yere serdi
 179	0	G	<p1>, <p2>{acc} itiyor
 179	0	R	<p1>, <p2>{acc} itti
 179	1	G	<O><p2>{acc} <p1> itiyor
@@ -1409,11 +2300,105 @@
 182	5	R	<Rf> elini cebine götürdü ve <p1>{dat} kırmızı kart gösterdi
 182	6	G	<R><Rf> kırmızı kartı çıkarıyor!|<R><p1> taktik faul nedeniyle oyundan atılıyor!
 182	6	R	<p1> taktik faul nedeniyle oyundan atıldı
+183	0	G	<Y><p1> ikinci sarı kartını görüyor!!|<R><p1> oyundan atılıyor!!
+183	0	R	<p1> ikinci sarı kartı gördü ve oyundan atıldı!!
+183	1	G	<Y>Bu <p1>{gen} ikinci sarı kartı!!|<R>Oyun onun için bitti!!
+183	1	R	<p1> ikinci sarı kartı gördü!!
+183	2	G	<Y><p1> ikinci sarı kartını görüyor!!|<R>Erkenden soyunma odasının yolunu tutuyor!!
+183	2	R	<p1> ikinci sarı kartı gördü ve soyunma odasının yolunu erkenden tuttu
+183	3	G	<Y><p1> ikinci sarı kartını görüyor!!|<R><p1> için kırmızı kart
+183	3	R	<p1> ikinci sarı kartı gördü ve oyundan atıldı!!
+183	4	G	<Y>Bu <p1>{gen} ikinci sarı kartı!!|<R>Oyundan atılıyor!!
+183	4	R	<p1> ikinci sarı kartı gördü!!
+183	5	G	<Y><Rf>, <p1>{dat} ikinci sarı kartını gösteriyor!!|<R><p1> oyundan atılıyor!!
+183	5	R	<Rf>, <p1>{dat} ikinci sarı kartını gösterdi ve oyundan attı!
+183	6	G	<Y>Ve ikinci sarı kartını gösteriyor!|<R>Bu kırmızı kart demek!!
+183	6	R	<Rf>, <p1>{acc} yanına çağırdı ve ikinci sarı kartını gösterdi|<p1> iki sarı kartla oyundan atıldı!
+183	7	G	<Rf> elini cebine götürüyor|<Y>Ve ikinci sarı kartını gösteriyor!!|<R><p1> için maç erken bitti!!
+183	7	R	<Rf>, <p1>{acc} yanına çağırdı ve ikinci sarı kartını gösterdi|<p1> soyunma odasının yolunu erkenden tuttu!
+183	8	G	<Rf> elini cebine atıyor|<Y>Ve <p1> ikinci sarı kartını görüyor!!!|<R>Oyundan atılıyor!!
+183	8	R	<Rf>, <p1>{dat} ikinci sarı kartı gösterip oyundan attı
+183	9	G	<Y>Sarı kart!|<R>Kırmızı kart!!|Daha önce sarı kart görmüştü!
+183	9	R	<Rf>, <p1>{dat} ikinci sarı kartını gösterdi ve oyundan attı
+183	10	G	<p1> şimdi zor durumda...|Daha önce sarı kart görmüştü!|<R><p1> için kırmızı kart!!
+183	10	R	<Rf>, <p1>{dat} ikinci sarı kartını gösterdi ve oyundan attı
+184	0	G	<R><p1> oyundan atıldı!!!
+184	0	R	<p1> oyundan atıldı!!!
+184	1	G	<R><p1> kırmızı kart görüyor|<R>Oyundan atıldı!!!
+184	1	R	<p1> kırmızı kart gördü!!!
+184	2	G	<Rf> elini cebine götürüyor|<R><p1> kırmızı kart görüyor!!!
+184	2	R	<Rf> elini cebine götürdü ve <p1>{dat} kırmızı kart gösterdi
+184	3	G	<Rf> elini cebine götürüyor|<R>Kırmızı kart !!|<R><p1> soyunma odasının yolunu tutuyor !!
+184	3	R	<Rf> elini cebine götürdü ve <p1>{dat} kırmızı kart gösterdi
+184	4	G	<R><Rf>, <p1>{dat} kırmızı kart gösteriyor!!!
+184	4	R	<Rf>, <p1>{dat} kırmızı kart gösterdi
+184	5	G	<R>Kırmızı kart !!
+184	5	R	<Rf>, <p1>{dat} kırmızı kart gösterdi
+185	0	G	<Y><p1> sarı kart görüyor
+185	0	R	<p1> sarı kart gördü
+185	1	G	<Y>Bu, <p1> için sarı kart olacak
+185	1	R	<p1> sarı kart gördü
+185	2	G	<Rf> elini cebine götürüyor|<Y>Ve <p1>{dat} sarı kartı gösteriyor
+185	2	R	<Rf> elini cebine götürdü ve <p1>{dat} sarı kart gösterdi
+185	3	G	<Rf> kartına uzanıyor|<Y>Sarı kart|<p1> artık dikkatli olmalı
+185	3	R	<Rf> elini cebine götürdü ve <p1>{dat} sarı kart gösterdi
+185	4	G	<Y><Rf>, <p1>{dat} sarı kartı gösteriyor
+185	4	R	<Rf>, <p1>{dat} sarı kart gösterdi
+185	5	G	<Y>Sarı kart !
+185	5	R	<p1> sarı kart gördü
+185	6	G	<Rf> elini cebine götürüyor|<Y>Ve ona sarı kartı gösteriyor
+185	6	R	<Rf>, <p1>{dat} sarı kart gösterdi
+185	7	G	<Y><Rf> sarı kartı havaya kaldırıyor !
+185	7	R	<Rf> elini cebine götürdü ve <p1> için sarı kartı çıkardı
+186	0	G	<t> savunmaya çekiliyor
+186	0	R	<t> savunmaya çekildi
+186	1	G	<t> savunma ağırlıklı oyuna geçiyor
+186	1	R	<t> savunma ağırlıklı oyuna geçti
+186	2	G	<t> biraz geriye çekiliyor|Artık daha savunmacı oynuyorlar
+186	2	R	<t> geriye çekilip daha savunmacı oynadı
+187	0	G	<t> normal oyun stiline dönüyor
+187	0	R	<t> normal oyun stiline döndü
+187	1	G	<t> normal oyununa geçiyor
+187	1	R	<t> normal oyununa geçti
+187	2	G	<t> yeniden alışık olduğu oyun tarzına dönüyor
+187	2	R	<t> yeniden alışık olduğu oyun tarzına döndü
+187	3	G	<t> normal oyununa geri dönüyor
+187	3	R	<t> normal oyununa geri döndü
+188	0	G	<t> hücum oyununa geçiyor
+188	0	R	<t> hücum oyununa geçti
+188	1	G	<t> daha hücumcu bir oyuna geçiyor
+188	1	R	<t> daha hücumcu bir oyuna geçti
+188	2	G	<t> oyununu değiştiriyor...|Hücumda kendine daha fazla seçenek yaratıyor
+188	2	R	<t> hücumda daha fazla seçenek yaratmak için oyununu değiştirdi
+188	3	G	<t> taktik değiştiriyor...|Hücum bölgesinde seçenek arıyor
+188	3	R	<t> hücum bölgesinde daha fazla seçenek bulmak için taktik değiştirdi
+188	4	G	<t> oyun anlayışını değiştiriyor...|Daha hücumcu bir oyuna geçiyor
+188	4	R	<t> daha hücumcu bir oyuna yöneldi
+189	0	G	<p1> topu çizgiden çıkarıyor!
+189	0	R	<p1> topu çizgiden çıkardı!
+189	1	G	<p1> çizgide topu şişiriyor!
+189	1	R	<p1> çizgide topu şişirdi!
+189	2	G	<p1> son anda yetişip topu çizgiden çıkarıyor!
+189	2	R	<p1> son anda yetişip topu çizgiden çıkardı!
+189	3	G	<p1> koşup yetişiyor ve topu çizgiden çıkarıyor!
+189	3	R	<p1> koşup yetişti ve topu çizgiden çıkardı
+189	4	G	Çizgiden çıkaran <p1>!
+189	4	R	Topu çizgiden çıkaran <p1> oldu
+190	0	G	<p1> topu çizgi üzerinde durduruyor!
+190	0	R	<p1> topu çizgi üzerinde durdurdu!
+190	1	G	<p1> topu kale çizgisi üzerinde çok iyi durduruyor!
+190	1	R	<p1> topu kale çizgisi üzerinde çok iyi durdurdu
+190	2	G	<p1> yetişiyor ve topu çizgide blokluyor!
+190	2	R	<p1> yetişti ve topu çizgide blokladı
+190	3	G	<p1> topu çizgiden çıkarıyor!
+190	3	R	<p1> topu çizgiden çıkardı
 191	0	G	GOL! <tc> GOLÜ BULDU!!
 192	0	G	<tc> GOLÜ BULDU !
 192	0	R	<p1> gol attı !
 193	0	G	Son düdük
 193	0	R	Hakem maçın bitiş düdüğünü çaldı
+194	0	G	Maç penaltı atışlarına gidiyor !
+194	0	R	Maç penaltı atışlarına gitti !
 195	0	G	Maç 35 metreden atışlara kalıyor !
 195	0	R	Maç 35 metreden atışlara kaldı !
 196	0	G	<t> penaltı atışlarını kazanıyor!!
@@ -1429,14 +2414,21 @@
 201	0	R	<p1> topa doğru koşuya kalktı
 201	1	G	<p1> topun başına geçiyor...|Ve koşuya başlıyor...
 201	1	R	<p1> topa doğru hareketlendi
+202	0	G	<n> golünü <t> formasıyla atıyor!
+202	0	R	<n> golünü <t> formasıyla attı
 203	0	G	İşte <n> golü, <t> formasıyla!
 203	0	R	<n> golünü <t> formasıyla attı
 204	0	G	Ligdeki <n> golünü <t> formasıyla atıyor!
 204	0	R	Ligdeki <n> golünü <t> formasıyla attı
+205	0	G	Bu, kariyerindeki <n> lig golü!
+205	0	R	Kariyerindeki <n> lig golü
 206	0	G	Bu onun sezondaki <n> golü
 206	0	R	Bu sezonki <n> golüydü
 207	0	G	Bu, onun <t> formasıyla attığı ilk gol!
 207	0	R	<t> formasıyla attığı ilk gol
+208	0	G	İlk maçında gol attı!
+209	0	G	<p1> kulübündeki ilk maçında hat-trick yapıyor !!!
+209	0	R	Kulübündeki ilk maçında hat-trick yaptı !
 210	0	G	Profesyonel kariyerinin ilk golü bu!
 210	0	R	Bu, profesyonel kariyerindeki ilk golüydü
 211	0	G	Harika bir atak, müthiş bir vuruş !!!
@@ -1467,6 +2459,14 @@
 217	1	R	<p1>, <t>{gen} muhteşem atağını golle taçlandırdı
 217	2	G	Muhteşem gol !!|<t>{abl} enfes bir atak !!
 217	2	R	<p1>, <t>{gen} parlak atağını golle bitirdi
+218	0	G	<p1>{gen} muhteşem golü!!
+218	0	R	<p1> gol attı!!|Müthiş bir bireysel hareket
+218	1	G	Müthiş bir bireysel hareket!!
+218	1	R	<p1> golü buldu!!|Tek başına muhteşem bir gol
+218	2	G	<p1> nefis bir gol atıyor!!
+218	2	R	<p1> nefis bir gol attı!!
+218	3	G	Ne gol ama!!|<p1>{gen} sihirli dokunuşu!!
+218	3	R	<p1> enfes bir gol attı!!
 219	0	G	Kusursuz bir vuruş!!
 219	0	R	<p1> mükemmel bir vuruşla golü attı
 219	1	G	Müthiş bir gol!!
@@ -1503,6 +2503,24 @@
 223	4	R	<t> çok güzel bir atak geliştirdi!
 223	5	G	<t> ne güzel futbol oynuyor!!
 223	5	R	<t> harika bir futbol oynadı!
+224	0	G	<p1> için ne büyük şanssızlık!!|Harika bir gol olabilirdi
+224	0	R	Top girseydi harika bir gol olacaktı
+224	1	G	Harika bir gol olabilirdi
+224	1	R	Top girseydi müthiş bir gol olacaktı
+224	2	G	Ne güzel bir gol olurdu
+224	2	R	Top girseydi harika bir gol olacaktı
+224	3	G	<p1> harika bir golden oldu !
+224	3	R	<p1> harika bir golden oldu !
+225	0	G	<p1> topu yana, <p2>{dat} aktarıyor
+225	0	R	<p1> topu yana, <p2>{dat} aktardı
+225	1	G	<p1>, <p2>{acc} gol pozisyonuna sokmaya çalışıyor
+225	1	R	<p1> ceza sahasında <p2>{acc} gol pozisyonuna soktu
+225	2	G	<p1> ceza sahasında <p2>{acc} buluyor
+225	2	R	<p1> ceza sahasında <p2>{acc} buldu
+225	3	G	<p2> boşta pas bekliyor|<p1> topu ona veriyor
+225	3	R	<p2> pas için boş alana çıktı
+225	4	G	<p1> şut için boşluk bulamıyor|Bunun yerine topu <p2>{dat} veriyor !
+225	4	R	<p1> şut atacak boşluk bulamayınca topu <p2>{dat} verdi
 226	0	G	<p1> aşırtma bir pasla topu ileri yolluyor
 226	0	R	<p1> aşırtma bir pasla topu ileri yolladı
 226	1	G	<p1> topu havadan ileri gönderiyor|<p2> topu almaya çalışıyor
@@ -1525,6 +2543,12 @@
 229	0	R	<p1> topu hafif bir vuruşla <p2>{dat} doğru geriye çevirdi
 229	1	G	<p1> topu hafifçe geriye, <p2>{dat} bırakıyor
 229	1	R	<p1> topu hafifçe geriye, <p2>{dat} bıraktı
+230	0	G	<p1> topu ceza sahasına aşırtıyor
+230	0	R	<p1> topu ceza sahasına, <p2>{dat} doğru aşırttı
+230	1	G	<p1> ceza sahasındaki <p2>{acc} görüyor|Topu içeri aşırtıyor
+230	1	R	<p1> ceza sahasındaki <p2>{acc} gördü ve topu içeri aşırttı
+230	2	G	<p1> topu havadan ceza sahasına gönderiyor
+230	2	R	<p1> topu havadan ceza sahasındaki <p2>{dat} gönderdi
 231	0	G	<p1> topu sol kanada aşırtıyor
 231	0	R	<p1> topu sol kanatta <p2>{dat} doğru aşırttı
 231	1	G	<p1> topu sol çizgiye doğru aşırtıyor
@@ -1553,6 +2577,16 @@
 234	1	R	<p1> topu bekletmeden sola, <p2>{gen} bulunduğu yöne havadan gönderdi
 234	2	G	<p1> topu tek dokunuşla oynuyor|Soldaki <p2>{dat} havadan aşırtıyor
 234	2	R	<p1> soldaki <p2>{dat} tek dokunuşla havadan bir pas verdi
+235	0	G	<p1> topu tek dokunuşla sağa aşırtıyor
+235	0	R	<p1> topu tek dokunuşla sağa, <p2>{dat} doğru aşırttı
+235	1	G	<p1> sağ tarafa bakıyor|Ve topu tek dokunuşla <p2>{dat} aşırtıyor
+235	1	R	<p1> topu tek dokunuşla sağa, <p2>{gen} bulunduğu yere aşırttı
+235	2	G	<p1> bekletmeden pasını veriyor|Topu sağa, <p2>{dat} aşırtıyor
+235	2	R	<p1> bekletmeden sağa, <p2>{dat} aşırtma bir pas verdi
+236	0	G	<p1> topu geriye aşırtıyor
+236	0	R	<p1> topu geriye, <p2>{dat} doğru aşırttı
+236	1	G	<p1> bekletmeden pasını veriyor|Topu geriye, <p2>{dat} aşırtıyor
+236	1	R	<p1> topu geriye, <p2>{dat} aşırttı
 237	0	G	<p1> ilk dokunuşta ceza sahasına aşırtma bir pas atıyor
 237	0	R	<p1> topu ceza sahasına, <p2>{dat} doğru aşırttı
 237	1	G	<p1> ceza sahasında <p2>{acc} görüyor|Topu bekletmeden içeri aşırtıyor
@@ -1581,10 +2615,28 @@
 240	1	R	<p1> topu boşluğa havalandırdı ve <p2> topa yetişmeye çalıştı
 240	2	G	<p1> topu <p2>{gen} önüne aşırtıyor
 240	2	R	<p1> topu <p2>{gen} önüne aşırttı
+241	0	G	<p1> topu soldaki boşluğa aşırtıyor
+241	0	R	<p1> topu sola, <p2>{gen} önüne aşırttı
+241	1	G	<p1> soluna bakıyor|Ve topu <p2>{gen} önüne aşırtıyor
+241	1	R	<p1> topu sola, <p2>{gen} bulunduğu yöne aşırttı
+241	2	G	<p1> sola aşırtıyor|<p2> topa doğru hareketleniyor
+241	2	R	<p1> topu sola, <p2>{gen} önüne aşırttı
+242	0	G	<p1> topu sağa, boş alana aşırtıyor
+242	0	R	<p1> topu sağa, <p2>{gen} önüne aşırttı
+242	1	G	<p1> sağına bakıyor|Ve topu <p2>{gen} önüne aşırtıyor
+242	1	R	<p1> topu sağa, <p2>{dat} doğru aşırttı
+242	2	G	<p1>{gen} sağa aşırtma pası|<p2> topa doğru hareketleniyor
+242	2	R	<p1> sağa aşırttığı topu <p2>{gen} önüne bıraktı
 243	0	G	<p1> topu boşluğa doğru geri aşırtıyor
 243	0	R	<p1> topu <p2>{gen} önüne geri aşırttı
 243	1	G	<p1> topu <p2> için boşluğa geri aşırtıyor
 243	1	R	<p1> topu <p2> için boşluğa geri aşırttı
+244	0	G	<p1> topu ceza sahasına aşırtıyor|<p2> topa yetişmeye çalışıyor
+244	0	R	<p1> topu ceza sahasına, <p2>{gen} önüne aşırttı
+244	1	G	<p1> ceza sahasındaki <p2>{acc} görüyor|Topu onun önüne aşırtıyor
+244	1	R	<p1> ceza sahasındaki <p2>{acc} gördü ve topu onun önüne aşırttı
+244	2	G	<p1> topu ceza sahasına kaldırıyor|<p2> hızını kesmeden topla buluşmak istiyor
+244	2	R	<p1> topu ceza sahasında <p2>{gen} önüne kaldırdı
 245	0	G	<p1> sol kanada aşırtma bir pas atıyor|<p2> topa doğru hareketleniyor
 245	0	R	<p1> sol kanatta topu aşırtarak <p2>{gen} önüne bıraktı
 245	1	G	<p1> sol tarafa aşırtma bir pas atıyor|<p2> bu topa yetişebilir
@@ -1607,6 +2659,12 @@
 247	1	R	<p1> topu havadan ileri gönderdi, <p2> topu almaya çalıştı
 247	2	G	<p1> topu ileriye <p2>{dat} aşırtıyor
 247	2	R	<p1> topu ileriye <p2>{dat} aşırttı
+248	0	G	<p1> bekletmeden sola bir aşırtma yapıyor|<p2> topa doğru hareketleniyor
+248	0	R	<p1> topu bekletmeden sola, <p2>{gen} önüne aşırttı
+248	1	G	<p1> topu bekletmeden sola gönderiyor|Tam <p2>{gen} önüne
+248	1	R	<p1> topu bekletmeden sola havalandırdı, <p2> topu almak istedi
+248	2	G	<p1> bekletmeden aşırtmak istiyor|Topu sola, <p2>{gen} önüne oynuyor
+248	2	R	<p1> bekletmeden aşırtmak istedi ve topu sola, <p2>{gen} önüne gönderdi
 249	0	G	<p1> topu tek dokunuşla sağa aşırtıyor|<p2> topa doğru hareketleniyor
 249	0	R	<p1> topu bekletmeden sağa, <p2>{gen} önüne aşırttı
 249	1	G	<p1> topu ilk dokunuşta sağa gönderiyor|Tam <p2>{gen} önüne
@@ -1647,6 +2705,12 @@
 255	1	R	<p1> topu havadan sol tarafa, <p2>{dat} doğru gönderdi
 255	2	G	<p1> topu havadan soldaki <p2>{dat} gönderiyor
 255	2	R	<p1> havadan sola, <p2>{dat} aktardı
+256	0	G	<p1> topu havadan sağa gönderiyor
+256	0	R	<p1> topu havadan sağdaki <p2>{dat} gönderdi
+256	1	G	<p1> sağ tarafa bakıyor|Ve topu havadan <p2>{dat} gönderiyor
+256	1	R	<p1> topu havadan sağ tarafa, <p2>{gen} bulunduğu yere gönderdi
+256	2	G	<p1> havadan sağa, <p2>{dat} aşırtıyor
+256	2	R	<p1> topu havadan sağa, <p2>{dat} aşırttı
 257	0	G	<p1> topu havadan geriye gönderiyor
 257	0	R	<p1> topu havadan geriye, <p2>{dat} doğru gönderdi
 257	1	G	<p1> topu havadan geriye, <p2>{dat} veriyor
@@ -1673,6 +2737,12 @@
 260	2	R	<p1> sağ koridora havadan bir top attı
 260	3	G	<p1> sağ kanatta <p2>{acc} görüyor|Topu havadan ona doğru aşırtıyor
 260	3	R	<p1> sağ kanatta <p2>{acc} gördü ve topu havadan ona gönderdi
+261	0	G	<p1> topu bekletmeden ileri aşırtıyor
+261	0	R	<p1> topu bekletmeden ileri aşırttı
+261	1	G	<p1> bekletmeden topu ileri havalandırıyor|<p2> topu almak istiyor
+261	1	R	<p1> topu tek dokunuşla ileriye havalandırdı, <p2> topu almaya çalıştı
+261	2	G	<p1> tek dokunuşla pas veriyor|Topu havadan <p2>{dat} gönderiyor
+261	2	R	<p1> bekletmeden <p2>{dat} doğru havadan bir top gönderdi
 262	0	G	<p1> topu bekletmeden sola aşırtıyor
 262	0	R	<p1> topu bekletmeden sola, <p2>{dat} doğru aşırttı
 262	1	G	<p1> soluna bakıyor|Ve topu bekletmeden <p2>{dat} aşırtıyor
@@ -1695,6 +2765,22 @@
 265	1	R	<p1> ceza sahasında <p2>{acc} gördü ve topu tek dokunuşla havadan içeri gönderdi
 265	2	G	<p1> pası tek dokunuşla veriyor|Topu ceza sahasındaki <p2>{dat} havadan yolluyor
 265	2	R	<p1> topu bekletmeden ceza sahasındaki <p2>{dat} aşırttı
+266	0	G	<p1> topu tek dokunuşla havalandırıyor|Oyunu sol kanada taşıyor
+266	0	R	<p1> topu tek dokunuşla havadan sol kanattaki <p2>{dat} gönderdi
+266	1	G	<p1> topu tek dokunuşla havadan sol kanada gönderiyor
+266	1	R	<p1> sol kanattan <p2>{dat} doğru havadan bir top gönderdi
+266	2	G	<p1> tek dokunuşla havadan sol koridora gönderiyor
+266	2	R	<p1> topu tek dokunuşla havadan sol koridora gönderdi
+266	3	G	<p1> bekletmeden pasını veriyor|Sol kanattaki <p2>{acc} arıyor
+266	3	R	<p1> sol kanattaki <p2>{acc} gördü ve topu bekletmeden havadan ona gönderdi
+267	0	G	<p1> topu tek dokunuşla havalandırıyor|Oyunu sağ kanada taşıyor
+267	0	R	<p1> topu tek dokunuşla havadan sağ kanattaki <p2>{dat} doğru gönderdi
+267	1	G	<p1> topu tek dokunuşla havadan sağ kanada gönderiyor
+267	1	R	<p1> sağ kanattan <p2>{dat} doğru havadan bir top gönderdi
+267	2	G	<p1> tek dokunuşla sağ koridora havadan pas atıyor
+267	2	R	<p1> topu tek dokunuşla havadan sağ koridora gönderdi
+267	3	G	<p1> tek dokunuşla pas veriyor|Sağ kanattaki <p2>{acc} arıyor
+267	3	R	<p1> sağ kanattaki <p2>{acc} gördü ve topu tek dokunuşla havadan ona gönderdi
 268	0	G	<p1> topu boşluğa aşırtıyor
 268	0	R	<p1> topu boşluğa aşırttı
 268	1	G	<p1> topu ileriye havalandırıyor|<p2> topa koşmaya hazırlanıyor
@@ -1757,12 +2843,28 @@
 277	1	R	<p1> tek dokunuşla topu sağa havalandırdı, <p2> topu almaya çalıştı
 277	2	G	<p1> topu bekletmeden aşırtmak istiyor|Sağa, <p2>{gen} önüne oynuyor
 277	2	R	<p1> topu bekletmeden aşırtmak istedi ve sağa, <p2>{gen} önüne gönderdi
+278	0	G	<p1> topu aşırtarak geriye, <p2>{dat} gönderiyor
+278	0	R	<p1> bekletmeden topu geriye, <p2>{gen} önüne aşırttı
+278	1	G	<p1> topa bekletmeden vuruyor|Topu geriye, boş alana <p2> için aşırtıyor
+278	1	R	<p1> topu geriye, boş alana <p2> için aşırttı
 279	0	G	<p1> bekletmeden topu havadan ceza sahasına gönderiyor|<p2> topa doğru hamle yapıyor
 279	0	R	<p1> topu tek dokunuşla havadan ceza sahasına gönderdi
 279	1	G	<p1> topu tek dokunuşla ceza sahasına gönderiyor|Top <p2>{gen} önüne düşüyor
 279	1	R	<p1> topu tek dokunuşla havadan ceza sahasına bıraktı, <p2> topu almaya çalıştı
 279	2	G	<p1> topu bekletmeden aşırtmak istiyor|Topu ceza sahasına, <p2>{gen} önüne atıyor
 279	2	R	<p1> topu bekletmeden aşırtmak istedi ve ceza sahasına, <p2>{gen} önüne gönderdi
+280	0	G	<p1> bekletmeden sol kanada aşırtma bir top atıyor|<p2> topa yetişmeye çalışıyor
+280	0	R	<p1> bekletmeden sol kanada aşırtma bir top attı
+280	1	G	<p1> topu tek dokunuşla sol kanada oynuyor|Tam <p2>{gen} önüne
+280	1	R	<p1> topu tek dokunuşla sol kanada havalandırdı, <p2> topu almak istedi
+280	2	G	<p1> bekletmeden aşırtmak istiyor|Topu sol koridora gönderiyor
+280	2	R	<p1> bekletmeden aşırtmak istedi ve topu sol kanattan <p2>{gen} önüne gönderdi
+281	0	G	<p1> bekletmeden topu sağ kanada havadan gönderiyor|<p2> topa yetişmeye çalışıyor
+281	0	R	<p1> bekletmeden topu sağ kanada havadan gönderdi
+281	1	G	<p1> topu tek dokunuşla sağ kanada oynuyor|Tam <p2>{gen} önüne
+281	1	R	<p1> topu tek dokunuşla sağ kanada havalandırdı, <p2> topu almak istedi
+281	2	G	<p1> bekletmeden aşırtmak istiyor|Topu sağ koridora gönderiyor
+281	2	R	<p1> bekletmeden aşırtma pas denedi ve topu sağ kanatta <p2>{gen} önüne gönderdi
 282	0	G	<p1> yerden ileriye, <p2>{dat} pasını veriyor
 282	0	R	<p1> ileriye, <p2>{dat} pas verdi
 282	1	G	Ayağa bir pasla...|<p1> topu ilerideki <p2>{dat} aktarıyor
@@ -1777,12 +2879,32 @@
 282	5	R	<p1> topu ileriye, <p2>{gen} ayağına oynadı
 282	6	G	<p1> pası yerden veriyor|<p2> ileride topla buluşuyor
 282	6	R	<p1>, <p2>{gen} alması için yerden pas verdi
-282	7	G	<p1> topu ileride <p2>{dat} bırakıyor
-282	7	R	<p1> topu ileride <p2>{dat} bıraktı
+282	7	G	<p1> topu ilerideki <p2>{dat} bırakıyor
+282	7	R	<p1> topu ilerideki <p2>{dat} bıraktı
 282	8	G	<p1>, <p2> için topu ileri oynuyor
 282	8	R	<p1>, <p2> için topu ileri oynadı
 282	9	G	<p1> ilerideki <p2>{dat} pas veriyor
 282	9	R	<p1> ilerideki <p2>{dat} pas verdi
+283	0	G	<p1> sola yerden bir pas atıyor
+283	0	R	<p1> soldaki <p2>{dat} pas verdi
+283	1	G	Ayağa bir pasla...|<p1> topu soldaki <p2>{dat} aktarıyor
+283	1	R	<p1> sola bir pasla <p2>{acc} bulmaya çalıştı
+283	2	G	<p1> solundaki <p2>{acc} arıyor
+283	2	R	<p1> solundaki <p2>{acc} aradı
+283	3	G	Sola yerden bir pasla...|<p1> topu <p2>{dat} veriyor
+283	3	R	<p1> sola yerden bir pasla <p2>{acc} buldu
+283	4	G	<p1> topu soldaki <p2>{dat} servis ediyor
+283	4	R	<p1> topu soldaki <p2>{dat} servis etti
+283	5	G	<p1> topu sola oynuyor|<p2>{gen} ayağına yerden bir pas
+283	5	R	<p1> topu soldaki <p2>{gen} ayağına oynadı
+283	6	G	<p1> yerden pas veriyor|<p2> pası solunda karşılıyor
+283	6	R	<p1> yerden pas verdi, topu <p2> aldı
+283	7	G	<p1> topu soldaki <p2>{dat} bırakıyor
+283	7	R	<p1> topu soldaki <p2>{dat} bıraktı
+283	8	G	<p1> topu sol tarafa, <p2>{dat} aktarıyor
+283	8	R	<p1> topu sol tarafa, <p2>{dat} aktardı
+283	9	G	<p1> soldaki <p2>{dat} pas veriyor
+283	9	R	<p1> topu soldaki <p2>{dat} verdi
 284	0	G	<p1> sağa yerden bir pas atıyor
 284	0	R	<p1> sağdaki <p2>{dat} pas verdi
 284	1	G	Ayağa bir pas...|<p1> topu sağda <p2>{dat} aktarıyor
@@ -1817,6 +2939,40 @@
 285	5	R	<p1> topu geriye, <p2>{dat} çevirdi
 285	6	G	<p1>, <p2>{dat} geri pas veriyor
 285	6	R	<p1>, <p2>{dat} geri pas verdi
+286	0	G	<p1> ceza sahasına yerden bir pas atıyor
+286	0	R	<p1> ceza sahasındaki <p2>{dat} pas verdi
+286	1	G	Ayağa bir pasla...|<p1> topu ceza sahasına taşıyor
+286	1	R	<p1> ceza sahasına attığı pasla <p2>{acc} bulmaya çalıştı
+286	2	G	<p1> ceza sahasında <p2>{acc} arıyor
+286	2	R	<p1> ceza sahasında <p2>{acc} aradı
+286	3	G	Ceza sahasına yerden bir pas...|<p1> topu <p2>{dat} veriyor
+286	3	R	<p1> ceza sahasına yerden attığı pasla <p2>{acc} buldu
+286	4	G	<p1> topu tehlikeli bölgeye gönderiyor
+286	4	R	<p1> topu ceza sahasındaki <p2>{dat} gönderdi
+286	5	G	<p1> topu ceza sahasındaki <p2>{dat} doğru oynuyor
+286	5	R	<p1> topu ceza sahasına, <p2>{dat} oynadı
+286	6	G	<p1> yerden pas veriyor|<p2> ceza sahasında
+286	6	R	<p1> ceza sahasındaki <p2>{dat} yerden pas verdi
+287	0	G	<p1> sol kanada yerden bir pas atıyor
+287	0	R	<p1> sol taraftan <p2>{dat} pas verdi
+287	1	G	Ayağa bir pas...|<p1> topu soldan <p2>{dat} aktarıyor
+287	1	R	<p1> soldan bir pasla <p2>{acc} bulmaya çalıştı
+287	2	G	<p1> solda <p2>{acc} arıyor
+287	2	R	<p1> solda <p2>{acc} aradı
+287	3	G	Sol kanattan yerden bir pas...|<p1> topu <p2>{dat} veriyor
+287	3	R	<p1> sol kanattan yerden bir pasla <p2>{acc} buldu
+287	4	G	<p1> topu solda <p2>{dat} aktarıyor
+287	4	R	<p1> topu solda <p2>{dat} aktardı
+287	5	G	<p1> topu sola veriyor|<p2>{gen} ayağına yerden bir pas
+287	5	R	<p1> topu soldan <p2>{gen} ayağına pasladı
+287	6	G	<p1> sol kanada bakıyor|<p2>{dat} yerden bir pas veriyor
+287	6	R	<p1> yerden bir pas attı, sol tarafta <p2> topla buluştu
+287	7	G	<p1> topu sol kanada, <p2>{dat} açıyor
+287	7	R	<p1> topu sol kanada, <p2>{dat} açtı
+287	8	G	<p1> topu sola, <p2>{dat} açıyor
+287	8	R	<p1> topu sola, <p2>{dat} açtı
+287	9	G	<p1> soldan <p2>{dat} pas veriyor
+287	9	R	<p1> soldan <p2>{dat} pas verdi
 288	0	G	<p1> sağ kanattan yerden bir pas atıyor
 288	0	R	<p1>, sağ kanattan <p2>{dat} pas verdi
 288	1	G	Ayağa bir pasla...|<p1> topu sağdan <p2>{dat} gönderiyor
@@ -1843,6 +2999,40 @@
 289	1	R	<p1> tek dokunuşla ayağa attığı ileri pasla <p2>{acc} bulmaya çalıştı
 289	2	G	<p1> topu bekletmeden aktarmak istiyor| Önündeki <p2>{acc} görüyor
 289	2	R	<p1> tek dokunuşla önündeki <p2>{acc} aradı
+289	3	G	Yerden, tek dokunuşla bir pas...|<p1> topu ileriye <p2>{dat} aktarıyor
+289	3	R	<p1> yerden, tek dokunuşla attığı ileri pasla <p2>{acc} buldu
+289	4	G	<p1> topu tek dokunuşla <p2>{dat} aktarıyor
+289	4	R	<p1> topu tek dokunuşla <p2>{dat} aktardı
+289	5	G	<p1> topu ileri oynuyor|Yerden, tek dokunuşla <p2>{dat} doğru bir pas
+289	5	R	<p1> topu tek dokunuşla <p2>{gen} ayağına verdi
+289	6	G	<p1> yerden pasını veriyor|<p2> tek dokunuşla gelen pası alıyor
+289	6	R	<p1> bekletmeden yerden pas verdi, topu <p2> aldı
+289	7	G	<p1> tek dokunuşla topu ilerideki <p2>{dat} bırakıyor
+289	7	R	<p1> tek dokunuşla topu ilerideki <p2>{dat} bıraktı
+289	8	G	<p1> bekletmeden topu <p2>{dat} aktarıyor
+289	8	R	<p1> bekletmeden topu <p2>{dat} aktardı
+289	9	G	<p1> tek dokunuşla pasını <p2>{dat} veriyor
+289	9	R	<p1> topu tek dokunuşla ileride <p2>{dat} verdi
+290	0	G	<p1> tek dokunuşla pas veriyor|Soldaki <p2>{dat} yerden bir pas çıkarıyor
+290	0	R	<p1> tek dokunuşla soldaki <p2>{dat} pas verdi
+290	1	G	Tek dokunuşla ayağa pas...|<p1> topu soldaki <p2>{dat} aktarıyor
+290	1	R	<p1> bekletmeden soldaki <p2>{gen} ayağına pas vermeye çalıştı
+290	2	G	<p1> tek dokunuşla pas vermek istiyor| Solundaki <p2>{acc} görüyor
+290	2	R	<p1> tek dokunuşla solundaki <p2>{acc} aradı
+290	3	G	Yerden, tek dokunuşla bir pas...|<p1> topu soldaki <p2>{dat} veriyor
+290	3	R	<p1> bekletmeden yerden attığı pasla soldaki <p2>{acc} buldu
+290	4	G	<p1> tek dokunuşla <p2>{dat} yatay pas veriyor
+290	4	R	<p1> tek dokunuşla soldaki <p2>{dat} yatay pas verdi
+290	5	G	<p1> topu sola oynuyor|<p2>{dat} doğru yerden, tek dokunuşla bir pas
+290	5	R	<p1> topu bekletmeden sola, <p2>{gen} ayağına oynadı
+290	6	G	<p1> yerden sola pas veriyor|<p2> bekletmeden gelen pası alıyor
+290	6	R	<p1> bekletmeden sola yerden pas verdi, <p2> topu aldı
+290	7	G	<p1> tek dokunuşla topu soldaki <p2>{dat} bırakıyor
+290	7	R	<p1> tek dokunuşla topu soldaki <p2>{dat} bıraktı
+290	8	G	<p1> topu sola aktarıyor|<p2>{dat} tek dokunuşla bir pas
+290	8	R	<p1> topu bekletmeden solundaki <p2>{dat} aktardı
+290	9	G	<p1> bekletmeden soldaki <p2>{dat} pas veriyor
+290	9	R	<p1> bekletmeden soldaki <p2>{dat} pas verdi
 291	0	G	<p1> tek dokunuşla oynuyor|Sağa, <p2>{dat} yerden pas veriyor
 291	0	R	<p1> tek dokunuşla sağındaki <p2>{dat} pas verdi
 291	1	G	Tek dokunuşla ayağa pas...|<p1> topu sağda <p2>{dat} aktarıyor
@@ -1871,12 +3061,26 @@
 292	2	R	<p1> tek dokunuşla geriye, <p2>{dat} pas verdi
 292	3	G	<p1> topu bekletmeden geriye, <p2>{dat} oynuyor
 292	3	R	<p1> topu bekletmeden geriye, <p2>{dat} bıraktı
-292	4	G	<p1> topu tek dokunuşla <p2>{dat} geri bırakıyor
-292	4	R	<p1> topu tek dokunuşla <p2>{dat} geri bıraktı
+292	4	G	<p1> topu tek dokunuşla geride bekleyen <p2>{dat} aktarıyor
+292	4	R	<p1> topu tek dokunuşla geride bekleyen <p2>{dat} aktardı
 292	5	G	<p1> topu geriye, <p2>{dat} aktarıyor
 292	5	R	<p1> topu tek dokunuşla geriye, <p2>{dat} aktardı
 292	6	G	<p1> bekletmeden <p2>{dat} geri pas veriyor
 292	6	R	<p1> bekletmeden <p2>{dat} geri pas verdi
+293	0	G	<p1> bekletmeden, yerden bir pasla topu ceza sahasına gönderiyor
+293	0	R	<p1> tek dokunuşla ceza sahasındaki <p2>{dat} pas verdi
+293	1	G	Tek dokunuşla ayağa bir pas...|<p1> topu ceza sahasına taşıyor
+293	1	R	<p1> ceza sahasına tek dokunuşla attığı pasla <p2>{acc} bulmaya çalıştı
+293	2	G	<p1> ceza sahasındaki <p2>{acc} arıyor|Topu bekletmeden oynuyor
+293	2	R	<p1> ceza sahasına tek dokunuşla attığı pasla <p2>{acc} aradı
+293	3	G	Ceza sahasına yerden bir pas...|<p1> topu bekletmeden <p2>{dat} veriyor
+293	3	R	<p1> ceza sahasına yerden ve tek dokunuşla attığı pasla <p2>{acc} buldu
+293	4	G	<p1> topu bekletmeden tehlikeli bölgeye gönderiyor
+293	4	R	<p1> topu tek dokunuşla ceza sahasındaki <p2>{dat} aktardı
+293	5	G	<p1> topu bekletmeden oynuyor|Ceza sahasındaki <p2>{acc} arıyor
+293	5	R	<p1> ceza sahasına giren <p2>{dat} tek dokunuşla pası verdi
+293	6	G	<p1> tek dokunuşla pasını veriyor|<p2> ceza sahasında
+293	6	R	<p1> tek dokunuşla yerden bir pas verdi, ceza sahasındaki <p2> topu aldı
 294	0	G	<p1> sol kanada tek dokunuşla yerden bir pas atıyor
 294	0	R	<p1> sol taraftan <p2>{dat} tek dokunuşla pas verdi
 294	1	G	Tek dokunuşla ayağa pas...|<p1> topu sol kanattan <p2>{dat} gönderiyor
@@ -1936,7 +3140,7 @@
 297	2	G	<p1> soluna bakıyor|Topu <p2>{gen} önüne atıyor
 297	2	R	<p1> solunda <p2>{acc} aradı
 297	3	G	Soluna yerden bir pasla...|<p1> topu <p2>{gen} önüne bırakıyor
-297	3	R	<p1> sola attığı yerden pasla <p2>{acc} buldu
+297	3	R	<p1> sol taraftaki <p2>{dat} yerden bir pas verdi
 297	4	G	<p1> topu sola, <p2>{gen} önüne gönderiyor
 297	4	R	<p1> topu sola, <p2>{gen} önüne gönderdi
 297	5	G	<p1> topu sola veriyor|<p2>{gen} önüne yerden bir pas
@@ -1969,6 +3173,18 @@
 298	8	R	<p1> topu sağa, koşu yapan <p2>{dat} aktardı
 298	9	G	<p1> pası sağa, <p2>{gen} önüne veriyor
 298	9	R	<p1> pası sağa, <p2>{gen} önüne verdi
+299	0	G	<p1> kendi kalesine doğru yerden bir pas veriyor|<p2> topa doğru hareketleniyor
+299	0	R	<p1> geriye, <p2>{dat} pas verdi
+299	1	G	<p1> geriye, <p2>{dat} pas bırakıyor
+299	1	R	<p1> topu geriye, <p2>{gen} önüne verdi
+299	2	G	<p1> topu geriye, <p2>{dat} oynuyor
+299	2	R	<p1> topu geride bekleyen <p2>{dat} bıraktı
+299	3	G	<p1> topu geride bekleyen <p2>{dat} bırakıyor
+299	3	R	<p1> topu geriye, <p2>{dat} bıraktı
+299	4	G	<p1> topu geriye, <p2>{dat} aktarıyor
+299	4	R	<p1> topu geriye, <p2>{dat} aktardı
+299	5	G	<p1> geriye, <p2>{dat} pas veriyor
+299	5	R	<p1> geriye, <p2>{dat} pas verdi
 300	0	G	<p1> ceza sahasına yerden pas atıyor...|Top tam <p2>{gen} önüne geliyor
 300	0	R	<p1> ceza sahasında <p2>{gen} önüne pas verdi
 300	1	G	Ölçülü bir pasla...|<p1> topu ceza sahasına gönderiyor
@@ -2043,6 +3259,60 @@
 303	8	R	<p1> ilk dokunuşta koşu yapan <p2>{acc} buldu
 303	9	G	<p1> ilk dokunuşta pası <p2>{gen} önüne atıyor
 303	9	R	<p1> ilk dokunuşta pası <p2>{gen} önüne attı
+304	0	G	<p1> soluna yerden tek dokunuşla pas veriyor|<p2> topa doğru hareketleniyor
+304	0	R	<p1> tek dokunuşla soluna, <p2>{gen} önüne pas verdi
+304	1	G	Tek dokunuşla ayarlı bir pasla...|<p1> topu sola, <p2>{gen} önüne bırakıyor
+304	1	R	<p1> tek dokunuşla sola attığı ayarlı bir pasla <p2>{acc} bulmaya çalıştı
+304	2	G	<p1> soluna bakıyor|Bekletmeden <p2>{gen} önüne bir top gönderiyor
+304	2	R	<p1> tek dokunuşla solundaki <p2>{acc} aradı
+304	3	G	Sola, yerden ve bekletmeden...|<p1> topu <p2>{gen} önüne yumuşakça bırakıyor
+304	3	R	<p1> yerden tek dokunuşla sola attığı pasla <p2>{acc} buldu
+304	4	G	<p1> bekletmeden oynuyor...|Topu sola, <p2>{gen} önüne bırakıyor
+304	4	R	<p1> topu tek dokunuşla soluna, <p2>{gen} önüne bıraktı
+304	5	G	<p1> topu sola oynuyor|Yerden, tek dokunuşla <p2>{gen} önüne bir pas
+304	5	R	<p1> topu tek dokunuşla soluna, <p2>{gen} önüne oynadı
+304	6	G	<p1> bekletmeden yerden pas veriyor|<p2> pası almak için soluna hareketleniyor
+304	6	R	<p1> topu tek dokunuşla yerden soluna, <p2>{gen} alabileceği şekilde oynadı
+304	7	G	<p1> tek dokunuşla aktarıyor|<p2> solunda boşta
+304	7	R	<p1> tek dokunuşla soluna, <p2>{dat} aktardı
+304	8	G	<p1> topu tek dokunuşla oynuyor|Solda koşu yapan <p2>{acc} arıyor
+304	8	R	<p1> topu tek dokunuşla sola, koşu yapan <p2>{gen} önüne aktardı
+304	9	G	<p1> bekletmeden soluna, <p2>{gen} önüne pas veriyor
+304	9	R	<p1> tek dokunuşla topu sola, <p2>{gen} önüne pasladı
+305	0	G	<p1> bekletmeden sağa yerden bir pas atıyor|<p2> topa doğru hareketleniyor
+305	0	R	<p1> bekletmeden sağa, <p2>{gen} önüne pas verdi
+305	1	G	Tek dokunuşla ayarlı bir pas...|<p1> topu sağda <p2>{gen} önüne bırakıyor
+305	1	R	<p1> sağa tek dokunuşla ayarlı bir pasla <p2>{acc} bulmaya çalıştı
+305	2	G	<p1> sağına bakıyor|Bekletmeden <p2>{gen} önüne bir top atıyor
+305	2	R	<p1> bekletmeden attığı pasla sağındaki <p2>{acc} aradı
+305	3	G	Sağa yerden, bekletmeden bir pas...|<p1> topu yumuşakça <p2>{gen} önüne bırakıyor
+305	3	R	<p1> sağa yerden bekletmeden attığı pasla <p2>{acc} topla buluşturdu
+305	4	G	<p1> bekletmeden oynuyor...|Topu sağda <p2>{gen} önüne bırakıyor
+305	4	R	<p1> topu bekletmeden sağa, <p2>{gen} önüne bıraktı
+305	5	G	<p1> topu sağa oynuyor|Bekletmeden, yerden <p2>{gen} önüne bir pas
+305	5	R	<p1> topu bekletmeden sağa, <p2>{gen} önüne oynadı
+305	6	G	<p1> bekletmeden yerden pas veriyor|<p2> sağda pası almak için hareketleniyor
+305	6	R	<p1>, <p2> alsın diye bekletmeden sağa yerden pas verdi
+305	7	G	<p1> tek dokunuşla aktarıyor|<p2> sağında boşta
+305	7	R	<p1> tek dokunuşla sağdaki <p2>{dat} aktardı
+305	8	G	<p1> topu bekletmeden oynuyor|Sağdan bindiren <p2>{acc} arıyor
+305	8	R	<p1> bekletmeden sağdan bindiren <p2>{dat} pas verdi
+305	9	G	<p1> bekletmeden sağa, <p2>{gen} önüne pas veriyor
+305	9	R	<p1> topu tek dokunuşla sağa, <p2>{gen} önüne bıraktı
+306	0	G	<p1> bekletmeden yerden bir pas atıyor|Top geriye, <p2>{dat} doğru gidiyor
+306	0	R	<p1> geriye, <p2>{dat} pas verdi
+306	1	G	Tek dokunuşla, ayarlı bir pasla...|<p1> topu <p2>{gen} önüne bırakıyor
+306	1	R	<p1> topu geriye, <p2>{gen} önüne verdi
+306	2	G	<p1> tek dokunuşla geriye, <p2>{gen} önüne pas veriyor
+306	2	R	<p1> tek dokunuşla geriye, <p2>{gen} önüne pas verdi
+306	3	G	<p1> topu bekletmeden geriye, <p2>{gen} önüne oynuyor
+306	3	R	<p1> topu bekletmeden geriye, <p2>{gen} önüne bıraktı
+306	4	G	<p1> topu tek dokunuşla geriye, <p2>{gen} önüne bırakıyor
+306	4	R	<p1> topu tek dokunuşla geriye, <p2>{gen} önüne bıraktı
+306	5	G	<p1> topu geriye aktarıyor|<p2> pasa yetişebilir
+306	5	R	<p1> topu bekletmeden geriye, <p2>{gen} önüne aktardı
+306	6	G	<p1> bekletmeden geriye, <p2>{gen} önüne pas atıyor
+306	6	R	<p1> bekletmeden geriye, <p2>{gen} önüne pas attı
 307	0	G	<p1> tek dokunuşla ceza sahasına yerden bir pas atıyor|<p2> topa doğru hareketleniyor
 307	0	R	<p1> tek dokunuşla ceza sahasındaki <p2>{gen} önüne pas verdi
 307	1	G	Tek dokunuşla ayarlı bir pasla...|<p1> topu ceza sahasına gönderiyor
@@ -2103,7 +3373,7 @@
 310	1	R	<p1> <d> metrelik bir pasla topu <p2>{dat} gönderdi
 310	2	G	<p1> topu ileri oynuyor, <p2>{acc} arıyor
 310	2	R	<p1> topu ileri oynadı, <p2>{acc} aradı
-310	3	G	<p1> topu ileride <p2>{dat} gönderiyor
+310	3	G	<p1> topu ilerideki <p2>{dat} gönderiyor
 310	3	R	<p1> uzun topla <p2>{acc} bulmak istedi
 310	4	G	<p1> topu ileriye, <p2>{dat} doğru şişiriyor
 310	4	R	<p1> topu ileriye, <p2>{dat} doğru şişirdi
@@ -2123,10 +3393,38 @@
 311	5	R	<p1> başını kaldırdı ve topu sola, <p2>{dat} doğru açtı
 311	6	G	<p1> topu sol tarafta <p2>{dat} doğru oynuyor
 311	6	R	<p1> topu soldaki <p2>{dat} aktardı
+312	0	G	<p1> sağındaki <p2>{acc} arıyor
+312	0	R	<p1> sağındaki <p2>{acc} aradı
+312	1	G	<p1> topu <d> metre sağa gönderiyor
+312	1	R	<p1> <d> metrelik bir pasla topu sağdaki <p2>{dat} gönderdi
+312	2	G	<p1> <p2>{acc} arayarak yatay pas veriyor
+312	2	R	<p1> <p2>{acc} arayarak yatay pas verdi
+312	3	G	<p1> topu sağdaki <p2>{dat} gönderiyor
+312	3	R	<p1> sağdaki <p2>{dat} pas vermeye çalıştı
+312	4	G	<p1> topu sağdaki <p2>{dat} yolluyor
+312	4	R	<p1> topu sağdaki <p2>{dat} yolladı
+312	5	G	<p1> kafasını kaldırıyor|Topu sağa, <p2>{dat} doğru açıyor
+312	5	R	<p1> kafasını kaldırdı ve topu sağa, <p2>{dat} doğru açtı
+312	6	G	<p1> sağ taraftaki <p2>{dat} pası veriyor
+312	6	R	<p1> sağ taraftaki <p2>{dat} pası verdi
 313	0	G	<p1> topu geriye, <p2>{dat} gönderiyor
 313	0	R	<p1> topu geriye, <p2>{dat} gönderdi
 313	1	G	<p1> topu <d> metre geriye, <p2>{dat} doğru oynuyor
 313	1	R	<p1> topu <d> metre geriye, <p2>{dat} doğru oynadı
+314	0	G	<p1> topu ceza sahasına gönderiyor
+314	0	R	<p1> topu ceza sahasındaki <p2>{dat} doğru gönderdi
+314	1	G	<p1> ceza sahasına pas veriyor|<p2> topu almaya çalışıyor
+314	1	R	<p1>, <p2>{dat} ulaştırmak için topu ceza sahasına pasladı
+314	2	G	<p1> topu ceza sahasına, <p2>{dat} gönderiyor
+314	2	R	<p1> topu ceza sahasına, <p2>{dat} gönderdi
+315	0	G	<p1> topu sol kanada açıyor
+315	0	R	<p1> topu sol kanada açtı
+315	1	G	<p1> topu sola, <p2>{dat} açıyor
+315	1	R	<p1> topu sola, <p2>{dat} açtı
+315	2	G	<p1> sola çapraz <d> metrelik bir pas atıyor
+315	2	R	<p1> topu çaprazdan sola, <p2>{dat} gönderdi
+315	3	G	<p1> sol kanatta <p2>{acc} arıyor
+315	3	R	<p1> sol kanatta <p2>{acc} aradı
 316	0	G	<p1> topu sağ kanada açıyor
 316	0	R	<p1> topu sağ kanada açtı
 316	1	G	<p1> sağ kanattaki <p2>{dat} topu açıyor
@@ -2140,11 +3438,11 @@
 317	1	G	<p1> hiç duraksamadan oyunu ileri taşımak istiyor|Topu <d> metre ileriye, <p2>{dat} gönderiyor
 317	1	R	<p1> tek dokunuşla <d> metrelik bir pasla ileride <p2>{acc} buldu
 317	2	G	<p1> bekletmeden oynuyor, hedefi <p2>
-317	2	R	<p1> topu bekletmeden <p2>{dat} doğru oynadı
+317	2	R	<p1> topu bekletmeden <p2>{dat} göndermeye çalıştı
 317	3	G	<p1> voleyle topu ileriye, <p2>{dat} gönderiyor
 317	3	R	<p1> topu voleyle uzaktaki <p2>{dat} göndermek istedi
-317	4	G	<p1> yarım voleyle topu ileride <p2>{dat} aktarıyor
-317	4	R	<p1> yarım voleyle topu ileride <p2>{dat} aktardı
+317	4	G	<p1> yarım voleyle topu ilerideki <p2>{dat} aktarıyor
+317	4	R	<p1> yarım voleyle topu ilerideki <p2>{dat} aktardı
 318	0	G	Bekletmeden bir pasla...|<p1> solundaki <p2>{acc} arıyor
 318	0	R	<p1> tek dokunuşla solundaki <p2>{acc} aradı
 318	1	G	<p1> topu bekletmeden <d> metre ileri gönderiyor|Top sola, <p2>{dat} doğru açılıyor
@@ -2159,10 +3457,38 @@
 318	5	R	<p1> başını kaldırdı ve tek dokunuşla sola, <p2>{dat} doğru bir pas gönderdi
 318	6	G	<p1> tek dokunuşla sola, <p2>{dat} pas atmaya çalışıyor
 318	6	R	<p1> tek dokunuşla sola, <p2>{dat} doğru bir pas denedi
+319	0	G	Tek dokunuşla bir pas...|<p1> sağındaki <p2>{acc} arıyor
+319	0	R	<p1> tek dokunuşla sağındaki <p2>{acc} aradı
+319	1	G	<p1> bekletmeden <d> metrelik bir pas atıyor|Top sağa, <p2>{dat} doğru açılıyor
+319	1	R	<p1> bekletmeden <d> metrelik bir pasla topu sağa, <p2>{dat} gönderdi
+319	2	G	<p1> topu bekletmeden yana aktarıyor
+319	2	R	<p1> topu bekletmeden yana aktardı, <p2>{acc} aradı
+319	3	G	<p1> topu tek dokunuşla sağa, <p2>{dat} gönderiyor
+319	3	R	<p1> tek dokunuşla sağdaki <p2>{dat} pas vermek istedi
+319	4	G	<p1> tek dokunuşla topu açıyor...|Sağında <d> metre ötedeki <p2>{dat}
+319	4	R	<p1> topu tek dokunuşla sağa, <p2>{dat} açtı
+319	5	G	<p1> başını kaldırıyor|Bekletmeden pasını sağdaki <p2>{dat} doğru gönderiyor
+319	5	R	<p1> başını kaldırdı ve bekletmeden pasını sağdaki <p2>{dat} doğru gönderdi
+319	6	G	<p1> tek dokunuşla sağındaki <p2>{dat} pas vermeye çalışıyor
+319	6	R	<p1> tek dokunuşla sağındaki <p2>{dat} pas vermeye çalıştı
 320	0	G	<p1> voleyle topu geriye, <p2>{dat} veriyor
 320	0	R	<p1> voleyle topu geriye, <p2>{dat} verdi
 320	1	G	<p1> yarım voleyle topu geriye, <p2>{dat} doğru gönderiyor
 320	1	R	<p1> yarım voleyle topu <d> metre geriye, <p2>{dat} doğru gönderdi
+321	0	G	<p1> topu bekletmeden ceza sahasına gönderiyor
+321	0	R	<p1> topu bekletmeden ceza sahasındaki <p2>{dat} doğru gönderdi
+321	1	G	<p1> bekletmeden pas veriyor|<p2> ceza sahasında topu almaya çalışıyor
+321	1	R	<p1> bekletmeden ceza sahasına pas verdi, <p2>{acc} aradı
+321	2	G	Tek dokunuşla...|<p1> topu ceza sahasındaki <p2>{dat} gönderiyor
+321	2	R	<p1> tek dokunuşla topu ceza sahasındaki <p2>{dat} gönderdi
+322	0	G	<p1> topu tek dokunuşla sola açıyor
+322	0	R	<p1> topu tek dokunuşla sol kanada açtı
+322	1	G	<p1> voleyle topu sola, <p2>{dat} açıyor
+322	1	R	<p1> voleyle topu sola, <p2>{dat} açtı
+322	2	G	Bekletmeden bir voleyle...|<p1> <d> metrelik bir pasla sola açıyor
+322	2	R	<p1> topu bekletmeden sola, <p2>{dat} açtı
+322	3	G	<p1> tek dokunuşla pas vermek istiyor|Sol kanatta <p2>{acc} arıyor
+322	3	R	<p1> tek dokunuşla sol kanattaki <p2>{acc} aradı
 323	0	G	<p1> topu bekletmeden sağa açıyor
 323	0	R	<p1> topu bekletmeden sağ kanada açtı
 323	1	G	<p1> voleyle topu sağa, <p2>{dat} açıyor
@@ -2171,6 +3497,14 @@
 323	2	R	<p1> topu bekletmeden sağa, <p2>{dat} çapraz gönderdi
 323	3	G	<p1> tek dokunuşla oynamak istiyor|Sağ kanatta <p2>{acc} arıyor
 323	3	R	<p1> tek dokunuşla sağ kanatta <p2>{acc} aradı
+324	0	G	<p1> topu <d> metre ileri gönderiyor|<p2> pası almak için hareketleniyor
+324	0	R	<p1> koşu yapan <p2>{dat} topu gönderdi
+324	1	G	<p1> başını kaldırıyor|<d> metrelik bir pasla topu <p2>{gen} önüne atıyor
+324	1	R	<p1> <d> metrelik bir pasla topu <p2>{gen} önüne attı
+324	2	G	<p1> topu ileri oynuyor|Koşu yapan <p2>{dat} ulaşmak istedi
+324	2	R	<p1> koşu yapan <p2>{dat} ulaşmak için topu ileri oynadı
+324	3	G	<p1> sert bir pasla topu <p2>{gen} önüne gönderiyor
+324	3	R	<p1> topu sertçe <p2>{gen} önüne göndermeye çalıştı
 325	0	G	Ölçülü bir pasla...|<p1> solundaki <p2>{acc} arıyor
 325	0	R	<p1> tek dokunuşla solunda koşu yapan <p2>{acc} aradı
 325	1	G	<p1> <d> metrelik bir pas atıyor|Top sola, <p2>{gen} önüne süzülüyor
@@ -2227,7 +3561,7 @@
 330	3	R	<p1> sağ kanatta koşu yapan <p2>{acc} aradı
 331	0	G	<p1> topa bekletmeden vuruyor...|Hareketlenen <p2>{dat} oynamak istiyor
 331	0	R	<p1> topu bekletmeden <p2>{gen} önüne göndermek istedi
-331	1	G	<p1> hiç düşünmeden ileriye bakıyor|<d> metrelik pası <p2>{gen} önüne bırakıyor
+331	1	G	<p1> hiç tereddüt etmeden başını kaldırıyor|<d> metrelik pası <p2>{gen} önüne bırakıyor
 331	1	R	<p1> bekletmeden <d> metrelik bir pası <p2>{gen} önüne attı
 331	2	G	<p1> tek dokunuşla <p2>{dat} pas vermek istiyor
 331	2	R	<p1> tek dokunuşla <p2>{dat} pas vermek istedi
@@ -2249,10 +3583,38 @@
 332	5	R	<p1> başını kaldırdı ve tek dokunuşla sola, <p2>{gen} önüne bir pas açtı
 332	6	G	<p1> topu voleyle sola, <p2>{dat} doğru ayarlıyor
 332	6	R	<p1> voleyle sola, <p2> için ayarlı bir pas attı
+333	0	G	İlk dokunuşta...|<p1>, sağında koşu yapan <p2>{acc} arıyor
+333	0	R	<p1> sağında koşu yapan <p2>{acc} gördü ve <d> metrelik bir pas attı
+333	1	G	<p1> tek dokunuşla <d> metrelik bir pas atıyor|Top sağa açılıp <p2>{gen} önüne gidiyor
+333	1	R	<p1> tek dokunuşla <d> metrelik bir pası sağdaki <p2>{dat} attı
+333	2	G	<p1> topu bekletmeden sağa gönderiyor|<p2>{gen} koşusunu görmüştü
+333	2	R	<p1>, <p2>{gen} koşusunu görünce topu bekletmeden sağa gönderdi
+333	3	G	<p1> başını kaldırıp sağında hareketlenen <p2>{acc} görüyor|Tek dokunuşla ayarlı bir pas veriyor...
+333	3	R	<p1> başını kaldırıp sağında hareketlenen <p2>{acc} gördü|Tek dokunuşla ayarlı bir pası onun önüne bıraktı
+333	4	G	<p1> topu tek dokunuşla sağına açıyor...|<p2> topa doğru hareketleniyor
+333	4	R	<p1> koşu yapan <p2> için topu tek dokunuşla sağa açtı
+333	5	G	<p1> sağa bakıp koşu yapan oyuncuyu görüyor...|Tek dokunuşla tam ayarında bir pas gönderiyor
+333	5	R	<p1> başını kaldırdı ve tek dokunuşla sağa, <p2>{gen} önüne bir pas gönderdi
+333	6	G	<p1> voleyle ayarlı bir pası sağa, <p2>{dat} doğru gönderiyor
+333	6	R	<p1> voleyle ayarlı bir pası sağdaki <p2>{dat} gönderdi
 334	0	G	<p1> topu voleyle geriye, <p2>{dat} çeviriyor
 334	0	R	<p1> topu voleyle geriye, <p2>{dat} çevirdi
 334	1	G	<p1> yarım voleyle topu geriye, <p2>{dat} doğru gönderiyor
 334	1	R	<p1> yarım voleyle topu <d> metre geriye, <p2>{dat} doğru gönderdi
+335	0	G	<p1> bekletmeden topu ceza sahasına gönderiyor|<p2> topa koşuyor
+335	0	R	<p1> topu bekletmeden ceza sahasında <p2>{gen} önüne gönderdi
+335	1	G	<p1> topu vole ile ceza sahasına gönderiyor|<p2> topa doğru hareketleniyor
+335	1	R	<p1> topu vole ile ceza sahasına, koşu yapan <p2>{dat} gönderdi
+335	2	G	<p1> topu yarım vole ile ceza sahasında <p2>{gen} önüne gönderiyor
+335	2	R	<p1> topu yarım vole ile ceza sahasında <p2>{gen} önüne gönderdi
+336	0	G	<p1> topu tek dokunuşla sol kanada açıyor|<p2> pasa koşuyor
+336	0	R	<p1> topu tek dokunuşla sol kanatta koşu yapan <p2>{dat} açtı
+336	1	G	<p1> topu voleyle sola, <p2>{gen} önüne gönderiyor
+336	1	R	<p1> topu voleyle sola, <p2>{gen} önüne gönderdi
+336	2	G	Gelişine voleyle...|<p1> sol kanada <d> metrelik ölçülü bir pas atıyor
+336	2	R	<p1> topu tek dokunuşla sola, <p2>{gen} önüne ölçülü gönderdi
+336	3	G	<p1> tek dokunuşla pas vermek istiyor|Sol kanatta koşu yapan arkadaşını arıyor
+336	3	R	<p1> sol kanatta koşu yapan <p2>{acc} tek dokunuşluk bir pasla aradı
 337	0	G	<p1> topu bekletmeden sağa açıyor|<p2> pasa doğru hareketleniyor
 337	0	R	<p1> topu bekletmeden sağ kanada, koşu yapan <p2>{gen} önüne açtı
 337	1	G	<p1> topu vole ile sağa, <p2>{gen} önüne gönderiyor
@@ -2293,6 +3655,14 @@
 339	2	R	<p1> oyunu sola açtı
 339	3	G	<p1> <p2>{acc} arıyor|Topu <d> metre öteye, soluna havadan gönderdi
 339	3	R	<p1> topu <d> metre öteye, solundaki <p2>{dat} havadan gönderdi
+340	0	G	<p1> sağ kanada uzun bir top gönderiyor
+340	0	R	<p1> sağ kanada uzun bir top gönderdi
+340	1	G	<p1> sağa <d> metrelik havadan bir pas atıyor|Oyunu <p2>{gen} olduğu tarafa açıyor
+340	1	R	<p1> <d> metrelik havadan bir pasla topu sağa, <p2>{dat} doğru gönderdi
+340	2	G	<p1> oyunu sağa açıyor
+340	2	R	<p1> oyunu sağa açtı
+340	3	G	<p1> <p2>{acc} arıyor|Topu <d> metre sağına havadan gönderiyor
+340	3	R	<p1>, <d> metrelik havadan bir topla sağındaki <p2>{acc} aradı
 341	0	G	<p1> topu ta geriye, <p2>{dat} gönderiyor
 341	0	R	<p1> topu ta geriye, <p2>{dat} gönderdi
 342	0	G	<p1> ceza sahasına doğru uzun bir top atıyor
@@ -2344,7 +3714,7 @@
 345	2	G	<p1> topu <p2>{dat} ulaştırmaya çalışıyor|Bekletmeden vurdu, tam <d> metre
 345	2	R	<p1> bekletmeden topu <d> metre havadan <p2>{dat} doğru gönderdi
 345	3	G	<p1>{abl} ileriye uzun top
-345	3	R	<p1> voleyle topu ileride <p2>{dat} gönderdi
+345	3	R	<p1> voleyle topu ilerideki <p2>{dat} gönderdi
 345	4	G	<p1> bekletmeden uzun oynuyor|<p2>{gen} kafasını arıyor
 345	4	R	<p1> bekletmeden attığı uzun topla <p2>{gen} kafasını aradı
 345	5	G	<p1> topu bekletmeden ileri gönderiyor|Hedefi <p2>{gen} kafası
@@ -2361,6 +3731,24 @@
 345	10	R	<p1> bekletmeden uzun topla <p2>{dat} oynadı
 345	11	G	<p1> voleyle uzun bir top atıyor|Topu <d> metre ileriye havalandırdı
 345	11	R	<p1> voleyle topu <d> metre havalandırıp <p2>{dat} ulaştırmaya çalıştı
+346	0	G	<p1> bekletmeden uzun vuruyor|Topu sol kanada gönderiyor
+346	0	R	<p1> bekletmeden sol kanada uzun bir top gönderdi
+346	1	G	Bekletmeden <d> metrelik bir pas...|<p1> topu soldaki <p2>{dat} doğru gönderiyor
+346	1	R	<p1> <d> metrelik havadan bir topla soldaki <p2>{acc} aradı
+346	2	G	<p1> voleyle sola uzun bir top gönderiyor
+346	2	R	<p1> voleyle sola uzun bir top gönderdi
+346	3	G	Yarım voleyle bir pas...|<p1> sol kanada uzun bir top gönderiyor
+346	3	R	<p1> bekletmeden <d> metrelik havadan bir top gönderdi, solundaki <p2>{acc} aradı
+347	0	G	<p1> bekletmeden uzun oynuyor|Topu sağ kanada açıyor
+347	0	R	<p1> bekletmeden uzun bir topla sağ kanada açtı
+347	1	G	Tek dokunuşla <d> metrelik bir pas...|<p1> topu sağa, <p2>{dat} doğru gönderiyor
+347	1	R	<p1> topu havadan <d> metre sağa, <p2>{dat} doğru gönderdi
+347	2	G	<p1> voleyle sağa uzun bir top gönderiyor
+347	2	R	<p1> voleyle sağa uzun bir top gönderdi
+347	3	G	Yarım vole bir pasla...|<p1> uzun topu sağ kanada gönderiyor
+347	3	R	<p1> tek dokunuşla <d> metrelik havadan bir topla sağındaki <p2>{acc} aradı
+348	0	G	<p1> topu voleyle ta <p2>{dat} kadar geri gönderiyor
+348	0	R	<p1> topu voleyle ta <p2>{dat} kadar geri gönderdi
 349	0	G	<p1> voleyle ceza sahasına doğru uzun bir top gönderiyor
 349	0	R	<p1> voleyle ceza sahasına doğru uzun bir top gönderdi
 349	1	G	<p1> bekletmeden <d> metrelik bir top havalandırıyor|Ceza sahasındaki <p2>{acc} arıyor
@@ -2393,6 +3781,14 @@
 350	4	R	<p1> topu voleyle sol koridora uzun gönderdi
 351	0	G	<p1> bekletmeden sağ kanada uzun bir top açıyor
 351	0	R	<p1> bekletmeden sağ kanada uzun bir top açtı
+351	1	G	<p1> bekletmeden <d> metrelik havadan bir pas atıyor...|Sağ kanatta <p2>{acc} arıyor
+351	1	R	<p1> topu bekletmeden <d> metre ileriye, sağ kanattaki <p2>{dat} doğru havalandırdı
+351	2	G	Bekletmeden <d> metrelik bir pas...|<p1> topu sağ kanattan <d> metre ileriye gönderiyor
+351	2	R	<p1> bekletmeden topu sağ kanattan <d> metre ileriye gönderdi
+351	3	G	<p1> bekletmeden <p2>{acc} arıyor|Topu sağ kanattan <d> metre ileriye havalandırdı
+351	3	R	<p1> bekletmeden <d> metrelik havadan bir topla sağ koridordaki <p2>{acc} aradı
+351	4	G	<p1> voleyle uzun vuruyor|Topu sağ taraftan ileri gönderiyor
+351	4	R	<p1> voleyle topu sağ koridora uzun gönderdi
 352	0	G	<p1> uzun bir topla ileri oynuyor
 352	0	R	<p1> uzun bir topla ileri oynadı
 352	1	G	<p1> <d> metrelik havadan bir pas atıyor|Topu <p2>{gen} önüne göndermek istiyor
@@ -2425,6 +3821,14 @@
 353	2	R	<p1> oyunu sol kanada açtı
 353	3	G	<p1> koşu yapan <p2>{acc} arıyor|Topu havadan <d> metre soluna gönderiyor
 353	3	R	<p1> havadan <d> metrelik bir topla solda koşu yapan <p2>{acc} aradı
+354	0	G	<p1> sağa uzun bir top gönderiyor
+354	0	R	<p1> sağa uzun bir top gönderdi
+354	1	G	<p1> sağa <d> metrelik havadan bir pas atıyor|Oyunu sağda <p2>{gen} önüne açıyor
+354	1	R	<p1> topu <d> metre sağa, <p2>{gen} önüne havadan aşırdı
+354	2	G	<p1> oyunu sağa açıyor
+354	2	R	<p1> oyunu sağ kanada açtı
+354	3	G	<p1> koşu yapan <p2>{acc} arıyor|Topu <d> metre sağa havadan aşırıyor
+354	3	R	<p1> <d> metrelik havadan bir topla sağda koşu yapan <p2>{acc} aradı
 355	0	G	<p1> uzun bir pasla topu ta geriye, <p2>{dat} gönderiyor
 355	0	R	<p1> uzun bir pasla topu ta geriye, <p2>{dat} gönderdi
 356	0	G	<p1> ceza sahasına doğru uzun bir top gönderiyor
@@ -2529,6 +3933,16 @@
 363	8	R	<p1> havadan bir topla ceza sahasındaki <p2>{dat} oynadı
 363	9	G	<p1> bekletmeden ceza sahasına uzun bir top gönderiyor|<p2> topa yetişmeye çalışıyor...
 363	9	R	<p1> uzun topu bekletmeden tehlikeli bölgede <p2>{gen} önüne gönderdi
+364	0	G	<p1> tek dokunuşla sol kanada uzun bir top gönderiyor
+364	0	R	<p1> tek dokunuşla sol kanada uzun bir top gönderdi
+364	1	G	<p1> tek dokunuşla havadan <d> metrelik bir pas atıyor...|Solda koşu yapan <p2>{gen} önüne indirmek istiyor
+364	1	R	<p1> topu tek dokunuşla <d> metre ileriye, solda <p2>{gen} önüne havadan gönderdi
+364	2	G	<d> metrelik uzun bir pasla...|<p1> topu voleyle <d> metre ileriye, sol kanada gönderiyor
+364	2	R	<p1> topu tek dokunuşla <d> metre ileriye, sol kanada gönderdi
+364	3	G	<p1> tek dokunuşla <p2>{acc} arıyor|Topu havadan <d> metre ileriye, sol koridora gönderdi
+364	3	R	<p1> tek dokunuşla havadan <d> metrelik bir top attı, sol koridordaki <p2>{acc} aradı
+364	4	G	<p1> topu voleyle uzun oynuyor|Sol koridora gönderiyor
+364	4	R	<p1> topu voleyle uzun oynadı, sol koridora gönderdi
 365	0	G	<p1> bekletmeden sağ kanada uzun bir top gönderiyor
 365	0	R	<p1> bekletmeden sağ kanada uzun bir top gönderdi
 365	1	G	<p1> tek dokunuşla <d> metrelik havadan bir pas atıyor...|Sağdan koşu yapan <p2>{dat} gönderiyor
@@ -2543,14 +3957,26 @@
 366	0	R	<p1> topu ileriye oynadı
 367	0	G	<p1> topu soluna oynuyor
 367	0	R	<p1> topu soluna oynadı
+368	0	G	<p1> topu sağ tarafına veriyor
+368	0	R	<p1> topu sağ tarafına verdi
+369	0	G	<p1> topu geriye veriyor
+369	0	R	<p1> topu geriye verdi
 370	0	G	<p1> topu ceza sahasına gönderiyor
 370	0	R	<p1> topu ceza sahasına gönderdi
 371	0	G	<p1> topu sol taraftan ileri oynuyor
 371	0	R	<p1> topu sol taraftan ileri oynadı
+372	0	G	<p1> topu sağ kanada gönderiyor
+372	0	R	<p1> topu sağ kanada gönderdi
 373	0	G	<p1> kafayla topu <p2>{dat} veriyor
 373	0	R	<p1> kafayla topu <p2>{dat} verdi
 373	1	G	<p1> kafayla topu <p2>{dat} uzatıyor
 373	1	R	<p1> kafayla topu ileriye, <p2>{dat} uzattı
+373	2	G	<p1> kafayla topu ileriye, <p2>{dat} gönderiyor
+373	2	R	<p1> kafayla topu ileriye, <p2>{dat} gönderdi
+373	3	G	<p1> topu kafayla <p2>{dat} aktarıyor
+373	3	R	<p1> topu kafayla <p2>{dat} aktardı
+373	4	G	<p1> kafayla dokunup <p2>{dat} veriyor
+373	4	R	<p1> kafayla dokunup topu <p2>{dat} verdi
 374	0	G	<p1> kafayla sola, <p2>{dat} aktarıyor
 374	0	R	<p1> kafa vuruşuyla topu soldaki <p2>{dat} aktardı
 374	1	G	<p1> topu kafayla sıyırıp soldaki <p2>{dat} gönderiyor
@@ -2559,6 +3985,14 @@
 374	2	R	<p1> kafa vuruşuyla topu yana, <p2>{dat} aktardı
 374	3	G	<p1> kafayla topu soluna, <p2>{dat} bırakıyor
 374	3	R	<p1> kafayla topu sola, <p2>{dat} indirdi
+375	0	G	<p1> topu kafayla sağına aktarıyor
+375	0	R	<p1> topu kafayla sağdaki <p2>{dat} aktardı
+375	1	G	<p1> kafayla dokunup topu sağdaki <p2>{dat} uzatıyor
+375	1	R	<p1> kafayla dokunup topu sağdaki <p2>{dat} uzattı
+375	2	G	<p1> topu kafayla yandaki <p2>{dat} aktarıyor
+375	2	R	<p1> topu kafayla yandaki <p2>{dat} aktardı
+375	3	G	<p1> kafayla sağındaki <p2>{dat} indiriyor
+375	3	R	<p1> topu kafayla sağındaki <p2>{dat} indirdi
 376	0	G	<p1> topu kafayla geriye, <p2>{dat} veriyor
 376	0	R	<p1> topu kafayla geriye, <p2>{dat} verdi
 376	1	G	<p1> hafif bir kafa dokunuşuyla topu geriye, <p2>{dat} aktarıyor
@@ -2567,6 +4001,22 @@
 376	2	R	<p1> kafayla <p2>{dat} pas verdi
 376	3	G	<p1> topu kafayla <p2>{dat} geri indiriyor
 376	3	R	<p1> topu kafayla <p2>{dat} geri indirdi
+377	0	G	<p1> soldan orta yapmaya çalışıyor
+377	0	R	<p1> soldan orta yapmaya çalıştı
+377	1	G	<p1> soldan havadan ortalıyor
+377	1	R	<p1> soldan ceza sahasına havadan ortaladı
+377	2	G	<p1> topu soldan içeri gönderiyor
+377	2	R	<p1> topu soldan içeri gönderdi
+377	3	G	Sol kanattan...|<p1> ceza sahasına ortalıyor
+377	3	R	<p1> soldan ceza sahasına orta yaptı
+377	4	G	<p1> topu soldan ortaya çeviriyor
+377	4	R	<p1> topu soldan ortaya çevirdi
+377	5	G	<p1> sol kanattan ortalıyor
+377	5	R	Orta soldan <p1>{gen} ayağından geldi
+377	6	G	<p1> topu soldan ortalamaya çalışıyor
+377	6	R	<p1> topu soldan ortalamaya çalıştı
+377	7	G	<p1> kanattan topu içeri gönderiyor
+377	7	R	<p1> kanattan topu içeri gönderdi
 378	0	G	<p1> sağdan orta yapmaya çalışıyor
 378	0	R	<p1> sağdan orta yapmaya çalıştı
 378	1	G	<p1> sağdan havadan bir orta yapıyor
@@ -2627,6 +4077,26 @@
 380	9	R	<p1> falsolu, uzun bir orta yaptı
 380	10	G	<p1> topu falsolu bir vuruşla arka direğe gönderiyor
 380	10	R	<p1> topu falsolu bir vuruşla arka direğe gönderdi
+381	0	G	<p1> soldan ortalıyor...|Ön direği hedefliyor
+381	0	R	<p1> soldan ön direğe orta yapmaya çalıştı
+381	1	G	<p1> soldan topu ön direğe havalandırıyor
+381	1	R	<p1> soldan topu ön direğe havalandırdı
+381	2	G	<p1> topu soldan ön direğe gönderiyor
+381	2	R	<p1> topu soldan ön direğe gönderdi
+381	3	G	Sol kanattan...|<p1> ön direğe ortalıyor
+381	3	R	<p1> soldan ön direğe orta yaptı
+381	4	G	<p1> soldan ön direğe oynuyor
+381	4	R	<p1> soldan ön direği hedefledi
+381	5	G	<p1> sol kanattan ön direğe orta açıyor
+381	5	R	Orta soldan ön direğe geldi
+381	6	G	<p1> topu ön direğe ulaştırıyor
+381	6	R	<p1> topu ön direğe ulaştırdı
+381	7	G	<p1> ortasını ön direğe yolluyor
+381	7	R	<p1> ortasını ön direğe yolladı
+381	8	G	Sol kanattan...|<p1> ön direğe falsolu bir orta yapıyor
+381	8	R	<p1> soldan ön direğe falsolu bir orta yaptı
+381	9	G	<p1> topu ön direğe falsolu bırakıyor
+381	9	R	<p1> topu ön direğe falsolu bıraktı
 382	0	G	<p1> sağdan ortalıyor...|Ön direği hedefliyor
 382	0	R	<p1> sağdan ön direğe orta yapmaya çalıştı
 382	1	G	<p1> sağdan ön direğe yumuşak bir orta açıyor
@@ -2647,6 +4117,22 @@
 382	8	R	<p1> sağdan ön direğe falsolu bir orta yaptı
 382	9	G	<p1> topu falsoyla ön direğe gönderiyor
 382	9	R	<p1> topu falsoyla ön direğe gönderdi
+383	0	G	<p1> soldan ortayı yapmaya çalışıyor|Bekletmeden ortalıyor
+383	0	R	<p1> soldan tek dokunuşla orta yapmaya çalıştı
+383	1	G	Tek dokunuşla orta...|<p1> topu soldan içeri gönderiyor
+383	1	R	<p1> topu soldan bekletmeden ceza sahasına kaldırdı
+383	2	G	<p1> soldan voleyle ortalıyor
+383	2	R	<p1> soldan voleyle ortaladı
+383	3	G	Sol kanattan...|<p1> tek dokunuşla ceza sahasına ortalıyor
+383	3	R	<p1> soldan bekletmeden ceza sahasına ortaladı
+383	4	G	<p1> topu soldan ortaya çeviriyor
+383	4	R	<p1> topu soldan ortaya çevirdi
+383	5	G	<p1> sol kanattan orta yapıyor
+383	5	R	Soldan tek dokunuşla ortayı <p1> yaptı
+383	6	G	<p1> soldan bekletmeden ortalamaya çalışıyor
+383	6	R	<p1> soldan bekletmeden ortalamaya çalıştı
+383	7	G	<p1> topu soldan tek dokunuşla içeri gönderiyor
+383	7	R	<p1> topu soldan tek dokunuşla içeri gönderdi
 384	0	G	<p1> sağdan orta yapmaya çalışıyor|Topu bekletmeden içeri gönderiyor
 384	0	R	<p1> sağdan tek dokunuşla orta yapmaya çalıştı
 384	1	G	Tek dokunuşla bir orta...|<p1> sağdan topu içeri gönderiyor
@@ -2683,6 +4169,26 @@
 385	8	R	<p1> bekletmeden derin bir orta açtı
 385	9	G	<p1> tek dokunuşla topu falsolu şekilde uzak direğe bırakıyor
 385	9	R	<p1> tek dokunuşla topu falsolu şekilde uzak direğe bıraktı
+386	0	G	<p1> sağdan bekletmeden ortalıyor...|Topu arka direğe gönderiyor
+386	0	R	<p1> bekletmeden arka direğe orta açmaya çalıştı
+386	1	G	<p1> sağdan yarım voleyle topu arka direğe gönderiyor
+386	1	R	<p1> sağdan yarım voleyle topu arka direğe gönderdi
+386	2	G	<p1> sağdan bekletmeden topu içeri gönderiyor|Orta falso alarak arka direğe gidiyor..
+386	2	R	<p1> sağdan bekletmeden açtığı ortayla topu arka direğe gönderdi
+386	3	G	Sağ kanattan...|<p1> bekletmeden arka direğe ortalıyor
+386	3	R	<p1> sağdan bekletmeden arka direğe orta yaptı
+386	4	G	<p1> sağdan arka direği arıyor
+386	4	R	<p1> sağdan arka direği aradı
+386	5	G	Sağdan tek dokunuşla bir orta...|<p1> arka direği hedefliyor
+386	5	R	Sağdan gelen orta arka direğe gitti
+386	6	G	<p1> topu tek dokunuşla arka direğe gönderiyor
+386	6	R	<p1> topu tek dokunuşla arka direğe gönderdi
+386	7	G	<p1> bekletmeden arka direğe orta açıyor
+386	7	R	<p1> bekletmeden arka direğe orta açtı
+386	8	G	<p1> bekletmeden içeri uzun bir orta yapıyor
+386	8	R	<p1> bekletmeden içeri uzun bir orta yaptı
+386	9	G	<p1> tek dokunuşla topu falsolu şekilde arka direğe yolluyor
+386	9	R	<p1> tek dokunuşla topu falsolu şekilde arka direğe yolladı
 387	0	G	<p1> soldan bekletmeden ortalıyor...|Ön direği hedefliyor
 387	0	R	<p1> bekletmeden ön direğe orta yapmaya çalıştı
 387	1	G	<p1> soldan yarım voleyle topu ön direğe gönderiyor
@@ -2731,16 +4237,26 @@
 390	1	R	<p1> sağdan topu içeri çevirdi
 390	2	G	<p1> sağdan yerden ve sert ortalıyor
 390	2	R	<p1> sağdan yerden sert bir orta yaptı
+391	0	G	<p1> arka direğe yerden bir orta yapıyor...
+391	0	R	<p1> arka direğe yerden bir orta yaptı
 392	0	G	<p1> arka direğe yerden ortalıyor...
 392	0	R	<p1> arka direğe yerden bir orta yaptı
 393	0	G	<p1> yakın direğe yerden bir orta yapıyor...
 393	0	R	<p1> yakın direğe yerden bir orta yaptı
+394	0	G	<p1> ön direğe yerden bir orta...
+394	0	R	<p1> ön direğe yerden bir orta yaptı
 395	0	G	<p1> soldan bekletmeden yerden ortalıyor
 395	0	R	<p1> soldan bekletmeden yerden orta yaptı
 395	1	G	<p1> soldan topu vole ile içeri çeviriyor
 395	1	R	<p1> soldan topu vole ile içeri çevirdi
 395	2	G	Tek dokunuşla bir orta...|<p1> topu soldan yerden ve sert gönderiyor
 395	2	R	<p1> bekletmeden soldan yerden ve sert bir orta yaptı
+396	0	G	<p1> sağdan tek dokunuşla yerden ortalıyor
+396	0	R	<p1> sağdan topu tek dokunuşla yerden ortaladı
+396	1	G	<p1> sağdan topu voleyle ortaya çeviriyor
+396	1	R	<p1> sağdan topu voleyle ortaya çevirdi
+396	2	G	Bekletmeden ortalıyor...|<p1> sağdan topu sert ve yerden gönderiyor
+396	2	R	<p1> sağdan bekletmeden sert ve yerden bir orta yaptı
 397	0	G	<p1> tek dokunuşla uzak direğe falsolu bir top çeviriyor
 397	0	R	<p1> tek dokunuşla uzak direğe falsolu bir top çevirdi
 398	0	G	<p1> topu bekletmeden, falsolu bir vuruşla uzak direğe gönderiyor
@@ -2755,6 +4271,22 @@
 401	1	R	<p1> hızla kaleye yöneldi
 401	2	G	<p1> kaleye yaklaşıyor
 401	2	R	<p1> kaleye yaklaştı
+402	0	G	<p1> ileri çıkıyor
+402	0	R	<p1> ileri çıktı
+402	1	G	<p1> topla ilerliyor
+402	1	R	<p1> topla ilerledi
+402	2	G	<p1> topu ileri taşıyor
+402	2	R	<p1> topu ileri taşıdı
+402	3	G	<p1> topu sürerek ilerliyor
+402	3	R	<p1> topu sürerek ilerledi
+402	4	G	Top şimdi <p1>{loc}, <t> atağa kalkıyor
+402	4	R	Top <p1>{loc}, <t> atağa kalktı
+402	5	G	<p1> topla rakip yarı sahaya doğru ilerliyor
+402	5	R	<p1> topla rakip yarı sahaya doğru ilerledi
+402	6	G	<p1> topu sürüyor
+402	6	R	<p1> topu sürdü
+402	7	G	<p1> topu öne doğru sürüyor
+402	7	R	<p1> topu öne doğru sürdü
 403	0	G	<p1> topu savunmadan çıkarıyor
 403	0	R	<p1> topu savunmadan çıkardı
 403	1	G	<p1>, topu <t> yarı alanının derinlerinden ileri taşıyor
@@ -2777,10 +4309,21 @@
 405	1	R	<p1> hiç hareket etmedi!
 405	2	G	<p1> topu hiç görmedi!
 405	2	R	<p1> topu görmedi bile!
+406	0	G	<p1> soluna uzanıyor...|Ama yetişemeyecek!
+406	1	G	<p1> sağına uzanıyor...|Ama topa ulaşamayacak!
+406	2	G	<O>Top kaleciyi geçiyor...
 407	0	G	<p1>, sakatlanan <p2>{gen} yerine oyuna giriyor
 407	0	R	<p1>, sakatlanan <p2>{gen} yerine oyuna girdi
 408	0	G	<p1>, <rf>{dat} çok öfkeli!
 408	0	R	<p1>, <rf>{dat} çok kızdı!
+409	0	G	<t> oyuncuları <rf>{gen} etrafını sarıyor!
+409	0	R	<t> oyuncuları <rf>{gen} etrafını sardı!
+409	1	G	<t> oyuncuları öfkeyle itiraz ediyor!
+409	1	R	<t> oyuncuları öfkeyle itiraz etti!
+410	0	G	<p1c> HAKEMİ İTTİ !!!|Bu tam bir rezalet !!
+410	0	R	<p1> çirkin bir şekilde <rf>{acc} itti !!!!!
+410	1	G	<p1c> HAKEMİ İTİYOR !!!|Ne düşünüyordu ki !!!|Başı büyük dertte artık !!!
+410	1	R	<p1> çirkin bir şekilde <rf>{acc} itti !!!!!
 411	0	G	<p1c> HAKEME YUMRUK ATIYOR !!!|Bu inanılmaz !!!
 411	0	R	İnanılmaz ama <p1>, <rf>{dat} yumruk attı !!!!!
 411	1	G	<p1c> HAKEME VURUYOR !!!|Akıl almaz bir olay !!!
@@ -2811,6 +4354,23 @@
 415	1	R	Sert bir karar gibi duruyordu
 415	2	G	Bu tartışmalı bir karardı!
 415	2	R	Tartışmalı bir karardı
+416	0	G	Sessiz olay: grez
+417	0	G	<p1>, <p2>{dat} yumruk atıyor!!
+417	0	R	<p1>, <p2>{dat} yumruk attı!!
+417	1	G	<O><p2>, <p1>{gen} yumruğunu yiyor!!
+417	1	R	<p1>, <p2>{dat} yumruk attı!!
+417	2	G	<p1>, <p2>{gen} yüzüne yumruk atıyor!!!
+417	2	R	<p2>, <p1>{abl} yüzüne yumruk yedi!!
+417	3	G	<p1>, <p2>{dat} sağ kroşe indiriyor!!!|Hem de ne yumruk!!
+417	3	R	<p1>, <p2>{dat} güzel bir sağ kroşe indirdi!!
+417	4	G	<p1>, <p2>{dat} sağ kroşe indiriyor!!!
+417	4	R	<p1>, <p2>{dat} sol kroşe indirdi!!
+417	5	G	<p1>, <p2>{dat} sol kroşe indiriyor!!!|Hem de ne yumruk!!
+417	5	R	<p1>, <p2>{dat} güzel bir sol kroşe indirdi!!
+417	6	G	<p1>, <p2>{dat} sol kroşeyi patlatıyor!!!
+417	6	R	<p1>, <p2>{dat} sol kroşe indirdi!!
+417	7	G	<p1> kendini kaybediyor!!|<p2>{dat} yumruk atıyor!!!
+417	7	R	<p2>, <p1>{abl} yüzüne yumruk yedi!!
 418	0	G	<p1> sert bir şekilde <p2>{acc} itiyor!!
 418	0	R	<p1> sert bir şekilde <p2>{acc} itti!!
 418	1	G	<p1> <p2>{acc} göğsünden itiyor!!
@@ -2845,6 +4405,13 @@
 421	1	R	<p1>, <p2>{gen} yüzüne dirsek geçirdi !!
 421	2	G	<O><p2> yerde...|<p1> ona dirsekle vurdu !!
 421	2	R	<p2>, <p1>{gen} dirsek darbesiyle yere düştü !
+422	0	G	<p1> topu uzağa vuruyor!
+422	0	R	<p1> topu uzağa vurdu!
+422	1	G	<p1> öfkeyle topu uzağa vuruyor!
+422	1	R	<p1> öfkeyle topu uzağa vurdu!
+422	2	G	<p1> hırsını topu uzağa vurarak alıyor!
+422	2	R	<p1> hırsını topu uzağa vurarak aldı!
+423	0	G	<p1> topu oyun dışına atıyor
 424	0	G	<t> oyuncuları penaltı bekliyor!|<Rf> oyunu devam ettiriyor
 424	0	R	<Rf> penaltı isteğini kabul etmedi
 424	1	G	Penaltı itirazı!|<Rf> devam diyor
@@ -2855,24 +4422,72 @@
 424	3	R	<Rf> penaltı taleplerini reddetti
 424	4	G	<t> penaltı istiyor!|<Rf> hiç oralı değil!|İtirazları elinin tersiyle geçiştiriyor
 424	4	R	<Rf> penaltı itirazlarını kabul etmedi
+425	0	G	<t> penaltı istiyor!|<Rf> oyunu devam ettiriyor|Ama yardımcı hakem bayrak sallıyor...
+425	1	G	Penaltı istiyorlar!|<Rf> devam diyor|Ama bayrak havada...|<Rf> yardımcı hakemine danışıyor...
+425	2	G	<t> penaltı talep ediyor!|Bayrak havada...
+425	3	G	Penaltı diye bağırıyorlar!|<Rf> hayır diyor!!|İtirazlara aldırmıyor|Ama yardımcı hakem bayrağını kaldırmış...
+425	4	G	<t> penaltı bekliyor!|<Rf> kesinlikle kabul etmiyor!|İtirazları elinin tersiyle itiyor|Ama yardımcı hakem bayrağını sallıyor...
+426	0	G	<t> penaltı istiyor !|<Rf> oyunu devam ettiriyor|Ama yan hakem bayrağını kaldırıyor...|<Rf> onu dikkate almıyor
+426	0	R	<Rf> penaltı itirazlarını kabul etmedi
+426	1	G	Penaltı itirazları !|<Rf> oyunu devam ettiriyor|Ama bayrak havada...|<Rf> yan hakemine danışıyor...|Penaltı yok !!
+426	1	R	<Rf> penaltı taleplerini reddetti
+426	2	G	<t> penaltı bekliyor !|Bayrak havada...|Ama <rf> penaltı vermiyor !!
+426	2	R	<Rf> penaltı itirazlarına kulak asmadı
+426	3	G	Penaltı talepleri !|<Rf> hayır diyor !!|İtirazları elinin tersiyle geçiştiriyor|Yan hakemine danışıyor|Penaltı yok !!
+426	3	R	<Rf> penaltı taleplerini geri çevirdi
+426	4	G	<t> penaltı istiyor !|<Rf> hiç oralı değil !|İtirazları elinin tersiyle geçiştiriyor|Ama yan hakem bayrağını sallıyor...|Yan hakem penaltı olmadığını işaret ediyor !!
+426	4	R	<Rf> penaltı itirazlarını kabul etmedi
 427	0	G	<t> penaltı istiyor !|<Rf> yardımcı hakemine bakıyor...|Oyun devam !!
 427	0	R	<Rf> penaltı taleplerini kabul etmedi
 427	1	G	Penaltı istiyorlar !|<Rf> yardımcı hakemine danışıyor...|Penaltı yok !!
 427	1	R	<Rf> penaltı taleplerini geri çevirdi
+428	0	G	<t> penaltı bekliyor!
+428	1	G	Oyuncular penaltı istiyor!
+428	2	G	<t> penaltı talep ediyor!|Bayrak havada...
+428	3	G	Penaltı istiyorlar!|Yardımcı hakem bayrağını kaldırıyor...
+428	4	G	<t> penaltı istiyor!|<Rf> yardımcı hakemine danışıyor...
+429	0	G	Ama gol geçerli değil!|Yardımcı hakemin bayrağı havada!
+429	0	R	Ama yardımcı hakemin bayrağıyla gol iptal edildi
+429	1	G	Ama gol geçerli değil!|<Rf> düdüğü çoktan çalmıştı!
+429	1	R	Ama gol iptal edildi!
+429	2	G	Ama gol geçerli değil!|Düdük çoktan çalmıştı!
+429	2	R	Ama gol geçersiz sayıldı!
+429	3	G	Ama gol iptal edildi!|Yardımcı hakemin bayrağı havada!
+429	3	R	Ama gol iptal edildi!
+429	4	G	Ama gol iptal edildi!|<Rf> düdüğü çoktan çalmıştı!
+429	4	R	Ama gol geçersiz sayıldı!
+429	5	G	Ama gol iptal edildi!|Düdük çoktan çalmıştı!
+429	5	R	Ama gol iptal edildi!
+429	6	G	Ama gol sayılmayacak!|Yardımcı hakemin bayrağı havada!
+429	6	R	Ama yardımcı hakem bayrağını kaldırdı ve gol iptal edildi
+429	7	G	Ama gol sayılmayacak!|<Rf> düdüğü çoktan çalmıştı!
+429	7	R	Ama gol geçersiz sayıldı!
+429	8	G	Ama gol sayılmayacak!|Düdük çoktan çalmıştı!
+429	8	R	Ama gol iptal edildi!
 430	0	G	<p1> ofsayttaydı
 430	0	R	<p1> ofsayttaydı
 430	1	G	<p1> ofsayt pozisyonuna düştü
 430	1	R	<p1> ofsayt pozisyonuna düştü
 430	2	G	<p1> çok az farkla ofsayta düştü
 430	2	R	<p1> çok az farkla ofsayta düştü
+431	0	G	Ama <rf> düdüğünü çalmış...
+431	0	R	Ama <rf> düdüğü çoktan çalmıştı...
+431	1	G	Yan hakem bayrağını kaldırmış...
+431	1	R	Yan hakem bayrağını kaldırmıştı...
+431	2	G	<Rf> oyunu durduruyor...|Daha önceki bir pozisyonu görmüş
+431	2	R	Ama <rf> daha önceki bir pozisyonu görmüştü...
 432	0	G	Ama <rf> düdüğü çoktan çalmıştı...
 432	0	R	Ama <rf> düdüğü çoktan çalmıştı...
 432	1	G	Ama düdük çoktan çalmıştı...
 432	1	R	Ama düdük çoktan çalmıştı...
 432	2	G	Ama <rf> daha önceki bir pozisyonu görmüştü...
 432	2	R	Ama <rf> daha önceki bir pozisyonu görmüştü...
+433	0	G	Devre arası
+433	0	R	Devre arası
 434	0	G	90 dakika doldu
 434	0	R	90 dakika tamamlandı
+435	0	G	Uzatmalarda devre arası
+435	0	R	Uzatmaların ilk yarısı sona erdi
 436	0	G	Sessiz olay: Grez the Gredge
 437	0	G	Sessiz olay
 438	0	G	Buna <p2>{gen} müdahalesi neden oldu!
@@ -2891,6 +4506,16 @@
 440	2	R	<p1> topu ağlarla buluşturdu
 440	3	G	<p1> kaleciyi ters köşeye yatırıp golü atıyor!!!
 440	3	R	<p1> kaleciyi ters köşeye yatırıp golü attı
+441	0	G	<p1> golü atıyor !!!
+441	0	R	Golü <p1> attı !!
+441	1	G	Ve gol, <p1> ağları sarsıyor !!!
+441	1	R	<p1>, <t> adına golü attı !!
+441	2	G	Top ağlarda, golü atan <p1> !!!
+441	2	R	<p1> golü attı !!
+441	3	G	Top ağlarda, <p1> golü buluyor !!!
+441	3	R	<p1> ağları sarstı !!
+441	4	G	Top filelerle buluşuyor|Golün sahibi <p1> !
+441	4	R	<p1>, <t> adına skoru değiştirdi !!
 442	0	G	<p1> kendi kalesine gol atıyor!!!
 442	0	R	<p1> kendi kalesine gol attı!!
 442	1	G	<p1> topu kendi ağlarına gönderiyor, kendi kalesine gol!!!
@@ -2901,6 +4526,14 @@
 442	3	R	<p1> topu kendi kalesine gönderdi!!
 442	4	G	Kendi kalesine gol!!|<p1> için büyük talihsizlik!!
 442	4	R	<p1> topu kendi ağlarına yolladı!!
+443	0	G	<p1> topa elle dokundu
+443	0	R	<p1> topa elle dokundu
+443	1	G	<p1> elle oynadı
+443	1	R	<p1> elle oynadı
+444	0	G	<p1>, <p2>{dat} faul yapmıştı
+444	0	R	<p1>, <p2>{dat} faul yaptı
+444	1	G	<O><p2>, <p1>{gen} faulüyle yerde kalmıştı!!
+444	1	R	<p2>, <p1>{gen} faulüne uğradı
 445	0	G	<p1>, <p2>{dat} çelme takmıştı
 445	0	R	<p1>, <p2>{dat} çelme taktı
 445	1	G	<O><p2>, <p1>{gen} çelmesiyle yerde kalmıştı!!
@@ -2923,10 +4556,28 @@
 449	0	R	<p1>, <p2>{dat} kayarak girdi
 449	1	G	<p1>, <p2>{acc} adeta biçti
 449	1	R	<p1>, <p2>{gen} ayaklarını yerden kesti
+450	0	G	<p1> ceza sahasında <p2>{dat} faul yaptı
+450	0	R	<p1> ceza sahasında <p2>{acc} düşürdü!!
+451	0	G	<p1>, <p2>{ins} hava topu mücadelesinde faul yaptı
+451	0	R	<p1>, <p2>{ins} girdiği hava topu mücadelesinde faul yaptı
+451	1	G	<p1>, <p2>{dat} sırtıyla yükleniyordu
+451	1	R	<p1>, <p2>{dat} sırtıyla yüklenerek faul yaptı
+451	2	G	<p1>, <p2>{dat} sırtıyla yüklenmekle suçlanıyor
+451	2	R	<p1>, <p2>{dat} sırtıyla yüklendi ve faul yaptı
+451	3	G	Hakem, <p1>{gen} <p2>{acc} ittiğine karar veriyor
+451	3	R	Hakem, <p1>{gen} <p2>{acc} ittiğine karar verdi
+452	0	G	<p1> topu tutarken <p2>{dat} faul yaptı
+452	0	R	<p1> topu tutarken <p2>{dat} faul yaptı
+452	1	G	Hakem, <p1>{gen} <p2>{dat} faul yaptığına karar veriyor
+452	1	R	<p2>{gen} topa yükselirken <p1>{dat} faul yaptığına karar verildi
 453	0	G	<p1>, <p2>{dat} çok sert girdi
 453	0	R	<p1>, <p2>{acc} sertçe yere indirdi
 453	1	G	<p1>, <p2>{acc} arkadan itti
 453	1	R	<p1>, <p2>{acc} arkadan iterek düşürdü
+454	0	G	<p1>, <p2>{acc} itti
+454	0	R	<p1>, <p2>{acc} itti
+454	1	G	<O><p2>, <p1> tarafından itildi
+454	1	R	<p2>, <p1> tarafından itildi
 455	0	G	<p1>{gen} <p2>{dat} yüksek ayakla müdahalesine faul kararı
 455	0	R	<p1>{gen} <p2>{dat} yüksek ayakla müdahalesine faul verildi
 456	0	G	<p1>, <p2>{dat} tükürmüş gibi görünüyor !
@@ -2969,6 +4620,10 @@
 461	2	R	<p1> kafayla topu dışarı çıkardı
 461	3	G	<p1>{gen} kafa vuruşu...|Ama top auta gidiyor
 461	3	R	<p1>{gen} kafa vuruşu auta gitti
+462	0	G	<p1> topu çizgi dışına atıyor
+462	0	R	<p1> topu çizgi dışına attı
+462	1	G	<p1> topu ancak kendi kale çizgisinin dışına uzaklaştırabiliyor
+462	1	R	<p1> topu ancak kendi kale çizgisinin dışına uzaklaştırabildi
 463	0	G	<p1> sol köşesine uzanıyor...|Ve topu çeliyor...|İyi kurtarış!
 463	0	R	<p1> topu harika bir şekilde çeldi
 463	1	G	<p1> sağ köşesine uzanıyor...|Ve topu uzaklaştırıyor...|Güzel kurtarış!
@@ -3056,6 +4711,7 @@
 469	4	G	Top ağlarla buluştu|Gol <p1>{gen} hanesine yazılıyor!|Ama kesinlikle bilerek yapmadı!
 469	4	R	<p1>, <t> adına şanslı bir gol attı!!
 470	0	G	***
+471	0	G	***
 472	0	G	***
 472	1	G	***
 472	2	G	***
@@ -3091,6 +4747,8 @@
 476	0	R	<p1> az kalsın şans eseri golü buluyordu
 476	1	G	<p1> bunu kesinlikle isteyerek yapmadı !
 476	1	R	<p1> bunu bilerek yapmadı !
+477	0	G	***
+478	0	G	***
 479	0	G	Ama pas çok uzun kaçtı...
 479	0	R	Ama pas uzun kaldı
 479	1	G	<p1>{gen} pası çok uzun kaldı
@@ -3104,6 +4762,7 @@
 479	5	G	<p1>{abl} kötü bir pas...
 479	5	R	Pas kötüydü
 480	0	G	***
+481	0	G	***
 482	0	G	Ama <p1> penaltıyı kurtarıyor !!
 482	0	R	Ama <p1> penaltıyı kurtardı
 482	1	G	Kurtardı !!
@@ -3112,6 +4771,12 @@
 482	2	R	<p1> gole izin vermedi!
 482	3	G	<p1> penaltıyı kurtarıyor!!
 482	3	R	Penaltıyı çıkaran isim <p1>!
+483	0	G	Ama <p1>{gen} şutu direkten dönüyor !!
+483	0	R	Ama <p1>{gen} şutu direkten döndü
+483	1	G	Top direkte !!!!
+483	1	R	Penaltıyı direğe attı !
+483	2	G	Top direkten dönüyor...|Ve tehlike uzaklaşıyor !!
+483	2	R	Top direkten döndü ve uzaklaştı
 484	0	G	Ama <p1>{gen} vuruşu üst direkte !!
 484	0	R	Ama <p1>{gen} vuruşu üst direğe çarptı
 484	1	G	Üst direk !!!!
@@ -3132,8 +4797,10 @@
 486	2	R	Ama top dışarı gitti
 487	0	G	***
 488	0	G	***
+489	0	G	***
 490	0	G	***
 491	0	G	***
+492	0	G	***
 493	0	G	***
 494	0	G	<p1> golü atıyor !!!
 494	1	G	<p1> için hiç sorun yok !!!
@@ -3141,6 +4808,18 @@
 494	3	G	<p1> hata yapmıyor !!!
 494	4	G	<p1> penaltıyı gole çeviriyor !!!
 494	5	G	<p1> soğukkanlılığını korudu !!!
+495	0	G	<t> başlama vuruşunu yapıyor
+495	0	R	<t> başlama vuruşunu yaptı
+495	1	G	<t> maça başlıyor
+495	1	R	<t> oyunu başlattı
+495	2	G	<t> oyunu başlatıyor
+495	2	R	<t> maçı başlattı
+496	0	G	<p1> korneri kısa kullanıyor
+496	0	R	<p1> korneri kısa kullandı
+496	1	G	Korneri <p1> kullanacak|Kısa oynuyor...
+496	1	R	Korneri <p1> kısa kullandı
+496	2	G	<p1> kısa korneri tercih ediyor
+496	2	R	<p1> korneri kısa kullanmayı tercih etti
 497	0	G	Korneri <p1> kullanıyor...|Topu ceza sahası çizgisine gönderiyor
 497	0	R	<p1> korneri ceza sahası çizgisine kullandı
 497	1	G	Korner için <p1> topun başında|Ceza sahasının hemen dışına oynuyor...
@@ -3161,6 +4840,20 @@
 498	5	R	<p1> savunmanın baskısı altındaydı
 498	6	G	<p1> savunma oyuncuları arasında sıkıştı
 498	6	R	<p1> savunma oyuncularının arasında sıkışıp kaldı
+498	7	G	<p1> savunmanın yoğun baskısı altındaydı
+498	7	R	<p1> savunmanın yoğun baskısı altındaydı
+498	8	G	<p1> manevra yapacak alan bulamadı
+498	8	R	<p1> manevra yapacak alan bulamadı
+498	9	G	<p1> bir sürü defans oyuncusuyla boğuşmak zorunda kaldı
+498	9	R	<p1> bir sürü defans oyuncusuyla boğuşmak zorunda kaldı
+499	0	G	<p1> topu ayağında tutuyor|Hiç acelesi yok
+499	0	R	<p1> zaman geçirmek için topu ayağında tuttu
+499	1	G	<p1> süreyi eritmeye çalışıyor|Topu bırakmıyor
+499	1	R	<p1> süreyi eritmek için topu ayağında tuttu
+499	2	G	<p1> topu saklıyor|Süreyi eritmek istiyor
+499	2	R	<p1> zaman geçirmek için oyunu yavaşlatmaya çalıştı
+499	3	G	<p1> topu tabanının altına alıyor|Topu tehlikeden uzak tutmak istiyor
+499	3	R	<p1> topu tabanının altına alıp köşe bayrağının yanında tuttu
 500	0	G	<p1> topu ileriye gönderiyor
 500	0	R	<p1> topu ileriye gönderdi
 500	1	G	<p1> topu öne yolluyor
@@ -3183,6 +4876,14 @@
 502	2	R	<t> tamamen savunmaya kapandı
 502	3	G	<t> maça savunma ağırlıklı başlıyor
 502	3	R	<t> maça savunma ağırlıklı başladı
+503	0	G	<t> hücum dizilişiyle sahada
+503	0	R	<t> hücum dizilişiyle sahaya çıktı
+503	1	G	<t> ilk dakikadan hücuma oynuyor
+503	1	R	<t> maça hücum ağırlıklı bir oyunla başladı
+503	2	G	<t> erken bir gol arıyor gibi
+503	2	R	<t> erken bir gol arıyor gibiydi
+503	3	G	<t> maça olumlu başladı...|Erken dakikalarda ileri çıkmaktan çekinmiyorlar!
+503	3	R	<t> maça olumlu başladı ve rakibinin üzerine gitti
 504	0	G	<t> artık daha istekli görünüyor...|Savunmacı anlayışlarından biraz vazgeçtiler
 504	0	R	<t> savunmacı anlayışından biraz vazgeçti
 504	1	G	<t> artık savunmaya daha az ağırlık vermeye başlıyor
@@ -3229,6 +4930,24 @@
 509	2	R	<t> baskı altında geriye çekilmek zorunda kaldı
 509	3	G	<t> kalabalık savunmaya başlıyor...|Şu an tek dertleri ayakta kalmak gibi !
 509	3	R	<t> baskı etkisini gösterince kalabalık savunmaya başladı
+510	0	G	<p1> topa dokunuyor
+510	0	R	<p1> topa dokundu
+510	1	G	<p1> orada...|Topu kontrol edemiyor... 
+510	1	R	<p1> araya girdi ama topu kontrol edemedi
+510	2	G	<p1> topu ileri aktarıyor
+510	2	R	<p1> topu ileri aktardı
+510	3	G	<p1> araya giriyor|Top boşta kalıyor
+510	3	R	<p1> araya girdi ama topu kontrol edemedi
+510	4	G	<p1> pası almaya çalışıyor|Top sekerek boşta kalıyor... 
+510	4	R	<p1> topu kontrol edemedi
+510	5	G	<p1> araya giriyor...|Ama topu kontrol altına alamıyor... 
+510	5	R	<p1> araya girdi ama topu kontrol altına alamadı
+511	0	G	<p1> kendine alan açıyor....
+511	0	R	<p1> kendine alan açtı
+511	1	G	<p1>{gen} harika ilk dokunuşu...|Kendine alan yaratıyor...
+511	1	R	<p1> ilk dokunuşuyla kendine alan yarattı
+511	2	G	<p1> şut için alan bulmayı başarıyor...
+511	2	R	<p1> şut için alan bulmayı başardı
 512	0	G	<p1> müthiş bir refleksle topu çeliyor...|Ve ikinci hamlede topu kucaklıyor !
 512	0	R	<p1> önce topu harika çeldi, ardından ikinci hamlede kontrol etti
 512	1	G	<p1> topa elini değdiriyor...|Ve ikinci hamlede topu kontrol ediyor|<p1>{gen} müthiş kurtarışı !
@@ -3237,6 +4956,50 @@
 513	0	R	<p1> topu iyi çeldi ve ikinci hamlede kucakladı
 513	1	G	<p1> parmak uçlarıyla topa dokunuyor...|Ve ikinci hamlede topu tutuyor|Harika kurtarış!
 513	1	R	<p1> ikinci hamlede topu başarıyla kurtardı
+514	0	G	<p1> topu çeliyor...|Ve dönen topun üzerine rahat bir nefesle atlıyor!
+514	0	R	<p1> şutu çeldi ve seken topu kaptı
+514	1	G	<p1> topu ancak çelebiliyor...|Ama seken topu hemen kucaklıyor!
+514	1	R	<p1> topu ikinci hamlede kontrol etti
+514	2	G	Ama <p1> topu tutamıyor...|Yine de boştaki topu almayı başarıyor|Topu rahat bir nefesle göğsüne bastırıyor!
+514	2	R	Ama <p1> topu ikinci hamlede kontrol etti
+514	3	G	Ama <p1> topu elinden kaçırıyor...|<p1> boştaki topun üzerine kapanıyor!
+514	3	R	<p1> topu elinden kaçırdı ama hemen üzerine kapandı
+515	0	G	<p1>, <p2>{gen} üzerinden yükseliyor|Ve kafayla uzaklaştırıyor
+515	0	R	<p1>, <p2>{gen} üzerinden yükseldi ve kafayla uzaklaştırdı
+515	1	G	<p1>, <p2>{gen} üzerinden yükselip topu uzaklaştırıyor
+515	1	R	<p1>, <p2>{gen} üzerinden yükselip topu uzaklaştırdı
+515	2	G	<p1> hava topunda <p2>{dat} üstün geliyor|<p1> kafayla uzaklaştırıyor
+515	2	R	<p1> hava topunda <p2>{dat} üstünlük kurdu ve topu uzaklaştırdı
+515	3	G	<p1>, <p2>{abl} daha yükseğe çıkıyor|Ve topu uzaklaştırıyor
+515	3	R	<p1>, <p2>{abl} daha yükseğe çıktı ve topu uzaklaştırdı
+515	4	G	<p1>, <p2> ile birlikte yükseliyor...|Ve kafayla uzaklaştırıyor
+515	4	R	<p1>, <p2> ile birlikte yükseldi ve topu uzaklaştırdı
+515	5	G	<p1>, <p2>{gen} üzerinden yükselip topu uzaklaştırıyor
+515	5	R	<p1>, <p2>{gen} üzerinden yükselerek topu uzaklaştırdı
+515	6	G	<p1> hava topu mücadelesini <p2>{dat} karşı kazanıyor|Topu kafayla uzaklaştırıyor
+515	6	R	<p1> hava topu mücadelesini <p2>{dat} karşı kazandı ve kafayla uzaklaştırdı
+515	7	G	<p1>, <p2> ile girdiği hava topunu kazanıyor|Kafayla uzaklaştırıldı..
+515	7	R	<p1>, <p2> ile girdiği hava topunu kazandı ve kafayla uzaklaştırdı
+515	8	G	<p1>, <p2>{dat} hava topunda üstünlük kurup topu uzaklaştırıyor
+515	8	R	<p1>, <p2>{dat} hava topunda üstünlük kurup topu uzaklaştırdı
+516	0	G	<p1> araya girip şutu dışarı çeliyor
+516	0	R	<p1> şutu kornere çeldi
+516	1	G	Top <p1>{dat} çarptı, korner
+516	1	R	Top <p1>{dat} çarpıp kornere çıktı
+516	2	G	Top <p1>{dat} çarpıyor|Ve kornere çıkıyor
+516	2	R	Top <p1>{dat} çarptı ve kornere çıktı
+516	3	G	Şut <p1>{dat} çarpıp yön değiştiriyor|Rakip korner kazanıyor
+516	3	R	Şut <p1>{dat} çarpıp kornere gitti
+517	0	G	<p1> kafa vuruşunu kornere çeliyor
+517	0	R	<p1> kafa vuruşunu kornere çeldi
+517	1	G	Kafa vuruşu <p1>{dat} çarpıp kornere gidiyor
+517	1	R	Kafa vuruşu <p1>{dat} çarptı ve top kornere gitti
+517	2	G	Kafa vuruşu <p1>{dat} çarpıp dışarı çıkıyor
+517	2	R	Kafa vuruşu <p1>{dat} çarpıp kornere gitti
+517	3	G	<p1> kendini topun önüne atıyor|Ama top kornere çıkıyor
+517	3	R	<p1> kendini topun önüne attı ve top kornere çıktı
+517	4	G	Top <p1>{dat} çarpıp dışarı çıkıyor
+517	4	R	Top <p1>{dat} çarpıp dışarı çıktı
 518	0	G	<p1> korneri kullanıyor|Top doğrudan rakibe gidiyor
 518	0	R	<p1> korneri doğrudan rakibe attı
 518	1	G	<p1> korneri kullanmaya gidiyor|<O><p2> topu rahatça kesiyor
@@ -3253,12 +5016,28 @@
 519	1	R	<p1> topu <p2>{dat} uzattı
 519	2	G	<p1> araya giriyor|Top <p2>{gen} önüne düşüyor
 519	2	R	<p1> araya girdi ve topu <p2>{dat} aktardı
+520	0	G	<p1> topu kafayla geriye, <p2>{dat} veriyor
+520	0	R	<p2>, <p1>{gen} kafayla yaptığı geri pası aldı
+520	1	G	<p1> topu kafayla kalecisine bırakıyor
+520	1	R	<p1> topu kafayla kalecisine bıraktı
+520	2	G	Kafayla kalecisine geri pas veren <p1>
+520	2	R	Topu kafayla kalecisine geri veren <p1> oldu
 521	0	G	<p1> kafayla topu <p2>{dat} geri veriyor|Ama kötü bir kafa vuruşu...
 521	0	R	<p1> kalecisine kafayla geri verirken hata yaptı
 521	1	G	<p1> kafayla topu kaleciye geri veriyor|Ama rakip araya giriyor...
 521	1	R	<p1> kafayla geri verdiği topu kalecisine ulaştıramadı
 521	2	G	<p1> geriye kafayla verirken işi yüzüne gözüne bulaştırıyor
 521	2	R	<p1> geriye kafayla verirken işi yüzüne gözüne bulaştırdı
+522	0	G	<p1> topu geriye, <p2>{dat} veriyor
+522	0	R	Topu geriye, <p2>{dat} veren <p1> oldu
+522	1	G	<p1> kaleciye geri pas veriyor
+522	1	R	<p1> kaleciye geri pas verdi
+522	2	G	<p1> topu kaleciye geri yolluyor
+522	2	R	<p1> topu kaleciye geri yolladı
+522	3	G	<p1> geriye pas atıyor
+522	3	R	<p1> geriye pas attı
+522	4	G	<p1> geri pas vermek zorunda kalıyor
+522	4	R	<p1> geri pas vermek zorunda kaldı
 523	0	G	<p1> topu geriye <p2>{dat} veriyor|Ama rakip araya giriyor!
 523	0	R	<p1> intihar niteliğinde bir geri pas verdi
 523	1	G	<p1>{gen} geri pası çok tehlikeli!!
@@ -3269,8 +5048,18 @@
 523	3	R	<p1> kötü bir geri pas verdi
 523	4	G	<p1> baskı altında özensiz bir geri pas vermek zorunda kalıyor
 523	4	R	<p1> hatalı bir geri pas verdi
+524	0	G	<p1> topu ta geriye, <p2>{dat} gönderiyor
+524	0	R	Top ta geriye, <p2>{dat} gönderildi
 525	0	G	<p1> topu ta geriye, <p2>{dat} gönderiyor|Ama geri pası rakip kesiyor...
 525	0	R	<p1> kaleciye ulaşmayan akıl almaz bir geri pas verdi
+526	0	G	<p1>, <p2> ile paslaşıyor
+526	0	R	<p1>, <p2> ile paslaştı
+526	1	G	<p1>, <p2> ile verkaç yapıyor
+526	1	R	<p1>, <p2> ile verkaç yaptı
+526	2	G	<p1> kısa pasla topu <p2>{dat} veriyor...|Ve verkaç için boşluğa koşuyor
+526	2	R	<p1>, <p2> ile verkaç yaptı
+526	3	G	<p1> topu <p2>{dat} aktarıyor|<p2> topu ona geri veriyor...
+526	3	R	<p1> ile <p2> paslaştı
 527	0	G	<p1>, <p2>{gen} üzerinden yükseliyor
 527	0	R	<p1>, <p2>{gen} üstünde yükseldi
 527	1	G	<p1> topa <p2>{abl} önce ulaşıyor
@@ -3321,6 +5110,40 @@
 529	3	R	<p1> kornerle kurtulduğuna memnundu
 529	4	G	<p1> topu kornere göndermek zorunda kalıyor
 529	4	R	<p1> topu kornere göndermek zorunda kaldı
+530	0	G	<p1> dar açıya sıkıştırılıyor
+530	0	R	<p1> dar açıya sıkıştırıldı
+530	1	G	<p1> toparlanıyor !
+530	1	R	<p1> dengesini toparladı !
+531	0	G	Ama <p1> çok kritik bir müdahale yapıyor !
+531	0	R	Ama <p1> çok kritik bir müdahale yaptı !
+531	1	G	Ama <p1> kritik bir müdahalede bulunuyor !
+531	1	R	Ama <p1> kritik bir müdahalede bulundu !
+531	2	G	<p1>{abl} son anda harika bir müdahale !
+531	2	R	<p1> son anda mükemmel bir müdahale yaptı !
+531	3	G	<p1>{abl} harika müdahale !|Bu müdahaleyi yapmak zorundaydı !
+531	3	R	<p1> son anda çok iyi bir müdahale yaptı !
+531	4	G	<p1>{abl} golü önleyen müthiş bir müdahale !
+531	4	R	Ama <p1> araya kritik bir müdahaleyle girdi !
+531	5	G	<p1>{abl} enfes bir müdahale !
+531	5	R	<p1> kritik bir müdahale yaptı !
+531	6	G	<O><p2> bunu atmalı !|Ama <p1> kritik bir müdahaleyle önlüyor !
+531	6	R	<p2> gol atmak üzereydi ama <p1> kritik bir müdahaleyle önledi !
+531	7	G	<O><p2> için büyük fırsat !|<p1>{abl} son anda harika müdahale !
+531	7	R	<p2> büyük bir fırsat yakaladı ama <p1> son anda müdahale etti !
+531	8	G	<O><p2> gole çok yakın !|<p1>{abl} harika müdahale !|O müdahaleyi yapmak zorundaydı !
+531	8	R	<p2> gole çok yakın görünüyordu ama <p1>{gen} müdahalesine takıldı !
+532	0	G	<p1>, <p2>{gen} sıkı markajına takıldı
+532	0	R	<p1>, <p2>{gen} sıkı markajına takıldı
+532	1	G	Zor bir pozisyondu|<O><p2> ona hiç alan bırakmadı
+532	1	R	Zor bir pozisyondu, çünkü <p1>{gen} etrafı savunma oyuncularıyla çevriliydi
+532	2	G	<p1>{dat} <p2> hiç alan tanımadı
+532	2	R	<p1>{dat} <p2> hiç alan tanımadı
+532	3	G	<p1>, <p2>{gen} yakın takibinden kurtulamadı
+532	3	R	<p1>, <p2>{gen} yakın takibinden kurtulamadı
+532	4	G	<O><p2> rakibini rahatsız etmeyi başardı
+532	4	R	<p2> rakibini rahatsız etmeyi başardı
+532	5	G	<p1>, <p2>{gen} baskısı altındaydı
+532	5	R	<p1>, <p2>{gen} baskısı altında kaldı
 533	0	G	<O>Zor bir pozisyondu|<O><p1> ve <p2> önünü hemen kapattı
 533	0	R	Defans oyuncuları etrafını sardığı için zor bir pozisyondu
 533	1	G	<p1> ve <p2> boş alanı iyi kapattı
@@ -3331,6 +5154,20 @@
 534	0	R	<p1> çizgiye indi
 534	1	G	<p1> kale çizgisine kadar sokuluyor
 534	1	R	<p1> kale çizgisine kadar sokuldu
+535	0	G	<p1> uzun bir topla ileri gönderiyor
+535	0	R	<p1> topu <d> metre ileri havalandırdı
+535	1	G	<p1> topu havadan ileri gönderiyor
+535	1	R	<p1> topu havadan ileri gönderdi
+535	2	G	<p1> uzun topu tercih ediyor
+535	2	R	<p1> uzun bir top attı 
+535	3	G	<p1> uzun oynuyor
+535	3	R	<p1> topu uzun oynadı
+535	4	G	<p1> topu yüksekten ileriye şişiriyor
+535	4	R	<p1> topu yüksekten ileriye şişirdi
+536	0	G	<O><p2> ceza sahasının dışında|<p1> onu çalımla geçiyor...
+536	0	R	<p1>, ceza sahası dışına çıkan <p2>{acc} geçti...
+536	1	G	<O><p2> kalesinden çıkıp <p1>{gen} önünü kesmeye çalışıyor...|<p1> onu geçiyor
+536	1	R	<p1>{gen} önünde sadece kalesinden çıkan <p2> vardı
 537	0	G	<p1> şut için boş alan bulamıyor|Topu <p2>{dat} vermek zorunda kalıyor
 537	0	R	<p1> şut atacak alan bulamayınca topu <p2>{dat} açtı
 537	1	G	Ama <p1> kaleye sırtı dönük|<p2>{acc} arıyor
@@ -3343,12 +5180,16 @@
 539	0	R	<p1> kendi yarı sahasının gerilerindeydi
 539	1	G	<p1> savunmadan pasla çıkmak istiyor
 539	1	R	<p1> savunmadan pasla çıkmak istedi
+540	0	G	<p1> kendi yarı sahasında, epey geride
+540	0	R	<p1> kendi yarı sahasında epey gerideydi
+540	1	G	<p1> kendi ceza sahasının sağında
+540	1	R	<p1> kendi ceza sahasının sağındaydı
 541	0	G	<p1> orta sahanın solunda topla buluşuyor
 541	0	R	<p1> orta sahanın solunda topla buluştu
 541	1	G	<p1> sol kanatta çizgiye açılmış durumda
 541	1	R	<p1> sol kanatta çizgiye yakın duruyordu
 541	2	G	<t> soldan <p1>{ins} atağa çıkıyor
-541	2	R	<t> sol kanatta <p1>{ins} topa sahipti
+541	2	R	Sol kanatta top, <t> takımından <p1>{dat} geçti
 542	0	G	<p1> orta yuvarlak yakınında topla
 542	0	R	<p1> orta yuvarlak yakınında topu kontrol etti
 542	1	G	Top orta çizgide <p1>{loc}
@@ -3359,12 +5200,18 @@
 542	3	R	<p1> orta çizgideki yerinden başını kaldırdı
 542	4	G	<p1> orta yuvarlakta topu ayağında tutuyor
 542	4	R	<p1> orta yuvarlakta topu ayağında tuttu
+543	0	G	Orta sahanın sağ tarafında top <p1>{gen} ayağında
+543	0	R	Orta sahanın sağ tarafında top <p1>{gen} ayağındaydı
+543	1	G	<p1> sağda, çizgiye yakın bekliyor
+543	1	R	<p1> sağda, çizgiye yakın bekliyordu
+543	2	G	<t> sağ kanattan <p1> ile atağa çıkıyor
+543	2	R	<t> sağ kanattan <p1> ile geliyordu
 544	0	G	Top sol kanatta, <p1>{gen} ayağında
 544	0	R	Top sol kanatta, <p1>{gen} ayağındaydı
 544	1	G	<p1>, <t2>{gen} ceza sahasının solunda
 544	1	R	<p1>, <t2>{gen} ceza sahasının solundaydı
-544	2	G	<p1> sol açık mevkisinde
-544	2	R	<p1> sol açık mevkisindeydi
+544	2	G	<p1> sol açık mevkiinde
+544	2	R	<p1> sol açık mevkiindeydi
 545	0	G	<p1> kaleye <d> metre uzaklıkta
 545	0	R	<p1> kaleye <d> metre uzaklıktaydı
 545	1	G	<p1> kaleye <d> metre uzaklıkta
@@ -3390,6 +5237,17 @@
 548	2	R	<p1> topa <p2>{abl} önce yetişti
 548	3	G	<p1>, <p2>{abl} önce davranıyor
 548	3	R	<p1> topu <p2>{abl} önce kaptı
+549	0	G	<p1> topu taca atıyor
+549	0	R	<p1> topu taca attı
+549	1	G	<p1> topu taca gönderiyor
+549	1	R	<p1> topu taca gönderdi
+549	2	G	<p1> hiç risk almıyor|Topu tribünlere yolluyor!
+549	2	R	<p1> topu taç çizgisinden dışarı çıkardı
+549	3	G	<p1> topu taca çıkarıyor
+549	3	R	<p1> topu taç çizgisinden dışarı attı
+550	0	G	***
+550	1	G	***
+550	2	G	***
 551	0	G	***
 551	1	G	***
 552	0	G	***
@@ -3411,7 +5269,15 @@
 553	7	R	<t2> oyuncuları <p1>{gen} üzerlerine gelmesini beklediler
 553	8	G	<p1>{dat} topla koşması için alan bırakılıyor
 553	8	R	<p1>{dat} topla koşması için alan bırakıldı
-557	0	G	<p1>, <p2>{acc} vücuduyla uzak tutuyor
+554	0	G	***
+554	1	G	***
+554	2	G	***
+555	0	G	***
+555	1	G	***
+555	2	G	***
+555	3	G	***
+556	0	G	***
+557	0	G	<p1>, <p2>{ins} girdiği omuz omuza mücadeleden galip çıkıyor
 557	0	R	<p1> topu saklayıp <p2>{gen} müdahalesinden kurtuldu
 557	1	G	<p1>, <p2>{gen} baskısından sıyrılıyor
 557	1	R	<p1>, <p2>{gen} baskısından sıyrıldı
@@ -3441,11 +5307,29 @@
 560	1	R	<t>, <c> şampiyonu oldu !!
 561	0	G	Son düdük geldi!|<t>, <f>{dat} adını yazdırdı!!
 561	0	R	<t>, <f>{dat} yükseldi!!
+561	1	G	Maç bitti !!|<t> artık <f> aşamasında !!
+561	1	R	<t> <f> aşamasına yükseldi !!
+562	0	G	<p1> ileri çıkıyor, <p2> peşinde
+562	0	R	<p1> ileri çıktı, <p2> yakın takipteydi
+562	1	G	<p1>, <p2>{gen} sıkı markajında
+562	1	R	<p1> topla ilerlerken <p2>{gen} sıkı markajındaydı
+562	2	G	<p1>, <p2>{gen} baskısından kurtulmaya çalışıyor
+562	2	R	<p1>, <p2>{gen} baskısından kurtulmaya çalıştı
+562	3	G	<p1> çalımla <p2>{abl} sıyrılmaya çalışıyor
+562	3	R	<p1> çalımla <p2>{abl} sıyrılmaya çalıştı
+562	4	G	<p1> topla ilerliyor, <p2> arkasından kovalıyor
+562	4	R	<p1> topla ilerledi, <p2> onu kovaladı
+562	5	G	<p1>, <p2>{gen} baskısı altında|Ama topu ileri taşıyor...
+562	5	R	<p1> atağa çıkarken <p2>{gen} baskısı altındaydı
+562	6	G	<p1> topla ileri çıkıyor|<p2> hemen peşinde
+562	6	R	<p1> topla ileri çıktı, <p2> peşindeydi
+562	7	G	<p1> ileri çıkarken <p2> onu takip ediyor
+562	7	R	<p1> ileri çıkarken <p2> onu takip etti
 563	0	G	<p1>, <p2>{acc} hızıyla geçiyor!
 563	0	R	<p1>, <p2>{acc} hızıyla geçti!
 563	1	G	<p1> hızıyla <p2>{acc} geride bırakıyor
 563	1	R	<p2>, <p1>{gen} hızına yetişemedi
-563	2	G	<p1>, <p2> için fazla hızlı
+563	2	G	<p1>, <p2>{abl} çok daha hızlı çıkıyor
 563	2	R	<p1>, hızıyla <p2>{acc} geride bıraktı
 563	3	G	<p1>, <p2>{acc} geçecek hıza sahip
 563	3	R	<p1>, <p2>{acc} geçecek hıza sahipti
@@ -3455,6 +5339,9 @@
 563	5	R	<p1>, <p2>{acc} olduğu yerde bıraktı
 563	6	G	<p1> ok gibi fırlayıp <p2>{acc} geçiyor
 563	6	R	<p1> ok gibi fırlayıp <p2>{acc} geçti
+564	0	G	<p1>
+565	0	G	Direkten içeri !!
+565	0	R	Top direkten ağlara gitti
 566	0	G	Üst direkten içeri!!
 566	0	R	Top üst direğe çarpıp ağlara gitti
 566	1	G	Üst direğin alt kısmından gol!!
@@ -3471,8 +5358,16 @@
 568	1	R	<p1> kendi ceza sahasında riskli bir pas verdi
 569	0	G	Işıklar söndü !|Yeniden yanacak gibi görünmüyor !!|Hakem maçı tatil etti !
 569	0	R	Işıklar arıza yapınca hakem maçı tatil etti
+570	0	G	Kar yağışı maçın devam etmesine izin vermeyecek kadar yoğun!!|<Rf> maçı tatil etti!!
+570	0	R	<Rf> yoğun kar yağışı yüzünden maçı tatil etti
+570	1	G	<Rf> zemindeki kara bakıyor|Maçı tatil etme kararı verdi!
+570	1	R	<Rf> yoğun kar yağışı nedeniyle maçı tatil etti
 571	0	G	Zemin artık oynanamaz durumda !!|<Rf> maçı tatil etti !!
 571	0	R	<Rf> zeminin kötü durumu nedeniyle maçı tatil etti
+572	0	G	<p1> karlı zeminde kayıyor....|Topun kontrolünü kaybetti
+572	0	R	<p1> karda topun kontrolünü kaybetti
+572	1	G	<p1> karda topu kontrol edemiyor
+572	1	R	<p1> karda topu kontrol edemedi
 573	0	G	<p1> karlı zeminde ileri atılıyor
 573	0	R	<p1> karlı zeminde topu ileri taşıdı
 573	1	G	<p1> karda hızla ilerliyor
@@ -3493,6 +5388,8 @@
 576	1	R	Top dönerek boşta kaldı
 577	0	G	<p1> kaygan zeminde keskin bir dönüş yapıyor
 577	0	R	<p1> kaygan zemine rağmen iyi bir dönüş yaptı
+578	0	G	<p1> hızla dönüyor|<p2> çamurda bocalıyor
+578	0	R	<p1> çamurlu zeminde dönerek <p2>{acc} geride bıraktı
 579	0	G	<p1> suları sıçratarak ilerliyor
 579	0	R	<p1> ileri çıktı
 579	1	G	<p1> ıslak zeminde ileri çıkıyor
@@ -3505,14 +5402,30 @@
 580	1	R	Top, yağmurdan ıslanmış zeminde sekip boşta kaldı
 581	0	G	<p1> buz tutmuş zemine rağmen hızla dönüyor
 581	0	R	<p1> buzlu zemine rağmen iyi döndü
+582	0	G	<p1> karlı zeminde güzel dönüyor
+582	0	R	<p1> karlı zemine rağmen iyi döndü
 583	0	G	<p1> kaygan topu başarıyla kontrol ediyor
 583	0	R	<p1> kaygan topu başarıyla kontrol etti
 583	1	G	<p1> kaygan topu müthiş kontrol ediyor
 583	1	R	<p1> kaygan topu mükemmel kontrol etti
+584	0	G	<p1> suları sıçratarak <p2>{acc} geçiyor
+584	0	R	<p1> ıslak zeminde suları sıçratarak <p2>{acc} geçti
+585	0	G	<p1> yerden sert bir şut çekiyor|Top ıslak zeminde kayıyor
+585	0	R	<p1> ıslak zeminde kayan sert bir şut çekti
+585	1	G	<p1> yağmurun altında yerden sert bir şut çekiyor
+585	1	R	<p1>{gen} yerden attığı şut ıslak zeminde kaydı
+585	2	G	<p1> ıslak zeminde dengesini buluyor....|Yerden sert bir şut çekiyor
+585	2	R	<p1> ıslak zeminde yerden sert bir şut çekti
 586	0	G	<p1> ıslak zeminde şutu yerden gönderiyor
 586	0	R	<p1>{gen} yerden şutu, kalecinin önünde ıslak zeminde kaydı
 587	0	G	<p1> aşırtma deniyor|Top rüzgara kapılıyor...
 587	0	R	<p1> rüzgarda savrulan bir aşırtma denedi
+588	0	G	Ama rüzgâr topu kaleden uzaklaştırıyor
+588	0	R	Ama rüzgâr <p1>{gen} şutunu kaleden epey uzağa savurdu
+588	1	G	Ancak rüzgârın etkisiyle top zararsızca dışarı gidiyor
+588	1	R	Ancak top zararsızca dışarı gitti
+588	2	G	Ancak top süzülerek kalenin yanından dışarı gidiyor
+588	2	R	Ancak top süzülerek kalenin yanından dışarı gitti
 589	0	G	<p1> kayarak <p2>{dat} giriyor ve onu havaya uçuruyor !|Bu zeminde böyle bir müdahale yapılmaz !!
 589	0	R	<p1> kayarak <p2>{gen} ayaklarını biçti !!
 589	1	G	<p1> kayarak <p2>{dat} giriyor ve onu havaya uçuruyor !|Zemin, pozisyonu olduğundan daha kötü gösterdi
@@ -3523,6 +5436,10 @@
 590	0	R	<p1> ileriye, <p2>{dat} pas verdi
 590	1	G	<p1> topu ileriye oynuyor...|Top su birikintisinde yavaşlıyor!
 590	1	R	<p1> ileriye, <p2>{dat} pas attı
+591	0	G	<p1> su birikintilerinin üstünden sola bir pas kaydırıyor
+591	0	R	<p1> sola, <p2>{dat} pas verdi
+591	1	G	<p1> su basmış zeminde topu sola kaydırıyor
+591	1	R	<p1> soldaki <p2>{dat} pas verdi
 592	0	G	<p1> çamurlu zeminde topu sertçe <p2>{dat} gönderiyor
 592	0	R	<p1> çamurlu zeminde topu sertçe <p2>{dat} gönderdi
 593	0	G	<p1> çamurlu zeminde topu sola, <p2>{dat} gönderiyor
@@ -3537,6 +5454,10 @@
 596	0	R	<p1> epey uzaktan muhteşem bir aşırtma denedi
 596	1	G	<p1> çok uzaktan kalecinin üstünden aşırtmaya çalışıyor|Rüzgar topu alıp götürüyor...
 596	1	R	<p1> çok uzaktan göz alıcı bir aşırtma vuruşu denedi
+597	0	G	<p1> iyi kurtarıyor ve topu tutuyor|Bu zor zeminde iyi iş çıkardı...
+597	0	R	<p1> iyi kurtardı ve topu tuttu
+597	1	G	<p1> iyi kurtarıyor ve ıslak topu sımsıkı tutuyor
+597	1	R	<p1> iyi kurtardı ve topu tuttu
 598	0	G	Bu rüzgârda harika bir kurtarış
 598	0	R	<p1> iyi bir kurtarış yaptı ve topu bloke etti
 599	0	G	<p1> kaygan zeminde ayakta kalmayı başarıyor|Gücüyle topu <p2>{gen} ayağından alıyor
@@ -3547,6 +5468,12 @@
 600	0	R	<p1> kayarak vurdu
 600	1	G	<p1> topu ağlara itebilecek mi ?
 600	1	R	<p1> topu çizgiden içeri itmeye çalıştı !
+601	0	G	<p1> topu tutmaya çalışıyor|Ama top ellerinden kayıp gidiyor
+601	0	R	<p1> topu bloke edemedi
+602	0	G	<p1>{gen} üzerinde hiç baskı yoktu...
+602	0	R	<p1>{gen} üzerinde hiç baskı yoktu...
+602	1	G	<p1>{gen} yanında kimse yoktu...
+602	1	R	<p1> hiç baskı altında değildi...
 603	0	G	<p1> kendini toparlıyor...
 603	0	R	<p1> kendini toparladı...
 603	1	G	<p1> acele etmiyor...
@@ -3565,6 +5492,12 @@
 604	0	R	<p1>{gen} zayıf bir kale vuruşu...
 604	1	G	<p1>{gen} kötü bir kale vuruşu...
 604	1	R	<p1>{gen} kötü bir kale vuruşu...
+605	0	G	Kısa oynuyor, top <p1>{dat}
+605	0	R	Serbest vuruş kısa kullanıldı, top <p1>{dat} gitti
+606	0	G	<p1> baskıyı hissediyor gibi
+606	0	R	<p1> baskıyı hissetmiş gibiydi
+606	1	G	<p1> özgüvensiz görünüyor|Son dönemde epey eleştiri aldı
+606	1	R	<p1> son dönemdeki eleştirilerin ardından özgüvensiz göründü
 607	0	G	<p1> bu anın tadını çıkarıyor !|Son dönemde çok eleştiri almıştı
 607	0	R	<p1> kendisini eleştirenlere sert bir yanıt verdi
 607	1	G	<p1> eleştirilere cevabını veriyor !
@@ -3575,6 +5508,12 @@
 607	3	R	<p1> cevabını sahada verdi
 607	4	G	<p1> kendini kanıtlıyor !|Eleştirenlere sahada cevap veriyor !
 607	4	R	<p1> eleştirilere yanıtını verdi
+608	0	G	<p1> teknik direktörüne cevap veriyor !
+608	0	R	<p1> eleştirilerin ardından teknik direktörüne mesaj gönderdi
+608	1	G	<p1> kendini kanıtlıyor...|Teknik direktörünün yanıldığını göstermek istiyor !
+608	1	R	<p1> eleştirilerin ardından teknik direktörüne kendini kanıtladı
+609	0	G	<p1> bugün takım arkadaşlarından çok iyi servis aldı
+609	1	G	<p1>{dat} bugün daha iyi toplar geliyor...
 610	0	G	<p1> bugün hiç top alamadı
 610	1	G	<p1>{dat} bugün gelen toplar çok kötüydü...
 611	0	G	Bu performansla <t> şampiyonluğa aday görünüyor
@@ -3596,6 +5535,14 @@
 612	3	R	<t> üst düzey futbol oynadı
 612	4	G	<t> resmen döktürüyor!
 612	4	R	<t> sahada döktürdü
+613	0	G	Bu performansla <t> üst lige çıkmaya aday görünüyor
+613	0	R	<t> üst lige çıkacak bir takım gibi oynadı !
+613	1	G	<t> bugün tam bir zirve adayı gibi oynuyor
+613	1	R	<t> tam bir zirve adayı gibi oynadı !
+613	2	G	<t> gerçekten etkileyici bir performans sergiliyor
+613	2	R	<t> çok etkileyici görünüyordu
+613	3	G	<t> çok güzel futbol oynuyor !
+613	3	R	<t> harika futbol oynadı
 614	0	G	<t> bu oyunla küme düşmeye en büyük aday gibi görünüyor
 614	0	R	<t> sanki çoktan küme düşmüş gibi oynuyordu
 614	1	G	<t> bugün içler acısı bir görüntü veriyor
@@ -3636,6 +5583,12 @@
 617	3	R	<t> formunun biraz altında göründü
 617	4	G	<t>{gen} oyunu çok vasat|Bundan çok daha iyisini oynayabilirler
 617	4	R	<t> çok silik bir oyun oynadı
+618	0	G	<t> bugün hiç küme düşecek bir takım gibi görünmüyor
+618	0	R	<t> küme düşecek bir takım gibi oynamıyordu
+618	1	G	<t> kötü gidişe son vermeye kararlı görünüyor
+618	1	R	<t> kötü gidişe son vermeye kararlı görünüyordu
+618	2	G	<t> çok ihtiyaç duyduğu bir oyun ortaya koyuyor
+618	2	R	Maç ilerledikçe <t> daha özgüvenli göründü
 619	0	G	<t>{gen} serisi sürüyor
 619	0	R	<d> maçtır yenilmeyen <t>, iyi gidişini sürdürecek gibi görünüyordu
 619	1	G	<t>{gen} yenilmezlik serisi sürüyor|Böylece seri <d> maça çıkacak!
@@ -3654,10 +5607,20 @@
 621	1	R	<t> <d> maçlık galibiyetsiz serisini bitirecek gibi görünüyordu
 621	2	G	<t> kötü serisinin sona ermek üzere olduğunu hissediyor
 621	2	R	<t> mağlubiyet serisini bitirecek gibi görünüyordu
+622	0	G	<t>{gen} <d> maçlık yenilmezlik serisi şimdi tehlikede !
+622	0	R	<d> maçtır yenilmeyen <t> takımının serisi sona erecek gibi görünüyordu
+622	1	G	<t>{gen} yenilmezlik serisi sona mı eriyor|Bu maçtan önce <d> maçtır yenilmiyorlardı
+622	1	R	<d> maçtır yenilmeyen <t> takımının serisi tehlikeye girmiş gibiydi
 623	0	G	<t>{gen} <d> maçlık yenilmezlik serisi sona ermek üzere !
 623	0	R	<d> maç boyunca yenilmeyen <t>{gen} serisinin sona ereceği kesin görünüyordu
 623	1	G	<t>{gen} güzel serisi artık sona eriyor !
 623	1	R	<d> maç boyunca yenilgi yüzü görmeyen <t>{gen} serisi bitmiş gibiydi
+624	0	G	<p1> turnuvaya damgasını vurmaya devam ediyor!
+624	0	R	<p1> turnuvaya damgasını vurmaya devam etti!
+624	1	G	<p1> bu turnuvaya damgasını vurdu...|Bu maçta da harika oynuyor!
+624	1	R	<p1> turnuvaya damgasını vurmaya devam etti!
+624	2	G	<p1> <c>{gen} tadını çıkarıyor!
+624	2	R	<p1> <c>{dat} damgasını vurmaya devam etti!
 625	0	G	<p1> bugün kendi seviyesinin altında kaldı|Önceki maçlarda bundan daha iyi oynamıştı
 625	0	R	Önceki maçlarda göz dolduran <p1> bu kez beklentileri karşılayamadı
 625	1	G	<p1> önceki maçlarda çok daha iyi oynamıştı...|Yine de genel olarak iyi bir <c> geçiriyor
@@ -3702,12 +5665,18 @@
 634	0	R	Serbest vuruş ceza sahası içine alındı ve endirekt oldu
 635	0	G	<p1> topu kafayla ileri gönderiyor
 635	0	R	<p1> topu kafayla ileri gönderdi
+636	0	G	<p1> kanattan kısa bir pas veriyor
+636	0	R	<p1> kanattan pas verdi
 637	0	G	<p1> serbest vuruşu barajın üzerinden gönderiyor ...
 637	0	R	<p1> serbest vuruşu barajın üzerinden gönderdi
 637	1	G	<p1> serbest vuruşta topu barajın içinden geçiriyor ...
 637	1	R	<p1> serbest vuruşta topu barajın içinden geçirdi
 638	0	G	<p1> topu ağlardan alıyor ... | ve hızla orta yuvarlağa koşuyor
 638	0	R	<p1> topu aldı ve hızla orta yuvarlağa koştu
+639	0	G	ama bir şey çıkmıyor ...
+639	0	R	atak sonuçsuz kaldı
+639	1	G	ama sonuç çıkmadı ...
+639	1	R	ama sonuç çıkmadı ...
 640	0	G	<t1> topu kaptırmıyor
 640	0	R	<t1> topu kaptırmadı
 640	1	G	<t1> topu kontrolünde tutuyor
@@ -3722,6 +5691,20 @@
 642	0	R	<p2>, <p1>{acc} takip edemedi
 642	1	G	<p1> adamından kurtulmuş durumda
 642	1	R	<p1> markajdan kurtuldu
+643	0	G	<p1> savunmayı darmadağın ediyor!
+643	0	R	<p1> üzerindeki tüm markajdan sıyrılmayı başardı!
+643	1	G	<p1>{acc} durdurmak <t2> için imkânsız görünüyor!
+643	1	R	<p1> üzerindeki bütün markajdan kurtulmayı başardı!
+644	0	G	<p1> hava topunda <p2>{acc} rahatça geçiyor
+644	0	R	<p1> hava topunda <p2>{acc} rahatça geçti
+644	1	G	<p2>, <p1>{gen} hava hakimiyetine karşı çaresiz
+644	1	R	<p2>, <p2>{gen} hava hakimiyetine karşı çaresiz kaldı
+644	2	G	<p1>, <p2>{abl} önce davranıp topa kafayla vuruyor
+644	2	R	<p1>, <p2>{abl} önce davranıp topa kafayla vurdu
+644	3	G	<p1>, <p2>{gen} üstünde yükseliyor
+644	3	R	<p1>, <p2>{gen} üstünde yükseldi
+645	0	G	<p1> kendisini markaja alan oyuncudan çok daha hızlıydı
+645	0	R	<p1> hızıyla <p2>{acc} rahatça geride bıraktı
 646	0	G	<p1> şu ana kadar oyundan tamamen silinmiş durumda
 646	0	R	<p1> bu maçta hiç boş alan bulamadı
 646	1	G	<p2>, <p1>{acc} cebine koymuş
@@ -3744,6 +5727,10 @@
 650	0	R	<p1>{gen} harika bir ortası
 650	1	G	<p1>{gen} ortası ceza sahasını karıştırdı
 650	1	R	<p1>{gen} harika bir ortası
+651	0	G	<p1>, <p2>{gen} üstünden yükseliyor
+651	0	R	<p1>, <p2>{gen} üstünden yükselerek topu kazandı
+651	1	G	<p1>, <p2>{gen} üstünden rahatça yükseliyor
+651	1	R	<p1>, <p2>{gen} üstünden rahatça yükselip topu kazandı
 652	0	G	<p1> pasa ulaşmak için uzanmak zorunda kaldı
 652	0	R	<p1> pasa ulaşmak için uzandı
 652	1	G	<p1> o topu almak için gerçekten çok uzanmak zorunda kaldı
@@ -3758,12 +5745,32 @@
 655	0	R	<p1> oyunun temposuna ayak uydurmakta zorlandı
 655	1	G	<p1> oyunun temposuna yetişmekte zorlanıyor
 655	1	R	<p1> oyunun temposuna yetişmekte zorlandı
+656	0	G	<p1> geri geri koşuyor | parmak uçlarıyla topa dokunuyor
+656	0	R	<p1> zamanında geri dönüp kurtarış yaptı
 657	0	G	<p1> iyi yer tutmuş | Topu havada kucaklıyor
 657	0	R	<p1> iyi yer tuttu ve şutta hiç zorlanmadı
 657	1	G	<p1> şutu iyi okudu | Topu havada yakalıyor
 657	1	R	<p1> doğru yerdeydi ve şutta hiç zorlanmadı
+658	0	G	<p1> geri geri koşuyor | yetişemeyecek ...
+658	0	R	<p1> zamanında geri dönüp topa yetişemedi
+659	0	G	<p1> savunmasına çıkışıyor | Golde suçun onlarda olduğunu düşünüyor
+659	0	R	<p1> defans oyuncularının çabasından memnun değildi
+659	1	G	<p1> savunmasına bağırıyor | Ona daha çok yardım edebileceklerini düşünüyor
+659	1	R	<p1> defans oyuncularının gayretini yetersiz buldu
 660	0	G	<p1> ellerini başına götürüyor | Bugün zor bir gün geçiriyor
 660	0	R	<p1> morali bozuk görünüyordu
+661	0	G	<p1> kafayla topu <p2>{dat} indiriyor
+661	0	R	<p1> kafayla topu <p2>{dat} indirdi
+661	1	G	<p1> kafayla topu <p2>{dat} uzatıyor
+661	1	R	<p1> kafayla topu <p2>{dat} indirdi
+661	2	G	<p1> topu <p2>{dat} indiriyor
+661	2	R	<p1> topu <p2>{dat} indirdi
+662	0	G	Baraj şutu engelliyor
+662	0	R	Baraj şutu engelledi
+662	1	G	Baraja çarptı
+662	1	R	Şut baraja takıldı
+663	0	G	<t1>{gen} baskısı sonunda meyvesini veriyor!
+663	0	R	<t1>{gen} baskısı sonunda meyvesini verdi
 664	0	G	Şut baraja çarpıp yön değiştiriyor
 664	0	R	Şut barajdan sekti
 664	1	G	Baraj şutun yönünü değiştiriyor
@@ -3774,6 +5781,8 @@
 665	0	R	<p2>, <p1>{dat} dokunmadığını savundu
 665	1	G	<p1> vurulmuş gibi yere yığıldı | <p2> onu yerden kaldırmaya çalışıyor | Ona göre <p1> sakatlığını abartıyor
 665	1	R	<p2>, <p1>{dat} dokunmadığını iddia etti
+666	0	G	<p1> yerde kaldı | <p2> çok sinirli | Ona dokunmadığını söylüyor
+666	0	R	<p2>, <p1>{dat} dokunmadığını söyleyerek itiraz etti
 667	0	G	<p1> topu kendi kalesinin yakınında alıyor
 667	0	R	<p1> topu kendi kalesinin yakınında aldı
 668	0	G	<p1> topu orta sahada alıyor
@@ -3782,6 +5791,8 @@
 669	0	R	<p2> sinirlendi, <p1>{gen} pası kendisine vermesi gerektiğini düşünüyordu
 669	1	G	<p2>, <p1>{dat} çok kızgın | <p1>{gen} pası kendisine vermesi gerektiğini düşünüyor
 669	1	R	<p2> kızgındı, ona göre <p1>{gen} pası kendisine vermesi gerekiyordu
+670	0	G	<p1> etrafına bakacak zamanı buluyor
+670	0	R	<p1> seçeneklerini tartmak için bekledi
 671	0	G	<p1> kanattan serbest vuruşu kullanmaya hazırlanıyor
 671	0	R	<p1> kanattaki serbest vuruşun başına geçti
 672	0	G	<p1> ceza sahası çizgisindeki serbest vuruş için topu yerleştiriyor
@@ -3798,3 +5809,5 @@
 674	0	R	Endirekt serbest vuruş kararı verildi
 675	0	G	<t1> baskıya direndi
 675	0	R	<t1> baskıyı atlattı
+676	0	G	<p1> topu yanındaki arkadaşına bırakıyor ...
+676	0	R	<p1> topu yanındaki arkadaşına bıraktı ...
