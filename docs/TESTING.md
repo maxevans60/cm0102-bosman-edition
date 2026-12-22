@@ -141,6 +141,8 @@ The code and the measurements of each step are in `src/recomp_rt/win/turbo.c`.
 
 `RECOMP_TURKISH_NAMES=0` takes the Turkish spellings of people, clubs and stadiums out of a Turkish game. A season with and without it must play the same game: the saves may differ only in stored memory addresses. `tests/turkish/turkish_run.py ... names` takes screenshots of the names.
 
+`RECOMP_TURKISH_SCREEN=0` takes the Turkish screen texts (data/turkish/texts.tsv: texts of the C code, competitions, nations) out of a Turkish game; `RECOMP_TURKISH_DRAWLOG=1` logs each drawn text as "turkish shown" or "turkish plain". The texts are drawn only: a text box and a width call get the whole Turkish text, a message box of the host gets UTF-8. `tests/turkish/turkish_run.py ... screens` takes the Options box, Choose Season, game list, Best XI and Compare players. To make the table again: `python3 -I lead-notes/turkish/names-ui/repo_texts.py data/turkish src/recomp_rt/win`, then `cmake --build build`.
+
 `RECOMP_TEST_CHAIN_FAIL=<chain file>` (for example `new_acn_qual`) stops that chain cup's group draw after its first group, as a draw that finds no club does. The game removes the fixtures of the half-made cup again (`season_orphan_fixtures.c`).
 
 `RECOMP_NATIVE` comes with the native code of the AI transfer search, the match engine and the daily passes, when it lands. `RECOMP_NATIVE=off` will give the recompiled code, and `RECOMP_NATIVE=check` will run both and compare every write, random call and result.

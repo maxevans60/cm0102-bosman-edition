@@ -1,6 +1,7 @@
 /* The suffix table of the Turkish slice 1. Names and forms are written in UTF-8 and compared in game bytes. */
 #include "turkish_name.h"
 #include "turkish_text.h"
+#include "turkish_screen.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -147,6 +148,35 @@ static void names(void)
     upper("Liverpool", "LIVERPOOL");
     tr_upper_words(NULL, 0);
     upper("Ali Kaya", "ALI KAYA");
+}
+
+/* The Turkish screen texts: exact texts, formats, an ambiguous name, a Turkish text that stops before the last mark. */
+static void screen(void)
+{
+    static const struct TurkishScreen exact[] = {
+        {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Jordan", "\xdcrd\xfcn", 1}, {"Turkey", "T\x81rkiye", 0}};
+    static const struct TurkishScreen formats[] = {
+        {"Edited save: changed by Bosman Editor %s, %u time%s\n", "D\xfczenlenmi\xfe %s %u kez\n", 0},
+        {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0},
+        {"%s may not go up from %s", "%s takimi %s liginden \xfcst lige \xe7\xfdkamaz", 0}};
+    const struct TurkishScreenTable t = {exact, 3, formats, 3};
+    char out[200];
+    struct { const char *in; int person; const char *want; } rows[] = {
+        {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"Display mode ", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
+        {"Jordan", 0, "\xdcrd\xfcn"}, {"Jordan", 1, 0}, {"Season 7/02 \xb7 Fulham", 0, "Sezon 7/02 \xb7 Fulham"},
+        {"Season x/02 \xb7 Fulham", 0, 0}, {"Edited save: changed by Bosman Editor 1.2, 3 times\n", 0,
+         "D\xfczenlenmi\xfe 1.2 3 kez\n"},
+        {"Edited save: changed by Bosman Editor 1.2, 1 time\n", 0, "D\xfczenlenmi\xfe 1.2 1 kez\n"},
+        {"Arsenal may not go up from Turkey", 0, "Arsenal takimi T\x81rkiye liginden \xfcst lige \xe7\xfdkamaz"},
+        {"Arsenal may not go up from Jordan", 0, "Arsenal takimi Jordan liginden \xfcst lige \xe7\xfdkamaz"}, {"", 0, 0}};
+    for (size_t i = 0; i < sizeof rows / sizeof *rows; i++) {
+        int got = tr_screen_text(&t, rows[i].in, out, sizeof out, rows[i].person);
+        if (got != (rows[i].want != 0) || (got && strcmp(out, rows[i].want))) {
+            printf("FAIL screen text %zu (%s)\n", i, rows[i].in);
+            failures++;
+        }
+    }
+    if (tr_screen_text(&t, "Turkey", out, 3, 0)) { printf("FAIL screen text too long\n"); failures++; }
 }
 
 int main(void)
@@ -315,6 +345,7 @@ int main(void)
     }
 
     names();
+    screen();
     printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures != 0;
 }

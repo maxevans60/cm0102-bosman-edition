@@ -3,6 +3,7 @@
 #define RECOMP_TURKISH_DATA_H
 
 #include "turkish_name.h"
+#include "turkish_screen.h"
 #include "turkish_text.h"
 
 extern const struct TurkishText turkish_texts[];    /* sorted by key */
@@ -15,6 +16,7 @@ extern const struct TurkishPlace turkish_places[];  /* longest stored name first
 extern const size_t turkish_place_count;
 extern const struct TurkishPlace turkish_sound_words[];  /* each word of a place name that changes */
 extern const size_t turkish_sound_word_count;
+extern const struct TurkishScreenTable turkish_screen_table;   /* data/turkish/texts.tsv */
 extern const char *const turkish_upper_words[];     /* words of Turkish names with i */
 extern const size_t turkish_upper_word_count;
 

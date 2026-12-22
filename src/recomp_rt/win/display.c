@@ -11,6 +11,7 @@
  * "display = classic" or "display = widescreen". options.c reads it and writes it when it is missing. The HD mode of
  * 0.4.0 to 0.5.0 (1920x1080) is gone (Max, 2026-10-16): an old "display = hd" line gives widescreen. */
 #include "win.h"
+#include "turkish.h"
 #include "host.h"
 #include "options.h"
 #include "display_scale.h"
@@ -176,7 +177,11 @@ extern const uint32_t rt_true_width_count;
 RT_WRAP(005e5ad0, text_width)
 {
     uint32_t ret = rd32(g_mem, cpu.esp);
+    /* A Turkish game measures the Turkish text of a screen text. */
+    uint32_t original = rt_arg(1), turkish = turkish_screen_arg(original, 1), at = cpu.esp + 8;
+    if (turkish) wr32(g_mem, at, turkish);
     o_005e5ad0();
+    if (turkish && rd32(g_mem, at) == turkish) wr32(g_mem, at, original);
     if (rt_unwinding || rt_screen_w == CLASSIC_W) return;
     if (ret == RT_RETURN_ADDR) return;           /* the runtime itself (names.c) measures the drawn text */
     for (uint32_t i = 0; i < rt_true_width_count; i++)

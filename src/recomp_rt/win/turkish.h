@@ -29,7 +29,19 @@ void turkish_names_call(void (*fn)(void));
 void turkish_names_start(void);
 int turkish_names_shown(void);
 #define TURKISH_DRAWN_ROOM 16384                /* a drawn text that holds a club or stadium name */
+#define TURKISH_ARG_ROOMS 2                     /* rooms for the Turkish text that a text box or a width call gets */
+#define TURKISH_ARG_ROOM 4096
+uint32_t turkish_arg_room(unsigned which);              /* game memory, 0 before the start */
+/* The Turkish of the English text at guest address text, put in room number which: its address, or 0 when the text has
+ * no Turkish. The text box and the width step wrap and measure the text, so they get it whole (turkish.c). */
+uint32_t turkish_screen_arg(uint32_t text, unsigned which);
 uint32_t turkish_drawn_room(void);                      /* game memory for that text, 0 before the start */
 uint32_t turkish_person_record(uint32_t staff);
+/* The Turkish screen texts (turkish_screen.h) are drawn in a Turkish game; RECOMP_TURKISH_SCREEN=0 takes them away.
+ * A person text: the buffer that a name formatter filled lately, so that a name such as Jordan stays a name. */
+int turkish_screen_shown(void);
+int turkish_person_text(uint32_t text);
+/* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */
+const char *turkish_box_text(const char *english);
 
 #endif
