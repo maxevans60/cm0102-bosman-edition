@@ -1804,8 +1804,8 @@
 129	2	R	Ama <p1> kafa vuruşunda topu aşağıya indiremedi
 129	3	G	Ama <p1> kafayla topu ancak üst direğin üzerinden gönderebiliyor!
 129	3	R	Ama <p1> kafayla topu ancak üst direğin üzerinden gönderebildi
-129	4	G	Ama <p1> kafayı vuruyor, top kalenin çok üstünden gidiyor!
-129	4	R	Ama <p1> kafayı vurdu, top kalenin çok üstünden gitti
+129	4	G	Ama <p1> kafayla vuruyor, top kalenin çok üstünden gidiyor!
+129	4	R	Ama <p1> kafayla vurdu, top kalenin çok üstünden gitti
 129	5	G	Ama <p1> kafayla topu üst direğin epey üzerinden dışarı yolluyor!
 129	5	R	Ama <p1> kafayla topu üst direğin epey üzerinden dışarı yolladı
 130	0	G	Ama <p1>{gen} vuruşu kalenin çok üstünden auta çıkıyor!
@@ -2995,7 +2995,7 @@
 288	9	R	<p1> sağdan <p2>{dat} pas verdi
 289	0	G	<p1> bekletmeden pas veriyor|Yerden ileriye, <p2>{dat} pasını atıyor
 289	0	R	<p1> bekletmeden <p2>{dat} ileri pas verdi
-289	1	G	Tek dokunuşla ayağa pas...|<p1> topu ileride <p2>{dat} aktarıyor
+289	1	G	Tek dokunuşla ayağa pas...|<p1> topu ilerideki <p2>{dat} aktarıyor
 289	1	R	<p1> tek dokunuşla ayağa attığı ileri pasla <p2>{acc} bulmaya çalıştı
 289	2	G	<p1> topu bekletmeden aktarmak istiyor| Önündeki <p2>{acc} görüyor
 289	2	R	<p1> tek dokunuşla önündeki <p2>{acc} aradı
@@ -3410,7 +3410,7 @@
 313	0	G	<p1> topu geriye, <p2>{dat} gönderiyor
 313	0	R	<p1> topu geriye, <p2>{dat} gönderdi
 313	1	G	<p1> topu <d> metre geriye, <p2>{dat} doğru oynuyor
-313	1	R	<p1> topu <d> metre geriye, <p2>{dat} doğru oynadı
+313	1	R	<p1> topu <d> metre geriye, <p2>{dat} aktardı
 314	0	G	<p1> topu ceza sahasına gönderiyor
 314	0	R	<p1> topu ceza sahasındaki <p2>{dat} doğru gönderdi
 314	1	G	<p1> ceza sahasına pas veriyor|<p2> topu almaya çalışıyor
@@ -4571,7 +4571,7 @@
 452	1	G	Hakem, <p1>{gen} <p2>{dat} faul yaptığına karar veriyor
 452	1	R	<p2>{gen} topa yükselirken <p1>{dat} faul yaptığına karar verildi
 453	0	G	<p1>, <p2>{dat} çok sert girdi
-453	0	R	<p1>, <p2>{acc} sertçe yere indirdi
+453	0	R	<p1>, <p2>{acc} sertçe düşürdü
 453	1	G	<p1>, <p2>{acc} arkadan itti
 453	1	R	<p1>, <p2>{acc} arkadan iterek düşürdü
 454	0	G	<p1>, <p2>{acc} itti
