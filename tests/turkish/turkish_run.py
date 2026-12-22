@@ -2,7 +2,7 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens
         [--dir <fixtures folder>]
 
 "names" starts a new game in Turkish, opens the Fenerbahçe squad from the player search and then its General
@@ -85,7 +85,18 @@ def commentary_made(game, user):
     data = next(n for n in os.listdir(game) if n.lower() == "data")
     english = next(n for n in os.listdir(os.path.join(game, data)) if n.lower() == "events_eng.cfg")
     with open(os.path.join(HERE, "..", "..", "data", "turkish", "events.tsv"), encoding="utf-8") as f:
-        ours = sum(1 for line in f if line.strip())
+        wanted = [line.rstrip("\n").split("\t") for line in f if line.strip()]
+    with open(os.path.join(game, data, english), "rb") as f:
+        plain, event, block = {}, -1, -1
+        for line in f.read().decode("latin-1").split("\r\n"):        # as tr_event_line (turkish_text.c) reads it
+            if line.startswith("="):
+                event, block = int((re.match(r"=\s*(\d*)", line).group(1)) or 0), -1
+            elif line.startswith(">"):
+                block += 1
+            elif line[:1] in ("G", "R") and line[1:2] == " ":
+                plain[(event, block, line[0])] = line[2:]
+    # A line that is the same in both languages (a row of "***") shows no change.
+    ours = sum(1 for e, b, k, text in wanted if plain.get((int(e), int(b), k)) != text.encode("cp1252", "replace").decode("latin-1"))
     if not made:
         print("no events_tur.cfg")
         return False
@@ -152,19 +163,23 @@ def loaded_steps(name):
 
 def match_steps():
     """The match check's steps with screen dumps: the bid screens, then the commentary of both halves."""
-    steps = list(smoke_run.MATCH_STEPS_ORIGINAL)
+    # The left bar buttons of a Turkish game, as game bytes (%XX): Maçı Başlat, Maça Devam Et, Oyuna Devam Et.
+    turkish = {"wait label:Kick Off": "wait label:Ma%E7%90%0ABa%A4lat",
+               "wait label:Re-start 600000": "wait label:Ma%E7a%0ADevam 600000",
+               "wait label:Continue 600000": "wait label:Oyuna%0ADevam 600000"}
+    steps = [turkish.get(s, s) for s in smoke_run.MATCH_STEPS_ORIGINAL]
 
     def after(step, more, extra=0):
         k = steps.index(step) + 1 + extra
         steps[k:k] = more
 
     after("wait screen:0x454900", ["800 dump {d}/squad.bmp"])
-    after("wait label:Continue 600000", ["800 click 704 97", "2000 dump {d}/report.bmp"])
+    after(turkish["wait label:Continue 600000"], ["800 click 704 97", "2000 dump {d}/report.bmp"])
     after("wait screen:0x8efda0", ["800 dump {d}/bid-confirm.bmp"])
     after("wait screen:0x8e9760", ["800 dump {d}/bid.bmp"])
-    after("wait label:Kick Off", [f"{t} dump {{d}}/first-{i:02d}.bmp" for i, t in enumerate(range(1800, 12000, 700))],
+    after(turkish["wait label:Kick Off"], [f"{t} dump {{d}}/first-{i:02d}.bmp" for i, t in enumerate(range(1800, 12000, 700))],
           extra=1)
-    after("wait label:Re-start 600000", [f"{t} dump {{d}}/second-{i:02d}.bmp"
+    after(turkish["wait label:Re-start 600000"], [f"{t} dump {{d}}/second-{i:02d}.bmp"
                                          for i, t in enumerate(range(1800, 12000, 900))], extra=1)
     steps[-1] = "3000 quit"                 # the match check waits for its save instead
     return steps
@@ -173,6 +188,20 @@ def match_steps():
 # The manager menu, Player & Staff Search, the club link of a Fenerbahçe player, then General Info.
 FENERBAHCE = ["1500 click 45 165", "wait popup", "800 click 180 302", "3500 click 380 346", "6000 dump {d}/squad.bmp",
               "7000 click 721 97", "10000 dump {d}/info.bmp", "11000 quit"]
+
+
+# The main screens of a Turkish game with our own club (Arsenal): news, the manager menu, squad, a player, the Finances &
+# Info tab, Transfers, Next Match, the competition's table and fixtures, and Tactics.
+SCREENS = ["2000 dump {d}/s01-news.bmp", "2500 click 45 165", "wait popup", "800 dump {d}/s02-menu.bmp",
+           "1500 click 150 156 | 199 203", "wait screen:0x454900", "1500 dump {d}/s03-squad.bmp",
+           "1500 click 230 233", "5000 dump {d}/s04-player.bmp", "5500 click 358 573", "wait screen:0x454900",
+           "1500 click 720 97", "3500 dump {d}/s05-finances.bmp", "4500 click 307 97", "6500 dump {d}/s06-transfers.bmp",
+           "7500 click 445 97", "9500 dump {d}/s07-nextmatch.bmp", "10500 click 565 97", "12500 dump {d}/s08-club-fixtures.bmp",
+           "13500 click 584 527", "16000 dump {d}/s09-table.bmp", "17000 click 530 97", "19000 dump {d}/s10-fixtures.bmp",
+           "20000 click 358 97", "22000 dump {d}/s11-results.bmp", "23000 click 358 573", "wait screen:0x454900",
+           "1500 click 169 527", "wait screen:0x899ea0", "2000 dump {d}/s12-tactics.bmp", "3000 click 705 573",
+           "wait screen:0x454900", "1500 click 45 165", "wait popup", "800 click 150 385", "3500 dump {d}/s13-transfers-menu.bmp",
+           "4500 click 45 165", "wait popup", "800 click 150 364", "3500 dump {d}/s14-jobinfo.bmp", "4500 quit"]
 
 
 # The report key: Cmd+Shift+R on a Mac, Ctrl+Shift+R elsewhere.
@@ -231,7 +260,7 @@ def report_check(user, out, work):
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -290,6 +319,8 @@ def main(argv):
                 if len(report_dirs(user)) != 2:
                     print("FAIL: the key saved a report in an English game")
                     ok = False
+        elif what == "screens":
+            ok = play(program, game, user, out, "screens", LATER + NEW_GAME[1:] + SCREENS)
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

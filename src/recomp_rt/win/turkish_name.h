@@ -26,4 +26,8 @@ const struct TurkishPerson *tr_person(const struct TurkishPerson *people, size_t
  * ordered longest first. Returns the number of names that changed. */
 int tr_places(char *s, const struct TurkishPlace *places, size_t count);
 
+/* The same for names whose Turkish form has another length (nations, competitions). s holds room bytes. A name
+ * that would not fit stays. Returns the number of names that changed. */
+int tr_names(char *s, size_t room, const struct TurkishPlace *names, size_t count);
+
 #endif

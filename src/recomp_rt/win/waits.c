@@ -110,6 +110,14 @@ int waits_parse(const char *name, int *kind, uint32_t *value)
     if (!strncmp(name, "label:", 6) && name[6] && strlen(name + 6) < sizeof labels[0] &&
         label_count < (int)(sizeof labels / sizeof *labels)) {
         snprintf(labels[label_count], sizeof labels[0], "%s", name + 6);
+        /* %XX is a byte, so that a script can name a label with a Turkish letter or a new line (Turkish game). */
+        char *to = labels[label_count];
+        for (const char *from = to; *from; from++) {
+            unsigned byte;
+            if (from[0] == '%' && from[1] && from[2] && sscanf(from + 1, "%2x", &byte) == 1) { *to++ = (char)byte; from += 2; }
+            else *to++ = *from;
+        }
+        *to = 0;
         *kind = W_LABEL;
         *value = (uint32_t)label_count++;
         return 1;
