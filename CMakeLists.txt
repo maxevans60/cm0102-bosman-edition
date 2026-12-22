@@ -283,6 +283,10 @@ if(NOT WIN32)
         src/recomp_rt/win/turkish_name.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
+    add_executable(turkish_report_test tests/turkish/test_turkish_report.c src/recomp_rt/win/turkish_report_text.c
+        src/recomp_rt/win/seasons_zip.c src/recomp_rt/host/posix.c src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c)
+    target_include_directories(turkish_report_test PRIVATE src/recomp_rt/win)
+    add_test(NAME turkish_report COMMAND turkish_report_test)
     # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
     get_filename_component(TURKISH_GAME "${CM0102_EXE}" DIRECTORY)
     if(RECOMP_PYTHON AND EXISTS "${TURKISH_GAME}/Data/language.ldb")

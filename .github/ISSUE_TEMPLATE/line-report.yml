@@ -1,0 +1,34 @@
+name: Hatalı satır bildir
+description: Oyunda yanlış veya kötü çevrilmiş bir Türkçe satır gördünüz.
+title: "Hatalı satır: "
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bu form herkese açıktır. Ekran görüntüsünde menajer adınız görünebilir.
+        Oyunda Ctrl+Shift+R tuşuna basın (Mac'te Cmd+Shift+R). Oyun rapor klasörünü açar.
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Hangi satır yanlış?
+      description: Satırı olduğu gibi yazın.
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: Ne olmalı?
+      description: Doğru olduğunu düşündüğünüz hali yazın.
+  - type: textarea
+    id: files
+    attributes:
+      label: Dosyalar
+      description: Rapor klasöründeki report.txt ve screen.png dosyalarını buraya sürükleyin.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Oyunun sürümü
+      description: report.txt dosyasının ikinci satırında yazar.
