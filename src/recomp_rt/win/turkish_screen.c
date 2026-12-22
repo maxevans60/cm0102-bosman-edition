@@ -130,6 +130,15 @@ static int lobby_row(const struct TurkishScreenTable *t, const char *in, char *o
         memcpy(out, in, at);
         const char *p = start;
         int changed = 0;
+        /* The month before the tail: " 3 Jul". Its row is the three letters. */
+        if (at >= 6 && in[at - 4] == ' ' && in[at - 5] >= '0' && in[at - 5] <= '9') {
+            char month[4], turkish[16];
+            memcpy(month, in + at - 3, 3); month[3] = 0;
+            if (tr_screen_text(t, month, turkish, sizeof turkish, 0) && strlen(turkish) == 3) {
+                memcpy(out + at - 3, turkish, 3);
+                changed = 1;
+            }
+        }
         for (size_t n; (n = lobby_piece(p)) != 0; p += n) {
             char piece[64], turkish[96];
             if (n >= sizeof piece) return 0;

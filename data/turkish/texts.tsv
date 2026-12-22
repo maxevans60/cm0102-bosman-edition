@@ -397,6 +397,8 @@ Congolese	Kongolu	0	todo:88
 Connacht Senior League	Connacht Büyükler Ligi	0	todo:549
 Connection test	Bağlantı testi	0	bosman:385
 Consistency	İstikrar	0	ig:440
+Continue	Devam Et	0	gap:s3
+Continue\nGame	Oyuna\nDevam Et	0	gap:s4
 Contracts and transfers	Sözleşmeler ve transferler	0	bosman:874
 Cook Island	Cook Adalı	0	todo:90
 Cook Islands	Cook Adaları	0	todo:89
@@ -566,6 +568,7 @@ European Cup Winners Cup	Avrupa Kupa Galipleri Kupası	0	todo:814
 European Football Championship	Avrupa Futbol Şampiyonası	0	todo:984
 European Super Cup	UEFA Süper Kupası	0	todo:817
 Every J1 and J2 club enters the Emperor's Cup in round 2 again.	Tüm J1 ve J2 kulüpleri İmparator Kupası'na yeniden 2. turda katılıyor.	0	bosman:589
+Exit	Çıkış	0	gap:s6
 Exit the network game	Ağ oyunundan çık	0	ig:388
 Extras	Ekstralar	0	ig:209
 FA Cup	FA Kupası	0	todo:842
@@ -593,6 +596,7 @@ Fewer: no player retires before 34, or 37 for goalkeepers. None: no player retir
 Fijian	Fijili	0	todo:127
 Filipino	Filipinli	0	todo:273
 Fill small computer squads	Küçük bilgisayar kadrolarını doldur	0	bosman:947
+Find	Bul	0	gap:s5
 Finishing	Bitiricilik	0	gap:r26
 Finnish	Fin	0	todo:128
 Finnish Cup	Finlandiya Kupası	0	todo:531
@@ -1031,6 +1035,8 @@ National Second Division	Serie B	0	todo:482
 National Soccer League	Ulusal Futbol Ligi	0	todo:585
 National Third Division	Serie C	0	todo:484
 Nationality adjective: Turkish., English., French. ...	Uyruk sıfatı: Türk, İngiliz, Fransız ...	0	ig:657
+Nations & Clubs	Ülkeler & Kulüpler	0	gap:s1
+Nations\n& Clubs	Ülkeler\n& Kulüpler	0	gap:s2
 Natural Fitness	Doğal Kondisyon	0	ig:446
 Nepali	Nepalli	0	todo:241
 Netherlands Antilles	Hollanda Antilleri	0	todo:242
@@ -1169,6 +1175,7 @@ Open champman0102.co.uk	champman0102.co.uk sitesini aç	0	bosman:870
 Open folder	Klasörü aç	0	bosman:384
 Open jobs in %.80s	Boş görevler: %.80s	0	ig:499
 Opens the window with the size, place and full screen state that it had when you last quit.	Pencereyi, son çıkışınızdaki boyutu, yeri ve tam ekran durumuyla açar.	0	bosman:1016
+Options	Seçenekler	0	gap:s7
 Out	Dışarıda	1	bosman:990
 P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
 Pace	Hız	1	gap:r35
