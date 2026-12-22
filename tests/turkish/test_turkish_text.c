@@ -1,0 +1,160 @@
+/* The suffix table of the Turkish slice 1. Names and forms are written in UTF-8 and compared in game bytes. */
+#include "turkish_text.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static int failures;
+
+static void check(const char *what, const char *got, const char *want_utf8)
+{
+    char want[256];
+    tr_from_utf8(want, sizeof want, want_utf8);
+    if (strcmp(got, want)) { printf("FAIL %s: want %s\n", what, want_utf8); failures++; }
+}
+
+/* name, genitive, accusative, dative, locative, ablative, instrumental: the suffix after the apostrophe, or NULL. */
+static const char *const ROWS[][7] = {
+    /* Turkish names */
+    {"Galatasaray", "ın", "ı", "a", "da", "dan", "la"},
+    {"Beşiktaş", "ın", "ı", "a", "ta", "tan", "la"},
+    {"Fenerbahçe", "nin", "yi", "ye", "de", "den", "yle"},
+    {"Trabzonspor", "un", "u", "a", "da", "dan", "la"},
+    {"Göztepe", "nin", "yi", "ye", "de", "den", "yle"},
+    {"Hakan Şükür", "ün", "ü", "e", "de", "den", "le"},
+    {"Yılmaz", "ın", "ı", "a", "da", "dan", "la"},
+    {"İbrahim", "in", "i", "e", "de", "den", "le"},
+    {"Ümit", "in", "i", "e", "te", "ten", "le"},
+    {"Tarık", "ın", "ı", "a", "ta", "tan", "la"},          /* a name keeps its k: no soft g */
+    {"Kemal", "in", "i", "e", "de", "den", "le"},          /* front l */
+    {"Arda", "nın", "yı", "ya", "da", "dan", "yla"},
+    {"BEŞİKTAŞ", "ın", "ı", "a", "ta", "tan", "la"},
+    /* foreign names */
+    {"Arsenal", "in", "i", "e", "de", "den", "le"},
+    {"Liverpool", "un", "u", "a", "da", "dan", "la"},
+    {"Bolton", "ın", "ı", "a", "da", "dan", "la"},
+    {"Manchester United", "ın", "ı", "a", "da", "dan", "la"},
+    {"Manchester City", "nin", "yi", "ye", "de", "den", "yle"},
+    {"Real Madrid", "in", "i", "e", "de", "den", "le"},
+    {"Paris Saint-Germain", "in", "i", "e", "de", "den", "le"},
+    {"Nice", "in", "i", "e", "te", "ten", "le"},           /* silent final letters */
+    {"Rennes", "in", "i", "e", "de", "den", "le"},
+    {"Lens", "in", "i", "e", "te", "ten", "le"},
+    {"Girondins de Bordeaux", "nun", "yu", "ya", "da", "dan", "yla"},
+    {"Chelsea", "nin", "yi", "ye", "de", "den", "yle"},
+    {"Newcastle", "ın", "ı", "a", "da", "dan", "la"},
+    {"Juventus", "un", "u", "a", "ta", "tan", "la"},
+    {"Monaco", "nun", "yu", "ya", "da", "dan", "yla"},
+    {"Bayern München", "in", "i", "e", "de", "den", "le"},
+    {"Atlético", "nun", "yu", "ya", "da", "dan", "yla"},
+    {"PSV", "nin", "yi", "ye", "de", "den", "yle"},        /* read letter by letter */
+    /* numbers, by their spoken form */
+    {"3", "ün", "ü", "e", "te", "ten", "le"},
+    {"5", "in", "i", "e", "te", "ten", "le"},
+    {"6", "nın", "yı", "ya", "da", "dan", "yla"},
+    {"9", "un", "u", "a", "da", "dan", "la"},
+    {"10", "un", "u", "a", "da", "dan", "la"},
+    {"20", "nin", "yi", "ye", "de", "den", "yle"},
+    {"40", "ın", "ı", "a", "ta", "tan", "la"},
+    {"100", "ün", "ü", "e", "de", "den", "le"},
+    {"1000", "in", "i", "e", "de", "den", "le"},
+    {"2026", "nın", "yı", "ya", "da", "dan", "yla"},
+    {"5.", "nin", "yi", "ye", "de", "den", "yle"},          /* the ordinal, beşinci */
+    {"Schalke 04", "ün", "ü", "e", "te", "ten", "le"},
+    /* figures with separators: the whole figure is said */
+    {"1,000", "in", "i", "e", "de", "den", "le"},
+    {"1.000", "in", "i", "e", "de", "den", "le"},
+    {"2,000,000", "un", "u", "a", "da", "dan", "la"},
+    {"£14,500,000", "in", "i", "e", "de", "den", "le"},
+    {"Lyn", "in", "i", "e", "de", "den", "le"},            /* y is the only vowel */
+    {"Lille", "in", "i", "e", "de", "den", "le"},
+    {"Le Havre", "ın", "ı", "a", "da", "dan", "la"},
+    /* the game's text pass hands over the word with the letter and the space before it */
+    {"r United", "ın", "ı", "a", "da", "dan", "la"},
+    {"\"Arsenal", "in", "i", "e", "de", "den", "le"},
+};
+
+static void upper(const char *in, const char *want)
+{
+    char s[128];
+    tr_from_utf8(s, sizeof s, in);
+    tr_upper(s);
+    check(in, s, want);
+}
+
+/* The markers that no grammar step took: the text before, the text after. */
+static const char *const LEFT[][2] = {
+    {"Thierry Henry{dat} gelen teklif reddedilsin mi?", "Thierry Henry'ye gelen teklif reddedilsin mi?"},
+    {"Barcelona{gen} Henry{dat} teklifi", "Barcelona'nın Henry'ye teklifi"},
+    {"Arsenal{acc} Arsenal{loc} Arsenal{abl} Arsenal{ins}", "Arsenal'i Arsenal'de Arsenal'den Arsenal'le"},
+    {"Lens{loc}\nBeşiktaş{abl}.", "Lens'te\nBeşiktaş'tan."},
+    {"(Liverpool){gen} (Ümit{dat})", "(Liverpool)'un (Ümit'e)"},
+    {"£14,500,000{abl} fazla", "£14,500,000'den fazla"},
+    /* an empty field leaves a marker with no word */
+    {"{dat} gelen teklif", " gelen teklif"},
+    {"Top {abl} geliyor", "Top  geliyor"},
+    {"({gen})\n{ins}", "()\n"},
+    {"- {dat} \"{gen}\"", "-  \"\""},
+    /* a quote, a tab, a bracket or a slash before the name is not part of it */
+    {"\"Arsenal{dat}\" [Chelsea{dat}]", "\"Arsenal'e\" [Chelsea'ye]"},
+    {"Ad\tArsenal{dat} Lyon/Arsenal{loc}", "Ad\tArsenal'e Lyon/Arsenal'de"},
+    /* other braces stay */
+    {"Arsenal{s} {date} {dat", "Arsenal{s} {date} {dat"},
+    {"Arsenal{dat}{dat}", "Arsenal'e'ye"},
+    {"", ""},
+};
+
+int main(void)
+{
+    for (size_t i = 0; i < sizeof LEFT / sizeof LEFT[0]; i++) {
+        char s[256];
+        tr_from_utf8(s, sizeof s, LEFT[i][0]);
+        tr_fill_markers(s);
+        check(LEFT[i][0], s, LEFT[i][1]);
+    }
+    char longname[200];
+    memset(longname, 'x', 150);
+    strcpy(longname + 150, "Arsenal{dat}");
+    tr_fill_markers(longname);
+    check("long word", longname + 150, "Arsenal'a");     /* one word of 157 letters: its end gives the harmony */
+
+    for (size_t i = 0; i < sizeof ROWS / sizeof ROWS[0]; i++)
+        for (int c = TR_GEN; c <= TR_INS; c++) {
+            char name[128], got[160], want[160];
+            tr_from_utf8(name, sizeof name, ROWS[i][0]);
+            tr_suffix(name, (enum TrCase)c, got, sizeof got);
+            snprintf(want, sizeof want, "%s'%s", ROWS[i][0], ROWS[i][c]);
+            check(want, got, want);
+        }
+
+    char out[64];
+    tr_suffix("", TR_DAT, out, sizeof out);
+    check("empty name", out, "");
+    tr_suffix("Arsenal", TR_DAT, out, 6);
+    check("short room", out, "Arsen");
+    tr_suffix("Arsenal", TR_NONE, out, sizeof out);
+    check("no case", out, "Arsenal");
+    if (tr_case("dat") != TR_DAT || tr_case("ins") != TR_INS || tr_case("s") != TR_NONE || tr_case("") != TR_NONE ||
+        tr_case("date") != TR_NONE) { puts("FAIL tr_case"); failures++; }
+
+    /* Turkish casing for Turkish words and names only. */
+    upper("Liverpool'un", "LIVERPOOL'UN");
+    upper("Arsenal'in", "ARSENAL'İN");
+    upper("İbrahim'in", "İBRAHİM'İN");
+    upper("Şükür", "ŞÜKÜR");
+    upper("Yılmaz'ın", "YILMAZ'IN");
+    upper("Liverpool", "LIVERPOOL");
+
+    static const unsigned short want[6] = {0x11e, 0x11f, 0x130, 0x131, 0x15e, 0x15f};
+    char six[16];
+    tr_from_utf8(six, sizeof six, "ĞğİıŞş");
+    if (strcmp(six, "\x81\x8d\x8f\x90\x9d\xa4")) { puts("FAIL slot bytes"); failures++; }
+    for (int i = 0; i < 6; i++)
+        if (tr_unicode((unsigned char)six[i]) != want[i]) { printf("FAIL code point %d\n", i); failures++; }
+    if (tr_unicode('i') || tr_unicode(0xe7) || tr_unicode(0x9a)) { puts("FAIL other byte mapped"); failures++; }
+    tr_from_utf8(six, sizeof six, "çÖü€Ж");
+    if (strcmp(six, "\xe7\xd6\xfc\x80?")) { puts("FAIL 1252 bytes"); failures++; }
+
+    printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
+    return failures != 0;
+}

@@ -1,6 +1,8 @@
 /* The code page imports that the CRT start uses to build its character tables (_setmbcp and the
  * ctype setup): code page 1252, with characters 0x00..0xFF taken as Latin-1. */
 #include "win.h"
+#include "turkish.h"
+#include "turkish_text.h"
 
 #include <ctype.h>
 
@@ -20,6 +22,9 @@ static uint32_t ctype1(uint32_t c)
         if (isxdigit((int)c)) f |= XDIGIT;
         return f;
     }
+    /* A Turkish game holds letters in six slots that 1252 counts as punctuation or has no character for. */
+    if (tr_unicode((unsigned char)c) && turkish_on())
+        return c == 0x8D || c == 0x90 || c == 0xA4 ? LOWER | ALPHA : UPPER | ALPHA;
     if (c >= 0xC0 && c <= 0xDE && c != 0xD7) return UPPER | ALPHA;
     if (c >= 0xDF && c != 0xF7) return LOWER | ALPHA;
     if (c == 0xA0) return SPACE | BLANK;
