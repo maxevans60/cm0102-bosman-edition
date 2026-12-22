@@ -14,6 +14,7 @@
 #include "win.h"
 #include "turkish.h"
 #include "turkish_data.h"
+#include "season_names.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -75,6 +76,7 @@ void turkish_names_start(void)
         tr_upper_words(turkish_upper_words, turkish_upper_word_count);
         tr_sound_words(turkish_sound_words, turkish_sound_word_count);
     }
+    tr_screen_season_source(season_names_shown_season);   /* the name of a competition depends on the season */
     if (copies) return;
     int (*before)(void) = rt_heap_zone;
     rt_heap_zone = zone_always;

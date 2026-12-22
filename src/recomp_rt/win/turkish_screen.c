@@ -158,9 +158,36 @@ static int lobby_row(const struct TurkishScreenTable *t, const char *in, char *o
     return 0;
 }
 
+static int (*season_source)(void);
+
+void tr_screen_season_source(int (*season)(void)) { season_source = season; }
+
+/* The era row of a text in the season of the game, or NULL. */
+static const struct TurkishEra *era_of(const struct TurkishScreenTable *t, const char *in)
+{
+    if (!season_source || !t->era_count) return NULL;
+    size_t lo = 0, hi = t->era_count;
+    while (lo < hi) {                                   /* the first row of the text */
+        size_t mid = (lo + hi) / 2;
+        if (strcmp(t->eras[mid].english, in) < 0) lo = mid + 1; else hi = mid;
+    }
+    if (lo == t->era_count || strcmp(t->eras[lo].english, in)) return NULL;
+    int season = season_source();
+    for (size_t i = lo; i < t->era_count && !strcmp(t->eras[i].english, in); i++)
+        if (season >= t->eras[i].first && season <= t->eras[i].last) return &t->eras[i];
+    return NULL;
+}
+
 int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person)
 {
     if (!*in) return 0;
+    const struct TurkishEra *era = era_of(t, in);
+    if (era) {
+        size_t n = strlen(era->turkish);
+        if (n >= room) return 0;
+        memcpy(out, era->turkish, n + 1);
+        return 1;
+    }
     const struct TurkishScreen *e = exact_of(t, in);
     if (e && !(e->ambiguous && person)) {
         size_t n = strlen(e->turkish);

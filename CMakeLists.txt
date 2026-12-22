@@ -1317,7 +1317,7 @@ if(EXISTS "${CM0102_EXE}")
         COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
             "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
-            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/texts.tsv
+            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/texts.tsv data/turkish/comp_eras.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"

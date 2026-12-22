@@ -49,6 +49,10 @@ const char *season_names_get(const char *comp_file, int season);
  * none. */
 const char *season_names_get_nth(const char *comp_file, int season, int n, const char **short_name);
 
+/* The season whose competition names the game shows now: the season of the game date with changing rules on,
+ * else the start season. The Turkish display reads it to pick the name of a competition in that season. */
+int season_names_shown_season(void);
+
 /* Gives every competition object of the game the names of that season. Returns the number of records that
  * changed. Does nothing (returns 0) outside a season game. */
 int season_names_apply(int season);

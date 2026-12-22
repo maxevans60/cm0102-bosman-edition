@@ -151,6 +151,9 @@ static void names(void)
 }
 
 /* The Turkish screen texts: exact texts, formats, an ambiguous name, a Turkish text that stops before the last mark. */
+static int era_now;
+static int era_season(void) { return era_now; }
+
 static void screen(void)
 {
     static const struct TurkishScreen exact[] = {
@@ -160,7 +163,9 @@ static void screen(void)
         {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0}, {"  %d online", "  %d \xe7" "evrimi\xe7" "i", 0},
         {", %d away", ", %d uzakta", 0}, {", password", ", \xfe" "ifreli", 0},
         {"%s may not go up from %s", "%s takimi %s liginden \xfcst lige \xe7\xfdkamaz", 0}};
-    const struct TurkishScreenTable t = {exact, 4, formats, 6};
+    static const struct TurkishEra eras[] = {{"Super League", 2001, 2004, "A"}, {"Super League", 2005, 2009, "Turkcell"},
+        {"Super League", 2010, 2027, "Trendyol"}};
+    const struct TurkishScreenTable t = {exact, 4, formats, 6, eras, 3};
     char out[200];
     struct { const char *in; int person; const char *want; } rows[] = {
         {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"Display mode ", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
@@ -180,6 +185,22 @@ static void screen(void)
         }
     }
     if (tr_screen_text(&t, "Turkey", out, 3, 0)) { printf("FAIL screen text too long\n"); failures++; }
+    /* The eras: the Turkish of "Super League" by season, none without a source or outside its seasons. */
+    static const struct { int season; const char *want; } era_rows[] = {
+        {2000, 0}, {2001, "A"}, {2004, "A"}, {2005, "Turkcell"}, {2009, "Turkcell"}, {2010, "Trendyol"}, {2027, "Trendyol"},
+        {2028, 0}, {-1, 0}};
+    tr_screen_season_source(NULL);
+    if (tr_screen_text(&t, "Super League", out, sizeof out, 0)) { printf("FAIL era without a source\n"); failures++; }
+    tr_screen_season_source(era_season);
+    for (size_t i = 0; i < sizeof era_rows / sizeof *era_rows; i++) {
+        era_now = era_rows[i].season;
+        int got = tr_screen_text(&t, "Super League", out, sizeof out, 0);
+        if (got != (era_rows[i].want != 0) || (got && strcmp(out, era_rows[i].want))) {
+            printf("FAIL era in season %d\n", era_now);
+            failures++;
+        }
+    }
+    tr_screen_season_source(NULL);
 }
 
 int main(void)

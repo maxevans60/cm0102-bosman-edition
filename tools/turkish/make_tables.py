@@ -113,8 +113,18 @@ def screen_texts(folder, f):
         f.writelines("    {%s, %s, %s},\n" % (c_string(k), c_string(table[k][0]), table[k][1])
                      for k in sorted(table, key=order))
         f.write("};\n")
+    eras = []
+    path = os.path.join(folder, "comp_eras.tsv")
+    if os.path.exists(path):
+        for english, first, last, turkish in rows(path, 4):
+            eras.append((game_bytes(c_unescape(english)), int(first), int(last), game_bytes(c_unescape(turkish))))
+    eras.sort(key=lambda e: (e[0], e[1]))
+    f.write("static const struct TurkishEra turkish_screen_eras[] = {\n")
+    f.writelines("    {%s, %d, %d, %s},\n" % (c_string(e), a, b, c_string(t)) for e, a, b, t in eras)
+    f.write("    {0, 0, 0, 0}};\n")
     f.write("const struct TurkishScreenTable turkish_screen_table = {\n"
-            "    turkish_screen_exact, %d, turkish_screen_formats, %d};\n\n" % (len(exact), len(formats)))
+            "    turkish_screen_exact, %d, turkish_screen_formats, %d, turkish_screen_eras, %d};\n\n"
+            % (len(exact), len(formats), len(eras)))
 
 
 def main(folder, out):

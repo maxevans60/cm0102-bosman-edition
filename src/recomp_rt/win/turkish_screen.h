@@ -11,11 +11,21 @@
  * the same order (it may stop before the last ones). ambiguous: the English text is also the name of a person. */
 struct TurkishScreen { const char *english, *turkish; unsigned char ambiguous; };
 
-/* The exact texts, sorted by strcmp of the English, then the formats (most literal text first). */
+/* The Turkish name of a competition text in the game seasons first to last (data/turkish/comp_eras.tsv). The
+ * rows of a text are in order of season. A text with a row for the season takes it before the exact texts. */
+struct TurkishEra { const char *english; int first, last; const char *turkish; };
+
+/* The exact texts, sorted by strcmp of the English, then the formats (most literal text first), then the eras
+ * (sorted by strcmp of the English, then the first season). */
 struct TurkishScreenTable {
     const struct TurkishScreen *exact; size_t exact_count;
     const struct TurkishScreen *formats; size_t format_count;
+    const struct TurkishEra *eras; size_t era_count;
 };
+
+/* The game season that the eras are looked up in: a function that gives it, or NULL for none (then the eras
+ * are not used). It runs only for a text that has an era row. A negative result: no season. */
+void tr_screen_season_source(int (*season)(void));
 
 /* The Turkish of a drawn text, in out (room bytes), or 0 when the text has none or does not fit. person: 1 when
  * the text is a name of a person, which keeps an ambiguous English text. A format takes an argument that is a
