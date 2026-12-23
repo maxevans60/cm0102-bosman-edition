@@ -32,8 +32,9 @@ int dbfolders_list(const char *save_dir, char names[][DBFOLDER_NAME], int max);
  * the folder is missing or it is not usable. */
 int dbfolders_path(const char *save_dir, const char *name, char *out, size_t room);
 
-/* The name as button text in code page 1252: a letter that the code page lacks becomes '?'. At most
- * room - 1 bytes. */
+/* The name as button text in code page 1252: a letter that the code page lacks becomes '?'. In a Turkish
+ * session (turkish_text.h) the six Turkish letters take their game bytes, and the currency sign, whose 1252 byte
+ * is a slot (0xa4), becomes '?'. At most room - 1 bytes. */
 void dbfolders_label(const char *utf8, char *out, size_t room);
 
 /* The room for dbfolders_label on the Setup Game button, for a screen screen_w pixels wide. The button

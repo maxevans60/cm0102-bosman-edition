@@ -111,6 +111,12 @@ def screens(program, game, user, out, folder):
     ok = True
     for name, steps in (("options", OPTIONS_STEPS), ("season", SEASON_STEPS), ("lobby", LOBBY_STEPS)):
         ok = play(program, game, user, out, name, steps, log) and ok
+    # The Save folder row draws the whole path: the Turkish letters of the user folder name must not become "?".
+    folder_name = os.path.basename(os.path.dirname(user))
+    with open(os.path.join(out, "options.txt"), encoding="utf-8", errors="replace") as f:
+        drawn = any(line.startswith("recomp: turkish plain ...") and folder_name in line for line in f)
+    print("options: the Save folder path " + ("shows the folder name with its letters" if drawn else "LOST A LETTER (or is not drawn)"))
+    ok = drawn and ok
     shutil.copyfile(os.path.join(folder, "start.sav"), os.path.join(user, "start.sav"))
     ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
     ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok

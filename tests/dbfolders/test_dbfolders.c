@@ -1,6 +1,7 @@
 /* Test of the custom data set folders (src/recomp_rt/win/dbfolders.c).
  * Usage: dbfolders_test   (it makes and removes its own temporary folder) */
 #include "dbfolders.h"
+#include "turkish_text.h"
 #include "../../src/recomp_rt/host.h"
 
 #include <stdio.h>
@@ -328,6 +329,18 @@ int main(void)
     unlink(d);
     rmdir(dbs);
     rmdir(tmpl);
+    /* The six Turkish letters on a button or in a path. An English session turns them into '?' and keeps the
+     * currency sign (0xa4). A Turkish session gives the letters their game bytes (turkish_text.h) and turns
+     * the currency sign, whose byte is the slot of s with cedilla, into '?'. The name is G-breve g-breve
+     * dotted-I dotless-i S-cedilla s-cedilla, then C-cedilla and O-diaeresis, which 1252 has. */
+    const char *six = "\xc4\x9e\xc4\x9f\xc4\xb0\xc4\xb1\xc5\x9e\xc5\x9f \xc3\x87\xc3\x96 \xc2\xa4";
+    dbfolders_label(six, text, sizeof text);
+    CHECK(!strcmp(text, "?????? \xc7\xd6 \xa4"));
+    tr_session_start();
+    dbfolders_label(six, text, sizeof text);
+    CHECK(!strcmp(text, "\x81\x8d\x8f\x90\x9d\xa4 \xc7\xd6 ?"));
+    dbfolders_label("Zo\xc3\xab Update \xe2\x82\xac", text, sizeof text);          /* the others as before */
+    CHECK(!strcmp(text, "Zo\xeb Update \x80"));
     if (failures) { printf("%d failures\n", failures); return 1; }
     printf("dbfolders: ok\n");
     return 0;
