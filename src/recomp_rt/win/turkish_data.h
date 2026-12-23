@@ -10,8 +10,8 @@ extern const struct TurkishText turkish_texts[];    /* sorted by key */
 extern const size_t turkish_text_count;
 extern const struct TurkishEvent turkish_events[];  /* sorted by event, block, kind */
 extern const size_t turkish_event_count;
-extern const struct TurkishPerson turkish_people[];
-extern const size_t turkish_people_count;
+extern const struct TurkishPeople turkish_people_tables[];    /* one for each database (the files of data/turkish/people) */
+extern const size_t turkish_people_table_count;
 extern const struct TurkishPlace turkish_places[];  /* longest stored name first */
 extern const size_t turkish_place_count;
 extern const struct TurkishPlace turkish_nations[];  /* nations, continents, competitions; longest first */

@@ -2,7 +2,7 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens|eras
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens|eras|people
         [--dir <fixtures folder>]
 
 "screens" shows the Bosman Edition screens in Turkish (data/turkish/texts.tsv): the Options box with its tabs and a help
@@ -299,7 +299,7 @@ def report_check(user, out, work):
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras", "people"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -383,6 +383,16 @@ def main(argv):
                     steps += [f"{4000 + 3000 * k} move 130 {y}", "%d dump {d}/shared-%d-%s.bmp" % (5000 + 3000 * k, year, nation)]
                 steps += ["%d quit" % (5500 + 3000 * len(opened))]
                 ok = play(program, game, user, out, f"shared-{year}", steps, env) and ok
+        elif what == "people":
+            # The Turkish names of the database of the season (data/turkish/people/<database>.tsv): the Fenerbahce squad
+            # of 2012 (September 2011 ODB or March 2013) and of 2025 (December 2025), where the stored birth year is shifted.
+            fixtures.write_settings(user, MODE, [("changing_rules", "on")])
+            table = os.path.join(os.path.dirname(program), "seasons", "rules.tsv")
+            for year in (2012, 2025):
+                env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
+                ok = play(program, game, user, out, f"people-{year}", LATER + NEW_GAME[1:] + FENERBAHCE, env) and ok
+                os.replace(os.path.join(out, "squad.bmp"), os.path.join(out, f"people-{year}-squad.bmp"))
+                os.replace(os.path.join(out, "info.bmp"), os.path.join(out, f"people-{year}-info.bmp"))
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

@@ -109,13 +109,15 @@ static const char *const LEFT[][2] = {
 /* A person is found by all of name and birth date; a place name changes only as a whole word. */
 static void names(void)
 {
-    static const struct TurkishPerson people[] = {
-        {"Ali", "Kaya", "", 3, 1980, "Ali", "Kaya", ""},
-        {"Yavuz", "Ibrahim", "", 40, 1982, "Yavuz", "\x8f" "brahim", ""},
-    };
-    const struct TurkishPerson *p = tr_person(people, 2, "Yavuz", "Ibrahim", "", 40, 1982);
-    check("person", p ? p->new_second : "", "İbrahim");
-    if (tr_person(people, 2, "Yavuz", "Ibrahim", "", 41, 1982) || tr_person(people, 2, "Yavuz", "Ibrahim", "Yavuz", 40, 1982)) {
+    /* A person is found by all of name and birth date (the tables of every database: test_turkish_people.c). */
+    static const uint32_t index[] = {0, 24};
+    static const unsigned char records[] =
+        "\x03\x00\xbc\x07" "Ali\0Kaya\0\0Ali\0Kaya\0\0"
+        "\x28\x00\xbe\x07" "Yavuz\0Ibrahim\0\0Yavuz\0\x8f" "brahim\0\0";
+    static const struct TurkishPeople table = {"test", index, records, 2};
+    struct TurkishPerson who;
+    check("person", tr_person(&table, "Yavuz", "Ibrahim", "", 40, 1982, &who) ? who.new_second : "", "\xc4\xb0" "brahim");
+    if (tr_person(&table, "Yavuz", "Ibrahim", "", 41, 1982, &who) || tr_person(&table, "Yavuz", "Ibrahim", "Yavuz", 40, 1982, &who)) {
         printf("FAIL person: another birth date or common name matched\n");
         failures++;
     }

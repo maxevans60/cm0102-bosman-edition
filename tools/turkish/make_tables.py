@@ -5,7 +5,7 @@ Usage: make_tables.py <data/turkish folder> <out .c>
 
 text.tsv: "key<TAB>Turkish", the key from export_batch.py (a hash of the English text of language.ldb), and
 "[1]", "[2]" where the fields go, in any order. events.tsv: "event<TAB>block<TAB>G or R<TAB>Turkish". Both in UTF-8, "\\n" as two
-characters. people.tsv, places.tsv and words.tsv hold the Turkish names; their header lines say what each
+characters. places.tsv, nations.tsv and words.tsv hold the Turkish names (the people are in make_people.py); their header lines say what each
 column is. The tables hold game bytes: code page 1252 with the six Turkish slots.
 """
 import datetime
@@ -48,19 +48,6 @@ def born(date):
 
 
 def names(folder, f):
-    people = {}
-    for row in rows(os.path.join(folder, "people.tsv"), 8):
-        day, year = born(row[3])
-        key = (game_bytes(row[0]), game_bytes(row[1]), game_bytes(row[2]), year, day)
-        if key in people:
-            sys.exit("%s: person %s twice" % (folder, row[:4]))
-        people[key] = [game_bytes(v) for v in row[4:7]]
-        if [len(v) for v in people[key]] != [len(v) for v in key[:3]]:
-            sys.exit("%s: person %s: a name changes its length" % (folder, row[:4]))
-    f.write("const struct TurkishPerson turkish_people[] = {\n")
-    f.writelines("    {%s, %s, %s, %d, %d, %s},\n" % (c_string(k[0]), c_string(k[1]), c_string(k[2]), k[4], k[3],
-                 ", ".join(c_string(v) for v in people[k])) for k in sorted(people))
-    f.write("};\nconst size_t turkish_people_count = %d;\n\n" % len(people))
     places = {}
     for _, stored, shown, _ in rows(os.path.join(folder, "places.tsv"), 4):
         old, new = game_bytes(stored), game_bytes(shown)
