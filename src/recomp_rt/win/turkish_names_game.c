@@ -48,9 +48,13 @@ int turkish_person_text(uint32_t text)
     return 0;
 }
 
+static int probe_plain;
+void turkish_probe_plain(int on) { probe_plain = on; }
+
 int turkish_screen_shown(void)
 {
     static int off = -1;
+    if (probe_plain) return 0;
     if (off < 0) {
         const char *test = getenv("RECOMP_TURKISH_SCREEN");
         off = test && *test == '0';

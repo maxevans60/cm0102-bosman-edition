@@ -157,7 +157,8 @@ RT_WRAP(005e6d80, text_box)
             static int cut_log = -1;
             if (cut_log < 0) cut_log = getenv("RECOMP_TEXT_CUT_LOG") != NULL;
             if (cut_log && w > box)
-                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d: %s\n", w, box, font, x1, x2, s);
+                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), s);
             /* The game pads many texts with spaces, for example "  Edu sent off" on the match screen, so the
              * place leaves out the width of the spaces before and after the text: the width of the text after
              * its first spaces, and of its last spaces alone. Both are parts of the text, so the measures meet

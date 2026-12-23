@@ -90,6 +90,7 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     char out[TURKISH_ARG_ROOM];
     if (!text || !room || !turkish_screen_shown()) return 0;
     const char *s = win_str(text);
+    if (tr_own_has(text, s)) return 0;      /* a Turkish text that the game holds is no key */
     tr_screen_context(text);
     int found = strlen(s) < TURKISH_ARG_ROOM &&
                 tr_screen_text(&turkish_screen_table, s, out, sizeof out, turkish_person_text(text));
@@ -100,10 +101,54 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     return room;
 }
 
+/* RECOMP_TURKISH_WIDTHS=<file> (tests and tools only): once, at the first drawn text, writes the width in pixels of the
+ * English and of the Turkish text of every row of texts.tsv in each font, as the game measures it (the original width
+ * function 0x5e5ad0). Lines: english, turkish, font, English width, Turkish width. tools/turkish/width_report.py reads it. */
+static void width_dump(void)
+{
+    static int done;
+    const char *path = getenv("RECOMP_TURKISH_WIDTHS");
+    uint32_t room = turkish_arg_room(0);
+    if (done || !path || !*path || !room) return;
+    done = 1;
+    FILE *f = fopen(path, "w");
+    if (!f) return;
+    int fonts[16], n = 0;
+    memcpy(win_str(room), "WWWW", 5);
+    turkish_probe_plain(1);
+    for (int font = 0; font < 16; font++) {
+        Cpu saved = cpu;
+        uint32_t args[2] = {(uint32_t)font, room};
+        uint32_t w = rt_callback(0x5e5ad0u, 2, args);
+        cpu = saved;
+        if ((int32_t)w > 0 && (int32_t)w < 400) fonts[n++] = font;
+    }
+    for (size_t i = 0; i < turkish_screen_table.exact_count; i++) {
+        const char *english = turkish_screen_table.exact[i].english, *turkish = turkish_screen_table.exact[i].turkish;
+        if (strlen(english) >= 1000 || strlen(turkish) >= 1000 || strchr(english, '\n') || strchr(turkish, '\n')) continue;
+        for (int k = 0; k < n; k++) {
+            int w[2];
+            for (int which = 0; which < 2; which++) {
+                const char *text = which ? turkish : english;
+                memcpy(win_str(room), text, strlen(text) + 1);
+                tr_own_note(room, text);
+                Cpu saved = cpu;
+                uint32_t args[2] = {(uint32_t)fonts[k], room};
+                w[which] = (int32_t)rt_callback(0x5e5ad0u, 2, args);
+                cpu = saved;
+            }
+            fprintf(f, "%s\t%s\t%d\t%d\t%d\n", english, turkish, fonts[k], w[0], w[1]);
+        }
+    }
+    turkish_probe_plain(0);
+    fclose(f);
+}
+
 void o_005e5060(void);
 RT_WRAP(005e5060, text_codes)
 {
     uint32_t text = rt_arg(1);
+    if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec) width_dump();
     /* A brace on the screen is a marker that nothing took: the tests look for this line. The width step 0x5e5ad0
      * also reads raw commentary templates (the call returns to 0x5e5aec), so only the other calls count. */
     if (turkish_on() && rd32(g_mem, cpu.esp) != 0x5e5aec && text && strchr(win_str(text), '{'))
