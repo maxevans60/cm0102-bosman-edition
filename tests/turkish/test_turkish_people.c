@@ -63,6 +63,30 @@ static void check_file(const char *folder, const char *file)
     rows_checked += (int)rows;
 }
 
+/* The three stored names of record i of a table, joined by a tab. */
+static void stored_names(const struct TurkishPeople *t, size_t i, char *out)
+{
+    const char *a = (const char *)t->records + t->index[i] + 4, *b = a + strlen(a) + 1, *c = b + strlen(b) + 1;
+    sprintf(out, "%s\t%s\t%s", a, b, c);
+}
+
+/* A row with no birth date (year 0) is found by the names alone. The tables keep it only when the database holds
+ * exactly one Turkish person with these stored names (repo_people.py), so no other row has its names. The index is
+ * sorted by names, so the neighbours show it. */
+static void check_dateless(const struct TurkishPeople *t)
+{
+    char here[400], other[400];
+    for (size_t i = 0; i < t->count; i++) {
+        const unsigned char *r = t->records + t->index[i];
+        if (r[2] || r[3]) continue;
+        stored_names(t, i, here);
+        if ((i && (stored_names(t, i - 1, other), !strcmp(here, other))) ||
+            (i + 1 < t->count && (stored_names(t, i + 1, other), !strcmp(here, other)))) {
+            fail(t->database, "a row with no birth date shares its names with another row", here);
+        }
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc != 2) { printf("usage: turkish_people_test <people folder>\n"); return 2; }
@@ -75,6 +99,7 @@ int main(int argc, char **argv)
     }
     closedir(d);
     if ((size_t)files != turkish_people_table_count) { printf("FAIL %d files, %zu tables\n", files, turkish_people_table_count); failures++; }
+    for (size_t i = 0; i < turkish_people_table_count; i++) check_dateless(&turkish_people_tables[i]);
     /* the tables are sorted by name for no search, but each name is there once */
     for (size_t i = 0; i < turkish_people_table_count; i++)
         for (size_t j = i + 1; j < turkish_people_table_count; j++)
