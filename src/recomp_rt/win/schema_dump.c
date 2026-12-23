@@ -11,6 +11,8 @@
  *   <name>.bin    the rows of the table: count * size bytes. A link holds a pointer of the game (a row address), 0
  *                 or an id, as the load left it.
  *   shown.bin     31 bytes a staff row: attributes 1 to 31 as the profile shows them (write_shown).
+ *   np_shown.bin  12 bytes a staff row: non-player attributes 1 to 12 as the staff profile shows them
+ *                 (write_np_shown).
  *   wages.bin     12 bytes a staff row: the main and loan contract index and the wage of the contract that the game's
  *                 get_contract returns (write_wages).
  *   done.txt      written last.
@@ -249,6 +251,33 @@ static void write_shown(const char *dir)
     fclose(f);
 }
 
+/* np_shown.bin: for each staff row, 12 bytes: the non-player attributes 1 to 12 as the staff profile shows them,
+ * from staff_compute_non_player_attribute 0x543fd0 (staff, non-player data, attribute), which the Profile tab
+ * 0x87a510 calls for its cells (0x87ada2). Attributes 1 and 4 (Adaptability, Determination) come from the staff
+ * record (+0x56, +0x58), the rest from the non-player data. 0 for a row with no non-player data (0x543fd0 would
+ * open an error box). Bosman Editor's non-player
+ * attribute test compares its ratings with these (docs/research/2026-12-23-non-player-attributes.md). */
+static void write_np_shown(const char *dir)
+{
+    uint32_t staff = rd32(g_mem, 0xae23bcu);
+    int32_t count = (int32_t)rd32(g_mem, 0xae2364u);
+    if (!staff || count <= 0) return;
+    FILE *f = open_in(dir, "np_shown.bin", "wb");
+    if (!f) return;
+    for (int32_t r = 0; r < count; r++) {
+        uint32_t s = staff + (uint32_t)r * 0x6eu, np = rd32(g_mem, s + 0x69);
+        uint8_t row[12] = {0};
+        for (uint32_t k = 1; np && k <= 12; k++) {
+            uint32_t a[3] = {s, np, k};
+            Cpu saved = cpu;
+            row[k - 1] = (uint8_t)rt_callback(0x543fd0u, 3, a);
+            if (!rt_unwinding) cpu = saved;
+        }
+        fwrite(row, 1, sizeof row, f);
+    }
+    fclose(f);
+}
+
 /* wages.bin: for each staff row, three s32: the main contract index ([0xae2d0c] + id * 0x4f + 0), the loan contract
  * index (+4), and the weekly wage +0xc of the contract that CONTRACT_MANAGER::get_contract 0x4cf5a0 (thiscall, this
  * [0xae1050], staff) returns, or INT32_MIN when it returns none. Bosman Editor's wage test
@@ -324,6 +353,7 @@ static void write_dump(const char *dir)
     dump_scouts(list, dir);
     fclose(list);
     write_shown(dir);
+    write_np_shown(dir);
     write_wages(dir);
     if (blob_failed) {          /* no done.txt: the check fails instead of comparing a part dump */
         fprintf(stderr, "recomp: schema dump: a save part section could not be dumped\n");
