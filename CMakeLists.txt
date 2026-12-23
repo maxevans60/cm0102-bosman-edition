@@ -1343,6 +1343,16 @@ if(EXISTS "${CM0102_EXE}")
             data/turkish/texts.tsv data/turkish/comp_eras.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
+    if(NOT WIN32)
+        # No Turkish text goes through two lookups (screen table, places, nations).
+        add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
+        add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c
+            src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_nations_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_nations_test turkish_tables)
+        add_test(NAME turkish_nations COMMAND turkish_nations_test)
+    endif()
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
         "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         src/recomp_rt/rt.c
