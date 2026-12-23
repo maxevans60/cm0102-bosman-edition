@@ -183,6 +183,7 @@ Assistant drop-down and\nTactics menu	Yardımcı açılır listesi ve\nTaktik me
 Assists	Asistler	0	ig:510
 Asterisk	Yıldız işareti	0	bosman:367
 Asterisk marks your own three best players with a white * after the name, as the original marks other clubs, and computer clubs show no star. Needs Star players on.	Yıldız işareti, orijinal oyunun diğer kulüplerde yaptığı gibi, kendi en iyi üç oyuncunuzun adından sonra beyaz bir * koyar. Bilgisayar kulüplerinde yıldız görünmez. Yıldız oyuncular ayarı açık olmalıdır.	0	bosman:1042
+Asterisk: no star on computer	Yıldız işareti: bilgisayar	0	ig3:5
 Asterisk: no star on computer clubs. When a squad opens next	Yıldız işareti: bilgisayar kulüplerinde yıldız yok. Kadro bir sonraki açıldığında	0	ig2:4
 Asterisk: no star on computer\nclubs. When a squad opens next	İşaret: bilgisayar kulübünde\nyıldız yok. Kadro açılınca	0	ig:140
 Att	Hüc	0	ig:411
@@ -246,11 +247,13 @@ Belgium	Belçika	0	nat:4
 Belizean	Belizeli	0	todo:38
 Beninian	Beninli	0	todo:40
 Bermudan	Bermudalı	0	todo:42
+Beside the best three	Kadro listesinde en iyi üç	0	ig3:3
 Beside the best three of a squad list	Kadro listesinde en iyi üç oyuncunun yanında	0	ig2:3
 Beside the best three\nof a squad list	Kadro listesinin en iyi\nüç oyuncusunun yanında	0	ig:139
 Best XI	En İyi 11	0	ig:504
 Best XI counts injured\nplayers as fit	En İyi 11 sakat oyuncuları\nhazır sayar	0	ig:149
 Best XI leaves out\nplayers who cannot play	En İyi 11'e oynayamayan\noyuncular girmez	0	ig:150
+Best XI names	En İyi 11 adları	0	ig3:10
 Bhutan	Butan	0	todo:43
 Bhutani	Butanlı	0	todo:44
 Big Matches	Büyük Maçlar	0	ig:445
@@ -462,6 +465,7 @@ Could not make a folder for %s in the save folder.	Kayıt klasöründe %s için 
 Could not move the unpacked season database %s into the Databases folder.	Açılan sezon veritabanı %s, Databases klasörüne taşınamadı.	0	ig:274
 Could not read %s: %s.	%s okunamadı: %s.	0	ig:264
 Could not unpack %s: %s.	%s açılamadı: %s.	0	ig:266
+Counts from now on	Bundan sonra sayar	0	ig3:12
 Counts the clean sheets of goalkeepers from now on and shows them in a CS column of their statistics, in place of the shots on target percentage. The counts go into the save.	Kalecilerin gole kapattığı maçları bundan sonra sayar ve istatistiklerinde isabetli şut yüzdesinin yerine ayrı bir sütunda gösterir. Sayılar kayda yazılır.	0	bosman:1076
 County Antrim Shield	County Antrim Kalkanı	0	todo:597
 Coupe de France	Fransa Kupası	0	menu:59
@@ -494,6 +498,7 @@ Cuba	Küba	1	todo:94
 Cuban	Kübalı	0	todo:95
 Cup Winners Cup	Kupa Galipleri Kupası	0	todo:815
 Cup Winners' Cup	Kupa Galipleri Kupası	0	todo:459
+Current and potential	Mevcut ve potansiyel	0	ig3:14
 Current and potential on the player profile	Oyuncu profilinde mevcut ve potansiyel	0	ig2:9
 Current and potential\non the player profile	Mevcut ve potansiyel\noyuncu profilinde	0	ig:147
 Current: 	Mevcut: 	0	ig:490
@@ -774,6 +779,7 @@ Ghana	Gana	0	todo:138
 Ghanaian	Ganalı	0	todo:139
 Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.	İnsan teknik direktörlere özelliklerini gösteren bir Profil sekmesi, kulüp başkanlarına da görüşlerini gösteren bir profil ekler.	0	bosman:1083
 Goal difference	Averaj	0	bosman:1069
+Goalkeeper statistics	Kaleci istatistikleri	0	ig3:11
 Goalkeeper statistics / Counts from now on	Kaleci istatistikleri / Bundan sonra sayar	0	ig2:8
 Goalkeeper statistics\nCounts from now on	Kaleci istatistikleri\nBundan sonra sayılır	0	ig:145
 Goalkeeping	Kalecilik	0	ig:433
@@ -1006,6 +1012,7 @@ Keeps text crisp and even when the picture fills the window. Off gives a smoothe
 Keeps the last three copies of each save in the folder backups next to the saves.	Her kaydın son üç kopyasını, kayıtların yanındaki backups klasöründe saklar.	0	bosman:1018
 Keeps the stars of the last scout report on each player from now on and shows them on the profile. The ratings go into the save.	Her oyuncu için son scout raporunun yıldızlarını bundan sonra saklar ve profilde gösterir. Değerlendirmeler kayda yazılır.	0	bosman:1078
 Kenyan	Kenyalı	0	todo:184
+Kept from now on	Bundan sonra tutulur	0	ig3:13
 Kerala Super League	Kerala Süper Ligi	0	todo:914
 Key attributes	Kilit özellikler	0	bosman:1049
 Kick	Çıkar	0	bosman:393
@@ -1201,6 +1208,7 @@ New Caledonian	Yeni Kaledonyalı	0	todo:244
 New South Wales State League	Yeni Güney Galler Eyalet Ligi	0	todo:770
 New South Wales Super League	Yeni Güney Galler Süper Ligi	0	todo:602
 New Zealand	Yeni Zelanda	0	todo:245
+New games keep database numbers	Yeni oyun: veritabanı numaraları kalır	0	ig3:8
 New manager	Yeni teknik direktör	0	bosman:392
 News from then on	O andan sonraki haberler	0	bosman:376
 Next	Sonraki	0	ig2:12
@@ -1698,8 +1706,10 @@ Speed	Sürat	1	ig:406
 Sportsmanship	Sportmenlik	0	ig:450
 Squad	Kadro	0	ig:513
 Squad columns	Kadro sütunları	0	bosman:1071
+Squad list and	Kadro listesi ve	0	ig3:9
 Squad list and Best XI names	Kadro listesi ve En İyi 11 adları	0	ig2:6
 Squad list and\nBest XI names	Kadro listesi ve\nEn İyi 11 isimleri	0	ig:142
+Squad numbers from now on	Bundan sonra forma numaraları	0	ig3:7
 Squad numbers from now on / New games keep database numbers	Bundan sonra forma numaraları / Yeni oyunlar veritabanı numaralarını korur	0	ig2:5
 Squad numbers from now on\nNew games keep database numbers	Forma numaraları bundan sonra\nYeni oyunlarda veritabanı numaraları kalır	0	ig:141
 Squads	Kadrolar	0	bosman:412
@@ -2449,6 +2459,7 @@ When a profile opens next	Profil bir sonraki açılışta	0	bosman:373
 When a table opens next	Bir tablo yeniden açıldığında	0	bosman:374
 When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.	Yaşlı bir oyuncu emekli olduğunda, oyunun ürettiği yeni oyuncunun yerini gerçek bir oyuncu alır. Bu oyuncu gerçek ilk kulübüne katılır. O kulüpte 50 oyuncu varsa kendi ülkesindeki bir kulübe gider.	0	bosman:940
 When the match screen\nopens next	Maç ekranı\nyeniden açıldığında	0	ig:132
+When the tactics or	Taktik veya	0	ig3:1
 When the tactics or match screen opens next	Taktik veya maç ekranı sonraki açılışta	0	ig2:1
 When the tactics or\nmatch screen opens next	Taktik ya da maç ekranı\nyeniden açıldığında	0	ig:128
 When you offer a contract, you can offer the Scout role to any member of staff but a physio.	Sözleşme teklif ederken, fizyoterapist dışındaki her personele scout görevini önerebilirsiniz.	0	bosman:904
@@ -2516,6 +2527,7 @@ and check that your firewall allows Bosman Edition.	ve güvenlik duvarınızın 
 another name.	başka bir adla.	0	ig:533
 at a neutral ground	tarafsız sahada	0	bosman:986
 block Bosman Edition. Ask the host to allow it.	Bosman Edition'ı engelliyor olabilir. Oyunu kuran kişiden izin vermesini isteyin.	0	ig:338
+clubs. When a squad opens next	kulüplerinde yok. Kadro açılınca	0	ig3:6
 comes from a newer version of the Bosman Edition.	Bosman Edition'ın daha yeni bir sürümünden geliyor.	0	ig:549
 connection, and check that your firewall allows Bosman Edition.	bağlantınızı kontrol edin ve güvenlik duvarınızın Bosman Edition'a izin verdiğinden emin olun.	0	ig:360
 day (not a	gün (değil	0	bosman:822
@@ -2529,12 +2541,15 @@ is drawn	kurası çekildi	0	bosman:422
 it would load with every rule option off. Save the game again, perhaps under another name.	Kayıt tüm kural seçenekleri kapalı olarak yüklenir. Oyunu yeniden kaydedin, gerekirse başka bir adla.	0	ig:537
 join again.	danışın.	0	ig:356
 join it.	sürümünü yükleyin.	0	ig:346
+match screen opens next	maç ekranı sonraki açılışta	0	ig3:2
 no club	kulüp yok	0	bosman:819
 no division	lig yok	0	bosman:346
 no first team	A takımı yok	0	bosman:345
 no limit on %s players / at most %d %s players / non-EU / foreign	%s oyuncu için sınır yok / en fazla %d %s oyuncu / AB dışı / yabancı	0	ig:661
 none	yok	0	bosman:362
 not fit the rules table of this version of the Bosman Edition.	Bosman Edition'ın bu sürümünün kural tablosuna uymuyor.	0	ig:552
+of a squad list	oyuncunun yanında	0	ig3:4
+on the player profile	oyuncu profilinde	0	ig3:15
 one tie	tek maç	0	bosman:992
 or try again later. 	ya da daha sonra yeniden deneyin. 	0	ig:330
 relegation play-off:	küme düşme play-off'u:	0	bosman:425
