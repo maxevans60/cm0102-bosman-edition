@@ -31,6 +31,7 @@ int turkish_names_shown(void);
 #define TURKISH_DRAWN_ROOM 16384                /* a drawn text that holds a club or stadium name */
 #define TURKISH_ARG_ROOMS 2                     /* rooms for the Turkish text that a text box or a width call gets */
 #define TURKISH_ARG_ROOM 4096
+unsigned turkish_lookup_hits(void);                     /* the count of texts that the language lookup 0x66fbb0 gave */
 uint32_t turkish_arg_room(unsigned which);              /* game memory, 0 before the start */
 /* The Turkish of the English text at guest address text, put in room number which: its address, or 0 when the text has
  * no Turkish. The text box and the width step wrap and measure the text, so they get it whole (turkish.c). */

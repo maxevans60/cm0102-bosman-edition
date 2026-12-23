@@ -96,6 +96,7 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     tr_screen_context(0);
     if (!found) return 0;
     memcpy(win_str(room), out, strlen(out) + 1);
+    tr_own_note(room, out);                 /* the box and the width call draw its pieces: not a text to look up */
     return room;
 }
 
@@ -114,7 +115,9 @@ RT_WRAP(005e5060, text_codes)
     int on_screen = turkish_on() && text && rd32(g_mem, cpu.esp) != 0x5e5aec;
     size_t length = turkish_on() && text && turkish_drawn_room() ? strlen(win_str(text)) : TURKISH_DRAWN_ROOM;
     int changed = 0;
-    if (length < TURKISH_DRAWN_ROOM) {
+    /* A Turkish text that the game holds (a text of the language lookup, a box text) is no key of a table. */
+    int own = length < TURKISH_DRAWN_ROOM && tr_own_has(text, win_str(text));
+    if (length < TURKISH_DRAWN_ROOM && !own) {
         memcpy(shown, win_str(text), length + 1);
         tr_screen_context(text);
         if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, shown, texts, sizeof texts,
@@ -139,6 +142,7 @@ RT_WRAP(005e5060, text_codes)
     if (!placed) { o_005e5060(); return; }
     uint32_t drawn = turkish_drawn_room();
     memcpy(win_str(drawn), shown, strlen(shown) + 1);
+    tr_own_note(drawn, shown);              /* the width step may take it again: it is Turkish already */
     uint32_t at = cpu.esp + 8;
     wr32(g_mem, at, drawn);
     o_005e5060();
@@ -153,10 +157,12 @@ RT_WRAP(0066f4e0, format_text)
     season_squads_format_text();
     if (!turkish_on()) { o_0066f4e0(); return; }
     uint32_t out = rt_arg(0);
+    unsigned hits = turkish_lookup_hits();
     o_0066f4e0();
     /* A translated layout takes a marker after a field only if the English format of the field has one
      * (0x66f6ef to 0x66f705). The others are still in the text here. */
     if (!rt_unwinding && out) tr_fill_markers(win_str(out));
+    if (!rt_unwinding && out && turkish_lookup_hits() != hits) tr_own_note(out, win_str(out));    /* a Turkish text */
 }
 
 /* The Turkish of a text for a message box of the host (SDL takes UTF-8), else the English text as it is. The text stays
