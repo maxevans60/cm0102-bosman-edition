@@ -144,7 +144,7 @@ RT_WRAP(005e6d80, text_box)
     uint32_t original = rt_arg(7), text = original;
     /* A Turkish game wraps and draws the whole Turkish text: the box draws the pieces of the text it gets. */
     uint32_t turkish = turkish_screen_arg(original, 0), at = cpu.esp + 4 + 4 * 7;
-    int trimmed = 0;
+    int trimmed = 0, widened = 0, saved_x1 = 0, saved_x2 = 0;
     if (turkish) { text = turkish; wr32(g_mem, at, turkish); }
     if (i >= 0 && text) {
         TextPlace *p = &places[i];
@@ -162,6 +162,18 @@ RT_WRAP(005e6d80, text_box)
                 while (s[k] == ' ' && s[k + 1] && w > box) w = text_width(font, text + (uint32_t)++k);
                 if (k && w <= box) { text += (uint32_t)k; s += k; wr32(g_mem, at, text); trimmed = 1; }
                 else w = text_width(font, text);
+            }
+            /* A text that is still up to 8 px too wide gets that much more box, half on each side, so that its last
+             * letter is not cut (a position such as D/DOS SğM in the 57 px cell of the tactics list). */
+            if (w > box && w - box <= 8 && turkish_screen_shown()) {
+                int over = w - box, left = over / 2;
+                saved_x1 = (int32_t)rt_arg(0), saved_x2 = (int32_t)rt_arg(2);
+                wr32(g_mem, cpu.esp + 4, (uint32_t)(saved_x1 - left));
+                wr32(g_mem, cpu.esp + 4 + 8, (uint32_t)(saved_x2 + over - left));
+                widened = 1;
+                x1 -= left;
+                x2 += over - left;
+                box = x2 - x1 + 1;
             }
             /* Test runs only (RECOMP_TEXT_CUT_LOG=1): a text wider than its box, which the text box cuts. */
             static int cut_log = -1;
@@ -201,6 +213,10 @@ RT_WRAP(005e6d80, text_box)
         }
     }
     o_005e6d80();
+    if (widened) {
+        wr32(g_mem, cpu.esp + 4, (uint32_t)saved_x1);
+        wr32(g_mem, cpu.esp + 4 + 8, (uint32_t)saved_x2);
+    }
     if ((trimmed && rd32(g_mem, at) == text) || (turkish && rd32(g_mem, at) == turkish)) wr32(g_mem, at, original);   /* a slot that the original reused stays */
 }
 

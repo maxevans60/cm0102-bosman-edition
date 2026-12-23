@@ -120,6 +120,23 @@ TRAINING = ["2500 click 45 165", "4000 click 150 156", "wait screen:0x454900", "
             "4500 quit"]
 
 
+# Our own tactics screen additions (saved teams, tactics pick), both off by default: the Assistant drop-down with the
+# saved team items, the Save team box, the Pick Player box, and the tactics screen with the position of each place.
+import same_save_views  # noqa: E402
+TEAMS = same_save_views.SQUAD_PICKED + [
+    "4500 click 592 135", "6000 dump {d}/teams-assistant.bmp", "6500 click 540 241 | 931 289", "8000 dump {d}/teams-save-box.bmp",
+    "8500 click 575 306", "10000 click 592 135", "11000 dump {d}/teams-assistant-loaded.bmp", "11500 click 400 150",
+    "12500 click 169 527", "wait screen:0x899ea0", "2000 dump {d}/tactics-places.bmp", "2500 click 125 181",
+    "4500 dump {d}/tactics-pick-box.bmp", "5000 quit"]
+
+
+def teams(program, game, user, out):
+    with open(os.path.join(user, "settings.txt"), "a", encoding="utf-8") as f:
+        f.write("saved_teams = on\ntactics_pick = on\n")
+    log = {"RECOMP_TURKISH_DRAWLOG": "1"}
+    return play(program, game, user, out, "teams", LATER + LOAD[:-1] + ["wait first-news"] + TEAMS, log)
+
+
 def screens(program, game, user, out, folder):
     log = {"RECOMP_TURKISH_DRAWLOG": "1"}
     ok = True
@@ -129,6 +146,7 @@ def screens(program, game, user, out, folder):
     ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
     ok = play(program, game, user, out, "training", LATER + LOAD[:-1] + ["wait first-news"] + TRAINING, log) and ok
     ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok
+    ok = teams(program, game, user, out) and ok       # last: it leaves saved_teams and tactics_pick on in settings.txt
     return ok
 
 
