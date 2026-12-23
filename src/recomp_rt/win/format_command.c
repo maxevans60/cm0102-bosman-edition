@@ -1,7 +1,9 @@
 /* The command line of the format check (Bosman Editor slice G4; contract docs/format-file.md, "The command line").
  *
- *   cm0102_recomp [--game <folder>] --check-formats <formats.tsv> --year <Y> [--out <report>]
- *       Checks a format file for a new game from the start year Y (season_format_check.h) and writes the report:
+ *   cm0102_recomp [--game <folder>] --check-formats <formats.tsv> --year <Y> [--database <folder>] [--out <report>]
+ *       Checks a format file for a new game from the start year Y (season_format_check.h) and writes the report. With
+ *       --database (the folder of the database's index.dat and .dat files) it also checks the names and the records of
+ *       the created competitions (codes name and record, season_format_db.h). The report:
  *       "#bosman-format-check<TAB>1", a line "fault<TAB>line<TAB>id<TAB>code<TAB>text" for each fault, then
  *       "result<TAB>pass|refused<TAB><faults>". No window opens and nothing is written but the report.
  *
@@ -21,6 +23,8 @@
 #include "format_command.h"
 #include "native.h"
 #include "season_format_check.h"
+#include "season_format_db.h"
+#include "season_formats.h"
 #include "season_rules.h"
 #include "../host.h"
 
@@ -107,15 +111,56 @@ static char *read_file(const char *path, size_t *len)
     return buf;
 }
 
+/* cm0102.exe read as a file (the command runs before the game's memory exists): the text at an address of its image, for
+ * the names of set_key_ids (season_formats_refuse_names). */
+static uint8_t *exe_data;
+static size_t exe_size;
+
+static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
+
+static uint8_t *read_whole(const char *path, size_t *len)
+{
+    FILE *f = host_fopen(path, "rb");
+    if (!f) return NULL;
+    long n = fseek(f, 0, SEEK_END) ? -1 : ftell(f);
+    uint8_t *buf = n > 0 && n < (64L << 20) && !fseek(f, 0, SEEK_SET) ? malloc((size_t)n) : NULL;
+    if (buf && fread(buf, 1, (size_t)n, f) != (size_t)n) { free(buf); buf = NULL; }
+    fclose(f);
+    if (buf) *len = (size_t)n;
+    return buf;
+}
+
+static const char *exe_file_name(uint32_t address)
+{
+    if (!exe_data || exe_size < 0x40) return NULL;
+    uint32_t pe = le32(exe_data + 0x3c);
+    if (pe > exe_size - 0x78 || memcmp(exe_data + pe, "PE\0\0", 4)) return NULL;
+    uint32_t count = (uint32_t)exe_data[pe + 6] | (uint32_t)exe_data[pe + 7] << 8;
+    uint32_t optional = (uint32_t)exe_data[pe + 20] | (uint32_t)exe_data[pe + 21] << 8;
+    uint32_t image_base = le32(exe_data + pe + 24 + 28);
+    for (uint32_t i = 0; i < count; i++) {
+        size_t at = (size_t)pe + 24 + optional + (size_t)i * 40;
+        if (at + 40 > exe_size) return NULL;
+        uint32_t vsize = le32(exe_data + at + 8), va = image_base + le32(exe_data + at + 12);
+        uint32_t rsize = le32(exe_data + at + 16), rptr = le32(exe_data + at + 20);
+        uint32_t len = vsize && vsize < rsize ? vsize : rsize;
+        if (address < va || address - va >= len || (size_t)rptr + len > exe_size) continue;
+        const char *text = (const char *)exe_data + rptr + (address - va);
+        return memchr(text, 0, len - (address - va)) ? text : NULL;
+    }
+    return NULL;
+}
+
 static int check_formats(int argc, char **argv, const char *game_dir)
 {
-    static const char *const names[] = {"--year", "--out", NULL};
+    static const char *const names[] = {"--year", "--out", "--database", NULL};
     FILE *out = report_to(arg_of(argc, argv, "--out"));
     const char *head = "#bosman-format-check";
     if (!out) return 2;
     const char *year_text = arg_of(argc, argv, "--year");
     if (!args_ok(argc, argv, names) || !year_text)
-        return error(out, head, "usage: --check-formats <formats.tsv> --year <start year> [--out <report>]");
+        return error(out, head, "usage: --check-formats <formats.tsv> --year <start year> [--database <folder>] "
+                                "[--out <report>]");
     char *end;
     long year = strtol(year_text, &end, 10);
     if (*end || year < SEASON_RULE_FIRST || year > SEASON_RULE_LAST)
@@ -124,7 +169,29 @@ static int check_formats(int argc, char **argv, const char *game_dir)
     size_t len;
     char *text = read_file(argv[1], &len);
     if (!text) return error(out, head, "cannot read the format file");
-    int faults = season_format_report(out, text, len, (int)year);
+    /* G6-2: the database of the created competitions' records, and the names they may not have. */
+    SeasonFormatDb db, *use = NULL;
+    const char *folder = arg_of(argc, argv, "--database");
+    if (folder) {
+        char why[300], what[400];
+        if (season_format_db_read(folder, &db, why, sizeof why)) {
+            free(text);
+            snprintf(what, sizeof what, "the database: %s", why);
+            return error(out, head, what);
+        }
+        use = &db;
+        exe_data = read_whole(win_exe_path, &exe_size);
+        int ok = exe_data && season_formats_refuse_names(use, exe_file_name);
+        free(exe_data);
+        exe_data = NULL;
+        if (!ok) {
+            season_format_db_free(use);
+            free(text);
+            return error(out, head, "cannot read the names of cm0102.exe");
+        }
+    }
+    int faults = season_format_report(out, text, len, (int)year, use);
+    if (use) season_format_db_free(use);
     free(text);
     if (out != stdout) fclose(out);
     return faults ? 1 : 0;

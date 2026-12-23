@@ -44,6 +44,7 @@ import argparse
 import csv
 import os
 import re
+import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -472,7 +473,8 @@ def nation_of_rows(nations):
 # no promotion or relegation: the top half plays up), and C refuses texts that no row of the table holds ("text").
 
 SHAPE_SEP = "\x1f"
-CHECK_CODES = ("file", "tier", "size", "cap", "text", "shape", "places", "zones", "split", "nation", "kind")
+CHECK_CODES = ("file", "tier", "size", "cap", "text", "shape", "places", "zones", "split", "nation", "kind", "user",
+               "record", "name")
 LAST_SEASON = 2099
 
 
@@ -698,21 +700,36 @@ def nation_fault(r):
     return None
 
 
+# Version 3 (Bosman Editor G6-2): the record and the form of a created competition (comp_file user_...).
+USER_COLUMNS = ["record", "form"]
+USER_PREFIX = "user_"
+USER_KEY = re.compile(r"user_[a-z0-9_]{1,40}")
+USER_MAX = 16
+USER_LEAGUE_CAP = 21
+
+
+def is_user(comp_file):
+    """season_rules.c season_rules_user_file: a file of the ";" list starts with user_."""
+    return any(f.startswith(USER_PREFIX) for f in comp_file.split(";"))
+
+
 def file_rows(text, faults):
     """The rows of a format file as rows of make_rules.read_rows, with their line numbers; None when the text is
     damaged (one fault "file"). Version 2 rows also hold the four foreign player values, and their reader rules
-    (season_rules.c: comp_file na only in version 2 and only as a nation rules row, one for a nation and season)."""
+    (season_rules.c: comp_file na only in version 2 and only as a nation rules row, one for a nation and season).
+    Version 3 rows also hold record and form, which are empty in a row that is not of a created competition."""
     lines = text.split("\n")
     if not text.endswith("\n"):
         faults.add(len(lines), "-", "file", "the last line has no line break")
         return None
     lines = [ln[:-1] if ln.endswith("\r") else ln for ln in lines[:-1]]
-    m = re.fullmatch(r"#bosman-formats\t([12])\t(\d+)", lines[0] if lines else "")
+    m = re.fullmatch(r"#bosman-formats\t([123])\t(\d+)", lines[0] if lines else "")
     if not m:
-        faults.add(1, "-", "file", "line 1 is not #bosman-formats, the version 1 or 2 and the row count")
+        faults.add(1, "-", "file", "line 1 is not #bosman-formats, the version 1, 2 or 3 and the row count")
         return None
     version = int(m.group(1))
-    columns = make_rules.OUT_COLUMNS + (FOREIGN_COLUMNS if version == 2 else [])
+    columns = make_rules.OUT_COLUMNS + (FOREIGN_COLUMNS if version >= 2 else []) + \
+        (USER_COLUMNS if version >= 3 else [])
     if len(lines) < 2 or lines[1].split("\t") != columns:
         faults.add(2, "-", "file", f"line 2 is not the columns of version {version}")
         return None
@@ -744,7 +761,9 @@ def file_rows(text, faults):
         for k in make_rules.COUNTS:
             r[k] = int(c[k]) if c[k].isdigit() else c[k]
         for k in FOREIGN_COLUMNS:
-            r[k] = foreign_value(c[k]) if version == 2 else "na"
+            r[k] = foreign_value(c[k]) if version >= 2 else "na"
+        for k in USER_COLUMNS:
+            r[k] = c[k] if version >= 3 else ""
         r["line"] = n
         out.append(r)
     if len(out) != want:
@@ -757,6 +776,11 @@ def file_rows(text, faults):
         at[r["id"]] = r["line"]
     seen = set()
     for r in out:
+        r["user"] = version >= 3 and is_user(r["comp_file"])
+        if version >= 3 and not r["user"] and (r["record"] or r["form"]):
+            faults.add(r["line"], "-", "file", "record and form are empty in a row of a built-in competition and in a "
+                       "nation row")
+            return None
         if r["comp_file"] == "na" and version < 2:
             faults.add(r["line"], "-", "file", "comp_file na (the rules of a nation) needs a format file of version 2")
             return None
@@ -800,7 +824,7 @@ def CAPS_OF():
     return _CAPS[0]
 
 
-def check_rows(frows, year, table, faults):
+def check_rows(frows, year, table, faults, db=None):
     """The checks of G4 on the rows of a file (file_rows) for a game from year: see the comment above."""
     comp_of = {r["line"]: "na:" + r["nation"] if r["comp_file"] == "na" else ";".join(sorted(r["comp_file"].split(";")))
                for r in frows}
@@ -812,7 +836,7 @@ def check_rows(frows, year, table, faults):
             continue
         counting.append(r)
     for k, r in enumerate(counting):
-        if r["comp_file"].startswith("new_"):
+        if r["comp_file"].startswith("new_") or r.get("user"):
             continue
         if r["comp_file"] == "na":
             # A nation row (G5): the game holds foreign player rules for the nations of season_nation_table.c.
@@ -864,13 +888,176 @@ def check_rows(frows, year, table, faults):
                     faults.add(r["line"], r["id"], "split", f"{clubs} club{'' if clubs == 1 else 's'}, but the split of {f} holds {tf['split']}")
 
 
-def check_file(text, year, table=None):
-    """The faults of a format file for a game from year: a list of (line, id, code, text)."""
+    check_user([r for r in counting if r.get("user")], year, table, faults, db)
+
+
+def nation_top_tier(table, nation, first, last):
+    """season_rules.c season_rules_nation_top_tier: the largest tier of the table's own league rows of the nation in
+    force in a season from first to last (0 when none), -1 when the table holds no league row of the nation."""
+    rows = [r for r in table.rows if r["nation"] == nation and isinstance(r["tier"], int) and
+            r["comp_file"] not in ("na", "new")]
+    if not rows:
+        return -1
+    top = 0
+    for b in rows:
+        if b["season"] > last:
+            continue
+        if b["season"] < first and any(x["comp_file"] == b["comp_file"] and b["season"] < x["season"] <= first
+                                       for x in table.rows):
+            continue
+        top = max(top, b["tier"])
+    return top
+
+
+def cp1252(text):
+    """season_format_db.c season_format_cp1252: the bytes in code page 1252, or None (the five bytes that 1252 does
+    not define included)."""
+    try:
+        return text.encode("cp1252")
+    except UnicodeEncodeError:
+        return None
+
+
+def fold(b):
+    """A to Z as a to z (set_key_ids compares with _stricmp of the C locale)."""
+    return bytes(c + 32 if 65 <= c <= 90 else c for c in b)
+
+
+def read_database(folder):
+    """season_format_db.c season_format_db_read: the nation names, the club comp count, the nation comp records
+    (place, nation, name) and the clubs (name, division +0x57, tag +0x60) of a database folder."""
+    index = open(os.path.join(folder, "index.dat"), "rb").read()
+    entries = {}
+    for at in range(8, len(index) - 66, 67):
+        tid, count, offset = struct.unpack_from("<iii", index, at + 51)
+        entries.setdefault(tid, (index[at:at + 51].split(b"\0")[0].decode("latin-1"), count, offset))
+
+    def table(tid, size):
+        name, count, offset = entries[tid]
+        data = open(os.path.join(folder, name), "rb").read()
+        if count < 0 or offset < 0 or offset + count * size > len(data):
+            raise ValueError(f"{name} is shorter than index.dat says")
+        return [data[offset + i * size:offset + (i + 1) * size] for i in range(count)]
+
+    def name(rec):
+        return rec[4:55].split(b"\0")[0]
+
+    nations = [name(r) for r in table(4, 290)]
+    club_comps = len(table(12, 107))
+    records = [(club_comps + i, struct.unpack_from("<i", r, 0x5d)[0], name(r)) for i, r in enumerate(table(16, 107))]
+    clubs = [(name(r), struct.unpack_from("<i", r, 0x57)[0], struct.unpack_from("<i", r, 0x60)[0])
+             for r in table(0, 581)]
+    return {"nations": nations, "club_comps": club_comps, "records": records, "clubs": clubs, "refused": []}
+
+
+def check_user(urows, year, table, faults, db):
+    """The checks of the rows of created competitions that count (version 3, G6-2), as season_format_check.c
+    check_user: codes user, size and cap, and with a database name and record."""
+    def add(r, code, text):
+        faults.add(r["line"], r["id"], code, text)
+
+    def league(r):
+        return isinstance(r["tier"], int)
+
+    def season(r):
+        return max(r["season"], year)
+
+    ok = [bool(USER_KEY.fullmatch(r["comp_file"])) for r in urows]
+    to, first = [], []
+    for k, r in enumerate(urows):
+        later = [season(x) - 1 for j, x in enumerate(urows) if ok[j] and ok[k] and x["comp_file"] == r["comp_file"]
+                 and season(x) > season(r)]
+        to.append(min(later + [make_rules.LAST_SEASON]))
+        first.append(min([j for j, x in enumerate(urows) if ok[j] and ok[k] and x["comp_file"] == r["comp_file"]] +
+                         [k]))
+    place = [-1] * len(urows)
+    keys = 0
+    for k, r in enumerate(urows):
+        if not ok[k]:
+            add(r, "user", f"comp_file {r['comp_file']}: a created competition is named by one key")
+            continue
+        f = urows[first[k]]
+        if first[k] == k:
+            keys += 1
+            if keys > USER_MAX:
+                add(r, "user", f"a file holds at most {USER_MAX} created competitions")
+                continue
+        if nation_top_tier(table, r["nation"], make_rules.FIRST_SEASON, make_rules.LAST_SEASON) < 0:
+            add(r, "user", f"the rules table holds no league of the nation {r['nation']}")
+        elif league(r):
+            top = nation_top_tier(table, r["nation"], season(r), to[k])
+            if r["tier"] <= top:
+                add(r, "user", f"tier {r['tier']}: a created league plays below every league of {r['nation']}")
+        if not league(r) and r["tier"] != "cup":
+            add(r, "user", f"tier {r['tier']}: a created competition is a cup or a league")
+        elif first[k] != k and league(f) != league(r) and (league(f) or f["tier"] == "cup"):
+            add(r, "user", f"{r['comp_file']} stays a cup or a league")
+        if any(ok[j] and season(urows[j]) == season(r) and urows[j]["comp_file"] == r["comp_file"] for j in range(k)):
+            add(r, "user", f"{r['comp_file']} has two rows in {season(r)}")
+        if not r["record"]:
+            add(r, "user", "a created competition names its record")
+        elif first[k] != k and f["record"] != r["record"]:
+            add(r, "user", f"record {r['record']}: every row of a created competition names one record")
+        if league(r):
+            plain = r["up"] in (0, "na") and r["down"] in (0, "na") and r["playoffs"] in ("na", "none") and \
+                r["split"] in ("na", "none")
+            if not plain:
+                add(r, "user", "a created league has no promotion, relegation, play-off or split")
+            clubs = r["clubs"]
+            if isinstance(clubs, int) and clubs < 2:
+                add(r, "size", f"{clubs} club{'' if clubs == 1 else 's'}: a league needs 2 or more")
+            elif isinstance(clubs, int) and clubs > USER_LEAGUE_CAP:
+                add(r, "cap", f"{clubs} clubs, more than the {USER_LEAGUE_CAP} that a created league holds")
+            elif not isinstance(clubs, int) and clubs != "not_held":
+                add(r, "user", f"clubs {clubs}: a created league gives its clubs as a number, or not_held")
+            for j in range(k):
+                q = urows[j]
+                if ok[j] and q["comp_file"] != r["comp_file"] and league(q) and q["tier"] == r["tier"] and \
+                        q["nation"] == r["nation"] and season(q) <= to[k] and season(r) <= to[j]:
+                    add(r, "user", f"tier {r['tier']}: the created league {q['comp_file']} plays at that tier")
+                    break
+        if db is None:
+            continue
+        rec = cp1252(r["record"]) if r["record"] else None
+        if first[k] == k:
+            if rec is not None and fold(rec) in {fold(x) for x in db["refused"]}:
+                add(r, "name", f"record {r['record']}: the game finds a competition of its own by that name")
+            nat = cp1252(r["nation"])
+            nation = db["nations"].index(nat) if nat is not None and nat in db["nations"] else -1
+            found = [p for p, n, nm in db["records"] if rec is not None and nation >= 0 and n == nation and nm == rec]
+            if r["record"] and not found:
+                add(r, "record", f"the database holds no competition record {r['record']} of {r['nation']}")
+            elif len(found) > 1:
+                add(r, "record", f"the database holds {len(found)} competition records {r['record']}")
+            elif found:
+                place[k] = found[0]
+                for j in range(k):
+                    if first[j] == j and place[j] == found[0]:
+                        add(r, "record", f"record {r['record']} is the record of {urows[j]['comp_file']} too")
+                        place[k] = -1
+                        break
+            if place[k] >= 0 and league(r):
+                total = db["club_comps"] + len(db["records"])
+                for cn, div, tag in db["clubs"]:
+                    if div == place[k] and 0 <= tag < total and tag != place[k]:
+                        add(r, "record", f"a club of {r['record']} is also in the division of record {tag}")
+                        break
+        else:
+            place[k] = place[first[k]]
+        if place[k] >= 0 and league(r) and league(f) and isinstance(r["clubs"], int):
+            have = sum(1 for cn, div, tag in db["clubs"] if div == place[k])
+            if have < r["clubs"]:
+                add(r, "record", f"{r['clubs']} clubs, but the database holds {have} of record {r['record']}")
+
+
+def check_file(text, year, table=None, db=None):
+    """The faults of a format file for a game from year: a list of (line, id, code, text). db (read_database, with
+    its refused names) adds the checks name and record of created competitions."""
     table = Table() if table is None else table
     faults = Faults()
     frows = file_rows(text, faults)
     if frows is not None:
-        check_rows(frows, year, table, faults)
+        check_rows(frows, year, table, faults, db)
     return faults.items
 
 
@@ -884,6 +1071,8 @@ def main(argv):
     ap.add_argument("--shapes-c", help="write the C table of the game's format checker (Bosman Editor G4)")
     ap.add_argument("--check-file", help="check a format file as the game's checker does (with --year)")
     ap.add_argument("--year", type=int)
+    ap.add_argument("--database", help="with --check-file: the database folder of created competitions' records")
+    ap.add_argument("--names", help="with --database: a file of the names a created record may not have, one a line")
     a = ap.parse_args(argv)
     if a.shapes_c:
         text = shapes_c()
@@ -896,8 +1085,15 @@ def main(argv):
     if a.check_file:
         if a.year is None:
             ap.error("--check-file needs --year")
+        db = None
+        if a.database:
+            db = read_database(a.database)
+            if a.names:
+                with open(a.names, encoding="utf-8") as f:
+                    db["refused"] = [b for b in (cp1252(x.rstrip("\r\n")) for x in f if x.strip("\r\n"))
+                                     if b is not None]
         with open(a.check_file, encoding="utf-8", newline="") as f:
-            faults = check_file(f.read(), a.year)
+            faults = check_file(f.read(), a.year, db=db)
         print("#bosman-format-check\t1")
         for line, rid, code, text in faults:
             print(f"fault\t{line}\t{rid}\t{code}\t{text}")

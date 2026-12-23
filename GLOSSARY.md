@@ -331,8 +331,12 @@ The researched season rules of every league and competition, one row per season,
 _Avoid_: fact sheet
 
 **Format file**:
-The file `formats.tsv` in a database folder, in the shape of the rules table. Its rows replace the rules table rows of their competitions from the start year of a new game on (Q673). Version 2 adds nation rows, which replace a nation's foreign player limits of the nation rules from the same year on (G5). Bosman Editor writes it; a save keeps it. Contract: `docs/format-file.md`.
+The file `formats.tsv` in a database folder, in the shape of the rules table. Its rows replace the rules table rows of their competitions from the start year of a new game on (Q673). Version 2 adds nation rows, which replace a nation's foreign player limits of the nation rules from the same year on (G5). Version 3 adds the rows of created competitions (G6). Bosman Editor writes it; a save keeps it. Contract: `docs/format-file.md`.
 _Avoid_: formats table, custom rules
+
+**Created competition**:
+A league or cup that a database creates: it has no class in the original, no def compiled into the game and no row in the rules table. Bosman Editor appends its record to `nation_comp.dat` and writes its rows into a format file of version 3, with `comp_file` `user_` and a key (`user_highland_cup`). The game finds the record by its nation and long name (G6).
+_Avoid_: custom competition, user competition, new competition (a competition with no class whose def the game holds)
 
 **Rules report**:
 A test file that lists the competitions a game holds at the start of each season (file, year, club count, rounds, substitutes), for a comparison with the rules table.
@@ -345,7 +349,7 @@ The rules table rows of every league, play-off, split, stage, cup and continenta
 _Avoid_: format list
 
 **Format check**:
-The check of a format file before a new game: the reader's checks, then the shape rules of the format table (a league keeps its tier, its shape and room for its places, and no more clubs than its class holds), and for a nation row that the game holds the nation's foreign player rules. A file that fails is refused with a message box, and the game plays the rules table. The command line `--check-formats` runs it for Bosman Editor (G4). Contract: `docs/format-file.md`.
+The check of a format file before a new game: the reader's checks, then the shape rules of the format table (a league keeps its tier, its shape and room for its places, and no more clubs than its class holds), for a nation row that the game holds the nation's foreign player rules, and for a created competition its key, tier, rows, name and record. A file that fails is refused with a message box, and the game plays the rules table. The command line `--check-formats` runs it for Bosman Editor (G4). Contract: `docs/format-file.md`.
 _Avoid_: format validation, the format-row check (that compares a played game with the format table)
 
 **Format-row check**:

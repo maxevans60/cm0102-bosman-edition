@@ -12,6 +12,9 @@
 #include "season.h"
 #include "season_rules.h"
 #include "season_format_check.h"
+#include "season_format_db.h"
+#include "season_change.h"
+#include "season_comps.h"
 #include "save_part.h"
 #include "../host.h"
 
@@ -26,6 +29,7 @@
 static char *pending;              /* the file of the last data load, NULL for none */
 static size_t pending_len;
 static char pending_path[1200];
+static char pending_dir[1200];     /* the database folder of the last data load (index.dat and the .dat files) */
 static char *active;               /* the text that counts in the game, NULL for none */
 static size_t active_len;
 
@@ -51,7 +55,32 @@ void season_formats_forget(void)
     pending = NULL;
     pending_len = 0;
     pending_path[0] = 0;
+    pending_dir[0] = 0;
 }
+
+int key_comp_entry_count(void);                     /* src/cm3/key_comp_names.c */
+uint32_t key_comp_entry(int i, int *slot, int *slot2);
+
+int season_formats_refuse_names(SeasonFormatDb *db, const char *(*name_at)(uint32_t))
+{
+    /* G6-D9: the names that set_key_ids 0x601a40 matches for the club comps and then the nation comps (the club comp
+     * chain of its loop 0x604241..0x604273, the needed names of the schema): a record of such a name would take a key
+     * id. And the record names of the game's own new competitions (season_comps.c), which find their records by name:
+     * a created record of such a name would be taken by that competition. */
+    int n = key_comp_entry_count();
+    for (int i = 0; i < n; i++) {
+        int slot, slot2;
+        const char *name = name_at ? name_at(key_comp_entry(i, &slot, &slot2)) : NULL;
+        if (name && !season_format_db_refuse(db, name)) return 0;
+    }
+    for (int i = 0; i < season_comps_def_count(); i++) {
+        const SeasonCompDef *d = season_comps_def(i);
+        if (d && d->record && !season_format_db_refuse(db, d->record)) return 0;
+    }
+    return 1;
+}
+
+static const char *exe_name(uint32_t address) { return address ? win_str(address) : NULL; }
 
 /* 1 for a game whose rules come from the rules table: a start year after 2001/02, or changing rules on. The base game
  * (2001/02 with changing rules off) plays the original's formats and reads no row. */
@@ -98,6 +127,8 @@ static void refuse_box(const Faults *f, int year)
  * the text of a save (season_rules_formats_apply). */
 static int apply(const char *text, size_t len, int year, int strict, const char *from)
 {
+    SeasonFormatDb db;
+    int have_db = 0;
     char why[256];
     Faults faults = {from, 0, ""};
     int n = season_rules_formats_apply(text, len, year, strict, why, sizeof why);
@@ -116,14 +147,29 @@ static int apply(const char *text, size_t len, int year, int strict, const char 
         }
         return 0;
     }
-    /* A new game: the shape checks of G4 (season_format_check.h). A save's file is never checked so. */
-    if (strict && season_format_check_applied(log_fault, &faults) > 0) {
+    /* A new game: the shape checks of G4 and the checks of created competitions (season_format_check.h), with the
+     * database of the data load when the file creates a competition (G6-2: name and record). A save's file is never
+     * checked so. */
+    if (strict && season_rules_formats_user_rows() > 0) {
+        char dbwhy[300];
+        if (season_format_db_read(pending_dir, &db, dbwhy, sizeof dbwhy)) {
+            log_fault(&faults, 0, "-", "record", dbwhy);
+        } else if (!season_formats_refuse_names(&db, exe_name)) {
+            season_format_db_free(&db);
+            log_fault(&faults, 0, "-", "record", "no memory");
+        } else {
+            have_db = 1;
+        }
+    }
+    if (strict && (season_format_check_applied(have_db ? &db : NULL, log_fault, &faults) > 0 || faults.n)) {
         fprintf(stderr, "recomp: format file %s refused, %d fault%s of the format check. The game plays the rules "
                 "table.\n", from, faults.n, faults.n == 1 ? "" : "s");
+        if (have_db) season_format_db_free(&db);
         season_formats_reset();
         refuse_box(&faults, year);
         return 0;
     }
+    if (have_db) season_format_db_free(&db);
     char *copy = malloc(len + 1);
     if (!copy) {
         fprintf(stderr, "recomp: format file %s: no memory. The game plays the rules table.\n", from);
@@ -135,7 +181,12 @@ static int apply(const char *text, size_t len, int year, int strict, const char 
     drop_active();
     active = copy;
     active_len = len;
-    fprintf(stderr, "recomp: format file: %d rows from %s, from %d/%02d\n", n, from, year, (year + 1) % 100);
+    int users = season_rules_formats_user_rows();
+    if (users > 0)
+        fprintf(stderr, "recomp: format file: %d rows from %s, from %d/%02d, %d rows of created competitions\n", n,
+                from, year, (year + 1) % 100, users);
+    else
+        fprintf(stderr, "recomp: format file: %d rows from %s, from %d/%02d\n", n, from, year, (year + 1) % 100);
     return 1;
 }
 
@@ -145,11 +196,13 @@ void season_formats_data_load(const char *dir, int year, int changing_rules)
     season_formats_reset();
     refused_path[0] = 0;               /* a new data load: a refused file shows its box again */
     refused_year = 0;
-    if (dir && *dir) snprintf(pending_path, sizeof pending_path, "%s/%s", dir, SEASON_FORMATS_FILE);
-    else snprintf(pending_path, sizeof pending_path, "%s/Data/%s", win_game_dir, SEASON_FORMATS_FILE);
+    if (dir && *dir) snprintf(pending_dir, sizeof pending_dir, "%s", dir);
+    else snprintf(pending_dir, sizeof pending_dir, "%s/Data", win_game_dir);
+    snprintf(pending_path, sizeof pending_path, "%s/%s", pending_dir, SEASON_FORMATS_FILE);
     FILE *f = host_fopen(pending_path, "rb");
     if (!f) {
         pending_path[0] = 0;
+        pending_dir[0] = 0;
         return;
     }
     char *buf = malloc(MAX_TEXT + 1);
@@ -173,6 +226,53 @@ void season_formats_data_load(const char *dir, int year, int changing_rules)
     if (season_game(year, changing_rules)) apply(pending, pending_len, year, 1, pending_path);
 }
 
+#define COMP_RECORDS 0xae23d0u          /* the club comp records, then the nation comp records (season_comps.c) */
+#define COMP_RECORD_COUNT 0xae2378u
+#define COMP_RECORD_SIZE 0x6bu
+#define COMP_NATION 0x5du               /* the nation pointer of a record after the id pass 0x5315a0 */
+
+uint32_t season_formats_user_record(const SeasonRule *r)
+{
+    char rec[SEASON_FORMAT_DB_NAME], nat[SEASON_FORMAT_DB_NAME];
+    if (!r || !season_format_cp1252(r->record, rec, sizeof rec) || !season_format_cp1252(r->nation, nat, sizeof nat))
+        return 0;
+    uint32_t base = rd32(g_mem, COMP_RECORDS);
+    int32_t count = (int32_t)rd32(g_mem, COMP_RECORD_COUNT);
+    if (!base || count <= 0 || count > 100000) return 0;
+    uint32_t got = 0;
+    for (int32_t i = 0; i < count; i++) {
+        uint32_t a = base + (uint32_t)i * COMP_RECORD_SIZE, nation = rd32(g_mem, a + COMP_NATION);
+        const char *name = season_change_data_name(a);
+        if (!name || strcmp(name, rec) || nation < 0x10000u || nation >= 0xfff00000u) continue;
+        if (strncmp(win_str(nation + 4), nat, SEASON_FORMAT_DB_NAME)) continue;
+        if (got) return 0;                       /* two records: the check refuses this at a new game */
+        got = a;
+    }
+    return got;
+}
+
+/* G6-2: a created competition has its record (found by its nation and long name) and no object yet. One log line for
+ * each key, at its first row that counts. */
+static void log_created(void)
+{
+    int n = season_rules_formats_user_rows();
+    for (int i = 0; i < n; i++) {
+        const SeasonRule *r = season_rules_formats_user_row(i);
+        int first = 1;
+        for (int j = 0; j < i && first; j++) first = strcmp(season_rules_formats_user_row(j)->comp_file, r->comp_file);
+        if (!first) continue;
+        uint32_t rec = season_formats_user_record(r);
+        uint32_t base = rd32(g_mem, COMP_RECORDS);
+        if (rec)
+            fprintf(stderr, "recomp: format file: created competition %s (record %u, %s of %s, from %d): this game "
+                    "makes no object for a created competition\n", r->comp_file, (rec - base) / COMP_RECORD_SIZE,
+                    r->record, r->nation, r->season);
+        else
+            fprintf(stderr, "recomp: format file: created competition %s: the data holds no record %s of %s\n",
+                    r->comp_file, r->record, r->nation);
+    }
+}
+
 void season_formats_create(int year, int changing_rules)
 {
     if (!pending) {
@@ -185,8 +285,8 @@ void season_formats_create(int year, int changing_rules)
                 "formats.\n", pending_path);
         return;
     }
-    if (active && season_rules_formats_year() == year) return;      /* applied at the data load */
-    apply(pending, pending_len, year, 1, pending_path);
+    if (!(active && season_rules_formats_year() == year)) apply(pending, pending_len, year, 1, pending_path);
+    if (active) log_created();
 }
 
 int season_formats_part_needed(void) { return active != NULL; }

@@ -4,6 +4,7 @@ the build-time tool agree on 50 planted bad rows").
 
 Usage:
     python3 -I tests/seasons/format_check_agree.py <season_format_check_test> <rules.tsv> [--out <folder>]
+        [--data <the Data folder of the game>]
 
 The C side is the report of season_format_check_test --file (the code of the game's command line); the build-time side
 is tools/seasons/make_format_table.py check_file. Both read the same format file at the same year.
@@ -35,6 +36,14 @@ is tools/seasons/make_format_table.py check_file. Both read the same format file
   numbers of a kind that the nation's rule does not hold (refused with "kind"); a nation whose rules the game does not
   hold (refused with "nation"); and 10 forms the reader refuses (refused by both with "file" at the same line, one file with two faults and one with two ids twice among them).
 
+- Version 3 (Bosman Editor G6-2): rows of created competitions (comp_file user_...). 25 planted rows without a database,
+  each refused by both with its code (user, size, cap, or file for the reader's record and form rules), and good rows
+  that both pass. With --data, tests/seasons/created_database.py writes a database with created records and their clubs
+  into the work folder, and 10 more planted rows need it (name and record), each refused by both, with good rows that
+  pass. The names that a record may not have are a fixed test list (names.txt); the game's own list is the club comp
+  chain of set_key_ids and its built-in new competitions (season_formats_refuse_names), which the command line test
+  checks.
+
 In every file the two code sets must be equal. The one known difference: for a league of 1 to 5 clubs the tool reads
 an "either" play-off text with the row's clubs and also gives "shape" (docs/format-file.md). rows.tsv notes each.
 
@@ -60,7 +69,11 @@ import make_rules  # noqa: E402
 SEED = 4
 KIND_CODE = {"cap": "cap", "size": "size", "tier": "tier", "places": "places", "ladder": "places", "unread": "text",
              "season": "shape", "not_held": "shape", "zones": "zones", "split": "split", "file": "file",
-             "v2-file": "file", "v2-nation": "nation", "v2-kind": "kind"}
+             "v2-file": "file", "v2-nation": "nation", "v2-kind": "kind", "v3-user": "user", "v3-size": "size",
+             "v3-cap": "cap", "v3-file": "file", "v3-name": "name", "v3-record": "record"}
+V3_PLANTED = 25           # planted bad rows of version 3 without a database
+V3_PLANTED_DB = 10        # and with one
+TEST_NAMES = ["Scottish Premier League", "Conference League", "FIFA World Cup"]
 PER_KIND = 5
 GOOD = 20
 STAGES = 10
@@ -89,9 +102,18 @@ def raw_rows(path):
     return cols, out
 
 
-def file_text(cols, *rows):
-    """Version 1, or version 2 when a row holds the foreign player columns."""
-    if any(mft.FOREIGN_COLUMNS[0] in cells for cells in rows):
+def file_text(cols, *rows, columns35=False):
+    """Version 1, or version 2 when a row holds the foreign player columns, or version 3 when a row holds record."""
+    if any("record" in cells for cells in rows):
+        cols = cols + mft.FOREIGN_COLUMNS + mft.USER_COLUMNS
+        rows = [dict(dict(dict.fromkeys(mft.FOREIGN_COLUMNS, "na"), record="", form=""), **cells) for cells in rows]
+        if columns35:                          # a row of 35 fields: the reader refuses the file
+            rows = [dict(r) for r in rows]
+            rows[0].pop("form")
+            return (f"#bosman-formats\t3\t{len(rows)}\n" + "\t".join(cols) + "\n"
+                    + "".join("\t".join(cells[c] for c in cols if c in cells) + "\n" for cells in rows))
+        head = "#bosman-formats\t3"
+    elif any(mft.FOREIGN_COLUMNS[0] in cells for cells in rows):
         cols = cols + mft.FOREIGN_COLUMNS
         rows = [dict(dict.fromkeys(mft.FOREIGN_COLUMNS, "na"), **cells) for cells in rows]
         head = "#bosman-formats\t2"
@@ -112,8 +134,9 @@ def codes_agree(cc, pc, rows):
     return small and set(cc) <= set(pc) and set(pc) - set(cc) == {"shape"}
 
 
-def c_codes(tool, rules, path, year):
-    p = subprocess.run([tool, rules, "--file", path, "--year", str(year)], capture_output=True, text=True)
+def c_codes(tool, rules, path, year, db=None):
+    extra = ["--database", db[0], "--names", db[1]] if db else []
+    p = subprocess.run([tool, rules, "--file", path, "--year", str(year)] + extra, capture_output=True, text=True)
     lines = p.stdout.splitlines()
     if not lines or lines[0] != "#bosman-format-check\t1" or not lines[-1].startswith("result\t"):
         return None, p.stdout + p.stderr, None
@@ -122,8 +145,8 @@ def c_codes(tool, rules, path, year):
     return codes, "; ".join(f[-1] for f in faults), sorted({int(f[1]) for f in faults if f[3] == "file"})
 
 
-def py_codes(text, year, table):
-    faults = mft.check_file(text, year, table)
+def py_codes(text, year, table, db=None):
+    faults = mft.check_file(text, year, table, db=db)
     return sorted({f[2] for f in faults}), "; ".join(f[3] for f in faults), sorted({f[0] for f in faults if f[2] == "file"})
 
 
@@ -200,8 +223,77 @@ def plants(rows, table, raw, rnd):
     return out
 
 
+def user_row(cols, rid, season, nation, key, tier, clubs, record, up="0", playoffs="none", split="none", form=""):
+    """A row of a created competition of version 3 (comp_file user_...)."""
+    cells = dict.fromkeys(cols, "")
+    cells.update(id=rid, season=str(season), nation=nation, comp_file=key, comp="My Comp", tier=tier, name="My Comp",
+                 clubs=clubs, up=up, down="0", subs_used="na", bench="na", playoffs=playoffs, split=split, format="na",
+                 real_season=str(season), record=record, form=form)
+    cells.update(dict.fromkeys(mft.FOREIGN_COLUMNS, "na"))
+    return cells
+
+
+def v3_runs(cols, raw, nation_rows, control, with_db):
+    """The runs of version 3: (kind, base, rows, want, year, needs the database)."""
+    Y = 2005
+    U = lambda *a, **k: user_row(cols, *a, **k)  # noqa: E731
+    cup = U("u-cup", Y, "Scotland", "user_highland_cup", "cup", "na", "Highland Cup", form="K 16")
+    res = U("u-res", Y, "Scotland", "user_reserve", "5", "16", "Reserve League", form="m=2")
+    runs = [("v3-good", "u-cup", [cup], "good", Y, False), ("v3-good", "u-res", [res], "good", Y, False),
+            ("v3-good", "u-res", [dict(res, clubs="21")], "good", Y, False),
+            ("v3-good", "u-res", [dict(res, clubs="not_held")], "good", Y, False),
+            ("v3-good", "u-res", [res, U("u-2", Y + 1, "Scotland", "user_reserve", "6", "16", "Reserve League"),
+                                  U("u-3", Y + 1, "Scotland", "user_two", "5", "2", "Twice")], "good", Y, False),
+            ("v3-good", "u-res", [dict(res, season="2003", clubs="1"), dict(res, id="u-4", season="2004")], "good", Y,
+             False),
+            ("v3-good", control, [dict(raw[control], record="", form="")], "good", raw_season(raw, control), False),
+            ("v3-good", "u-cup", [cup, res], "good", Y, True),
+            ("v3-good", "u-res", [res, dict(res, id="u-5", season="2008", clubs="12")], "good", Y + 1, True)]
+    bad = [
+        ("v3-user", [dict(cup, comp_file="user_Highland")]), ("v3-user", [dict(cup, comp_file="user_")]),
+        ("v3-user", [dict(cup, comp_file="user_" + "a" * 41)]), ("v3-user", [dict(cup, comp_file="user_x;sco_prm")]),
+        ("v3-user", [dict(cup, nation="Atlantis")]), ("v3-user", [dict(res, tier="3")]),
+        ("v3-user", [dict(cup, tier="super_cup")]),
+        ("v3-user", [cup, dict(res, id="u-x", season=str(Y + 1), comp_file="user_highland_cup", record="Highland Cup")]),
+        ("v3-user", [cup, dict(cup, id="u-x")]), ("v3-user", [dict(cup, record="")]),
+        ("v3-user", [cup, dict(cup, id="u-x", season=str(Y + 2), record="Other Cup")]),
+        ("v3-user", [dict(res, up="2")]), ("v3-user", [dict(res, playoffs="text")]),
+        ("v3-user", [dict(res, split="see_format")]), ("v3-user", [dict(res, clubs="na")]),
+        ("v3-user", [res, U("u-x", Y + 3, "Scotland", "user_two", "5", "2", "Twice")]),
+        ("v3-user", [dict(cup, id=f"u-{k}", comp_file=f"user_cup{k}") for k in range(17)]),
+        ("v3-size", [dict(res, clubs="1")]), ("v3-size", [dict(res, clubs="0")]),
+        ("v3-cap", [dict(res, clubs="22")]), ("v3-cap", [dict(res, clubs="100")]),
+        ("v3-file", [dict(raw[control], record="Premier League", form="")]),
+        ("v3-file", [dict(raw[control], record="", form="m=2")]),
+        ("v3-file", [dict(raw[nation_rows[("England", Y)]], **dict(dict.fromkeys(mft.FOREIGN_COLUMNS, "keep"),
+                                                                     record="x", form=""))]),
+        ("v3-file", [dict(cup)], "35"),
+    ]
+    bad_db = [
+        ("v3-name", [dict(cup, record="scottish premier league")]), ("v3-name", [dict(cup, record="Conference League")]),
+        ("v3-record", [dict(cup, record="No Cup")]), ("v3-record", [dict(res, nation="England", tier="6")]),
+        ("v3-record", [dict(res, record="Twice", clubs="2")]),
+        ("v3-record", [cup, dict(cup, id="u-x", comp_file="user_cup_two")]),
+        ("v3-record", [dict(res, clubs="17")]),
+        ("v3-record", [U("u-t", Y, "Scotland", "user_tagged", "5", "3", "Tagged League")]),
+        ("v3-record", [res, dict(res, id="u-x", season=str(Y + 2), clubs="18")]),
+        ("v3-record", [dict(res, nation="England", tier="6", record="Highland Cup")]),
+    ]
+    for item in bad:
+        runs.append((item[0], item[1][0]["id"], item[1], "bad35" if len(item) > 2 else "bad", Y, False))
+    for kind, rows in bad_db:
+        if with_db:
+            runs.append((kind, rows[0]["id"], rows, "bad", Y, True))
+    return runs, len(bad), len(bad_db) if with_db else 0
+
+
+def raw_season(raw, i):
+    return int(raw[i]["season"])
+
+
 def main(argv):
     out_dir = arg(argv, "--out")
+    data_dir = arg(argv, "--data")
     if len(argv) != 3:
         print(__doc__)
         return 2
@@ -309,13 +401,40 @@ def main(argv):
         runs.append(("v2-file", eng, cells, "bad", 2005))
     # A nation row in a file of version 1.
     runs.append(("v2-file", eng, [dict(raw[eng])], "bad", 2005))
-    for n, (kind, base, cells, want, year) in enumerate(runs):
-        text = file_text(cols, *cells)
+    runs = [r + (False,) for r in runs]
+    # Version 3 (G6-2): created competitions, with a database of their records when the game's data is given.
+    db_args = db = None
+    if data_dir:
+        dbdir = os.path.join(work, "created-db")
+        if os.path.isdir(dbdir):
+            import shutil
+            shutil.rmtree(dbdir)
+        p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "created_database.py"), data_dir, dbdir,
+                            "--add", "Scotland|Reserve League|16", "--add", "Scotland|Highland Cup|0",
+                            "--add", "Scotland|Twice|2", "--add", "Scotland|Twice|0",
+                            "--add", "Scotland|Tagged League|3", "--tag", "Tagged League|12",
+                            "--add", "England|Reserve League|0"], capture_output=True, text=True)
+        if p.returncode:
+            print(f"format_check_agree: created_database.py: {p.stdout}{p.stderr}")
+            return 1
+        names = os.path.join(work, "names.txt")
+        with open(names, "w", encoding="utf-8") as f:
+            f.write("".join(x + "\n" for x in TEST_NAMES))
+        db_args = (dbdir, names)
+        db = mft.read_database(dbdir)
+        db["refused"] = [x.encode("cp1252") for x in TEST_NAMES]
+    else:
+        print("format_check_agree: no --data, so the 10 version 3 rows of name and record do not run")
+    v3, v3_planted, v3_planted_db = v3_runs(cols, raw, nation_rows, league, db is not None)
+    runs += v3
+    for n, (kind, base, cells, want, year, use_db) in enumerate(runs):
+        text = file_text(cols, *cells, columns35=want == "bad35")
+        want = "bad" if want == "bad35" else want
         path = os.path.join(work, f"case-{n:03d}-{kind}.tsv")
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
-        cc, ct, cl = c_codes(tool, rules, path, year)
-        pc, pt, pl = py_codes(text, year, table)
+        cc, ct, cl = c_codes(tool, rules, path, year, db_args if use_db else None)
+        pc, pt, pl = py_codes(text, year, table, db if use_db else None)
         # They agree when the code sets are equal (codes_agree), a planted row gets the code of its kind on both sides,
         # and a good row passes both.
         need = KIND_CODE.get(kind.split("+")[0], "size")
@@ -327,7 +446,8 @@ def main(argv):
             ok = ok and cc == [] and pc == []
         bad += not ok
         note = "" if cc == pc and cl == pl else "codes or lines differ"
-        change = {k: v for k, v in cells[0].items() if raw[base].get(k) != v} if len(cells) == 1 else {"rows": len(cells)}
+        change = {k: v for k, v in cells[0].items() if base in raw and raw[base].get(k) != v} \
+            if len(cells) == 1 else {"rows": len(cells)}
         report.append((n, kind, base, year, ";".join(f"{k}={str(v)[:40]}" for k, v in change.items()), want,
                        ",".join(cc) if cc else ("pass" if cc == [] else "?"), ",".join(pc) or "pass",
                        ("ok" if ok else "DIFFER") + (f" ({note})" if note else ""), ct[:200], pt[:200]))
@@ -347,8 +467,13 @@ def main(argv):
     print(f"format_check_agree: {planted} planted bad rows, {len(cases) - planted} good edits, {len(controls)} controls,"
           f" each also at a later year, {len(multi[:STAGES])} seasons of stages: {len(runs)} files,"
           f" {'all agree' if not bad else f'{bad} differ'}")
+    print(f"format_check_agree: version 3: {v3_planted} planted bad rows without a database, {v3_planted_db} with one")
     if planted != 50:
         print(f"format_check_agree: {planted} planted rows, want 50")
+        return 1
+    if v3_planted != V3_PLANTED or v3_planted_db != (V3_PLANTED_DB if data_dir else 0):
+        print(f"format_check_agree: {v3_planted} and {v3_planted_db} planted version 3 rows, want {V3_PLANTED} and "
+              f"{V3_PLANTED_DB if data_dir else 0}")
         return 1
     return 1 if bad else 0
 
