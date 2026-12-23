@@ -149,6 +149,7 @@ Arab Champions Cup	Arap Şampiyonlar Kupası	0	todo:877
 Arab Club Champions Cup	Arap Şampiyon Kulüpler Kupası	0	todo:876
 Arab Cup Winners' Cup	Arap Kupa Galipleri Kupası	0	todo:878
 Arab Super Cup	Arap Süper Kupası	0	todo:879
+Argentina	Arjantin	0	nat:1
 Argentine Interior Zone	Arjantin İç Bölge	0	todo:493
 Argentine Metropolitan Zone	Arjantin Metropol Bölgesi	0	todo:491
 Argentine Premier Division	Arjantin 1. Lig	0	todo:460
@@ -182,9 +183,11 @@ Attribute colours	Özellik renkleri	0	bosman:1009
 Attribute groups	Özellik grupları	0	bosman:1024
 Attributes above 20	20'yi aşan özellikler	0	bosman:945
 Aug	Ağu	0	ig:397
+Australia	Avustralya	0	nat:2
 Australia Cup	Avustralya Kupası	0	ig:636
 Australian	Avustralyalı	0	todo:22
 Australian National Soccer League	Avustralya Ulusal Futbol Ligi	0	todo:584
+Austria	Avusturya	0	nat:3
 Austrian	Avusturyalı	0	todo:23
 Austrian FA Cup	Avusturya Kupası	0	todo:717
 Austrian First Division	Avusturya 1. Lig	0	todo:714
@@ -223,6 +226,7 @@ Belgian Super Cup	Belçika Süper Kupası	0	todo:819
 Belgian Third Division	Belçika 3. Lig	0	todo:523
 Belgian Third Division A	Belçika 3. Lig A	0	todo:386
 Belgian Third Division B	Belçika 3. Lig B	0	todo:388
+Belgium	Belçika	0	nat:4
 Belizean	Belizeli	0	todo:38
 Beninian	Beninli	0	todo:40
 Bermudan	Bermudalı	0	todo:42
@@ -249,6 +253,7 @@ Bosnian	Bosnalı	0	todo:49
 Botswana	Botsvana	0	todo:50
 Botswanan	Botsvanalı	0	todo:51
 Bravery	Cesaret	0	gap:r20
+Brazil	Brezilya	1	nat:5
 Brazilian	Brezilyalı	0	todo:52
 Brazilian Bahia Lower Division	Brezilya Bahia Alt Ligi	0	todo:731
 Brazilian Bahia State Championship	Brezilya Bahia Eyalet Şampiyonası	0	todo:729
@@ -288,6 +293,7 @@ Bulgaria	Bulgaristan	0	todo:57
 Bulgarian	Bulgar	0	todo:58
 Burman	Myanmarlı	1	todo:235
 Burundian	Burundili	0	todo:61
+C.I.S.	BDT	0	nat:6
 CAF Cup	CAF Kupası	0	todo:654
 CFA Cup	CFA Kupası	0	todo:664
 CIS Champions Cup	BDT Şampiyonlar Kupası	0	todo:615
@@ -341,6 +347,7 @@ Checks the lobby and the relay	Lobiyi ve aktarma sunucusunu sınar	0	ig:162
 Chennai League	Chennai Ligi	0	todo:935
 Chile	Şili	0	todo:79
 Chilean	Şilili	0	todo:80
+China	Çin	1	nat:7
 China PR	Çin	0	todo:81
 Chinese	Çinli	0	todo:82
 Chinese FA Cup	Çin Kupası	0	todo:663
@@ -423,6 +430,7 @@ County Antrim Shield	County Antrim Kalkanı	0	todo:597
 Coupe de la Ligue ties are now settled by penalties after 90 minutes. Only the final has extra time.	Fransa Lig Kupası'nda eşleşmeler artık 90 dakikanın ardından penaltı atışlarıyla belirleniyor. Uzatma yalnızca finalde oynanıyor.	0	bosman:509
 Creativity	Yaratıcılık	0	gap:r21
 Creativity and marking fixes	Yaratıcılık ve markaj düzeltmeleri	0	bosman:957
+Croatia	Hırvatistan	0	nat:8
 Croatian	Hırvat	0	todo:93
 Croatian Cup	Hırvatistan Kupası	0	todo:567
 Croatian First Division	Hırvatistan 1. Lig	0	todo:564
@@ -462,6 +470,7 @@ Czech Fourth Division C	Çekya 4. Lig C	0	todo:681
 Czech Fourth Division D	Çekya 4. Lig D	0	todo:683
 Czech Fourth Division E	Çekya 4. Lig E	0	todo:685
 Czech Lower Division	Çekya Alt Ligi	0	todo:687
+Czech Republic	Çek Cumhuriyeti	0	nat:9
 Czech Second Division	Çekya 2. Lig	0	todo:658
 Czech Third Division CFL	Çekya 3. Lig CFL	0	todo:673
 Czech Third Division MSFL	Çekya 3. Lig MSFL	0	todo:675
@@ -492,6 +501,7 @@ Delete	Sil	0	ig:475
 Delete Saved Game	Kayıtlı Oyunu Sil	0	gap:r12
 Democratic Republic of Co	Kongo DC	0	todo:282
 Democratic Republic of Congo	Kongo Demokratik Cumhuriyeti	0	todo:280
+Denmark	Danimarka	0	nat:10
 Determination	Kararlılık	0	gap:r24
 Dirtiness	Sertlik	0	ig:452
 Dis	Pas	0	ig:425
@@ -532,6 +542,7 @@ Emperor's Cup	İmparator Kupası	0	todo:469
 Empty database	Boş veritabanı	0	ig:262
 Empty place	Boş yer	0	ig:488
 Empty: no password	Boş: şifre yok	0	bosman:389
+England	İngiltere	1	nat:11
 England, Ireland and Italy allow at least this number of loans for each club, from 2 to 9. The English message names the new number.	İngiltere, İrlanda ve İtalya her kulübe en az bu sayıda kiralık oyuncu hakkı verir, 2 ile 9 arası. İngiltere mesajı yeni sayıyı bildirir.	0	bosman:912
 English	İngiliz	1	todo:114
 English Charity Shield	İngiltere Süper Kupası	0	todo:844
@@ -582,6 +593,7 @@ FIFA Club World Championship	FIFA Kulüpler Dünya Şampiyonası	0	todo:518
 FIFA World Cup	FIFA Dünya Kupası	0	todo:980
 FIFA day	FIFA günü	0	bosman:821
 FYR of Macedonia	Makedonya	0	todo:123
+FYROM	Makedonya	0	nat:12
 Far East Club Ch'ship	Uzak Doğu Kulüpler Şamp.	0	todo:881
 Far East Club Championship	Uzak Doğu Kulüpler Şampiyonası	0	todo:880
 Faroe Islands	Faroe Adaları	0	todo:125
@@ -598,6 +610,7 @@ Filipino	Filipinli	0	todo:273
 Fill small computer squads	Küçük bilgisayar kadrolarını doldur	0	bosman:947
 Find	Bul	0	gap:s5
 Finishing	Bitiricilik	0	gap:r26
+Finland	Finlandiya	0	nat:13
 Finnish	Fin	0	todo:128
 Finnish Cup	Finlandiya Kupası	0	todo:531
 Finnish First Division	Finlandiya 1. Lig	0	todo:538
@@ -636,6 +649,7 @@ Fourth Division B	4. Lig B	0	todo:680
 Fourth Division C	4. Lig C	0	todo:682
 Fourth Division D	4. Lig D	0	todo:684
 Fourth Division E	4. Lig E	0	todo:686
+France	Fransa	1	nat:14
 French	Fransız	1	todo:129
 French CFA	Fransa CFA	0	todo:403
 French Champions Trophy	Fransa Süper Kupası	0	todo:509
@@ -673,6 +687,7 @@ German Regional Division North	Almanya Bölge Ligi Kuzey	0	todo:411
 German Regional Division South	Almanya Bölge Ligi Güney	0	todo:413
 German Second Division	Almanya 2. Bundesliga	0	todo:407
 German Super Cup	Almanya Süper Kupası	0	ig:615
+Germany	Almanya	0	nat:15
 Ghana	Gana	0	todo:138
 Ghanaian	Ganalı	0	todo:139
 Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.	İnsan teknik direktörlere özelliklerini gösteren bir Profil sekmesi, kulüp başkanlarına da görüşlerini gösteren bir profil ekler.	0	bosman:1083
@@ -684,6 +699,7 @@ Goan Lower Division	Goa Alt Ligi	0	todo:925
 Goan Professional League	Goa Profesyonel Ligi	0	todo:904
 Gold Cup	Altın Kupa	0	todo:599
 Graphics	Grafik	0	bosman:411
+Greece	Yunanistan	0	nat:16
 Greek	Yunan	0	todo:140
 Greek Cup	Yunanistan Kupası	0	todo:568
 Greek Cup ties are now single matches up to the round of 16, which has replays. The quarter-finals and semi-finals are over two legs.	Yunanistan Kupası'nda eşleşmeler artık son 16 turuna kadar tek maç oynanıyor. Son 16 turunda tekrar maçı var. Çeyrek finaller ve yarı finaller iki maç üzerinden oynanıyor.	0	bosman:513
@@ -733,6 +749,7 @@ Holiday: job region	Tatil: iş bölgesi	0	bosman:982
 Holiday: loan out loan-listed players	Tatil: kiralık listesindekileri kiraya ver	0	bosman:978
 Holiday: sell only listed players	Tatil: yalnızca listedeki oyuncuları sat	0	bosman:972
 Holiday: stop for a national squad	Tatil: milli kadro için dur	0	bosman:976
+Holland	Hollanda	1	nat:17
 Home-grown players	Yerel yetişmiş oyuncular	0	bosman:831
 Honduran	Honduraslı	0	todo:156
 Hong Kong FA Cup	Hong Kong FA Kupası	0	todo:884
@@ -839,6 +856,7 @@ Italian Serie B	İtalya Serie B	0	todo:419
 Italian Serie C Cup	İtalya Serie C Kupası	0	todo:828
 Italian Serie D	İtalya Serie D	0	todo:806
 Italian Super Cup	İtalya Süper Kupası	0	todo:830
+Italy	İtalya	0	nat:19
 Its size and place	Boyutu ve yeri	0	bosman:372
 Ivory Coast	Fildişi Sahili	0	todo:175
 Jamaica	Jamaika	0	todo:176
@@ -847,6 +865,7 @@ Jan	Oca	1	ig:390
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec	Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara	0	ig:663
 January ... December (month_names)	Ocak ... Aralık (month_names)	0	ig:660
 January signings in Champions League	Şampiyonlar Ligi'nde ocak transferleri	0	bosman:899
+Japan	Japonya	0	nat:20
 Japanese	Japon	0	todo:178
 Japanese Administrative D	Japonya Bölge Ligi	0	todo:490
 Japanese Administrative Division	Japonya Bölge Ligi	0	todo:489
@@ -992,6 +1011,7 @@ Mexican First Division	Meksika 1. Lig	0	todo:666
 Mexican First Division A	Meksika 1. Lig A	0	todo:667
 Mexican Lower Division	Meksika Alt Ligi	0	todo:669
 Mexican Second Division	Meksika 2. Lig	0	todo:668
+Mexico	Meksika	1	nat:21
 Minas Lower	Minas Alt Ligi	0	todo:737
 Minas State C'ship	Minas Eyalet Şamp.	0	todo:735
 Minor injuries\nOpens your tactics	Hafif sakatlıklar\nTaktiklerinizi açar	0	ig:135
@@ -1089,6 +1109,7 @@ North-South Cup	Kuzey-Güney Kupası	0	todo:798
 Northeast Cup	Kuzeydoğu Kupası	0	todo:752
 Northeast Lower	Kuzeydoğu Alt Lig	0	todo:728
 Northeast State C'ship	Kuzeydoğu Eyalet Şamp.	0	todo:726
+Northern Ireland	Kuzey İrlanda	0	nat:22
 Northern Irish	Kuzey İrlandalı	0	todo:237
 Northern Irish Charity Shield	Kuzey İrlanda Süper Kupası	0	todo:600
 Northern Irish County Antrim Shield	Kuzey İrlanda County Antrim Kalkanı	0	todo:596
@@ -1103,6 +1124,7 @@ Northern Irish League First Division	Kuzey İrlanda 1. Lig	0	todo:591
 Northern Irish League Lower Division	Kuzey İrlanda Alt Ligi	0	todo:592
 Northern Irish League Premier Division	Kuzey İrlanda Premier Ligi	0	todo:590
 Northern Premier	Kuzey Premier Ligi	0	todo:855
+Norway	Norveç	0	nat:23
 Norwegian	Norveçli	0	todo:254
 Norwegian Cup	Norveç Kupası	0	todo:835
 Norwegian Cup ties are now settled on the day. Level ties go to extra time and penalties.	Norveç Kupası'nda eşleşmeler artık aynı gün sonuçlanıyor. Berabere biten eşleşmelerde uzatma ve penaltı atışları oynanıyor.	0	bosman:659
@@ -1222,6 +1244,7 @@ Players ask for the wage they want	Oyuncular istedikleri maaşı ister	0	bosman:
 Players do not lose condition in the close season, and in nations that are not selected not in their own spring. Contracts, transfers and injuries keep the original's seasons.	Oyuncular sezon arasında kondisyon kaybetmez. Seçili olmayan ülkelerde kendi ilkbaharlarında da kaybetmez. Sözleşmeler, transferler ve sakatlıklar orijinal oyunun sezonlarını korur.	0	bosman:960
 Please Confirm	Lütfen Onaylayın	0	ig:174
 Please wait	Lütfen bekleyin	0	ig:324
+Poland	Polonya	1	nat:24
 Polish	Polonyalı	0	todo:274
 Polish FA Cup	Polonya Kupası	0	todo:563
 Polish First Division	Polonya 1. Lig	0	todo:559
@@ -1229,6 +1252,7 @@ Polish League Cup	Polonya Lig Kupası	0	todo:562
 Polish Lower Division	Polonya Alt Ligi	0	todo:561
 Polish Second Division	Polonya 2. Lig	0	todo:560
 Polish Super Cup	Polonya Süper Kupası	0	todo:647
+Portugal	Portekiz	1	nat:25
 Portuguese	Portekizli	0	todo:275
 Portuguese Cup	Portekiz Kupası	0	todo:837
 Portuguese League Cup	Portekiz Lig Kupası	0	ig:647
@@ -1298,6 +1322,7 @@ Repair this game? The manager of each computer club gets a style that fits the c
 Replays	Tekrar Maçları	0	bosman:824
 Report a problem	Sorun bildir	0	bosman:415
 Republic of Congo	Kongo Cumhuriyeti	0	todo:281
+Republic of Ireland	İrlanda Cumhuriyeti	0	nat:18
 Reserve	A2 Ligi	0	todo:495
 Restore Last Saved Game	Son Kayıtlı Oyunu Yükle	0	gap:14
 Restore Saved Game	Kayıtlı Oyunu Yükle	0	gap:r13
@@ -1314,6 +1339,7 @@ Romanian	Romen	0	todo:284
 Round of 16	Son 16 Turu	0	bosman:347
 Round of 32	Son 32 Turu	0	bosman:349
 Rules	Kurallar	0	ig:196
+Russia	Rusya	0	nat:26
 Russian	Rus	0	todo:285
 Russian Cup	Rusya Kupası	0	todo:638
 Russian Cup ties are all single matches again.	Rusya Kupası'nda tüm eşleşmeler yeniden tek maç oynanıyor.	0	bosman:698
@@ -1351,6 +1377,7 @@ Save the game to keep it.	Korumak için oyunu kaydedin.	0	ig:558
 Saved teams	Kayıtlı takımlar	0	bosman:1090
 Saved teams of this club:	Bu kulübün kayıtlı takımları:	0	ig:474
 Saved teams of this club:%s	Bu kulübün kayıtlı takımları:%s	0	prefix:ig:474
+Scotland	İskoçya	0	nat:28
 Scottish	İskoç	0	todo:294
 Scottish Cup	İskoçya Kupası	0	todo:847
 Scottish First Division	İskoçya 1. Lig	0	todo:426
@@ -1450,6 +1477,7 @@ Solomon Islands	Solomon Adaları	0	todo:305
 Somalia	Somali	0	todo:306
 Somalian	Somalili	0	todo:307
 Some Emperor's Cup J2 clubs now start in round 1, and one J1 club joins in the round of 16.	İmparator Kupası'nda bazı J2 kulüpleri artık 1. turda başlıyor, bir J1 kulübü de turnuvaya son 16 turunda katılıyor.	0	bosman:593
+South Africa	Güney Afrika	0	nat:29
 South African	Güney Afrikalı	0	todo:308
 South African Charity Cup	Güney Afrika Yardım Kupası	0	todo:706
 South African First Division	Güney Afrika 1. Lig	0	todo:652
@@ -1468,11 +1496,13 @@ South American Recopa	Güney Amerika Recopa	0	todo:456
 South American Super Cup	Güney Amerika Süper Kupası	0	todo:452
 South Australian Premier League	Güney Avustralya Premier Ligi	0	todo:606
 South Australian State League	Güney Avustralya Eyalet Ligi	0	todo:768
+South Korea	Güney Kore	0	nat:30
 South Korean	Güney Koreli	0	todo:309
 South-Minas Cup	Güney-Minas Kupası	0	todo:756
 Southern Premier	Güney Premier Ligi	0	todo:853
 Soviet Union	Sovyetler Birliği	0	todo:355
 Space to continue	Boşluk ile devam	0	bosman:997
+Spain	İspanya	1	nat:31
 Spanish	İspanyol	0	todo:310
 Spanish Cup	İspanya Kral Kupası	0	todo:838
 Spanish First Division	İspanya La Liga	0	todo:448
@@ -1531,6 +1561,7 @@ Surinamese	Surinamlı	0	todo:323
 Svenska Supercupen	İsveç Süper Kupası	0	ig:620
 Swazi	Svazi	0	todo:325
 Swaziland	Svaziland	0	todo:324
+Sweden	İsveç	0	nat:32
 Swedish	İsveçli	0	todo:326
 Swedish Cup	İsveç Kupası	0	todo:840
 Swedish First Division	İsveç 1. Lig	0	todo:430
@@ -1561,9 +1592,11 @@ Swiss Cup	İsviçre Kupası	0	todo:723
 Swiss Lower Division	İsviçre Alt Ligi	0	todo:722
 Swiss National Division A	İsviçre A Ligi	0	todo:718
 Swiss National Division B	İsviçre B Ligi	0	todo:720
+Switzerland	İsviçre	0	nat:33
 Syria	Suriye	0	todo:328
 Syrian	Suriyeli	0	todo:329
 System: %s	Sistem: %s	0	ig:585
+São Tomé & Principe	Sao Tome ve Principe	0	nat:27
 Table	Puan Durumu	0	ig:508
 Table colours	Tablo renkleri	0	bosman:1080
 Taca da Liga	Lig Kupası	0	ig:649
@@ -2112,6 +2145,7 @@ Trinidad & Tobagan	Trinidad ve Tobagolu	0	todo:345
 Trinidad & Tobago	Trinidad ve Tobago	0	todo:344
 Tunisia	Tunus	0	todo:346
 Tunisian	Tunuslu	0	todo:347
+Turkey	Türkiye	0	nat:34
 Turkey, Turkish, other nation names	Türkiye, Türk, diğer ülke adları	0	ig:656
 Turkish	Türk	0	todo:348
 Turkish 2. Division	Türkiye 2. Lig	0	comp:288:name
@@ -2145,6 +2179,9 @@ Two	İki	0	ig:119
 Two Greek Cup clubs play the preliminary round this season.	Yunanistan Kupası'nda bu sezon iki kulüp ön eleme turunda oynayacak.	0	bosman:524
 Two J.League Cup clubs in Asia enter at the quarter-finals again.	Japonya Lig Kupası'nda Asya'da mücadele eden iki kulüp turnuvaya yeniden çeyrek finalde katılıyor.	0	bosman:598
 Tyler Cup	Tyler Kupası	0	todo:804
+U.A.E.	BAE	0	nat:35
+U.S.A.	ABD	0	nat:37
+U.S.S.R.	SSCB	0	nat:38
 UEFA Cup	UEFA Kupası	0	todo:816
 UEFA Europa Conference League	UEFA Avrupa Konferans Ligi	0	bosman:993
 US Open Cup	ABD Açık Kupası	0	todo:831
@@ -2158,6 +2195,7 @@ Under-18s consider offers	18 yaş altı oyuncular teklifleri değerlendirir	0	bo
 Undo clear	Temizlemeyi geri al	0	ig:462
 Union of European Football Associations	Avrupa Futbol Federasyonları Birliği	0	todo:995
 United Arab Emirates	Birleşik Arap Emirlikleri	0	todo:353
+United States	ABD	0	nat:36
 University League	Üniversite Ligi	0	todo:696
 Unpacking %d/%02d into Databases. This takes a few seconds.	%d/%02d, Databases klasörüne açılıyor. Bu birkaç saniye sürer.	0	ig:307
 Update now	Şimdi güncelle	0	bosman:1185
@@ -2182,6 +2220,7 @@ Vision	Vizyon	0	ig:408
 W Germany	B. Almanya	0	todo:373
 WA Premier League	WA Premier Ligi	0	todo:611
 WA State League	WA Eyalet Ligi	0	todo:767
+Wales	Galler	1	nat:39
 Welsh	Galli	1	todo:374
 Welsh Cup	Galler Kupası	0	todo:636
 Welsh League Cup	Galler Lig Kupası	0	todo:637
@@ -2246,6 +2285,7 @@ Yugoslav Second Division East	Yugoslavya 2. Lig Doğu	0	todo:941
 Yugoslav Second Division North	Yugoslavya 2. Lig Kuzey	0	todo:940
 Yugoslav Second Division South	Yugoslavya 2. Lig Güney	0	todo:943
 Yugoslav Second Division West	Yugoslavya 2. Lig Batı	0	todo:942
+Yugoslavia	Yugoslavya	0	nat:40
 Zambia	Zambiya	0	todo:379
 Zambian	Zambiyalı	0	todo:380
 Zimbabwe	Zimbabve	0	todo:381

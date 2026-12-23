@@ -153,6 +153,10 @@ static void names(void)
 /* The Turkish screen texts: exact texts, formats, an ambiguous name, a Turkish text that stops before the last mark. */
 static int era_now;
 static int era_season(void) { return era_now; }
+/* Addresses 100 to 199 are the record of competition "eng_prm", 200 to 299 that of "rus_prm". */
+static int eng_loaded, rus_loaded;
+static int era_loaded(const char *file) { return !strcmp(file, "eng_prm") ? eng_loaded : !strcmp(file, "rus_prm") && rus_loaded; }
+static const char *era_file(unsigned addr) { return addr >= 100 && addr < 200 ? "eng_prm" : addr >= 200 && addr < 300 ? "rus_prm" : NULL; }
 
 static void screen(void)
 {
@@ -163,12 +167,13 @@ static void screen(void)
         {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0}, {"  %d online", "  %d \xe7" "evrimi\xe7" "i", 0},
         {", %d away", ", %d uzakta", 0}, {", password", ", \xfe" "ifreli", 0},
         {"%s may not go up from %s", "%s takimi %s liginden \xfcst lige \xe7\xfdkamaz", 0}};
-    static const struct TurkishEra eras[] = {{"Super League", 2001, 2004, "A"}, {"Super League", 2005, 2009, "Turkcell"},
-        {"Super League", 2010, 2027, "Trendyol"}};
-    const struct TurkishScreenTable t = {exact, 4, formats, 6, eras, 3};
+    static const struct TurkishEra eras[] = {   /* sorted by the English, then the first season */
+        {"Premier League", 2007, 2017, "Premier Lig", "eng_prm"}, {"Premier League", 2007, 2017, "Rusya Premier Ligi", "rus_prm"},
+        {"Super League", 2001, 2004, "A"}, {"Super League", 2005, 2009, "Turkcell"}, {"Super League", 2010, 2027, "Trendyol"}};
+    const struct TurkishScreenTable t = {exact, 4, formats, 6, eras, 5};
     char out[200];
     struct { const char *in; int person; const char *want; } rows[] = {
-        {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"Display mode ", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
+        {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"  Display mode  ", 0, "  G\x94r\x81nt\x81 modu  "}, {"   ", 0, 0}, {"  Display mode x", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
         {"Jordan", 0, "\xdcrd\xfcn"}, {"Jordan", 1, 0}, {"Season 7/02 \xb7 Fulham", 0, "Sezon 7/02 \xb7 Fulham"},
         {"Season x/02 \xb7 Fulham", 0, 0}, {"Edited save: changed by Bosman Editor 1.2, 3 times\n", 0,
          "D\xfczenlenmi\xfe 1.2 3 kez\n"},
@@ -200,6 +205,37 @@ static void screen(void)
             failures++;
         }
     }
+    /* A text with a Turkish per competition: the file of the record that holds the drawn text picks the row. */
+    tr_screen_file_source(era_file);
+    static const struct { unsigned addr; int season; const char *want; } file_rows[] = {
+        {100, 2010, "Premier Lig"}, {200, 2010, "Rusya Premier Ligi"}, {0, 2010, 0}, {300, 2010, 0},
+        {100, 2006, 0}, {200, 2018, 0}};
+    for (size_t i = 0; i < sizeof file_rows / sizeof *file_rows; i++) {
+        era_now = file_rows[i].season;
+        tr_screen_context(file_rows[i].addr);
+        int got = tr_screen_text(&t, "Premier League", out, sizeof out, 0);
+        if (got != (file_rows[i].want != 0) || (got && strcmp(out, file_rows[i].want))) {
+            printf("FAIL era of file %u in season %d\n", file_rows[i].addr, era_now);
+            failures++;
+        }
+    }
+    /* A copy of the name in no record (a menu entry): the only file of the text that the game holds. */
+    tr_screen_context(500);
+    static const struct { int eng_loaded, rus_loaded; const char *want; } held_rows[] = {
+        {1, 0, "Premier Lig"}, {0, 1, "Rusya Premier Ligi"}, {1, 1, 0}, {0, 0, 0}};
+    tr_screen_loaded_source(era_loaded);
+    era_now = 2010;
+    for (size_t i = 0; i < sizeof held_rows / sizeof *held_rows; i++) {
+        eng_loaded = held_rows[i].eng_loaded, rus_loaded = held_rows[i].rus_loaded;
+        int got = tr_screen_text(&t, "     Premier League", out, sizeof out, 0);
+        if (got != (held_rows[i].want != 0) || (got && strcmp(out + 5, held_rows[i].want))) {
+            printf("FAIL era of a copy %zu\n", i);
+            failures++;
+        }
+    }
+    tr_screen_loaded_source(NULL);
+    tr_screen_context(0);
+    tr_screen_file_source(NULL);
     tr_screen_season_source(NULL);
 }
 

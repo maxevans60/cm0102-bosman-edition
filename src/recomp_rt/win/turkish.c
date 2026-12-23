@@ -14,6 +14,7 @@
  * text. */
 #include "win.h"
 #include "turkish.h"
+#include "season_names.h"
 #include "turkish_data.h"
 #include "turkish_text.h"
 #include "turkish_screen.h"
@@ -89,8 +90,11 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     char out[TURKISH_ARG_ROOM];
     if (!text || !room || !turkish_screen_shown()) return 0;
     const char *s = win_str(text);
-    if (strlen(s) >= TURKISH_ARG_ROOM || !tr_screen_text(&turkish_screen_table, s, out, sizeof out, turkish_person_text(text)))
-        return 0;
+    tr_screen_context(text);
+    int found = strlen(s) < TURKISH_ARG_ROOM &&
+                tr_screen_text(&turkish_screen_table, s, out, sizeof out, turkish_person_text(text));
+    tr_screen_context(0);
+    if (!found) return 0;
     memcpy(win_str(room), out, strlen(out) + 1);
     return room;
 }
@@ -110,15 +114,21 @@ RT_WRAP(005e5060, text_codes)
     if (length >= TURKISH_DRAWN_ROOM) { o_005e5060(); return; }
     memcpy(shown, win_str(text), length + 1);
     int changed = 0;
+    tr_screen_context(text);
     if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, shown, texts, sizeof texts,
                                                  turkish_person_text(text))) {
         memcpy(shown, texts, strlen(texts) + 1);
         changed = 1;
     }
+    tr_screen_context(0);
     if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
     static int draw_log = -1;
     if (draw_log < 0) draw_log = getenv("RECOMP_TURKISH_DRAWLOG") != NULL;    /* every drawn text, for the screen checks */
-    if (draw_log && length > 2) log_text(changed ? "shown" : "plain", changed ? shown : win_str(text));
+    if (draw_log && length > 2) {
+        log_text(changed ? "shown" : "plain", changed ? shown : win_str(text));
+        const char *file = season_names_file_of_text(text);
+        if (file) log_text(file, win_str(text));          /* the text lies in the record of that competition */
+    }
     if (!changed) { o_005e5060(); return; }
     uint32_t drawn = turkish_drawn_room();
     memcpy(win_str(drawn), shown, strlen(shown) + 1);
