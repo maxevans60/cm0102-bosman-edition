@@ -180,6 +180,8 @@ if(NOT CMAKE_CROSSCOMPILING)
         add_test(NAME schema_file COMMAND make_schema --check "${CMAKE_SOURCE_DIR}/packaging/schema.json")
     endif()
     add_test(NAME schema_version COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/version_check.py")
+    # The release step that runs the editor tests on the schema file (Q652), with a made-up editor folder.
+    add_test(NAME schema_editor_check COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/editor_check_test.py")
 endif()
 
 if(APPLE)
