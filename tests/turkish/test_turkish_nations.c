@@ -75,6 +75,14 @@ int main(void)
             && strcmp(again, turkish_screen_table.exact[i].turkish))
             fail("a Turkish screen text is looked up again", turkish_screen_table.exact[i].turkish, again, NULL);
     }
+    /* The Turkish of the language texts (text.tsv) comes into the game as a text and is drawn through the steps
+     * above: none of them may take it for an English text of its own. */
+    for (size_t i = 0; i < turkish_text_count; i++) {
+        char drawn[1024];
+        if (draw(turkish_texts[i].text, drawn, sizeof drawn) && strcmp(drawn, turkish_texts[i].text))
+            fail("a Turkish language text is looked up again", turkish_texts[i].text, drawn, NULL);
+        checked++;
+    }
     printf("%d texts, %d in both tables, %d failures\n", checked, both, failures);
     return failures != 0;
 }
