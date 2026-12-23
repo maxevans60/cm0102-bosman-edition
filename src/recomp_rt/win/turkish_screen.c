@@ -92,7 +92,7 @@ static int fill(const struct TurkishScreenTable *t, const char *turkish, const s
             if (p[m - 1] == 's' && length < sizeof swap) {
                 memcpy(swap, piece, length); swap[length] = 0;
                 const struct TurkishScreen *known = exact_of(t, swap);
-                if (known && !known->ambiguous) { piece = known->turkish; length = strlen(piece); }
+                if (known && !(known->ambiguous & 1)) { piece = known->turkish; length = strlen(piece); }
             }
             n++; p += m;
         } else p++;
@@ -208,7 +208,7 @@ static int screen_text(const struct TurkishScreenTable *t, const char *in, char 
         return 1;
     }
     const struct TurkishScreen *e = exact_of(t, in);
-    if (e && !(e->ambiguous && person)) {
+    if (e && !((e->ambiguous & 1) && person)) {
         size_t n = strlen(e->turkish);
         if (n >= room) return 0;
         memcpy(out, e->turkish, n + 1);
@@ -268,4 +268,39 @@ int tr_own_has(unsigned addr, const char *current)
         if (!strcmp(current, own[i].text + (addr - own[i].addr))) return 1;
     }
     return 0;
+}
+
+/* A nationality adjective inside a text that the game made (flag 4 of the row): "Nigerian (19 caps/2 goals)" in the
+ * profile line of a player. Each such word of the text, between two characters that are no letters, becomes its
+ * Turkish. An adjective that is also a person's name is left. Returns 1 when the text changed. */
+int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
+{
+    char out[1100], word[48];
+    size_t at = 0;
+    int changed = 0;
+    for (const char *p = text; *p;) {
+        size_t n = 0;
+        while ((p[n] >= 'A' && p[n] <= 'Z') || (p[n] >= 'a' && p[n] <= 'z') || p[n] == '-') n++;
+        if (!n) {
+            if (at + 1 >= sizeof out) return 0;
+            out[at++] = *p++;
+            continue;
+        }
+        const char *piece = p;
+        size_t length = n;
+        if (n < sizeof word) {
+            memcpy(word, p, n);
+            word[n] = 0;
+            const struct TurkishScreen *e = exact_of(t, word);
+            if (e && (e->ambiguous & 4) && !(e->ambiguous & 1)) { piece = e->turkish; length = strlen(piece); changed = 1; }
+        }
+        if (at + length >= sizeof out) return 0;
+        memcpy(out + at, piece, length);
+        at += length;
+        p += n;
+    }
+    out[at] = 0;
+    if (!changed || at >= room) return 0;
+    memcpy(text, out, at + 1);
+    return 1;
 }

@@ -75,6 +75,19 @@ const char *turkish_position(const char *english)
     return english;
 }
 
+/* A word of a runtime screen that the screen table holds (Inj, Int, Out of the pick list), in a Turkish game its Turkish. */
+const char *turkish_word(const char *english)
+{
+    static char out[4][128];
+    static unsigned next;
+    if (!turkish_screen_shown()) return english;
+    char *to = out[next++ % 4];
+    return tr_screen_text(&turkish_screen_table, english, to, sizeof out[0], 0) ? to : english;
+}
+
+/* The code of a substitute: SB1 in English, Y1 in Turkish (as the tactics list of the original draws it). */
+const char *turkish_bench_format(void) { return turkish_screen_shown() ? "Y%d" : "SB%d"; }
+
 int turkish_names_shown(void)
 {
     static int off = -1;

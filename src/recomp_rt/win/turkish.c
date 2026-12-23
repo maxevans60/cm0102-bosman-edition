@@ -90,11 +90,23 @@ uint32_t turkish_screen_arg(uint32_t text, unsigned which)
     char out[TURKISH_ARG_ROOM];
     if (!text || !room || !turkish_screen_shown()) return 0;
     const char *s = win_str(text);
-    if (tr_own_has(text, s)) return 0;      /* a Turkish text that the game holds is no key */
+    if (tr_own_has(text, s)) {              /* a Turkish text that the game holds is no key; its nationality adjectives are */
+        size_t n = strlen(s);
+        if (n >= TURKISH_ARG_ROOM) return 0;
+        memcpy(out, s, n + 1);
+        if (!tr_demonyms(&turkish_screen_table, out, sizeof out)) return 0;
+        memcpy(win_str(room), out, strlen(out) + 1);
+        tr_own_note(room, out);
+        return room;
+    }
     tr_screen_context(text);
     int found = strlen(s) < TURKISH_ARG_ROOM &&
                 tr_screen_text(&turkish_screen_table, s, out, sizeof out, turkish_person_text(text));
     tr_screen_context(0);
+    if (!found && strlen(s) < TURKISH_ARG_ROOM) {
+        memcpy(out, s, strlen(s) + 1);
+        found = tr_demonyms(&turkish_screen_table, out, sizeof out);
+    }
     if (!found) return 0;
     memcpy(win_str(room), out, strlen(out) + 1);
     tr_own_note(room, out);                 /* the box and the width call draw its pieces: not a text to look up */
@@ -186,6 +198,10 @@ RT_WRAP(005e5060, text_codes)
     int changed = 0;
     /* A Turkish text that the game holds (a text of the language lookup, a box text) is no key of a table. */
     int own = length < TURKISH_DRAWN_ROOM && tr_own_has(text, win_str(text));
+    if (own && turkish_screen_shown() && length < TURKISH_DRAWN_ROOM) {
+        memcpy(shown, win_str(text), length + 1);
+        if (tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
+    }
     if (length < TURKISH_DRAWN_ROOM && !own) {
         memcpy(shown, win_str(text), length + 1);
         tr_screen_context(text);
@@ -193,7 +209,7 @@ RT_WRAP(005e5060, text_codes)
                                                      turkish_person_text(text))) {
             memcpy(shown, texts, strlen(texts) + 1);
             changed = 1;
-        }
+        } else if (turkish_screen_shown() && tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
         tr_screen_context(0);
         if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
         /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */

@@ -173,7 +173,8 @@ static const char *era_file(unsigned addr) { return addr >= 100 && addr < 200 ? 
 static void screen(void)
 {
     static const struct TurkishScreen exact[] = {
-        {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Jordan", "\xdcrd\xfcn", 1}, {"Jul", "Tem", 0}, {"Turkey", "T\x81rkiye", 0}};
+        {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Jordan", "\xdcrd\xfcn", 1}, {"Jul", "Tem", 0}, {"Nigerian", "Nijeryal\xfd", 4}, {"Oman", "Umman", 5},
+        {"Turkey", "T\x81rkiye", 0}};
     static const struct TurkishScreen formats[] = {
         {"Edited save: changed by Bosman Editor %s, %u time%s\n", "D\xfczenlenmi\xfe %s %u kez\n", 0},
         {"Season %d/%02d \xb7 %s", "Sezon %d/%02d \xb7 %s", 0}, {"  %d online", "  %d \xe7" "evrimi\xe7" "i", 0},
@@ -182,7 +183,7 @@ static void screen(void)
     static const struct TurkishEra eras[] = {   /* sorted by the English, then the first season */
         {"Premier League", 2007, 2017, "Premier Lig", "eng_prm"}, {"Premier League", 2007, 2017, "Rusya Premier Ligi", "rus_prm"},
         {"Super League", 2001, 2004, "A"}, {"Super League", 2005, 2009, "Turkcell"}, {"Super League", 2010, 2027, "Trendyol"}};
-    const struct TurkishScreenTable t = {exact, 4, formats, 6, eras, 5};
+    const struct TurkishScreenTable t = {exact, 6, formats, 6, eras, 5};
     char out[200];
     struct { const char *in; int person; const char *want; } rows[] = {
         {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"  Display mode  ", 0, "  G\x94r\x81nt\x81 modu  "}, {"   ", 0, 0}, {"  Display mode x", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
@@ -202,6 +203,19 @@ static void screen(void)
         }
     }
     if (tr_screen_text(&t, "Turkey", out, 3, 0)) { printf("FAIL screen text too long\n"); failures++; }
+    /* A nationality adjective inside a text that the game made: a whole word only, never a name of a person (Oman, bit 1). */
+    static const struct { const char *in, *want; } demonyms[] = {
+        {"Born 1. Nigerian (19 caps)", "Born 1. Nijeryal\xfd (19 caps)"}, {"Nigerian", "Nijeryal\xfd"}, {"Nigerians", NULL},
+        {"Omani Oman Nigerian-born", NULL}, {"Oman", NULL}, {"No adjective", NULL}};
+    for (size_t i = 0; i < sizeof demonyms / sizeof *demonyms; i++) {
+        char text[100];
+        snprintf(text, sizeof text, "%s", demonyms[i].in);
+        int got = tr_demonyms(&t, text, sizeof text);
+        if (got != (demonyms[i].want != NULL) || (got && strcmp(text, demonyms[i].want))) {
+            printf("FAIL demonym %zu (%s -> %s)\n", i, demonyms[i].in, text);
+            failures++;
+        }
+    }
     /* The eras: the Turkish of "Super League" by season, none without a source or outside its seasons. */
     static const struct { int season; const char *want; } era_rows[] = {
         {2000, 0}, {2001, "A"}, {2004, "A"}, {2005, "Turkcell"}, {2009, "Turkcell"}, {2010, "Trendyol"}, {2027, "Trendyol"},
