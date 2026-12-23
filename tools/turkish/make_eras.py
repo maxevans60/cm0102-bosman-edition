@@ -1,5 +1,5 @@
 """Writes data/turkish/comp_eras.tsv: the Turkish name of a competition text in each season of the game.
-Usage: python3 -I tools/turkish/make_eras.py <comp-real-names.tsv> <Seasons/names.tsv> <out comp_eras.tsv> [report]
+Usage: python3 -I tools/turkish/make_eras.py <comp-real-names.tsv> <Seasons/names.tsv> <out comp_eras.tsv> [report] [comp-menu-bykey.tsv]
 Inputs: the researched real Turkish names (one row per game id and era: english_name, turkish_long, turkish_short,
 seasons "a-b", ..., game_id) and the names table of the game (season, file, n, long, short, abbr: the English
 text that the game draws in a season). Output columns: English text, first season, last season, Turkish.
@@ -13,6 +13,7 @@ import csv, sys, collections
 
 real, names, out = sys.argv[1:4]
 report = sys.argv[4] if len(sys.argv) > 4 else None
+menu = sys.argv[5] if len(sys.argv) > 5 else None
 objects = {}                                  # (season, file) -> [(long, short) of object 0, 1, ...]
 for line in open(names, encoding="cp1252"):
     p = line.rstrip("\n").split("\t")
@@ -35,6 +36,15 @@ for r in csv.DictReader(open(real, encoding="utf-8"), delimiter="\t"):
         entry = (r["turkish_long"], r["turkish_short"] or r["turkish_long"], r["english_name"], r["english_era_ok"])
         if entry[:2] not in [e[:2] for e in by_id[r["game_id"], season]]:
             by_id[r["game_id"], season].append(entry)
+if menu:
+    # The second source (slice 3 menu rows: game id, seasons, English, Turkish long and short): it fills a game id and
+    # season that the research file has no row for. The research file wins where both have a row.
+    for r in csv.DictReader(open(menu, encoding="utf-8"), delimiter="\t"):
+        first, last = (int(x) for x in r["seasons"].split("-"))
+        for season in range(first, last + 1):
+            if not by_id[r["game_id"], season] and r["turkish_long"]:
+                by_id[r["game_id"], season].append((r["turkish_long"], r["turkish_short"] or r["turkish_long"],
+                                                    r["english_name"], "yes"))
 for file, (a, b, names_tr) in OVERRIDES.items():
     for season in range(a, b + 1):
         by_id[file, season] = [(t, t, None, "yes") for _, t in sorted(names_tr.items())]
