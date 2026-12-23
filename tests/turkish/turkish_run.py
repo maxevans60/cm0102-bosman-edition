@@ -91,9 +91,15 @@ def play(program, game, user, out, name, steps, env=None):
 OPTIONS_STEPS = LATER + ["1500 click 277 425", "3500 dump {d}/options-1.bmp", "4000 move 250 192", "4500 dump {d}/options-help.bmp",
                          "5000 click 584 155", "6000 dump {d}/options-2.bmp", "6500 click 680 155", "7500 dump {d}/options-3.bmp",
                          "8000 click 485 155", "9000 dump {d}/options-rules.bmp"]
-# The Rules list holds about 70 lines: the arrow down of the scroll bar moves it two lines, so 40 clicks show all of it.
-OPTIONS_STEPS += ["%d click 718 468" % (9150 + 150 * k) for k in range(40)] + ["15300 dump {d}/options-rules-end.bmp"]
-OPTIONS_STEPS += ["15800 click 395 155", "16800 dump {d}/options-4.bmp", "17300 click 444 524", "wait setup", "1000 quit"]
+# The Rules list holds about 60 lines: the arrow down of the scroll bar moves it two lines. The help line of a rule
+# shows while the mouse is over its row: after 4 clicks "Future transfers further ahead" (list line 10) is at y 268,
+# after 24 "Inflation" (line 49) at y 240; then 40 clicks show the end of the list.
+OPTIONS_STEPS += ["%d click 718 468" % (9150 + 500 * k) for k in range(4)]
+OPTIONS_STEPS += ["11300 move 718 300", "11800 move 250 268", "12800 dump {d}/options-help-future.bmp"]
+OPTIONS_STEPS += ["%d click 718 468" % (13200 + 300 * k) for k in range(20)]
+OPTIONS_STEPS += ["19500 move 718 300", "20000 move 250 240", "21000 dump {d}/options-help-inflation.bmp", "21200 move 250 268", "21800 dump {d}/options-help-ticket.bmp", "22000 move 250 296", "22500 move 250 242", "23200 dump {d}/options-help-inflation2.bmp"]
+OPTIONS_STEPS += ["%d click 718 468" % (23500 + 200 * k) for k in range(16)] + ["27000 dump {d}/options-rules-end.bmp"]
+OPTIONS_STEPS += ["27500 click 395 155", "28500 dump {d}/options-4.bmp", "29000 click 444 524", "wait setup", "1000 quit"]
 SEASON_STEPS = LATER + ["1500 click 277 109", "wait seasons", "2500 dump {d}/season.bmp", "3000 click 132 182",
                         "4000 dump {d}/season-tile.bmp", "4500 quit"]
 LOBBY_STEPS = LATER + ["1000 click 277 346", "3500 click 612 243", "5500 dump {d}/lobby.bmp", "6000 quit"]
@@ -106,6 +112,29 @@ BEST_XI = ["2500 click 45 165", "4000 click 150 156 | 199 203", "wait screen:0x4
 import compare_run  # noqa: E402
 COMPARE = [x for x in compare_run.TOUR[:compare_run.TOUR.index("2000 dump {d}/5-comparison-screen.bmp") + 1]
            if "4b-best-xi" not in x] + ["3000 quit"]
+
+
+# The Training screen of Arsenal: the General tab (positions of the players in a column of 81 px) and the Fitness tab.
+TRAINING = ["2500 click 45 165", "4000 click 150 156", "wait screen:0x454900", "1500 click 307 527", "wait screen:0x8b5a10",
+            "2000 click 445 97", "2500 dump {d}/training-general.bmp", "3000 click 580 97", "4000 dump {d}/training-fitness.bmp",
+            "4500 quit"]
+
+
+# Our own tactics screen additions (saved teams, tactics pick), both off by default: the Assistant drop-down with the
+# saved team items, the Save team box, the Pick Player box, and the tactics screen with the position of each place.
+import same_save_views  # noqa: E402
+TEAMS = same_save_views.SQUAD_PICKED + [
+    "4500 click 592 135", "6000 dump {d}/teams-assistant.bmp", "6500 click 540 241 | 931 289", "8000 dump {d}/teams-save-box.bmp",
+    "8500 click 575 306", "10000 click 592 135", "11000 dump {d}/teams-assistant-loaded.bmp", "11500 click 400 150",
+    "12500 click 169 527", "wait screen:0x899ea0", "2000 dump {d}/tactics-places.bmp", "2500 click 125 181",
+    "4500 dump {d}/tactics-pick-box.bmp", "5000 quit"]
+
+
+def teams(program, game, user, out):
+    with open(os.path.join(user, "settings.txt"), "a", encoding="utf-8") as f:
+        f.write("saved_teams = on\ntactics_pick = on\n")
+    log = {"RECOMP_TURKISH_DRAWLOG": "1"}
+    return play(program, game, user, out, "teams", LATER + LOAD[:-1] + ["wait first-news"] + TEAMS, log)
 
 
 def screens(program, game, user, out, folder):
@@ -127,7 +156,9 @@ def screens(program, game, user, out, folder):
         ok = drawn and ok
     shutil.copyfile(os.path.join(folder, "start.sav"), os.path.join(user, "start.sav"))
     ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
+    ok = play(program, game, user, out, "training", LATER + LOAD[:-1] + ["wait first-news"] + TRAINING, log) and ok
     ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok
+    ok = teams(program, game, user, out) and ok       # last: it leaves saved_teams and tactics_pick on in settings.txt
     return ok
 
 

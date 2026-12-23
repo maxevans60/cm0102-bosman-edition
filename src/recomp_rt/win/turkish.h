@@ -41,6 +41,8 @@ uint32_t turkish_person_record(uint32_t staff);
 /* The Turkish screen texts (turkish_screen.h) are drawn in a Turkish game; RECOMP_TURKISH_SCREEN=0 takes them away.
  * A person text: the buffer that a name formatter filled lately, so that a name such as Jordan stays a name. */
 int turkish_screen_shown(void);
+/* GK, SW, D, DM, M, AM, F, L, C or R as the Turkish game writes it (the same word in an English game). */
+const char *turkish_position(const char *english);
 void turkish_probe_plain(int on);                       /* the width dump measures the English text with no screen table */
 int turkish_person_text(uint32_t text);
 /* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */

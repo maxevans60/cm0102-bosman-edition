@@ -1369,6 +1369,14 @@ if(EXISTS "${CM0102_EXE}")
         target_include_directories(turkish_nations_test PRIVATE src/recomp_rt/win)
         add_dependencies(turkish_nations_test turkish_tables)
         add_test(NAME turkish_nations COMMAND turkish_nations_test)
+        # The Turkish description line of the Options box fits its two lines and its font.
+        add_executable(turkish_help_test tests/turkish/test_turkish_help.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c
+            src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c src/recomp_rt/win/help_font.c
+            src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
+        target_include_directories(turkish_help_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_help_test turkish_tables)
+        add_test(NAME turkish_help COMMAND turkish_help_test)
     endif()
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
         "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"

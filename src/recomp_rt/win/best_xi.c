@@ -244,7 +244,7 @@ static void position_text(uint16_t mask, char *out, size_t size)
     else if (mask & 0x80) side = "L";
     else if (mask & 0x800) side = "R";
     else if (mask & 0x700) side = "C";
-    snprintf(out, size, "%s%s", name, side);
+    snprintf(out, size, "%s%s", turkish_position(name), turkish_position(side));
 }
 
 /* The order of the Squad depth rows: from the goalkeeper to the forwards (the lowest position bit), then
