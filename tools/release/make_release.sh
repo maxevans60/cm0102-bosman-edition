@@ -6,6 +6,7 @@
 #       --sdl2-mac <folder> --sdl2-mingw <folder> --site-assets <folder> --season-dbs <folder> --own-dbs <folder>
 #       --run-set <folder> [--program <cm0102_recomp>] [--pgo <file.profdata>] [--publish]
 #   tools/release/make_release.sh --check-set --run-set <folder>
+#   tools/release/make_release.sh --check-editor [--schema <file>] [--editor-dir <folder>] [--skip-editor-tests]
 #
 #   --game         the clean files (tools/clean_files/make_clean_files.py). The script checks them
 #                  against tools/clean_files/manifest.tsv.
@@ -49,6 +50,15 @@
 #                  and checks, and prints what it would upload.
 #   --prerelease   a test release that no game offers (game updates spec Q665): the script writes no update files.
 #
+#   --editor-dir   the folder of the editor of saves (default $BOSMAN_EDITOR_DIR, else /Users/max/Projects/cm0102/bosman-editor).
+#                  Before the schema file goes into the downloads, the script builds the command line program of the editor
+#                  from that folder into build/editor-schema-check and runs the editor tests that read the schema
+#                  (tools/release/editor_schema_check.py) on packaging/schema.json. It stops when a test fails and
+#                  when the folder is missing.
+#   --skip-editor-tests  skip that step with a warning (also BOSMAN_EDITOR_SKIP=1). For a release with no editor folder.
+#   --check-editor a dry run of that step alone: no other option is needed. --schema gives another schema file (tests).
+#                  Exit 1 when an editor test fails, 2 when the step cannot run.
+#
 # Update files (game updates spec U1, Q657 to Q666): before any build the script checks that the game has the update
 # key (src/recomp_rt/win/update_key.h) and that the keychain item of Sparkle's generate_keys has the same public key.
 # A dry run then writes signed update files into build/release-<version>/update-preview. With --publish, once the
@@ -71,6 +81,7 @@ fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GH_REPO="maxevans60/cm0102-bosman-edition"
 GAME=""; DATA_3960=""; DATA_3965=""; SDL_MAC=""; SDL_MINGW=""; SITE=""; SEASON_DBS=""; OWN_DBS=""; RUN_SET=""; STAGE_ONLY=0
+EDITOR_DIR="${BOSMAN_EDITOR_DIR:-/Users/max/Projects/cm0102/bosman-editor}"; SKIP_EDITOR=0; CHECK_EDITOR=0; SCHEMA_FILE=""
 PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0; PGO=""; PRERELEASE=0
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -86,6 +97,10 @@ while [ $# -gt 0 ]; do
         --program) PROGRAM="$2"; shift 2 ;;
         --pgo) PGO="$2"; shift 2 ;;
         --check-set) CHECK_SET=1; shift ;;
+        --check-editor) CHECK_EDITOR=1; shift ;;
+        --editor-dir) EDITOR_DIR="$2"; shift 2 ;;
+        --skip-editor-tests) SKIP_EDITOR=1; shift ;;
+        --schema) SCHEMA_FILE="$2"; shift 2 ;;
         --no-run-set) NO_RUN_SET=1; shift ;;
         --stage-only) STAGE_ONLY=1; shift ;;
         --publish) PUBLISH=1; shift ;;
@@ -93,6 +108,17 @@ while [ $# -gt 0 ]; do
         *) echo "make_release.sh: unknown option $1" >&2; exit 2 ;;
     esac
 done
+[ "$SKIP_EDITOR" = 1 ] && export BOSMAN_EDITOR_SKIP=1
+# The editor tests on a schema file (Q652): the release must not break the editor that reads the file.
+editor_schema_check() {
+    python3 -I "$REPO/tools/release/editor_schema_check.py" --schema "$1" --editor "$EDITOR_DIR" \
+        --work "$REPO/build/editor-schema-check"
+}
+if [ "$CHECK_EDITOR" = 1 ]; then
+    echo "make_release.sh: dry run of the editor tests on the schema file"
+    editor_schema_check "${SCHEMA_FILE:-$REPO/packaging/schema.json}"
+    exit $?
+fi
 NEEDED="GAME DATA_3960 DATA_3965 SDL_MAC SDL_MINGW SITE SEASON_DBS OWN_DBS RUN_SET"
 [ "$NO_RUN_SET" = 1 ] && NEEDED="GAME DATA_3960 DATA_3965 SDL_MAC SDL_MINGW SITE SEASON_DBS OWN_DBS"
 [ "$STAGE_ONLY" = 1 ] && NEEDED="GAME DATA_3960 DATA_3965 SITE SEASON_DBS OWN_DBS"
@@ -213,6 +239,11 @@ rc=0
     { echo "make_release.sh: packaging/schema.json differs from the record tables (target schema_update)." >&2; exit 1; }
 python3 -I "$REPO/tests/schema/version_check.py" "$REPO/packaging/schema.json" ||
     { echo "make_release.sh: packaging/schema.json breaks its schema version (above)." >&2; exit 1; }
+# The editor tests (Q652): the editor must still read the file that the downloads ship.
+rc=0
+editor_schema_check "$REPO/packaging/schema.json" || rc=$?
+[ "$rc" = 0 ] ||
+    { echo "make_release.sh: the editor tests do not pass on packaging/schema.json (above, exit $rc)." >&2; exit 1; }
 cp "$REPO/packaging/schema.json" "$STAGE/schema.json"
 GAME="$STAGE"
 MANIFEST="$OUT/manifest-download.tsv"
