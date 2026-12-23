@@ -90,8 +90,10 @@ def play(program, game, user, out, name, steps, env=None):
 # season_screen_run.py, network_run.py and best_xi_run.py).
 OPTIONS_STEPS = LATER + ["1500 click 277 425", "3500 dump {d}/options-1.bmp", "4000 move 250 192", "4500 dump {d}/options-help.bmp",
                          "5000 click 584 155", "6000 dump {d}/options-2.bmp", "6500 click 680 155", "7500 dump {d}/options-3.bmp",
-                         "8000 click 485 155", "9000 dump {d}/options-rules.bmp", "9500 click 395 155",
-                         "10500 dump {d}/options-4.bmp", "11000 click 444 524", "wait setup", "1000 quit"]
+                         "8000 click 485 155", "9000 dump {d}/options-rules.bmp"]
+# The Rules list holds about 70 lines: the arrow down of the scroll bar moves it two lines, so 40 clicks show all of it.
+OPTIONS_STEPS += ["%d click 718 468" % (9150 + 150 * k) for k in range(40)] + ["15300 dump {d}/options-rules-end.bmp"]
+OPTIONS_STEPS += ["15800 click 395 155", "16800 dump {d}/options-4.bmp", "17300 click 444 524", "wait setup", "1000 quit"]
 SEASON_STEPS = LATER + ["1500 click 277 109", "wait seasons", "2500 dump {d}/season.bmp", "3000 click 132 182",
                         "4000 dump {d}/season-tile.bmp", "4500 quit"]
 LOBBY_STEPS = LATER + ["1000 click 277 346", "3500 click 612 243", "5500 dump {d}/lobby.bmp", "6000 quit"]

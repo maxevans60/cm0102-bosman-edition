@@ -179,6 +179,7 @@ Asian Games Football Tournament	Asya Oyunları Futbol Turnuvası	0	todo:977
 Asian Super Cup	Asya Süper Kupası	0	todo:529
 Assist icons	Asist simgeleri	0	bosman:1067
 Assistant	Yardımcı	0	ig:457
+Assistant drop-down and	Yardımcı açılır listesi ve	0	ig4:1
 Assistant drop-down and\nTactics menu	Yardımcı açılır listesi ve\nTaktik menüsü	0	ig:152
 Assists	Asistler	0	ig:510
 Asterisk	Yıldız işareti	0	bosman:367
@@ -251,7 +252,9 @@ Beside the best three	Kadro listesinde en iyi üç	0	ig3:3
 Beside the best three of a squad list	Kadro listesinde en iyi üç oyuncunun yanında	0	ig2:3
 Beside the best three\nof a squad list	Kadro listesinin en iyi\nüç oyuncusunun yanında	0	ig:139
 Best XI	En İyi 11	0	ig:504
+Best XI counts injured	En İyi 11 sakat oyuncuları	0	ig4:3
 Best XI counts injured\nplayers as fit	En İyi 11 sakat oyuncuları\nhazır sayar	0	ig:149
+Best XI leaves out	En İyi 11'e oynayamayan	0	ig4:5
 Best XI leaves out\nplayers who cannot play	En İyi 11'e oynayamayan\noyuncular girmez	0	ig:150
 Best XI names	En İyi 11 adları	0	ig3:10
 Bhutan	Butan	0	todo:43
@@ -314,6 +317,7 @@ Bulgaria	Bulgaristan	0	todo:57
 Bulgarian	Bulgar	0	todo:58
 Burman	Myanmarlı	1	todo:235
 Burundian	Burundili	0	todo:61
+By position and side	Mevkiye ve kanada göre	0	ig4:7
 C.I.S.	BDT	0	nat:6
 CAF Cup	CAF Kupası	0	todo:654
 CFA Cup	CFA Kupası	0	todo:664
@@ -398,6 +402,7 @@ Classic	Klasik	0	bosman:381
 Clean sheets	Gol yemeyen maç	0	bosman:1075
 Clear	Temizle	0	bosman:1166
 Clear squad	Kadroyu temizle	0	ig:461
+Click a place to pick	Mevkiye tıklayıp oyuncu seçin,	0	ig4:8
 Click a place to pick\na player, drag to swap	Yere tıklayıp oyuncu seçin,\nsürükleyip yer değiştirin	0	ig:153
 Click a player or club name to open its profile.	Profilini açmak için bir oyuncu ya da kulüp adına tıklayın.	0	bosman:1008
 Click a season to see its database.	Veritabanını görmek için bir sezona tıklayın.	0	bosman:868
@@ -415,6 +420,7 @@ Colours the match ratings of the match screens: red below 5, amber for 5 and 6, 
 Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only.	Puan durumunda her kulübün sırasını Avrupa, üst lige çıkma, play-off ya da küme düşme yerine göre renklendirir ve her Avrupa grubunun altına bir çizgi çeker. Yalnızca Genel görünümde.	0	bosman:1081
 Colours the positions of your first eleven and the Best XI names by fit: green for 15 or more, amber for 10 to 14, red below 10. It changes no game decision.	İlk 11'inizin mevkilerini ve En İyi 11 adlarını uyuma göre renklendirir: 15 ve üzeri yeşil, 10-14 arası turuncu, 10'un altı kırmızı. Oyundaki hiçbir kararı değiştirmez.	0	bosman:1048
 Column	Sütun	0	bosman:370
+Column: a fourth column	Sütun: dördüncü sütun	0	ig4:10
 Com	Hkm	0	ig:423
 Come back on	Dönüş tarihi	0	ig:496
 Command	Hakimiyet	0	ig:422
@@ -539,6 +545,7 @@ Data by Sports Interactive	Veriler: Sports Interactive	0	bosman:834
 Database	Veritabanı	0	ig:29
 Database by the CM 01/02 Update Team	Veritabanı: CM 01/02 Update Team	0	gap:3
 Days pass faster while you are on holiday.	Tatildeyken günler daha hızlı geçer.	0	bosman:1012
+Debuts, goals and man of	İlk maç, gol ve maçın	0	ig4:12
 Dec	Ara	0	ig:401
 December 2008	Aralık 2008	0	ig:218
 December 2010 SIM	Aralık 2010 SIM	0	ig:228
@@ -546,6 +553,7 @@ December 2025	Aralık 2025	0	ig:259
 Deciders	Karar Maçları	0	bosman:826
 Decisions	Kararlar	0	gap:r23
 Def	Sav	0	ig:403
+Default for a new game	Yeni oyun için varsayılan	0	ig4:14
 Default for a new game\nSetup Game sets each game	Yeni oyun için varsayılan\nHer oyunu Oyunu Hazırla belirler	0	ig:136
 Defending	Savunma	0	ig:402
 Dehli Senior Division	Delhi Büyükler Ligi	0	todo:897
@@ -759,7 +767,7 @@ Game Password	Oyun Şifresi	0	ig:382
 Game Settings	Oyun Ayarları	0	gap:r5
 Game code %s  %s	Oyun kodu %s  %s	0	ig:167
 Game folder: %s\n	Oyun klasörü: %s\n	0	ig:591
-Game only	Yalnızca oyun	0	bosman:408
+Game only	Yalnız oyun	0	bosman:408
 Game password	Oyun şifresi	0	bosman:1035
 Games on your own network still work.	Kendi ağınızdaki oyunlar çalışmaya devam ediyor.	0	bosman:1124
 Georgia	Gürcistan	0	todo:135
@@ -853,6 +861,7 @@ Hong Kong Third Division A	Hong Kong 3. Lig A	0	todo:911
 Hong Kong Third Division B	Hong Kong 3. Lig B	0	todo:912
 Hong Kong Viceroy Cup	Hong Kong Viceroy Kupası	0	todo:886
 Host countries	Ev Sahibi Ülkeler	0	menu:110
+Human managers and	İnsan teknik direktörler ve	0	ig4:16
 Human managers and\nchairmen: Profile tab	İnsan teknik direktörler ve\nbaşkanlar: Profil sekmesi	0	ig:148
 Human managers online	Çevrimiçi insan teknik direktörler	0	bosman:390
 Hungarian	Macar	0	todo:159
@@ -1117,6 +1126,7 @@ Maltese	Maltalı	0	todo:218
 Man of the match	Maçın oyuncusu	0	ig:512
 Man of the match on the winning side	Maçın oyuncusu kazanan taraftan	0	bosman:963
 Manage any team	Her takımı yönet	0	bosman:953
+Manager	Teknik direktör	0	lead:1
 Manager potential grows	Teknik direktör potansiyeli artar	0	bosman:951
 Managers keep a style that fits their club	Teknik direktörler kulüplerine uyan oyun tarzını korur	0	bosman:955
 Managers retire later	Teknik direktörler daha geç emekli olur	0	bosman:927
@@ -1148,6 +1158,7 @@ Mexico	Meksika	1	nat:21
 Minas Lower	Minas Alt Ligi	0	todo:737
 Minas State C'ship	Minas Eyalet Şamp.	0	todo:735
 Mineiro Módulo I	Mineiro Modulo I	0	menu:161
+Minor injuries	Hafif sakatlıklar	0	ig4:18
 Minor injuries\nOpens your tactics	Hafif sakatlıklar\nTaktiklerinizi açar	0	ig:135
 Missing	Eksik	0	bosman:848
 Moldovan	Moldovalı	1	todo:225
@@ -1208,12 +1219,13 @@ New Caledonian	Yeni Kaledonyalı	0	todo:244
 New South Wales State League	Yeni Güney Galler Eyalet Ligi	0	todo:770
 New South Wales Super League	Yeni Güney Galler Süper Ligi	0	todo:602
 New Zealand	Yeni Zelanda	0	todo:245
-New games keep database numbers	Yeni oyun: veritabanı numaraları kalır	0	ig3:8
+New games keep database numbers	Yeni oyun: veritabanı numarası	0	ig3:8
 New manager	Yeni teknik direktör	0	bosman:392
 News from then on	O andan sonraki haberler	0	bosman:376
 Next	Sonraki	0	ig2:12
 Next Unread	Sonraki Okunmamış	0	gap:r2
 Next folder	Sonraki klasör	0	bosman:859
+Next start. Classic	Sonraki açılışta. Klasik	0	ig4:20
 Next start. Classic\nsuits this screen	Sonraki açılışta. Klasik\nbu ekrana uyar	0	ig:161
 Nicaragua	Nikaragua	0	todo:246
 Nicaraguan	Nikaragualı	0	todo:247
@@ -1284,6 +1296,7 @@ Norwegian Second Division Group 8	Norveç 2. Lig 8. Grup	0	bosman:230
 Norwegian Super Cup	Norveç Süper Kupası	0	ig:607
 Norwegian Third Division	Norveç 3. Lig	0	todo:836
 Not installed. Run the setup again with Season databases ticked.	Kurulu değil. Kurulumu Sezon veritabanları işaretli olarak yeniden çalıştırın.	0	bosman:832
+Not saved: settings.txt	Kaydedilmedi: settings.txt	0	ig4:22
 Not saved: settings.txt cannot be written	Kaydedilmedi: settings.txt yazılamıyor	0	ig:186
 Not saved: settings.txt\ncannot be written	Kaydedilmedi: settings.txt\nyazılamıyor	0	ig:159
 Nov	Kas	0	ig:400
@@ -1323,6 +1336,7 @@ Off mutes the game. With it on, the game's own Sound setting still applies. Appl
 Off: LAN games only	Kapalı: yalnızca LAN oyunları	0	bosman:378
 Official	Resmi	0	bosman:845
 Official data %s	Resmi veri %s	0	ig:296
+Old saves do not move	Eski kayıtlar taşınmaz	0	ig4:35
 Older regens in stronger nations	Güçlü ülkelerde daha yaşlı yeni oyuncular	0	bosman:929
 Olympic Games	Olimpiyat Oyunları	0	todo:982
 Olympics	Olimpiyatlar	0	todo:983
@@ -1330,6 +1344,7 @@ Oman	Umman	1	todo:255
 Omani	Ummanlı	0	todo:256
 On	Açık	0	gap:r1
 On   Off	Açık   Kapalı	0	ig:202
+On a name: its profile	İsim üzerinde: profili ve	0	ig4:24
 On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.	Tatildeyken yardımcı antrenör, kadro kontrolünde veya maç sonrasında oyuncularınızı A takımı ile A2 takımı arasında taşımaz.	0	bosman:975
 On the tactics screen, click a number box or shirt to pick a player for that place, or drag a name onto another row to swap two players.	Taktik ekranında, o mevkiye oyuncu seçmek için bir numara kutusuna ya da formaya tıklayın. İki oyuncunun yerini değiştirmek için bir adı başka bir satıra sürükleyin.	0	bosman:1093
 One J.League Cup club in Asia enters at the quarter-finals this season. The other 17 play four groups.	Bu sezon Japonya Lig Kupası'nda Asya'da mücadele eden bir takım çeyrek finalde katılıyor. Diğer 17 takım dört grupta oynuyor.	0	bosman:597
@@ -1347,12 +1362,14 @@ Open champman0102.co.uk	champman0102.co.uk sitesini aç	0	bosman:870
 Open folder	Klasörü aç	0	bosman:384
 Open jobs in %.80s	Boş görevler: %.80s	0	ig:499
 Opens the window with the size, place and full screen state that it had when you last quit.	Pencereyi, son çıkışınızdaki boyutu, yeri ve tam ekran durumuyla açar.	0	bosman:1016
+Opens your tactics	Taktiklerinizi açar	0	ig4:19
 Options	Seçenekler	0	gap:s7
 Out	Dışarıda	1	bosman:990
 P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
 Pace	Hız	1	gap:r35
 Page	Sayfa	1	bosman:369
 Page adds a button to the profile for a second page with the attributes that the original hides. Column shows them in a fourth column, with a button for the personality ones.	Sayfa, orijinal oyunun gizlediği özellikler için profile ikinci bir sayfa düğmesi ekler. Sütun bunları dördüncü bir sütunda gösterir, kişilik özellikleri için de bir düğme ekler.	0	bosman:1074
+Page: own button	Sayfa: ayrı düğme	0	ig4:11
 Page: own button / Column: a fourth column	Sayfa: ayrı düğme / Sütun: dördüncü sütun	0	ig2:7
 Page: own button\nColumn: a fourth column	Sayfa: ayrı düğme\nSütun: dördüncü sütun	0	ig:144
 Pakistani	Pakistanlı	0	todo:258
@@ -1623,6 +1640,7 @@ Serie C2 girone C	Serie C2 C Grubu	0	menu:226
 Set Pieces	Duran Toplar	0	gap:r39
 Setanta Cup	Setanta Kupası	0	ig:614
 Setanta Sports Cup	Setanta Sports Kupası	0	ig:612
+Setup Game sets each game	Oyunu Hazırla her oyun için seçer	0	ig4:15
 Setup Game sets the rules of a new game.	Oyunu Hazırla, yeni bir oyunun kurallarını belirler.	0	bosman:404
 Seychelles	Seyşeller	1	todo:297
 Sharp picture	Keskin görüntü	0	bosman:1001
@@ -1730,7 +1748,7 @@ Star style	Yıldız stili	0	bosman:1041
 Start	Başla	0	ig:326
 Start %d/%02d	Başlat %d/%02d	0	ig:325
 Start New Game	Yeni Oyun Başlat	0	gap:r10
-Starts July %d	Başlar: Temmuz %d	0	ig:306
+Starts July %d	Başlangıç: Tem %d	0	ig:306
 Stats	İstatistikler	0	ig:514
 Stopping the download	İndirme durduruluyor	0	ig:571
 Strength	Güç	0	gap:r41
@@ -1807,6 +1825,7 @@ Table	Puan Durumu	0	ig:508
 Table colours	Tablo renkleri	0	bosman:1080
 Taca da Liga	Lig Kupası	0	ig:649
 Tackling	Müdahale	0	gap:r42
+Tactics menu	Taktik menüsü	0	ig4:2
 Tahitian	Tahitili	0	todo:331
 Tajik	Tacik	0	todo:333
 Tajikistan	Tacikistan	0	todo:332
@@ -2234,6 +2253,7 @@ The file for %s holds %s twice.	%s için dosyada %s iki kez geçiyor.	0	ig:267
 The file for %s holds a name that is not allowed.	%s için olan dosyada izin verilmeyen bir ad var.	0	ig:265
 The file for %s lacks %s.	%s için olan dosyada %s eksik.	0	ig:268
 The first start unpacks this database into Databases.	İlk açılışta bu veritabanı Databases klasörüne açılır.	0	bosman:857
+The folder could not	Klasör	0	ig4:26
 The folder could not\nbe opened	Klasör\naçılamadı	0	ig:160
 The folder for saved games, for example in iCloud Drive. Empty uses the normal folder. Applies at the next start, and old saves do not move.	Kayıtlı oyunların klasörü, örneğin iCloud Drive içinde. Boş bırakılırsa normal klasör kullanılır. Bir sonraki açılışta geçerli olur, eski kayıtlar taşınmaz.	0	ig:11
 The game cannot write to that folder. The folder did not change.	Oyun bu klasöre yazamıyor. Klasör değişmedi.	0	bosman:419
@@ -2456,8 +2476,12 @@ West Germany	Batı Almanya	0	todo:372
 Western Australian Premier League	Batı Avustralya Premier Ligi	0	todo:610
 Western Australian State League	Batı Avustralya Eyalet Ligi	0	todo:766
 When a profile opens next	Profil bir sonraki açılışta	0	bosman:373
+When a screen opens next	Ekran yeniden açılınca	0	ig4:28
+When a squad opens next	Kadro yeniden açıldığında	0	ig4:29
 When a table opens next	Bir tablo yeniden açıldığında	0	bosman:374
 When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.	Yaşlı bir oyuncu emekli olduğunda, oyunun ürettiği yeni oyuncunun yerini gerçek bir oyuncu alır. Bu oyuncu gerçek ilk kulübüne katılır. O kulüpte 50 oyuncu varsa kendi ülkesindeki bir kulübe gider.	0	bosman:940
+When the background	Arka plan	0	ig4:30
+When the match screen	Maç ekranı	0	ig4:32
 When the match screen\nopens next	Maç ekranı\nyeniden açıldığında	0	ig:132
 When the tactics or	Taktik veya	0	ig3:1
 When the tactics or match screen opens next	Taktik veya maç ekranı sonraki açılışta	0	ig2:1
@@ -2466,6 +2490,7 @@ When you offer a contract, you can offer the Scout role to any member of staff b
 While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.	Siz tatildeyken, kiralık listenizdeki bir oyuncu için gelen kiralama isteği diğer tatil ayarları ne olursa olsun kabul edilir.	0	bosman:979
 Widescreen	Geniş ekran	0	bosman:380
 Widescreen draws the game at 1280x800, classic at 800x600. Applies at the next start.	Geniş ekran oyunu 1280x800, klasik mod 800x600 boyutunda çizer. Bir sonraki açılışta geçerli olur.	0	bosman:996
+Widescreen only	Yalnızca geniş ekranda	0	ig4:34
 Widescreen only\nWhen a screen opens next	Yalnızca geniş ekranda\nEkran yeniden açılınca	0	ig:131
 Widescreen only\nWhen a squad opens next	Yalnızca geniş ekran\nKadro yeniden açıldığında	0	ig:151
 Windowed	Pencere modu	0	ig:580
@@ -2521,12 +2546,18 @@ Zambian	Zambiyalı	0	todo:380
 Zimbabwe	Zimbabve	0	todo:381
 Zimbabwean	Zimbabveli	0	todo:382
 a newer version of the Bosman Edition.	Bosman Edition'ın daha yeni bir sürümüne ait.	0	ig:545
+a player, drag to swap	sürükleyip yer değiştirin	0	ig4:9
 access list and seeding	Katılım ve Sıralama	0	menu:277
 again in a moment.	Biraz sonra yeniden deneyin.	0	ig:342
+and Action menu	Eylem menüsü	0	ig4:25
 and check that your firewall allows Bosman Edition.	ve güvenlik duvarınızın Bosman Edition'a izin verdiğinden emin olun.	0	ig:362
 another name.	başka bir adla.	0	ig:533
 at a neutral ground	tarafsız sahada	0	bosman:986
+be opened	açılamadı	0	ig4:27
 block Bosman Edition. Ask the host to allow it.	Bosman Edition'ı engelliyor olabilir. Oyunu kuran kişiden izin vermesini isteyin.	0	ig:338
+cannot be written	yazılamıyor	0	ig4:23
+chairmen: Profile tab	başkanlar: Profil sekmesi	0	ig4:17
+changes next	yeniden değiştiğinde	0	ig4:31
 clubs. When a squad opens next	kulüplerinde yok. Kadro açılınca	0	ig3:6
 comes from a newer version of the Bosman Edition.	Bosman Edition'ın daha yeni bir sürümünden geliyor.	0	ig:549
 connection, and check that your firewall allows Bosman Edition.	bağlantınızı kontrol edin ve güvenlik duvarınızın Bosman Edition'a izin verdiğinden emin olun.	0	ig:360
@@ -2551,12 +2582,17 @@ not fit the rules table of this version of the Bosman Edition.	Bosman Edition'ı
 of a squad list	oyuncunun yanında	0	ig3:4
 on the player profile	oyuncu profilinde	0	ig3:15
 one tie	tek maç	0	bosman:992
+opens next	yeniden açıldığında	0	ig4:33
 or try again later. 	ya da daha sonra yeniden deneyin. 	0	ig:330
+players as fit	hazır sayar	0	ig4:4
+players who cannot play	oyuncular girmez	0	ig4:6
 relegation play-off:	küme düşme play-off'u:	0	bosman:425
 relegation play-off:%s	küme düşme play-off'u:%s	0	prefix:bosman:425
 second copy of the game. Close it and try again.	oyunun ikinci bir kopyası olabilir. Programı kapatıp yeniden deneyin.	0	ig:358
 stays up	ligde kalıyor	0	bosman:829
+suits this screen	bu ekrana uyar	0	ig4:21
 the	bu	0	bosman:1110
+the match still come	oyuncusu haberleri yine gelir	0	ig4:13
 then join the game again to take your club back.	sonra kulübünüzü geri almak için oyuna yeniden katılın.	0	ig:354
 this save: it would load as a 2001/02 game. Save the game again, perhaps under another name.	Bu kayıt 2001/02 oyunu olarak yüklenir. Oyunu yeniden kaydedin, gerekirse başka bir adla.	0	ig:540
 this save: it would load with the formats of the rules table. Save the game again, perhaps under 	bu kaydı kullanmayın: kural tablosundaki formatlarla yüklenir. Oyunu yeniden kaydedin, gerekirse 	0	ig:532
