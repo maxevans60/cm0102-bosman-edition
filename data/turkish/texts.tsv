@@ -49,6 +49,7 @@
 <folder>	<klasör>	0	bosman:1102
 <password>	<şifre>	0	bosman:1103
 <version>	<sürüm>	0	bosman:1104
+A FUTURE_TRANSFER line of player_setup.cfg can take a year after 2010.	player_setup.cfg dosyasındaki bir FUTURE_TRANSFER satırında 2010'dan sonraki bir yıl kullanılabilir.	0	ig5:1
 A Lower Division	Bir Alt Lig	0	bosman:333
 A Premier Division	A Premier Lig	0	todo:808
 A bid for your player below his asking price is rejected without a question. Set the price on the Transfer Status screen.	Oyuncunuz için istenen bedelin altındaki bir teklif size sorulmadan reddedilir. Bedeli Transfer Durumu ekranında belirleyin.	0	bosman:906
@@ -62,12 +63,12 @@ A folder in Databases. You name its season.	Databases içinde bir klasör. Sezon
 A goalkeeper keeps the Handling and Reflexes he has. The original takes half of the two from both, which ties them together.	Kaleci, Topu Tutma ve Refleks değerlerini olduğu gibi korur. Orijinal oyun iki değerin yarısını ikisinden de alır ve böylece ikisini birbirine bağlar.	0	bosman:962
 A loan in England or Scotland can run to the end of the season.	İngiltere veya İskoçya'da bir kiralık, sezon sonuna kadar sürebilir.	0	bosman:914
 A new Brazilian player gets a common name from the Brazilian rows of the name table.	Yeni bir Brezilyalı oyuncu, isim tablosunun Brezilya satırlarından yaygın bir isim alır.	0	bosman:934
-A new computer club manager takes the Attacking, Directness and Pressing of a first-day manager of a club of the same standing, unless the database gives them. Not for your club or national teams.	Bilgisayar kulübünün yeni teknik direktörü, veritabanında değer yoksa, aynı düzeydeki bir kulübün ilk gün teknik direktörünün Hücum, Direkt Oyun ve Pres değerlerini alır. Sizin kulübünüz ve milli takımlar için geçerli değildir.	0	bosman:956
+A new computer club manager takes the Attacking, Directness and Pressing of a first-day manager of a club of the same standing, unless the database gives them. Not for your club or national teams.	Bilgisayar kulübünün yeni teknik direktörü, veritabanı vermiyorsa, aynı düzeydeki kulübün ilk gün teknik direktörünün Hücum, Direkt Oyun ve Pres değerlerini alır. Sizin kulübünüz ve milli takımlar hariç.	0	bosman:956
 A new game keeps database squad numbers from 51 to 99, and a signing gets a number up to 99 when 1 to 50 are taken. In a network game the host's setting applies.	Yeni oyun, veritabanındaki 51-99 arası forma numaralarını korur. 1-50 doluysa yeni transfer 99'a kadar bir numara alır. Ağ oyununda sunucunun ayarı geçerlidir.	0	bosman:1038
 A new game loads every player of the database, also when you choose few nations. The new game takes longer and the saves are bigger.	Yeni oyun, az ülke seçseniz de veritabanındaki tüm oyuncuları yükler. Yeni oyun daha uzun sürer ve kayıtlar büyür.	0	bosman:918
 A new game makes 1.3, 1.5 or 1.9 times as many made-up players as the original, as far as the tables have room.	Yeni oyun, tablolarda yer olduğu sürece orijinal oyunun 1,3, 1,5 ya da 1,9 katı kadar kurgusal oyuncu oluşturur.	0	bosman:932
 A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also Reflexes and Handling. Without it these drift each generation.	Yeni bir oyuncu, Önsezi ve Kararlar değerlerini yeni bir oyunda kendi yaşına ait aralıktan alır. Kaleci ayrıca Refleks ve Topu Tutma değerlerini de bu aralıktan alır. Bu kural olmadan bu değerler her kuşakta kayar.	0	bosman:944
-A new player no longer joins a club of 45 players or more, and older ones of a nation not loaded get young ages. His Positioning comes from the 2001 spread, so it no longer grows each generation.	Yeni bir oyuncu artık 45 veya daha fazla oyuncusu olan bir kulübe katılmaz. Yüklenmemiş bir ülkeden gelen yaşlı yeni oyunculara genç yaşlar verilir. Pozisyon Alma değeri 2001 dağılımından gelir, bu yüzden artık her kuşakta artmaz.	0	bosman:920
+A new player no longer joins a club of 45 players or more, and older ones of a nation not loaded get young ages. His Positioning comes from the 2001 spread, so it no longer grows each generation.	Yeni oyuncu 45 veya daha çok oyunculu kulübe katılmaz. Yüklenmemiş ülkenin yaşlı oyuncularına genç yaş verilir. Pozisyon Alma 2001 dağılımından gelir, her kuşakta artmaz.	0	bosman:920
 A player does not complain when you train him in a new position.	Bir oyuncuyu yeni bir mevkide çalıştırdığınızda oyuncu şikayet etmez.	0	bosman:938
 A player on loan at your club needs no permit to play. Computer clubs take such loans too.	Kulübünüze kiralık gelen bir oyuncu, maçlara çıkmak için izin gerektirmez. Bilgisayar kulüpleri de bu tür kiralamalar yapar.	0	bosman:910
 A player on loan can be registered for a European cup. A computer club does it only when the loan contract has the cup clause.	Kiralık bir oyuncu bir Avrupa kupası kadrosuna yazdırılabilir. Bilgisayar kulübü bunu yalnızca kiralık sözleşmesinde kupa maddesi varsa yapar.	0	bosman:916
@@ -873,7 +874,7 @@ II liga	Polonya 2. Ligi	0	menu:115
 Iceland	İzlanda	0	todo:160
 Icelandic	İzlandalı	0	todo:161
 Import old files	Eski dosyaları içe aktar	0	bosman:416
-In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.	Çevrimdışı oyunda Onar, tüm Pozisyon Alma değerlerini yeni oyun aralığına döndürür. Teknik direktör stili düzeltmesi açıksa bilgisayar teknik direktörlerinin stillerini de döndürür. Önce bir yedek kaydedin. Yeni oyun asla bu ayar açık başlamaz.	0	bosman:942
+In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.	Çevrimdışı oyunda Onar, tüm Pozisyon Alma değerlerini yeni oyun aralığına döndürür. Stil düzeltmesi açıksa bilgisayar teknik direktörlerinin stillerini de. Önce yedek alın. Yeni oyun hiç açık başlamaz.	0	bosman:942
 In the Russian Cup the loser of the upper bracket final is now out, and the lower bracket final is one match.	Rusya Kupası'nda üst tablo finalini kaybeden kulüp artık eleniyor ve alt tablo finali tek maç oynanıyor.	0	bosman:711
 Included	Dahil	0	bosman:847
 India	Hindistan	0	todo:162
@@ -1126,7 +1127,7 @@ Maltese	Maltalı	0	todo:218
 Man of the match	Maçın oyuncusu	0	ig:512
 Man of the match on the winning side	Maçın oyuncusu kazanan taraftan	0	bosman:963
 Manage any team	Her takımı yönet	0	bosman:953
-Manager	Teknik direktör	0	lead:1
+Manager	Teknik direktör	0	ig5:3
 Manager potential grows	Teknik direktör potansiyeli artar	0	bosman:951
 Managers keep a style that fits their club	Teknik direktörler kulüplerine uyan oyun tarzını korur	0	bosman:955
 Managers retire later	Teknik direktörler daha geç emekli olur	0	bosman:927
@@ -1654,7 +1655,7 @@ Shortlist group C	Kısa Liste C Grubu	0	bosman:1183
 Shortlist: no group	Kısa liste: grup yok	0	bosman:1180
 Shot Stopping	Şut Kurtarma	0	ig:418
 Shown while this computer hosts a network game	Bu bilgisayar bir ağ oyununa ev sahipliği yaparken görünür	0	bosman:391
-Shows a pitch on the profile. A green, light green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button.	Profilde bir saha gösterir. Yeşil, açık yeşil veya sarı bir nokta, oyuncunun oynayabildiği her mevkiyi gösterir. Bu değerlendirme teknik direktörünüzün görebildiği özelliklere dayanır. Bu seçenek açıkken gizli özelliklerin kendi düğmesi olur.	0	bosman:1099
+Shows a pitch on the profile. A green, light green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button.	Profilde bir saha gösterir. Yeşil, açık yeşil veya sarı nokta, oyuncunun oynayabildiği mevkileri işaretler. Puan, teknik direktörün gördüğü özelliklere dayanır. Açıkken gizli özellikler kendi düğmesini kullanır.	0	bosman:1099
 Shows in light cyan on the profile the key attributes of a player's main position, the ones that the assistant uses to pick a team. It shows no hidden value.	Profilde, oyuncunun ana mevkiinin kilit özelliklerini açık camgöbeği renkte gösterir. Yardımcı antrenör takımı seçerken bu özellikleri kullanır. Gizli hiçbir değeri göstermez.	0	bosman:1050
 Shows in light violet the players who count against the foreign player limit of the club's next match, on the squad and tactics screens.	Kadro ve taktik ekranlarında, kulübün bir sonraki maçında yabancı oyuncu sınırına sayılan oyuncuları açık mor renkte gösterir.	0	bosman:1027
 Shows online games in the game list and lists a network game that you host online. Off shows LAN games only and never contacts the online service.	Oyun listesinde çevrimiçi oyunları gösterir ve sizin kurduğunuz ağ oyununu çevrimiçi listeler. Kapalıyken yalnızca LAN oyunlarını gösterir ve çevrimiçi hizmete hiç bağlanmaz.	0	bosman:1034
@@ -2464,6 +2465,7 @@ WC qualifying (CONCACAF)	DK CONCACAF Elemeleri	0	menu:269
 WC qualifying (CONMEBOL)	DK Güney Amerika Elemeleri	0	menu:270
 WC qualifying (OFC)	DK Okyanusya Elemeleri	0	menu:271
 WC qualifying (UEFA)	DK Avrupa Elemeleri	0	menu:272
+Wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. After 2026/27 the last level stays.	Maaşlar, transfer bedelleri ve kulüp gelirleri her 1 Temmuz'da, 2001/02 ile 2026/27 arasındaki gerçek artışı gösteren bir tabloya göre yükselir. 2026/27'den sonra son düzey korunur.	0	ig5:2
 Wales	Galler	1	nat:39
 Welsh	Galli	1	todo:374
 Welsh Cup	Galler Kupası	0	todo:636

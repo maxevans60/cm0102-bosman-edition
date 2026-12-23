@@ -91,9 +91,15 @@ def play(program, game, user, out, name, steps, env=None):
 OPTIONS_STEPS = LATER + ["1500 click 277 425", "3500 dump {d}/options-1.bmp", "4000 move 250 192", "4500 dump {d}/options-help.bmp",
                          "5000 click 584 155", "6000 dump {d}/options-2.bmp", "6500 click 680 155", "7500 dump {d}/options-3.bmp",
                          "8000 click 485 155", "9000 dump {d}/options-rules.bmp"]
-# The Rules list holds about 70 lines: the arrow down of the scroll bar moves it two lines, so 40 clicks show all of it.
-OPTIONS_STEPS += ["%d click 718 468" % (9150 + 150 * k) for k in range(40)] + ["15300 dump {d}/options-rules-end.bmp"]
-OPTIONS_STEPS += ["15800 click 395 155", "16800 dump {d}/options-4.bmp", "17300 click 444 524", "wait setup", "1000 quit"]
+# The Rules list holds about 60 lines: the arrow down of the scroll bar moves it two lines. The help line of a rule
+# shows while the mouse is over its row: after 4 clicks "Future transfers further ahead" (list line 10) is at y 268,
+# after 24 "Inflation" (line 49) at y 240; then 40 clicks show the end of the list.
+OPTIONS_STEPS += ["%d click 718 468" % (9150 + 500 * k) for k in range(4)]
+OPTIONS_STEPS += ["11300 move 718 300", "11800 move 250 268", "12800 dump {d}/options-help-future.bmp"]
+OPTIONS_STEPS += ["%d click 718 468" % (13200 + 300 * k) for k in range(20)]
+OPTIONS_STEPS += ["19500 move 718 300", "20000 move 250 240", "21000 dump {d}/options-help-inflation.bmp", "21200 move 250 268", "21800 dump {d}/options-help-ticket.bmp", "22000 move 250 296", "22500 move 250 242", "23200 dump {d}/options-help-inflation2.bmp"]
+OPTIONS_STEPS += ["%d click 718 468" % (23500 + 200 * k) for k in range(16)] + ["27000 dump {d}/options-rules-end.bmp"]
+OPTIONS_STEPS += ["27500 click 395 155", "28500 dump {d}/options-4.bmp", "29000 click 444 524", "wait setup", "1000 quit"]
 SEASON_STEPS = LATER + ["1500 click 277 109", "wait seasons", "2500 dump {d}/season.bmp", "3000 click 132 182",
                         "4000 dump {d}/season-tile.bmp", "4500 quit"]
 LOBBY_STEPS = LATER + ["1000 click 277 346", "3500 click 612 243", "5500 dump {d}/lobby.bmp", "6000 quit"]
