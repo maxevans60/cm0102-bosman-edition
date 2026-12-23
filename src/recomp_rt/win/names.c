@@ -156,8 +156,21 @@ RT_WRAP(005e6d80, text_box)
             /* Test runs only (RECOMP_TEXT_CUT_LOG=1): a text wider than its box, which the text box cuts. */
             static int cut_log = -1;
             if (cut_log < 0) cut_log = getenv("RECOMP_TEXT_CUT_LOG") != NULL;
+            /* RECOMP_TEXT_BOX_LOG=1: every text box with its width and its box (a table of the slots for the writer of a text). */
+            static int box_log = -1;
+            if (box_log < 0) box_log = getenv("RECOMP_TEXT_BOX_LOG") != NULL;
+            if (box_log) {
+                char esc[600];     /* a byte of 0x80 and over as \xHH: the Turkish letters survive a log that is read as text */
+                size_t k = 0;
+                for (const unsigned char *c = (const unsigned char *)s; *c && k < sizeof esc - 5; c++)
+                    k += (size_t)(*c >= 0x80 ? snprintf(esc + k, 5, "\\x%02x", *c) : (esc[k] = (char)*c, 1));
+                esc[k] = 0;
+                fprintf(stderr, "recomp: text box width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), esc);
+            }
             if (cut_log && w > box)
-                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d: %s\n", w, box, font, x1, x2, s);
+                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), s);
             /* The game pads many texts with spaces, for example "  Edu sent off" on the match screen, so the
              * place leaves out the width of the spaces before and after the text: the width of the text after
              * its first spaces, and of its last spaces alone. Both are parts of the text, so the measures meet
