@@ -1398,6 +1398,12 @@ if(EXISTS "${CM0102_EXE}")
     # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
     # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
+    # A Turkish game plays the same match as an English game (display only): the Basel friendly of prematch.sav with three
+    # seeds, each in English and in Turkish, side by side (about fifteen minutes). The random draws of the match and the
+    # game saved the day after must be equal. Skips (77) without prematch.sav.
+    add_test(NAME turkish_same_match COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/turkish/same_match_run.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" "${CMAKE_BINARY_DIR}/turkish-same-match" 1,2,3)
+    set_tests_properties(turkish_same_match PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000 LABELS "match")
     # The schema file against the game's own load of a save (Bosman Editor slice 1): a 2008 checkpoint of the 0.8.3 OFC
     # work (run-logs/083-ofc/cp-2008.sav and its .shapes, as schema-cp-2008.sav in the test fixtures folder) read
     # through packaging/schema.json, compared with the tables that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP),

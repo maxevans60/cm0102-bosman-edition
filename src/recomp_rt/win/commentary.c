@@ -16,7 +16,10 @@
  * those steps take numbers from the human match, so its result depends on the speed. Since item 155
  * they take numbers from a second stream (match_numbers.c), and the speed, Faster and Fastest too, does not change it. */
 #include "win.h"
+#include "turkish.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 extern const uint32_t rt_site_speed_very_fast;
@@ -94,9 +97,25 @@ RT_WRAP(005fcff0, speed_get)
     o_005fcff0();
 }
 
+/* RECOMP_PROBE_RND=1 (tests only): a line "probe: step n ptr p off o" each time the pointer of the game's random
+ * pool changes at a commentary step. Two games that play the same match write the same lines
+ * (tests/turkish/same_match_run.py). */
+static void probe_random_pool(void)
+{
+    static int on = -1;
+    static uint32_t last, n;
+    if (on < 0) on = getenv("RECOMP_PROBE_RND") != NULL;
+    if (!on) return;
+    uint32_t cur = rd32(g_mem, 0xde1f60u);
+    if (cur == last) return;
+    fprintf(stderr, "probe: step %u ptr %u off %u\n", n++, cur, rd32(g_mem, 0xde1f5cu));
+    last = cur;
+}
+
 /* The commentary step, thiscall (human game record). */
 RT_WRAP(006b55c0, commentary_step)
 {
+    probe_random_pool();
     uint32_t record = injury_pause_before();
     win_game_work();                    /* a match runs: no idle sleep (user32.c, #58) */
     uint8_t speed = match ? g_mem[match + MATCH_SPEED] : 0;
@@ -116,11 +135,14 @@ RT_WRAP(006b55c0, commentary_step)
 /* Shows a commentary line and sets its delay from the speed. */
 RT_WRAP(006d7b00, commentary_line)
 {
+    turkish_event_enter(rt_arg(0));     /* a Turkish game draws our line and decides on the English one */
     if (!in_step || g_mem[match + MATCH_SPEED] != VERY_FAST) {
         o_006d7b00();
+        turkish_event_leave();
         return;
     }
     g_mem[match + MATCH_SPEED] = in_step;
     o_006d7b00();
     g_mem[match + MATCH_SPEED] = VERY_FAST;
+    turkish_event_leave();
 }
