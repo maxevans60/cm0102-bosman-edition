@@ -42,9 +42,13 @@ if menu:
     for r in csv.DictReader(open(menu, encoding="utf-8"), delimiter="\t"):
         first, last = (int(x) for x in r["seasons"].split("-"))
         for season in range(first, last + 1):
-            if not by_id[r["game_id"], season] and r["turkish_long"]:
-                by_id[r["game_id"], season].append((r["turkish_long"], r["turkish_short"] or r["turkish_long"],
-                                                    r["english_name"], "yes"))
+            have = by_id[r["game_id"], season]
+            # A research row whose Turkish is the English text (left untranslated) gives way to the menu row.
+            if have and not all(e[0] == e[2] or e[0] == e[1] == r["english_name"] for e in have):
+                continue
+            if r["turkish_long"] and r["turkish_long"] != r["english_name"]:
+                by_id[r["game_id"], season] = [(r["turkish_long"], r["turkish_short"] or r["turkish_long"],
+                                                r["english_name"], "yes")]
 for file, (a, b, names_tr) in OVERRIDES.items():
     for season in range(a, b + 1):
         by_id[file, season] = [(t, t, None, "yes") for _, t in sorted(names_tr.items())]
