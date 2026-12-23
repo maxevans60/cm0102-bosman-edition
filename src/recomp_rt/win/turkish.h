@@ -48,6 +48,13 @@ int turkish_person_text(uint32_t text);
 /* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */
 const char *turkish_box_text(const char *english);
 
+/* The commentary of a Turkish game (turkish_events.c): the engine decides on the English lines, our line is drawn.
+ * Enter before a call of the commentary 0x6d7b00 or the report 0x6d8d10 with its event record, leave after it. The width
+ * text is the English part for the two width calls that decide (0x6d7d8c, 0x6d7f07), 0 for any other call. */
+void turkish_event_enter(uint32_t event);
+void turkish_event_leave(void);
+uint32_t turkish_event_width_text(uint32_t ret);
+
 /* "Report a bad line" (turkish_report.c). Drawn: a text in game bytes that a Turkish game draws. Reset: the
  * game builds the screen again. Key: saves the report and opens the form. */
 void turkish_report_drawn(const char *text);

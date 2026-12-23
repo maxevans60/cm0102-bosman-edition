@@ -162,33 +162,13 @@ def screens(program, game, user, out, folder):
     return ok
 
 
-def commentary_made(game, user):
-    """1 when the game made events_tur.cfg with our lines in place: every line of data/turkish/events.tsv."""
-    made = next((os.path.join(folder, name) for folder, _, names in os.walk(user) for name in names
-                 if name.lower() == "events_tur.cfg"), None)
-    data = next(n for n in os.listdir(game) if n.lower() == "data")
-    english = next(n for n in os.listdir(os.path.join(game, data)) if n.lower() == "events_eng.cfg")
-    with open(os.path.join(HERE, "..", "..", "data", "turkish", "events.tsv"), encoding="utf-8") as f:
-        wanted = [line.rstrip("\n").split("\t") for line in f if line.strip()]
-    with open(os.path.join(game, data, english), "rb") as f:
-        plain, event, block = {}, -1, -1
-        for line in f.read().decode("latin-1").split("\r\n"):        # as tr_event_line (turkish_text.c) reads it
-            if line.startswith("="):
-                event, block = int((re.match(r"=\s*(\d*)", line).group(1)) or 0), -1
-            elif line.startswith(">"):
-                block += 1
-            elif line[:1] in ("G", "R") and line[1:2] == " ":
-                plain[(event, block, line[0])] = line[2:]
-    # A line that is the same in both languages (a row of "***") shows no change.
-    ours = sum(1 for e, b, k, text in wanted if plain.get((int(e), int(b), k)) != text.encode("cp1252", "replace").decode("latin-1"))
-    if not made:
-        print("no events_tur.cfg")
-        return False
-    with open(made, "rb") as a, open(os.path.join(game, data, english), "rb") as b:
-        a, b = a.read().split(b"\r\n"), b.read().split(b"\r\n")
-    changed = sum(x != y for x, y in zip(a, b))
-    print(f"events_tur.cfg: {changed} lines of {ours} in place")
-    return len(a) == len(b) and changed == ours
+def commentary_made(out):
+    """1 when a Turkish commentary line was drawn from our lines (data/turkish/events.tsv) in the match run: the game
+    logs "turkish events N" at its 1st, 10th, 100th and 1000th line. The engine reads events_eng.cfg as an English game does."""
+    with open(os.path.join(out, "match.txt"), encoding="utf-8", errors="replace") as f:
+        counts = [int(n) for n in re.findall(r"recomp: turkish events (\d+)", f.read())]
+    print(f"Turkish commentary lines: {max(counts, default=0)}+")
+    return 100 in counts
 
 
 # A first start that takes what Game Settings shows, and a start with game.cfg.
@@ -454,7 +434,7 @@ def main(argv):
             k = load.index(smoke_run.SETTINGS_WAIT) + 1
             load[k:k] = ["3000 click 593 160", "5000 click 496 369"]
             ok = play(program, game, user, out, "match", load + match_steps()) and language_of(user) == TURKISH
-            ok = ok and commentary_made(game, user)
+            ok = ok and commentary_made(out)
     for name in sorted(os.listdir(out)):
         if name.endswith(".bmp") and shutil.which("sips"):      # macOS only; elsewhere the .bmp stays
             subprocess.run(["sips", "-s", "format", "png", os.path.join(out, name), "--out",

@@ -6,7 +6,8 @@
  * - change_language 0x66eb40 loads nothing for Turkish (as for English); the lookup 0x66fbb0 gives our text
  *   for an English text, keyed by a hash of the English (tools/turkish/export_batch.py). A text without one
  *   shows in English.
- * - The commentary file is made from the player's events_eng.cfg with our G and R lines in place.
+ * - The commentary reads the player's events_eng.cfg as in an English game: the engine decides on the English lines and
+ *   our line is put in for the draw only (turkish_events.c).
  * - The names stay English: the .lng steps (0x535930, 0x5339a0) take Turkish as English, so a Turkish game
  *   holds the same names and saves as an English one. Turkish spellings show only on the screen
  *   (turkish_names_game.c).
@@ -30,7 +31,6 @@
 #define F_NEW 0x00944cf1u                       /* operator new and delete, cdecl: the caller of the lookup frees */
 #define F_DELETE 0x00944c94u                    /* its strings with delete */
 #define LETTERS 0x00aa2154u                     /* 3 bytes for each character code */
-#define EVENTS_NAME 0x00a15c3cu                 /* "events_eng.cfg", a slot of 16 bytes */
 #define LOOKUP_STRINGS 3u                       /* the result: the key, the field format, the translation, */
 #define LINE_ROOM 4096
 #define NATIONS 0x00ae23a8u                     /* the nation table, records of 290 bytes */
@@ -304,34 +304,3 @@ RT_WRAP(0066fbb0, lookup_translation)
     rt_ret_cdecl(1);
 }
 
-/* events_tur.cfg in the user folder: the player's events_eng.cfg (of the data set in use) with our lines. */
-static int make_events(void)
-{
-    char host[2048];
-    if (!win_existing_file("Data\\events_eng.cfg", host, sizeof host)) return 0;
-    FILE *in = fopen(host, "rb");
-    if (!in) return 0;
-    int fd = win_create_file("Data\\events_tur.cfg");
-    FILE *out = fd < 0 ? NULL : fdopen(fd, "wb");
-    if (!out) { fclose(in); return 0; }
-    char line[LINE_ROOM];
-    struct TurkishLines lines = {-1, -1};
-    while (fgets(line, sizeof line, in)) {
-        const char *text = tr_event_line(&lines, line, turkish_events, turkish_event_count);
-        if (text) fprintf(out, "%c %s\r\n", line[0], text);
-        else fputs(line, out);
-    }
-    fclose(in);
-    return !fclose(out);
-}
-
-/* match_events_read_config: an id above 12 reads the file named at 0xa15c3c, events_eng.cfg. */
-void o_006d9e50(void);
-RT_WRAP(006d9e50, read_events)
-{
-    char name[16];
-    memcpy(name, win_str(EVENTS_NAME), sizeof name);
-    if (turkish_on() && make_events()) memcpy(win_str(EVENTS_NAME), "events_tur.cfg", 15);
-    o_006d9e50();
-    memcpy(win_str(EVENTS_NAME), name, sizeof name);
-}
