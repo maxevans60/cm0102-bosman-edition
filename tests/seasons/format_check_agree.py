@@ -241,7 +241,10 @@ def v3_runs(cols, raw, nation_rows, control, with_db):
     U = lambda *a, **k: user_row(cols, *a, **k)  # noqa: E731
     cup = U("u-cup", Y, "Scotland", "user_highland_cup", "cup", "na", "Highland Cup", form="K 16")
     res = U("u-res", Y, "Scotland", "user_reserve", "5", "16", "Reserve League", form="m=2")
-    runs = [("v3-good", "u-cup", [cup], "good", Y, False), ("v3-good", "u-res", [res], "good", Y, False),
+    runs = [("v3-good", "u-cup", [cup], "good", Y, False),
+            # nations whose nation rules row has a comp_file of its own (spain_rules, usa_rules)
+            ("v3-good", "u-cup", [dict(cup, nation="Spain")], "good", Y, False),
+            ("v3-good", "u-res", [dict(res, nation="United States", tier="9")], "good", Y, False), ("v3-good", "u-res", [res], "good", Y, False),
             ("v3-good", "u-res", [dict(res, clubs="21")], "good", Y, False),
             ("v3-good", "u-res", [dict(res, clubs="not_held")], "good", Y, False),
             ("v3-good", "u-res", [res, U("u-2", Y + 1, "Scotland", "user_reserve", "6", "16", "Reserve League"),
@@ -450,6 +453,7 @@ def main(argv):
             # Version 3: both give the same faults at the same lines, and a planted single row (line 3) gets its code
             # at its own line.
             ok = ok and cpairs == ppairs and (want != "bad" or len(cells) > 1 or (3, need) in cpairs)
+            ok = ok and (want != "good" or (cc == [] and pc == []))
         elif want == "good":
             ok = ok and cc == [] and pc == []
         bad += not ok

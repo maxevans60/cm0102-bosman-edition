@@ -1016,7 +1016,8 @@ int season_rules_nation_top_tier(const char *nation, int from, int to)
     int top = -1, rules = 0;
     for (int i = 0; nation && i < nbase; i++) {
         const SeasonRule *b = &base[i];
-        if (!strcmp(b->comp_file, "na") && !strcmp(b->comp, "nation rules") && !strcmp(b->nation, nation)) rules = 1;
+        /* a nation rules row, whatever its comp_file (spain_rules, usa_rules and five more have their own) */
+        if (!strcmp(b->comp, "nation rules") && !strcmp(b->nation, nation)) rules = 1;
         if (b->tier < 0 || strcmp(b->nation, nation) || !strcmp(b->comp_file, "na") || !strcmp(b->comp_file, "new"))
             continue;
         if (top < 0) top = 0;

@@ -897,7 +897,7 @@ def nation_top_tier(table, nation, first, last):
     of the nation."""
     rows = [r for r in table.rows if r["nation"] == nation and isinstance(r["tier"], int) and
             r["comp_file"] not in ("na", "new")]
-    rules = any(r["nation"] == nation and r["comp_file"] == "na" and r["comp"] == "nation rules" for r in table.rows)
+    rules = any(r["nation"] == nation and r["comp"] == "nation rules" for r in table.rows)     # any comp_file
     if not rows or not rules:      # a confederation (UEFA, CONCACAF) has numbered competitions but no nation rules
         return -1
     top = 0
