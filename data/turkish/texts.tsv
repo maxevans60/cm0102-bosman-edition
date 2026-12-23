@@ -364,13 +364,13 @@ Champions League, UEFA Cup, Intertoto Cup	Şampiyonlar Ligi, UEFA Kupası, Inter
 Champions Trophy	Süper Kupa	0	todo:510
 Championship	İngiltere Championship	0	menu:45
 Change	Değiştir	0	bosman:383
-Changes save at once to settings.txt	Değişiklikler hemen settings.txt dosyasına kaydedilir	0	ig:193
+Changes save at once to settings.txt	Değişiklikler anında settings.txt'ye yazılır	0	ig:193
 Changing rules	Değişen kurallar	0	bosman:862
 Changing rules: Off	Değişen kurallar: Kapalı	0	ig:208
 Changing rules: On	Değişen kurallar: Açık	0	ig:207
 Charity Cup	Yardım Kupası	0	todo:707
 Charity Shield	Süper Kupa	0	todo:601
-Check for updates	Güncellemeleri denetle	0	bosman:1086
+Check for updates	Güncelleme denetle	0	bosman:1086
 Checking the download	İndirme denetleniyor	0	ig:572
 Checks the lobby and the relay	Lobiyi ve aktarma sunucusunu sınar	0	ig:162
 Chennai League	Chennai Ligi	0	todo:935
@@ -392,7 +392,7 @@ Choose Season: %d/%02d\n%s	Sezon Seç: %d/%02d\n%s	0	ig:206
 Choose it in Game Options, Display mode, then start the game again.	Oyun Seçenekleri, Görüntü modu bölümünden seçin, sonra oyunu yeniden başlatın.	0	bosman:1117
 Choose the folder for saved games	Kayıtlı oyunlar için klasörü seçin	0	bosman:417
 Classic	Klasik	0	bosman:381
-Clean sheets	Gol yenmeyen maçlar	0	bosman:1075
+Clean sheets	Gol yemeyen maç	0	bosman:1075
 Clear	Temizle	0	bosman:1166
 Clear squad	Kadroyu temizle	0	ig:461
 Click a place to pick\na player, drag to swap	Yere tıklayıp oyuncu seçin,\nsürükleyip yer değiştirin	0	ig:153
@@ -721,7 +721,7 @@ Football at the Summer Olympics	Olimpiyat Oyunları Futbol Turnuvası	0	menu:107
 For a club of another nation, a human manager gets the higher of his score and his score as a manager of that nation. Not for national teams or the sack test.	Başka bir ülkenin kulübü için insan teknik direktör, kendi değeri ile o ülkenin teknik direktörü olarak sahip olacağı değerden yüksek olanı alır. Milli takımlar ve görevden alma testi için geçerli değildir.	0	bosman:950
 For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start.	Kayıtlar, taktikler, antrenman ve veritabanları için. Boş: yeni bir kurulum Belgeler klasörünü kullanır. Bir sonraki açılışta geçerli olur.	0	bosman:1004
 For your next new game. A game keeps its rules from start to end.	Bir sonraki yeni oyununuz için geçerlidir. Bir oyun, kurallarını baştan sona korur.	0	bosman:403
-Foreign colours	Yabancı oyuncu renkleri	0	bosman:1026
+Foreign colours	Yabancı renkleri	0	bosman:1026
 Fourth Division  A	4. Lig A	0	todo:957
 Fourth Division  B	4. Lig B	0	todo:959
 Fourth Division  C	4. Lig C	0	todo:961
@@ -1282,7 +1282,7 @@ Nov	Kas	0	ig:400
 November 2007	Kasım 2007	0	ig:217
 November 2020	Kasım 2020	0	ig:251
 Now: %s. Each player: positions, condition, rating here, place now.	Şu an: %s. Her oyuncu için: mevkiler, kondisyon, bu mevkideki not, şimdiki yeri.	0	ig:484
-Numbers 1 to 99	1-99 arası numaralar	0	bosman:1037
+Numbers 1 to 99	1-99 numaralar	0	bosman:1037
 OBOS-ligaen	Norveç 1. Ligi	0	menu:173
 OFC Champions Cup	OFC Şampiyonlar Kupası	0	todo:526
 OFC Champions League	OFC Şampiyonlar Ligi	0	menu:174
@@ -1309,7 +1309,7 @@ October 2022	Ekim 2022	0	ig:255
 October 2023	Ekim 2023	0	ig:257
 October 2024	Ekim 2024	0	ig:258
 October 2026	Ekim 2026	0	ig:261
-Off	Kapalı	0	bosman:368
+Off	Yok	0	bosman:368
 Off The Ball	Topsuz Oyun	0	gap:r34
 Off mutes the game. With it on, the game's own Sound setting still applies. Applies at the next start.	Kapalı olunca oyunun sesi kesilir. Açıkken oyunun kendi Ses ayarı yine geçerlidir. Bir sonraki açılışta geçerli olur.	0	bosman:1006
 Off: LAN games only	Kapalı: yalnızca LAN oyunları	0	bosman:378
@@ -1536,7 +1536,7 @@ Save the game to keep it.	Korumak için oyunu kaydedin.	0	ig:558
 Saved teams	Kayıtlı takımlar	0	bosman:1090
 Saved teams of this club:	Bu kulübün kayıtlı takımları:	0	ig:474
 Saved teams of this club:%s	Bu kulübün kayıtlı takımları:%s	0	prefix:ig:474
-Saves, tactics, training, databases	Kayıtlar, taktikler, antrenman, veritabanları	0	ig2:2
+Saves, tactics, training, databases	Kayıt, taktik, idman, veritabanı	0	ig2:2
 Scotland	İskoçya	0	nat:28
 Scottish	İskoç	0	todo:294
 Scottish Challenge Cup	İskoçya Challenge Kupası	0	menu:202
@@ -1720,7 +1720,7 @@ Star style	Yıldız stili	0	bosman:1041
 Start	Başla	0	ig:326
 Start %d/%02d	Başlat %d/%02d	0	ig:325
 Start New Game	Yeni Oyun Başlat	0	gap:r10
-Starts July %d	Başlangıç: Temmuz %d	0	ig:306
+Starts July %d	Başlar: Temmuz %d	0	ig:306
 Stats	İstatistikler	0	ig:514
 Stopping the download	İndirme durduruluyor	0	ig:571
 Strength	Güç	0	gap:r41
@@ -2449,7 +2449,7 @@ When a profile opens next	Profil bir sonraki açılışta	0	bosman:373
 When a table opens next	Bir tablo yeniden açıldığında	0	bosman:374
 When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.	Yaşlı bir oyuncu emekli olduğunda, oyunun ürettiği yeni oyuncunun yerini gerçek bir oyuncu alır. Bu oyuncu gerçek ilk kulübüne katılır. O kulüpte 50 oyuncu varsa kendi ülkesindeki bir kulübe gider.	0	bosman:940
 When the match screen\nopens next	Maç ekranı\nyeniden açıldığında	0	ig:132
-When the tactics or match screen opens next	Taktik ya da maç ekranı bir sonraki açıldığında	0	ig2:1
+When the tactics or match screen opens next	Taktik veya maç ekranı sonraki açılışta	0	ig2:1
 When the tactics or\nmatch screen opens next	Taktik ya da maç ekranı\nyeniden açıldığında	0	ig:128
 When you offer a contract, you can offer the Scout role to any member of staff but a physio.	Sözleşme teklif ederken, fizyoterapist dışındaki her personele scout görevini önerebilirsiniz.	0	bosman:904
 While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.	Siz tatildeyken, kiralık listenizdeki bir oyuncu için gelen kiralama isteği diğer tatil ayarları ne olursa olsun kabul edilir.	0	bosman:979
