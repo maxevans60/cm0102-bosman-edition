@@ -114,6 +114,12 @@ COMPARE = [x for x in compare_run.TOUR[:compare_run.TOUR.index("2000 dump {d}/5-
            if "4b-best-xi" not in x] + ["3000 quit"]
 
 
+# The Training screen of Arsenal: the General tab (positions of the players in a column of 81 px) and the Fitness tab.
+TRAINING = ["2500 click 45 165", "4000 click 150 156", "wait screen:0x454900", "1500 click 307 527", "wait screen:0x8b5a10",
+            "2000 click 445 97", "2500 dump {d}/training-general.bmp", "3000 click 580 97", "4000 dump {d}/training-fitness.bmp",
+            "4500 quit"]
+
+
 def screens(program, game, user, out, folder):
     log = {"RECOMP_TURKISH_DRAWLOG": "1"}
     ok = True
@@ -121,6 +127,7 @@ def screens(program, game, user, out, folder):
         ok = play(program, game, user, out, name, steps, log) and ok
     shutil.copyfile(os.path.join(folder, "start.sav"), os.path.join(user, "start.sav"))
     ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
+    ok = play(program, game, user, out, "training", LATER + LOAD[:-1] + ["wait first-news"] + TRAINING, log) and ok
     ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok
     return ok
 
