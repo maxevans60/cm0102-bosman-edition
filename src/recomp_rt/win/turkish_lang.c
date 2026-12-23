@@ -14,6 +14,7 @@
 #include "win.h"
 #include "../host.h"
 #include "turkish.h"
+#include "turkish_screen.h"
 #include "turkish_data.h"
 #include "turkish_text.h"
 
@@ -272,6 +273,9 @@ static int by_key(const void *key, const void *row)
     return a < b ? -1 : a > b;
 }
 
+static unsigned lookup_hits;
+unsigned turkish_lookup_hits(void) { return lookup_hits; }
+
 /* lookup_translation (result, English, index or 0): 1 and the result filled, or 0. The one caller is the
  * format call 0x66f4e0, at 0x66f570, with index 0. */
 void o_0066fbb0(void);
@@ -295,6 +299,8 @@ RT_WRAP(0066fbb0, lookup_translation)
     set_string(result + 8, text);
     for (uint32_t i = 0; i < TR_FIELDS; i++)
         wr32(g_mem, result + 4 * (LOOKUP_STRINGS + i), (uint32_t)numbers[i]);
+    lookup_hits++;
+    tr_own_note(rd32(g_mem, result + 8), text);          /* the text, as the game holds it: drawn through 0x5e5060 */
     rt_ret_cdecl(1);
 }
 

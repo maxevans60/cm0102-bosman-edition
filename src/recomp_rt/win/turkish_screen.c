@@ -242,3 +242,30 @@ int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out
     out[lead + n + tail] = 0;
     return 1;
 }
+
+#define OWN_ROWS 128
+#define OWN_ROOM 1024
+static struct { unsigned addr; size_t length; char text[OWN_ROOM]; } own[OWN_ROWS];
+static unsigned own_next;
+
+void tr_own_note(unsigned addr, const char *text)
+{
+    size_t length = strlen(text);
+    if (!addr || length >= OWN_ROOM) return;
+    unsigned at = own_next % OWN_ROWS;
+    for (unsigned i = 0; i < OWN_ROWS; i++)
+        if (own[i].addr == addr) { at = i; break; }          /* the same place again: the new text replaces it */
+    if (at == own_next % OWN_ROWS) own_next++;
+    own[at].addr = addr;
+    own[at].length = length;
+    memcpy(own[at].text, text, length + 1);
+}
+
+int tr_own_has(unsigned addr, const char *current)
+{
+    for (unsigned i = 0; i < OWN_ROWS; i++) {
+        if (!own[i].addr || addr < own[i].addr || addr > own[i].addr + own[i].length) continue;
+        if (!strcmp(current, own[i].text + (addr - own[i].addr))) return 1;
+    }
+    return 0;
+}

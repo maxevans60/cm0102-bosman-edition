@@ -43,4 +43,12 @@ void tr_screen_context(unsigned addr);
  * known text in its Turkish too, never an ambiguous one. */
 int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person);
 
+/* The Turkish texts that the game holds in its memory and may draw or measure again (a text of the language
+ * lookup, the Turkish text of a text box or width call): the lookup steps must not take such a text for an
+ * English one ("On" is Turkish for 10 in text.tsv and an English key of texts.tsv). A text is noted with the
+ * address of its first byte; tr_own_has says yes for that address or a later one inside it (a wrapped piece)
+ * while the text at the address (current) still ends as the noted text does. 128 texts are kept. */
+void tr_own_note(unsigned addr, const char *text);
+int tr_own_has(unsigned addr, const char *current);
+
 #endif

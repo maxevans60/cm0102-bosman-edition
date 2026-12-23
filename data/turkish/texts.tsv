@@ -78,7 +78,7 @@ A rule option of a new game. Each game keeps the value it started with.	Yeni oyu
 A saved player	Kayıtlı bir oyuncu	0	ig:466
 A star beside the three best players of a squad list, by the best XI rating from the attributes that your manager can see. It changes no game decision.	Kadro listesinde, teknik direktörünüzün görebildiği özelliklerden hesaplanan en iyi 11 notuna göre en iyi üç oyuncunun yanına yıldız koyar. Hiçbir oyun kararını değiştirmez.	0	bosman:1040
 A-League	A Ligi	0	todo:424
-A-League Men	Avustralya A-Ligi	0	menu:5
+A-League Men	Avustralya A-League	0	menu:5
 AFC Asian Cup	Asya Kupası	0	menu:6
 AFC Champions League	AFC Şampiyonlar Ligi	0	menu:7
 AFC Champions League Elite	AFC Şampiyonlar Ligi Elit	0	menu:8
@@ -183,6 +183,7 @@ Assistant drop-down and\nTactics menu	Yardımcı açılır listesi ve\nTaktik me
 Assists	Asistler	0	ig:510
 Asterisk	Yıldız işareti	0	bosman:367
 Asterisk marks your own three best players with a white * after the name, as the original marks other clubs, and computer clubs show no star. Needs Star players on.	Yıldız işareti, orijinal oyunun diğer kulüplerde yaptığı gibi, kendi en iyi üç oyuncunuzun adından sonra beyaz bir * koyar. Bilgisayar kulüplerinde yıldız görünmez. Yıldız oyuncular ayarı açık olmalıdır.	0	bosman:1042
+Asterisk: no star on computer clubs. When a squad opens next	Yıldız işareti: bilgisayar kulüplerinde yıldız yok. Kadro bir sonraki açıldığında	0	ig2:4
 Asterisk: no star on computer\nclubs. When a squad opens next	İşaret: bilgisayar kulübünde\nyıldız yok. Kadro açılınca	0	ig:140
 Att	Hüc	0	ig:411
 Attach this file to your forum post or GitHub issue.	Bu dosyayı forum mesajınıza ya da GitHub kaydınıza ekleyin.	0	bosman:1188
@@ -227,7 +228,7 @@ Belgian Cup	Belçika Kupası	0	todo:820
 Belgian Division 1	Belçika Nationale 1	0	menu:14
 Belgian First Amateur Division	Belçika 1. Amatör Ligi	0	menu:15
 Belgian First Division	Belçika 1. Lig	0	todo:383
-Belgian First Division A	Jupiler Pro League	0	menu:16
+Belgian First Division A	Belçika 1. Ligi	0	menu:16
 Belgian First Division B	Belçika 1. Lig B	0	menu:17
 Belgian Fourth Division  A	Belçika 4. Lig A	0	todo:956
 Belgian Fourth Division  B	Belçika 4. Lig B	0	todo:958
@@ -235,7 +236,7 @@ Belgian Fourth Division  C	Belçika 4. Lig C	0	todo:960
 Belgian Fourth Division  D	Belçika 4. Lig D	0	todo:962
 Belgian League Cup	Belçika Lig Kupası	0	todo:821
 Belgian National Division 1	Belçika Nationale 1	0	menu:18
-Belgian Pro League	Jupiler Pro League	0	menu:19
+Belgian Pro League	Belçika 1. Ligi	0	menu:19
 Belgian Second Division	Belçika 2. Lig	0	todo:385
 Belgian Super Cup	Belçika Süper Kupası	0	todo:819
 Belgian Third Division	Belçika 3. Lig	0	todo:523
@@ -245,6 +246,7 @@ Belgium	Belçika	0	nat:4
 Belizean	Belizeli	0	todo:38
 Beninian	Beninli	0	todo:40
 Bermudan	Bermudalı	0	todo:42
+Beside the best three of a squad list	Kadro listesinde en iyi üç oyuncunun yanında	0	ig2:3
 Beside the best three\nof a squad list	Kadro listesinin en iyi\nüç oyuncusunun yanında	0	ig:139
 Best XI	En İyi 11	0	ig:504
 Best XI counts injured\nplayers as fit	En İyi 11 sakat oyuncuları\nhazır sayar	0	ig:149
@@ -256,6 +258,7 @@ Blaxnit Cup	Blaxnit Kupası	0	todo:800
 Bolivia	Bolivya	0	todo:45
 Bolivian	Bolivyalı	0	todo:46
 Born	Doğum	1	gap:1
+Bosman %s Version	Bosman %s Sürümü	0	ig2:13
 Bosman Edition %s is out	Bosman Edition %s sürümü çıktı	0	bosman:1184
 Bosman Edition Options	Bosman Edition Seçenekleri	0	bosman:409
 Bosman Edition database, data from CM 02/03	Bosman Edition veritabanı, CM 02/03 verileri	0	ig:280
@@ -349,6 +352,7 @@ Central State C'ship	Merkez Eyalet Şamp.	0	todo:474
 Chad	Çad	1	todo:77
 Chadian	Çadlı	0	todo:78
 Challenge Cup	Challenge Kupası	0	todo:515
+Challenger Pro League	Belçika 2. Ligi	0	menu:43
 Championnat National	National	0	menu:44
 Champions Cup	Şampiyon Kulüpler Kupası	0	todo:813
 Champions League with two group stages, UEFA Cup, Intertoto Cup	İki grup aşamalı Şampiyonlar Ligi, UEFA Kupası, Intertoto Kupası	0	bosman:839
@@ -358,6 +362,7 @@ Champions League, Europa League, Conference League, each with a 36-club league p
 Champions League, UEFA Cup with groups, Intertoto Cup	Şampiyonlar Ligi, gruplu UEFA Kupası, Intertoto Kupası	0	bosman:841
 Champions League, UEFA Cup, Intertoto Cup	Şampiyonlar Ligi, UEFA Kupası, Intertoto Kupası	0	bosman:840
 Champions Trophy	Süper Kupa	0	todo:510
+Championship	İngiltere Championship	0	menu:45
 Change	Değiştir	0	bosman:383
 Changes save at once to settings.txt	Değişiklikler hemen settings.txt dosyasına kaydedilir	0	ig:193
 Changing rules	Değişen kurallar	0	bosman:862
@@ -489,6 +494,7 @@ Cuba	Küba	1	todo:94
 Cuban	Kübalı	0	todo:95
 Cup Winners Cup	Kupa Galipleri Kupası	0	todo:815
 Cup Winners' Cup	Kupa Galipleri Kupası	0	todo:459
+Current and potential on the player profile	Oyuncu profilinde mevcut ve potansiyel	0	ig2:9
 Current and potential\non the player profile	Mevcut ve potansiyel\noyuncu profilinde	0	ig:147
 Current: 	Mevcut: 	0	ig:490
 Current: %s	Mevcut: %s	0	prefix:ig:490
@@ -574,7 +580,7 @@ Dutch First Division	Hollanda 1. Lig	0	todo:416
 Dutch Premier Division	Hollanda Eredivisie	0	todo:415
 Dutch Super Cup	Hollanda Süper Kupası	0	todo:516
 E Germany	D. Almanya	0	todo:107
-EFL Championship	Championship	0	menu:75
+EFL Championship	İngiltere Championship	0	menu:75
 EFL Cup	İngiltere Lig Kupası	0	menu:76
 EFL League One	League One	0	menu:77
 EFL League Two	League Two	0	menu:78
@@ -633,6 +639,7 @@ European Football Championship	Avrupa Futbol Şampiyonası	0	todo:984
 European Super Cup	UEFA Süper Kupası	0	todo:817
 Every J1 and J2 club enters the Emperor's Cup in round 2 again.	Tüm J1 ve J2 kulüpleri İmparator Kupası'na yeniden 2. turda katılıyor.	0	bosman:589
 Exit	Çıkış	0	gap:s6
+Exit Game	Oyundan Çık	0	ig2:11
 Exit the network game	Ağ oyunundan çık	0	ig:388
 Extras	Ekstralar	0	ig:209
 FA Charity Shield	Charity Shield	0	menu:85
@@ -704,7 +711,8 @@ First XI	İlk 11	0	ig:479
 First-season ticket money	İlk sezon bilet geliri	0	bosman:966
 Fixtures	Fikstür	0	ig:516
 Flair	Fantezi	0	gap:r27
-Football League Championship	Championship	0	menu:101
+Football League	Yunanistan Football League	0	menu:284
+Football League Championship	İngiltere Championship	0	menu:101
 Football League Cup	İngiltere Lig Kupası	0	menu:102
 Football League One	League One	0	menu:103
 Football League Two	League Two	0	menu:105
@@ -766,6 +774,7 @@ Ghana	Gana	0	todo:138
 Ghanaian	Ganalı	0	todo:139
 Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.	İnsan teknik direktörlere özelliklerini gösteren bir Profil sekmesi, kulüp başkanlarına da görüşlerini gösteren bir profil ekler.	0	bosman:1083
 Goal difference	Averaj	0	bosman:1069
+Goalkeeper statistics / Counts from now on	Kaleci istatistikleri / Bundan sonra sayar	0	ig2:8
 Goalkeeper statistics\nCounts from now on	Kaleci istatistikleri\nBundan sonra sayılır	0	ig:145
 Goalkeeping	Kalecilik	0	ig:433
 Goals	Goller	0	ig:509
@@ -843,6 +852,8 @@ Human managers online	Çevrimiçi insan teknik direktörler	0	bosman:390
 Hungarian	Macar	0	todo:159
 Hungary	Macaristan	0	todo:158
 I liga	Polonya 1. Ligi	0	menu:111
+IFA Championship	Kuzey İrlanda Championship	0	menu:112
+IFA Premiership	Kuzey İrlanda Premiership	0	menu:114
 II liga	Polonya 2. Ligi	0	menu:115
 Iceland	İzlanda	0	todo:160
 Icelandic	İzlandalı	0	todo:161
@@ -909,7 +920,7 @@ Irish Group D	İrlanda D Grubu	0	todo:557
 Irish Group E	İrlanda E Grubu	0	todo:558
 Irish League Cup	İrlanda Lig Kupası	0	todo:541
 Irish League First Division	Kuzey İrlanda 1. Ligi	0	menu:116
-Irish League Premier Division	Kuzey İrlanda Premier Ligi	0	menu:117
+Irish League Premier Division	Kuzey İrlanda Premiership	0	menu:117
 Irish Leinster Senior Cup	İrlanda Leinster Kupası	0	todo:783
 Irish Leinster Senior League Division One	İrlanda Leinster 1. Lig	0	todo:779
 Irish Leinster Senior League Premier	İrlanda Leinster Büyükler Ligi	0	todo:546
@@ -918,7 +929,7 @@ Irish Munster Senior League	İrlanda Munster Büyükler Ligi	0	todo:552
 Irish North-South Cup	İrlanda Kuzey-Güney Kupası	0	todo:797
 Irish P.J. Casey Cup	İrlanda P.J. Casey Kupası	0	todo:793
 Irish Premier Division	İrlanda Premier Ligi	0	todo:539
-Irish Premier League	Kuzey İrlanda Premier Ligi	0	menu:118
+Irish Premier League	Kuzey İrlanda Premiership	0	menu:118
 Irish Presidents Cup	İrlanda Başkanlar Kupası	0	todo:639
 Irish Senior Challenge Cup	İrlanda Büyükler Kupası	0	todo:543
 Irish Shield	İrlanda Kalkanı	0	todo:787
@@ -982,6 +993,9 @@ Jumping	Zıplama	0	gap:r31
 Jun	Haz	1	ig:395
 June 2010	Haziran 2010	0	ig:225
 Junior Shield	Gençler Kalkanı	0	todo:891
+K League	Güney Kore Ligi	0	menu:129
+K League 1	Güney Kore K-Lig	0	menu:130
+K League Classic	Güney Kore K-Lig	0	menu:131
 K League Super Cup	K League Süper Kupası	0	menu:132
 KNVB Cup	Hollanda Kupası	0	menu:133
 KO Play-offs	Eleme Play-off	0	bosman:359
@@ -1079,7 +1093,7 @@ Macedonian	Makedon	0	todo:124
 Madagascan	Madagaskarlı	0	todo:208
 Madagascar	Madagaskar	0	todo:207
 Major League	MLS	0	todo:422
-Major League Soccer	Major League Soccer (MLS)	0	menu:160
+Major League Soccer	MLS	0	menu:160
 Malawi	Malavi	0	todo:209
 Malawian	Malavili	0	todo:210
 Malaysia	Malezya	0	todo:211
@@ -1152,9 +1166,10 @@ Mumbai Lower Division	Mumbai Alt Ligi	0	todo:927
 Munster Senior Cup	Munster Kupası	0	todo:782
 Munster Senior League	Munster Büyükler Ligi	0	todo:553
 N.Ireland	K.İrlanda	0	todo:236
+NIFL Championship	Kuzey İrlanda Championship	0	menu:162
 NIFL Charity Shield	K. İrlanda Charity Shield	0	menu:164
 NIFL Cup	Kuzey İrlanda Lig Kupası	0	menu:165
-NIFL Premiership	Kuzey İrlanda Premier Ligi	0	menu:166
+NIFL Premiership	Kuzey İrlanda Premiership	0	menu:166
 NO NATION	ÜLKE YOK	0	bosman:873
 NSW Super League	NSW Süper Ligi	0	todo:603
 NSW Winter League	NSW Kış Ligi	0	todo:771
@@ -1168,6 +1183,7 @@ National Division	Ulusal Lig	0	todo:857
 National Division 1	Belçika Nationale 1	0	menu:170
 National First Division	Serie A	0	todo:463
 National Football League	Ulusal Futbol Ligi	0	todo:893
+National League	İngiltere Ulusal Lig	0	menu:171
 National Second Division	Serie B	0	todo:482
 National Soccer League	Ulusal Futbol Ligi	0	todo:585
 National Third Division	Serie C	0	todo:484
@@ -1187,6 +1203,7 @@ New South Wales Super League	Yeni Güney Galler Süper Ligi	0	todo:602
 New Zealand	Yeni Zelanda	0	todo:245
 New manager	Yeni teknik direktör	0	bosman:392
 News from then on	O andan sonraki haberler	0	bosman:376
+Next	Sonraki	0	ig2:12
 Next Unread	Sonraki Okunmamış	0	gap:r2
 Next folder	Sonraki klasör	0	bosman:859
 Next start. Classic\nsuits this screen	Sonraki açılışta. Klasik\nbu ekrana uyar	0	ig:161
@@ -1328,6 +1345,7 @@ P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
 Pace	Hız	1	gap:r35
 Page	Sayfa	1	bosman:369
 Page adds a button to the profile for a second page with the attributes that the original hides. Column shows them in a fourth column, with a button for the personality ones.	Sayfa, orijinal oyunun gizlediği özellikler için profile ikinci bir sayfa düğmesi ekler. Sütun bunları dördüncü bir sütunda gösterir, kişilik özellikleri için de bir düğme ekler.	0	bosman:1074
+Page: own button / Column: a fourth column	Sayfa: ayrı düğme / Sütun: dördüncü sütun	0	ig2:7
 Page: own button\nColumn: a fourth column	Sayfa: ayrı düğme\nSütun: dördüncü sütun	0	ig:144
 Pakistani	Pakistanlı	0	todo:258
 Palestine	Filistin	0	todo:259
@@ -1415,6 +1433,8 @@ Pressure	Baskı	0	ig:448
 Prima Divisione girone A	Prima Divisione A Grubu	0	menu:185
 Prima Divisione girone B	Prima Divisione B Grubu	0	menu:186
 Prime League	Prime Lig	0	todo:871
+Primera División RFEF	İspanya 3. Ligi	0	menu:189
+Primera Federación	İspanya 3. Ligi	0	menu:190
 Primera Nacional	Arjantin Primera Nacional	0	menu:191
 Print	Yazdır	0	ig:517
 Printout	Çıktı	0	ig:507
@@ -1459,6 +1479,7 @@ Report a problem	Sorun bildir	0	bosman:415
 Republic of Congo	Kongo Cumhuriyeti	0	todo:281
 Republic of Ireland	İrlanda Cumhuriyeti	0	nat:18
 Reserve	A2 Ligi	0	todo:495
+Restart Game	Oyunu Yeniden Başlat	0	ig2:10
 Restore Last Saved Game	Son Kayıtlı Oyunu Yükle	0	gap:14
 Restore Saved Game	Kayıtlı Oyunu Yükle	0	gap:r13
 Retirements	Emeklilikler	0	bosman:925
@@ -1515,6 +1536,7 @@ Save the game to keep it.	Korumak için oyunu kaydedin.	0	ig:558
 Saved teams	Kayıtlı takımlar	0	bosman:1090
 Saved teams of this club:	Bu kulübün kayıtlı takımları:	0	ig:474
 Saved teams of this club:%s	Bu kulübün kayıtlı takımları:%s	0	prefix:ig:474
+Saves, tactics, training, databases	Kayıtlar, taktikler, antrenman, veritabanları	0	ig2:2
 Scotland	İskoçya	0	nat:28
 Scottish	İskoç	0	todo:294
 Scottish Challenge Cup	İskoçya Challenge Kupası	0	menu:202
@@ -1523,8 +1545,8 @@ Scottish Cup	İskoçya Kupası	0	todo:847
 Scottish First Division	İskoçya 1. Lig	0	todo:426
 Scottish League Challenge Cup	İskoçya Challenge Kupası	0	todo:514
 Scottish League Cup	İskoçya Lig Kupası	0	todo:848
-Scottish League One	İskoçya League One	0	menu:204
-Scottish League Two	İskoçya League Two	0	menu:205
+Scottish League One	İskoçya 1. Lig	0	menu:204
+Scottish League Two	İskoçya 2. Lig	0	menu:205
 Scottish Premier Division	İskoçya Premier Ligi	0	todo:425
 Scottish Premier League	İskoçya Premier Ligi	0	menu:206
 Scottish Premiership	İskoçya Premiership	0	menu:207
@@ -1676,7 +1698,9 @@ Speed	Hız	1	ig:406
 Sportsmanship	Sportmenlik	0	ig:450
 Squad	Kadro	0	ig:513
 Squad columns	Kadro sütunları	0	bosman:1071
+Squad list and Best XI names	Kadro listesi ve En İyi 11 adları	0	ig2:6
 Squad list and\nBest XI names	Kadro listesi ve\nEn İyi 11 isimleri	0	ig:142
+Squad numbers from now on / New games keep database numbers	Bundan sonra forma numaraları / Yeni oyunlar veritabanı numaralarını korur	0	ig2:5
 Squad numbers from now on\nNew games keep database numbers	Forma numaraları bundan sonra\nYeni oyunlarda veritabanı numaraları kalır	0	ig:141
 Squads	Kadrolar	0	bosman:412
 Sri Lankan	Sri Lankalı	0	todo:312
@@ -2206,7 +2230,6 @@ The game cannot write to that folder. The folder did not change.	Oyun bu klasör
 The game could not write its competition formats into the saved game. Do not use 	Oyun, turnuva formatlarını kayıtlı oyuna yazamadı. Bu kaydı kullanmayın. 	0	ig:531
 The game could not write its competition formats into the saved game. Do not use this save: it would load with the formats of the rules table. Save the game again, perhaps under another name.	Oyun, turnuva formatlarını kayıtlı oyuna yazamadı. Bu kaydı kullanmayın. bu kaydı kullanmayın: kural tablosundaki formatlarla yüklenir. Oyunu yeniden kaydedin, gerekirse başka bir adla.	0	join:season.c
 The game could not write its list of real new players into the saved game. Do not 	Oyun, gerçek yeni oyuncular listesini kayıtlı oyuna yazamadı. Bu kaydı kullanmayın. 	0	ig:534
-The game could not write its list of real new players into the saved game. Do not use this save: players could join a second time. Save the game again, perhaps under another name.	Oyun, gerçek yeni oyuncular listesini kayıtlı oyuna yazamadı. Bu kaydı kullanmayın. Aynı oyuncular ikinci kez oyuna girebilir. Oyunu yeniden kaydedin, gerekirse başka bir adla.	0	join:season.c
 The game could not write its rule options into the saved game. Do not use this save: 	Oyun, kural seçeneklerini kayıtlı oyuna yazamadı. Bu kaydı kullanmayın: 	0	ig:536
 The game could not write its rule options into the saved game. Do not use this save: it would load with every rule option off. Save the game again, perhaps under another name.	Oyun, kural seçeneklerini kayıtlı oyuna yazamadı. Bu kaydı kullanmayın: Kayıt tüm kural seçenekleri kapalı olarak yüklenir. Oyunu yeniden kaydedin, gerekirse başka bir adla.	0	join:season.c
 The game could not write its season (%u/%02u) into the saved game. Do not use 	Oyun, sezonunu (%u/%02u) kayıtlı oyuna yazamadı. Bu kaydı 	0	ig:539
@@ -2299,7 +2322,6 @@ This save is incomplete. Load an earlier save.	Bu kayıt eksik. Daha önceki bir
 This saved game cannot be loaded. Its competition formats are damaged, or they do 	Bu kayıtlı oyun yüklenemiyor. Turnuva formatları bozuk ya da 	0	ig:551
 This saved game cannot be loaded. Its competition formats are damaged, or they do not fit the rules table of this version of the Bosman Edition.	Bu kayıtlı oyun yüklenemiyor. Turnuva formatları bozuk ya da Bosman Edition'ın bu sürümünün kural tablosuna uymuyor.	0	join:season.c
 This saved game cannot be loaded. Its list of real new players is damaged, or it 	Bu kayıtlı oyun yüklenemiyor. Gerçek yeni oyuncu listesi bozuk ya da kayıt 	0	ig:548
-This saved game cannot be loaded. Its list of real new players is damaged, or it comes from a newer version of the Bosman Edition.	Bu kayıtlı oyun yüklenemiyor. Gerçek yeni oyuncu listesi bozuk ya da kayıt Bosman Edition'ın daha yeni bir sürümünden geliyor.	0	join:season.c
 This saved game cannot be loaded. Its rule options are damaged, or it comes 	Bu kayıtlı oyun yüklenemiyor. Kural seçenekleri bozuk ya da kayıt 	0	ig:546
 This saved game cannot be loaded. Its rule options are damaged, or it comes from a newer version of the Bosman Edition.	Bu kayıtlı oyun yüklenemiyor. Kural seçenekleri bozuk ya da kayıt Bosman Edition'ın daha yeni bir sürümünden geliyor.	0	join:season.c
 This saved game cannot be loaded. Its season data is damaged, or it comes from 	Bu kayıtlı oyun yüklenemiyor. Sezon verileri bozuk ya da kayıt 	0	ig:544
@@ -2427,6 +2449,7 @@ When a profile opens next	Profil bir sonraki açılışta	0	bosman:373
 When a table opens next	Bir tablo yeniden açıldığında	0	bosman:374
 When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.	Yaşlı bir oyuncu emekli olduğunda, oyunun ürettiği yeni oyuncunun yerini gerçek bir oyuncu alır. Bu oyuncu gerçek ilk kulübüne katılır. O kulüpte 50 oyuncu varsa kendi ülkesindeki bir kulübe gider.	0	bosman:940
 When the match screen\nopens next	Maç ekranı\nyeniden açıldığında	0	ig:132
+When the tactics or match screen opens next	Taktik ya da maç ekranı bir sonraki açıldığında	0	ig2:1
 When the tactics or\nmatch screen opens next	Taktik ya da maç ekranı\nyeniden açıldığında	0	ig:128
 When you offer a contract, you can offer the Scout role to any member of staff but a physio.	Sözleşme teklif ederken, fizyoterapist dışındaki her personele scout görevini önerebilirsiniz.	0	bosman:904
 While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.	Siz tatildeyken, kiralık listenizdeki bir oyuncu için gelen kiralama isteği diğer tatil ayarları ne olursa olsun kabul edilir.	0	bosman:979
