@@ -258,7 +258,14 @@ static const struct {
     {"finance", NULL, {NONE, NONE}, "finance", {"finance.dat"},
      "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. "
      "Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, "
-     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old.",
+     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old. "
+     "Besides balance and club, these fields feed decisions: max_wage_floor, "
+     "season_tickets_sold, unknown_1c, season_ticket_ratio, season_ticket_sale_step, crisis_state, "
+     "finance_pressure, this_season_players_bought and this_season_players_sold. The game works "
+     "weekly_wage_bill and highest_wage out again each week before it pays wages (0x59bf7f), so an edit of "
+     "them does not last for a club in a played nation. The other fields of the "
+     "month and season blocks only add up and show on the Finances screen (0x4671b0 to 0x4671e0, called "
+     "only by 0x460590); see docs/research/2026-12-23-club-finances.md.",
      "\"old_bytes\": {\"note\": \"in a row whose club is a row of the part nat_club.dat of the table "
      "club, only fields_set hold values; the other fields hold old bytes (0x59625d)\", \"link\": \"club\", "
      "\"target_part\": \"nat_club.dat\", \"fields_set\": [\"balance\", \"club\", \"weekly_wage_bill\", "
@@ -438,6 +445,45 @@ static const named_field_t official_names[] = {
     NFN("running_line", 0x29, 1, S8, 1, "1 to 20 (0x6ea7e4)"),
 };
 
+/*
+ * Club (Bosman Editor slice GE3, docs/research/2026-12-23-club-finances.md).
+ * The data's values feed a new game; the save keeps them, and the game
+ * changes some of them as it plays.
+ */
+static const named_field_t club_names[] = {
+    NFN("professional_status", 0x064, 1, U8, 1, "1 Professional, 2 Semi-Professional, 3 Amateur on the club's "
+        "Finances & Info screen (0x460ec6); the new game makes 3 into 2 for a club in a league that is played "
+        "(0x5962b0). The starting balance from the reputation table is times 1/3 for 2 and times 0.2 for 3 "
+        "(0x5964bc). Below reputation 3500 the transfer budget is at most reputation times 500 for 1 and "
+        "times 250 for the others (0x598800)"),
+    NFN("cash", 0x065, 4, S32, 1, "pounds, below 0 a debt: the new game's starting balance is cash plus or "
+        "minus a random tenth (Finance::init_for_club 0x5962be) when cash is not 0 and below 1.5 times "
+        "reputation squared (or the name starts with Rushde); else the reputation table decides (0x5963ba). "
+        "Read only while the new game is made (also 0x4c074d)"),
+    NFN("owns_stadium", 0x06d, 1, U8, 1, "not 0: the club owns its stadium; 0: Rented Stadium, or Ground owned "
+        "by the club that shares it and owns it (0x4610d1). The new game sets 1 for every club but those "
+        "whose names start with Bright or Wimble (create_game 0x82992e), so the data's value has no effect. "
+        "In a save it changes the attendance growth at the season end (0x5d652a), the stadium cost in the "
+        "transfer budget (capacity times weeks times 2 without it, times 1 to 1.25 by reputation with it, "
+        "0x598ba1 to 0x598c4d) and the starting finance_pressure (0x596593)"),
+    NFN("average_attendance", 0x073, 4, S32, 1, "the home crowd of a match starts from it (0x85d2ef); the "
+        "season end moves it by the league place and keeps it from 500 and within minimum_attendance and "
+        "maximum_attendance (0x5d6280). The new game sets a value below 1 from the reputation squared, with "
+        "other factors for a national team (0x829984)"),
+    NFN("minimum_attendance", 0x077, 4, S32, 1, "the lowest home crowd (0x85d537); the new game sets a "
+        "value below 1 from the reputation squared (0x8299e1); the season end can change it (0x5d6873)"),
+    NFN("maximum_attendance", 0x07b, 4, S32, 1, "the highest home crowd (0x85d52c); the new game sets a "
+        "value below 1 from the reputation squared with a random part (0x829a40); the season end can change it "
+        "(0x5d6590)"),
+    NFN("training_facilities", 0x07f, 1, S8, 1, "1 to 20: Training Ground on the Finances & Info screen "
+        "(0x4614cb); the new game sets a value outside 1 to 20 from the reputation (create_game 0x829ab5), so "
+        "0 in the data (7,686 clubs) means that the new game decides"),
+    NFN("plc", 0x082, 1, U8, 1, "not 0: the club is a PLC (255 in the data): it pays dividends at the season "
+        "end (0x59dba0), its starting max_wage_floor is lower (0x5961d0), and the wage limits of 0x5968d0 read "
+        "it. A finance boost "
+        "makes a club a PLC (0x59e3de) and a crisis ends it (0x59eee3)"),
+};
+
 #define NAMED(r, f, note) {r, r "_names_1", f, COUNT(f), note}
 static const struct {
     const char *record;       /* the record that the names fill in */
@@ -457,6 +503,9 @@ static const struct {
           "no screen shows it. 281 rows of the 3.9.68 data hold large negative values in award, not ids"),
     NAMED("comp_history", comp_history_names, NULL),
     NAMED("city", city_names, NULL),
+    NAMED("club", club_names, "a club record of club.dat and nat_club.dat, in a database and in a save. No field "
+          "holds a transfer or wage budget: Finance::get_transfer_budget 0x598800 works the budget out from the "
+          "finance record each time"),
 };
 
 #define MAX_NAMED_FIELDS (MAX_FIELDS * 2)
