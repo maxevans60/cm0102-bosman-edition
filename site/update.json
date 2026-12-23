@@ -1,31 +1,35 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.11",
-    "date": "2026-12-19",
-    "summary": "This release adds one rule option for long games. It is off by default.",
+    "version": "0.8.13",
+    "date": "2026-12-20",
+    "summary": "You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.",
     "changes": [
-      "manager_style_fix (off), on the Rules tab, row Managers keep a style that fits their club. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch the option on. With the option on, the Repair button gives the current managers of computer-run clubs such a style once. It leaves a manager whose style comes from research or who also runs a national team. A game saved before 0.8.11 takes these first-day managers, and which styles come from research, from the database whose people match the game. This can differ from the database that settings.txt names for the next new game. Without it, the English league managers become less attacking as the real managers of 2001 retire, and their clubs give fewer attacking instructions. In four long games to 2050 the option kept their Attacking near the 2001 level and gave about 0.07 more goals a match from 2010 on, about 40% of the early fall. Goals still fall after 2037 with it (issue 289)."
+      "You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).",
+      "The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.",
+      "Position fit (position_fit) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, hidden_attributes = column shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).",
+      "The option Real new players is now called Real regens. The settings.txt line stays real_new_players.",
+      "Scout Squad and Scout These showed an error box (scout_manager..cpp 1643) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324)."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.11",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM-01-02-Bosman-Edition-0.8.11-mac.dmg",
-        "sha256": "55ff60fe62f1b9c182c0a91a5b7b6f50d843896cb2f0c2efbf453580f5a89e86",
-        "size": 521159936
+        "name": "CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
+        "sha256": "52561e8a6726a069a50a3540f01d6dc9421f9c8f8a91060739163828b66e0ec7",
+        "size": 521358028
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.11-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-Setup.exe",
-        "sha256": "1cb1dc659878a62440547789e56e863a02e2bfe923bb006d71969bea7f9c4e40",
-        "size": 446291875
+        "name": "CM0102-Bosman-Edition-0.8.13-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-Setup.exe",
+        "sha256": "7d1c9e4ec6ce79e8df53b6cb4562d26b88ac3c2a2512954a149e468b81c1d8a0",
+        "size": 446363957
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM0102-Bosman-Edition-0.8.11-x86_64.AppImage",
-        "sha256": "5a09fe2bb3b1ee021e1243a5515df7f30f880522c3883417f9c3c60b67f5fba3",
-        "size": 483920376
+        "name": "CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
+        "sha256": "72071a007999b2585d445dac07c721e52c313ef203beb449b8881ef451cd7d31",
+        "size": 483957240
       }
     }
   }

@@ -30,7 +30,7 @@ static const OptionDef defs[OPT_COUNT] = {
     [OPT_SHARP_PICTURE] = {"sharp_picture", KIND_SWITCH, "on", NULL, 1, "Sharp picture",
         "Keeps text crisp and even when the picture fills the window. Off gives a smoother, softer picture."},
     [OPT_SAVE_FOLDER] = {"save_folder", KIND_TEXT, "", NULL, 2, "Save folder",
-        "The folder for saved games, for example in iCloud Drive. Empty uses the normal folder. Applies at the next start, and old saves do not move."},
+        "For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start."},
     [OPT_SOUND] = {"sound", KIND_SWITCH, "on", NULL, 1, "All sound",
         "Off mutes the game. With it on, the game's own Sound setting still applies. Applies at the next start."},
     [OPT_CLICKABLE_NAMES] = {"clickable_names", KIND_SWITCH, "on", NULL, 2, "Clickable names",
@@ -99,6 +99,10 @@ static const OptionDef defs[OPT_COUNT] = {
         "Large draws the items of the side bar, such as the date, Continue Game and Find, in a bigger font. Widescreen only."},
     [OPT_RATING_COLOURS] = {"rating_colours", KIND_SWITCH, "off", NULL, 1, "Rating colours",
         "Colours the match ratings of the match screens: red below 5, amber for 5 and 6, light green for 7, bright green from 8."},
+    [OPT_RATING_DECIMALS] = {"rating_decimals", KIND_SWITCH, "off", NULL, 1, "Rating decimals",
+        "Shows the match ratings of a match you play with one decimal, such as 5.6, on the match screens."},
+    [OPT_PLAIN_BACKGROUND] = {"plain_background", KIND_SWITCH, "off", NULL, 1, "Plain background",
+        "Draws a black background in place of the pictures behind the screens, so that text is easier to read."},
     [OPT_CARD_ICONS] = {"card_icons", KIND_ENUM, "normal", "normal|small", 1, "Card icons",
         "Small draws the yellow and red card boxes of the Player Ratings view of the match screen narrower."},
     [OPT_ASSIST_ICONS] = {"assist_icons", KIND_SWITCH, "off", NULL, 1, "Assist icons",
@@ -122,6 +126,8 @@ static const OptionDef defs[OPT_COUNT] = {
         "Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only."},
     [OPT_STAFF_ATTRIBUTES] = {"staff_attributes", KIND_SWITCH, "off", NULL, 4, "Staff attributes",
         "Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views."},
+    [OPT_HIDE_INTERNATIONAL_NEWS] = {"hide_international_news", KIND_SWITCH, "off", NULL, 2, "Hide call-up news",
+        "Your players' national team news is not sent, except when one gets a first cap, scores or is man of the match."},
     /* Game updates U2: read at start (update_notice.c). skip_version is written by the notice, not by a row. */
     [OPT_CHECK_UPDATES] = {"check_updates", KIND_SWITCH, "on", NULL, 3, "Check for updates",
         "Looks once a day at start for a new Bosman Edition and shows a notice on the start screen. It sends no player data. Off never contacts the project site."},
@@ -132,6 +138,17 @@ static const OptionDef defs[OPT_COUNT] = {
         "Save the eleven, subs and captain under a name and load them from the Assistant drop-down or Tactics menu. The assistant fills the place of a player who cannot play."},
     [OPT_TACTICS_PICK] = {"tactics_pick", KIND_SWITCH, "off", NULL, 4, "Pick on tactics",
         "On the tactics screen, click a number box or shirt to pick a player for that place, or drag a name onto another row to swap two players."},
+    /* 0.8.12 (issues 264 and 263). */
+    [OPT_HIDE_LINKED_NEWS] = {"hide_linked_news", KIND_SWITCH, "off", NULL, 2, "Hide linked players",
+        "Leaves out the news that another club's player is linked with your club. It applies to news from then on."},
+    [OPT_RIGHT_CLICK_MENU] = {"right_click_menu", KIND_SWITCH, "on", NULL, 2, "Right-click menu",
+        "A right-click on a player or staff name opens that person's profile with the Action menu open."},
+    /* 0.8.12 (issue 251): read when a profile is built (picker.c). */
+    [OPT_POSITION_FIT] = {"position_fit", KIND_SWITCH, "off", NULL, 4, "Position fit",
+        "Shows a pitch on the profile. A green, light green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button."},
+    /* 0.8.12 (issue 299): read when the side bar and the holiday box are built (holiday_next.c). */
+    [OPT_HOLIDAY_JOB_OFFER] = {"holiday_job_offer", KIND_SWITCH, "off", NULL, 2, "Job offer holiday",
+        "With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club."},
     /* 0.8.0 slice 5: the Rules tab sets them on the start screen, and a new game takes them (rules.c). */
 #define X(NAME, id, heading, key, values, first, label, desc) [OPT_RULE_##NAME] = {key, KIND_ENUM, "off", values, 5, \
         label, desc},

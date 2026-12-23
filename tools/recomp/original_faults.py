@@ -128,7 +128,7 @@ A player's asking price is staff +0x52 (`TRANSFER_MANAGER::set_player_squad_stat
   `TRANSFER_MANAGER::process_due_offer` 0x8c63a0 state 0) and the bids that computer clubs plan
   (0x83f3a0, 0x842e10). At 0x84b02f the computer branch now makes the same tests for a club whose manager is on
   holiday (rt_holiday_predict, with the human test of 0x8c81ea: ignore_holiday 1), and at 0x84af77 a loan request
-  for such a club with option 1 gets the answer 2 (rt_holiday_refuses_loan). A release clause in force keeps the
+  for such a club with option 1 gets the answer 2 (rt_holiday_loan). A release clause in force keeps the
   original's answer, as in the dead test (0x84b05e), and the bid reply accepts a bid that meets it before any setting
   (`transfer_manager_selling_club_must_accept` 0x8cd240 at 0x8c81bb), as a real club must. With no human on holiday
   (the count at [0xb63c98] + 0xc) and with the settings off, every answer is the original's.
@@ -412,8 +412,8 @@ INSNS = {
     0x411E1C: ("mov eax, dword ptr [esi]", "SYNC(); rt_aus_nsl_new_season(esi); RT_AFTER_CALL(); eax = R32(esi);"),
     0x84B02F: ("je 0x84b0ad", "if (cc_e(F)) { SYNC(); t0 = rt_holiday_predict(ebx, edi, ebp); RT_AFTER_CALL(); if (t0 == 1u) goto L_84b01c; "
                               "if (t0 == 2u) { esi = R32(ebp + 0x52u); goto L_84b0e7; } goto L_84b0ad; }"),
-    0x84AF77: ("jne 0x84b174", "if (!cc_e(F)) goto L_84b174; SYNC(); t0 = rt_holiday_refuses_loan(ebx); RT_AFTER_CALL(); "
-                               "if (t0) goto L_84b162;"),
+    0x84AF77: ("jne 0x84b174", "if (!cc_e(F)) goto L_84b174; SYNC(); t0 = rt_holiday_loan(ebx, edi); RT_AFTER_CALL(); "
+                               "if (t0 == 1u) goto L_84b162; if (t0 == 2u) goto L_84b174;"),
     0x8C8264: ("jne 0x8c8277", "if (!cc_e(F) && !rt_holiday_below_asking(eax, esi)) goto L_8c8277;"),
     0x76CC9A: ("jmp 0x76cf82", "if (rt_callup_released(R8(esp + 0x8e4u))) goto L_76cd79; goto L_76cf82;"),
     0x76CD0B: ("je 0x76cf82", "if (cc_e(F) && !rt_callup_released(R8(esp + 0x8e4u))) goto L_76cf82;"),

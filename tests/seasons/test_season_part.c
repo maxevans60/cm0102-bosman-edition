@@ -33,6 +33,10 @@ void news_text_written(uint32_t item, uint32_t text, uint32_t full) { (void)item
 void o_00782b70(void) {}
 void o_00784100(void) {}
 void o_00784eb0(void) {}
+void season_squads_day(void) {}
+int season_squads_is_news(uint32_t item) { (void)item; return 0; }
+void season_squads_news(uint32_t item, uint32_t text, int full) { (void)item, (void)text, (void)full; }
+int season_squads_button(uint32_t item, uint32_t manager, uint32_t label, uint32_t handler) { (void)item, (void)manager, (void)label, (void)handler; return 0; }
 int season_start_year(void) { return 2001; }
 int season_game_changes(void) { return 1; }
 int season_changing_rules(void) { return 1; }
@@ -70,7 +74,7 @@ const SeasonRuleKind season_kind_club_cups, season_kind_club_world, season_kind_
     season_kind_cups, season_kind_divisions, season_kind_intl, season_kind_ita_serie_c, season_kind_names,
     season_kind_nation, season_kind_new_cups, season_kind_playoffs, season_kind_sizes, season_kind_subs,
     season_kind_uefa, season_kind_calendar, season_kind_calendar_move,
-    season_kind_league_late;
+    season_kind_league_late, season_kind_wimbledon;
 
 uint32_t season_change_part_size(void);
 void season_change_part_write(uint8_t *out);

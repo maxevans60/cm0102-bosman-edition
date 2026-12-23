@@ -167,7 +167,7 @@ void rules_reset(void)
 int rules_switch_on(int id)
 {
     const RuleRow *r = row_of(id);
-    if (!active || !r || (id != RULE_LONG_GAME_REPAIR && id != RULE_MANAGER_STYLE_FIX) || now.value[id]) return 0;
+    if (!active || !r || (id != RULE_LONG_GAME_REPAIR && id != RULE_MANAGER_STYLE_FIX && id != RULE_FILL_SMALL_SQUADS) || now.value[id]) return 0;
     now.value[id] = (uint8_t)r->first;
     fprintf(stderr, "recomp: running game: rule option %s = on\n", r->key);
     return 1;

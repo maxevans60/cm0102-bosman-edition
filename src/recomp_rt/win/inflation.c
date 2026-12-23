@@ -173,6 +173,14 @@ RT_WRAP(0085fc50, infl_desired_contract)
     infl_hold_contract(contract);
     hold_wage_club(club);
     o_0085fc50();
+    /* The cap of a demand: the wage +0xc, and the same amount off the worth a week. Before the frame closes, both are
+     * in 2001 pounds, whether this frame holds the contract or one around it does. */
+    int32_t wage = (int32_t)rd32(g_mem, contract + 0xcu);
+    int32_t over = infl_demand_over(wage, infl_wage_now());
+    if (over) {
+        wr32(g_mem, contract + 0xcu, (uint32_t)(wage - over));
+        if ((int32_t)cpu.eax > over) cpu.eax -= (uint32_t)over;
+    }
     cpu.eax = (uint32_t)infl_result(mark, INFL_WAGE, (int32_t)cpu.eax);
     infl_close(mark);
 }

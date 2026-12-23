@@ -14,6 +14,8 @@ extern const struct TurkishPerson turkish_people[];
 extern const size_t turkish_people_count;
 extern const struct TurkishPlace turkish_places[];  /* longest stored name first */
 extern const size_t turkish_place_count;
+extern const struct TurkishPlace turkish_nations[];  /* nations, continents, competitions; longest first */
+extern const size_t turkish_nation_count;
 extern const struct TurkishPlace turkish_sound_words[];  /* each word of a place name that changes */
 extern const size_t turkish_sound_word_count;
 extern const struct TurkishScreenTable turkish_screen_table;   /* data/turkish/texts.tsv */

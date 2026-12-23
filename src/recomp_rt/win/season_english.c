@@ -20,6 +20,7 @@
 #include "win.h"
 #include "season_english.h"
 #include "season_intl.h"
+#include "season_wimbledon.h"
 #include "../host.h"
 
 #include <stdio.h>
@@ -213,6 +214,9 @@ const char *season_english_field(uint32_t record, uint32_t field)
                 season_intl_later_held(i, is_name, (void *)now))
                 return own;
     }
+    /* The one club that this code renames (season_wimbledon.h): the new name wins over the name of eng.lng. */
+    if (section == EN_CLUBS && !strcmp((const char *)e, WIMBLEDON_OLD) && !strcmp(win_str(record + 4u), WIMBLEDON_NEW))
+        return own;
     return (const char *)e + at;
 }
 

@@ -46,9 +46,11 @@
  * first run the daily fitness update 0x62c680, which draws random numbers and changes the player. During
  * the pick the runtime wraps 0x62c680 and skips it, so the pick only reads what the records hold. A
  * record that no screen has updated today shows the value of its last update. */
+#include "options.h"
 #include "win.h"
 #include "pick_score.h"
 #include "position_keys.h"
+#include "profile_pitch.h"
 #include "turkish.h"
 
 #include <limits.h>
@@ -417,6 +419,29 @@ int picker_best_rating(uint32_t viewer, uint32_t staff)
         if (shown > best) best = shown;
     }
     return best;
+}
+
+/* The rating of each place of the profile's pitch (option position_fit, issue 251, pitch_layout.h): the best XI
+ * value of that place, 1 to 20, from the attributes that the viewer's screens show, or 0 for a place that the player
+ * cannot take. */
+void picker_position_ratings(uint32_t staff, int shown[PITCH_SPOTS])
+{
+    memset(shown, 0, PITCH_SPOTS * sizeof *shown);
+    if (!staff || !rd32(g_mem, staff + PLAYER_DATA)) return;
+    if (rd32(g_mem, staff) >= rd32(g_mem, STAFF_COUNT)) return;
+    uint32_t viewer = rd32(g_mem, 0xb74c26u + (uint32_t)(int32_t)(int16_t)rd16(g_mem, 0xb77c7au) * 0x300u);
+    Candidate c = {.staff = staff, .data = rd32(g_mem, staff + PLAYER_DATA)};
+    int was = picking;
+    picking = 1;
+    for (uint32_t k = 1; k <= ATTRIBUTES; k++) c.attr[k] = (uint8_t)picker_shown_attribute(viewer, staff, k);
+    picking = was;
+    uint8_t r[PK_RATINGS];
+    for (int i = 0; i < PK_RATINGS; i++) r[i] = rd8(g_mem, c.data + 0x0f + (uint32_t)i);
+    for (int i = 0; i < PITCH_SPOTS; i++) {
+        if (!pitch_able(r, pitch_spots[i].mask)) continue;
+        int v = value(&c, pitch_spots[i].mask);
+        if (v >= 0) shown[i] = pick_shown(v);
+    }
 }
 
 /* RECOMP_VIEWS_LOG=1: what the viewer sees of a player: the 31 values (0 hidden) and the game's own answer

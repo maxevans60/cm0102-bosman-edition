@@ -72,6 +72,7 @@ static void check_defaults(void)
     CHECK(options_bool(OPT_PLAN_INJURED) == 0 && options_bool(OPT_HIDE_GREY) == 0);
     CHECK(options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_OFF && options_bool(OPT_SHOW_ABILITY) == 0);   /* 0.8.4: off */
     CHECK(options_bool(OPT_FASTER_DAYS) == 1);
+    CHECK(options_bool(OPT_RATING_DECIMALS) == 0 && options_bool(OPT_PLAIN_BACKGROUND) == 0);
     CHECK(options_bool(OPT_MATCH_COLUMNS) == 1);
     CHECK(options_bool(OPT_REMEMBER_WINDOW) == 1);
     CHECK(options_bool(OPT_SAVE_BACKUPS) == 1);
@@ -140,6 +141,9 @@ int main(void)
     CHECK(strstr(get(), "# saved_teams = on|off (Saved teams). Save the eleven") != NULL);
     CHECK(strstr(get(), "# tactics_pick = on|off (Pick on tactics). On the tactics screen") != NULL);
     CHECK(strstr(get(), "\nscout_role_offers = off\n") != NULL);
+    CHECK(strstr(get(), "\nhide_international_news = off\n") != NULL && strstr(get(), "\nreject_low_bids = off\n") != NULL);
+    CHECK(strstr(get(), "\nno_dividends = off\n") != NULL && strstr(get(), "\nholiday_loan_listed = off\n") != NULL);
+    CHECK(strstr(get(), "\nattributes_above_20 = off\n") != NULL);
     CHECK(strstr(get(), "# scout_role_offers = off|on (Scout role for all staff but physios).") != NULL);
     CHECK(strstr(get(), "# squad_numbers_99 = on|off (Numbers 1 to 99). A new game keeps database squad numbers") != NULL);
     CHECK(strstr(get(), "# online_play = on|off (Online play). Shows online games in the game list") != NULL);

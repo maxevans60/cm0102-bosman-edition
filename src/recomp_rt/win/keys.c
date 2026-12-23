@@ -20,6 +20,7 @@
  *   0x75dd31..0x75ddaa). The left bar input 0x7615d0 decides what -2 does (0x762c97). */
 #include "win.h"
 #include "news_key.h"
+#include "options.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -173,4 +174,55 @@ int keys_news(int *x, int *y)
         list[i].y2 = (int32_t)rd32(g_mem, w + 0x1c);
     }
     return news_key_pick(waits_polled_build() == NEWS_KEY_NEWS_BUILD, (int32_t)(90u * rt_screen_w / 800u), list, n, x, y);
+}
+
+/* A right-click on a name (issue 263): the staff record (the data of the link, 0x764b2a) of a link to a staff profile
+ * at this place, or 0. */
+uint32_t keys_name_at(int x, int y)
+{
+    uint32_t d = screen_manager();
+    if (!options_bool(OPT_RIGHT_CLICK_MENU) || !d || rd32(g_mem, d) != 0 || keys_typing() || waits_box_open()) return 0;
+    int n = widget_count(d);
+    for (int i = n - 1; i >= 0; i--) {
+        uint32_t w = widget_at(d, i);
+        if (rd16(g_mem, w + 0x08) == 0x7d7u && rd32(g_mem, w + 0x48) && clickable(d, w) &&
+            x >= (int32_t)rd32(g_mem, w + 0x10) && x <= (int32_t)rd32(g_mem, w + 0x18) &&
+            y >= (int32_t)rd32(g_mem, w + 0x14) && y <= (int32_t)rd32(g_mem, w + 0x1c))
+            return rd32(g_mem, w + 0x48);
+    }
+    return 0;
+}
+
+/* The staff of the screen that the Display d shows: slot 0 of its node, as ScreenStack::get_slot 0x7ff010 reads it
+ * (0x7ff010..0x7ff023, 0x7ff0b2: the node at 0xb74450 + 0x7e2 + player slot * 0x300, slot n at node + 0x14 + n * 8),
+ * or 0. The player slot is the one whose Display (0xb74c4c + slot * 0x300) is d: the slot of the turn at 0xb77c7a
+ * can be another while the input is polled. The profile build 0x870700 takes its person from that slot. */
+static uint32_t shown_staff(uint32_t d)
+{
+    for (uint32_t i = 0; i < 16; i++) {
+        if (rd32(g_mem, 0xb74c4cu + i * 0x300u) != d) continue;
+        uint32_t node = rd32(g_mem, 0xb74450u + 0x7e2u + i * 0x300u);
+        return node ? rd32(g_mem, node + 0x14u) : 0;
+    }
+    return 0;
+}
+
+/* The Action button of the profile that the right-click opened, at (660,4)-(785,24) of the classic screen: 1 once the
+ * profile of that staff is the screen that takes input and a clickable button that opens a popup (widget +0x7c, the
+ * Action menu) is at that place. Another profile, or a profile with no Action button, gets no click. */
+int keys_action_button(uint32_t staff, int *x, int *y)
+{
+    uint32_t d = screen_manager();
+    if (!staff || !d || waits_polled_build() != 0x870700u) return 0;
+    int ax = (int)(720u * rt_screen_w / 800u), ay = (int)(14u * rt_screen_h / 600u), found = 0;
+    for (int i = widget_count(d) - 1; i >= 0 && !found; i--) {
+        uint32_t w = widget_at(d, i);
+        found = (int16_t)rd16(g_mem, w + 0x7c) != -1 && clickable(d, w) &&
+                ax >= (int32_t)rd32(g_mem, w + 0x10) && ax <= (int32_t)rd32(g_mem, w + 0x18) &&
+                ay >= (int32_t)rd32(g_mem, w + 0x14) && ay <= (int32_t)rd32(g_mem, w + 0x1c);
+    }
+    if (!found || shown_staff(d) != staff) return 0;
+    *x = ax;
+    *y = ay;
+    return 1;
 }

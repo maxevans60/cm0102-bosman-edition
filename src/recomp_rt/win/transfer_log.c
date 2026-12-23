@@ -14,9 +14,10 @@
  * RECOMP_TEST_LIST changes the game. "odd": when a holiday starts, Shortlist_Manager::rebuild_club_shortlist 0x84abe0
  * runs for the human's club (call at 0x762513). Before it, every odd squad slot (club +0xd7) of that club goes on the
  * transfer list through Shortlist_Manager::transfer_list_player 0x842320 (player, post_news 0), as the transfer
- * status screen does. "census" (reads only): at that point, or at the first completed move of a run that loads a game
- * on holiday, it counts the players with a contract, those with no asking price and those with contract bit 0x4
- * clear, all and transfer-listed. */
+ * status screen does. "loan": the same slots go on the loan list instead, through shortlist_manager_add_to_loan_list
+ * 0x8442b0 (stdcall staff: contract +0x4e bit 1). "census" (reads only): at that point, or at the first completed
+ * move of a run that loads a game on holiday, it counts the players with a contract, those with no asking price and
+ * those with contract bit 0x4 clear, all and transfer-listed. */
 #include "win.h"
 
 #include <stdio.h>
@@ -29,6 +30,7 @@
 #define GET_CONTRACT 0x4cf5a0u
 #define RELEASE_CLAUSE 0x867b50u
 #define LIST_PLAYER 0x842320u
+#define LOAN_LIST_PLAYER 0x8442b0u
 #define STAFF_COUNT 0xae2364u
 #define HUMANS 0xb63c98u
 #define DATE 0xae2c90u
@@ -44,14 +46,15 @@ static int log_on(void)
     return v;
 }
 
-enum { LIST_OFF, LIST_ODD, LIST_CENSUS };
+enum { LIST_OFF, LIST_ODD, LIST_CENSUS, LIST_LOAN };
 
 static int list_mode(void)
 {
     static int v = -1;
     if (v < 0) {
         const char *e = getenv("RECOMP_TEST_LIST");
-        v = !e ? LIST_OFF : !strcmp(e, "odd") ? LIST_ODD : !strcmp(e, "census") ? LIST_CENSUS : LIST_OFF;
+        v = !e ? LIST_OFF : !strcmp(e, "odd") ? LIST_ODD : !strcmp(e, "census") ? LIST_CENSUS
+            : !strcmp(e, "loan") ? LIST_LOAN : LIST_OFF;
     }
     return v;
 }
@@ -213,14 +216,15 @@ RT_WRAP(0084abe0, transfer_log_list)
     if (mode != LIST_OFF && rd32(g_mem, cpu.esp) == HOLIDAY_START_RET) {
         Cpu s = cpu;
         if (mode == LIST_CENSUS) census();
-        for (uint32_t j = 1; mode == LIST_ODD && readable(club) && j < 50; j += 2) {
+        for (uint32_t j = 1; (mode == LIST_ODD || mode == LIST_LOAN) && readable(club) && j < 50; j += 2) {
             uint32_t p = rd32(g_mem, club + 0xd7 + 4 * j);
             if (!readable(p) || rd32(g_mem, p + 0x39) != club) continue;
             uint32_t a[2] = {p, 0};
             cpu.ecx = sm;
-            rt_callback(LIST_PLAYER, 2, a);
+            rt_callback(mode == LIST_LOAN ? LOAN_LIST_PLAYER : LIST_PLAYER, mode == LIST_LOAN ? 1 : 2, a);
             if (rt_unwinding) return;
-            fprintf(stderr, "recomp: transfer log: listed player %u\n", (p - rd32(g_mem, STAFF)) / 0x6eu);
+            fprintf(stderr, "recomp: transfer log: %s player %u\n", mode == LIST_LOAN ? "loan listed" : "listed",
+                    (p - rd32(g_mem, STAFF)) / 0x6eu);
         }
         if (rt_unwinding) return;
         cpu = s;

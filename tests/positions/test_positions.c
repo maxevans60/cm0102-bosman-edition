@@ -1,5 +1,6 @@
 /* Test of the key attributes, the fit and the fit colours (src/recomp_rt/win/position_keys.h). Usage: positions_test */
 #include "position_keys.h"
+#include "pitch_layout.h"
 
 #include <stdio.h>
 #include <stdio.h>
@@ -86,6 +87,30 @@ int main(void)
         CHECK(n == 5 || n == 6);
     }
     for (int bit_i = 0; bit_i < 7; bit_i++) CHECK(pk_role_of_bit(pk_bits[bit_i], 0) >= ROLE_GK);
+
+    /* The pitch of the profile (option position_fit): who can take a place, its colour and its dot. */
+    ratings(r, 1, 1, 1, 1, 20, 1, 1, 1, 1, 1, 20);              /* MC */
+    CHECK(pitch_able(r, 0x10 | 0x100) && !pitch_able(r, 0x10 | 0x80) && !pitch_able(r, 0x20 | 0x100));
+    ratings(r, 1, 1, 1, 1, 1, 1, 1, 15, 1, 15, 1);              /* a left wing-back */
+    CHECK(pitch_able(r, 0x4 | 0x80) && pitch_able(r, 0x8 | 0x80) && !pitch_able(r, 0x10 | 0x80));
+    CHECK(!pitch_able(r, 0x4 | 0x800) && !pitch_able(r, 0x1) && !pitch_able(r, 0x2));
+    ratings(r, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1);
+    CHECK(pitch_able(r, 0x1) && !pitch_able(r, 0x40 | 0x100));
+    CHECK(pitch_class(0) == 0 && pitch_class(1) == 1 && pitch_class(10) == 1 && pitch_class(11) == 2);
+    CHECK(pitch_class(14) == 2 && pitch_class(15) == 3 && pitch_class(20) == 3);
+    for (int i = 0; i < PITCH_SPOTS; i++) {
+        int x, y;
+        pitch_dot(&pitch_spots[i], 616, 160, 778, 379, &x, &y);
+        CHECK(x - 24 >= 616 && x + 24 <= 778 && y > 160 && y + 19 <= 379);    /* the name stays on the pitch */
+        for (int j = 0; j < i; j++) {
+            int x2, y2;
+            pitch_dot(&pitch_spots[j], 616, 160, 778, 379, &x2, &y2);
+            CHECK(x != x2 || y != y2);
+        }
+    }
+    int width = 0;
+    for (int i = 0; i < 6; i++) width += pitch_weights[i];
+    CHECK(width == TABLE_RIGHT - TABLE_LEFT - PITCH_PANEL);
 
     if (failures) return 1;
     printf("positions: ok\n");

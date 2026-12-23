@@ -37,6 +37,7 @@
 #include "win.h"
 #include "native.h"
 #include "season.h"
+#include "season_squad_rules.h"
 #include "season_change.h"
 #include "season_nation.h"
 #include "season_rules.h"
@@ -452,6 +453,12 @@ static void nation_season(int season)
     }
     apply_all(season);
     for (int i = 0; i < season_nation_count && !rt_unwinding; i++) news_for(&season_nations[i], season);
+    if (season == SQUAD_UEFA_FIRST && !rt_unwinding)
+        season_change_news("UEFA club competitions: places in the list of 25 are now kept for home-grown players, "
+                           "4 this season, 6 next season and 8 after that.");
+    if (season == SQUAD_PL_FIRST && !rt_unwinding && nation_in_game("England", season))
+        season_change_news("England: a Premier League squad now has at most 17 players aged 21 or over who are not "
+                           "home-grown, in 25 places.");
 }
 
 /* ---- The match squad limits ---- */

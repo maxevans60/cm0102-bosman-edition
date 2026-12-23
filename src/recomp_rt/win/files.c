@@ -24,6 +24,7 @@
 #include "win.h"
 #include "host.h"
 #include "options.h"
+#include "file_tools.h"
 #include "dbfolders.h"
 #include "cp1252.h"
 #include "turkish_text.h"
@@ -62,7 +63,7 @@ static int in_game_dir(const char *host, size_t gl)
 /* The folder for saved games from the option save_folder, or NULL for the normal folder. Resolved at the
  * first call, after options_load. A leading ~ is the home folder. The folder is created when it is
  * missing. When that fails, a message goes to stderr and the normal folder stays in use. */
-static void make_parents(const char *path);
+static char refused[1100];    /* the save_folder that the system refused, for the message of the start */
 static const char *save_dir(void)
 {
     static int done;
@@ -86,25 +87,34 @@ static const char *save_dir(void)
     if (HOST_FOLDS_CASE) for (char *c = path; *c; c++) if (*c == '\\') *c = '/';
     size_t len = strlen(path);
     while (len > 1 && path[len - 1] == '/') path[--len] = 0;
-    if (!is_dir(path)) {
-        char tmp[1100];
-        snprintf(tmp, sizeof tmp, "%s/x", path);
-        make_parents(tmp);
-        host_mkdir(path);
-    }
-    if (!is_dir(path)) {
+    if (!folder_usable(path)) {
         fprintf(stderr, "cm0102_recomp: option save_folder: cannot create the folder %s, "
                         "so the saved games stay in %s.\n", path, win_user_dir);
+        snprintf(refused, sizeof refused, "%s", path);
         return NULL;
     }
     snprintf(dir, sizeof dir, "%s", path);
     return dir;
 }
 
-/* The folder that holds Databases (custom data sets, dbfolders.h): the save folder. */
+/* The folders that a "Do not copy" left in use (folder_link_write), read once from the save folder. */
+static int linked;
+static char link_tactics[1100], link_databases[1100];
+static void link_read(void)
+{
+    static int done;
+    const char *sd = save_dir();
+    if (done) return;
+    done = 1;
+    linked = sd && folder_link_read(sd, link_tactics, link_databases, sizeof link_tactics);
+}
+
+/* The folder that holds Databases (custom data sets, dbfolders.h): the save folder, else the folder that it names. */
 const char *win_databases_root(void)
 {
     const char *sd = save_dir();
+    link_read();
+    if (linked && *link_databases) return link_databases;
     return sd ? sd : win_user_dir;
 }
 
@@ -114,6 +124,55 @@ const char *win_save_folder(void)
 {
     const char *d = save_dir();
     return d ? d : win_user_dir;
+}
+
+/* The folder of the tactic files and of the training files (issue 286): in the save folder when the game set it
+ * up as the player's folder, else in the user folder, where an earlier version put them. A "Do not copy" keeps
+ * them where they were. */
+static const char *subfolder_root(void)
+{
+    static int marked = -1;
+    const char *sd = save_dir();
+    link_read();
+    if (linked && *link_tactics) return strcmp(link_tactics, win_user_dir) ? link_tactics : win_user_dir;
+    if (marked < 0) marked = sd && folder_marked(sd);
+    return marked ? sd : win_user_dir;
+}
+
+void win_player_subfolder(const char *name, char *out, size_t room)
+{
+    snprintf(out, room, "%s/%s", subfolder_root(), name);
+}
+
+/* A new install puts the player's files in Documents (issue 286). An install with files in the user folder keeps
+ * them there, and a folder that the player chose stays. Test runs with their own user folder stay in it, unless
+ * RECOMP_DOCUMENTS_DIR names a Documents folder. */
+void win_player_folder_start(void)
+{
+    const char *test_docs = getenv("RECOMP_DOCUMENTS_DIR"), *test_user = getenv("RECOMP_USER_DIR");
+    char docs[1100], dir[1200], msg[2600];
+    msg[0] = 0;
+    if (!*options_string(OPT_SAVE_FOLDER) && !(test_user && *test_user && !test_docs)
+        && !folder_has_files(win_user_dir) && !folder_has_saves(win_game_dir)) {
+        int found = test_docs ? (snprintf(docs, sizeof docs, "%s", test_docs), *test_docs != 0)
+                              : host_documents_dir(docs, sizeof docs);
+        if (found) snprintf(dir, sizeof dir, "%s/" PLAYER_FOLDER_NAME, docs);
+        if (found && folder_usable(dir) && folder_mark(dir)) {
+            if (options_set(OPT_SAVE_FOLDER, dir) == 0)
+                fprintf(stderr, "cm0102_recomp: option save_folder = %s refused\n", dir);
+        } else {
+            snprintf(msg, sizeof msg, "The game cannot use your Documents folder, so your saved games, tactics and "
+                     "training files go in:\n\n%s\n\nTo choose another folder, open Bosman Edition Options and click "
+                     "Change at Save folder.", win_user_dir);
+        }
+    }
+    save_dir();
+    if (refused[0])
+        snprintf(msg, sizeof msg, "The game cannot open your folder:\n\n%s\n\nThe files in it are not changed. This "
+                 "time the game uses:\n\n%s\n\nCheck that the drive or cloud folder is there and that the game is "
+                 "allowed to use it, then start the game again.", refused, win_user_dir);
+    fprintf(stderr, "recomp: player folder %s\n", win_save_folder());
+    if (msg[0]) win_tell("Your files", msg);
 }
 
 static int has_sav_ending(const char *name)
@@ -135,6 +194,8 @@ static int user_form(const char *host, char *out, size_t room)
         const char *sd = save_dir();
         if (sd && rel[0] == '/' && !strchr(rel + 1, '/') && has_sav_ending(rel + 1))
             snprintf(base, sizeof base, "%s", sd);      /* a saved game */
+        if (!strncasecmp(rel, "/tactics", 8) && (rel[8] == '/' || !rel[8])) snprintf(base, sizeof base, "%s", subfolder_root());
+        if (!strncasecmp(rel, "/training", 9) && (rel[9] == '/' || !rel[9])) snprintf(base, sizeof base, "%s", subfolder_root());
     } else {
         snprintf(base + strlen(base), sizeof base - strlen(base), "/_outside");
         rel = host;
@@ -1336,7 +1397,8 @@ void win_find_hide(int (*hidden)(const char *name))
 }
 
 /* Adds the matching names of one folder; a name already listed (ignoring case) is skipped. */
-enum { SAV_ALL, SAV_SKIP, SAV_ONLY };      /* which names of a folder a find takes: by the ending .sav */
+/* Which names of a folder a find takes: by the ending .sav, or only the folders tactics and training. */
+enum { SAV_ALL, SAV_SKIP, SAV_ONLY, SUBFOLDERS_ONLY };
 static void find_add_dir(Find *f, const char *host, const char *mask, int is_root, int sav)
 {
     HostDir *d = host_opendir(host);
@@ -1351,6 +1413,7 @@ static void find_add_dir(Find *f, const char *host, const char *mask, int is_roo
         if (!wild_match(mask, as_game)) continue;
         if (find_hidden && find_hidden(as_game)) continue;
         if ((sav == SAV_SKIP && has_sav_ending(name)) || (sav == SAV_ONLY && !has_sav_ending(name))) continue;
+        if (sav == SUBFOLDERS_ONLY && strcasecmp(name, "tactics") && strcasecmp(name, "training")) continue;
         int dup = 0;
         for (int i = 0; i < f->count && !dup; i++) dup = !strcasecmp(f->names[i], as_game);
         if (dup) continue;
@@ -1410,6 +1473,9 @@ static Find *find_open(const char *pattern)
     int is_root = strlen(dirpart) <= 3;
     const char *sd = save_dir();
     int game_dir = sd && (HOST_FOLDS_CASE ? !strcasecmp(h, win_game_dir) : !strcmp(h, win_game_dir));
+    /* The game looks for its tactics and training folders in the listing of the game folder (issue 286): without
+     * this it does not see them, fails to make them again and stops with "utils.cpp 652". */
+    if (game_dir && subfolder_root() != win_user_dir) find_add_dir(f, subfolder_root(), mask, 0, SUBFOLDERS_ONLY);
     find_add_dir(f, u, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);   /* the user folder first: it wins on equal names */
     find_add_dir(f, h, mask, is_root, game_dir ? SAV_SKIP : SAV_ALL);
     if (game_dir) find_add_dir(f, sd, mask, 0, SAV_ONLY);       /* the saved games of the save folder */

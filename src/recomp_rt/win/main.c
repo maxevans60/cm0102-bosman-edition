@@ -26,6 +26,7 @@ int random_hook_self_test(void);    /* random_hook_test.c (fault F371) */
 #include "invite.h"
 #include "update_now.h"
 #include "format_command.h"
+#include "setup_files.h"
 
 #include <SDL.h>
 #include <stdlib.h>
@@ -88,6 +89,14 @@ int main(int argc, char **argv)
 {
     char game[1024] = "";
     int first = 1;
+    /* The Windows setup and uninstaller (packaging/windows/installer.nsi): file work only, no game. */
+    if (argc > 3 && !strcmp(argv[1], "--setup-files")) {
+        if (!strcmp(argv[2], "remove")) return setup_remove(argv[3]);
+        if ((!strcmp(argv[2], "merge") || !strcmp(argv[2], "resume")) && argc > 5)
+            return setup_merge(argv[3], argv[4], !strcmp(argv[5], "1"), argv[2][0] == 'r');
+        return 2;
+    }
+    host_restart_args(argc, argv);
     if (argc > 1 && !strcmp(argv[1], "--game")) {
         if (argc < 3) {
             fprintf(stderr, "cm0102_recomp: --game needs the folder of the original game.\n");
@@ -142,8 +151,20 @@ int main(int argc, char **argv)
         return 0;
     }
     host_link_listen(win_user_dir);
+    /* A start from the desktop has no reader for the messages: they go to game.log for Report a problem
+     * (issue 315). The log of the run before stays in game-previous.log. A test run keeps its own output. */
+    if (!(user && *user) && host_stderr_unread()) {
+        char log[1100], previous[1100];
+        snprintf(log, sizeof log, "%s/game.log", win_user_dir);
+        snprintf(previous, sizeof previous, "%s/game-previous.log", win_user_dir);
+        host_replace(log, previous);
+        if (host_freopen(log, "w", stderr)) setvbuf(stderr, NULL, _IONBF, 0);
+        fprintf(stderr, "Bosman Edition " CM0102_VERSION "\n");
+    }
     win_trace = getenv("RECOMP_TRACE") && *getenv("RECOMP_TRACE");
     win_read_settings();
+    win_player_folder_start();           /* issue 286, after settings.txt */
+    player_kept_files();
     season_init();                       /* RECOMP_START_SEASON (season.c) */
     season_rules_init(win_game_dir);     /* Seasons/rules.tsv (season_rules.c) */
     season_names_init(win_game_dir);     /* Seasons/names.tsv (season_names.c) */

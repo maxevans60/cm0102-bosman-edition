@@ -21,6 +21,7 @@
 #include "win.h"
 #include "draw.h"
 #include "views.h"
+#include "profile_pitch.h"
 #include "options.h"
 #include "season_screen.h"
 
@@ -251,6 +252,7 @@ static int on_top(void)
  * dumps hold them too. */
 void views_widget_drawn(uint32_t w)
 {
+    profile_pitch_widget_drawn(w);
     compare_widget_drawn(w);
     season_screen_widget_drawn(w);      /* the Choose Season screen (0.6.0 slice 13) */
     setup_widget_drawn(w);              /* the changing rules button of Setup Game */

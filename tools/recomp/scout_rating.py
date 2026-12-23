@@ -9,5 +9,6 @@ INSNS = {
     0x7B69D5: ("mov dword ptr [esp + 0x14], 0",
                "W32(esp + 0x14u, 0u); "
                "rt_scout_rating(edi, ebp, R8(esp + 0x6du), R8(esp + 0x6eu), R8(esp + 0x300u));"),
+    0x7AF3F0: ("mov eax, dword ptr [edi + 0x1fa]", "eax = rt_finding_filtering() ? 0u : R32(edi + 0x1fau);"),
     0x874FF7: ("lea ecx, [esp + 0x3c]", "rt_profile_ability(ebx); rt_profile_born(ebx); ecx = esp + 0x3cu;"),
 }

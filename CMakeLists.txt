@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(cm0102-mac VERSION 0.8.11 LANGUAGES C)
+project(cm0102-mac VERSION 0.8.13 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 
@@ -283,6 +283,10 @@ if(NOT WIN32)
         src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
     target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
     add_test(NAME turkish_text COMMAND turkish_text_test)
+    add_executable(turkish_report_test tests/turkish/test_turkish_report.c src/recomp_rt/win/turkish_report_text.c
+        src/recomp_rt/win/seasons_zip.c src/recomp_rt/host/posix.c src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c)
+    target_include_directories(turkish_report_test PRIVATE src/recomp_rt/win)
+    add_test(NAME turkish_report COMMAND turkish_report_test)
     # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
     get_filename_component(TURKISH_GAME "${CM0102_EXE}" DIRECTORY)
     if(RECOMP_PYTHON AND EXISTS "${TURKISH_GAME}/Data/language.ldb")
@@ -356,6 +360,15 @@ if(NOT WIN32)
         src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
     add_test(NAME dbfolders COMMAND dbfolders_test)
+    add_executable(file_tools_test tests/files/test_file_tools.c src/recomp_rt/win/file_tools.c
+        src/recomp_rt/win/dbfolders.c src/recomp_rt/host/posix.c)
+    target_include_directories(file_tools_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    add_test(NAME file_tools COMMAND file_tools_test)
+    # The Windows setup and uninstaller keep the player's files under the install folder (setup_files.c).
+    add_executable(setup_files_test tests/files/test_setup_files.c src/recomp_rt/win/setup_files.c
+        src/recomp_rt/host/posix.c)
+    target_include_directories(setup_files_test PRIVATE src/recomp_rt src/recomp_rt/win)
+    add_test(NAME setup_files COMMAND setup_files_test)
     # The Open folder buttons (0.6.1 item 5): host_open_folder starts the file manager with the folder.
     add_executable(host_folder_test tests/host/test_open_folder.c src/recomp_rt/host/posix.c)
     add_test(NAME host_folder COMMAND host_folder_test)
@@ -632,6 +645,10 @@ if(NOT WIN32)
     add_executable(season_ned_playoff_test tests/seasons/test_season_ned_playoff.c src/recomp_rt/win/season_ned_playoff_plan.c)
     target_include_directories(season_ned_playoff_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_ned_playoff COMMAND season_ned_playoff_test)
+    add_executable(season_best_of_three_test tests/seasons/test_season_best_of_three.c
+        src/recomp_rt/win/season_best_of_three.c src/recomp_rt/win/season_ned_playoff_plan.c)
+    target_include_directories(season_best_of_three_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_best_of_three COMMAND season_best_of_three_test)
     # The European play-off shape and the Eredivisie's forms (0.7.4 slice 3, item P26).
     add_executable(season_europe_po_test tests/seasons/test_season_europe_po.c src/recomp_rt/win/season_europe_po_plan.c
         src/recomp_rt/win/season_ned_europe.c)
@@ -915,6 +932,11 @@ if(NOT WIN32)
     target_include_directories(sweeper_choice_test PRIVATE src/recomp_rt/win)
     add_test(NAME sweeper_choice COMMAND sweeper_choice_test)
     # 0.8.0 slices 10 and 28: the rule options for new players.
+    # The squad registration rules (0.8.12, issue 312).
+    add_executable(season_squad_rules_test tests/seasons/test_season_squad_rules.c
+        src/recomp_rt/win/season_squad_rules.c)
+    target_include_directories(season_squad_rules_test PRIVATE src/recomp_rt/win)
+    add_test(NAME season_squad_rules COMMAND season_squad_rules_test)
     add_executable(regen_rules_test tests/seasons/test_regen_rules.c src/recomp_rt/win/regen_rules_rule.c)
     target_include_directories(regen_rules_test PRIVATE src/recomp_rt/win)
     add_test(NAME regen_rules COMMAND regen_rules_test)
@@ -1317,9 +1339,20 @@ if(EXISTS "${CM0102_EXE}")
         COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
             "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
-            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/texts.tsv data/turkish/comp_eras.tsv
+            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/nations.tsv
+            data/turkish/texts.tsv data/turkish/comp_eras.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
+    if(NOT WIN32)
+        # No Turkish text goes through two lookups (screen table, places, nations).
+        add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
+        add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c
+            src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_nations_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_nations_test turkish_tables)
+        add_test(NAME turkish_nations COMMAND turkish_nations_test)
+    endif()
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
         "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         src/recomp_rt/rt.c

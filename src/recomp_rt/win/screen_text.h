@@ -16,6 +16,13 @@ uint32_t screen_text_scale(uint32_t v);
  * 4 for 8 and more. */
 int screen_rating_band(int rating);
 
+/* rating_decimals: the text of a match rating from its points (+0x35 of a match record, the rating times 1000),
+ * "6.4" or "10". The original rounds the points to the whole rating at 0x6ce4f7..0x6ce521: (points + 500) / 1000,
+ * clamped to 1 to 10. The tenths are (points + 50) / 100, kept inside the tenths of that whole rating (whole - 0.5
+ * to whole + 0.4), so 6450 to 6499 points show 6.4 for a rating of 6, and the text agrees with the whole rating and
+ * its colour. Never below 1.0. Returns the length. */
+size_t screen_rating_decimal(int points, char *buf, size_t size);
+
 /* The text of the assist column for n assists: empty for none, "A" for each assist up to three, "Ax" and
  * the count above three. Returns the length. */
 size_t screen_assist_text(int n, char *buf, size_t size);

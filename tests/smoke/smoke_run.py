@@ -7,7 +7,7 @@ Usage:
     python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --same-save [--mode classic|widescreen] [--days n] [--ref-build <program>]
         [--ref-050 <0.5.0 program>] [--ref-setup <name>] [--jobs n] [--runs a,b] [--custom-db <folder>]
         [--save start.sav|prematch.sav|yeovil.sav]
-    python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --match [--days n] [--speed very-fast|faster|fastest] [--ref-build <program>] [--sleep-danger]
+    python3 tests/smoke/smoke_run.py <cm0102_recomp> <game folder> --match [--days n] [--speed very-fast|faster|fastest|maximum] [--ref-build <program>] [--sleep-danger]
 
 --tolerance n: a colour channel that differs by n or less counts as equal. The Linux build differs from the
 Mac reference pictures by 1 in some channels (the compilers round floating point differently), so its
@@ -257,6 +257,10 @@ SAME_SAVE_RUNS = [
     ("normal", {"faster_days": "off"}),
     ("again", {"faster_days": "off"}),
     ("faster", {"faster_days": "on"}),
+    ("rating-decimals-on", {"faster_days": "off", "rating_decimals": "on"}),
+    # A black screen changes what stale memory holds, which the original reads (Q152): the on run must equal itself.
+    ("plain-background-on", {"faster_days": "off", "plain_background": "on", "_against": ""}),
+    ("plain-background-on-again", {"faster_days": "off", "plain_background": "on", "_against": "plain-background-on"}),
     ("silent", {"faster_days": "off", "sound": "off"}),
     ("off", {"space_to_continue": "off", "shortcuts": "off", "sharp_picture": "off", "sound": "off",
              "clickable_names": "off", "attribute_colours": "off", "faster_days": "off",
@@ -265,7 +269,8 @@ SAME_SAVE_RUNS = [
              "full_player_search": "off", "changing_rules": "off", "online_play": "off",
              "squad_numbers_99": "off", "show_ability": "off", "hidden_attributes": "off",
              "table_colours": "off", "staff_attributes": "off", "check_updates": "off", "saved_teams": "off",
-             "tactics_pick": "off"}),
+             "tactics_pick": "off", "hide_international_news": "off",
+             "rating_decimals": "off", "plain_background": "off"}),
     # The player screen options of 0.8.4 (issues 231, 232) draw only on the profile: on must give the save of normal.
     # tests/smoke/player_screen_run.py opens the profiles with them on and off.
     ("player-screen-on", {"faster_days": "off", "show_ability": "on", "hidden_attributes": "column"}),
@@ -475,7 +480,7 @@ MATCH_STEPS = [
     "wait match",
     "1000 click 45 254",                    # Commentary Speed
     "wait popup",
-    "1000 click 120 268 | 192 365",  # Very Fast (the position with Faster above it is not checked)
+    "1000 click 120 281 | 192 386",  # Very Fast (speed_click moves it for an older build)
     "wait label:Kick Off",                  # the popup is closed: the left bar shows its buttons again
     "1000 click 45 120",                    # Kick Off Match
     "wait label:Re-start 600000",           # half time
@@ -498,6 +503,14 @@ MATCH_RUNS = [
     ("columns-off", {"match_columns": "off"}),
     ("colours-on", {"attribute_colours": "on"}),
     ("colours-off", {"attribute_colours": "off"}),
+    # Both change what stale game memory holds (the rating texts are longer, the screen is black), which the
+    # original reads (Q152), so an on run is not compared with normal. It must equal itself.
+    ("rating-decimals-on", {"rating_decimals": "on", "_against": ""}),
+    ("rating-decimals-on-again", {"rating_decimals": "on", "_against": "rating-decimals-on"}),
+    ("rating-decimals-off", {"rating_decimals": "off"}),
+    ("plain-background-on", {"plain_background": "on", "_against": ""}),
+    ("plain-background-on-again", {"plain_background": "on", "_against": "plain-background-on"}),
+    ("plain-background-off", {"plain_background": "off"}),
     ("condition-on", {"condition_colours": "on"}),
     ("condition-off", {"condition_colours": "off"}),
     ("foreign-on", {"foreign_colours": "on"}),
@@ -939,6 +952,28 @@ def sample_run(name, pid, folder):
 BUILD_MARK_PARTS = ("bosman_schema.dat",)
 
 
+# A manager record holds the whole paths of its four folders. The build writes the folders of this computer after a load
+# (F552, player_files.c), an older --ref-build keeps those of the save, so a save made with another game folder differs
+# in these strings. Nothing else of human_manager.dat may differ.
+FOLDER_PATH = re.compile(rb"[A-Za-z]:\\[^\0]{0,250}?\\(tactics|search|training|print)\0")
+
+
+def only_folder_paths(a, b):
+    """True when human_manager.dat of two saves differs only in folder path strings: a path to the same one of the
+    four folders starts at the same place in both. The longer of the two strings is left out of the compare, because
+    a shorter path leaves the end of the old one behind it."""
+    if len(a) != len(b):
+        return False
+    a, b = bytearray(a), bytearray(b)
+    old = {m.start(): m for m in FOLDER_PATH.finditer(bytes(b))}
+    for m in list(FOLDER_PATH.finditer(bytes(a))):
+        other = old.get(m.start())
+        if other and other.group(1) == m.group(1):
+            start, end = m.start(), max(m.end(), other.end())
+            a[start:end] = b[start:end] = bytes(end - start)
+    return a == b
+
+
 def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, season_want=None, builds=None):
     """Compares the save of each run with the save of its reference (compare_runs) and prints a line for each run.
     Returns the count of failures. season_want: with --custom-db, the (start year, changing rules) that the normal
@@ -1008,6 +1043,12 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
                 continue
         if merged and open(saves[base], "rb").read(8) != open(saves[name], "rb").read(8):
             differ.append("the file header (version and flags)")
+        if name == "ref-build" and "human_manager.dat" in differ and only_folder_paths(
+                *(save_files(saves[n])["human_manager.dat"][0] for n in (base, name))):
+            differ.remove("human_manager.dat")
+            if not differ:
+                print(f"ok    {name}: the save differs from {base} in the folder paths of the managers (F552) and at most the mark of its build")
+                continue
         if merged and not differ:
             print(f"ok    {name}: the save holds the same files as {base} (merged parts)")
             continue
@@ -1348,24 +1389,40 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
                         text_050=True)
 
 
-# --speed fastest, faster: the items of commentary.c (#31, #81), above Very Fast. A build from before 0.8.0 slice 14
-# has no Faster, and its Very Fast is one row higher (has_faster).
-SPEED_CLICKS = {"very-fast": "1000 click 120 268 | 192 365",
-                "faster": "1000 click 120 255 | 192 344",
-                "fastest": "1000 click 120 242 | 192 323"}
+# --speed fastest, faster, maximum: the items of commentary.c (#31, #81, #245), above Very Fast. A build from
+# before 0.8.12 has no Maximum, one from before 0.8.0 slice 14 no Faster either, and each missing item puts the rows
+# below it one higher (has_faster, has_maximum).
+SPEED_CLICKS = {"very-fast": "1000 click 120 281 | 192 386",
+                "faster": "1000 click 120 268 | 192 365",
+                "fastest": "1000 click 120 255 | 192 344",
+                "maximum": "1000 click 120 242 | 192 323"}
+SPEED_CLICKS_0811 = {"very-fast": "1000 click 120 268 | 192 365",
+                     "faster": "1000 click 120 255 | 192 344",
+                     "fastest": "1000 click 120 242 | 192 323"}
 SPEED_CLICKS_070 = {"very-fast": "1000 click 120 255 | 192 344",
                     "fastest": "1000 click 120 242 | 192 323"}
 
 
+def has_item(program, text):
+    with open(program, "rb") as f:
+        return text in f.read()
+
+
 def has_faster(program):
     """True if the build program has the Faster item (its text is in the binary)."""
-    with open(program, "rb") as f:
-        return b"  Faster\0" in f.read()
+    return has_item(program, b"  Faster\0")
+
+
+def has_maximum(program):
+    """True if the build program has the Maximum item."""
+    return has_item(program, b"  Maximum\0")
 
 
 def speed_click(program, speed):
     """The click of the speed in the popup of the build program, or None when the build has no such speed."""
-    return (SPEED_CLICKS if has_faster(program) else SPEED_CLICKS_070).get(speed)
+    if has_maximum(program):
+        return SPEED_CLICKS.get(speed)
+    return (SPEED_CLICKS_0811 if has_faster(program) else SPEED_CLICKS_070).get(speed)
 
 
 def match(program, game, days, speed="very-fast", sleep_danger=False):
@@ -1464,7 +1521,7 @@ def main(argv):
         days = int(argv[argv.index("--days") + 1]) if "--days" in argv[3:] else MATCH_DAYS
         speed = argv[argv.index("--speed") + 1] if "--speed" in argv[3:] else "very-fast"
         if speed not in SPEED_CLICKS:
-            print(f"unknown speed {speed}: use very-fast, faster or fastest")
+            print(f"unknown speed {speed}: use very-fast, faster, fastest or maximum")
             return 2
         return match(os.path.abspath(argv[1]), os.path.abspath(argv[2]), days, speed, "--sleep-danger" in argv[3:])
     if "--same-save" in argv[3:]:

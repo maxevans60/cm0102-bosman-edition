@@ -543,19 +543,26 @@ void win_present(void)
     if (SDL_GetTicks64() - last_present >= 16) present_now();
 }
 
-void win_dump_screen(const char *path)
+SDL_Surface *win_screen_rgb(void)
 {
     uint32_t px = win_primary_pixels();
-    if (!px) { fprintf(stderr, "recomp: no screen to save to %s\n", path); return; }
+    if (!px) return NULL;
     SDL_Surface *s = SDL_CreateRGBSurfaceWithFormatFrom(g_mem + px, (int)rt_screen_w, (int)rt_screen_h, 16,
                                                         (int)rt_screen_w * 2, SDL_PIXELFORMAT_RGB565);
     SDL_Surface *rgb = s ? SDL_ConvertSurfaceFormat(s, SDL_PIXELFORMAT_RGB24, 0) : NULL;
     names_draw_surface(rgb);
     option_help_draw_surface(rgb);
+    SDL_FreeSurface(s);
+    return rgb;
+}
+
+void win_dump_screen(const char *path)
+{
+    if (!win_primary_pixels()) { fprintf(stderr, "recomp: no screen to save to %s\n", path); return; }
+    SDL_Surface *rgb = win_screen_rgb();
     if (!rgb || SDL_SaveBMP(rgb, path)) fprintf(stderr, "recomp: cannot save %s: %s\n", path, SDL_GetError());
     else fprintf(stderr, "recomp: screen saved to %s\n", path);
     SDL_FreeSurface(rgb);
-    SDL_FreeSurface(s);
 }
 
 /* The window as shown, after the scaling, to a BMP file. The read comes before the present: after it, the
@@ -608,12 +615,13 @@ static struct {
     uint64_t at;
 } script_click;
 
-/* A character of the script (the steps of "type") waits until the input poll has run once with the character
+/* A character of the script (the steps of "type") and a key (the step "key") wait until the input poll has run once with the character
  * before it in the game, or SCRIPT_CLICK_LONGEST ms. The window procedure 0x68d630 keeps only the last WM_CHAR
  * (0xb67a24), and the text entry 0x5617c0 takes it at the next input poll, so two characters in one frame lost
  * the first: under load the name "Test Smoke" became "st Sme" (item 154). One loss stays, in the original too:
  * at the start of each poll 0x569610 redraws a blinking widget (the cursor of a text entry every 1000 ms) with
- * 0x55f300, which clears 0xb67a24, so a character that comes in the frame of that redraw is lost. */
+ * 0x55f300, which clears 0xb67a24, so a character that comes in the frame of that redraw is lost. A key is kept
+ * the same way, one in each frame: 18 Backspace steps 50 ms apart under load left "ArTest1.sav" (save_folder_run.py). */
 static struct {
     int on;
     uint32_t sent_at;
@@ -649,7 +657,8 @@ static void end_click_for_key(void)
 }
 
 /* The keys of the options. Returns 1 when the key did its work; the game then does not get it, nor its repeats
- * and release. Returns 2 for the display report key: the game does not get the press, and nothing is swallowed. */
+ * and release. Returns 2 for the display report key and the
+ * Turkish report key: the game does not get the press, and nothing is swallowed. */
 static int shortcut_key(SDL_Keycode k, Uint16 mod)
 {
     int x, y;
@@ -673,6 +682,13 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
         display_report_key();
         return 2;    /* not swallowed: the release of D may go to the message box, and a kept swallow would lose the next D */
     }
+    /* Report a bad line: a Turkish game only, also with the option shortcuts off (turkish_report.c). */
+    if (k == SDLK_r && (mod & KMOD_SHIFT) && (mod & (windows ? KMOD_CTRL : KMOD_GUI)) && !(mod & KMOD_ALT) &&
+        turkish_on()) {
+        fprintf(stderr, "recomp: key turkish report\n");
+        turkish_report_key();
+        return 2;    /* not swallowed, as for the display report key */
+    }
     if (k == SDLK_SPACE && plain && options_bool(OPT_SPACE_TO_CONTINUE))
         return keys_continue_game(&x, &y) && click_for_key(x, y);
     if (!options_bool(OPT_SHORTCUTS)) return 0;
@@ -682,6 +698,32 @@ static int shortcut_key(SDL_Keycode k, Uint16 mod)
     /* N: the news button, or Next Unread on the news screen (issue 209). A key with no button goes to the game. */
     if (k == SDLK_n && plain) return keys_news(&x, &y) && (fprintf(stderr, "recomp: key news\n"), click_for_key(x, y));
     return 0;
+}
+
+/* A right-click on a name (issue 263): a left click opens the profile, then one more opens its Action menu. */
+static uint64_t menu_at;           /* when the profile was asked for, 0 with nothing to do */
+static uint32_t menu_staff;        /* the staff record of the name */
+
+static int right_click_name(int x, int y)
+{
+    uint32_t staff = keys_name_at(x, y);
+    if (!staff || !click_for_key(x, y)) return 0;
+    fprintf(stderr, "recomp: right click on a name\n");
+    menu_at = SDL_GetTicks64();
+    menu_staff = staff;
+    return 1;
+}
+
+static void open_name_menu(void)
+{
+    int x, y;
+    if (!menu_at || key_click.on) return;
+    uint64_t took = SDL_GetTicks64() - menu_at;
+    if (took > 3000) menu_at = 0;                       /* the click opened no profile */
+    else if (took >= 300 && keys_action_button(menu_staff, &x, &y) && click_for_key(x, y)) {
+        fprintf(stderr, "recomp: right click: the Action menu\n");
+        menu_at = 0;
+    }
 }
 
 /* Windows virtual keys of SDL keys. */
@@ -960,6 +1002,9 @@ static void handle_event(SDL_Event *e)
         }
         uint32_t bit = e->button.button == SDL_BUTTON_LEFT ? 1u : e->button.button == SDL_BUTTON_RIGHT ? 2u : 0u;
         if (!bit) break;
+        static int right_taken;
+        if (bit == 2 && down && right_click_name(e->button.x, e->button.y)) { right_taken = 1; break; }
+        if (bit == 2 && !down && right_taken) { right_taken = 0; break; }
         PressHold *h = &real_press[bit - 1];
         if (h->up_waits) {                     /* a new press: the up of the last one goes first */
             h->up_waits = h->pressed = 0;
@@ -1111,7 +1156,8 @@ static void run_script(void)
         if (!strcmp(s->action, "up") && script_click.on && script_click.polls < SCRIPT_CLICK_POLLS &&
             SDL_GetTicks64() - script_click.at < SCRIPT_CLICK_LONGEST)
             break;
-        if ((!strcmp(s->action, "char") || !strcmp(s->action, "textin")) && script_char.on && script_char.polls < 1 &&
+        if ((!strcmp(s->action, "char") || !strcmp(s->action, "key") || !strcmp(s->action, "textin")) &&
+            script_char.on && script_char.polls < 1 &&
             SDL_GetTicks64() - script_char.at < SCRIPT_CLICK_LONGEST)
             break;
         step_next++;
@@ -1130,6 +1176,8 @@ static void run_script(void)
             script_click.on = 0;
             buttons &= ~1;
             post_mouse(WM_LBUTTONUP, s->a, s->b);
+        } else if (!strcmp(s->action, "rclick") && right_click_name(s->a, s->b)) {
+            /* the clicks of the menu of the name */
         } else if (!strcmp(s->action, "rclick")) {
             post_mouse(WM_MOUSEMOVE, s->a, s->b);
             buttons |= 2;
@@ -1137,11 +1185,12 @@ static void run_script(void)
         } else if (!strcmp(s->action, "rup")) {
             buttons &= ~2;
             post_mouse(WM_RBUTTONUP, s->a, s->b);
-        } else if (!strcmp(s->action, "key")) {
-            post(WM_KEYDOWN, (uint32_t)s->a, 1);
-            post(WM_KEYUP, (uint32_t)s->a, 0xC0000001u);
-        } else if (!strcmp(s->action, "char")) {
-            post(WM_CHAR, (uint32_t)s->a, 1);
+        } else if (!strcmp(s->action, "key") || !strcmp(s->action, "char")) {
+            if (s->action[0] == 'k') {
+                post(WM_KEYDOWN, (uint32_t)s->a, 1);
+                post(WM_KEYUP, (uint32_t)s->a, 0xC0000001u);
+            } else
+                post(WM_CHAR, (uint32_t)s->a, 1);
             script_char.on = 1;
             script_char.sent_at = q_tail;
             script_char.polls = 0;
@@ -1332,6 +1381,7 @@ void win_poll_events(void)
     if (net_session_quit_overdue()) win_quit_now();
     end_click_for_key();
     release_due_presses();
+    open_name_menu();
     if (win_work_limit != 0xffffffffu) {
         note_taken(now);
         /* The events that the work pump kept, before any later one. */

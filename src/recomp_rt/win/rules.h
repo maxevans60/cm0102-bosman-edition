@@ -35,8 +35,8 @@ int rule_data_value(int id);
 int rules_mark(int id);       /* 1 when the mark is set in the running game */
 int rules_set_mark(int id);   /* 1 when it was set now: a game runs, id is a mark, and it was not set */
 
-/* The rule options that can go on in a running game: RULE_LONG_GAME_REPAIR and RULE_MANAGER_STYLE_FIX (Q687 of issue
- * 289), from the Rules tab (options_screen.c). 1 when it went on. The game's next save holds it. */
+/* The rule options that can go on in a running game: RULE_FILL_SMALL_SQUADS (issue 290), RULE_LONG_GAME_REPAIR and
+ * RULE_MANAGER_STYLE_FIX (Q687 of issue 289), from the Rules tab (options_screen.c). 1 when it went on. The game's next save holds it. */
 int rules_switch_on(int id);
 
 /* ---- The Rules tab ---- */

@@ -11,6 +11,7 @@
  * "display = classic" or "display = widescreen". options.c reads it and writes it when it is missing. The HD mode of
  * 0.4.0 to 0.5.0 (1920x1080) is gone (Max, 2026-10-16): an old "display = hd" line gives widescreen. */
 #include "win.h"
+#include "holiday_rules.h"
 #include "turkish.h"
 #include "host.h"
 #include "options.h"
@@ -77,6 +78,7 @@ void table_gd_area_before(void);
 void table_gd_area_after(int area, int unwound);
 void table_gd_widget_before(void);
 void o_0055f990(void);
+void turkish_row_call(void (*fn)(void));   /* turkish_lang.c */
 void o_005e40d0(void);
 void o_00800890(void);
 void o_005e5ad0(void);
@@ -89,8 +91,8 @@ RT_WRAP(0055fba0, area_create)
     columns_area_before();
     squad_columns_area_before();
     table_gd_area_before();
+    groups_area_before();      /* classic numbers: position_fit narrows the profile table (profile_pitch.c) */
     scale_rect_args(0);
-    groups_area_before();
     o_0055fba0();
     columns_area_after((int16_t)cpu.eax, rt_unwinding);
     squad_columns_area_after((int16_t)cpu.eax, rt_unwinding);
@@ -109,6 +111,7 @@ void o_004aeaf0(void);
 
 RT_WRAP(004aeaf0, comp_text)
 {
+    holiday_box_text_before();   /* holiday_next.c: greys lines of "Go on holiday ?" */
     if (rt_screen_w != CLASSIC_W) {
         uint32_t a = cpu.esp + 4;
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_w, CLASSIC_W, 0));
@@ -128,6 +131,10 @@ static int from_comp_text(void)
 RT_WRAP(0055f990, widget_create)
 {
     if (rd32(g_mem, cpu.esp) == 0x49d217u) screen_sweep_menu_item(rt_arg(13));   /* the item's text, pushed at 0x49d1e1 */
+    if (comp_history_list_full(cpu.ecx)) {   /* a long history keeps room for the Back bar (comp_history.c) */
+        rt_ret_stdcall(0xffffffffu, 18);      /* as the original at 1200 widgets (ret 0x48) */
+        return;
+    }
     side_bar_widget_before();   /* the side bar font (side_bar.c) */
     columns_widget_before();
     table_gd_widget_before();
@@ -144,7 +151,7 @@ RT_WRAP(0055f990, widget_create)
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_h, CLASSIC_H, 0));
         wr32(g_mem, a + 12, scale(rd32(g_mem, a + 12), rt_screen_h, CLASSIC_H, 1));
     } else scale_rect_args(1);
-    o_0055f990();
+    turkish_row_call(o_0055f990);
     if (holiday) holiday_widget_after();
     if (options_item) options_screen_widget_after();
     if (bid) bid_list_after();
@@ -245,7 +252,8 @@ RT_WRAP(005e40d0, picture_load)
 {
     o_005e40d0();
     uint32_t pic = cpu.eax;
-    if (rt_unwinding || !pic || rt_screen_w == CLASSIC_W) return;
+    if (rt_unwinding || !pic) return;
+    if (rt_screen_w == CLASSIC_W) return;
     uint32_t w = rd32(g_mem, pic), h = rd32(g_mem, pic + 4);
     if (h != CLASSIC_H || w > CLASSIC_W || !w) return;
     if (w == CLASSIC_W) {
@@ -258,6 +266,31 @@ RT_WRAP(005e40d0, picture_load)
         resize_picture(pic, new_w, rt_screen_h, w * 256 / new_w, CLASSIC_H * 256 / rt_screen_h, 0, 0);
     }
     cpu.eax = pic;
+}
+
+/* plain_background (issue 246): the screen draw 0x55f2f0 blits the background picture with 0x5e3fd0(0, 0,
+ * picture) at 0x55f436. For that call the pixels are black, and then they come back: a picture's memory that the
+ * game frees and uses again must hold the same bytes as with the option off. */
+void o_005e3fd0(void);
+
+RT_WRAP(005e3fd0, picture_blit)
+{
+    uint32_t pic = rt_arg(2);
+    if (rd32(g_mem, cpu.esp) != 0x55f43bu || !pic || !options_bool(OPT_PLAIN_BACKGROUND)) {
+        o_005e3fd0();
+        return;
+    }
+    uint32_t size = rd32(g_mem, pic + 8), pixels = rd32(g_mem, pic + 0xc);
+    uint8_t *kept = malloc(size);
+    if (!kept) {
+        o_005e3fd0();
+        return;
+    }
+    memcpy(kept, g_mem + pixels, size);
+    memset(g_mem + pixels, 0, size);
+    o_005e3fd0();
+    memcpy(g_mem + pixels, kept, size);
+    free(kept);
 }
 
 /* Coordinates of the classic screen on this screen: x and y of a left or top edge, xe and ye of a right

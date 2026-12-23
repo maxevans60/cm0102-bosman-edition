@@ -403,8 +403,12 @@ static uint32_t make_stage(uint32_t obj, Plan *p)
         wr16(g_mem, t + 0x1e, 0);
         g_mem[t + 0x21] = (uint8_t)(legs == 2 ? 2 : 1);
         g_mem[t + 0x22] = (uint8_t)(legs == 2 ? p->gap : 0);
-        int play = draw + 2, one_neutral = p->neutral && legs == 1;
-        season_playoffs_round_dates(table, r, draw, play, one_neutral ? 2 : 1, one_neutral ? 4 : 0, year);
+        /* A neutral ground only for a round of one tie: the neutral venue is the nation's stadium (Stadium::
+         * set_fixture_venue 0x85c260, flag 4, with no check that it is free), so several ties of one day there were
+         * spread over the next days by resolve_same_day_clash 0x5ae380 and could run past the season change (as F550).
+         * A round of several ties is at the ground of the tree's first entrant. */
+        int play = draw + 2, one_neutral = p->neutral && legs == 1, at_neutral = one_neutral && teams == 2;
+        season_playoffs_round_dates(table, r, draw, play, one_neutral ? 2 : 1, at_neutral ? 4 : 0, year);
         if (rt_unwinding) return 0;
         p->last = play + (legs == 2 ? p->gap : 0);
         draw = p->last + 1;
@@ -515,7 +519,7 @@ static void fill(uint32_t obj, uint32_t stage, const uint32_t *club, int n, int 
      * after its date). */
     uint32_t rounds = rd32(g_mem, stage + CUP_ROUNDS);
     int one_neutral = neutral && g_mem[rounds + 0x21] == 1;
-    season_playoffs_round_dates(rounds, 0, 1, 3, one_neutral ? 2 : 1, one_neutral ? 4 : 0,
+    season_playoffs_round_dates(rounds, 0, 1, 3, one_neutral ? 2 : 1, one_neutral && n == 2 ? 4 : 0,   /* make_stage */
                                 (uint32_t)(int16_t)rd16(g_mem, obj + OBJ_YEAR));
     if (rt_unwinding) return;
     uint32_t r0[1] = {0};

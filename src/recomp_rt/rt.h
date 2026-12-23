@@ -364,6 +364,8 @@ uint32_t rt_discipline_ban_entry(uint32_t discipline, uint32_t staff);
 /* 0 when the competition screen leaves out the History option: the object has no Comp_Stats at +8 (fault F324;
  * win/comp_history.c, tools/recomp/comp_history.py at 0x4901d3). */
 uint32_t rt_comp_history_shown(uint32_t obj);
+/* 1 when the list of a history tab must make no more widgets (comp_history.c). */
+int comp_history_list_full(uint32_t display);
 /* 1 when the fix of group 0 (captain), 1 (players), 2 (daily), 3 (stats), 4 (loans), 5 (squads), 6 (officials), 7
  * (training), 8 (contracts), 9 (schedules) or 10 (fitness) of the reads that depend on where memory lies acts (open
  * item 138b; win/layout_reads.c, tools/recomp/layout_reads.py). RECOMP_LAYOUT_FIXES=keep... turns it off. */
@@ -388,7 +390,8 @@ void rt_aus_nsl_new_season(uint32_t self);
 /* The holiday settings "Reject all offers" and "below asking price" (open item 132; win/original_faults.c,
  * tools/recomp/original_faults.py at 0x84b02f, 0x84af77 and 0x8c8264). */
 uint32_t rt_holiday_predict(uint32_t club, uint32_t contract, uint32_t player);
-uint32_t rt_holiday_refuses_loan(uint32_t club);
+uint32_t rt_holiday_loan(uint32_t club, uint32_t contract);
+uint32_t rt_reject_low_bid(uint32_t manager, uint32_t slot);
 uint32_t rt_holiday_below_asking(uint32_t option, uint32_t slot);
 uint32_t rt_callup_released(uint32_t slot);
 /* Group club_regulars (open item 160; win/original_faults.c): the marks at 0x777704 and 0x777729 and the new pick of a
@@ -865,6 +868,7 @@ uint32_t rt_groups_last_column(void);
 uint32_t rt_groups_last_value_column(void);
 uint32_t rt_groups_area_columns(void);
 uint32_t rt_groups_loan_x(uint32_t x);
+uint32_t rt_groups_loan_right(uint32_t x);
 /* Current and potential ability after the Born line of the profile (0.8.4 issue 231, win/ability.c). */
 void rt_profile_ability(uint32_t staff);
 
@@ -884,6 +888,7 @@ uint32_t rt_hearing_days(uint32_t days);
 uint32_t rt_euro_mark(uint32_t staff, uint32_t fixture, uint32_t mark);
 /* The loan rule options (0.8.0 slice 27, win/rule_loans.c, tools/recomp/rule_loans.py). */
 uint32_t rt_loan_rule(uint32_t id);          /* 1 when the rule option is on */
+uint32_t rt_squad_picking(void);            /* 1 while the squad screen draws a Premier League list */
 uint32_t rt_loan_limit(uint32_t original);   /* the most loans, the original's number or more */
 void rt_loan_message(uint32_t text, uint32_t original);
 uint32_t rt_loan_offer_permit(uint32_t needs);
@@ -913,6 +918,7 @@ uint32_t rt_keeper_columns(uint32_t original);
 void rt_clean_sheet(uint32_t data, uint32_t category, uint32_t index, uint32_t entry, uint32_t against);
 void rt_scout_rating(uint32_t search, uint32_t staff, uint32_t ability, uint32_t potential, uint32_t asked);
 void rt_profile_born(uint32_t staff);
+uint32_t rt_finding_filtering(void);
 
 /* Staff attributes (win/staff_attributes.c, tools/recomp/staff_attributes.py), issue 233: the original's limit of the
  * staff ids that have a profile, and the byte of a chairman's state row. Each gives the original's value with the

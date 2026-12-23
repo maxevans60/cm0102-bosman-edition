@@ -310,6 +310,10 @@ _Avoid_: rule (alone), cheat, patch
 The new young player who takes over the record of a player who retires. He keeps most of the old player's attributes, so a change in one generation passes to the next.
 _Avoid_: newgen, wonderkid, replacement player
 
+**Real regen**:
+A player of the list who joins the game in place of a regen, in his real season and at his real first club, or a club of his nation. The rule option Real regens (`real_new_players`) turns them on.
+_Avoid_: real new player, real newgen
+
 **Long game repair**:
 The rule option, and the Repair button on the Rules tab, that puts the Positioning of every player of a running game back to the range of a new game. With the manager style fix on, the same button also gives every computer-run club's manager a style that fits his club, unless his style is researched.
 _Avoid_: reset, fix button
@@ -639,3 +643,7 @@ _Avoid_: certainty, score
 **Dossier**:
 The file of facts for one function or global that an agent reads before it names it. Dossiers stay outside the repo.
 _Avoid_: brief (for a dossier), context file
+
+**Shortlist group**:
+The letter A, B or C that a human manager gives a player, to show part of the shortlist. The original has one shortlist and no groups.
+_Avoid_: custom shortlist, list, folder

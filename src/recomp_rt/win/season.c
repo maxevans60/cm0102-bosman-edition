@@ -27,6 +27,7 @@
  * the name (0.6.1 item 10), and reads it before the load 0x82a9c0 runs. Neither touches the game's memory. The
  * proof: docs/research/2026-10-17-season-save-part.md. */
 #include "win.h"
+#include "season_squads.h"
 #include "season_orphan_fixtures.h"
 #include "season.h"
 #include "season_cup_forms_game.h"
@@ -212,6 +213,9 @@ static int add_parts(const char *host)
         if (season_formats_part_needed() && season_formats_write(host)) return 8;     /* Bosman Editor G3 */
         if (player_log_needed() && player_log_write(host)) return 4;
         if (season_cup_ages_needed() && season_cup_ages_write(host)) return 5;     /* 0.8.3 */
+        /* Issue 312: without the part the lists are made again at the next end of day, so a failure is only logged. */
+        if (season_squads_needed() && season_squads_write(host))
+            fprintf(stderr, "cm0102_recomp: the squad lists could not be added to the save %s.\n", host);
     }
     int mark = editor_parts_write(host);
     /* Issue 289: the researched style marks, after the parts of Bosman Editor, so a container near its 999 parts gives
@@ -417,7 +421,7 @@ RT_WRAP(0082e430, save_game)
     }
     if (failed == 3) {
         fprintf(stderr, "cm0102_recomp: the real new players of this game could not be added to the save %s.\n", path);
-        season_box("Save Game", "The game could not write its list of real new players into the saved game. Do not "
+        season_box("Save Game", "The game could not write its list of real regens into the saved game. Do not "
                    "use this save: players could join a second time. Save the game again, perhaps under another name.");
         if (!rt_unwinding) cpu.eax = 0;
         return;
@@ -632,7 +636,7 @@ RT_WRAP(0082a9c0, load_game)
         caps_wide_reset();
         fprintf(stderr, "cm0102_recomp: the real new players of the save %s are damaged, so the game does not load it.\n",
                 path);
-        season_box("Load Game", "This saved game cannot be loaded. Its list of real new players is damaged, or it "
+        season_box("Load Game", "This saved game cannot be loaded. Its list of real regens is damaged, or it "
                    "comes from a newer version of the Bosman Edition.");
         if (!rt_unwinding) rt_ret_cdecl(0);
         return;
@@ -665,6 +669,9 @@ RT_WRAP(0082a9c0, load_game)
     if (!found) season_cup_ages_reset();
     else if (season_cup_ages_read(host) < 0)
         fprintf(stderr, "cm0102_recomp: the cup ages of the save %s are damaged and left out.\n", path);
+    if (!found) season_squads_reset();
+    else if (season_squads_read(host) < 0)
+        fprintf(stderr, "cm0102_recomp: the squad lists of the save %s are damaged and left out.\n", path);
     /* Issue 289: the researched style marks. A damaged part is left out: after the load they come from the database
      * files (style_marks_loaded). */
     int style_part = found ? style_marks_read(host) : 0;
@@ -707,6 +714,7 @@ RT_WRAP(0082a9c0, load_game)
         real_players_reset();
         player_log_reset();
         season_cup_ages_reset();
+        season_squads_reset();
         style_marks_reset();
         season_change_reset();
         caps_wide_reset();
@@ -730,6 +738,7 @@ RT_WRAP(00828110, create_game)
     style_marks_reset();                        /* issue 289: the player set-up 0x535a80 sets them (style_marks_game.c) */
     style_fix_reset();
     season_change_reset();
+    season_squads_reset();
     caps_wide_reset();
     editor_parts_reset();                       /* a new game is not edited */
     if (season_code_on()) season_formats_create(new_year, rules_now);     /* Bosman Editor G3, before any rule is read */
@@ -772,6 +781,7 @@ RT_WRAP(0082ff40, free_game)
     style_marks_reset();
     style_fix_reset();
     season_change_reset();
+    season_squads_reset();
     caps_wide_reset();
     editor_parts_reset();
     season_formats_reset();                     /* the file of the last data load stays for create_game */

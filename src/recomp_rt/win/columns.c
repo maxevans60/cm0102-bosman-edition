@@ -348,6 +348,25 @@ static int ratings_condition(int team, int row)
     return -1;
 }
 
+/* The text of a rating from the rating points: screen_rating_decimal (screen_text.c). */
+static void decimal_text(int points, char *out, size_t room) { screen_rating_decimal(points, out, room); }
+
+/* rating_decimals: the rating points of the player in a row of the view, or -1. */
+static int ratings_points(int team, int row)
+{
+    uint32_t rec = ratings.summary + 0x190u + (uint32_t)team * 0x625u + (uint32_t)row * 0x49u;
+    int32_t id = (int32_t)rd32(g_mem, rec);
+    uint32_t match = rd32(g_mem, MATCH);
+    if (rd8(g_mem, rec + 0x1d) == 0xfb || id < 0 || !match) return -1;
+    uint32_t person = rd32(g_mem, PERSONS) + (uint32_t)id * 0x6eu;
+    for (uint32_t k = 0; k < 40; k++) {
+        uint32_t m = match + 0x4796u + k * 0x1beu;
+        if (rd8(g_mem, m + 0x19) == 0xfb || rd32(g_mem, m + 0x69) != person) continue;
+        return g_mem[m + 0x1b] == rd8(g_mem, rec + 0x35) ? (int16_t)rd16(g_mem, m + 0x35) : -1;
+    }
+    return -1;
+}
+
 static int widget_ok(int w, int column, int row)
 {
     if (w < 0 || w >= MAX_WIDGETS) return 0;
@@ -385,20 +404,22 @@ static void set_text(int w, const char *text)
  * slot 0xd. 0x723350 sets each rating text to "%d" of the byte at record + 0x35, and leaves it empty for a
  * substitute (row 11 or more) whose record byte +0x32 is 0x80 or more (0x723636). The runtime sets the
  * colour and the same text again. */
-static void ratings_colour(int team, int row)
+static void ratings_colour(int team, int row, int colours, int decimals)
 {
     uint32_t rec = SUMMARY_ROW(team, row);
     if (rd8(g_mem, rec + 0x1d) == 0xfb) return;
     if (row >= 11 && rd8(g_mem, rec + 0x32) >= 0x80) return;
     int rating = rd8(g_mem, rec + 0x35);
-    uint32_t colour = rating_colour(rating);
-    if (!colour) return;
+    uint32_t colour = colours ? rating_colour(rating) : 0;
+    int points = decimals ? ratings_points(team, row) : -1;
+    if (!colour && points < 0) return;
     uint32_t base = node_slot(RATING_BASE_SLOT);
     int w = (int)base + (team * 20 + row) * 7 + 5;
     if (!widget_ok(w, team * ratings.layout.stride + ratings.layout.rating, row)) return;
-    wr16(g_mem, WIDGETS + WIDGET_SIZE * (uint32_t)w + 0x78, (uint16_t)colour);
+    if (colour) wr16(g_mem, WIDGETS + WIDGET_SIZE * (uint32_t)w + 0x78, (uint16_t)colour);
     char text[8];
-    snprintf(text, sizeof text, "%d", rating);
+    if (points >= 0) decimal_text(points, text, sizeof text);
+    else snprintf(text, sizeof text, "%d", rating);
     set_text(w, text);
 }
 
@@ -444,7 +465,8 @@ static void ratings_refresh(void)
                 screen_assist_text(ratings_assists(team, row), text, sizeof text);
                 set_text(w, text);
             }
-            if (options_bool(OPT_RATING_COLOURS)) ratings_colour(team, row);
+            int colours = options_bool(OPT_RATING_COLOURS), decimals = options_bool(OPT_RATING_DECIMALS);
+            if (colours || decimals) ratings_colour(team, row, colours, decimals);
         }
     scratch_restore();
 }
@@ -460,7 +482,7 @@ RT_WRAP(00722ed0, ratings_build)
     int condition = columns_wanted();
     int assists = options_bool(OPT_ASSIST_ICONS);
     int small_cards = options_enum(OPT_CARD_ICONS) == CARDS_SMALL;
-    int colours = options_bool(OPT_RATING_COLOURS);
+    int colours = options_bool(OPT_RATING_COLOURS) || options_bool(OPT_RATING_DECIMALS);
     if (condition || assists || small_cards || colours) {
         screen_ratings_layout(condition, assists, small_cards, &ratings_layout);
         const RatingsLayout *l = &ratings_layout;
@@ -535,11 +557,23 @@ RT_WRAP(008aafd0, match_condition_get)
  * mov al, [eax + 0x1b]). The Match Rating view prints it as "%d" in font 2 (columns inventory). The runtime
  * colours the next label when its text is that rating (rating_colours, issue 82). */
 static int last_rating = -1;
+static int last_points = -1;   /* rating_decimals: the rating points of the same record, or -1 */
+
 void o_008ab150(void);
 RT_WRAP(008ab150, match_rating_get)
 {
+    /* The record that the getter reads (0x8ab17a..0x8ab1cf): the match's for a live row, else the tactics copy. */
+    uint32_t tactics = cpu.ecx, live = rt_arg(1);
+    int row = (int8_t)rt_arg(0);
     o_008ab150();
-    if (!rt_unwinding) last_rating = (uint8_t)cpu.eax;
+    if (rt_unwinding) return;
+    last_rating = (uint8_t)cpu.eax;
+    last_points = -1;
+    if (!options_bool(OPT_RATING_DECIMALS) || row < 0 || row > 19) return;
+    uint32_t match = rd32(g_mem, tactics + 4);
+    uint32_t rec = !live ? tactics + 0x2735u + (uint32_t)row * 0x1beu
+                 : match ? match + 0x4796u + (uint32_t)((int8_t)g_mem[tactics + 0xdea] * 20 + row) * 0x1beu : 0;
+    if (rec && g_mem[rec + 0x1b] == last_rating) last_points = (int16_t)rd16(g_mem, rec + 0x35);
 }
 
 /* The morale word of a player, thiscall (player, text, size). */
@@ -591,7 +625,8 @@ RT_WRAP(00804100, label_create)
     if (name_label) fprintf(stderr, "recomp: profile name \"%s\"\n", win_str(name_label));
     position_views_label_before();      /* key attributes and position colours (position_views.c) */
     uint32_t ret = rd32(g_mem, cpu.esp);
-    if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute) && options_enum(OPT_ATTRIBUTE_COLOURS) != ATTRIBUTE_COLOURS_OFF) {
+    /* Staff too (issue 259): the labels of the attributes and views of the staff Profile tab, 0x87ae54..0x87b8c2. */
+    if ((ret == rt_site_profile_value || ret == rt_site_squad_attribute || (ret >= 0x87ae54u && ret < 0x87b8c2u)) && options_enum(OPT_ATTRIBUTE_COLOURS) != ATTRIBUTE_COLOURS_OFF) {
         uint32_t text = rt_arg(8);
         uint32_t colour = text ? attribute_colour(win_str(text)) : 0;
         if (colour) wr32(g_mem, cpu.esp + 4 + 4 * 7, colour);
@@ -609,7 +644,20 @@ RT_WRAP(00804100, label_create)
             if (colour) wr32(g_mem, cpu.esp + 4 + 4 * 7, colour);
         }
     }
+    if (last_rating > 0 && last_points >= 0 && tactics_building && rt_arg(6) == 2) {
+        int v;
+        uint32_t text = rt_arg(8);
+        if (text && screen_count_text(win_str(text), &v) && v == last_rating) {
+            static uint32_t at;
+            if (!at) at = win_static_alloc(8);
+            char s[8];
+            decimal_text(last_points, s, sizeof s);
+            win_put_str(at, s, 8);
+            wr32(g_mem, cpu.esp + 4 + 4 * 8, at);
+        }
+    }
     last_rating = -1;
+    last_points = -1;
     last.condition = -1;   /* a value colours only the next label */
     last.morale_colour = 0;
     /* RECOMP_COLOUR_LOG=1: the text and the colour of each value label of the profile, for the check that

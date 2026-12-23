@@ -38,6 +38,9 @@ void draw_polygon(const DrawTarget *t, const int *xy, int n, uint16_t colour, in
  * stripes, then the lines: touch lines and goal lines, halfway line, centre circle and spot, both
  * penalty areas, goal areas and penalty spots. */
 void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2);
+/* The same pitch in other colours: the two greens of the stripes and the lines. */
+void draw_pitch_coloured(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t grass, uint16_t stripe,
+                         uint16_t line);
 
 /* A five-pointed star of radius r around (cx, cy): fill 0 empty (in empty), 1 the left half in colour, 2 full
  * in colour (Best XI, Q420). */

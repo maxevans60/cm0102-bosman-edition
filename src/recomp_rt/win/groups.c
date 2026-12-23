@@ -31,6 +31,7 @@
 #include "win.h"
 #include "options.h"
 #include "groups_layout.h"
+#include "profile_pitch.h"
 
 #include <string.h>
 
@@ -143,11 +144,19 @@ static void hidden_cell(uint32_t to, int k, uint32_t viewer, uint32_t staff)
     wr8(g_mem, to + VALUE, value);
 }
 
+/* The option hidden_attributes as the profile uses it: with position_fit the pitch takes the right of the table,
+ * four columns do not fit, and column shows as page (the button). */
+static int hidden_mode(void)
+{
+    int v = options_enum(OPT_HIDDEN_ATTRIBUTES);
+    return v == HIDDEN_COLUMN && options_bool(OPT_POSITION_FIT) ? HIDDEN_PAGE : v;
+}
+
 /* 1 when the profile uses the runtime's table: the groups layout, or the hidden attributes, which need it for their
  * button and page (with attribute_groups off, in the original's layout: issue 227). */
 static int own_table(void)
 {
-    return options_bool(OPT_ATTRIBUTE_GROUPS) || options_enum(OPT_HIDDEN_ATTRIBUTES) != HIDDEN_OFF;
+    return options_bool(OPT_ATTRIBUTE_GROUPS) || hidden_mode() != HIDDEN_OFF;
 }
 
 /* Called by the build 0x87a510 at 0x87a81e, when the game's table is full. esp is the build's stack
@@ -159,12 +168,15 @@ uint32_t rt_groups_cells(uint32_t esp)
     groups.count = CELLS;
     groups.blank_value = 0;
     groups.no_value = 0;
+    uint32_t keep_esp = cpu.esp;
+    cpu.esp = esp - 64;
+    profile_pitch_build(rd32(g_mem, esp + 0x20));
+    cpu.esp = keep_esp;
     if (!own_table() || !groups.widened) return groups.count;
     groups.widened = 0;
     if (!groups.table) groups.table = win_static_alloc(GROUP_COLUMNS_MAX * GROUP_ROWS * CELL);
     /* The generated code keeps its registers in locals: the calls of the game's functions below push
      * below the build's own stack. */
-    uint32_t keep_esp = cpu.esp;
     cpu.esp = esp - 64;
     uint32_t staff = rd32(g_mem, esp + 0x20), viewer = rd32(g_mem, esp + 0x70);
     GroupLayout l;
@@ -174,9 +186,9 @@ uint32_t rt_groups_cells(uint32_t esp)
     if (groups.columns > GROUP_COLUMNS) {
         groups_layout_column(keeper, *page_of_slot(), grouped, &l);
         wr8(g_mem, esp + 0x1f, 0);                       /* the fourth column's count (see the head) */
-    } else if (options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_PAGE && staff && rd32(g_mem, staff + 0x61))
+    } else if (hidden_mode() == HIDDEN_PAGE && staff && rd32(g_mem, staff + 0x61))
         groups_layout_hidden(keeper, *page_of_slot(), grouped, &l);
-    else if (grouped) groups_layout(keeper, options_enum(OPT_HIDDEN_ATTRIBUTES) != HIDDEN_OFF, &l);
+    else if (grouped) groups_layout(keeper, hidden_mode() != HIDDEN_OFF, &l);
     else groups_layout_original(&l);
     uint32_t to = groups.table;
     int columns = GROUP_COLUMNS + l.fourth;
@@ -217,7 +229,12 @@ uint32_t rt_groups_count(void) { return groups.count; }
 uint32_t rt_groups_last_column(void) { return (uint32_t)groups.columns - 1u; }
 uint32_t rt_groups_last_value_column(void) { return 2u * (uint32_t)groups.columns - 1u; }
 uint32_t rt_groups_area_columns(void) { return 2u * (uint32_t)groups.columns; }
-uint32_t rt_groups_loan_x(uint32_t x) { return groups.columns > GROUP_COLUMNS ? x - LOAN_X + LOAN_X_FOUR : x; }
+uint32_t rt_groups_loan_x(uint32_t x)
+{
+    return (uint32_t)profile_pitch_loan_x((int)(groups.columns > GROUP_COLUMNS ? x - LOAN_X + LOAN_X_FOUR : x));
+}
+
+uint32_t rt_groups_loan_right(uint32_t x) { return (uint32_t)profile_pitch_loan_right((int)x); }
 
 /* From the area create wrap (display.c): the attribute area of the profile gets 13 rows, in classic
  * mode too (Q125: 13 rows of 17 pixels, the font's rows are 18, and no text clips on the screenshots). Arguments of the area
@@ -225,11 +242,16 @@ uint32_t rt_groups_loan_x(uint32_t x) { return groups.columns > GROUP_COLUMNS ? 
 void groups_area_before(void)
 {
     if (rd32(g_mem, cpu.esp) != rt_site_profile_area) return;
+    /* position_fit: the table gives its right side to the pitch (profile_pitch.c). */
+    wr32(g_mem, cpu.esp + 4 + 4 * 2,
+         (uint32_t)profile_pitch_area((int)rt_arg(1), (int)rt_arg(2), (int)rt_arg(3)));
+    uint32_t narrow = profile_pitch_weights();
+    if (narrow) wr32(g_mem, cpu.esp + 4 + 4 * 5, narrow);
     groups.widened = own_table();
     if (groups.widened && (int)(rt_arg(6) & 0xff) < GROUP_ROWS) wr32(g_mem, cpu.esp + 4 + 4 * 6, (uint32_t)GROUP_ROWS);
     /* hidden_attributes = column: 8 columns, names five parts wide and values two (the original: 3 and 2), so the
      * longest names (Injury Proneness, Professionalism) fit. */
-    groups.columns = groups.widened && options_enum(OPT_HIDDEN_ATTRIBUTES) == HIDDEN_COLUMN ? GROUP_COLUMNS_MAX : GROUP_COLUMNS;
+    groups.columns = groups.widened && hidden_mode() == HIDDEN_COLUMN ? GROUP_COLUMNS_MAX : GROUP_COLUMNS;
     if (groups.columns > GROUP_COLUMNS) {
         static const uint8_t weights[2 * GROUP_COLUMNS_MAX] = {5, 2, 5, 2, 5, 2, 5, 2};
         if (!groups.weights) {
@@ -296,7 +318,7 @@ void o_0088b2f0(void);
 RT_WRAP(0088b2f0, profile_tab_input)
 {
     int16_t w = (int16_t)rt_arg(0);
-    if (w >= 0 && options_enum(OPT_HIDDEN_ATTRIBUTES) != HIDDEN_OFF) {
+    if (w >= 0 && hidden_mode() != HIDDEN_OFF) {
         uint32_t display = rd32(g_mem, DISPLAYS + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
         if (rd16(g_mem, display + WIDGET_ID + (uint32_t)w * 0x18cu) == PAGE_ID) {
             int *page = page_of_slot();

@@ -412,16 +412,20 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-0811" aria-labelledby="news-0811-title">
+<section class="screen" id="news-0813" aria-labelledby="news-0813-title">
   <div class="inner">
-    <h2 class="bar" id="news-0811-title">New in <em>0.8.11</em></h2>
-    <p class="lead" data-in>This release adds one rule option for long games. Version 0.8.11 came out in December 2026.</p>
+    <h2 class="bar" id="news-0813-title">New in <em>0.8.13</em></h2>
+    <p class="lead" data-in>You can now choose your Premier League squad, and Position fit is a pitch on the player profile. Version 0.8.13 came out in December 2026.</p>
     <div class="preview">
       <div class="release">
         <div class="panel" data-in>
           <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>Managers keep a style that fits their club is a new option on the Rules tab, off by default. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch it on. In four long games with England to 2050 it gave about 0.07 more goals a match from 2010 on. Goals still fall after 2037 with it.</li>
+            <li>You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen.</li>
+            <li>The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.</li>
+            <li>Position fit now shows a pitch on the player profile, with a coloured dot for each position and side the player can take.</li>
+            <li>The option Real new players is now called Real regens.</li>
+            <li>Fix: Scout Squad and Scout These no longer show an error box when your manager has no club.</li>
           </ul>
         </div>
       </div>
@@ -625,6 +629,8 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.13</b> (December 2026): your choice of Premier League squad, Position fit on a pitch, and a fix for Scout Squad with no club.</li>
+        <li><b>0.8.12</b> (December 2026): age and ability filters, shortlist groups, scouting many players at once, new options and fixes.</li>
         <li><b>0.8.11</b> (December 2026): an option so that managers keep a style that fits their club.</li>
         <li><b>0.8.10</b> (December 2026): the Brexit work permit rule for EU players already in the UK, fixtures for a league that missed its season change, Serbian, Montenegrin and Kosovan real new players, and a check for an empty league table row.</li>
         <li><b>0.8.9</b> (December 2026): fixes for a squad numbers screen that locked the game, computer clubs that stopped signing players, strong clubs missing from new games, error boxes in some new games, strikers as sweepers, wrong qualification news and the hidden attributes on the player profile.</li>
@@ -655,6 +661,29 @@ b, strong { color: var(--ink); }
       </ul>
     </div>
       <div class="faq more notes" data-in>
+        <details id="news-0812"><summary>Version 0.8.12 in full</summary>
+          <p>This release adds ways to find players, new options and fixes. Version 0.8.12 came out in December 2026.</p>
+          <ul class="adds">
+            <li>On Player search, Filters has a More tab with Age from and Age to. With Ability on it also has Ability at least and Potential at least.</li>
+            <li>You can put shortlisted players in group A, B or C, and show one group at a time. The save keeps the groups.</li>
+            <li>Scout Squad and Scout These ask your scouts about many players at once.</li>
+            <li>A right-click on a player or staff name opens the profile with the Action menu open.</li>
+            <li>The player profile can rate the five best positions and sides of a player out of 5.</li>
+            <li>Two options hide news: national team call-ups of your players, and stories that link other clubs' players with your club.</li>
+            <li>With Real new players on, the profile of a real new player who joins from now on names the player he replaces. A <a href="real-new-players.html">page on this site</a> lists them all by season.</li>
+            <li>New rule options: reject low bids, no dividends, loan out loan-listed players on holiday, attributes above 20, and man of the match on the winning side. Each is off by default.</li>
+            <li>On the Graphics tab, match ratings with one decimal and a plain black background. Both are off by default.</li>
+            <li>A Maximum commentary speed, and attribute colours for staff and chairmen.</li>
+            <li>From 2004/05, Wimbledon are called Milton Keynes Dons.</li>
+            <li>Fixes: Restart Game goes back to the start screen, holiday loan requests follow Reject all offers again, and long competition histories keep their Back button.</li>
+          </ul>
+        </details>
+        <details id="news-0811"><summary>Version 0.8.11 in full</summary>
+          <p>This release adds one rule option for long games. Version 0.8.11 came out in December 2026.</p>
+          <ul class="adds">
+            <li>Managers keep a style that fits their club is a new option on the Rules tab, off by default. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch it on. In four long games with England to 2050 it gave about 0.07 more goals a match from 2010 on. Goals still fall after 2037 with it.</li>
+          </ul>
+        </details>
         <details id="news-0810"><summary>Version 0.8.10 in full</summary>
           <p>This release fixes bugs in new games and adds a check that helps to find a missing league table row. Version 0.8.10 came out in December 2026.</p>
           <ul class="adds">
@@ -912,14 +941,14 @@ b, strong { color: var(--ink); }
       <details><summary>Can I open a saved game of 0.8.2 in an older version?</summary>
         <p>No. A saved game of 0.8.0, 0.8.1 or 0.8.2 does not go back to an older version, and a season game can show an error box there. Saves from 0.8.0 and 0.8.1 load in 0.8.2. Saves from 0.7.2 and 0.7.3 load with every rule option off.</p></details>
       <details><summary>What are rule options?</summary>
-        <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real new players. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life. The only exception is the manager style option, which you can switch on in a running game. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3, except where a later release fixed a fault. From 0.8.9, for example, computer clubs shop again after a new manager.</p></details>
+        <p>A rule option changes how a game plays, for example no foreign player limits, inflation or real regens. Each is off by default. You set it in Setup Game with the Rules button or on the Rules tab of Bosman Edition Options. The game keeps it for its whole life. The only exception is the manager style option, which you can switch on in a running game. With every rule option off and Changing rules off, the first season of a 2001/02 game plays as in 0.7.3, except where a later release fixed a fault. From 0.8.9, for example, computer clubs shop again after a new manager.</p></details>
       <details><summary>Does inflation change my wages?</summary>
         <p>Only with the <code>inflation</code> rule option on. Wages, fees and club income then grow each July by a table of the real growth. A new game gives the database wages of players and staff the wage factor of the start season once: 1.00 in 2001/02 and 7.08 in 2026/27. Club cash from the database stays as it is.</p></details>
       <details><summary>How do I update the game?</summary>
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.11?</summary>
+      <details><summary>Which settings can I change in version 0.8.13?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. Each option, its default and what it does:</p>
         <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. Two rows can have a button in a running game on your own computer: Repair for Long game repair, and Turn on or Repair for the manager style option.</p>
         <!-- options:begin (made by options_doc from options.c and rules_list.h: build/options_doc --write site/index.html) -->
@@ -940,12 +969,14 @@ b, strong { color: var(--ink); }
           <li>Card icons, <code>card_icons = normal</code> (or <code>small</code>). Small draws the yellow and red card boxes of the Player Ratings view of the match screen narrower.</li>
           <li>Assist icons, <code>assist_icons = off</code> (or <code>on</code>). Adds a column to the Player Ratings view of the match screen with an A for each assist.</li>
           <li>Table colours, <code>table_colours = off</code> (or <code>on</code>). Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only.</li>
+          <li>Rating decimals, <code>rating_decimals = off</code> (or <code>on</code>). Shows the match ratings of a match you play with one decimal, such as 5.6, on the match screens.</li>
+          <li>Plain background, <code>plain_background = off</code> (or <code>on</code>). Draws a black background in place of the pictures behind the screens, so that text is easier to read.</li>
         </ul>
         <p>The Game tab:</p>
         <ul>
           <li>Space to continue, <code>space_to_continue = on</code> (or <code>off</code>). The space bar presses Continue Game.</li>
           <li>Shortcut keys, <code>shortcuts = on</code> (or <code>off</code>). Adds keys for Back, for closing a popup, for full screen and N for the next unread news. N does not work for a joiner of a network game.</li>
-          <li>Save folder, <code>save_folder = </code>. The folder for saved games, for example in iCloud Drive. Empty uses the normal folder. Applies at the next start, and old saves do not move.</li>
+          <li>Save folder, <code>save_folder = </code>. For saves, tactics, training and databases. Empty: a new install uses Documents. Applies at the next start.</li>
           <li>Clickable names, <code>clickable_names = on</code> (or <code>off</code>). Click a player or club name to open its profile.</li>
           <li>Faster holidays, <code>faster_days = on</code> (or <code>off</code>). Days pass faster while you are on holiday.</li>
           <li>Save backups, <code>save_backups = on</code> (or <code>off</code>). Keeps the last three copies of each save in the folder backups next to the saves.</li>
@@ -954,6 +985,10 @@ b, strong { color: var(--ink); }
           <li>Changing rules, <code>changing_rules = on</code> (or <code>off</code>). The rules of each league and cup change each July as a new game moves through the seasons. This is the default of a new game, and each game keeps the value it started with.</li>
           <li>Any club finances, <code>any_club_finances = on</code> (or <code>off</code>). Shows the finances of any club on its Info page. The club of another human manager stays private. It changes no money.</li>
           <li>Pause on injury, <code>pause_minor_injury = off</code> (or <code>on</code>). After a minor injury of one of your players, the match pauses at the next stop in play and opens your tactics.</li>
+          <li>Hide call-up news, <code>hide_international_news = off</code> (or <code>on</code>). Your players' national team news is not sent, except when one gets a first cap, scores or is man of the match.</li>
+          <li>Hide linked players, <code>hide_linked_news = off</code> (or <code>on</code>). Leaves out the news that another club's player is linked with your club. It applies to news from then on.</li>
+          <li>Right-click menu, <code>right_click_menu = on</code> (or <code>off</code>). A right-click on a player or staff name opens that person's profile with the Action menu open.</li>
+          <li>Job offer holiday, <code>holiday_job_offer = off</code> (or <code>on</code>). With no club: Holiday until a job offer in the side bar, and grey holiday settings that need a club.</li>
         </ul>
         <p>The Network tab:</p>
         <ul>
@@ -979,6 +1014,7 @@ b, strong { color: var(--ink); }
           <li>Staff attributes, <code>staff_attributes = off</code> (or <code>on</code>). Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.</li>
           <li>Saved teams, <code>saved_teams = off</code> (or <code>on</code>). Save the eleven, subs and captain under a name and load them from the Assistant drop-down or Tactics menu. The assistant fills the place of a player who cannot play.</li>
           <li>Pick on tactics, <code>tactics_pick = off</code> (or <code>on</code>). On the tactics screen, click a number box or shirt to pick a player for that place, or drag a name onto another row to swap two players.</li>
+          <li>Position fit, <code>position_fit = off</code> (or <code>on</code>). Shows a pitch on the profile. A green, light green or yellow dot marks each position the player can take, rated from the attributes your manager can see. With it on, hidden attributes use their own button.</li>
         </ul>
         <p>Set on other screens, with no row on a tab:</p>
         <ul>
@@ -1001,6 +1037,7 @@ b, strong { color: var(--ink); }
           <li>January signings in Champions League, <code>january_transfers_cl = off</code> (or <code>on</code>). A player who joined in January counts as registered in the Champions League.</li>
           <li>Shorter time limit for FA appeals, <code>short_fa_appeals = off</code> (or <code>on</code>). The hearing of an FA appeal comes 2 days ahead. In the original it comes 2 to 21 days ahead.</li>
           <li>Scout role for all staff but physios, <code>scout_role_offers = off</code> (or <code>on</code>). When you offer a contract, you can offer the Scout role to any member of staff but a physio.</li>
+          <li>Reject bids below the asking price, <code>reject_low_bids = off</code> (or <code>on</code>). A bid for your player below his asking price is rejected without a question. Set the price on the Transfer Status screen.</li>
         </ul>
         <p>The Rules tab, Loans:</p>
         <ul>
@@ -1023,9 +1060,11 @@ b, strong { color: var(--ink); }
           <li>Common names for Brazilian regens, <code>brazil_common_names = off</code> (or <code>on</code>). A new Brazilian player gets a common name from the Brazilian rows of the name table.</li>
           <li>Clubs with B teams load 50 players, <code>b_team_clubs_50 = off</code> (or <code>on</code>). A club with a B team loads 50 players at a new game.</li>
           <li>No complaints about a new position, <code>no_position_complaints = off</code> (or <code>on</code>). A player does not complain when you train him in a new position.</li>
-          <li>Real new players, <code>real_new_players = off</code> (or <code>on</code>). When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.</li>
-          <li>Long game repair (Positioning), <code>long_game_repair = off</code> (or <code>on</code>). In a game on your own computer, Repair puts every player's Positioning back to the range of a new game. With the manager style fix on, it also gives computer clubs' managers a fitting style.</li>
+          <li>Real regens, <code>real_new_players = off</code> (or <code>on</code>). When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.</li>
+          <li>Long game repair (Positioning), <code>long_game_repair = off</code> (or <code>on</code>). In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.</li>
           <li>Fresh skills for regens, <code>regen_fresh_skills = off</code> (or <code>on</code>). A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also Reflexes and Handling. Without it these drift each generation.</li>
+          <li>Attributes above 20, <code>attributes_above_20 = off</code> (or <code>on</code>). Player attributes that the game works out from ability are not held at 20, on your screens and in the computer's judgements.</li>
+          <li>Fill small computer squads, <code>fill_small_squads = off</code> (or <code>on</code>). A computer club with fewer than 16 players signs players with no club until it has 16. In the original, clubs of nations you did not choose can run down to a few players.</li>
         </ul>
         <p>The Rules tab, Manager:</p>
         <ul>
@@ -1039,11 +1078,13 @@ b, strong { color: var(--ink); }
           <li>Creativity and marking fixes, <code>creativity_marking_fix = off</code> (or <code>on</code>). The match engine uses the Creativity of a player with a CA of 125 or more, where the original read a stale Reflexes value. A Positioning or Marking sum above 127 stays at 127.</li>
           <li>More real fitness, <code>fitness_fix = off</code> (or <code>on</code>). Players do not lose condition in the close season, and in nations that are not selected not in their own spring. Contracts, transfers and injuries keep the original's seasons.</li>
           <li>Handling and reflexes less linked, <code>goalkeeper_fix = off</code> (or <code>on</code>). A goalkeeper keeps the Handling and Reflexes he has. The original takes half of the two from both, which ties them together.</li>
+          <li>Man of the match on the winning side, <code>motm_winning_side = off</code> (or <code>on</code>). The award goes to the best player of the side that wins, unless a losing player is rated a full point higher. A draw keeps the original choice.</li>
         </ul>
         <p>The Rules tab, Money:</p>
         <ul>
           <li>Inflation, <code>inflation = off</code> (or <code>on</code>). Wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. After 2026/27 the last level stays.</li>
           <li>First-season ticket money, <code>first_season_tickets = off</code> (or <code>on</code>). Clubs get season ticket money in the first season, week by week as in later seasons. In the original the money of the first season does not come.</li>
+          <li>No dividend payments, <code>no_dividends = off</code> (or <code>on</code>). No club pays a dividend to its shareholders at the end of a season. The money stays in the club.</li>
         </ul>
         <p>The Rules tab, Holiday:</p>
         <ul>
@@ -1051,6 +1092,9 @@ b, strong { color: var(--ink); }
           <li>Holiday: sell only listed players, <code>holiday_sell_listed_only = off</code> (or <code>on</code>). With the holiday setting Reject all offers below asking price, a bid for a player who is not transfer-listed is rejected too.</li>
           <li>Holiday: assistant keeps squad places, <code>holiday_keep_squad = off</code> (or <code>on</code>). On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.</li>
           <li>Holiday: stop for a national squad, <code>holiday_stop_national = off</code> (or <code>on</code>). The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.</li>
+          <li>Holiday: loan out loan-listed players, <code>holiday_loan_listed = off</code> (or <code>on</code>). While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.</li>
+          <li>Holiday: job league level, <code>holiday_job_level = off</code> (or <code>8</code>, <code>12</code>, <code>16</code>). The holiday setting Apply for manager position applies only to leagues of this reputation or more, out of 20. The English Second Division has 8.</li>
+          <li>Holiday: job region, <code>holiday_job_region = off</code> (or <code>british-isles</code>, <code>central-europe</code>, <code>southern-europe</code>, <code>eastern-europe</code>, <code>scandinavia</code>, <code>europe</code>, <code>south-america</code>, <code>north-america</code>, <code>central-america</code>, <code>africa</code>, <code>north-africa</code>, <code>middle-east</code>, <code>asia</code>, <code>oceania</code>). The holiday setting Apply for manager position applies only to clubs of this part of the world.</li>
         </ul>
         <!-- options:end -->
         <p>Prints go to the <code>Prints</code> folder as PDF files. To get the old text files, set Print To to File in the game's own options.</p></details>

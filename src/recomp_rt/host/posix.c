@@ -2,6 +2,7 @@
 #include "../host.h"
 
 #include <dirent.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
 #include <spawn.h>
@@ -61,8 +62,11 @@ int host_rename(const char *from, const char *to) { return rename(from, to); }
 int host_replace(const char *from, const char *to) { return rename(from, to); }
 int host_rename_new(const char *from, const char *to)
 {
-    if (link(from, to)) return -1;                /* fails with EEXIST: the file there is never replaced */
-    return unlink(from);
+    if (!link(from, to)) return unlink(from);     /* fails with EEXIST: the file there is never replaced */
+    /* A disk with no hard links (FAT, exFAT, some network shares): a rename when nothing has the name. */
+    struct stat st;
+    if (errno == EEXIST || !lstat(to, &st)) return -1;
+    return rename(from, to);
 }
 int host_sync(FILE *f) { return fsync(fileno(f)); }
 
@@ -113,6 +117,36 @@ int host_user_dir(char *out, size_t room)
     if (xdg && *xdg) return (size_t)snprintf(out, room, "%s/cm0102", xdg) < room;
     return (size_t)snprintf(out, room, "%s/.local/share/cm0102", home) < room;
 #endif
+}
+
+int host_documents_dir(char *out, size_t room)
+{
+    const char *home = getenv("HOME");
+    if (!home || !*home) return 0;
+    char dir[1100];
+    snprintf(dir, sizeof dir, "%s/Documents", home);
+#ifndef __APPLE__
+    /* The desktop writes the folder's name in ~/.config/user-dirs.dirs, as XDG_DOCUMENTS_DIR="$HOME/Documents". */
+    const char *config = getenv("XDG_CONFIG_HOME");
+    char path[1200], line[1100];
+    if (config && *config) snprintf(path, sizeof path, "%s/user-dirs.dirs", config);
+    else snprintf(path, sizeof path, "%s/.config/user-dirs.dirs", home);
+    FILE *f = fopen(path, "r");
+    while (f && fgets(line, sizeof line, f)) {
+        if (strncmp(line, "XDG_DOCUMENTS_DIR=\"", 19)) continue;
+        char *value = line + 19, *end = strchr(value, '"');
+        if (!end) continue;
+        *end = 0;
+        if (!strncmp(value, "$HOME", 5)) snprintf(dir, sizeof dir, "%s%s", home, value + 5);
+        else if (*value == '/') snprintf(dir, sizeof dir, "%s", value);
+    }
+    if (f) fclose(f);
+#endif
+    for (size_t n = strlen(dir); n > 1 && dir[n - 1] == '/'; n--) dir[n - 1] = 0;
+    /* A desktop without a Documents folder names the home folder. */
+    struct stat st;
+    if (!strcmp(dir, home) || stat(dir, &st) || !S_ISDIR(st.st_mode)) return 0;
+    return (size_t)snprintf(out, room, "%s", dir) < room;
 }
 
 int host_home_dir(char *out, size_t room)
@@ -183,6 +217,41 @@ __attribute__((constructor)) static void raise_stack(void)
 }
 #endif
 
+/* Restart Game (host.h). */
+static char **restart_argv;
+
+void host_restart_args(int argc, char **argv)
+{
+    (void)argc;
+    restart_argv = argv;
+}
+
+int host_restart(void)
+{
+    extern char **environ;
+    static char self[4096];
+    if (!restart_argv) return 0;
+#ifdef __APPLE__
+    uint32_t room = sizeof self;
+    if (_NSGetExecutablePath(self, &room)) return 0;
+#else
+    const char *image = getenv("APPIMAGE");     /* the mount of an AppImage ends with this copy */
+    if (image && *image) snprintf(self, sizeof self, "%s", image);
+    else {
+        ssize_t n = readlink("/proc/self/exe", self, sizeof self - 1);
+        if (n <= 0) return 0;
+        self[n] = 0;
+    }
+#endif
+    const char *script = getenv("RECOMP_RESTART_SCRIPT");
+    if (script) setenv("RECOMP_SCRIPT", script, 1);
+    else unsetenv("RECOMP_SCRIPT");
+    unsetenv("RECOMP_RESTART_SCRIPT");
+    fflush(NULL);
+    pid_t pid;
+    return posix_spawn(&pid, self, NULL, NULL, restart_argv, environ) == 0;
+}
+
 /* The display report (host.h). */
 #include <sys/utsname.h>
 #ifdef __APPLE__
@@ -238,6 +307,20 @@ void host_display_notes(char *out, size_t room)
     if (len < room)
         snprintf(out + len, room - len, "AppImage: %s\n", getenv("APPIMAGE") ? "yes" : "no");
 #endif
+}
+
+int host_stderr_unread(void)
+{
+    struct stat st;
+    if (isatty(2)) return 0;
+    if (fstat(2, &st)) return 1;
+    if (S_ISFIFO(st.st_mode)) return 0;
+    if (!S_ISREG(st.st_mode)) return 1;                  /* /dev/null, a socket of the system log */
+    /* A file that a person or a script asked for stays; the desktop session's own catch-all does not count. */
+    char link[1024];
+    ssize_t n = readlink("/proc/self/fd/2", link, sizeof link - 1);      /* Linux only */
+    link[n > 0 ? n : 0] = 0;
+    return strstr(link, "/.xsession-errors") != NULL;
 }
 
 /* The folder picker: AppleScript's choose folder on a Mac, zenity or kdialog on Linux. Their answer is the

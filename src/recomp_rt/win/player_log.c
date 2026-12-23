@@ -170,7 +170,7 @@ void player_log_forget_manager(uint32_t manager)
 {
     uint32_t n = 0;
     for (uint32_t i = 0; i < lg.scout_n; i++)
-        if (lg.scouts[i].manager != manager) lg.scouts[n++] = lg.scouts[i];
+        if ((lg.scouts[i].manager & 0x7fffffffu) != manager) lg.scouts[n++] = lg.scouts[i];
     lg.scout_n = n;
 }
 

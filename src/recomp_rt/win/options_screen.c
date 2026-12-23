@@ -89,6 +89,7 @@
  * numbers, so the box needs no leave function. */
 #include "win.h"
 #include "options.h"
+#include "file_tools.h"
 #include "option_help_layout.h"
 #include "dbfolders.h"
 #include "net_core.h"
@@ -144,6 +145,8 @@ extern const uint32_t rt_site_options_item, rt_site_main_poll;
 #define TABS 5
 #define RULES_TAB 5
 #define CLOSE_ID 0x7d3cu
+#define REPORT_ID 0x7d64u           /* Report a problem (issue 315) */
+#define IMPORT_ID 0x7d65u           /* Import old files (issue 316) */
 #define ITEM_ID 0x4b8u              /* the side bar item; the side bar input 0x7615d0 uses no such id */
 #define REBUILD 0xfffffff5u         /* -0xb: build the box again */
 #define CLOSE 0xfffffff7u           /* -9: close the box, as Ok and Cancel of Game Settings (0x8259a0) */
@@ -217,20 +220,27 @@ static const Row rows[] = {
     {1, OPT_TEXT_SIZE, ROW_CHOICE, "Applies at the next start\nWidescreen only", size_text, size_word},
     {1, OPT_SIDE_BAR_TEXT, ROW_CHOICE, "Widescreen only\nWhen a screen opens next", size_text, size_word},
     {1, OPT_RATING_COLOURS, ROW_SWITCH, "When the match screen\nopens next"},
+    {1, OPT_RATING_DECIMALS, ROW_SWITCH, "When the match screen\nopens next"},
+    {1, OPT_PLAIN_BACKGROUND, ROW_SWITCH, "When the background\nchanges next"},
     {1, OPT_CARD_ICONS, ROW_CHOICE, "When the match screen\nopens next", cards_text, cards_word},
     {1, OPT_ASSIST_ICONS, ROW_SWITCH, "When the match screen\nopens next"},
     {1, OPT_TABLE_COLOURS, ROW_SWITCH, "When a table opens next"},
+    /* The player's files first, so that the row is on the first page of the tab (issue 286). */
+    {2, OPT_SAVE_FOLDER, ROW_PATH, "Saves, tactics, training, databases\nApplies at the next start"},
+    {2, OPT_SAVE_BACKUPS, ROW_SWITCH, ""},
     {2, OPT_SPACE_TO_CONTINUE, ROW_SWITCH, ""},
     {2, OPT_SHORTCUTS, ROW_SWITCH, ""},
     {2, OPT_CLICKABLE_NAMES, ROW_SWITCH, ""},
     {2, OPT_SQUAD_VIEWS, ROW_SWITCH, ""},
     {2, OPT_FULL_PLAYER_SEARCH, ROW_SWITCH, "From the next game day"},
     {2, OPT_FASTER_DAYS, ROW_SWITCH, ""},
-    {2, OPT_SAVE_BACKUPS, ROW_SWITCH, ""},
+    {2, OPT_RIGHT_CLICK_MENU, ROW_SWITCH, "On a name: its profile\nand Action menu"},
+    {2, OPT_HIDE_LINKED_NEWS, ROW_SWITCH, "News from then on"},
     {2, OPT_ANY_CLUB_FINANCES, ROW_SWITCH, ""},
     {2, OPT_PAUSE_MINOR_INJURY, ROW_SWITCH, "Minor injuries\nOpens your tactics"},
+    {2, OPT_HIDE_INTERNATIONAL_NEWS, ROW_SWITCH, "Debuts, goals and man of\nthe match still come"},
+    {2, OPT_HOLIDAY_JOB_OFFER, ROW_SWITCH, "With no club"},
     {2, OPT_CHANGING_RULES, ROW_SWITCH, "Default for a new game\nSetup Game sets each game"},
-    {2, OPT_SAVE_FOLDER, ROW_PATH, "Applies at the next start\nOld saves do not move"},
     {3, OPT_ONLINE_PLAY, ROW_SWITCH, "Off: LAN games only"},
     {3, OPT_CHECK_UPDATES, ROW_SWITCH, "Applies at the next start"},   /* game updates U2 */
     {4, OPT_STAR_PLAYERS, ROW_SWITCH, "Beside the best three\nof a squad list"},
@@ -243,6 +253,7 @@ static const Row rows[] = {
     {4, OPT_CLEAN_SHEETS, ROW_SWITCH, "Goalkeeper statistics\nCounts from now on"},
     {4, OPT_SCOUT_RATING, ROW_SWITCH, "Player profile\nKept from now on"},
     {4, OPT_SHOW_ABILITY, ROW_SWITCH, "Current and potential\non the player profile"},
+    {4, OPT_POSITION_FIT, ROW_SWITCH, "Player profile\nBy position and side"},
     {4, OPT_STAFF_ATTRIBUTES, ROW_SWITCH, "Human managers and\nchairmen: Profile tab"},
     {4, OPT_PLAN_INJURED, ROW_SWITCH, "Best XI counts injured\nplayers as fit"},
     {4, OPT_HIDE_GREY, ROW_SWITCH, "Best XI leaves out\nplayers who cannot play"},
@@ -712,12 +723,17 @@ static int rules_open(void);
  *    style_fix_repair_now): the Positioning repair, which turns long_game_repair on, and with the manager style fix on
  *    the style refill of every computer club's current manager, which sets a mark in the rules part.
  *  - The manager style fix: Turn on, while it is off (Q687). It acts from then on; Repair then offers the refill of the
- *    current managers. */
-static int game_button(int id) { return id == RULE_LONG_GAME_REPAIR || id == RULE_MANAGER_STYLE_FIX; }
+ *    current managers.
+ *  - Fill small squads: Turn on, while it is off (issue 290). It acts from the next 30th day. */
+static int game_button(int id)
+{
+    return id == RULE_LONG_GAME_REPAIR || id == RULE_MANAGER_STYLE_FIX || id == RULE_FILL_SMALL_SQUADS;
+}
 
 static int repair_open_id(int id)
 {
     if (!game_button(id) || !rules_open() || !season_game_on() || net_session_hosting()) return 0;
+    if (id == RULE_FILL_SMALL_SQUADS) return !rule_on(id);
     /* Turn on needs the researched marks and a first-day list: without them the fix refills no one (style_fix_refill). */
     uint32_t people = 0;
     style_list(&people);
@@ -726,7 +742,8 @@ static int repair_open_id(int id)
 
 static int repair_open(void)
 {
-    return repair_open_id(RULE_LONG_GAME_REPAIR) || repair_open_id(RULE_MANAGER_STYLE_FIX);
+    return repair_open_id(RULE_LONG_GAME_REPAIR) || repair_open_id(RULE_MANAGER_STYLE_FIX) ||
+           repair_open_id(RULE_FILL_SMALL_SQUADS);
 }
 
 static void ask_repair(int id)
@@ -741,15 +758,21 @@ static void ask_repair(int id)
             win_put_str(question[k], style_fix_confirm_text(k == 0, k), 256);
         }
     }
+    static uint32_t fill_question;
+    if (!fill_question) {
+        fill_question = win_static_alloc(256);
+        win_put_str(fill_question, "Turn on Fill small computer squads for this game? It cannot be turned off again.", 256);
+    }
     int due = id == RULE_LONG_GAME_REPAIR ? style_fix_repair_now() : 0;
     uint32_t one[1] = {1}, zero[1] = {0};
-    uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, question[id == RULE_LONG_GAME_REPAIR ? due & 3 : 0], 1,
+    uint32_t args[7] = {call(GAME_TITLE, 0, NULL), heading, id == RULE_FILL_SMALL_SQUADS ? fill_question : question[id == RULE_LONG_GAME_REPAIR ? due & 3 : 0], 1,
                         call(HEADING_COLOUR, 1, one), call(HEADING_COLOUR, 1, zero), REPAIR_CODE};
     call(CONFIRM_PUSH, 7, args);
     repair_asked = id;
     repair_due_asked = due;
     fprintf(stderr, "recomp: options box: %s asked%s%s\n",
-            id == RULE_MANAGER_STYLE_FIX ? "manager style fix" : "repair",
+            id == RULE_MANAGER_STYLE_FIX ? "manager style fix"
+            : id == RULE_FILL_SMALL_SQUADS ? "fill small squads" : "repair",
             due & STYLE_REPAIR_POSITIONING ? " (positioning)" : "", due & STYLE_REPAIR_STYLE ? " (styles)" : "");
 }
 
@@ -765,10 +788,11 @@ static int repair_answer(void)
     int due = id == RULE_LONG_GAME_REPAIR ? repair_due_asked & style_fix_repair_now() : 0;
     repair_asked = 0;
     repair_due_asked = 0;
-    fprintf(stderr, "recomp: options box: %s: %s\n", id == RULE_MANAGER_STYLE_FIX ? "manager style fix" : "repair",
+    fprintf(stderr, "recomp: options box: %s: %s\n", id == RULE_MANAGER_STYLE_FIX ? "manager style fix"
+            : id == RULE_FILL_SMALL_SQUADS ? "fill small squads" : "repair",
             yes ? "yes" : "no");
     if (!yes) return 1;
-    if (id == RULE_MANAGER_STYLE_FIX) rules_switch_on(id);
+    if (id == RULE_MANAGER_STYLE_FIX || id == RULE_FILL_SMALL_SQUADS) rules_switch_on(id);
     if ((due & STYLE_REPAIR_POSITIONING) && rules_switch_on(RULE_LONG_GAME_REPAIR)) regen_long_game_repair();
     if (due & STYLE_REPAIR_STYLE) style_fix_repair();
     return 1;
@@ -827,7 +851,7 @@ static void rules_list(int first, uint32_t green, uint32_t light)
         return;
     }
     int game = season_game_on(), open = rules_open();
-    int repair = game && repair_open_id(RULE_LONG_GAME_REPAIR), style = game && repair_open_id(RULE_MANAGER_STYLE_FIX);
+    int repair = game && repair_open_id(RULE_LONG_GAME_REPAIR), style = game && (repair_open_id(RULE_MANAGER_STYLE_FIX) || repair_open_id(RULE_FILL_SMALL_SQUADS));
     const char *head = repair && style ? "Grey: this game. Buttons: your next new game. Repair, Turn on: this game."
                        : repair ? "Grey: this game. Buttons: your next new game. Repair: this game."
                        : style ? "Grey: this game. Buttons: your next new game. Turn on: this game."
@@ -979,10 +1003,14 @@ static void options_build(void)
 
     if (tab == 3) network_rows(y, green, light);
 
-    int close = area(155, 509, 734, 539, 1, NULL, 1, 0);
-    uint32_t b[11] = {(uint32_t)close, 0, 0, 0x30, colour16(BUTTON_COLOUR), 0xc, 3, colour16(BUTTON_TEXT),
+    /* Close in the middle; the two file buttons beside it, on every tab. */
+    static const uint8_t weights_foot[3] = {33, 33, 33};
+    int close = area(155, 509, 734, 539, 3, weights_foot, 1, 0);
+    choice(close, 0, "Report a problem", REPORT_ID, 0, green);
+    uint32_t b[11] = {(uint32_t)close, 1, 0, 0x30, colour16(BUTTON_COLOUR), 0xc, 3, colour16(BUTTON_TEXT),
                       text("Close"), CLOSE_ID, 0};
     call_this(CELL_BUTTON, SCREENS, 11, b);
+    choice(close, 2, "Import old files", IMPORT_ID, 0, green);
     fprintf(stderr, "recomp: options box built, tab %d\n", tab);
     box_busy--;
     rt_ret_cdecl(0);
@@ -1001,8 +1029,22 @@ static void pick_save_folder(int index)
         fprintf(stderr, "recomp: save folder picker: %s\n", got < 0 ? "none on this computer" : "cancelled");
         return;
     }
-    char old[1100];
+    char old[1100], docs[1100];
+    /* The Documents folder itself would fill with loose files: the game's own folder below it. */
+    if (host_documents_dir(docs, sizeof docs) && folder_same(dir, docs))
+        snprintf(dir + strlen(dir), sizeof dir - strlen(dir), "/" PLAYER_FOLDER_NAME);
+    if (!folder_usable(dir)) {
+        win_tell("Your files", "The game cannot write to that folder. The folder did not change.");
+        return;
+    }
     snprintf(old, sizeof old, "%s", options_string(OPT_SAVE_FOLDER));
+    if (folder_same(dir, win_save_folder())) {
+        /* No files to copy. A choice of this session that waits for the next start is taken back. */
+        int waits = *old && !folder_same(old, dir);
+        if (waits) options_set(OPT_SAVE_FOLDER, dir);
+        win_tell("Your files", waits ? "The game keeps using this folder." : "The game uses this folder already.");
+        return;
+    }
     int ok = options_set(OPT_SAVE_FOLDER, dir);
     if (!ok) {
         fprintf(stderr, "recomp: option save_folder = %s refused\n", dir);
@@ -1015,6 +1057,11 @@ static void pick_save_folder(int index)
         return;
     }
     failed_row = -1;
+    if (!player_copy_files(dir)) {
+        options_set(OPT_SAVE_FOLDER, old);
+        fprintf(stderr, "recomp: save folder change cancelled, kept %s\n", old);
+        return;
+    }
     snprintf(picked, sizeof picked, "%s", dir);
     fprintf(stderr, "recomp: option save_folder = %s (%d), from the next start\n", dir, ok);
 }
@@ -1117,6 +1164,12 @@ static void options_input_body(void)
         } else if (id == KICK_ID) {
             ask_kick((int)data);
             r = kick_slot ? 0xfffffffcu : REBUILD;    /* -4: build again with the confirm on top (0x7643b1) */
+        } else if (id == REPORT_ID) {
+            player_report();
+            r = REBUILD;
+        } else if (id == IMPORT_ID) {
+            player_import();
+            r = REBUILD;
         } else if (id == CLOSE_ID) {
             r = CLOSE;
         } else if (id == TAB_ID && data >= 1 && data <= TABS) {

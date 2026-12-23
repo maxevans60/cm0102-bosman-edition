@@ -54,6 +54,7 @@ PLACES = {id(TEN): [[7, 4, -1, 3, 0], [6, 5, -1, 2, 1]], id(SEVEN): [[5, 0, 4, 1
 RUNS = {
     "n2003": (2003, "2003/04: the groups of four stay", None, 0, 0, 0),
     "n2005": (2005, "2005/06: the first knockout, with six periods", TEN, 2, 5, 2),
+    "n2008": (2008, "2008/09: best of three in the second and third rounds and the European play-off", TEN, 2, 5, 2),
     "n2012": (2012, "2012/13: two brackets of five", TEN, 2, 5, 2),
     "n2018": (2018, "2018/19: the last season of two brackets", TEN, 2, 5, 2),
     "n2019": (2019, "2019/20: abandoned, no play-off", None, 0, 0, 0),

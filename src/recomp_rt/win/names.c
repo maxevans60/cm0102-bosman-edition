@@ -78,6 +78,7 @@ RT_WRAP(0055f7c0, display_reset)
 {
     star_players_forget(cpu.ecx);               /* the marks and the ranking of the squad list (star_players.c) */
     if (cpu.ecx == DISPLAY) {
+        turkish_report_reset();             /* the texts of the report key (turkish_report.c) */
         foreign_forget();                   /* the rules of the foreign player colour (foreign.c) */
         memset(hashed, 0, sizeof hashed);
         memset(drawn_hash, 0, sizeof drawn_hash);
@@ -157,9 +158,20 @@ RT_WRAP(005e6d80, text_box)
             if (cut_log < 0) cut_log = getenv("RECOMP_TEXT_CUT_LOG") != NULL;
             if (cut_log && w > box)
                 fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d: %s\n", w, box, font, x1, x2, s);
-            if (w > 0 && w <= box) {
+            /* The game pads many texts with spaces, for example "  Edu sent off" on the match screen, so the
+             * place leaves out the width of the spaces before and after the text: the width of the text after
+             * its first spaces, and of its last spaces alone. Both are parts of the text, so the measures meet
+             * no new glyph. */
+            int len = (int)strlen(s), lead = 0, trail = 0;
+            while (lead < len && s[lead] == ' ') lead++;
+            while (trail < len - lead && s[len - 1 - trail] == ' ') trail++;
+            if (w > 0 && w <= box && lead < len) {
+                int lead_w = lead ? w - text_width(font, text + (uint32_t)lead) : 0;
+                int trail_w = trail ? text_width(font, text + (uint32_t)(len - trail)) : 0;
                 p->x1 = (flags & 1) ? x1 : (flags & 0x40) ? x2 - w + 1 : (box - w) / 2 + x1;
-                p->x2 = p->x1 + w - 1;
+                p->x2 = p->x1 + w - 1 - trail_w;
+                p->x1 += lead_w;
+                if (p->x2 < p->x1) p->x2 = p->x1;
                 snprintf(p->text, sizeof p->text, "%s", s);
                 p->set = 1;
             }

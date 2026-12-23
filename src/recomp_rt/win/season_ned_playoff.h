@@ -22,4 +22,7 @@ void season_ned_playoff_rules(uint32_t obj);
 /* 1 when the season change of the entry of obj waits for the knockout of this season. */
 int season_ned_playoff_pending(uint32_t obj);
 
+/* 1 when the cup is a bracket of the nacompetitie and its round (from 0) is best of three. */
+int season_ned_playoff_best_of_three(uint32_t cup, int round);
+
 #endif

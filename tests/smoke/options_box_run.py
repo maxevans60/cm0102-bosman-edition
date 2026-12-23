@@ -67,7 +67,7 @@ SIDE_STEPS = [
     "16500 dump {d}/screen-off.bmp",
     "17500 click 584 155",                      # the Game tab
     "19000 dump {d}/game.bmp",
-    "20000 click 452 402",                      # Save backups: Off
+    "20000 click 452 262",                      # Save backups: Off
     "21500 dump {d}/game-off.bmp",
     "22500 click 444 524",                      # Close
     "25000 dump {d}/profile.bmp",

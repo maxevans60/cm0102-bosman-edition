@@ -1052,7 +1052,7 @@
    ],
    "kind": "game",
    "status": "open",
-   "summary": "The game can close during transfers when an offer or a part exchange player has no club. The cause is not known.",
+   "summary": "Two rare crash sites of the original, in squad filling and the Dutch second tier, have no known path to them.",
    "version": "0.8.0"
   },
   {
@@ -3938,14 +3938,14 @@
    "version": "0.8.0"
   },
   {
-   "fixed_in": "",
+   "fixed_in": "0.8.3",
    "found": "2026-12-08",
    "id": "F435",
    "issues": [
     132
    ],
    "kind": "game",
-   "status": "open",
+   "status": "fixed",
    "summary": "Terminating the contract of a player with a part-exchange offer could later crash the original game; his offers are now withdrawn first.",
    "version": "0.8.2"
   },
@@ -4721,6 +4721,194 @@
    "status": "fixed",
    "summary": "An EU player who already plays at a UK club can sign for another UK club after 1 January 2021 without a work permit. Before, most were refused.",
    "version": "0.8.9"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-18",
+   "id": "F547",
+   "issues": [
+    308
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The history screen of a competition with about 400 seasons had no Back and Next buttons.",
+   "version": "0.8.9"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F548",
+   "issues": [
+    279
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Restart Game closed the game in place of going back to the start screen.",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F549",
+   "issues": [],
+   "kind": "test tool",
+   "status": "fixed",
+   "summary": "Fixed before release: a test build of 0.8.12 laid out one part of a new save differently from 0.8.11.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F550",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "In a game from 2005/06, the knockout of the Turkish third tier could end after the new season began and show \"league..cpp 3214\".",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F551",
+   "issues": [
+    313
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "The Greece competitions menu no longer lists the same second division twice.",
+   "version": "0.8.5"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F552",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Tactic files did not show under Load after a restart on Linux",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F553",
+   "issues": [
+    315
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: the zip of Report a problem could show the name of the home folder inside the saved game.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F554",
+   "issues": [
+    316
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: Import old files could copy the saves of other games.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F555",
+   "issues": [
+    315
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: on Windows the game log was not written for Report a problem.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F556",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: some Spanish and Turkish play-offs could run past the season change, the same fault as F550.",
+   "version": "0.7.4"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F557",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: a failed database import could block later imports of that database.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F558",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Squads of nations not chosen could run down to a few players. A new option fills them.",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F559",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Referees of nations not chosen never retired.",
+   "version": "0.8.11"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F560",
+   "issues": [
+    286
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: a load could stop with an error box when the tactics folder was in the new Documents folder.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-19",
+   "id": "F561",
+   "issues": [
+    286
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed before release: changing the save folder could make old saves, tactics or databases look gone.",
+   "version": "0.8.12"
+  },
+  {
+   "fixed_in": "0.8.12",
+   "found": "2026-12-20",
+   "id": "F562",
+   "issues": [],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed: a Windows update or uninstall deleted files that players had put into the game folder.",
+   "version": "0.1.0"
+  },
+  {
+   "fixed_in": "0.8.13",
+   "found": "2026-12-20",
+   "id": "F563",
+   "issues": [
+    324
+   ],
+   "kind": "game",
+   "status": "fixed",
+   "summary": "Fixed: Scout Squad or Scout These showed an error box for a manager with no club.",
+   "version": "0.8.12"
   }
  ],
  "fixed_per_release": [
@@ -4789,7 +4977,7 @@
    "release": "0.8.2"
   },
   {
-   "fixed": 32,
+   "fixed": 33,
    "release": "0.8.3"
   },
   {
@@ -4815,6 +5003,14 @@
   {
    "fixed": 3,
    "release": "0.8.10"
+  },
+  {
+   "fixed": 15,
+   "release": "0.8.12"
+  },
+  {
+   "fixed": 1,
+   "release": "0.8.13"
   },
   {
    "fixed": 5,
@@ -5266,11 +5462,11 @@
   }
  ],
  "totals": {
-  "fixed": 381,
-  "found": 397,
-  "open": 16,
-  "test_tool": 54,
+  "fixed": 398,
+  "found": 413,
+  "open": 15,
+  "test_tool": 55,
   "turbo_only": 0
  },
- "updated": "2026-12-17"
+ "updated": "2026-12-20"
 }

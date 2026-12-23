@@ -27,13 +27,17 @@ LEFT_BAR = (0, 0, 90, 600)
 _steps = smoke_run.scaled_steps("classic", "")
 NEW_GAME = [s for s in _steps[:_steps.index("wait first-news") + 1] if " dump " not in s]
 # Save Game suggests "Arsenal 2001-07-14" (#34, savename.c). Backspace deletes its 18 characters.
-CLEAR_NAME = [f"{5000 + 50 * i} key 8" for i in range(18)]
+# The keys wait until the name box takes keys: a Backspace sent at a fixed time before the box opens
+# (a slow, loaded machine) went to the screen behind it, so letters of the name stayed ("ArTest1.sav").
+# The times after "wait typing" count from the moment the box takes keys.
+CLEAR_NAME = [f"{300 + 50 * i} key 8" for i in range(18)]
 SAVE_AS = ["2500 click 45 342",                  # Game Options
            "4500 click 140 334",                 # Save Game
+           "wait typing",
            *CLEAR_NAME,
-           "6500 type {name}",
-           "8500 click 705 572",                 # Ok
-           "15500 quit"]
+           "1800 type {name}",
+           "3800 click 705 572",                 # Ok
+           "10800 quit"]
 
 
 def run(program, game, user, save_folder, steps, home):

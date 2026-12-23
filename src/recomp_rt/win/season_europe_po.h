@@ -76,6 +76,7 @@ typedef struct {
     SeasonEuropeFrom prize[SEASON_EUROPE_PO_MAX_PRIZES];
     int ticket_prize;           /* above 0: the prize that stands behind the next one when the cup's place goes to a club
                                  * outside the prizes (so one league place less comes to them) */
+    int best_of_three;          /* 1: every tie is best of three (season_best_of_three.h) */
     int intertoto;              /* above 0: the nation's real Intertoto places in that seeding (entry +0xe, 0x904ff0) */
 } SeasonEuropeForm;
 
@@ -130,6 +131,8 @@ int season_europe_po_move_entry(uint8_t *a, int size, int n, int from, int to);
 /* ---- The game (season_europe_po.c) ---- */
 
 /* After season_playoffs_rules in season_sizes_rules: the stage count and the shape note of the edition, or no stages. */
+/* 1 when the cup is a bracket of a form whose ties are best of three. */
+int season_europe_po_best_of_three(uint32_t cup);
 void season_europe_po_rules(uint32_t obj);
 /* The wrap of 0x5a8f60 (season_uefa_cup.c): 1 when obj is a league of the shape (the wrap then returns). */
 int season_europe_po_advance(uint32_t obj);

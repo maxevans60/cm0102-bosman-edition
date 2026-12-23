@@ -30,6 +30,7 @@
 #include "season_comps.h"
 #include "season.h"
 #include "season_change.h"
+#include "season_squads.h"
 #include "season_club_chain_game.h"
 #include "news_text.h"
 #include "season_divisions.h"
@@ -65,6 +66,7 @@ extern const SeasonRuleKind season_kind_intl;
 extern const SeasonRuleKind season_kind_ita_serie_c;  /* slice 20b: season_divisions_ita.c */
 extern const SeasonRuleKind season_kind_calendar;     /* gap row 2 of 0.7.2: season_calendar_game.c */
 extern const SeasonRuleKind season_kind_calendar_move;    /* 0.7.4 slice 6: season_calendar_move_game.c */
+extern const SeasonRuleKind season_kind_wimbledon;      /* issue 248: season_wimbledon.c */
 static const SeasonRuleKind season_kind_test;
 static const SeasonRuleKind *const season_rule_kinds[] = {
     &season_kind_league_late,           /* 0.8.10 F542: a late league gets the year of its season, before all others */
@@ -85,6 +87,7 @@ static const SeasonRuleKind *const season_rule_kinds[] = {
     &season_kind_divisions,             /* slice 20: new divisions (season_divisions.c) */
     &season_kind_calendar,              /* gap row 2 of 0.7.2: the Irish calendar move (season_calendar.h) */
     &season_kind_calendar_move,         /* 0.7.4 slice 6: the calendar moves of the rules table */
+    &season_kind_wimbledon,             /* issue 248: Wimbledon becomes Milton Keynes Dons */
     &season_kind_test,                  /* test only: RECOMP_SEASON_CHANGE_TEST=1 (below) */
 };
 #define KIND_COUNT ((int)(sizeof season_rule_kinds / sizeof season_rule_kinds[0]))
@@ -712,6 +715,11 @@ void o_00784100(void);
 RT_WRAP(0077bc80, news_write_text)
 {
     uint32_t item = cpu.ecx, text = rt_arg(1);
+    if (season_squads_is_news(item) && readable(text)) {
+        season_squads_news(item, text, rt_arg(2) != 0);
+        if (!rt_unwinding) rt_ret_stdcall(1, 4);
+        return;
+    }
     if (!our_item(item) || !readable(text)) {
         uint32_t full_text = rt_arg(2);
         o_0077bc80();
@@ -752,6 +760,12 @@ RT_WRAP(0077bc80, news_write_text)
 /* NewsItem::get_action_button, thiscall (manager, label, label size, handler): no button. */
 RT_WRAP(00782b70, news_action_button)
 {
+    uint32_t item = cpu.ecx, manager = rt_arg(0);
+    if (season_squads_button(item, manager, rt_arg(1), rt_arg(3))) {
+        /* 1: a button that the manager may leave. 2, as the European news has, holds Continue until answered. */
+        if (!rt_unwinding) rt_ret_stdcall(1, 4);
+        return;
+    }
     if (!our_item(cpu.ecx)) {
         o_00782b70();
         return;
@@ -940,6 +954,8 @@ RT_WRAP(005d5ae0, season_update_pass)
     season_new_cups_day();
     if (rt_unwinding) return;
     season_arg_cal_january_day();   /* 0.7.4 slice 22b: the Argentine change of January */
+    if (rt_unwinding) return;
+    season_squads_day();            /* issue 312: the squad registration points */
 }
 
 int season_change_late_start(uint32_t comp)

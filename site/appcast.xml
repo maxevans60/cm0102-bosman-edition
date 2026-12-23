@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.8.11</title>
-      <pubDate>Sat, 19 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.8.11</sparkle:version>
-      <sparkle:shortVersionString>0.8.11</sparkle:shortVersionString>
+      <title>CM 01/02 Bosman Edition 0.8.13</title>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
+      <sparkle:version>0.8.13</sparkle:version>
+      <sparkle:shortVersionString>0.8.13</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.11</link>
-      <description><![CDATA[<p>This release adds one rule option for long games. It is off by default.</p><ul><li>manager_style_fix (off), on the Rules tab, row Managers keep a style that fits their club. When a computer-run club appoints a manager, he takes the Attacking, Directness and Pressing of a manager who ran a club of the same standing on the first day of the game, unless the database gives his own. In a game that you already play on your own computer, a Turn on button on the Rules tab can switch the option on. With the option on, the Repair button gives the current managers of computer-run clubs such a style once. It leaves a manager whose style comes from research or who also runs a national team. A game saved before 0.8.11 takes these first-day managers, and which styles come from research, from the database whose people match the game. This can differ from the database that settings.txt names for the next new game. Without it, the English league managers become less attacking as the real managers of 2001 retire, and their clubs give fewer attacking instructions. In four long games to 2050 the option kept their Attacking near the 2001 level and gave about 0.07 more goals a match from 2010 on, about 40% of the early fall. Goals still fall after 2037 with it (issue 289).</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.11">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.11/CM-01-02-Bosman-Edition-0.8.11-mac.dmg" length="521159936" type="application/octet-stream" sparkle:edSignature="JLVamKz8HgIKO1VEcJO8194vw1/Eg7FH4CH/nVIk4lBQKVI1bWNQcwEWnezgvyqYkI+CgSd+P7/6BLEAGxi4DQ=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13</link>
+      <description><![CDATA[<p>You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.</p><ul><li>You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game&#x27;s list holds until you submit yours (issue 312).</li><li>The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.</li><li>Position fit (position_fit) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, hidden_attributes = column shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).</li><li>The option Real new players is now called Real regens. The settings.txt line stays real_new_players.</li><li>Scout Squad and Scout These showed an error box (scout_manager..cpp 1643) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324).</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM-01-02-Bosman-Edition-0.8.13-mac.dmg" length="521358028" type="application/octet-stream" sparkle:edSignature="wHBNr7XxECsMQtwHvvNSVDf5sHHBuMFXEduPyi9+R+2cy/1hkQL9bm9HoEM8vAA+8sCv3e4UrCShAms7OmJ9Ag=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: IMXDBVptTVi0wWM4W6hmwNBrsdVeLVzltym6KTxF+wXixMRr0kQhAC71K8Q8/0RG6HFfx1rfntd8ChoNZ0b0Aw==
-length: 2423
+edSignature: OHnZKNFq89cw/k9GNqvUF8gajffkm168isigcAMG7rnth/HIfoDAMYGRgigDch2DGKGbjYaisgYvwZpLFPE2Dw==
+length: 2458
 -->

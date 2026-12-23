@@ -49,6 +49,8 @@
  * it. The wrap takes the old player out of the counts before it decides. */
 #include "win.h"
 #include "youth_pool.h"
+#include "season_records.h"
+#include "regen_rules.h"
 #include "regen_rules_game.h"
 #include "real_players.h"
 
@@ -164,6 +166,8 @@ RT_WRAP(007a65d0, youth_pool_regen_queue)
     uint32_t self = cpu.ecx;
     o_007a65d0();
     real_players_test_day(self);                    /* nothing without the test aid RECOMP_REAL_PLAYERS_NOW */
+    season_records_top_up();                        /* nothing with the rule option fill_small_squads off */
+    officials_renew_day();
     counted = 0;
 }
 
@@ -206,13 +210,20 @@ RT_WRAP(007abac0, youth_pool_new_player)
     if ((young || real.list >= 0) && (int)start_players <= YOUTH_POOL_OLDER_MAX)    /* he keeps the nation (0x7abcd7) */
         wr32(g_mem, trec + 0x88, YOUTH_POOL_OLDER_MAX + 1);
     regen_set_age_nation(strong >= 0 ? rec : 0);
-    if (real.list >= 0) real_players_in_call(1);
+    char replaced[60] = "";
+    if (real.list >= 0) {      /* the record still holds the retired player */
+        uint32_t common = rd32(g_mem, slot + 0xc), first = rd32(g_mem, slot + 4), second = rd32(g_mem, slot + 8);
+        if (common && g_mem[common]) snprintf(replaced, sizeof replaced, "%s", (const char *)(g_mem + common));
+        else snprintf(replaced, sizeof replaced, "%s %s", first ? (const char *)(g_mem + first) : "",
+                      second ? (const char *)(g_mem + second) : "");
+        real_players_in_call(1);
+    }
     o_007abac0();
     real_players_in_call(0);
     regen_set_age_nation(0);
     if (!rt_unwinding) regen_new_player(slot, id);  /* 0.8.0: the regen fixes */
     if (!rt_unwinding && real.list >= 0 && rd32(g_mem, self + 0x40) + 1 == pool_count)     /* it made the new player */
-        real_players_enter(self, slot, &real);
+        real_players_enter(self, slot, &real, replaced);
     log_club(&t, slot);
     /* No return on rt_unwinding here: +0x88 and the pool entry must go back in every case. */
     add(&t, slot, 1);

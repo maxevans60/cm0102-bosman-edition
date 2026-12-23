@@ -16,6 +16,7 @@ profile's table, columns.c, and the ability numbers, ability.c):
                      on (the part bosman_rules.dat, rules.c), as a game started with the rule has it  (classic only)
     search-masked    full_player_search = on, start.sav                                           (classic only)
     search-unmasked  full_player_search = on, the copy with the rule on                           (classic only)
+    fit              position_fit = on: the pitch, with hidden_attributes = column shown as the button page
     box              the options box                                                              (classic only)
 The first four open the profiles of Seaman (a goalkeeper) and Vieira from the Arsenal squad, dump them, go on holiday
 and save after 2 game days. The two search runs open the Player & Staff Search and the profile of its second row, Ben
@@ -28,6 +29,8 @@ Checks:
     - on logs current and potential ability for each profile, off logs none
     - on shows the nine hidden attributes of the fourth column with the heading Hidden on the outfield profile and
       the Personality button, original shows them with no heading, off shows none of them
+    - fit logs a pitch with dots for each profile (GK for Seaman), shows all the names of the table and no fourth
+      column, and its save differs from off in the memory layout parts only
     - search-masked shows "-" for some values of Ben Abbey, search-unmasked as many values and "-" only where
       search-masked has one too (Form, before his first match), so fewer
     - box (classic): the clicks on the Squads tab of the options box set hidden_attributes = column and show_ability = on
@@ -79,9 +82,10 @@ RUNS = {
     "unmasked": ([], True, None),
     "search-masked": (SEARCH, False, SEARCH_STEPS),
     "search-unmasked": (SEARCH, True, SEARCH_STEPS),
+    "fit": ([("position_fit", "on"), ("hidden_attributes", "column")], False, None),
     "box": ([], False, BOX_STEPS),
 }
-MODE_RUNS = {"classic": list(RUNS), "widescreen": ["off", "on", "on-again"]}
+MODE_RUNS = {"classic": list(RUNS), "widescreen": ["off", "on", "on-again", "fit"]}
 OPTION_SET = re.compile(r"recomp: option (\w+) = (\w+) \(1\)")
 COLUMN = ["Big Matches", "Consistency", "Corners", "Dirtiness", "Injury Proneness", "Natural Fitness", "One On Ones",
           "Penalties", "Versatility"]                     # the Hidden page of the fourth column (issue 301)
@@ -89,6 +93,8 @@ PERSONALITY_BUTTON = "[button] Personality"
 DAYS = 2
 NAME = re.compile(r'recomp: profile name "([^"]*)"')
 VALUE = re.compile(r'recomp: profile value "([^"]*)" colour')
+PITCH = re.compile(r"recomp: position fit pitch (\d+) (\d+) (\d+) (\d+)")
+DOT = re.compile(r"recomp: position fit dot (\w+) rating (\d+) class (\d)")
 ABILITY = re.compile(r"recomp: profile ability (-?\d+) potential (-?\d+)")
 RULES_PART = "bosman_rules.dat"
 NO_MASKING_ID = 32            # rules_list.h
@@ -223,6 +229,16 @@ def main(argv):
         shown = set(COLUMN) & set(names(logs["off"]))
         if shown:
             print(f"FAIL  off shows hidden attributes: {sorted(shown)}")
+            failed += 1
+
+        pitches, dots = PITCH.findall(logs["fit"]), DOT.findall(logs["fit"])
+        got = names(logs["fit"])
+        differ = differing_parts(save["off"], save["fit"])
+        if (len(pitches) >= 2 and "GK" in [d[0] for d in dots] and len(dots) > 1 and not PITCH.findall(logs["off"])
+                and "Work Rate" in got and "Versatility" not in got and set(differ) <= set(smoke_run.LAYOUT_PARTS)):
+            print(f"ok    position_fit: {len(pitches)} pitches, dots {[(d[0], d[1]) for d in dots]}")
+        else:
+            print(f"FAIL  position_fit: pitches {pitches}, dots {dots}, names {got[:40]}, save parts {differ}")
             failed += 1
 
         if "search-unmasked" in logs:

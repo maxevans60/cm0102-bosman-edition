@@ -53,8 +53,8 @@
  *   group tables, which the chain reads, and +0x2c = +0x30 + 1, so that the season closes. The stages stay in the array.
  * - STAGES (2005/06, 2008/09, 2009/10): the promotion group and the classification groups as the class makes its own
  *   (0x900ab0: the 18 spring dates of stage 4, places, flags 3; 0x900d00: a classification group's rows take 42 bytes of the
- *   group's rows at +0xd, matches played 0 at +0x11, +0x1f and +0x2d, flags 2), then a drawn knockout of one match a tie
- *   at neutral grounds (the class's create_schedule of stage 10, 0x900054..0x9002a3: flags 3, +0x17 5, with no legs).
+ *   group's rows at +0xd, matches played 0 at +0x11, +0x1f and +0x2d, flags 2), then a drawn knockout of one match a tie,
+ *   the final at a neutral ground (make_draw; the class's create_schedule of stage 10, 0x900054..0x9002a3: flags 3, +0x17 5, with no legs).
  * - PLAYOFF (from 2010/11): the same knockout of 8 with a draw (2010/11 to 2012/13), or the ties of each group
  *   (season_po_shapes.h) and the final.
  * - The results of the later stages reach no original handler (0x9012d0 reads fixed slots and tags): the settle reads the
@@ -1117,8 +1117,15 @@ static int make_group(uint32_t obj, int slot, const uint32_t *club, int n, int u
     return 1;
 }
 
-/* A drawn knockout of n clubs (8 or 16), one match a tie at neutral grounds, extra time and penalties. The records are
- * those of the class's knockout (0x900112..0x90029d), with the dates from today. */
+/* A drawn knockout of n clubs (8 or 16), one match a tie, extra time and penalties. The records are those of the
+ * class's knockout (0x900112..0x90029d), with the dates from today. Only the final is at a neutral ground: the neutral
+ * venue is the nation's national stadium (Stadium::set_fixture_venue 0x85c260, flag 4, with no check that it is free),
+ * so the 8 ties of a first round at that venue were one stadium's 8 matches of one day. resolve_same_day_clash 0x5ae380
+ * spread them over days 143 to 148 of 2006, past the draw of the next round on day 146. That draw waited for its
+ * winners (Cup::draw_round 0x51c4e9) and kept the later rounds after it, so the rounds went a week on and the final
+ * came on day 171, after the Turkish update day 170. The season change started 2006/07 with the final still in the
+ * fixtures, and its result stopped at the box "league..cpp 3214" (F550; fan-out leg 2005 of the 0.8.12 release check).
+ * The rounds before the final are at the home ground of the first club drawn in each tie. */
 static int make_draw(uint32_t obj, int slot, const uint32_t *club, int n)
 {
     int rounds = n == 16 ? 4 : n == 8 ? 3 : 0;
@@ -1136,7 +1143,8 @@ static int make_draw(uint32_t obj, int slot, const uint32_t *club, int n)
         wr16(g_mem, x + 0x18u, (uint16_t)(n >> r));
         wr16(g_mem, x + 0x1au, (uint16_t)(n >> (r + 1)));
         wr16(g_mem, x + 0x1cu, (uint16_t)(r ? 0 : n));
-        season_playoffs_round_dates(table, r, KO_GAP * r + 1, KO_GAP * (r + 1), 1, SEASON_PO_VENUE_NEUTRAL, year);
+        season_playoffs_round_dates(table, r, KO_GAP * r + 1, KO_GAP * (r + 1), 1,
+                                    r == rounds - 1 ? SEASON_PO_VENUE_NEUTRAL : SEASON_PO_VENUE_HOME, year);
         if (rt_unwinding) return 0;
     }
     for (int i = 0; i < n; i++) wr32(g_mem, list + 4u * (uint32_t)i, club[i]);
@@ -1155,7 +1163,8 @@ static int make_draw(uint32_t obj, int slot, const uint32_t *club, int n)
     call_this(F_SET_UP_ROUND, st, 1, r0);
     if (rt_unwinding) return 0;
     wr32(g_mem, obj + OBJ_STAGE_NOW, (uint32_t)slot);
-    fprintf(stderr, "recomp: turkish groups: %d: knockout of %d drawn, one match at neutral grounds:", year_of(obj), n);
+    fprintf(stderr, "recomp: turkish groups: %d: knockout of %d drawn, one match a tie, the final at a neutral ground:",
+            year_of(obj), n);
     for (int i = 0; i < n; i++) fprintf(stderr, "%s %.40s", i ? "," : "", win_str(club[i] + 4u));
     fprintf(stderr, "\n");
     return 1;
@@ -1268,7 +1277,10 @@ static int build_phase(uint32_t obj, const TurBForm *f, int phase, int phases, c
                 home = away;
                 away = y;
             }
-            if (!make_tie(obj, first[phase] + g * ties + i, home, away, x->legs, x->neutral)) return 0;
+            /* Several ties of one phase share a day: at the one neutral venue (make_draw) they would spread past
+             * the season change, so each is at the ground of its home side. */
+            int neutral = x->neutral && ties * f->groups == 1;
+            if (!make_tie(obj, first[phase] + g * ties + i, home, away, x->legs, neutral)) return 0;
         }
     return 1;
 }

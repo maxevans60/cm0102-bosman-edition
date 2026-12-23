@@ -1093,7 +1093,9 @@ static int make_table(uint32_t cup, const ChainStep *s, int slot, int name, cons
                       (uint32_t)days, 3, 1, 8, order, places, (uint32_t)year, (uint32_t)slot,
                       (s->rule == 'F' ? 0x41fu : 0x43du) + (uint32_t)(name % (s->rule == 'F' ? 16 : 8)), 0xf, national ? 4u : 2u, 0, 8, most > 0 ? (uint32_t)most : 0xffffffffu, 0, 2};
     if (fixed) season_uefa_league_fixed(obj, fixed);
+    uint32_t host_nation = 0, host_row = national ? season_nat_qual_group_host(cup, name, &host_nation) : 0;
     call_this(F_LEAGUE_STAGE, obj, 22, a);
+    season_nat_qual_group_host_end(host_row, host_nation);
     if (rt_unwinding) return 0;
     cpu.esp = saved_esp;
     if (fixed && !season_uefa_league_fixed_taken()) {

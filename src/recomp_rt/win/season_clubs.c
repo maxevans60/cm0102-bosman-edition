@@ -7,6 +7,7 @@
 #include "season_closed.h"
 #include "season_closed_step.h"
 #include "season_clubs.h"
+#include "season_wimbledon.h"
 #include "season_cut.h"
 #include "season_den_groups.h"
 #include "season_second_teams.h"
@@ -1374,6 +1375,7 @@ void o_00524d70(void);
 RT_WRAP(00524d70, trim_staff_tables)
 {
     const char *off = getenv("RECOMP_CLUB_MOVES");     /* test switch: off moves no club */
+    if (season_game_changes()) season_wimbledon_rename(season_start_year());   /* before the lists, by name */
     if (season_game_changes() && nrows && !(off && !strcmp(off, "off"))) move_clubs(season_start_year());
     if (season_game_changes()) season_records_fill(season_start_year());     /* slice 15b: after the moves */
     if (season_game_changes()) season_sizes_cro_new_game(season_start_year());   /* open item 255 */

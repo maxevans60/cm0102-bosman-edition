@@ -68,6 +68,13 @@ typedef enum {
     OPT_SKIP_VERSION,          /* text, empty: the version of the notice's Skip this version (no Options box row) */
     OPT_SAVED_TEAMS,           /* switch, off: save and load the XI and subs by name (saved_teams.c, issue 67) */
     OPT_TACTICS_PICK,          /* switch, off: pick the XI and subs on the tactics screen (tactics_pick.c, issue 66) */
+    OPT_HIDE_INTERNATIONAL_NEWS, /* switch, off: routine national team news of your players is not sent (intl_news.c, issue 306) */
+    OPT_RATING_DECIMALS,       /* switch, off: match ratings of the match screens with one decimal (columns.c, issue 250) */
+    OPT_PLAIN_BACKGROUND,      /* switch, off: black in place of the background pictures (display.c, issue 246) */
+    OPT_HIDE_LINKED_NEWS,      /* switch, off: no news of another club's player linked with yours (finding.c) */
+    OPT_RIGHT_CLICK_MENU,      /* switch, on: a right-click on a name opens its Action menu (keys.c) */
+    OPT_POSITION_FIT,          /* switch, off: ratings by position and side on the profile (picker.c, issue 251) */
+    OPT_HOLIDAY_JOB_OFFER,     /* 0.8.12 (issue 299): holiday_next.c */
     /* 0.8.0 slice 5: the rule options, enums, off: the default of a new game (rules.c). Add no option after them. */
 #define X(NAME, id, heading, key, values, first, label, desc) OPT_RULE_##NAME,
     RULE_LIST(X)

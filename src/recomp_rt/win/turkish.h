@@ -44,4 +44,10 @@ int turkish_person_text(uint32_t text);
 /* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */
 const char *turkish_box_text(const char *english);
 
+/* "Report a bad line" (turkish_report.c). Drawn: a text in game bytes that a Turkish game draws. Reset: the
+ * game builds the screen again. Key: saves the report and opens the form. */
+void turkish_report_drawn(const char *text);
+void turkish_report_reset(void);
+void turkish_report_key(void);
+
 #endif

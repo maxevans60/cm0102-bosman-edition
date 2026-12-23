@@ -43,6 +43,8 @@
 #include "regen_rules_game.h"
 #include "load_all.h"
 #include "rules.h"
+#include "season.h"
+#include "season_names.h"
 #include "youth_pool.h"
 #include "win.h"
 #include "../rt.h"
@@ -234,4 +236,47 @@ int regen_long_game_repair(void)
     free(held);
     fprintf(stderr, "recomp: long game repair: Positioning of %d players to the spread of a new game\n", done);
     return done;
+}
+
+/* Old referees of the other nations (issue 318). OfficialsManager::renew_officials 0x79cee0 replaces the old referees
+ * of a league's own range at its season start (over 45 always, over 40 one time in three, 0x79d02f..0x79d05b), and only
+ * for the leagues that the game plays. The referees of a nation with no league in the game age for ever and still take
+ * international and European matches: a mean age of 82 by 2050 in a game with England only. So on day 170 of each year,
+ * each such referee over 45 is replaced as 0x79cee0 does it (0x79d07d..0x79d11f). */
+#define OFFICIAL_TABLE 0xae23e8u     /* 0x2b bytes an official: names +4 and +8, birth date +0xc, nation +0x16 */
+#define OFFICIAL_COUNT 0xae2390u
+#define OFFICIAL_SIZE 0x2bu
+#define OFFICIALS_MANAGER 0xb74340u
+
+static uint32_t cdecl_or_this(uint32_t target, uint32_t self, uint32_t arg)
+{
+    Cpu saved = cpu;
+    if (self) cpu.ecx = self;
+    uint32_t v = rt_callback(target, 1, &arg);
+    if (!rt_unwinding) cpu = saved;
+    return v;
+}
+
+void officials_renew_day(void)
+{
+    int day = (int16_t)rd16(g_mem, 0xae2c90u), year = (int16_t)rd16(g_mem, 0xae2c92u);
+    if (!season_game_changes() || rt_unwinding || day != 170) return;
+    uint32_t table = rd32(g_mem, OFFICIAL_TABLE), n = rd32(g_mem, OFFICIAL_COUNT), mgr = rd32(g_mem, OFFICIALS_MANAGER);
+    if (!table || !mgr) return;
+    int renewed = 0;
+    for (uint32_t i = 0; i < n && !rt_unwinding; i++) {
+        uint32_t o = table + i * OFFICIAL_SIZE, nation = rd32(g_mem, o + 0x16);
+        int age = year - (int16_t)rd16(g_mem, o + 0xe) - ((int16_t)rd16(g_mem, o + 0xc) > day);
+        /* A nation with a league in the game (+0x11c): 0x79cee0 renews its referees, as in the original. */
+        if (age <= 45 || !nation || g_mem[nation + 0x11cu]) continue;
+        wr32(g_mem, o + 4, cdecl_or_this(0x539c60u, 0, nation));
+        wr32(g_mem, o + 8, cdecl_or_this(0x539c60u, 0, nation));
+        int ability = regen_game_random(10) ? regen_game_random(16) + 5 : regen_game_random(11) + regen_game_random(11);
+        g_mem[o + 0x25] = (uint8_t)ability;
+        wr16(g_mem, o + 0xe, (uint32_t)(year - 27 + regen_game_random(5)));
+        wr16(g_mem, o + 0xc, (uint32_t)regen_game_random(340));
+        cdecl_or_this(0x79d190u, mgr, o);      /* OfficialsManager::reset_official_stats, ret 4 */
+        renewed++;
+    }
+    if (renewed) fprintf(stderr, "recomp: officials: %d: %d referees over 45 replaced\n", year, renewed);
 }

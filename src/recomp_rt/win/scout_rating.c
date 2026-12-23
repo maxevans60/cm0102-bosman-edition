@@ -13,6 +13,7 @@
 #include "turkish.h"
 #include "options.h"
 #include "player_log.h"
+#include "real_players.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -32,9 +33,20 @@ void rt_scout_rating(uint32_t search, uint32_t staff, uint32_t ability, uint32_t
     scout_rating_set(&r);
 }
 
+/* " Replaces <name>." for a real new player (issue 261). */
+static void profile_replaced(uint32_t staff)
+{
+    const char *name = real_players_replaced(rd32(g_mem, staff));
+    char *t = (char *)g_mem + TEXT;
+    size_t n = strnlen(t, TEXT_ROOM);
+    if (name && n < TEXT_ROOM - 80) snprintf(t + n, 80, " Replaces %s.", name);
+}
+
 void rt_profile_born(uint32_t staff)
 {
-    if (!staff || !options_bool(OPT_SCOUT_RATING)) return;
+    if (!staff) return;
+    profile_replaced(staff);
+    if (!options_bool(OPT_SCOUT_RATING)) return;
     uint32_t manager = rd32(g_mem, PLAYER_MANAGER + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
     const ScoutRating *r = manager ? scout_rating_get(rd32(g_mem, manager), rd32(g_mem, staff)) : NULL;
     if (!r) return;

@@ -44,6 +44,8 @@
       "The hearing of an FA appeal comes 2 days ahead. In the original it comes 2 to 21 days ahead.") \
     X(SCOUT_ROLE,           13, 0, "scout_role_offers",       "off|on", 1, "Scout role for all staff but physios", \
       "When you offer a contract, you can offer the Scout role to any member of staff but a physio.") \
+    X(REJECT_LOW_BIDS,      14, 0, "reject_low_bids",         "off|on", 1, "Reject bids below the asking price", \
+      "A bid for your player below his asking price is rejected without a question. Set the price on the Transfer Status screen.") \
     X(NON_EU_LOANS,         20, 1, "non_eu_loans",            "off|on", 1, "Loans of non-EU players", \
       "The Loan action accepts a player who needs a work permit, and he gets the permit when he needs one. Computer clubs loan such players too.") \
     X(NO_EU_LOAN_RULE,      21, 1, "no_eu_loan_rule",         "off|on", 1, "No EU-only rule for loans", \
@@ -76,12 +78,16 @@
       "A club with a B team loads 50 players at a new game.") \
     X(NO_POSITION_COMPLAINTS, 40, 2, "no_position_complaints", "off|on", 1, "No complaints about a new position", \
       "A player does not complain when you train him in a new position.") \
-    X(REAL_PLAYERS,         41, 2, "real_new_players",        "off|on", 1, "Real new players", \
+    X(REAL_PLAYERS,         41, 2, "real_new_players",        "off|on", 1, "Real regens", \
       "When an old player retires, a real player takes the place of the new player that the game makes, and joins his real first club, or a club of his nation if that one has 50 players.") \
     X(LONG_GAME_REPAIR,     42, 2, "long_game_repair",        "off|on", 1, "Long game repair (Positioning)", \
-      "In a game on your own computer, Repair puts every player's Positioning back to the range of a new game. With the manager style fix on, it also gives computer clubs' managers a fitting style.") \
+      "In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.") \
     X(REGEN_FRESH_SKILLS,   43, 2, "regen_fresh_skills",      "off|on", 1, "Fresh skills for regens", \
       "A new player gets Anticipation and Decisions from the range of a new game for his age, and a goalkeeper also Reflexes and Handling. Without it these drift each generation.") \
+    X(ATTRIBUTES_ABOVE_20,  44, 2, "attributes_above_20",     "off|on", 1, "Attributes above 20", \
+      "Player attributes that the game works out from ability are not held at 20, on your screens and in the computer's judgements.") \
+    X(FILL_SMALL_SQUADS,    45, 2, "fill_small_squads",       "off|on", 1, "Fill small computer squads", \
+      "A computer club with fewer than 16 players signs players with no club until it has 16. In the original, clubs of nations you did not choose can run down to a few players.") \
     X(JOBS_ABROAD,          50, 3, "easier_jobs_abroad",      "off|on", 1, "Easier jobs abroad", \
       "For a club of another nation, a human manager gets the higher of his score and his score as a manager of that nation. Not for national teams or the sack test.") \
     X(POTENTIAL_GROWS,      51, 3, "manager_potential_grows", "off|on", 1, "Manager potential grows", \
@@ -96,10 +102,14 @@
       "Players do not lose condition in the close season, and in nations that are not selected not in their own spring. Contracts, transfers and injuries keep the original's seasons.") \
     X(KEEPERS,              62, 4, "goalkeeper_fix",          "off|on", 1, "Handling and reflexes less linked", \
       "A goalkeeper keeps the Handling and Reflexes he has. The original takes half of the two from both, which ties them together.") \
+    X(MOTM_WINNERS,         63, 4, "motm_winning_side",       "off|on", 1, "Man of the match on the winning side", \
+      "The award goes to the best player of the side that wins, unless a losing player is rated a full point higher. A draw keeps the original choice.") \
     X(INFLATION,            70, 5, "inflation",               "off|on", 1, "Inflation", \
       "Wages, transfer fees and club income grow each 1 July by a table of the real growth from 2001/02 to 2026/27. After 2026/27 the last level stays.") \
     X(FIRST_SEASON_TICKETS, 71, 5, "first_season_tickets",    "off|on", 1, "First-season ticket money", \
       "Clubs get season ticket money in the first season, week by week as in later seasons. In the original the money of the first season does not come.") \
+    X(NO_DIVIDENDS,         72, 5, "no_dividends",            "off|on", 1, "No dividend payments", \
+      "No club pays a dividend to its shareholders at the end of a season. The money stays in the club.") \
     X(HOLIDAY_RETURN_DATE,  80, 6, "holiday_return_date",     "off|on", 1, "Holiday: come back on a set date", \
       "The Go on holiday box gets a row to pick a date. The holiday ends on that date, before the games of the day. Not in a network game.") \
     X(HOLIDAY_SELL_LISTED,  81, 6, "holiday_sell_listed_only", "off|on", 1, "Holiday: sell only listed players", \
@@ -107,4 +117,12 @@
     X(HOLIDAY_KEEP_SQUAD,   82, 6, "holiday_keep_squad",      "off|on", 1, "Holiday: assistant keeps squad places", \
       "On holiday the assistant does not move your players between the first team and the reserves, in the squad check or after a match.") \
     X(HOLIDAY_NATIONAL,     83, 6, "holiday_stop_national",   "off|on", 1, "Holiday: stop for a national squad", \
-      "The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.")
+      "The holiday ends when a national squad is due, so the assistant does not pick your national squad. Not in a network game.") \
+    X(HOLIDAY_LOAN_LISTED,  84, 6, "holiday_loan_listed",     "off|on", 1, "Holiday: loan out loan-listed players", \
+      "While you are on holiday, a loan request for a player on your loan list is accepted, whatever the other holiday settings are.") \
+    X(HOLIDAY_JOB_LEVEL,    85, 6, "holiday_job_level",       "off|8|12|16", 1, "Holiday: job league level", \
+      "The holiday setting Apply for manager position applies only to leagues of this reputation or more, out of 20. The English Second Division has 8.") \
+    X(HOLIDAY_JOB_REGION,   86, 6, "holiday_job_region", \
+      "off|british-isles|central-europe|southern-europe|eastern-europe|scandinavia|europe|south-america|north-america|central-america|africa|north-africa|middle-east|asia|oceania", \
+      1, "Holiday: job region", \
+      "The holiday setting Apply for manager position applies only to clubs of this part of the world.")

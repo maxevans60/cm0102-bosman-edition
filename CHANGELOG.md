@@ -2,6 +2,67 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.13 (pre-release)
+
+You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.
+
+- You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).
+- The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.
+- Position fit (`position_fit`) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, `hidden_attributes = column` shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).
+- The option Real new players is now called Real regens. The `settings.txt` line stays `real_new_players`.
+- Scout Squad and Scout These showed an error box (`scout_manager..cpp 1643`) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324).
+
+## 0.8.12 (pre-release)
+
+This release adds ways to find players, new options and fixes.
+
+- Windows: an update or uninstall no longer deletes files that you put into the game folder of the install, such as tactics, training files or saved games. A game file that you changed is kept in the folder `files kept from before 0.8.12` in the install folder. After such an update the game tells you the folder once. Before 0.8.12 an update deleted these files and cannot bring them back.
+- In long games, squads could run down to a few players at clubs of nations you did not choose. `fill_small_squads` (off), on the Rules tab, lets such a computer club sign players with no club until it has 16. You can turn it on in a saved game. There are not enough players with no club for every small club (issue 290).
+- Referees of nations you did not choose never retired, so in long games many were over 80. Each June, referees over 45 are now replaced by new ones, also in saved games (issue 318).
+- Squad registration follows the real rules (issue 312). From 2010/11 a Premier League club names at most 25 players aged 21 or over, at most 17 of them not home-grown. In UEFA club competitions, 4 places of the 25 are for home-grown players in 2006/07, 6 in 2007/08 and 8 from 2008/09, half of them for the club's own. The rules come with Changing rules on, from those seasons. A game that starts after 2001 with Changing rules off keeps the rules of its start season. The Premier League list is made on 1 July and when each transfer window closes. The game picks it from your best players, with two goalkeepers, and a news item names the players left out. A player without a place cannot be picked, unless fewer than 18 players or two goalkeepers could otherwise play. It holds for your club and the computer's clubs.
+- `holiday_job_offer` (off), on the Game tab: with no club, the side bar offers Holiday until a job offer. The holiday ends when an offer comes, before the news shows. The holiday box greys the settings that need a club (issue 299).
+- `holiday_job_level` and `holiday_job_region` (both off), on the Rules tab: the holiday setting Apply for manager position applies only to clubs whose league has a reputation of 8, 12 or 16 or more out of 20, or to clubs of one part of the world. A new game takes them (issue 299).
+- A new install keeps your saved games, tactics, training files and databases in the folder `CM 01-02 Bosman Edition` in Documents. If you already have saved games or other files in the old folder, they stay there and the game lists them as before. Settings and temporary files stay out of Documents (issue 286).
+- When you choose another folder with Change at Save folder, the game asks whether to copy your saved games, tactics, training files and databases there. The old files stay. Do not copy leaves tactics, training files and databases in use where they are. The Save folder row is now at the top of the Game tab (issue 286).
+- Import old files also copies the files of a `training` folder.
+- With Inflation on, players and staff ask for at most £600,000 a week. Before, many of them asked about £1,000,000 a week in a 2026/27 game, most of all at a small club with "Players ask for the wage they want" on.
+- With Changing rules on, the Gold Cups of 2002 and 2003 end extra time with a golden goal (issue 303).
+- With Changing rules on, the Finnish Cup of 2018 plays four early rounds before its group stage (issue 303).
+- With Changing rules on, the Dutch promotion play-off of 2005/06 to 2008/09 and the European play-off of 2008/09 play best of three: a third match comes when neither club has more wins than the other (issue 303).
+- With Changing rules on, the second group of the Oceania qualifying of 2004 is played in Samoa, the first in the Solomon Islands (issue 303).
+- Bosman Edition Options has a Report a problem button. It packs your newest saved game, your settings, the game log and the display report into one zip and opens its folder. Nothing is sent. The files in the zip do not show the name of your home folder or your game password (issue 315).
+- Bosman Edition Options has an Import old files button. Pick your old game folder and the game copies its saved games, tactics and databases to the right places. It writes over nothing (issue 316).
+- Load on the tactics screen showed an old folder after you loaded a career that was saved on another computer or with the game in another place. On Linux this happened after each restart of the AppImage, so tactic files did not show. The folders now follow your computer.
+- When you start the game from the desktop, its messages go to `game.log` in the user folder.
+- Player search, Filters: a More tab with Age from and Age to. With Ability on in Bosman Edition Options it also has Ability at least and Potential at least. The values filter the list on your screen only and last until you quit (issue 262).
+- Shortlist groups: put a player in group A, B or C from the Action menu of his profile. The Group button on the Short List tab shows one group. The save keeps the groups (issue 195).
+- Import old files: a database copy that failed no longer stops later imports of that database, and a Data folder at the root of a Windows drive no longer gives a database named "C:" (issue 320).
+- Scout Squad on another club's screen asks your scouts about all its players at once. Scout These on the search screen does the same for the players on the page (issue 265).
+- A right-click on a player or staff name opens the profile with the Action menu open. It is on by default. To turn it off, use Right-click menu (`right_click_menu`) on the Game tab (issue 263).
+- `position_fit` (off), on the Squads tab: the foot of the profile rates the five best positions and sides of a player out of 5, in place of the position names (issue 251).
+- `hide_linked_news` (off), on the Game tab: no news that another club's player is linked with your club. It applies to news from then on (issue 264).
+- `hide_international_news` (off), on the Game tab: news of your players' national team call-ups is not sent. A match report still comes when one of them gets a first cap, scores or is man of the match (issue 306).
+- With Real new players on, the profile of a real new player who joins from now on names the player he replaces (issue 261).
+- A new page on the site lists every real new player and the season he arrives (issue 260).
+- `reject_low_bids` (off), on the Rules tab: a bid in money only for your player, below his asking price, is rejected without a question (issue 272).
+- `no_dividends` (off), on the Rules tab: no club pays a dividend to its shareholders (issue 304).
+- `holiday_loan_listed` (off), on the Rules tab: on holiday, a loan request for a player on your loan list is accepted (issue 276).
+- `attributes_above_20` (off), on the Rules tab: player attributes that the game works out from ability are not held at 20 (issue 85).
+- `motm_winning_side` (off), on the Rules tab: man of the match goes to the best player of the winning side, unless a losing player is rated a full point higher. A draw keeps the original choice (issue 280).
+- `rating_decimals` (off), on the Graphics tab: the match screens show the ratings of a match you play with one decimal, such as 5.6 (issue 250). Other screens, such as player statistics, do not change. With the option on, the game may play differently from a game with it off.
+- `plain_background` (off), on the Graphics tab: a black background takes the place of the pictures behind the screens (issue 246). With the option on, the game may play differently from a game with pictures.
+- The commentary speed list has a new step, Maximum, with half the delay of Fastest (issue 245). It does not change the result of a match.
+- With attribute colours on, the attributes of managers, coaches, scouts and physios and the views of chairmen are coloured too (issue 259).
+- From 2004/05, Wimbledon are called Milton Keynes Dons (MK Dons). This applies to a new game that starts in 2004/05 or later. In a game with Changing rules on, it applies at the start of that season, or at the next season for a save that is already later. AFC Wimbledon is already in the database (issue 248).
+- Restart Game, under Game Options, now goes back to the start screen, where you can load another save. Before, it closed the game (issue 279, F548).
+- On holiday with Reject all offers for players, loan requests for your players are rejected again. From 0.8.2 to 0.8.11 the setting did not apply to loan requests.
+- Competition history in a very long game: the Back and Next buttons and the arrow menu in the title are no longer missing on competitions with many seasons, for example the Greek league and cup after about 400 seasons. The screen holds a limited number of items, and the list used all of them. The oldest few dozen seasons of such a list do not show (issue 308, F547).
+- Greece: in a season with one second division, the competitions menu no longer lists Super League 2 twice. The empty second group keeps its own name, such as Super League 2 South. A save that already shows the name twice is put right when you load it. (issue 313, F549).
+- The description of Long game repair again says to save a copy first, and that a new game never starts with it on.
+- Turkish third tier, 2005/06 form: the knockout of 16 at the end of the season could run past the start of the next season and stop the game with "league..cpp 3214". The rounds before the final are now played at the home ground of one club, and the final at a neutral ground (F550).
+- Spanish third tier play-offs of 2019/20 to 2021/22 and Turkish third tier play-offs of 2019/20 and from 2025/26: a round with several one-match ties is now played at the clubs' grounds. All of them at the one neutral ground could run past the start of the next season, as in the Turkish fault above (F556).
+- Clickable names: the line under a name no longer starts left of the first letter, for example under a scorer on the match screen. The game puts spaces before many texts, and the line covered them.
+
 ## 0.8.11 (pre-release)
 
 This release adds one rule option for long games. It is off by default.

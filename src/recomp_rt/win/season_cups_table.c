@@ -78,6 +78,7 @@ const SeasonCupRow season_cup_rows[] = {
     {"fin_cup", 2015, 9, "EEEEEEEEE", {16, 72, 32, 4, 4, 4, 0, 0, 0}, {{0}}, "The Finnish Cup now has 132 clubs in 9 rounds. Level ties go to extra time and penalties.", 0},
     {"fin_cup", 2016, 9, "EEEEEEEEE", {14, 73, 0, 32, 6, 0, 0, 0, 0}, {{0}}, "The Finnish Cup now has 125 clubs in 9 rounds. Level ties go to extra time and penalties.", 0},
     {"fin_cup", 2017, 10, "EEEEEGEEEE", {12, 56, 1, 0, 0, 26, 6, 5, 0, 0}, {{5, 1, 2, 1, 0}}, "The Finnish Cup now has a group stage: five groups of six after five early rounds. The group winners go to the quarter-finals.", 0},
+    {"fin_cup", 2018, 9, "EEEEGEEEE", {8, 36, 0, 0, 25, 6, 5, 0, 0}, {{5, 1, 2, 1, 0}}, "The Finnish Cup now has four early rounds before its group stage of five groups of six.", 0},
     {"fin_cup", 2019, 5, "GEEEE", {22, 16, 0, 0, 0}, {{4, 1, 4, 0, 0, 0, 0, 0, 2, 12, 2, 1, 1}}, "The Finnish Cup starts with groups now: two of Veikkausliiga clubs and two of the Ykkonen. Four clubs of the leagues below join them in the last 16.", 0},
     {"fin_cup", 2020, 5, "GEEEE", {24, 16, 0, 0, 0}, {{4, 1, 4, 0, 0, 0, 0, 0, 2, 12, 2, 1, 1}}, "The Ykkonen groups of the Finnish Cup now have six clubs each.", 0},
     {"fin_cup", 2021, 5, "GEEEE", {24, 10, 3, 0, 0}, {{6, 1, 2, 2, 0, 0, 0, 0, 3, 12, 1, 1}}, "The Finnish Cup now has six groups of four. The Veikkausliiga group winners go to the quarter-finals, ten clubs play for the other places.", 0},
@@ -443,4 +444,4 @@ const SeasonCupRow season_cup_rows[] = {
     {"wel_lge_cup", 2024, 6, "PPPPPP", {32, 16, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 48 clubs.", 0, "20/7 3/8 17/9 22/10 30/11 28/2", 4},
     {"wel_lge_cup", 2025, 6, "PPPPPP", {28, 18, 0, 0, 0, 0}, {{0}}, "The Welsh League Cup now has 46 clubs.", 0, "19/7 2/8 10/9 4/11 6/12 28/2", 4},
 };
-const int season_cup_row_count = 439;
+const int season_cup_row_count = 440;

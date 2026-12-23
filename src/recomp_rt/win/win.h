@@ -25,6 +25,11 @@ static inline void win_put_str(uint32_t dst, const char *s, uint32_t room)
 extern char win_game_dir[1024];        /* host folder of the original: cwd, registry Location */
 extern char win_user_dir[1024];        /* host folder of every write: ~/Library/Application Support/cm0102 */
 int win_newest_save(const char *winfolder, char *name, size_t room, int (*accept)(const char *winpath));   /* files.c: the newest loadable save (0.8.0 slice 19) */
+void win_player_folder_start(void);   /* files.c: the Documents folder of a new install */
+void win_player_subfolder(const char *name, char *out, size_t room);   /* "tactics" or "training" of the player */
+void player_kept_files(void);              /* player_files.c: what the Windows setup kept, told once */
+int player_copy_files(const char *to);    /* player_files.c: Change of the Save folder row; 0 on Cancel */
+void win_tell(const char *title, const char *msg);   /* player_files.c: a message with an OK button */
 const char *win_save_folder(void);   /* files.c: the folder of the saved games (save_folder or the user folder) */
 int win_game_date(int *year, int *month, int *day);   /* savename.c: the game date, month and day from 1; 0 when unknown */
 extern char win_exe_path[1024];        /* host path of the player's cm0102.exe: the CD drive D:\ */
@@ -163,6 +168,7 @@ void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n);
 int win_match_numbers_fix_on(void);
 uint32_t win_back_buffer(void);        /* flat address of the RGB565 back buffer, or 0 */
 void win_dump_screen(const char *path);
+struct SDL_Surface *win_screen_rgb(void);   /* the screen as a dump holds it, 24 bits, red first; NULL with no screen */
 extern uint32_t win_wndproc;
 
 /* Places on the screen of the game for the keys (keys.c). Each gives the place to click in *x, *y and
@@ -172,6 +178,8 @@ int keys_typing(void);                         /* 1 while a text entry takes key
 int keys_continue_game(int *x, int *y);        /* Continue Game in the left bar */
 int keys_back(int *x, int *y);                 /* the Back arrow in the left bar */
 int keys_news(int *x, int *y);                 /* N: "Next Unread" on the news screen, else "You Have News" */
+uint32_t keys_name_at(int x, int y);   /* the staff of a name there, whose Action menu a right-click opens (issue 263) */
+int keys_action_button(uint32_t staff, int *x, int *y);
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
 /* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
@@ -197,6 +205,7 @@ void squad_numbers_test_turn(void);            /* RECOMP_TEST_SQUAD_NUMBERS, at 
 void nation_job_turn(void);                    /* RECOMP_TEST_NATION_JOB, at each human turn (nation_job.c, Q15) */
 void checks_turn(void);                        /* RECOMP_CHECKS, at each human turn (checks.c) */
 void release_test_turn(void);                  /* RECOMP_TEST_RELEASE, at each human turn (original_faults.c) */
+void finding_group_test_turn(void);            /* RECOMP_TEST_SHORTLIST_GROUP, at each human turn (finding.c) */
 void holiday_next_turn(void);                  /* at each human turn, before the original */
 /* The Bosman Edition Options box (options_screen.c). */
 uint32_t options_screen_build_fn(void);        /* the build function of the box, for the wait state "options" */
@@ -331,6 +340,10 @@ struct SDL_Texture;
 struct SDL_Window *win_sdl_window(void);
 struct SDL_Renderer *win_sdl_renderer(void);
 struct SDL_Texture *win_sdl_texture(void);
+/* The buttons of the options box (player_files.c): Report a problem (issue 315) and Import old files (316). */
+void player_report(void);
+void player_import(void);
+
 /* The display report (display_report.c). display_report_event notes a change of the window. display_report_write
  * writes display-report.txt in the user folder, puts its path in path and, when text is not NULL, the report in
  * *text; 0 when the file cannot be written. display_report_key is the work of the report key. */

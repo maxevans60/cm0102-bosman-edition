@@ -118,6 +118,17 @@ RT_WRAP(0090c1d0, compare_names)
     rt_ret_cdecl((uint32_t)tr_compare(win_str(a), win_str(b), rt_arg(2) != 0, rt_arg(3), base));
 }
 
+/* The Game Settings box (0x823950) adds a button for each language (0x55f990, return 0x823f38). The button of
+ * Turkish would move the blocks of the game heap, so it takes its blocks from the zone. */
+void turkish_row_call(void (*fn)(void))
+{
+    if (rd32(g_mem, cpu.esp) != 0x823f38u || cpu.ebp != TURKISH) { fn(); return; }
+    int (*before)(void) = rt_heap_zone;
+    rt_heap_zone = zone_always;
+    fn();
+    rt_heap_zone = before;
+}
+
 void o_0066eb40(void);
 RT_WRAP(0066eb40, change_language)
 {

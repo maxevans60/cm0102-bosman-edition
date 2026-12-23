@@ -37,9 +37,9 @@ import smoke_run  # noqa: E402
 # Positions for 800x600; the box and Load Game scale as every area does. Box rows: y = 192 + 35 * row, and the
 # Save folder row is row 8 of the Game tab: Change at x 380, Open folder at 473. The Load Game button: 275 532.
 OPEN_BOX = ["1500 click 277 425", "3500 click 584 155", "4500 dump {d}/game.bmp"]
-BOX_OPEN_FOLDER = ["5000 click 473 472", "6500 dump {d}/game-open.bmp"]
+BOX_OPEN_FOLDER = ["5000 click 473 192", "6500 dump {d}/game-open.bmp"]
 # The picked run: Change first, then Open folder (the times of a step count from the last wait).
-BOX_CHANGE_THEN_OPEN = ["5000 click 380 472", "5600 dump {d}/game-picked.bmp", "6000 click 473 472",
+BOX_CHANGE_THEN_OPEN = ["5000 click 380 192", "5600 dump {d}/game-picked.bmp", "6000 click 473 192",
                         "6600 dump {d}/game-open.bmp"]
 CLOSE_THEN_LOAD = ["7000 click 444 524", "wait setup", "1000 click 277 242", "4000 dump {d}/load.bmp",
                    "4500 click 275 532", "6000 dump {d}/load-open.bmp", "7000 quit"]

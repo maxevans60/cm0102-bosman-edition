@@ -24,6 +24,12 @@
  * on first use. NULL on failure. */
 void *host_reserve(size_t size);
 
+/* Restart Game. host_restart_args keeps the arguments of this start; host_restart starts the program again with
+ * them and returns 1 when the new copy started. For test runs, the new copy gets RECOMP_RESTART_SCRIPT as its
+ * RECOMP_SCRIPT, or none, so that a script does not restart for ever. */
+void host_restart_args(int argc, char **argv);
+int host_restart(void);
+
 /* Files. host_open takes the O_ flags of <fcntl.h> and opens in binary mode. */
 /* The primary language of the keyboard layout (0x1f Turkish), or 0 where the system is not asked: there the
  * keys of SDL tell. */
@@ -76,6 +82,9 @@ int host_current_dir(char *out, size_t room);
 /* The folder for every write of the game, not yet created: ~/Library/Application Support/cm0102 or
  * %APPDATA%\cm0102. 0 with a message on stderr when the system gives no base folder. */
 int host_user_dir(char *out, size_t room);
+/* The player's Documents folder, as the system names it now (a OneDrive redirect on Windows, XDG_DOCUMENTS_DIR
+ * on Linux). 0 when there is none. */
+int host_documents_dir(char *out, size_t room);
 /* The home folder of the player, with "/" between parts. 0 when the system gives none. */
 int host_home_dir(char *out, size_t room);
 
@@ -119,6 +128,10 @@ int host_link_handler(int on);
 int host_link_pass(const char *user_dir, const char *link);
 int host_link_listen(const char *user_dir);
 int host_link_take(char *out, size_t room);
+
+/* 1 when nothing reads the error output of this run (a start from the desktop): the game then writes it to
+ * game.log. 0 for a terminal or a pipe. */
+int host_stderr_unread(void);
 
 /* Time. */
 void host_gmtime(time_t t, struct tm *out);

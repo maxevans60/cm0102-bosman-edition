@@ -110,26 +110,33 @@ RT_WRAP(005e5060, text_codes)
     /* A text of the C code, a competition or a nation, and a club or stadium name, is drawn and measured in its
      * Turkish spelling. The caller's text stays. */
     static char shown[TURKISH_DRAWN_ROOM], texts[TURKISH_DRAWN_ROOM];
+    /* The report key holds the texts on the screen. The width step is left out, as above. */
+    int on_screen = turkish_on() && text && rd32(g_mem, cpu.esp) != 0x5e5aec;
     size_t length = turkish_on() && text && turkish_drawn_room() ? strlen(win_str(text)) : TURKISH_DRAWN_ROOM;
-    if (length >= TURKISH_DRAWN_ROOM) { o_005e5060(); return; }
-    memcpy(shown, win_str(text), length + 1);
     int changed = 0;
-    tr_screen_context(text);
-    if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, shown, texts, sizeof texts,
-                                                 turkish_person_text(text))) {
-        memcpy(shown, texts, strlen(texts) + 1);
-        changed = 1;
+    if (length < TURKISH_DRAWN_ROOM) {
+        memcpy(shown, win_str(text), length + 1);
+        tr_screen_context(text);
+        if (turkish_screen_shown() && tr_screen_text(&turkish_screen_table, shown, texts, sizeof texts,
+                                                     turkish_person_text(text))) {
+            memcpy(shown, texts, strlen(texts) + 1);
+            changed = 1;
+        }
+        tr_screen_context(0);
+        if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
+        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */
+        if (turkish_names_shown() && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) changed = 1;
+        static int draw_log = -1;
+        if (draw_log < 0) draw_log = getenv("RECOMP_TURKISH_DRAWLOG") != NULL;    /* every drawn text, for the screen checks */
+        if (draw_log && length > 2) {
+            log_text(changed ? "shown" : "plain", changed ? shown : win_str(text));
+            const char *file = season_names_file_of_text(text);
+            if (file) log_text(file, win_str(text));          /* the text lies in the record of that competition */
+        }
     }
-    tr_screen_context(0);
-    if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
-    static int draw_log = -1;
-    if (draw_log < 0) draw_log = getenv("RECOMP_TURKISH_DRAWLOG") != NULL;    /* every drawn text, for the screen checks */
-    if (draw_log && length > 2) {
-        log_text(changed ? "shown" : "plain", changed ? shown : win_str(text));
-        const char *file = season_names_file_of_text(text);
-        if (file) log_text(file, win_str(text));          /* the text lies in the record of that competition */
-    }
-    if (!changed) { o_005e5060(); return; }
+    if (on_screen) turkish_report_drawn(changed ? shown : win_str(text));
+    int placed = changed;
+    if (!placed) { o_005e5060(); return; }
     uint32_t drawn = turkish_drawn_room();
     memcpy(win_str(drawn), shown, strlen(shown) + 1);
     uint32_t at = cpu.esp + 8;
@@ -140,8 +147,10 @@ RT_WRAP(005e5060, text_codes)
 }
 
 void o_0066f4e0(void);
+void season_squads_format_text(void);      /* season_squads.c: the squad screen texts, before the original */
 RT_WRAP(0066f4e0, format_text)
 {
+    season_squads_format_text();
     if (!turkish_on()) { o_0066f4e0(); return; }
     uint32_t out = rt_arg(0);
     o_0066f4e0();

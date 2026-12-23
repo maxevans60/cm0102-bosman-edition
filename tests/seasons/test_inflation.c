@@ -48,6 +48,7 @@ static void add64(uint32_t a, int64_t v) { wr64(g_mem, a, rd64(g_mem, a) + (uint
 static int64_t seen;
 static int clause_case, nested;
 static uint32_t person = STAFF;
+static uint32_t demand = 5000;          /* the wage that set_to_desired_contract asks, in 2001 pounds */
 void f_004d0c60(void);
 void f_005968d0(void);
 void o_004d0c60(void)
@@ -59,8 +60,8 @@ void o_004d0c60(void)
 void o_0085fc50(void)
 {
     wr32(g_mem, cpu.ecx + 0x08u, 2000000u);
-    wr32(g_mem, cpu.ecx + 0x0cu, 5000u);
-    cpu.eax = 5000u;
+    wr32(g_mem, cpu.ecx + 0x0cu, demand);
+    cpu.eax = demand;
 }
 void o_0085e960(void)
 {
@@ -177,6 +178,8 @@ static void limits(void)
     CHECK(infl_sum(INFL_FEE, INT32_MIN, 1.0) == INT32_MIN, "the lowest sum");
     CHECK(infl_sum(INFL_WAGE, 250000, w) < INFL_WAGE_CAP, "the highest demand is below the cap");
     CHECK(infl_sum(INFL_WAGE, 500000, w) == INFL_WAGE_CAP, "the wage cap");
+    CHECK(infl_demand_over(1007233, 1.0) == 407233 && infl_demand_over(600000, 1.0) == 0, "the demand cap today");
+    CHECK(infl_demand_over(250000, 4.0) == 100000 && infl_demand_over(100000, 4.0) == 0, "the cap in 2001 pounds");
     CHECK((int64_t)INFL_WAGE_CAP * 100 < INT32_MAX && 50 * 52 * 800000LL < INT32_MAX, "percentages and a year of wages");
     CHECK(infl_sum(INFL_WAGE, 100000, w) < INFL_WAGE_CAP, "a wage of 100,000 is below the cap");
     CHECK(4 * (int64_t)INFL_SUM_CAP < INT32_MAX, "four sums add up in 32 bits");
@@ -477,6 +480,28 @@ static void sign_on_fee(void)
     option_on = 1;
 }
 
+/* The cap of a demand, also inside a frame around 0x85fc50, with and without the contract held by that frame. */
+static void demand_cap(void)
+{
+    start_year = 2026;
+    date(200, 2026);
+    demand = 250000;
+    for (int outer = 0; outer < 3; outer++) {     /* 0: none, 1: holds nothing, 2: holds the contract */
+        for (uint32_t k = 0; k < 0x50u; k += 4) wr32(g_mem, NEWC + k, 0);
+        int mark = outer ? infl_open() : 0;
+        if (outer == 2) infl_hold_contract(NEWC);
+        cpu.esp = STACK, cpu.ecx = NEWC;
+        arg(0, STAFF), arg(1, CLUB);
+        f_0085fc50();
+        int32_t eax = (int32_t)cpu.eax;
+        if (outer) infl_close(mark);
+        int32_t wage = (int32_t)rd32(g_mem, NEWC + 0x0cu);
+        CHECK(wage <= INFL_DEMAND_CAP && wage > INFL_DEMAND_CAP - 10, "the demand cap at today's level");
+        if (!outer) CHECK(eax == wage, "the worth a week loses the same amount");
+    }
+    demand = 5000;
+}
+
 int main(void)
 {
     g_mem = calloc(1, 0xb00000);
@@ -487,6 +512,7 @@ int main(void)
     first_wages();
     first_cash();
     sign_on_fee();
+    demand_cap();
     if (!failed) printf("inflation: ok\n");
     return failed != 0;
 }

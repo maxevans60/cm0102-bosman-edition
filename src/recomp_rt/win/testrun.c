@@ -95,6 +95,7 @@ RT_WRAP(005cde40, human_turn)
     nation_job_turn();             /* RECOMP_TEST_NATION_JOB (nation_job.c, Q15) */
     squad_numbers_test_turn();     /* RECOMP_TEST_SQUAD_NUMBERS (squad_numbers.c, issue 140) */
     release_test_turn();           /* RECOMP_TEST_RELEASE (original_faults.c, issue 132) */
+    finding_group_test_turn();     /* RECOMP_TEST_SHORTLIST_GROUP (finding.c, issue 195) */
     if (picker_check_turn()) {     /* RECOMP_PICK_CHECK: the dump is written */
         if (rt_on_fatal) rt_on_fatal();
         SDL_Quit();

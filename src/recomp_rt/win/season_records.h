@@ -34,6 +34,9 @@ void season_records_fill(int season);
 
 /* The squad of a club that joins a closed league at a season change: the same fill, from the players with no club of
  * the running game. Returns the players of the club. */
+/* The daily step of the rule option fill_small_squads. */
+void season_records_top_up(void);
+
 int season_records_fill_club(uint32_t club, int season);
 
 /* The players of the last season_records_fill_club who have a contract row. */

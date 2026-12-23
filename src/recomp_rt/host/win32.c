@@ -259,6 +259,18 @@ int host_user_dir(char *out, size_t room)
     return (size_t)snprintf(out, room, "%s/cm0102", base) < room;
 }
 
+int host_documents_dir(char *out, size_t room)
+{
+    wchar_t w[MAX_PATH];
+    char base[WPATH];
+    /* CSIDL_PERSONAL follows a redirect, such as OneDrive's Documents. */
+    if (SHGetFolderPathW(NULL, CSIDL_PERSONAL, NULL, 0, w) != S_OK || !from_wide(w, base, sizeof base)) return 0;
+    DWORD a = GetFileAttributesW(w);
+    if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) return 0;
+    for (char *c = base; *c; c++) if (*c == '\\') *c = '/';
+    return (size_t)snprintf(out, room, "%s", base) < room;
+}
+
 int host_home_dir(char *out, size_t room)
 {
     wchar_t w[MAX_PATH];
@@ -428,6 +440,17 @@ void host_display_notes(char *out, size_t room)
     if (shcore) FreeLibrary(shcore);
 }
 
+int host_stderr_unread(void)
+{
+    HANDLE h = GetStdHandle(STD_ERROR_HANDLE);
+    if (h == NULL || h == INVALID_HANDLE_VALUE) return 1;
+    DWORD type = GetFileType(h), list[2];
+    /* The program is a console program: a start from Explorer gives it a console of its own, which no one reads
+     * and which closes with it. A console of a command prompt lists that prompt too. */
+    if (type == FILE_TYPE_CHAR && _isatty(2)) return GetConsoleProcessList(list, 2) == 1;
+    return type != FILE_TYPE_PIPE && type != FILE_TYPE_DISK;
+}
+
 /* The folder picker: the shell's Browse For Folder box (shell32, as SHGetFolderPathW above). The classic box
  * needs no COM set-up. */
 int host_pick_folder(const char *title, char *out, size_t room)
@@ -458,4 +481,30 @@ int host_open_folder(const char *path)
     DWORD a = GetFileAttributesW(w);
     if (a == INVALID_FILE_ATTRIBUTES || !(a & FILE_ATTRIBUTE_DIRECTORY)) return 0;
     return (INT_PTR)ShellExecuteW(NULL, L"open", w, NULL, NULL, SW_SHOWNORMAL) > 32;
+}
+
+/* Restart Game (host.h): the command line of this process starts the new copy. */
+void host_restart_args(int argc, char **argv)
+{
+    (void)argc;
+    (void)argv;
+}
+
+int host_restart(void)
+{
+    static WCHAR exe[32768], line[32768];
+    DWORD n = GetModuleFileNameW(NULL, exe, 32768);
+    if (!n || n >= 32768 || wcslen(GetCommandLineW()) >= 32768) return 0;
+    wcscpy(line, GetCommandLineW());
+    const WCHAR *script = _wgetenv(L"RECOMP_RESTART_SCRIPT");
+    _wputenv_s(L"RECOMP_SCRIPT", script ? script : L"");
+    _wputenv_s(L"RECOMP_RESTART_SCRIPT", L"");
+    fflush(NULL);
+    STARTUPINFOW si = {0};
+    PROCESS_INFORMATION pi;
+    si.cb = sizeof si;
+    if (!CreateProcessW(exe, line, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi)) return 0;
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return 1;
 }

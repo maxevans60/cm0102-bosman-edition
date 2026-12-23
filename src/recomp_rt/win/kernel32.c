@@ -97,6 +97,14 @@ RT_IMPORT(GetCommandLineA)
     rt_ret_stdcall(line, 0);
 }
 
+/* WinExec, only at Restart Game (restart_game 0x68dbc0: it starts the program again with its command line and
+ * exits). The host starts it again with the arguments of this start. Without it Restart Game ended the program,
+ * so that a player could not get back to the start screen to load a save (issue 279). */
+RT_IMPORT(WinExec)
+{
+    rt_ret_stdcall(host_restart() ? 33 : 2, 2);
+}
+
 /* The environment: empty, so every CM3_* folder takes its default (inventory 4.6). */
 RT_IMPORT(GetEnvironmentStrings)
 {

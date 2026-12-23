@@ -102,7 +102,8 @@ static void box(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t co
 #define PITCH_W 68.0
 #define PITCH_L 105.0
 
-void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2)
+void draw_pitch_coloured(const DrawTarget *t, int x1, int y1, int x2, int y2, uint16_t grass, uint16_t stripe,
+                         uint16_t line)
 {
     int w = x2 - x1, h = y2 - y1;
     if (w < 8 || h < 8) return;
@@ -113,25 +114,30 @@ void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2)
     for (int s = 0; s < 12; s++) {
         int top = y1 + h * s / 12, bottom = y1 + h * (s + 1) / 12;
         int corners[] = {x1, top, x2 + 1, top, x2 + 1, bottom, x1, bottom};
-        draw_polygon(t, corners, 4, s & 1 ? DRAW_PITCH_STRIPE : DRAW_PITCH_GRASS, 256);
+        draw_polygon(t, corners, 4, s & 1 ? stripe : grass, 256);
     }
     int last[] = {x1, y2, x2 + 1, y2, x2 + 1, y2 + 1, x1, y2 + 1};
-    draw_polygon(t, last, 4, DRAW_PITCH_STRIPE, 256);
+    draw_polygon(t, last, 4, stripe, 256);
 
-    box(t, x1, y1, x2, y2, DRAW_PITCH_LINE);
-    draw_line(t, x1, cy, x2, cy, DRAW_PITCH_LINE);
-    draw_circle(t, cx, cy, (int)lround(9.15 * (mx < my ? mx : my)), DRAW_PITCH_LINE);
-    draw_pixel(t, cx, cy, DRAW_PITCH_LINE, 256);
+    box(t, x1, y1, x2, y2, line);
+    draw_line(t, x1, cy, x2, cy, line);
+    draw_circle(t, cx, cy, (int)lround(9.15 * (mx < my ? mx : my)), line);
+    draw_pixel(t, cx, cy, line, 256);
 
     int area_w = (int)lround(40.3 / 2 * mx), area_d = (int)lround(16.5 * my);
     int goal_w = (int)lround(18.3 / 2 * mx), goal_d = (int)lround(5.5 * my);
     int spot = (int)lround(11.0 * my);
-    box(t, cx - area_w, y1, cx + area_w, y1 + area_d, DRAW_PITCH_LINE);
-    box(t, cx - area_w, y2 - area_d, cx + area_w, y2, DRAW_PITCH_LINE);
-    box(t, cx - goal_w, y1, cx + goal_w, y1 + goal_d, DRAW_PITCH_LINE);
-    box(t, cx - goal_w, y2 - goal_d, cx + goal_w, y2, DRAW_PITCH_LINE);
-    draw_pixel(t, cx, y1 + spot, DRAW_PITCH_LINE, 256);
-    draw_pixel(t, cx, y2 - spot, DRAW_PITCH_LINE, 256);
+    box(t, cx - area_w, y1, cx + area_w, y1 + area_d, line);
+    box(t, cx - area_w, y2 - area_d, cx + area_w, y2, line);
+    box(t, cx - goal_w, y1, cx + goal_w, y1 + goal_d, line);
+    box(t, cx - goal_w, y2 - goal_d, cx + goal_w, y2, line);
+    draw_pixel(t, cx, y1 + spot, line, 256);
+    draw_pixel(t, cx, y2 - spot, line, 256);
+}
+
+void draw_pitch(const DrawTarget *t, int x1, int y1, int x2, int y2)
+{
+    draw_pitch_coloured(t, x1, y1, x2, y2, DRAW_PITCH_GRASS, DRAW_PITCH_STRIPE, DRAW_PITCH_LINE);
 }
 
 /* A five-pointed star of radius r around (cx, cy). fill: 0 empty, 1 the left half, 2 full. */
