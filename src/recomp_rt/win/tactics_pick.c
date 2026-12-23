@@ -27,6 +27,7 @@
  * (+4 = 0), shows the live club (+0x10 = -1) and is not read-only (+0xe40 = 0). Same game (Q152): the box takes its
  * game memory from the zone (tactics_pick_zone_time), its texts are in runtime memory. */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 
 #include <stdio.h>
@@ -275,7 +276,7 @@ static void place_text(uint32_t club, int slot, char *out, size_t size)
     const char *pos = mask & 1 ? "GK" : mask & 2 ? "SW" : mask & 4 ? "D" : mask & 8 ? "DM" : mask & 0x10 ? "M"
                     : mask & 0x20 ? "AM" : mask & 0x40 ? "F" : "";
     const char *side = mask & 1 ? "" : mask & 0x80 ? "L" : mask & 0x800 ? "R" : mask & 0x700 ? "C" : "";
-    snprintf(out, size, "%s%s", pos, side);
+    snprintf(out, size, "%s%s", turkish_position(pos), turkish_position(side));
 }
 
 static void staff_name(uint32_t staff, char *out, size_t size)

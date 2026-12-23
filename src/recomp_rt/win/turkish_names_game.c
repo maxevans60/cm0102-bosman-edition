@@ -62,6 +62,19 @@ int turkish_screen_shown(void)
     return !off && turkish_on();
 }
 
+/* The position words that the runtime's own screens build (the Best XI, the saved teams, the tactic list): the words
+ * of the game's language.ldb in Turkish (data/turkish/text.tsv), as game bytes: Sağ is S and the slot of ğ. */
+const char *turkish_position(const char *english)
+{
+    static const struct { const char *english, *turkish; } words[] = {
+        {"GK", "KL"}, {"SW", "L"}, {"D", "D"}, {"DM", "DOS"}, {"M", "OS"}, {"AM", "OOS"}, {"F", "FV"},
+        {"L", "Sl"}, {"C", "M"}, {"R", "S\x8d"}};
+    if (!turkish_screen_shown()) return english;
+    for (unsigned i = 0; i < sizeof words / sizeof *words; i++)
+        if (!strcmp(words[i].english, english)) return words[i].turkish;
+    return english;
+}
+
 int turkish_names_shown(void)
 {
     static int off = -1;
