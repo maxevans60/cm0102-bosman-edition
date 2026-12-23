@@ -49,7 +49,8 @@
 #define VERSION_RULE                                                                       \
     "Version rule: an app of schema_version n reads every file of version n and ignores keys it does "  \
     "not know. Within one version a later game release only adds: keys at the top level and in save, "   \
-    "records, tables, types, sectioned parts, table ids and parts at the end of a table's lists, named "    \
+    "records, tables, types, sectioned parts, walked parts, table ids and parts at the end of a table's "  \
+    "lists, named "                                                                                       \
     "records at the end of a list of named_records, entries at the end of database_formats and of a "    \
     "table's list in needed_names, the "                                                                 \
     "database or save key of a table whose layout became known, and in text_files: files, keys of a "      \
@@ -57,7 +58,8 @@
     "addition. A table, part or record whose layout is "                                                 \
     "not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this "  \
     "text may be reworded but say the same about the bytes. Any other change (a key in a record, field, "  \
-    "section or sectioned part, a field's name, offset, size, type, count or target, a section, a value) " \
+    "section, sectioned part or walked part, a field's name, offset, size, type, count or target, a "     \
+    "section, a ruling body, a value) "                                                                   \
     "raises schema_version."
 #define MAX_FIELDS 128
 
@@ -104,6 +106,36 @@ static const struct {
     {"scout_club_slot", DB_FORM_SCOUT_CLUB_SLOT},
     {"scout_request", DB_FORM_SCOUT_REQUEST},
     {"selected_lists", DB_FORM_SELECTED_LISTS},
+    /* Editor slice GE4: the records of the walked parts */
+    {"fitness", DB_FORM_FITNESS},
+    {"injury", DB_FORM_INJURY},
+    {"injury_news", DB_FORM_INJURY_NEWS},
+    {"illness_outbreak", DB_FORM_ILLNESS_OUTBREAK},
+    {"match_injury", DB_FORM_MATCH_INJURY},
+    {"discipline_player", DB_FORM_DISCIPLINE_PLAYER},
+    {"ruling_body_entry", DB_FORM_RULING_BODY_ENTRY},
+    {"pending_ban", DB_FORM_PENDING_BAN},
+    {"ban", DB_FORM_BAN},
+    {"nation_ban", DB_FORM_NATION_BAN},
+    {"held_ban", DB_FORM_HELD_BAN},
+    {"transfer_offer", DB_FORM_TRANSFER_OFFER},
+    {"offer_index", DB_FORM_OFFER_INDEX},
+    {"exchange_player", DB_FORM_EXCHANGE_PLAYER},
+    {"schedule_state", DB_FORM_SCHEDULE_STATE},
+    {"shortlist_pair", DB_FORM_SHORTLIST_PAIR},
+    {"shortlist_counts", DB_FORM_SHORTLIST_COUNTS},
+    {"shortlist_item", DB_FORM_SHORTLIST_ITEM},
+    {"shortlist_club", DB_FORM_SHORTLIST_CLUB},
+    {"shortlist_table", DB_FORM_SHORTLIST_TABLE},
+    {"past_transfer", DB_FORM_PAST_TRANSFER},
+    {"future_transfer", DB_FORM_FUTURE_TRANSFER},
+    {"transfer_staff_info", DB_FORM_TRANSFER_STAFF_INFO},
+    {"instalment", DB_FORM_INSTALMENT},
+    {"next_sale_clause", DB_FORM_NEXT_SALE_CLAUSE},
+    {"appearance_clause", DB_FORM_APPEARANCE_CLAUSE},
+    {"club_transfer_info", DB_FORM_CLUB_TRANSFER_INFO},
+    {"free_release", DB_FORM_FREE_RELEASE},
+    {"work_permit", DB_FORM_WORK_PERMIT},
 };
 
 /* Slice 3: notes on records whose bytes hold more than one value. */
@@ -124,6 +156,31 @@ static const struct {
      "old bytes in a new game. results_count must not pass results_capacity: the load makes room for "
      "results_capacity results and reads results_count (0x7b1e68, 0x7b1f24), and a capacity of 0 or less "
      "makes it skip the results that the save wrote. The game grows the capacity by 250 (0x7af939)"},
+    {"fitness", "one per staff row. current_injury: the index of his injury in the injuries of injury.dat, -1 "
+     "fit. fitness and match_condition 0 to 10000. history_head and history_tail: places in "
+     "injury_history.tmp, -1 none"},
+    {"injury", "type -1: a free slot, its other bytes are old. Types 0x4d to 0x4f are treatments, 0x51 a "
+     "holiday. The record holds no staff: the fitness record of the player names it. The player is "
+     "injured while the days since start_date are below days_to_training, and recovers match fitness "
+     "until days_to_fitness"},
+    {"discipline_player", "one per staff row. A slot per kind of ruling body: the body id (the slot of "
+     "ruling_bodies, 0xff none) and his entry in that body's entries (-1 none). The season start "
+     "(0x7e7f4b) frees an entry with no ban and keeps the body id of the slot, with entry -1. held_count: "
+     "his held_bans"},
+    {"ruling_body_entry", "staff -1: a hole, kept until the season starts. ban: the index of a ban in the "
+     "bans of discipline.dat, -1 none"},
+    {"ban", "matches -1 and days -1: a free slot, which the game reuses. A match ban has days -1, a timed "
+     "ban matches -1. bodies: the body id of each kind (league, cup, continental, international), 0xff "
+     "none; a ban with an international body has a row in nation_bans. reason: 0 points, 1 yellow "
+     "cards, 2 red card, 3 misconduct, 4 successive yellow cards, 5 drugs, 6 false passport. The record "
+     "holds no staff: the entries that name it do"},
+    {"transfer_offer", "state: 0 waiting for the selling club, 19 an agreed future transfer not yet "
+     "made, 20 made; 2, 3, 4, 16 and 15 with stage 3 or more are closed and removed ten days later. "
+     "index: its slot, which other records name. negotiation -1: none"},
+    {"transfer_staff_info", "flags: 0x01 open offer, 0x02 first team appearance money, 0x04 "
+     "international appearance money, 0x08 next sale, 0x10 agreed future transfer, 0x20 work permit, "
+     "0x40 agreed contract offer. offers: the offers for him; exchange_offers: the offers that name "
+     "him as an exchange player"},
     {"search_result", "a player of a list: the staff row and the name rows and birth date of that "
      "staff record. flags: bit 0 removed, bit 1 own squad. note_rating 255: no note"},
 };
@@ -153,6 +210,10 @@ typedef struct section {
     s32 group_count;
     s32 optional;             /* the part may end before this section */
     const char *note;
+    /* Editor slice GE4, walked parts only: counts that the part does not hold. */
+    const char *rows_of;      /* one record per row of this table in the save */
+    const char *rows_where;   /* one record per record of "section.field" whose field is not 0 */
+    const char *repeat_of;    /* a group: once per body of the part's list of this name */
 } section_t;
 
 static const section_t contract_sections[] = {
@@ -204,6 +265,153 @@ static const struct {
      "m * 10 of the searches. The sections are those of saves from game version 3.9.68 on; the load "
      "reads older saves without some search fields and with 44-byte results (0x7b1ada, 0x7b1b37, "
      "0x7b1c2f, 0x7b1f15)"},
+};
+
+#define NELEM(a) ((s32)(sizeof(a) / sizeof((a)[0])))
+
+/*
+ * Editor slice GE4: the walked parts. Like a sectioned part, a walked part is
+ * a row of sections, but some counts are not in the part: rows_of (one record
+ * per row of a table), rows_where (one record per record of an earlier
+ * section whose field is not 0) and repeat_of (a group once per ruling body
+ * that the save has, from the part's list). docs/research/
+ * 2026-12-23-injuries-bans-transfers.md cites each section.
+ */
+static const section_t injury_sections[] = {
+    {"fitness", .record = "fitness", .rows_of = "staff", .note = "[[0xb63d28] + 0]"},
+    {"injuries", .record = "injury", .count = "s32", .note = "[g + 4], count [g + 8]; free slots stay"},
+    {"news", .record = "injury_news", .count = "s32", .note = "[g + 0x10], count [g + 0x18]"},
+    {"outbreaks", .record = "illness_outbreak", .count = "s32", .note = "[g + 0x1c], count [g + 0x24]"},
+    {"match_injuries", .record = "match_injury", .count = "s16", .note = "the list at [g + 0x28], emptied "
+     "at the start of each day (0x62b7b0)"},
+};
+
+static const section_t ruling_body_sections[] = {
+    {"entries", .record = "ruling_body_entry", .count = "s32", .note = "RulingBody::load 0x7e78a0"},
+    {"pending", .record = "pending_ban", .count = "s16"},
+};
+
+static const section_t discipline_sections[] = {
+    {"players", .record = "discipline_player", .rows_of = "staff", .note = "[[0xae28f0] + 0x14]"},
+    {"bodies", .group = ruling_body_sections, .group_count = NELEM(ruling_body_sections),
+     .repeat_of = "ruling_bodies", .note = "one per body that the save has, in slot order "
+     "(Discipline::save 0x555dd0); the body id of a slot is its slot"},
+    {"bans", .record = "ban", .count = "s16", .note = "[g + 4], count [g + 0xa]; free slots stay, the "
+     "count never goes down"},
+    {"nation_bans", .record = "nation_ban", .count = "s16", .note = "[g + 0xc], count [g + 0x12], sorted "
+     "by nation, then staff"},
+    {"held_bans", .record = "held_ban", .count = "s16", .note = "the list at [g + 0x1c]: the slots of a "
+     "player on loan that do not cover his loan club (0x5563f0)"},
+};
+
+static const section_t offer_sections[] = {
+    {"offer", .record = "transfer_offer", .rows = 1},
+    {"rivals", .record = "offer_index", .count = "s16", .note = "the offers that compete with it"},
+    {"exchange", .record = "exchange_player", .count = "s16"},
+};
+
+static const section_t schedule_sections[] = {
+    {"offers", .record = "offer_index", .count = "s16"},
+};
+
+#define SHORTLIST_LISTS(p)                                                                      \
+    {p "0", .record = "shortlist_item", .count_field = "list_counts.count_0"},                  \
+    {p "1", .record = "shortlist_item", .count_field = "list_counts.count_1"},                  \
+    {p "2", .record = "shortlist_item", .count_field = "list_counts.count_2"},                  \
+    {p "3", .record = "shortlist_item", .count_field = "list_counts.count_3"},                  \
+    {p "4", .record = "shortlist_item", .count_field = "list_counts.count_4"},                  \
+    {p "5", .record = "shortlist_item", .count_field = "list_counts.count_5"},                  \
+    {p "6", .record = "shortlist_item", .count_field = "list_counts.count_6"},                  \
+    {p "7", .record = "shortlist_item", .count_field = "list_counts.count_7"},                  \
+    {p "8", .record = "shortlist_item", .count_field = "list_counts.count_8"},                  \
+    {p "9", .record = "shortlist_item", .count_field = "list_counts.count_9"},                  \
+    {p "10", .record = "shortlist_item", .count_field = "list_counts.count_10"},                \
+    {p "11", .record = "shortlist_item", .count_field = "list_counts.count_11"},                \
+    {p "12", .record = "shortlist_item", .count_field = "list_counts.count_12"},                \
+    {p "13", .record = "shortlist_item", .count_field = "list_counts.count_13"},                \
+    {p "14", .record = "shortlist_item", .count_field = "list_counts.count_14"},                \
+    {p "15", .record = "shortlist_item", .count_field = "list_counts.count_15"}
+
+static const section_t transfer_sections[] = {
+    {"offers_size", .value = "u32", .note = "the highest used slot + 1 ([TM + 4]); TM = [0xde1f54]"},
+    {"offers", .count = "u32", .group = offer_sections, .group_count = NELEM(offer_sections),
+     .note = "[TM + 0], count [TM + 8]; each offer goes into the slot of its index"},
+    {"negotiations_size", .value = "u32"},
+    {"negotiations", .count = "u32", .group = offer_sections, .group_count = NELEM(offer_sections),
+     .note = "[TM + 0xc]; no rivals"},
+    {"schedule", .rows = 150, .group = schedule_sections, .group_count = NELEM(schedule_sections),
+     .note = "the offers to look at on a day and time slot: list ((day + ring_day) mod 50) * 3 + slot "
+     "(schedule_offer 0x8c6342). A list may name a removed offer: the game skips it"},
+    {"schedule_state", .record = "schedule_state", .rows = 1},
+    {"shortlist_pairs", .record = "shortlist_pair", .count = "u32", .note = "Shortlist_Manager 0x83a9d0, "
+     "pointer [TM + 0x856]"},
+    {"list_counts", .record = "shortlist_counts", .rows = 1},
+    SHORTLIST_LISTS("lists_a_"),
+    SHORTLIST_LISTS("lists_b_"),
+    {"shortlist_clubs", .record = "shortlist_club", .rows_of = "club"},
+    {"shortlist_tables", .record = "shortlist_table", .rows_where = "shortlist_clubs.table"},
+    {"next_serial", .value = "s32", .note = "the serial of the next offer ([TM + 0x85a])"},
+    {"past_transfers", .record = "past_transfer", .count = "u32"},
+    {"future_transfers", .record = "future_transfer", .count = "u32", .note = "[TM + 0x920], count "
+     "[TM + 0x928], sorted by date"},
+    {"staff_info", .record = "transfer_staff_info", .rows_of = "staff", .note = "[TM + 0x86e]"},
+    {"instalments", .record = "instalment", .count = "s16"},
+    {"next_sale_clauses", .record = "next_sale_clause", .count = "u32"},
+    {"first_team_clauses", .record = "appearance_clause", .count = "u32"},
+    {"international_clauses", .record = "appearance_clause", .count = "u32"},
+    {"club_info", .record = "club_transfer_info", .rows_of = "club"},
+    {"free_releases", .record = "free_release", .count = "s16", .note = "the players a human manager "
+     "released, made at the next time slot (process_free_transfer_queue 0x8c18c0)"},
+    {"work_permits", .record = "work_permit", .count = "u32", .note = "sorted by staff"},
+    {"loan_contracts", .record = "contract", .count = "s16", .note = "loans agreed in talks"},
+};
+
+/* The ruling bodies of discipline.dat (Discipline::create_rule_sets
+   0x55d420): built always, when a nation is selected (nation +0x11c not 0,
+   0x55d574), or when a key nation on a continent is selected (0x6699d0). */
+static const struct {
+    s32 slot;
+    const char *body, *built, *place;
+} ruling_bodies[] = {
+    {0, "International", "always", NULL},        {1, "Europe", "always", NULL},
+    {2, "South America", "always", NULL},        {3, "Argentina", "nation", "Argentina"},
+    {4, "Belgium league", "nation", "Belgium"},  {5, "Belgium cup", "nation", "Belgium"},
+    {6, "Brazil national", "nation", "Brazil"},  {7, "Brazil regional", "nation", "Brazil"},
+    {8, "Denmark", "nation", "Denmark"},         {9, "England", "nation", "England"},
+    {10, "Finland league", "nation", "Finland"}, {11, "Finland cup", "nation", "Finland"},
+    {12, "France", "nation", "France"},          {13, "Germany league", "nation", "Germany"},
+    {14, "Germany cup", "nation", "Germany"},    {15, "Holland", "nation", "Holland"},
+    {16, "Republic of Ireland", "nation", "Republic of Ireland"},
+    {17, "Italy league", "nation", "Italy"},     {18, "Italy cup", "nation", "Italy"},
+    {19, "Japan league", "nation", "Japan"},     {20, "Japan cup", "nation", "Japan"},
+    {21, "Norway league", "nation", "Norway"},   {22, "Norway cup", "nation", "Norway"},
+    {23, "Portugal", "nation", "Portugal"},      {24, "Scotland league", "nation", "Scotland"},
+    {25, "Scotland cup", "nation", "Scotland"},  {26, "Spain league", "nation", "Spain"},
+    {27, "Spain cup", "nation", "Spain"},        {28, "Sweden league", "nation", "Sweden"},
+    {29, "Sweden cup", "nation", "Sweden"},      {30, "United States", "nation", "United States"},
+    {31, "Poland", "nation", "Poland"},          {32, "Greece", "nation", "Greece"},
+    {33, "Croatia", "nation", "Croatia"},        {34, "Australia", "nation", "Australia"},
+    {35, "Oceania", "continent", "Oceania"},     {36, "Northern Ireland", "nation", "Northern Ireland"},
+    {37, "Turkey league", "nation", "Turkey"},   {38, "Turkey cup", "nation", "Turkey"},
+    {39, "Russia", "nation", "Russia"},          {40, "Wales", "nation", "Wales"},
+    {41, "Asia", "always", NULL},                {42, "South Korea", "nation", "South Korea"},
+};
+
+static const struct {
+    const char *part;
+    const section_t *sections;
+    s32 count;
+    s32 min_data_version;
+    const char *note;
+} walked_parts[] = {
+    {"injury.dat", injury_sections, NELEM(injury_sections), 0x3e024,
+     "Injury (read 0x62ab00, write 0x62b2d0, object [0xb63d28]). Older saves hold 44-byte injuries"},
+    {"discipline.dat", discipline_sections, NELEM(discipline_sections), 0x3e047,
+     "Discipline (read 0x555860, write 0x555dd0, object [0xae28f0]). Older saves hold no block for Asia "
+     "(below 0x3e044) or South Korea"},
+    {"transfer.dat", transfer_sections, NELEM(transfer_sections), 0x3e017,
+     "TRANSFER_MANAGER (read 0x8bc020, write 0x8bd4b0, object [0xde1f54]). Older saves hold other short "
+     "list and free release layouts"},
 };
 
 /*
@@ -438,6 +646,14 @@ static const named_field_t official_names[] = {
     NFN("running_line", 0x29, 1, S8, 1, "1 to 20 (0x6ea7e4)"),
 };
 
+/* Editor slice GE4: a player's morale. The game keeps no club morale: each day it moves every player's morale by
+   the leadership weighted happiness of his squad (0x5ce0b0), and stores nothing for the club. */
+static const named_field_t player_names[] = {
+    NFN("morale", 0x45, 1, S8, 1, "1 to 20; the player's Morale is Very Low below 4, Low below 8, Ok below 12, "
+        "Good below 15, Very Good below 18, else Superb (contract_manager_write_morale_text 0x4cc2e0). staff_adjust_morale 0x544710 keeps it in 1 to "
+        "20, and matches change it (0x6b6cc0)"),
+};
+
 #define NAMED(r, f, note) {r, r "_names_1", f, COUNT(f), note}
 static const struct {
     const char *record;       /* the record that the names fill in */
@@ -457,6 +673,7 @@ static const struct {
           "no screen shows it. 281 rows of the 3.9.68 data hold large negative values in award, not ids"),
     NAMED("comp_history", comp_history_names, NULL),
     NAMED("city", city_names, NULL),
+    NAMED("player", player_names, NULL),
 };
 
 #define MAX_NAMED_FIELDS (MAX_FIELDS * 2)
@@ -705,6 +922,9 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
         if (c->record) put(", \"record\": \"%s\"", c->record);
         if (c->if_field) put(", \"if_field\": \"%s\", \"if_at_least\": %d", c->if_field, c->if_at_least);
         if (c->optional) put(", \"optional\": true");
+        if (c->rows_of) put(", \"rows_of\": \"%s\"", c->rows_of);
+        if (c->rows_where) put(", \"rows_where\": \"%s\"", c->rows_where);
+        if (c->repeat_of) put(", \"repeat_of\": \"%s\"", c->repeat_of);
         if (c->note) put(", \"note\": \"%s\"", c->note);
         if (c->group) {
             put(", \"group\": [\n");
@@ -713,6 +933,42 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
         }
         put("}%s\n", i + 1 < n ? "," : "");
     }
+}
+
+static void put_walked_parts(void)
+{
+    put("    \"walked_parts_note\": \"a part of walked_parts is read as a part of sectioned_parts, with three "
+        "more ways to count a section. rows_of: one record per row of that table in the save (staff: the "
+        "rows of staff.dat; club: the rows of club.dat, then of nat_club.dat). rows_where (section.field): "
+        "one record for each record of that earlier section whose field is not 0, in order. repeat_of: a "
+        "group repeats once for each body of that list of the part that the save has, in slot order; built "
+        "always, nation (the nation whose name, nation.name, equals name with case ignored has byte 0x11c "
+        "not 0; match_nation_key_id 0x60d810), or continent (one of the nations named by the bodies built "
+        "nation, the key nations of 0x667150, has byte 0x11c not 0 and its continent, nation +0x71, is the "
+        "continent whose name equals name with case ignored; 0x6699d0). A save with no nation of a name, "
+        "or two, is not read. A count is signed: below 0 it is 0, as the game reads it. A group with rows "
+        "repeats that many times. "
+        "min_data_version: an app reads the part only when the absolute value of the first s32 of "
+        "general.dat is at least this; the game writes 0x3e047 (save_game_data 0x82e430)\",\n");
+    put("    \"walked_parts\": {\n");
+    for (s32 p = 0; p < COUNT(walked_parts); p++) {
+        put("      \"%s\": {\n        \"note\": \"%s\",\n        \"min_data_version\": %d,\n",
+            walked_parts[p].part, walked_parts[p].note, walked_parts[p].min_data_version);
+        if (strcmp(walked_parts[p].part, "discipline.dat") == 0) {
+            put("        \"ruling_bodies\": [\n");
+            for (s32 b = 0; b < COUNT(ruling_bodies); b++) {
+                put("          {\"slot\": %d, \"body\": \"%s\", \"built\": \"%s\"", ruling_bodies[b].slot,
+                    ruling_bodies[b].body, ruling_bodies[b].built);
+                if (ruling_bodies[b].place) put(", \"name\": \"%s\"", ruling_bodies[b].place);
+                put("}%s\n", b + 1 < COUNT(ruling_bodies) ? "," : "");
+            }
+            put("        ],\n");
+        }
+        put("        \"sections\": [\n");
+        put_sections(walked_parts[p].sections, walked_parts[p].count, 10);
+        put("        ]\n      }%s\n", p + 1 < COUNT(walked_parts) ? "," : "");
+    }
+    put("    }\n");
 }
 
 static void put_editor_parts(void);     /* slice 2, below */
@@ -888,7 +1144,8 @@ static void write_schema(void)
         put_sections(sectioned_parts[p].sections, sectioned_parts[p].count, 10);
         put("        ]\n      }%s\n", p + 1 < COUNT(sectioned_parts) ? "," : "");
     }
-    put("    }\n");
+    put("    },\n");
+    put_walked_parts();                   /* editor slice GE4: the last key of "save" */
     put("  },\n");
     if (g_needed_names) put_needed_names(); /* editor slice G8: names the game finds records by */
     put_player_setup();                   /* editor slice G2: player_setup.cfg */
@@ -1083,23 +1340,48 @@ static s32 field_ref_ok(const section_t *sec, s32 upto, const char *ref)
     return 0;
 }
 
-static s32 check_section_list(const char *part, const section_t *sec, s32 n)
+/* GE4: rows_where names a field of any size of an earlier section. */
+static s32 field_ref_any(const section_t *sec, s32 upto, const char *ref)
+{
+    const char *dot = strchr(ref, '.');
+
+    if (!dot) return 0;
+    for (s32 i = 0; i < upto; i++) {
+        db_schema_field_t f[MAX_FIELDS];
+        s32 size, n;
+
+        if (!sec[i].record || strncmp(sec[i].name, ref, (size_t)(dot - ref)) != 0 || sec[i].name[dot - ref])
+            continue;
+        n = database_schema_fields(record_form(sec[i].record), f, MAX_FIELDS, &size);
+        for (s32 k = 0; k < n && k < MAX_FIELDS; k++) {
+            if (strcmp(f[k].name, dot + 1) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+static s32 check_section_list(const char *part, const section_t *sec, s32 n, s32 walked)
 {
     s32 bad = 0;
 
     for (s32 i = 0; i < n; i++) {
         const section_t *c = &sec[i];
         s32 kinds = !!c->value + !!c->record + !!c->group;
-        s32 counts = !!c->count + !!c->rows + !!c->count_field;
+        s32 counts = !!c->count + !!c->rows + !!c->count_field + !!c->rows_of + !!c->rows_where +
+                     !!c->repeat_of;
 
         if (kinds != 1 || (c->value && counts) || (!c->value && counts != 1) ||
             (c->record && record_form(c->record) < 0) ||
             (c->count_field && !field_ref_ok(sec, i, c->count_field)) ||
-            (c->if_field && !field_ref_ok(sec, i, c->if_field))) {
+            (c->if_field && !field_ref_ok(sec, i, c->if_field)) ||
+            (c->rows_of && strcmp(c->rows_of, "staff") != 0 && strcmp(c->rows_of, "club") != 0) ||
+            (c->rows_where && !field_ref_any(sec, i, c->rows_where)) ||
+            (c->repeat_of && (!c->group || strcmp(c->repeat_of, "ruling_bodies") != 0)) ||
+            (!walked && (c->rows_of || c->rows_where || c->repeat_of))) {
             printf("FAIL  %s: section %s\n", part, c->name);
             bad++;
         }
-        if (c->group) bad += check_section_list(part, c->group, c->group_count);
+        if (c->group) bad += check_section_list(part, c->group, c->group_count, walked);
     }
     return bad;
 }
@@ -1110,7 +1392,9 @@ static s32 check_sections(void)
 
     for (s32 p = 0; p < COUNT(sectioned_parts); p++)
         bad += check_section_list(sectioned_parts[p].part, sectioned_parts[p].sections,
-                                  sectioned_parts[p].count);
+                                  sectioned_parts[p].count, 0);
+    for (s32 p = 0; p < COUNT(walked_parts); p++)
+        bad += check_section_list(walked_parts[p].part, walked_parts[p].sections, walked_parts[p].count, 1);
     return bad;
 }
 
