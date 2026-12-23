@@ -92,7 +92,6 @@
 #include "file_tools.h"
 #include "option_help_layout.h"
 #include "dbfolders.h"
-#include "turkish_text.h"
 #include "net_core.h"
 #include "net_errors.h"
 #include "rules.h"
@@ -421,19 +420,7 @@ static void folder_text(char *out, size_t room)
     char path[1100];
     snprintf(path, sizeof path, "%s", shown_folder());
     if (HOST_FOLDS_CASE) for (char *c = path; *c; c++) if (*c == '/') *c = '\\';
-    if (!tr_session()) { dbfolders_label(path, out, room); return; }
-    /* A Turkish game draws Ğ ğ İ ı Ş ş from their own byte slots, which the 1252 label has not. Each character gets
-     * its game byte when it has one, else the 1252 label (the display only: the path itself is not changed). */
-    size_t n = 0;
-    for (const unsigned char *p = (const unsigned char *)path; *p && n + 1 < room;) {
-        size_t len = *p < 0x80 ? 1 : *p >= 0xf0 ? 4 : *p >= 0xe0 ? 3 : *p >= 0xc0 ? 2 : 1;
-        char one[5] = {0}, bytes[8];
-        for (size_t i = 0; i < len && p[i]; i++) one[i] = (char)p[i];
-        if (!tr_game_bytes(one, bytes, sizeof bytes)) dbfolders_label(one, bytes, sizeof bytes);
-        out[n++] = bytes[0];
-        p += strlen(one);
-    }
-    out[n] = 0;
+    dbfolders_label(path, out, room);
 }
 
 /* Opens the save folder in the file manager. 1 when the file manager started. */

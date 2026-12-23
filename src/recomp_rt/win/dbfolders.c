@@ -1,6 +1,7 @@
 /* Custom data set folders (dbfolders.h). */
 #include "dbfolders.h"
 #include "../host.h"
+#include "turkish_text.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -241,8 +242,11 @@ void dbfolders_label(const char *utf8, char *out, size_t room)
         }
         p += len;
         int byte = '?';
-        if (cp >= 0x20 && cp < 0x7f) byte = (int)cp;
-        else if (cp >= 0xa0 && cp <= 0xff) byte = (int)cp;
+        /* A Turkish game holds Ğ ğ İ ı Ş ş in their own byte slots, and 0xa4 is one of them, so the sign
+         * for that byte (the currency sign) has none. */
+        if (tr_session() && tr_byte(cp)) byte = tr_byte(cp);
+        else if (cp >= 0x20 && cp < 0x7f) byte = (int)cp;
+        else if (cp >= 0xa0 && cp <= 0xff) byte = tr_session() && tr_unicode((unsigned char)cp) ? '?' : (int)cp;
         else for (int i = 0; i < 32; i++) if (high[i] == cp && cp) byte = 0x80 + i;
         out[n++] = (char)byte;
     }

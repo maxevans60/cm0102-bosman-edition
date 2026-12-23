@@ -357,11 +357,11 @@ if(NOT WIN32)
     target_include_directories(work_permits_test PRIVATE src/recomp_rt/win)
     add_test(NAME work_permits COMMAND work_permits_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
-        src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
     add_test(NAME dbfolders COMMAND dbfolders_test)
     add_executable(file_tools_test tests/files/test_file_tools.c src/recomp_rt/win/file_tools.c
-        src/recomp_rt/win/dbfolders.c src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/dbfolders.c src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(file_tools_test PRIVATE src/recomp_rt src/recomp_rt/win)
     add_test(NAME file_tools COMMAND file_tools_test)
     # The Windows setup and uninstaller keep the player's files under the install folder (setup_files.c).
@@ -377,7 +377,7 @@ if(NOT WIN32)
     # Season databases in the download (0.6.0 slice 14): zip reader, SHA-256, recognition, first pick.
     add_executable(seasons_db_test tests/seasons/test_seasons_db.c src/recomp_rt/win/seasons_db.c
         src/recomp_rt/win/seasons_zip.c src/recomp_rt/win/seasons_table.c src/recomp_rt/win/dbfolders.c
-        src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(seasons_db_test PRIVATE src/recomp_rt/win tests/seasons)
     target_compile_definitions(seasons_db_test PRIVATE
         SIGNATURES_TSV="${CMAKE_SOURCE_DIR}/docs/research/rules-0.6.0/databases-signatures.tsv"
