@@ -78,6 +78,7 @@ const char *turkish_position(const char *english)
 /* A word of a runtime screen that the screen table holds (Inj, Int, Out of the pick list), in a Turkish game its Turkish. */
 const char *turkish_word(const char *english)
 {
+    if (!strcmp(english, "Out on loan") && !turkish_screen_shown()) return "Out";
     static char out[4][128];
     static unsigned next;
     if (!turkish_screen_shown()) return english;

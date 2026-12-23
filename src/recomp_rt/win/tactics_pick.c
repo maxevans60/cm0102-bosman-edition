@@ -345,7 +345,7 @@ static void box_build(void)
         else if (!shown) snprintf(rating, sizeof rating, "-");
         else snprintf(rating, sizeof rating, "%d", shown);
         const char *cond = r->cannot == 1 ? turkish_word("Inj") : r->cannot == 2 ? turkish_word("Int")
-                         : r->cannot == 3 ? turkish_word("Out") : NULL;
+                         : r->cannot == 3 ? turkish_word("Out on loan") : NULL;
         if (cond) snprintf(line, sizeof line, "%s  %s  %s", cond, rating, held);
         else snprintf(line, sizeof line, "%d%%  %s  %s", r->condition, rating, held);
         uint32_t colour = rd16(g_mem, r->cannot ? GREY : s >= 0 ? YELLOW : BUTTON_TEXT);

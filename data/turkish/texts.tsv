@@ -95,7 +95,7 @@ Adeccoligaen	Norveç 1. Ligi	0	menu:9
 Aer	Hav	0	ig:415
 Aerial	Hava Topu	0	ig:414
 Afghan	Afgan	4	todo:2
-Afghanistan	Afganistan	4	todo:1
+Afghanistan	Afganistan	12	todo:1
 Africa Cup of Nations	Afrika Uluslar Kupası	0	menu:11
 African	Afrika	0	todo:989
 African CAF Cup	Afrika CAF Kupası	0	todo:653
@@ -137,7 +137,7 @@ Another program on this computer uses port 6667, which network games need. It ma
 Another program on this computer uses port 6667, which network games need. It may be a second copy of the game. Close it and try again.	Bu bilgisayardaki başka bir program, ağ oyunlarının ihtiyaç duyduğu 6667 numaralı bağlantı noktasını kullanıyor. Bu, oyunun ikinci bir kopyası olabilir. Programı kapatıp tekrar deneyin.	0	bosman:1145
 Anticipation	Önsezi	0	gap:r18
 Antigua & Barbuda	Antigua ve Barbuda	0	todo:15
-Antigua & Barbudan	Antigua ve Barbudalı	4	todo:16
+Antigua & Barbudan	Antigualı	4	todo:16
 Any	Tümü	0	bosman:1171
 Any club finances	Her kulübün maliyesi	0	bosman:1043
 Applies at the next start	Bir sonraki açılışta geçerli olur	0	bosman:371
@@ -209,7 +209,7 @@ Austrian Super Cup	Avusturya Süper Kupası	0	todo:715
 Autumn 2013	Sonbahar 2013	0	ig:236
 Average rating	Not ortalaması	0	ig:511
 Awards	Ödüller	0	menu:278
-Azerbaijan	Azerbaycan	4	todo:24
+Azerbaijan	Azerbaycan	12	todo:24
 Back	Geri	0	ig:323
 Bahaman	Bahamalı	4	todo:27
 Bahamas	Bahamalar	0	todo:26
@@ -258,7 +258,7 @@ Best XI counts injured\nplayers as fit	En İyi 11 sakat oyuncuları\nhazır saya
 Best XI leaves out	En İyi 11'e oynayamayan	0	ig4:5
 Best XI leaves out\nplayers who cannot play	En İyi 11'e oynayamayan\noyuncular girmez	0	ig:150
 Best XI names	En İyi 11 adları	0	ig3:10
-Bhutan	Butan	4	todo:43
+Bhutan	Butan	12	todo:43
 Bhutani	Butanlı	4	todo:44
 Big Matches	Büyük Maçlar	0	ig:445
 Blaxnit Cup	Blaxnit Kupası	0	todo:800
@@ -577,7 +577,7 @@ Division 1	1. Lig	0	menu:70
 Division 2	2. Lig	0	menu:71
 Division A	A Ligi	0	todo:719
 Division B	B Ligi	0	todo:721
-Djibouti	Cibuti	4	todo:101
+Djibouti	Cibuti	12	todo:101
 Djiboutian	Cibutili	4	todo:102
 Dominica	Dominika	0	todo:103
 Dominican	Dominikalı	4	todo:104
@@ -920,7 +920,7 @@ Intercontinental Cup	Kıtalararası Kupa	0	todo:811
 Interior Zone	İç Bölge	0	todo:494
 International	Uluslararası	0	menu:279
 Invite link	Davet bağlantısı	0	bosman:386
-Iran	İran	5	todo:166
+Iran	İran	13	todo:166
 Iranian	İranlı	4	todo:167
 Iraq	Irak	0	todo:168
 Iraqi	Iraklı	4	todo:169
@@ -1006,7 +1006,7 @@ Johan Cruyff Shield	Hollanda Süper Kupası	0	menu:128
 Join	Katıl	0	ig:386
 Join :	Katıl:	0	gap:r8
 Join :%s	Katıl:%s	0	prefix:gap:r8
-Jordan	Ürdün	5	todo:179
+Jordan	Ürdün	13	todo:179
 Jordanian	Ürdünlü	4	todo:180
 Jul	Tem	0	ig:396
 Jumping	Zıplama	0	gap:r31
@@ -1020,7 +1020,7 @@ K League Super Cup	K League Süper Kupası	0	menu:132
 KNVB Cup	Hollanda Kupası	0	menu:133
 KO Play-offs	Eleme Play-off	0	bosman:359
 Kazakh	Kazak	0	todo:182
-Kazakhstan	Kazakistan	4	todo:181
+Kazakhstan	Kazakistan	12	todo:181
 Keep window	Pencereyi koru	0	bosman:1015
 Keeps text crisp and even when the picture fills the window. Off gives a smoother, softer picture.	Görüntü pencereyi doldurduğunda yazıları net ve düzgün tutar. Kapalıyken görüntü daha yumuşak ve daha az net olur.	0	bosman:1002
 Keeps the last three copies of each save in the folder backups next to the saves.	Her kaydın son üç kopyasını, kayıtların yanındaki backups klasöründe saklar.	0	bosman:1018
@@ -1047,7 +1047,7 @@ Korean Super Cup	Kore Süper Kupası	0	todo:692
 Korean University League	Kore Üniversite Ligi	0	todo:695
 Kuwait	Kuveyt	0	todo:185
 Kuwaiti	Kuveytli	4	todo:186
-Kyrgyzstan	Kırgızistan	4	todo:187
+Kyrgyzstan	Kırgızistan	12	todo:187
 Kyrgyzstani	Kırgız	4	todo:188
 Lamar Hunt U.S. Open Cup	ABD Açık Kupası	0	menu:136
 Laotian	Laoslu	4	todo:190
@@ -1115,7 +1115,7 @@ Madagascan	Madagaskarlı	4	todo:208
 Madagascar	Madagaskar	0	todo:207
 Major League	MLS	0	todo:422
 Major League Soccer	MLS	0	menu:160
-Malawi	Malavi	4	todo:209
+Malawi	Malavi	12	todo:209
 Malawian	Malavili	4	todo:210
 Malaysia	Malezya	0	todo:211
 Malaysia Cup	Malezya Kupası	0	todo:930
@@ -1345,7 +1345,7 @@ Old saves do not move	Eski kayıtlar taşınmaz	0	ig4:35
 Older regens in stronger nations	Güçlü ülkelerde daha yaşlı yeni oyuncular	0	bosman:929
 Olympic Games	Olimpiyat Oyunları	0	todo:982
 Olympics	Olimpiyatlar	0	todo:983
-Oman	Umman	5	todo:255
+Oman	Umman	13	todo:255
 Omani	Ummanlı	4	todo:256
 On	Açık	0	gap:r1
 On   Off	Açık   Kapalı	0	ig:202
@@ -1833,7 +1833,7 @@ Tackling	Müdahale	0	gap:r42
 Tactics menu	Taktik menüsü	0	ig4:2
 Tahitian	Tahitili	4	todo:331
 Tajik	Tacik	0	todo:333
-Tajikistan	Tacikistan	4	todo:332
+Tajikistan	Tacikistan	12	todo:332
 Takes away the squad, match-day and non-EU limits in every nation and in the European cups. Work permits, age rules, the Basque club rules and the loan rules stay.	Tüm ülkelerde ve Avrupa kupalarında kadro, maç günü ve AB dışı oyuncu sınırlarını kaldırır. Çalışma izinleri, yaş kuralları, Bask kulübü kuralları ve kiralık kuralları geçerliliğini korur.	0	bosman:885
 Tanzania	Tanzanya	0	todo:334
 Tanzanian	Tanzanyalı	4	todo:335
@@ -2373,7 +2373,7 @@ Top Four Cup	İlk Dört Kupası	0	todo:790
 Torneo de Transición	Torneo de Transicion	0	menu:255
 Transfer budgets lose the extra reserve for Germany, the caps for nine nations and the cuts for 16 nations. The forecast of income by nation stays.	Transfer bütçelerinden Almanya'ya özel ek rezerv, dokuz ülkenin üst sınırları ve 16 ülkenin kesintileri kalkar. Ülkeye göre gelir tahmini korunur.	0	bosman:897
 Transfers	Transferler	0	ig:515
-Trinidad & Tobagan	Trinidad ve Tobagolu	4	todo:345
+Trinidad & Tobagan	Trinidadlı	4	todo:345
 Trinidad & Tobago	Trinidad ve Tobago	0	todo:344
 Trophée des Champions	Fransa Süper Kupası	0	menu:256
 Tunisia	Tunus	0	todo:346
@@ -2400,7 +2400,7 @@ Turkish FA Cup	Türkiye Kupası	0	todo:613
 Turkish Lower Division	Türkiye Alt Ligi	0	todo:612
 Turkish Premier Division	Türkiye Süper Ligi	0	todo:614
 Turkish Super Cup	TFF Süper Kupa	0	ig:602
-Turkmenistan	Türkmenistan	4	todo:349
+Turkmenistan	Türkmenistan	12	todo:349
 Turkmenistani	Türkmen	4	todo:350
 Turks and Caicos Is.	Turks ve Caicos Adaları	0	todo:352
 Turks and Caicos Islands	Turks ve Caicos Adaları	0	todo:351
@@ -2444,7 +2444,7 @@ Update now	Şimdi güncelle	0	bosman:1185
 UpdateSha is too small	UpdateSha çok küçük	0	bosman:1118
 Uruguayan	Uruguaylı	4	todo:363
 Uzbek	Özbek	0	todo:365
-Uzbekistan	Özbekistan	4	todo:364
+Uzbekistan	Özbekistan	12	todo:364
 Vans Trophy	Vans Kupası	0	todo:846
 Vanuatuan	Vanuatulu	4	todo:367
 Veikkausliiga	Finlandiya Veikkausliiga	0	menu:266

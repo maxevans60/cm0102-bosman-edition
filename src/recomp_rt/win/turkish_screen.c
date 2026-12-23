@@ -1,6 +1,7 @@
 /* The Turkish screen texts (turkish_screen.h). */
 #include "turkish_screen.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -292,7 +293,23 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             memcpy(word, p, n);
             word[n] = 0;
             const struct TurkishScreen *e = exact_of(t, word);
-            if (e && (e->ambiguous & 4) && !(e->ambiguous & 1)) { piece = e->turkish; length = strlen(piece); changed = 1; }
+            if (e && (e->ambiguous & 8)) {      /* a nation name as adjective: only after the age, "(Yas: 24). Pakistan" */
+                static char suffixed[96];
+                size_t k = strlen(e->turkish);
+                int vowel = 0;
+                for (size_t i = k; i-- > 0;) {
+                    unsigned char c = (unsigned char)e->turkish[i];
+                    if (strchr("aA\x90", c)) { vowel = 'a'; break; }
+                    if (strchr("eEiI\x8f", c)) { vowel = 'i'; break; }
+                    if (strchr("oOuU", c)) { vowel = 'u'; break; }
+                    if (c == 0xf6 || c == 0xfc || c == 0xd6 || c == 0xdc) { vowel = 'o'; break; }
+                }
+                if (p - text >= 3 && !strncmp(p - 3, "). ", 3) && vowel && k + 3 < sizeof suffixed) {
+                    snprintf(suffixed, sizeof suffixed, "%s%s", e->turkish,
+                             vowel == 'a' ? "l\x90" : vowel == 'i' ? "li" : vowel == 'u' ? "lu" : "l\xfc");
+                    piece = suffixed; length = strlen(piece); changed = 1;
+                }
+            } else if (e && (e->ambiguous & 4) && !(e->ambiguous & 1)) { piece = e->turkish; length = strlen(piece); changed = 1; }
         }
         if (at + length >= sizeof out) return 0;
         memcpy(out + at, piece, length);
