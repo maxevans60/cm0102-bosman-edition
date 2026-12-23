@@ -16,8 +16,8 @@
  * of the data and before the language names read the files (Config::apply_and_save 0x5d8480), each
  * CM3_TEMP\<lang>.lng that does not fit the database is written again in the database's row order. A file does not
  * fit when a count differs, when two clubs share a row, or when a row's English name in eng.lng is not the name of
- * the record of that row (season_lng_rows.c; two neighbouring rows that hold each other's name do not count, the
- * two Fenix clubs of the 3.9.68 data): an editor can delete a club and create one in the same database, so every
+ * the record of that row (season_lng_rows.c; only the two Fenix clubs of the 3.9.68 data do not count, neighbouring
+ * rows that hold each other's name): an editor can delete a club and create one in the same database, so every
  * count stays the same while the later rows move, or rename a record. A club's row is
  * then its own index (+0x00; [0xae23fc] is made by the club trim later, database_trim_club_table 0x5267c0, which
  * gives each kept club its row before the trim, so the rows stay right: season_records.c then leaves them). In eng.lng every record's row is the record's own names. In the other files the source of a row is the row of the copied file whose eng.lng name equals the record's name: the same

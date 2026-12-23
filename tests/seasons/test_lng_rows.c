@@ -120,9 +120,16 @@ int main(void)
     expect(moved(same, 6, file, 6, &first), 3, "a delete and a create of the same name");
     static const char *const short_shift[] = {"Arsenal", "Bury", "Grimsby Town", "Hull City", "Grindav\xedk",
                                               "England"};
-    /* The limit of the pattern: the deleted club had one club after it and comes back under its own name, so the
-     * two rows hold each other's name. They read each other's translation, as the two Fenix clubs do. */
-    expect(moved(short_shift, 6, file, 6, &first), 0, "a delete and a create of the same name, one club after");
+    /* The deleted club had one club after it and comes back under its own name, so the two rows hold each other's
+     * name. Only the two Fenix clubs are left out, so these rows count (before: the pair rule hid them). */
+    expect(moved(short_shift, 6, file, 6, &first), 2, "a delete and a create of the same name, one club after");
+    expect(first, 3, "a delete and a create of the same name, one club after: first");
+    /* Two other clubs that hold each other's name are no exception: only the Fenix names are. */
+    static const char *const other_file[] = {"Arsenal", "Bury", "Grimsby Town", "Hull City"};
+    static const char *const other_data[] = {"Arsenal", "Grimsby Town", "Bury", "Hull City"};
+    file_of(file, other_file, 4, "Wales");
+    expect(moved(other_data, 4, file, 4, &first), 2, "two other rows that hold each other's name");
+    file_of(file, base, 6, "Wales");        /* the file of the cases below */
     /* 5 */
     static const char *const holes[] = {"Arsenal", NULL, "Grimsby Town", NULL, "Hull City", "England", "Wales"};
     expect(moved(holes, 6, file, 6, &first), 0, "rows with no record");
