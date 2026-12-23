@@ -1,4 +1,4 @@
-/* The Turkish names in a Turkish game (data/turkish: people.tsv and places.tsv). Only shown text changes. No
+/* The Turkish names in a Turkish game (data/turkish: people/<database>.tsv and places.tsv). Only shown text changes. No
  * staff record, name row, club or stadium record changes, so the season rules find their clubs by the stored
  * name and a save holds the same names as an English game.
  *
@@ -15,6 +15,7 @@
 #include "turkish.h"
 #include "turkish_data.h"
 #include "season_names.h"
+#include "seasons_db.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -91,6 +92,25 @@ void turkish_names_start(void)
 uint32_t turkish_drawn_room(void) { return drawn; }
 uint32_t turkish_arg_room(unsigned which) { return arg_rooms && which < TURKISH_ARG_ROOMS ? arg_rooms + which * TURKISH_ARG_ROOM : 0; }
 
+/* The people table of the database that this game plays: the data set folder is identified by its files (a folder
+ * of another name is the same database), the game's own Data is 3.9.68. A database that the game does not know
+ * (an edited one, a custom one) takes the table of 3.9.68: a person is found by names and birth date, so a table
+ * of another database finds only the people who are the same in both. */
+static const struct TurkishPeople *people_table(void)
+{
+    static char folder[1100];
+    static const struct TurkishPeople *table;
+    static int known;
+    const char *dir = win_data_set_dir();
+    if (known && !strcmp(folder, dir)) return table;
+    snprintf(folder, sizeof folder, "%s", dir);
+    const SeasonKnownDb *db = dir[0] ? seasons_db_identify(dir) : NULL;
+    table = tr_people_table(turkish_people_tables, turkish_people_table_count, db ? db->name : "3.9.68");
+    if (!table) table = tr_people_table(turkish_people_tables, turkish_people_table_count, "3.9.68");
+    known = 1;
+    return table;
+}
+
 uint32_t turkish_person_record(uint32_t staff)
 {
     static unsigned next;
@@ -102,10 +122,10 @@ uint32_t turkish_person_record(uint32_t staff)
         rows[i] = rd32(g_mem, staff + 4 + 4 * (uint32_t)i);
         stored[i] = rows[i] ? win_str(rows[i]) : "";
     }
-    const struct TurkishPerson *p = tr_person(turkish_people, turkish_people_count, stored[0], stored[1], stored[2],
-                                              rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12));
-    if (!p) return staff;
-    const char *shown[3] = {p->new_first, p->new_second, p->new_common};
+    struct TurkishPerson who;
+    if (!tr_person(people_table(), stored[0], stored[1], stored[2], rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12), &who))
+        return staff;
+    const char *shown[3] = {who.new_first, who.new_second, who.new_common};
     uint32_t copy = copies + (next++ % COPIES) * COPY_BYTES;
     memcpy(g_mem + copy, g_mem + staff, STAFF_BYTES);
     for (int i = 0; i < 3; i++) {

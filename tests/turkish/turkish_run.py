@@ -2,7 +2,7 @@
 """A Turkish game in the running game: screenshots and checks.
 
 Usage:
-    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens|eras
+    python3 tests/turkish/turkish_run.py <cm0102_recomp> <game folder> <out folder> language|name|match|keyboard|letters|names|report|screens|eras|people
         [--dir <fixtures folder>]
 
 "screens" shows the Bosman Edition screens in Turkish (data/turkish/texts.tsv): the Options box with its tabs and a help
@@ -299,7 +299,7 @@ def report_check(user, out, work):
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras", "people"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -383,6 +383,20 @@ def main(argv):
                     steps += [f"{4000 + 3000 * k} move 130 {y}", "%d dump {d}/shared-%d-%s.bmp" % (5000 + 3000 * k, year, nation)]
                 steps += ["%d quit" % (5500 + 3000 * len(opened))]
                 ok = play(program, game, user, out, f"shared-{year}", steps, env) and ok
+        elif what == "people":
+            # The Turkish names of the database of the season (data/turkish/people/<database>.tsv): the Fenerbahce squad
+            # of 2012 and the Besiktas squad of 2025 (December 2025), where the stored birth year is shifted.
+            fixtures.write_settings(user, MODE, [("changing_rules", "on")])
+            table = os.path.join(os.path.dirname(program), "seasons", "rules.tsv")
+            # The player search lists the players of the region; a click on the club of a row opens its squad. The row of
+            # Besiktas (y 366 in 2025) shows the squad of a club of the big four in the database December 2025.
+            def squad(row):
+                return ["1500 click 45 165", "wait popup", "800 click 180 302", "3500 click 380 %d" % row,
+                        "6000 dump {d}/squad.bmp", "7000 quit"]
+            for year, row in ((2012, 346), (2025, 366)):
+                env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
+                ok = play(program, game, user, out, f"people-{year}", LATER + NEW_GAME[1:] + squad(row), env) and ok
+                os.replace(os.path.join(out, "squad.bmp"), os.path.join(out, f"people-{year}-squad.bmp"))
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

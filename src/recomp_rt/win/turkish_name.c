@@ -4,23 +4,42 @@
 
 #include <string.h>
 
-const struct TurkishPerson *tr_person(const struct TurkishPerson *people, size_t count, const char *first,
-                                      const char *second, const char *common, uint16_t day, uint16_t year)
+const struct TurkishPeople *tr_people_table(const struct TurkishPeople *tables, size_t count, const char *database)
 {
-    size_t low = 0, high = count;
+    for (size_t i = 0; i < count; i++)
+        if (!strcmp(tables[i].database, database)) return &tables[i];
+    return NULL;
+}
+
+int tr_person(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+              uint16_t day, uint16_t year, struct TurkishPerson *out)
+{
+    size_t low = 0, high = table ? table->count : 0;
     while (low < high) {
         size_t mid = low + (high - low) / 2;
-        const struct TurkishPerson *p = &people[mid];
-        int c = strcmp(first, p->first);
-        if (!c) c = strcmp(second, p->second);
-        if (!c) c = strcmp(common, p->common);
-        if (!c) c = (int)year - p->year;
-        if (!c) c = (int)day - p->day;
-        if (!c) return p;
+        const unsigned char *r = table->records + table->index[mid];
+        uint16_t r_day = (uint16_t)(r[0] | r[1] << 8), r_year = (uint16_t)(r[2] | r[3] << 8);
+        const char *names = (const char *)r + 4;
+        const char *stored[3] = {names, names + strlen(names) + 1, NULL};
+        stored[2] = stored[1] + strlen(stored[1]) + 1;
+        int c = strcmp(first, stored[0]);
+        if (!c) c = strcmp(second, stored[1]);
+        if (!c) c = strcmp(common, stored[2]);
+        if (!c) c = (int)year - r_year;
+        if (!c) c = (int)day - r_day;
+        if (!c) {
+            const char *shown = stored[2] + strlen(stored[2]) + 1;
+            out->first = stored[0]; out->second = stored[1]; out->common = stored[2];
+            out->day = r_day; out->year = r_year;
+            out->new_first = shown;
+            out->new_second = shown + strlen(shown) + 1;
+            out->new_common = out->new_second + strlen(out->new_second) + 1;
+            return 1;
+        }
         if (c < 0) high = mid;
         else low = mid + 1;
     }
-    return NULL;
+    return 0;
 }
 
 /* A byte that is part of a word: an ASCII letter or digit, a letter of 1252 or one of the six slots. */

@@ -1339,11 +1339,28 @@ if(EXISTS "${CM0102_EXE}")
         COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
             "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
         DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
-            data/turkish/people.tsv data/turkish/places.tsv data/turkish/words.tsv data/turkish/nations.tsv
+            data/turkish/places.tsv data/turkish/words.tsv data/turkish/nations.tsv
             data/turkish/texts.tsv data/turkish/comp_eras.tsv
         COMMENT "Making the Turkish text tables"
         VERBATIM)
+    # The Turkish people of every database (data/turkish/people), as tables with no pointer (turkish_name.h).
+    file(GLOB TURKISH_PEOPLE_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/turkish/people/*.tsv")
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/turkish"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_people.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish/people" "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
+        DEPENDS tools/turkish/make_people.py ${TURKISH_PEOPLE_FILES}
+        COMMENT "Making the Turkish people tables"
+        VERBATIM)
     if(NOT WIN32)
+        add_custom_target(turkish_people_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_people.c")
+        add_executable(turkish_people_test tests/turkish/test_turkish_people.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_people.c" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+            src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_people_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_people_test turkish_tables turkish_people_tables)
+        add_test(NAME turkish_people COMMAND turkish_people_test "${CMAKE_SOURCE_DIR}/data/turkish/people")
         # No Turkish text goes through two lookups (screen table, places, nations).
         add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
         add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c
@@ -1354,7 +1371,7 @@ if(EXISTS "${CM0102_EXE}")
         add_test(NAME turkish_nations COMMAND turkish_nations_test)
     endif()
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
-        "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}

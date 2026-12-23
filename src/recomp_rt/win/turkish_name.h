@@ -17,10 +17,25 @@ struct TurkishPerson {
 /* One Turkish club or stadium name: as stored, and as shown. Both have the same length. */
 struct TurkishPlace { const char *stored, *shown; };
 
-/* The person with these stored names and birth date, else NULL. people is sorted by first, second, common
- * (byte order), year and day. */
-const struct TurkishPerson *tr_person(const struct TurkishPerson *people, size_t count, const char *first,
-                                      const char *second, const char *common, uint16_t day, uint16_t year);
+/* The Turkish people of one database, as the build makes them (tools/turkish/make_people.py): a sorted index of
+ * offsets into a block of records. A record is the birth day (u16, little endian), the stored birth year (u16) and
+ * the six names, each ended by a zero byte: stored first, second, common, then the Turkish first, second, common.
+ * The index is sorted by stored first, second, common (byte order), year and day. No pointer is stored, so the
+ * table needs no relocation and the system loads only the pages that a search touches. */
+struct TurkishPeople {
+    const char *database;           /* the name of seasons_db.h: "December 2025", "3.9.68" */
+    const uint32_t *index;
+    const unsigned char *records;
+    size_t count;
+};
+
+/* The table of a database by its name, else NULL. */
+const struct TurkishPeople *tr_people_table(const struct TurkishPeople *tables, size_t count, const char *database);
+
+/* The person with these stored names and birth date (day of the year from 0, stored year) in one table, else 0.
+ * The names of out point into the table. */
+int tr_person(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+              uint16_t day, uint16_t year, struct TurkishPerson *out);
 
 /* Puts the Turkish spelling of each whole stored name of places in s, in place; the length stays. places is
  * ordered longest first. Returns the number of names that changed. */
