@@ -89,7 +89,7 @@ def main():
                     '${CMAKE_SOURCE_DIR}/tests/data/schema-old.json ${CMAKE_SOURCE_DIR}/tests/data/schema-v1.json)\n')
         rc, out = step(["--editor-dir", editor, "--schema", good])
         check("a skipped test passes and is named, a test with two schema files is left alone",
-              rc == 0 and "skipped, no file given: skipper" in out and "old_game" not in out.split("pass on")[1].split("\n")[0],
+              rc == 0 and "skipped by the test itself (exit 77, for example no file given): skipper" in out and "old_game" not in out.split("pass on")[1].split("\n")[0],
               f"{rc} {out[-400:]}")
         bare = os.path.join(tmp, "bare")
         os.makedirs(os.path.join(bare, "tests", "data"))

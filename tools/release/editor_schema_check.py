@@ -49,7 +49,7 @@ def main():
         print(f"editor_schema_check: no schema file {a.schema}.", file=sys.stderr)
         return 2
     if not os.path.isfile(os.path.join(a.editor, "CMakeLists.txt")):
-        print(f"editor_schema_check: no editor folder at {a.editor}. Give --editor or set BOSMAN_EDITOR_DIR. "
+        print(f"editor_schema_check: no editor folder at {a.editor}. Give --editor (make_release.sh: --editor-dir) or set BOSMAN_EDITOR_DIR. "
               "To release without the Bosman Editor tests, give --skip (make_release.sh: --skip-editor-tests) or set BOSMAN_EDITOR_SKIP=1. Stopped.",
               file=sys.stderr)
         return 2
@@ -88,7 +88,7 @@ def main():
         # A test with a second schema file (the edit test) uses its own copy as the schema of an old game: it stays unchanged.
         if len(schemas) == 1 and os.path.normpath(schemas[0]) == own:
             bad = [p["name"] for p in t.get("properties", [])
-                   if p["name"] in ("WILL_FAIL", "PASS_REGULAR_EXPRESSION", "FAIL_REGULAR_EXPRESSION", "ENVIRONMENT")]
+                   if p["name"] in ("WILL_FAIL", "PASS_REGULAR_EXPRESSION", "FAIL_REGULAR_EXPRESSION", "ENVIRONMENT", "DISABLED")]
             if bad:
                 print(f"editor_schema_check: test {t['name']} has the property {bad[0]}, which this step does not apply. "
                       "Stopped.", file=sys.stderr)
@@ -119,7 +119,7 @@ def main():
     ran = [n for n, _, _ in picked if n not in skipped]
     print(f"editor_schema_check: {len(ran)} Bosman Editor tests pass on {schema}: {', '.join(ran)}")
     if skipped:
-        print(f"editor_schema_check: skipped, no file given: {', '.join(skipped)}")
+        print(f"editor_schema_check: skipped by the test itself (exit 77, for example no file given): {', '.join(skipped)}")
     return 0
 
 

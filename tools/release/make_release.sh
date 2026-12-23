@@ -55,7 +55,7 @@
 #                  from that folder into build/editor-schema-check (--editor-work gives another folder) and runs the Bosman Editor tests that read the schema
 #                  (tools/release/editor_schema_check.py) on packaging/schema.json. It stops when a test fails, when the build fails,
 #                  when no test reads the schema and, at the start of the release, when the folder is missing.
-#   --skip-editor-tests  skip that step with a warning (also BOSMAN_EDITOR_SKIP=1). For a release with no editor folder.
+#   --skip-editor-tests  skip that step with a warning (also BOSMAN_EDITOR_SKIP=1). For a release with no Bosman Editor folder.
 #   --check-editor a dry run of that step alone: no other option is needed. --schema gives another schema file (tests).
 #                  Exit 1 when an editor test fails, 2 when the step cannot run.
 #
@@ -140,7 +140,7 @@ if [ "$CHECK_SET" = 1 ]; then
     python3 -I "$REPO/tests/seasons/future/run_set.py" --verify "$RUN_SET" --seed "$SEED"
     exit $?
 fi
-# The editor folder is needed late, so the check comes first: a release must not build for an hour and then stop.
+# The Bosman Editor folder is needed late, so the check comes first: a release must not build for an hour and then stop.
 if [ "$SKIP_EDITOR" = 0 ] && [ "${BOSMAN_EDITOR_SKIP:-}" != 1 ] && [ ! -f "$EDITOR_DIR/CMakeLists.txt" ]; then
     echo "make_release.sh: no Bosman Editor folder at $EDITOR_DIR. Give --editor-dir or set BOSMAN_EDITOR_DIR. To release" \
          "without its tests, give --skip-editor-tests or set BOSMAN_EDITOR_SKIP=1. Stopped." >&2
