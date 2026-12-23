@@ -53,9 +53,14 @@ for file, (a, b, names_tr) in OVERRIDES.items():
     for season in range(a, b + 1):
         by_id[file, season] = [(t, t, None, "yes") for _, t in sorted(names_tr.items())]
 # Answers of slice 3 (names-ui/eras-answers.md) to the report of this tool, for the rows of the research file:
-# the French second division of 2001 is called Ligue 2 in the Turkish press, and the Argentine Torneo de
+# the Argentine Torneo de
 # Transicion was real year 2014, which the game holds in season 2013 (calendar-year rule: season N is year N+1).
-by_id["fra_second", 2001] = [("Fransa Ligue 2", "Fransa Ligue 2", "Division 2", "yes")]
+# The French divisions: "Fransa 1. Lig" and "Fransa 2. Lig" in 2001 (the game's Division 1 and Division 2, as the menu rows
+# say) and "Fransa Ligue 1" and "Fransa Ligue 2" from 2002, when the real names began (the lead's answer of 23 Dec).
+for season in range(2001, 2028):
+    for file, number in (("fra_first", 1), ("fra_second", 2)):
+        name = "Fransa %d. Lig" % number if season == 2001 else "Fransa Ligue %d" % number
+        by_id[file, season] = [(name, name, "Division %d" % number if season == 2001 else "Ligue %d" % number, "yes")]
 transition = by_id["arg_prm", 2014]
 by_id["arg_prm", 2014] = by_id["arg_prm", 2013]
 by_id["arg_prm", 2013] = transition
