@@ -311,6 +311,7 @@ def check(schema, sav, mem):
                 print(f"ok    {part}: {note}, {len(record['fields'])} fields equal")
             first += rows
     failures += check_sectioned(schema, sav, mem, links)
+    failures += check_index(schema, sav, mem)
     if "sectioned_parts" in schema["save"]:
         try:
             failures += check_meanings(schema, sav)
@@ -411,6 +412,95 @@ def fields_of(schema, record_name, data):
 
 def days(date):
     return date[1] * 366 + date[0]
+
+
+def index_entries(schema, sav):
+    """{part name in lower case: (table id, count, format)} of the save's index.dat, read with save.index_part and
+    the layouts of database.index_header and database.index_entry, and the header's reserve_nation_comps."""
+    ip, db = schema["save"]["index_part"], schema["database"]
+    data = sav.read_member(ip["part"])
+    fields = {f["name"]: f for f in db["index_entry"]["fields"]}
+    head = {f["name"]: f for f in db["index_header"]["fields"]}
+    reserve = struct.unpack_from("<i", data, head["reserve_nation_comps"]["offset"])[0]
+    out = {}
+    for k in range(ip["entries"]):
+        at = db["index_header"]["size"] + k * db["index_entry"]["size"]
+        if at + db["index_entry"]["size"] > len(data):
+            break
+        name = data[at:at + fields["file"]["size"]].split(b"\0")[0].decode("latin-1").lower()
+        tid, count, fmt = (struct.unpack_from("<i", data, at + fields[n]["offset"])[0]
+                           for n in ("table_id", "count", "format"))
+        if name and count > 0:
+            out.setdefault(name, (tid, count, fmt))
+    return out, reserve
+
+
+def check_index(schema, sav, mem):
+    """save.index_part and save.name_rows (editor research GE2): the count of each part's entry in the save's
+    index.dat is the part's rows (the part of table id 16 holds reserve_nation_comps rows more, 0x52bbd4), and the
+    game's name tables have as many rows (a saved game adds no manager rows). The name tables have the format 1,
+    the id of each row is its row, and every name link of staff.dat and officials.dat is below the count of its
+    table."""
+    if "index_part" not in schema["save"]:
+        return 0
+    problems = []
+    entries, reserve = index_entries(schema, sav)
+    records, tables = schema["records"], schema["tables"]
+    for name, t in tables.items():
+        if not t.get("save") or not t.get("database"):
+            continue
+        size = records[t["save"]["record"]]["size"]
+        for part in t["save"]["parts"]:
+            e = entries.get(part.lower())
+            rows = sav.member(part).size // size
+            if e is None:
+                problems.append(f"{part}: no entry in index.dat")
+            elif e[0] not in t["database"]["table_ids"]:
+                problems.append(f"{part}: index.dat names table id {e[0]}, the schema {t['database']['table_ids']}")
+            elif e[1] + (max(reserve, 0) if e[0] == 16 else 0) != rows:
+                more = f" and {reserve} reserve rows" if e[0] == 16 else ""
+                problems.append(f"{part}: index.dat counts {e[1]} rows{more}, the part holds {rows}")
+    nr = schema["save"].get("name_rows")
+    counts = {}
+    for name in (nr or {}).get("tables", []):
+        part = tables[name]["save"]["parts"][0]
+        tid, count, fmt = entries.get(part.lower(), (None, 0, None))
+        counts[name] = count
+        if fmt != 1:
+            problems.append(f"{part}: format {fmt} in index.dat, the load takes only 1")
+        if name in mem and mem[name]["count"] != count:
+            problems.append(f"{name}: the game counts {mem[name]['count']} rows, index.dat {count}")
+        data = sav.read_member(part)
+        rsize = records[tables[name]["save"]["record"]]["size"]
+        if len(data) < count * rsize:
+            problems.append(f"{part}: index.dat counts {count} rows, the part holds {len(data) // rsize}")
+            count = len(data) // rsize
+            counts[name] = count
+        id_at = next(f["offset"] for f in records[tables[name]["save"]["record"]]["fields"] if f["name"] == "id")
+        bad = [r for r in range(count) if struct.unpack_from("<i", data, r * rsize + id_at)[0] != r]
+        if nr.get("id_is_row") and bad:
+            problems.append(f"{part}: {len(bad)} rows whose id is not their row, first {bad[0]}")
+    for owner in ("staff", "official"):
+        t = tables[owner]["save"]
+        rec = records[t["record"]]
+        data = b"".join(sav.read_member(p) for p in t["parts"])
+        for f in rec["fields"]:
+            if f["type"] == "link" and f.get("target") in counts:
+                vals = [struct.unpack_from("<i", data, r * rec["size"] + f["offset"])[0]
+                        for r in range(len(data) // rec["size"])]
+                high = [v for v in vals if v >= counts[f["target"]]]
+                if high:
+                    problems.append(f"{owner} {f['name']}: {len(high)} links at or past the {counts[f['target']]} "
+                                    f"rows of {f['target']}, first {high[0]}")
+    if problems:
+        print(f"FAIL  index.dat and the name rows: {len(problems)} problems")
+        for line in problems:
+            print(f"      {line}")
+        return 1
+    print(f"ok    index.dat: the count of each part's entry is its rows; the name tables have format 1, ids equal "
+          f"their rows and no staff or official link past their " +
+          ", ".join(f"{c} {n}" for n, c in counts.items()) + " rows")
+    return 0
 
 
 def check_meanings(schema, sav):
