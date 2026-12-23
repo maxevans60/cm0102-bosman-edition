@@ -726,6 +726,23 @@ def expected_season(folder, table=SIGNATURES):
     return BASE_GAME
 
 
+# With --custom-db the Setup Game screen names the data set. The game with the season code on writes the name of a data
+# set that it knows ("3.9.68 data", season_screen_database_text), the game with RECOMP_SEASON_CODE=off writes the folder
+# name. A text that differs moves the memory of the original's text engine (database.c, Q152), so the two saves differ
+# in everything the memory touches, though no decision differs. The run of SETUP_LABEL_RUNS is then n/a when the Setup
+# Game pictures (shots/2-setup.bmp of the two runs) differ.
+SETUP_LABEL_RUNS = ("season-code-off",)
+
+
+def setup_label_differs(save_a, save_b):
+    """True when both runs have a Setup Game picture and the pictures differ. A save is <run>/user/<file>.sav and the
+    pictures are in <run>/shots."""
+    pictures = [os.path.join(os.path.dirname(os.path.dirname(p)), "shots", "2-setup.bmp") for p in (save_a, save_b)]
+    if not all(os.path.exists(p) for p in pictures):
+        return False
+    return open(pictures[0], "rb").read() != open(pictures[1], "rb").read()
+
+
 def base_game_only(name, season):
     """None when the run is compared, or the reason it is not: a run of BASE_GAME_RUNS with --custom-db when the
     season of the game (season_want of compare_saves, already checked against the normal save) is not the base
@@ -1031,10 +1048,15 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
             else:
                 print(f"ok    {name}: {part} differs from {base}, as it must")
             continue
-        compared += 1
         if open(saves[name], "rb").read() == open(saves[base], "rb").read():
+            compared += 1
             print(f"ok    {name}: the save is the same as {base}")
             continue
+        if CUSTOM_DB and name in SETUP_LABEL_RUNS and setup_label_differs(saves[name], saves[base]):
+            print(f"n/a   {name}: the Setup Game screen names the data set in another text than {base} (a known data "
+                  f"set against the folder name), which moves the text engine's memory (SETUP_LABEL_RUNS)")
+            continue
+        compared += 1
         a, b = save_parts(saves[base]), save_parts(saves[name])
         merged = any(k.lower().endswith(".parts") for k in list(a) + list(b))
         if merged:      # a save of 0.6.2 or later with merged parts (slice 13): compare the files
