@@ -159,10 +159,20 @@ static int lobby_row(const struct TurkishScreenTable *t, const char *in, char *o
 }
 
 static int (*season_source)(void);
+static const char *(*file_source)(unsigned addr);
+static unsigned context_addr;
 
 void tr_screen_season_source(int (*season)(void)) { season_source = season; }
+void tr_screen_file_source(const char *(*file)(unsigned addr)) { file_source = file; }
+void tr_screen_context(unsigned addr) { context_addr = addr; }
 
-/* The era row of a text in the season of the game, or NULL. */
+static int (*loaded_source)(const char *file);
+
+void tr_screen_loaded_source(int (*loaded)(const char *file)) { loaded_source = loaded; }
+
+/* The era row of a text in the season of the game, or NULL. A row with a file key is for a text that two
+ * competitions share: it needs the file of the record that holds the drawn text, or else exactly one of the
+ * files with a row for the text in this season that the game holds. */
 static const struct TurkishEra *era_of(const struct TurkishScreenTable *t, const char *in)
 {
     if (!season_source || !t->era_count) return NULL;
@@ -173,12 +183,21 @@ static const struct TurkishEra *era_of(const struct TurkishScreenTable *t, const
     }
     if (lo == t->era_count || strcmp(t->eras[lo].english, in)) return NULL;
     int season = season_source();
-    for (size_t i = lo; i < t->era_count && !strcmp(t->eras[i].english, in); i++)
-        if (season >= t->eras[i].first && season <= t->eras[i].last) return &t->eras[i];
-    return NULL;
+    const char *file = NULL;
+    int file_asked = 0, held = 0;
+    const struct TurkishEra *only = NULL;
+    for (size_t i = lo; i < t->era_count && !strcmp(t->eras[i].english, in); i++) {
+        const struct TurkishEra *e = &t->eras[i];
+        if (season < e->first || season > e->last) continue;
+        if (!e->file || !*e->file) return e;
+        if (!file_asked) { file = file_source && context_addr ? file_source(context_addr) : NULL; file_asked = 1; }
+        if (file && !strcmp(file, e->file)) return e;
+        if (loaded_source && loaded_source(e->file)) { held++; only = e; }
+    }
+    return !file && held == 1 ? only : NULL;
 }
 
-int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person)
+static int screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person)
 {
     if (!*in) return 0;
     const struct TurkishEra *era = era_of(t, in);
@@ -203,4 +222,23 @@ int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out
         if (match(fmt, in, caps, 0)) return fill(t, t->formats[i].turkish, caps, out, room);
     }
     return lobby_row(t, in, out, room);
+}
+
+/* A menu entry is the text with spaces before it (an indent) or after it. The text between them gets the Turkish. */
+int tr_screen_text(const struct TurkishScreenTable *t, const char *in, char *out, size_t room, int person)
+{
+    if (screen_text(t, in, out, room, person)) return 1;
+    size_t lead = strspn(in, " "), length = strlen(in), end = length;
+    while (end > lead && in[end - 1] == ' ') end--;
+    if ((lead == 0 && end == length) || end == lead || end - lead >= 256) return 0;
+    char core[256], turkish[512];
+    memcpy(core, in + lead, end - lead); core[end - lead] = 0;
+    if (!screen_text(t, core, turkish, sizeof turkish, person)) return 0;
+    size_t n = strlen(turkish), tail = length - end;
+    if (lead + n + tail >= room) return 0;
+    memset(out, ' ', lead);
+    memcpy(out + lead, turkish, n);
+    memset(out + lead + n, ' ', tail);
+    out[lead + n + tail] = 0;
+    return 1;
 }

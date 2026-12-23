@@ -76,6 +76,8 @@ void turkish_names_start(void)
         tr_upper_words(turkish_upper_words, turkish_upper_word_count);
         tr_sound_words(turkish_sound_words, turkish_sound_word_count);
     }
+    tr_screen_file_source(season_names_file_of_text);
+    tr_screen_loaded_source(season_names_file_loaded);
     tr_screen_season_source(season_names_shown_season);   /* the name of a competition depends on the season */
     if (copies) return;
     int (*before)(void) = rt_heap_zone;

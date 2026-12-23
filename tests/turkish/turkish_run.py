@@ -10,7 +10,9 @@ line, Choose Season, the game list of Network Play and the Best XI tab; RECOMP_T
 the logs ("turkish shown" for a text of the table, "turkish plain" for the others).
 "eras" starts a new game in Turkish in the seasons 2004 and 2012 (RECOMP_START_SEASON, changing rules on, the names
 table of the build) and opens the Fenerbahçe General Info: the Turkish league is "Süper Lig" in one and "Spor Toto Süper
-Lig" in the other (data/turkish/comp_eras.tsv, one Turkish name per season of the game).
+Lig" in the other (data/turkish/comp_eras.tsv, one Turkish name per season of the game). It also starts games of England,
+France, Sweden and Russia in 2001 and 2010 and opens the Competitions screen: the competitions that share an English
+text (Division 2 of France and Sweden, the Premier League of England and Russia) show their own Turkish name.
 "names" starts a new game in Turkish, opens the Fenerbahçe squad from the player search and then its General
 Info, so that the screens show Turkish players, the club and the stadium. "language" picks Türkçe in Game Settings, starts the game again, starts a new game, saves it, and loads the save
 in Turkish and then in English. "name" types a manager name with all six Turkish letters in a Turkish game.
@@ -365,6 +367,22 @@ def main(argv):
                 env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
                 ok = play(program, game, user, out, f"era-{year}", LATER + NEW_GAME[1:] + FENERBAHCE, env) and ok
                 os.replace(os.path.join(out, "info.bmp"), os.path.join(out, f"era-{year}-info.bmp"))
+            # Competitions that share an English text (Division 2 of France and Sweden in 2001, the Premier League of
+            # England and Russia in 2010): a game of England, France, Sweden and Russia, then the Competitions screen.
+            sys.path.insert(0, os.path.join(HERE, "..", "seasons"))
+            import rules_report_check as rrc
+            league = rrc.league_steps(["England", "France", "Sweden", "Russia"], [])
+            league = league[league.index("2500 click 277 177"):league.index("wait first-news 3600000") + 1]
+            for year in (2001, 2010):
+                env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
+                # The Competitions menu lists the nations (France y 283, Russia 303, Sweden 323): open the ones of the year.
+                opened = {2001: (("france", 283), ("sweden", 323)), 2010: (("russia", 303),)}[year]
+                steps = LATER + league + ["2500 click 45 211", "3000 dump {d}/shared-%d.bmp" % year]
+                # A step's time counts from the last wait, so the times only grow.
+                for k, (nation, y) in enumerate(opened):
+                    steps += [f"{4000 + 3000 * k} move 130 {y}", "%d dump {d}/shared-%d-%s.bmp" % (5000 + 3000 * k, year, nation)]
+                steps += ["%d quit" % (5500 + 3000 * len(opened))]
+                ok = play(program, game, user, out, f"shared-{year}", steps, env) and ok
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

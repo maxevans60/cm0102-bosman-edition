@@ -13,7 +13,9 @@ struct TurkishScreen { const char *english, *turkish; unsigned char ambiguous; }
 
 /* The Turkish name of a competition text in the game seasons first to last (data/turkish/comp_eras.tsv). The
  * rows of a text are in order of season. A text with a row for the season takes it before the exact texts. */
-struct TurkishEra { const char *english; int first, last; const char *turkish; };
+struct TurkishEra { const char *english; int first, last; const char *turkish; const char *file; };
+/* file: the game file key of the competition (names.tsv: "eng_prm"), or NULL/"" for every competition with that
+ * text. Rows with a file are for texts that two competitions share (Premier League of England and of Russia). */
 
 /* The exact texts, sorted by strcmp of the English, then the formats (most literal text first), then the eras
  * (sorted by strcmp of the English, then the first season). */
@@ -26,6 +28,15 @@ struct TurkishScreenTable {
 /* The game season that the eras are looked up in: a function that gives it, or NULL for none (then the eras
  * are not used). It runs only for a text that has an era row. A negative result: no season. */
 void tr_screen_season_source(int (*season)(void));
+
+/* The file key of the competition whose record holds a drawn text, from the address of the text in game memory.
+ * tr_screen_context(addr) says which text the next tr_screen_text call is for (0: unknown). A row with a file
+ * is used only when the source gives that file for the address. */
+void tr_screen_file_source(const char *(*file)(unsigned addr));
+/* Whether the game holds a competition of a file key. A text whose address is in no record (a menu entry is a
+ * copy) takes the row of the only file with a row for it that the game holds. */
+void tr_screen_loaded_source(int (*loaded)(const char *file));
+void tr_screen_context(unsigned addr);
 
 /* The Turkish of a drawn text, in out (room bytes), or 0 when the text has none or does not fit. person: 1 when
  * the text is a name of a person, which keeps an ambiguous English text. A format takes an argument that is a

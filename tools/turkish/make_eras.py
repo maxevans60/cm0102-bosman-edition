@@ -3,42 +3,72 @@ Usage: python3 -I tools/turkish/make_eras.py <comp-real-names.tsv> <Seasons/name
 Inputs: the researched real Turkish names (one row per game id and era: english_name, turkish_long, turkish_short,
 seasons "a-b", ..., game_id) and the names table of the game (season, file, n, long, short, abbr: the English
 text that the game draws in a season). Output columns: English text, first season, last season, Turkish.
-A text with two different Turkish names in one season (two competitions share the English text) is left out:
-the display cannot tell them apart, and the season-free table keeps its single Turkish. Rows marked unknown
+A text with two different Turkish names in one season (two competitions share the English text, such as the
+Premier League of England and of Russia) gets one row per competition with its game file key (column 5): the
+display finds the file of the record that holds the drawn text. A text of one Turkish has no file. A game id
+with two Turkish names in one season (the two groups of Greek Super League 2) gives the k-th name to its k-th
+object. OVERRIDES holds names that the research gave for the game's own two objects (single source). Rows marked unknown
 are left out. The English of names.tsv is never changed: the table only says how it is shown (rule Q152)."""
 import csv, sys, collections
 
 real, names, out = sys.argv[1:4]
 report = sys.argv[4] if len(sys.argv) > 4 else None
-objects = {}
+objects = {}                                  # (season, file) -> [(long, short) of object 0, 1, ...]
 for line in open(names, encoding="cp1252"):
     p = line.rstrip("\n").split("\t")
-    if len(p) >= 5 and p[0].isdigit() and p[2] == "0":
-        objects[int(p[0]), p[1]] = (p[3], p[4])
+    if len(p) >= 5 and p[0].isdigit():
+        objects.setdefault((int(p[0]), p[1]), {})[int(p[2])] = (p[3], p[4])
+# Regionalliga Nord and Sud, 2001 to 2007: the game draws one text for each group, the research row says
+# "Regionalliga". One source only (eras-answers.md of slice 3): Almanya Regionalliga Kuzey and Guney.
+OVERRIDES = {"ger_regional": (2001, 2007, {0: "Almanya Regionalliga Kuzey", 1: "Almanya Regionalliga G\u00fcney"})}
 shown = collections.defaultdict(set)         # (English text, season) -> {(Turkish, game id)}
 wrong_english = []
+by_id = collections.defaultdict(list)         # (game id, season) -> [(Turkish long, Turkish short, English name, era ok)]
 for r in csv.DictReader(open(real, encoding="utf-8"), delimiter="\t"):
     first, last = (int(x) for x in r["seasons"].split("-"))
-    for long_tr, short_tr in ((r["turkish_long"], r["turkish_short"]),):
-        if "unknown" in (long_tr, short_tr) or not long_tr:
+    if "unknown" in (r["turkish_long"], r["turkish_short"]) or not r["turkish_long"]:
+        continue
+    over = OVERRIDES.get(r["game_id"])
+    for season in range(first, last + 1):
+        if over and over[0] <= season <= over[1]:
             continue
-        for season in range(first, last + 1):
-            got = objects.get((season, r["game_id"]))
-            if not got:
-                continue
-            english_long, english_short = got
-            if r["english_name"] not in (english_long, english_short) and r["english_era_ok"] == "yes":
-                wrong_english.append((season, r["game_id"], r["english_name"], english_long))
-            shown[english_long, season].add((long_tr, r["game_id"]))
-            if english_short and english_short != english_long:
-                shown[english_short, season].add((short_tr or long_tr, r["game_id"]))
+        entry = (r["turkish_long"], r["turkish_short"] or r["turkish_long"], r["english_name"], r["english_era_ok"])
+        if entry[:2] not in [e[:2] for e in by_id[r["game_id"], season]]:
+            by_id[r["game_id"], season].append(entry)
+for file, (a, b, names_tr) in OVERRIDES.items():
+    for season in range(a, b + 1):
+        by_id[file, season] = [(t, t, None, "yes") for _, t in sorted(names_tr.items())]
+# Answers of slice 3 (names-ui/eras-answers.md) to the report of this tool, for the rows of the research file:
+# the French second division of 2001 is called Ligue 2 in the Turkish press, and the Argentine Torneo de
+# Transicion was real year 2014, which the game holds in season 2013 (calendar-year rule: season N is year N+1).
+by_id["fra_second", 2001] = [("Fransa Ligue 2", "Fransa Ligue 2", "Division 2", "yes")]
+transition = by_id["arg_prm", 2014]
+by_id["arg_prm", 2014] = by_id["arg_prm", 2013]
+by_id["arg_prm", 2013] = transition
+for (file, season), entries in by_id.items():
+    objs = objects.get((season, file))
+    if not objs:
+        continue
+    for k, (long_tr, short_tr, english_name, ok) in enumerate(entries if len(entries) > 1 else entries[:1]):
+        got = objs.get(k)
+        if not got:
+            continue
+        english_long, english_short = got
+        if english_name and english_name not in (english_long, english_short) and ok == "yes":
+            wrong_english.append((season, file, english_name, english_long))
+        shown[english_long, season].add((long_tr, file))
+        if english_short and english_short != english_long:
+            shown[english_short, season].add((short_tr, file))
 conflict = sorted(k for k, v in shown.items() if len({t for t, _ in v}) > 1)
-eras = collections.defaultdict(list)          # English text -> [(season, Turkish)]
+eras = collections.defaultdict(list)          # (English text, file or "") -> [(season, Turkish)]
 for (text, season), v in shown.items():
-    if (text, season) not in conflict:
-        eras[text].append((season, next(iter(v))[0]))
+    if (text, season) in conflict:
+        for turkish, file in v:
+            eras[text, file].append((season, turkish))
+    else:
+        eras[text, ""].append((season, next(iter(v))[0]))
 rows = []
-for text, seasons in eras.items():
+for (text, file), seasons in eras.items():
     seasons.sort()
     start = prev = None
     for season, turkish in seasons:
@@ -46,15 +76,15 @@ for text, seasons in eras.items():
             prev = season
             continue
         if start:
-            rows.append((text, start[0], prev, start[1]))
+            rows.append((text, start[0], prev, start[1], file))
         start, prev = (season, turkish), season
-    rows.append((text, start[0], prev, start[1]))
+    rows.append((text, start[0], prev, start[1], file))
 rows.sort()
 with open(out, "w", encoding="utf-8") as f:
-    f.write("# English text of a competition, first and last game season, Turkish. Made by tools/turkish/make_eras.py.\n")
-    f.writelines("%s\t%d\t%d\t%s\n" % row for row in rows)
-print("%d eras of %d texts, %d (text, season) pairs left out for two Turkish names, %d rows whose English differs"
-      % (len(rows), len(eras), len(conflict), len(wrong_english)))
+    f.write("# English text of a competition, first and last game season, Turkish, game file key (empty: every competition). Made by tools/turkish/make_eras.py.\n")
+    f.writelines("%s\t%d\t%d\t%s\t%s\n" % row for row in rows)
+print("%d eras of %d texts, %d (text, season) pairs with a row per file key, %d rows whose English differs"
+      % (len(rows), len({t for t, _ in eras}), len(conflict), len(wrong_english)))
 if report:
     with open(report, "w", encoding="utf-8") as f:
         for text, season in conflict:
