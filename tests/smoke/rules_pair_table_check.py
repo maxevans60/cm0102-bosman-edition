@@ -38,6 +38,45 @@ def main():
     loaded = dict(smoke_run.q48_runs(smoke_run.SAME_SAVE_RUNS, False))
     expect("loaded save: rules-on keeps the table of the set",
            "RECOMP_RULES_TABLE" not in loaded["rules-on"].get("_env", {}))
+    # A data set with a format file (--custom-db, formats.tsv) needs the rules table of the build: the game refuses the
+    # file with a box when it has none. rules-on-q48 then runs with that table, and so does its reference. rules-on is defined with no table, so it is not played.
+    with_table = dict(smoke_run.q48_runs(smoke_run.new_game_runs(smoke_run.SAME_SAVE_RUNS), True, "/b/seasons/rules.tsv"))
+    expect("format file: rules-on is not played, with the reason", "format file" in with_table["rules-on"].get("_na", ""))
+    expect("no format file: rules-on is played", "_na" not in new["rules-on"])
+    expect("format file: no other run is left out",
+           [n for n, o in with_table.items() if o.get("_na")] == ["rules-on"])
+    expect("format file: rules-on-q48 runs with the table of the build",
+           with_table["rules-on-q48"]["_env"].get("RECOMP_RULES_TABLE") == "/b/seasons/rules.tsv")
+    expect("format file: history-q48-off keeps the table of the set",
+           "RECOMP_RULES_TABLE" not in with_table["history-q48-off"].get("_env", {}))
+    smoke_run.REF_BUILD = "/ref/cm0102_recomp"
+    try:
+        ref = dict(smoke_run.q48_runs(smoke_run.new_game_runs(smoke_run.SAME_SAVE_RUNS), True, "/b/seasons/rules.tsv"))
+    finally:
+        smoke_run.REF_BUILD = None
+    expect("format file: the reference of rules-on-q48 runs with the same table",
+           ref["rules-on-q48-ref"]["_env"].get("RECOMP_RULES_TABLE") == "/b/seasons/rules.tsv")
+    # format_table: only a --custom-db folder with a formats.tsv, and only when the build has the table.
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="cm0102-format-table-") as work:
+        folder, build = os.path.join(work, "set"), os.path.join(work, "build")
+        os.makedirs(folder)
+        os.makedirs(os.path.join(build, "seasons"))
+        program = os.path.join(build, "cm0102_recomp")
+        smoke_run.CUSTOM_DB = None
+        expect("format_table: no custom data set, no table", smoke_run.format_table(program) is None)
+        smoke_run.CUSTOM_DB = folder
+        expect("format_table: a folder with no format file, no table", smoke_run.format_table(program) is None)
+        open(os.path.join(folder, "Formats.tsv"), "w").close()
+        try:
+            smoke_run.format_table(program)
+            expect("format_table: a format file and a build with no table stops", False)
+        except SystemExit:
+            expect("format_table: a format file and a build with no table stops", True)
+        open(os.path.join(build, "seasons", "rules.tsv"), "w").close()
+        expect("format_table: a format file gives the table of the build",
+               smoke_run.format_table(program) == os.path.join(build, "seasons", "rules.tsv"))
+        smoke_run.CUSTOM_DB = None
     print("FAIL" if failed else "PASS")
     return 1 if failed else 0
 

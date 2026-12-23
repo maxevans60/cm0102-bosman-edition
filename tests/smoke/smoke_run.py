@@ -794,6 +794,11 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
         runs = [r for i, r in enumerate(runs) if i == 0 or r[0] in keep]
         if len(runs) + bool(REF_BUILD) + bool(REF_050 and text_050) < 2:
             raise SystemExit("--runs: fewer than two runs are left, so nothing is compared")
+    # A run with "_na" (a reason) is not played: its claim does not hold in this check (rules-on with a format file).
+    for name, options in runs:
+        if options.get("_na"):
+            print(f"n/a   {name}: {options['_na']}")
+    runs = [r for r in runs if not r[1].get("_na")]
     if REF_BUILD:
         # ref_steps: the steps of the reference build when they differ from this build's (the match check, item 155)
         ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
@@ -890,6 +895,13 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
                 if options.get("_env", {}).get("RECOMP_RULES_TABLE") == NO_TABLE and \
                         "recomp: rules table: none" not in r.stderr:
                     print(f"FAIL  {name}: the game read a rules table, though the run asks for none")
+                    failed_runs += 1
+                    continue
+                # A run that is given the rules table of the build (a data set with a format file) must have read it.
+                table_env = options.get("_env", {}).get("RECOMP_RULES_TABLE")
+                if name.startswith("rules-on") and table_env and table_env != NO_TABLE and \
+                        "recomp: rules table: none" in r.stderr:
+                    print(f"FAIL  {name}: the game read no rules table, though the run gives {table_env}")
                     failed_runs += 1
                     continue
                 # Game updates U2: updates-on must have checked the signed file of the test site, updates-off none.
@@ -1245,8 +1257,23 @@ HISTORY_ROWS_NO_LISTS = {"RECOMP_HISTORY_ROWS": "fhc"}
 CLUB_KEYS_OFF = {"RECOMP_ORIGINAL_FAULTS": "keep:club_keys,callup_counts"}
 
 
-def q48_runs(runs, new_game):
-    """The runs with the Q48 comparisons (above)."""
+def format_table(program):
+    """With --custom-db and a formats.tsv in the folder: the rules table of the build (seasons/rules.tsv beside the
+    program), else None. A new game with changing rules on plays a format file against the rows of the rules table, so
+    without a table the game refuses the file with a box (season_rules_formats_apply: "the game has no rules table")
+    and the run has no saved game. Stops when the folder holds a format file and the build has no table."""
+    if not CUSTOM_DB or not any(f.lower() == "formats.tsv" for f in os.listdir(CUSTOM_DB)):
+        return None
+    table = os.path.join(os.path.dirname(os.path.abspath(program)), "seasons", "rules.tsv")
+    if not os.path.exists(table):
+        raise SystemExit(f"smoke_run.py: {CUSTOM_DB} holds a formats.tsv, which needs the rules table of the build, "
+                         f"and {table} is not there")
+    return table
+
+
+def q48_runs(runs, new_game, table=None):
+    """The runs with the Q48 comparisons (above). table: format_table(program), the rules table that a data set with a
+    format file needs. rules-on-q48 (and its reference) then runs with it. rules-on is not played (see there)."""
     out = []
     for name, o in runs:
         if name == "season-code-off":
@@ -1254,7 +1281,8 @@ def q48_runs(runs, new_game):
             if new_game:                          # compared with history-q48-off, so with the same groups
                 o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP))
         elif name == "rules-on" and new_game:
-            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF))
+            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF,
+                                  **({"RECOMP_RULES_TABLE": table} if table else {})))
             out.append(("rules-on-q48", dict(q, _against="rules-on-q48-ref" if REF_BUILD else "")))
             if REF_BUILD:
                 out.append(("rules-on-q48-ref", dict(q, _program=REF_BUILD, _against="")))
@@ -1262,9 +1290,16 @@ def q48_runs(runs, new_game):
             # applies the 2001/02 rows at the new game (club moves, new competitions, names), so rules-on runs with
             # none (NO_TABLE) whatever the set's environment holds. history-q48-off keeps the set's table. So with a
             # table set, a difference of the pair is either the rules-on change or the base game reading the table.
-            o = dict(o, _env=dict(o.get("_env", {}), RECOMP_HISTORY_AFTER_START="off", RECOMP_RULES_TABLE=NO_TABLE,
+            o = dict(o, _env=dict(o.get("_env", {}), RECOMP_HISTORY_AFTER_START="off", RECOMP_RULES_TABLE=table or NO_TABLE,
                                   **PAIR_KEEP),
                      _against=Q48_REFERENCE)
+            if table:
+                # Item 257: the pair is defined with no table, and a format file cannot be played with none (the game
+                # refuses it with a box). With the table, changing rules on applies the 2001/02 rows at the new game,
+                # so rules-on differs from history-q48-off in most parts by design. rules-on-q48 against its
+                # reference build is the check that stays.
+                o["_na"] = ("the data set holds a format file, which needs the rules table; the pair is defined with "
+                            "no table (NO_TABLE, item 257), so rules-on is not played (rules-on-q48 is)")
         elif name == Q48_REFERENCE and new_game:
             o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP), _against="")
         out.append((name, o))
@@ -1383,7 +1418,7 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
         steps = [s for s in STEPS if "5-holiday" not in s and "quit" not in s]
         if tickets:
             return compare_runs(program, game, mode, TICKET_RUNS, without_intro_click(steps) + ["400000 quit"], days)
-        return compare_runs(program, game, mode, q48_runs(new_game_runs(SAME_SAVE_RUNS), True),
+        return compare_runs(program, game, mode, q48_runs(new_game_runs(SAME_SAVE_RUNS), True, format_table(program)),
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,

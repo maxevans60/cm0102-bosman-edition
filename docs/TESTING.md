@@ -235,6 +235,8 @@ Two runs hold for the base game only (start 2001/02, changing rules off). `seaso
 
 With `--custom-db`, the Setup Game screen names the data set. The game with the season code on writes the name of a data set that it knows ("3.9.68 data"). The game with `RECOMP_SEASON_CODE=off` writes the folder name. A text that differs moves the memory of the original's text engine, so the saves of `season-code-off` and `history-q48-off` differ in many parts, though no decision differs. The run is then `n/a` when the Setup Game pictures of the two runs differ (`SETUP_LABEL_RUNS` in `smoke_run.py`). Equal pictures and different saves still fail.
 
+With `--custom-db` and a `formats.tsv` in the folder, a new game with changing rules on plays the file against the rows of the rules table, and the game refuses it with a box when it has no table. `rules-on-q48` and its reference then run with the table of the build (`seasons/rules.tsv` beside the program; `format_table` in `smoke_run.py`). `rules-on` is defined with no table (item 257), and with a table it differs from `history-q48-off` in most parts by design, so it is `n/a` and not played. A data set whose format file the checker refuses (G4-22 holds a row of 22 clubs for a league of 20) still gives the box, as it must.
+
 ## Start-season soaks
 
 A soak plays a new game with all nations loaded, the manager on holiday and the quick result engine. Changing rules are on unless the row says off.
