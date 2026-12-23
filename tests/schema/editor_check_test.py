@@ -38,17 +38,22 @@ def make_editor(folder):
                 '${CMAKE_SOURCE_DIR}/tests/data/schema-v1.json)\n')
 
 
+WORK = None
+
+
 def step(args, env_extra=None):
     env = dict(os.environ)
     env.pop("BOSMAN_EDITOR_SKIP", None)
     env.pop("BOSMAN_EDITOR_DIR", None)
     env.update(env_extra or {})
-    r = subprocess.run(["bash", RELEASE, "--check-editor"] + args, capture_output=True, text=True, env=env, timeout=300)
+    r = subprocess.run(["bash", RELEASE, "--check-editor", "--editor-work", WORK] + args, capture_output=True, text=True, env=env, timeout=300)
     return r.returncode, r.stdout + r.stderr
 
 
 def main():
+    global WORK
     tmp = tempfile.mkdtemp(prefix="editor-check-")
+    WORK = os.path.join(tmp, "work")
     try:
         editor = os.path.join(tmp, "editor")
         make_editor(editor)
@@ -70,6 +75,28 @@ def main():
         check("BOSMAN_EDITOR_SKIP=1 passes a missing folder with a warning", rc == 0 and "WARNING" in out, f"{rc} {out}")
         rc, out = step(["--schema", planted], {"BOSMAN_EDITOR_DIR": editor})
         check("BOSMAN_EDITOR_DIR names the folder", rc == 1, f"{rc} {out[-300:]}")
+        # Skip code 77 passes and is named. A test with two schema files keeps its own. A failing test with an old-game
+        # schema is not run with the new one. No test that reads the schema: exit 2.
+        with open(os.path.join(editor, "tests", "skipper.py"), "w") as f:
+            f.write("import sys\nsys.exit(77)\n")
+        with open(os.path.join(editor, "tests", "old_game.py"), "w") as f:
+            f.write("import sys\nsys.exit(1)\n")
+        with open(os.path.join(editor, "CMakeLists.txt"), "a") as f:
+            f.write('add_test(NAME skipper COMMAND python3 -I ${CMAKE_SOURCE_DIR}/tests/skipper.py '
+                    '${CMAKE_SOURCE_DIR}/tests/data/schema-v1.json)\n'
+                    'set_tests_properties(skipper PROPERTIES SKIP_RETURN_CODE 77)\n'
+                    'add_test(NAME old_game COMMAND python3 -I ${CMAKE_SOURCE_DIR}/tests/old_game.py '
+                    '${CMAKE_SOURCE_DIR}/tests/data/schema-old.json ${CMAKE_SOURCE_DIR}/tests/data/schema-v1.json)\n')
+        rc, out = step(["--editor-dir", editor, "--schema", good])
+        check("a skipped test passes and is named, a test with two schema files is left alone",
+              rc == 0 and "skipped, no file given: skipper" in out and "old_game" not in out.split("pass on")[1].split("\n")[0],
+              f"{rc} {out[-400:]}")
+        bare = os.path.join(tmp, "bare")
+        os.makedirs(os.path.join(bare, "tests", "data"))
+        open(os.path.join(bare, "CMakeLists.txt"), "w").write(
+            "cmake_minimum_required(VERSION 3.16)\nproject(fake NONE)\nenable_testing()\nadd_custom_target(bosman-editor-cli)\n")
+        rc, out = step(["--editor-dir", bare, "--schema", good])
+        check("an editor with no test that reads the schema stops the step with exit 2", rc == 2, f"{rc} {out[-300:]}")
         # The release script itself runs the step: the call sits before the schema file is copied into the downloads.
         text = open(RELEASE).read()
         call = text.find('editor_schema_check "$REPO/packaging/schema.json"')

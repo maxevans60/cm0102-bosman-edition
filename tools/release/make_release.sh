@@ -6,7 +6,7 @@
 #       --sdl2-mac <folder> --sdl2-mingw <folder> --site-assets <folder> --season-dbs <folder> --own-dbs <folder>
 #       --run-set <folder> [--program <cm0102_recomp>] [--pgo <file.profdata>] [--publish]
 #   tools/release/make_release.sh --check-set --run-set <folder>
-#   tools/release/make_release.sh --check-editor [--schema <file>] [--editor-dir <folder>] [--skip-editor-tests]
+#   tools/release/make_release.sh --check-editor [--schema <file>] [--editor-dir <folder>] [--editor-work <folder>] [--skip-editor-tests]
 #
 #   --game         the clean files (tools/clean_files/make_clean_files.py). The script checks them
 #                  against tools/clean_files/manifest.tsv.
@@ -50,11 +50,11 @@
 #                  and checks, and prints what it would upload.
 #   --prerelease   a test release that no game offers (game updates spec Q665): the script writes no update files.
 #
-#   --editor-dir   the folder of the editor of saves (default $BOSMAN_EDITOR_DIR, else /Users/max/Projects/cm0102/bosman-editor).
-#                  Before the schema file goes into the downloads, the script builds the command line program of the editor
-#                  from that folder into build/editor-schema-check and runs the editor tests that read the schema
-#                  (tools/release/editor_schema_check.py) on packaging/schema.json. It stops when a test fails and
-#                  when the folder is missing.
+#   --editor-dir   the folder of Bosman Editor (default $BOSMAN_EDITOR_DIR, else the default of editor_schema_check.py).
+#                  Before the schema file goes into the downloads, the script builds the command line program of Bosman Editor
+#                  from that folder into build/editor-schema-check (--editor-work gives another folder) and runs the Bosman Editor tests that read the schema
+#                  (tools/release/editor_schema_check.py) on packaging/schema.json. It stops when a test fails, when the build fails,
+#                  when no test reads the schema and, at the start of the release, when the folder is missing.
 #   --skip-editor-tests  skip that step with a warning (also BOSMAN_EDITOR_SKIP=1). For a release with no editor folder.
 #   --check-editor a dry run of that step alone: no other option is needed. --schema gives another schema file (tests).
 #                  Exit 1 when an editor test fails, 2 when the step cannot run.
@@ -81,7 +81,7 @@ fi
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 GH_REPO="maxevans60/cm0102-bosman-edition"
 GAME=""; DATA_3960=""; DATA_3965=""; SDL_MAC=""; SDL_MINGW=""; SITE=""; SEASON_DBS=""; OWN_DBS=""; RUN_SET=""; STAGE_ONLY=0
-EDITOR_DIR="${BOSMAN_EDITOR_DIR:-/Users/max/Projects/cm0102/bosman-editor}"; SKIP_EDITOR=0; CHECK_EDITOR=0; SCHEMA_FILE=""
+EDITOR_DIR="${BOSMAN_EDITOR_DIR:-/Users/max/Projects/cm0102/bosman-editor}"; EDITOR_WORK=""; SKIP_EDITOR=0; CHECK_EDITOR=0; SCHEMA_FILE=""
 PUBLISH=0; CHECK_SET=0; PROGRAM=""; NO_RUN_SET=0; PGO=""; PRERELEASE=0
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -99,6 +99,7 @@ while [ $# -gt 0 ]; do
         --check-set) CHECK_SET=1; shift ;;
         --check-editor) CHECK_EDITOR=1; shift ;;
         --editor-dir) EDITOR_DIR="$2"; shift 2 ;;
+        --editor-work) EDITOR_WORK="$2"; shift 2 ;;
         --skip-editor-tests) SKIP_EDITOR=1; shift ;;
         --schema) SCHEMA_FILE="$2"; shift 2 ;;
         --no-run-set) NO_RUN_SET=1; shift ;;
@@ -109,13 +110,13 @@ while [ $# -gt 0 ]; do
     esac
 done
 [ "$SKIP_EDITOR" = 1 ] && export BOSMAN_EDITOR_SKIP=1
-# The editor tests on a schema file (Q652): the release must not break the editor that reads the file.
+# The Bosman Editor tests on a schema file (Q652): the release must not break the app that reads the file.
 editor_schema_check() {
     python3 -I "$REPO/tools/release/editor_schema_check.py" --schema "$1" --editor "$EDITOR_DIR" \
-        --work "$REPO/build/editor-schema-check"
+        --work "${EDITOR_WORK:-$REPO/build/editor-schema-check}"
 }
 if [ "$CHECK_EDITOR" = 1 ]; then
-    echo "make_release.sh: dry run of the editor tests on the schema file"
+    echo "make_release.sh: dry run of the Bosman Editor tests on the schema file"
     editor_schema_check "${SCHEMA_FILE:-$REPO/packaging/schema.json}"
     exit $?
 fi
@@ -138,6 +139,12 @@ if [ "$CHECK_SET" = 1 ]; then
     python3 -I "$REPO/tests/seasons/future/run_set.py" --list --set release --seed "$SEED"
     python3 -I "$REPO/tests/seasons/future/run_set.py" --verify "$RUN_SET" --seed "$SEED"
     exit $?
+fi
+# The editor folder is needed late, so the check comes first: a release must not build for an hour and then stop.
+if [ "$SKIP_EDITOR" = 0 ] && [ "${BOSMAN_EDITOR_SKIP:-}" != 1 ] && [ ! -f "$EDITOR_DIR/CMakeLists.txt" ]; then
+    echo "make_release.sh: no Bosman Editor folder at $EDITOR_DIR. Give --editor-dir or set BOSMAN_EDITOR_DIR. To release" \
+         "without its tests, give --skip-editor-tests or set BOSMAN_EDITOR_SKIP=1. Stopped." >&2
+    exit 2
 fi
 NOTES="$(awk -v v="## $VERSION" 'index($0, v) == 1 { on = 1; next } /^## / && on { exit } on' "$REPO/CHANGELOG.md")"
 [ -n "$NOTES" ] || { echo "make_release.sh: CHANGELOG.md has no section for $VERSION." >&2; exit 2; }
@@ -239,11 +246,11 @@ rc=0
     { echo "make_release.sh: packaging/schema.json differs from the record tables (target schema_update)." >&2; exit 1; }
 python3 -I "$REPO/tests/schema/version_check.py" "$REPO/packaging/schema.json" ||
     { echo "make_release.sh: packaging/schema.json breaks its schema version (above)." >&2; exit 1; }
-# The editor tests (Q652): the editor must still read the file that the downloads ship.
+# The Bosman Editor tests (Q652): the app must still read the file that the downloads ship.
 rc=0
 editor_schema_check "$REPO/packaging/schema.json" || rc=$?
 [ "$rc" = 0 ] ||
-    { echo "make_release.sh: the editor tests do not pass on packaging/schema.json (above, exit $rc)." >&2; exit 1; }
+    { echo "make_release.sh: the Bosman Editor tests do not pass on packaging/schema.json (above, exit $rc)." >&2; exit 1; }
 cp "$REPO/packaging/schema.json" "$STAGE/schema.json"
 GAME="$STAGE"
 MANIFEST="$OUT/manifest-download.tsv"
