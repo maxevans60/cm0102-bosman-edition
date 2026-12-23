@@ -29,7 +29,7 @@ uint32_t season_formats_user_record(const SeasonRule *r);
 
 /* Adds to db the names that a created competition's record may not have (G6-D9): the names of the club comp chain of
  * set_key_ids 0x601a40, each the text at its address of cm0102.exe that name_at gives, and the record names of the
- * game's own new competitions. 0 when out of memory. */
+ * game's own new competitions. 0 when out of memory or when name_at gives no text for an address. */
 int season_formats_refuse_names(SeasonFormatDb *db, const char *(*name_at)(uint32_t));
 
 int season_formats_part_needed(void);

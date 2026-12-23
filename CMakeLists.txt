@@ -678,7 +678,7 @@ if(NOT WIN32)
     set(FORMAT_AGREE_DATA)
     if(CM0102_EXE)
         get_filename_component(FORMAT_AGREE_GAME_DIR "${CM0102_EXE}" DIRECTORY)
-        set(FORMAT_AGREE_DATA --data "${FORMAT_AGREE_GAME_DIR}/Data")
+        set(FORMAT_AGREE_DATA --data "${FORMAT_AGREE_GAME_DIR}/Data" --program $<TARGET_FILE:cm0102_recomp>)
     endif()
     add_test(NAME season_format_agree COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/format_check_agree.py"
         $<TARGET_FILE:season_format_check_test> "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv"

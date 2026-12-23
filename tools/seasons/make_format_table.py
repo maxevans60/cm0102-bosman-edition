@@ -893,10 +893,12 @@ def check_rows(frows, year, table, faults, db=None):
 
 def nation_top_tier(table, nation, first, last):
     """season_rules.c season_rules_nation_top_tier: the largest tier of the table's own league rows of the nation in
-    force in a season from first to last (0 when none), -1 when the table holds no league row of the nation."""
+    force in a season from first to last (0 when none), -1 when the table holds no league row or no nation rules row
+    of the nation."""
     rows = [r for r in table.rows if r["nation"] == nation and isinstance(r["tier"], int) and
             r["comp_file"] not in ("na", "new")]
-    if not rows:
+    rules = any(r["nation"] == nation and r["comp_file"] == "na" and r["comp"] == "nation rules" for r in table.rows)
+    if not rows or not rules:      # a confederation (UEFA, CONCACAF) has numbered competitions but no nation rules
         return -1
     top = 0
     for b in rows:
@@ -983,7 +985,7 @@ def check_user(urows, year, table, faults, db):
                 add(r, "user", f"a file holds at most {USER_MAX} created competitions")
                 continue
         if nation_top_tier(table, r["nation"], make_rules.FIRST_SEASON, make_rules.LAST_SEASON) < 0:
-            add(r, "user", f"the rules table holds no league of the nation {r['nation']}")
+            add(r, "user", f"the rules table holds no nation rules and league of the nation {r['nation']}")
         elif league(r):
             top = nation_top_tier(table, r["nation"], season(r), to[k])
             if r["tier"] <= top:

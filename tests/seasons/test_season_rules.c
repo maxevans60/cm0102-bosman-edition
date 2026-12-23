@@ -528,6 +528,7 @@ static void format_v3_checks(const char *path, int n)
     CHECK(season_rules_nation_top_tier("England", 2005, 2005) >= 4, "England tiers %d",
           season_rules_nation_top_tier("England", 2005, 2005));
     CHECK(season_rules_nation_top_tier("Atlantis", 2005, 2099) == -1, "no nation");
+    CHECK(season_rules_nation_top_tier("UEFA", 2005, 2099) == -1, "a confederation is no nation");
     CHECK(!season_rules_formats_on() && season_rules_count() == n, "cleared");
     free(eng03);
     free(nat);

@@ -469,7 +469,7 @@ static void check_user(Out *o, const SeasonFormatDb *db)
             continue;
         }
         if (season_rules_nation_top_tier(r->nation, SEASON_RULE_FIRST, SEASON_RULE_LAST) < 0)
-            fault(o, line, r->id, "user", "the rules table holds no league of the nation %s", r->nation);
+            fault(o, line, r->id, "user", "the rules table holds no nation rules and league of the nation %s", r->nation);
         else if (is_league(r)) {
             int top = season_rules_nation_top_tier(r->nation, r->season, u[k].to);
             if (r->tier <= top)

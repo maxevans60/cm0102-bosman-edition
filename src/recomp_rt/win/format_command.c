@@ -132,7 +132,7 @@ static uint8_t *read_whole(const char *path, size_t *len)
 
 static const char *exe_file_name(uint32_t address)
 {
-    if (!exe_data || exe_size < 0x40) return NULL;
+    if (!exe_data || exe_size < 0x78) return NULL;
     uint32_t pe = le32(exe_data + 0x3c);
     if (pe > exe_size - 0x78 || memcmp(exe_data + pe, "PE\0\0", 4)) return NULL;
     uint32_t count = (uint32_t)exe_data[pe + 6] | (uint32_t)exe_data[pe + 7] << 8;

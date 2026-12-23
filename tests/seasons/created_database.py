@@ -98,7 +98,10 @@ def main(argv):
         rec[4:4 + 51] = record.encode("cp1252")[:50].ljust(51, b"\0")
         rec[0x38:0x38 + 26] = (short or record).encode("cp1252")[:25].ljust(26, b"\0")
         rec[0x59:0x69] = top[0x59:0x69]
-        struct.pack_into("<h", rec, 0x69, max(low - 1, 0))
+        if low <= 0:        # the record's level must be below every division of the nation (docs/format-file.md)
+            print(f"created_database.py: {nation} has a division of level {low}, so no level lies below it")
+            return 2
+        struct.pack_into("<h", rec, 0x69, low - 1)
         at = e[16][3] + e[16][2] * COMP
         nc_file[at:at] = rec
         for t in e.values():                    # later tables of the same file move with the record

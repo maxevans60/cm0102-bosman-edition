@@ -4,7 +4,7 @@ the build-time tool agree on 50 planted bad rows").
 
 Usage:
     python3 -I tests/seasons/format_check_agree.py <season_format_check_test> <rules.tsv> [--out <folder>]
-        [--data <the Data folder of the game>]
+        [--data <the Data folder of the game> [--program <cm0102_recomp>]]
 
 The C side is the report of season_format_check_test --file (the code of the game's command line); the build-time side
 is tools/seasons/make_format_table.py check_file. Both read the same format file at the same year.
@@ -36,13 +36,13 @@ is tools/seasons/make_format_table.py check_file. Both read the same format file
   numbers of a kind that the nation's rule does not hold (refused with "kind"); a nation whose rules the game does not
   hold (refused with "nation"); and 10 forms the reader refuses (refused by both with "file" at the same line, one file with two faults and one with two ids twice among them).
 
-- Version 3 (Bosman Editor G6-2): rows of created competitions (comp_file user_...). 25 planted rows without a database,
+- Version 3 (Bosman Editor G6-2): rows of created competitions (comp_file user_...). 27 planted rows without a database,
   each refused by both with its code (user, size, cap, or file for the reader's record and form rules), and good rows
   that both pass. With --data, tests/seasons/created_database.py writes a database with created records and their clubs
   into the work folder, and 10 more planted rows need it (name and record), each refused by both, with good rows that
   pass. The names that a record may not have are a fixed test list (names.txt); the game's own list is the club comp
-  chain of set_key_ids and its built-in new competitions (season_formats_refuse_names), which the command line test
-  checks.
+  chain of set_key_ids and its built-in new competitions (season_formats_refuse_names), which --program checks: the
+  game's command --check-formats --database refuses a needed name and a new competition's record name in lower case.
 
 In every file the two code sets must be equal. The one known difference: for a league of 1 to 5 clubs the tool reads
 an "either" play-off text with the row's clubs and also gives "shape" (docs/format-file.md). rows.tsv notes each.
@@ -71,7 +71,7 @@ KIND_CODE = {"cap": "cap", "size": "size", "tier": "tier", "places": "places", "
              "season": "shape", "not_held": "shape", "zones": "zones", "split": "split", "file": "file",
              "v2-file": "file", "v2-nation": "nation", "v2-kind": "kind", "v3-user": "user", "v3-size": "size",
              "v3-cap": "cap", "v3-file": "file", "v3-name": "name", "v3-record": "record"}
-V3_PLANTED = 25           # planted bad rows of version 3 without a database
+V3_PLANTED = 27           # planted bad rows of version 3 without a database
 V3_PLANTED_DB = 10        # and with one
 TEST_NAMES = ["Scottish Premier League", "Conference League", "FIFA World Cup"]
 PER_KIND = 5
@@ -139,15 +139,17 @@ def c_codes(tool, rules, path, year, db=None):
     p = subprocess.run([tool, rules, "--file", path, "--year", str(year)] + extra, capture_output=True, text=True)
     lines = p.stdout.splitlines()
     if not lines or lines[0] != "#bosman-format-check\t1" or not lines[-1].startswith("result\t"):
-        return None, p.stdout + p.stderr, None
+        return None, p.stdout + p.stderr, None, None
     faults = [ln.split("\t", 4) for ln in lines if ln.startswith("fault\t")]
     codes = sorted({f[3] for f in faults})
-    return codes, "; ".join(f[-1] for f in faults), sorted({int(f[1]) for f in faults if f[3] == "file"})
+    return (codes, "; ".join(f[-1] for f in faults), sorted({int(f[1]) for f in faults if f[3] == "file"}),
+            sorted((int(f[1]), f[3]) for f in faults))
 
 
 def py_codes(text, year, table, db=None):
     faults = mft.check_file(text, year, table, db=db)
-    return sorted({f[2] for f in faults}), "; ".join(f[3] for f in faults), sorted({f[0] for f in faults if f[2] == "file"})
+    return (sorted({f[2] for f in faults}), "; ".join(f[3] for f in faults), sorted({f[0] for f in faults if f[2] == "file"}),
+            sorted((f[0], f[2]) for f in faults))
 
 
 def plants(rows, table, raw, rnd):
@@ -252,7 +254,8 @@ def v3_runs(cols, raw, nation_rows, control, with_db):
     bad = [
         ("v3-user", [dict(cup, comp_file="user_Highland")]), ("v3-user", [dict(cup, comp_file="user_")]),
         ("v3-user", [dict(cup, comp_file="user_" + "a" * 41)]), ("v3-user", [dict(cup, comp_file="user_x;sco_prm")]),
-        ("v3-user", [dict(cup, nation="Atlantis")]), ("v3-user", [dict(res, tier="3")]),
+        ("v3-user", [dict(cup, nation="Atlantis")]), ("v3-user", [dict(cup, nation="UEFA")]),
+        ("v3-user", [dict(res, nation="CONCACAF", tier="3")]), ("v3-user", [dict(res, tier="3")]),
         ("v3-user", [dict(cup, tier="super_cup")]),
         ("v3-user", [cup, dict(res, id="u-x", season=str(Y + 1), comp_file="user_highland_cup", record="Highland Cup")]),
         ("v3-user", [cup, dict(cup, id="u-x")]), ("v3-user", [dict(cup, record="")]),
@@ -294,6 +297,7 @@ def raw_season(raw, i):
 def main(argv):
     out_dir = arg(argv, "--out")
     data_dir = arg(argv, "--data")
+    program = arg(argv, "--program")
     if len(argv) != 3:
         print(__doc__)
         return 2
@@ -433,8 +437,8 @@ def main(argv):
         path = os.path.join(work, f"case-{n:03d}-{kind}.tsv")
         with open(path, "w", encoding="utf-8", newline="") as f:
             f.write(text)
-        cc, ct, cl = c_codes(tool, rules, path, year, db_args if use_db else None)
-        pc, pt, pl = py_codes(text, year, table, db if use_db else None)
+        cc, ct, cl, cpairs = c_codes(tool, rules, path, year, db_args if use_db else None)
+        pc, pt, pl, ppairs = py_codes(text, year, table, db if use_db else None)
         # They agree when the code sets are equal (codes_agree), a planted row gets the code of its kind on both sides,
         # and a good row passes both.
         need = KIND_CODE.get(kind.split("+")[0], "size")
@@ -442,6 +446,10 @@ def main(argv):
         ok = codes_agree(cc, pc, cells) and cl == pl
         if want == "bad":
             ok = ok and need in cc and need in pc
+        if kind.startswith("v3"):
+            # Version 3: both give the same faults at the same lines, and a planted single row (line 3) gets its code
+            # at its own line.
+            ok = ok and cpairs == ppairs and (want != "bad" or len(cells) > 1 or (3, need) in cpairs)
         elif want == "good":
             ok = ok and cc == [] and pc == []
         bad += not ok
@@ -475,7 +483,42 @@ def main(argv):
         print(f"format_check_agree: {v3_planted} and {v3_planted_db} planted version 3 rows, want {V3_PLANTED} and "
               f"{V3_PLANTED_DB if data_dir else 0}")
         return 1
+    if program and data_dir:
+        bad += command_check(program, rules, data_dir, db_args[0], cols, raw, work)
+    elif program:
+        print("format_check_agree: --program needs --data, so the command line check does not run")
     return 1 if bad else 0
+
+
+def command_check(program, rules, data_dir, dbdir, cols, raw, work):
+    """--program: the game's own command, cm0102_recomp --check-formats --database, with the game's real list of names
+    (season_formats_refuse_names: the names of set_key_ids read from cm0102.exe, and the record names of its own new
+    competitions). A needed name and the Conference League's record name in lower case are refused with "name" at their
+    lines, a good created league passes, and a database folder that cannot be read ends with exit code 2."""
+    game = os.path.dirname(os.path.abspath(data_dir))
+    Y = 2005
+    res = user_row(cols, "u-res", Y, "Scotland", "user_reserve", "5", "16", "Reserve League")
+    runs = [("good", [res], 0, [], dbdir),
+            ("names", [res, user_row(cols, "u-prm", Y, "Scotland", "user_prm", "cup", "na", "Scottish Premier Division"),
+                       user_row(cols, "u-ecl", Y, "Scotland", "user_ecl", "cup", "na", "uefa europa conference league")],
+             1, [(4, "name"), (5, "name")], dbdir),
+            ("no-database", [res], 2, None, os.path.join(work, "no-such-folder"))]
+    env = dict(os.environ, RECOMP_RULES_TABLE=rules)
+    fails = 0
+    for name, cells, want_exit, want, folder in runs:
+        path = os.path.join(work, f"command-{name}.tsv")
+        report = os.path.join(work, f"command-{name}-report.txt")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(file_text(cols, *cells))
+        p = subprocess.run([program, "--game", game, "--check-formats", path, "--year", str(Y), "--database", folder,
+                            "--out", report], env=env, capture_output=True, text=True)
+        with open(report, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        got = sorted((int(x.split("\t")[1]), x.split("\t")[3]) for x in lines if x.startswith("fault\t"))
+        ok = p.returncode == want_exit and (want is None or [g for g in got if g[1] == "name"] == want)
+        print(f"format_check_agree: command {name}: exit {p.returncode}, faults {got}: {'ok' if ok else 'FAIL'}")
+        fails += not ok
+    return fails
 
 
 if __name__ == "__main__":

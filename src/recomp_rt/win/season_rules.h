@@ -171,7 +171,7 @@ const SeasonRule *season_rules_formats_user_row(int i);
 /* The largest tier number of the rules table's own league rows (a number in tier; never comp_file na or new) of the
  * nation that are in force in a season from `from` to `to`: a row is in force from its season to the season before the
  * next row of its comp_file, and the last row stays. 0 when none is in force, -1 when the table holds no league row of
- * the nation. */
+ * the nation or no nation rules row of it (a confederation such as UEFA is no nation). */
 int season_rules_nation_top_tier(const char *nation, int from, int to);
 /* A number that changes with every change of the rows (a load, a format file, a clear): a cache made from the rows
  * starts again when it changes. */

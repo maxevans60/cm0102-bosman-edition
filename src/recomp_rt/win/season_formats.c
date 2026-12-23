@@ -70,8 +70,12 @@ int season_formats_refuse_names(SeasonFormatDb *db, const char *(*name_at)(uint3
     int n = key_comp_entry_count();
     for (int i = 0; i < n; i++) {
         int slot, slot2;
-        const char *name = name_at ? name_at(key_comp_entry(i, &slot, &slot2)) : NULL;
-        if (name && !season_format_db_refuse(db, name)) return 0;
+        uint32_t address = key_comp_entry(i, &slot, &slot2);
+        if (!address) continue;
+        /* A name that cannot be read (another build of cm0102.exe in the command) is an error, never a name let
+         * through. */
+        const char *name = name_at ? name_at(address) : NULL;
+        if (!name || !season_format_db_refuse(db, name)) return 0;
     }
     for (int i = 0; i < season_comps_def_count(); i++) {
         const SeasonCompDef *d = season_comps_def(i);
@@ -156,7 +160,7 @@ static int apply(const char *text, size_t len, int year, int strict, const char 
             log_fault(&faults, 0, "-", "record", dbwhy);
         } else if (!season_formats_refuse_names(&db, exe_name)) {
             season_format_db_free(&db);
-            log_fault(&faults, 0, "-", "record", "no memory");
+            log_fault(&faults, 0, "-", "record", "no memory, or a competition name of the game cannot be read");
         } else {
             have_db = 1;
         }
