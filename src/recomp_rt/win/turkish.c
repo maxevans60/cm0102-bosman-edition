@@ -123,6 +123,30 @@ static void width_dump(void)
         cpu = saved;
         if ((int32_t)w > 0 && (int32_t)w < 400) fonts[n++] = font;
     }
+    /* The width of each character (a line "#char", the byte, the font, the width in 1/100 pixel): a glyph has a fraction of
+     * a pixel in its advance, so a character is measured 40 times in a row. A lone space measures 0 (the game leaves out
+     * the spaces at the ends): the space is "a", 40 spaces and "a", less "aa". The sum of these gives the width of a text
+     * within a pixel or two (text_width.py --check). */
+    for (int k = 0; k < n; k++)
+        for (int c = 32; c < 256; c++) {
+            int32_t total[2] = {0, 0};
+            for (int pass = 0; pass < (c == ' ' ? 2 : 1); pass++) {
+                char *buf = win_str(room);
+                if (c == ' ') {
+                    if (pass) memcpy(buf, "aa", 3);
+                    else { buf[0] = 'a'; memset(buf + 1, ' ', 40); buf[41] = 'a'; buf[42] = 0; }
+                } else {
+                    memset(buf, c, 40);
+                    buf[40] = 0;
+                }
+                tr_own_note(room, buf);
+                Cpu saved = cpu;
+                uint32_t args[2] = {(uint32_t)fonts[k], room};
+                total[pass] = (int32_t)rt_callback(0x5e5ad0u, 2, args);
+                cpu = saved;
+            }
+            fprintf(f, "#char\t%d\t%d\t%d\n", c, fonts[k], c == ' ' ? (total[0] - total[1]) * 100 / 40 : total[0] * 100 / 40);
+        }
     for (size_t i = 0; i < turkish_screen_table.exact_count; i++) {
         const char *english = turkish_screen_table.exact[i].english, *turkish = turkish_screen_table.exact[i].turkish;
         if (strlen(english) >= 1000 || strlen(turkish) >= 1000 || strchr(english, '\n') || strchr(turkish, '\n')) continue;

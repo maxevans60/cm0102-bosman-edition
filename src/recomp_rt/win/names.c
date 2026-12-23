@@ -156,6 +156,12 @@ RT_WRAP(005e6d80, text_box)
             /* Test runs only (RECOMP_TEXT_CUT_LOG=1): a text wider than its box, which the text box cuts. */
             static int cut_log = -1;
             if (cut_log < 0) cut_log = getenv("RECOMP_TEXT_CUT_LOG") != NULL;
+            /* RECOMP_TEXT_BOX_LOG=1: every text box with its width and its box (a table of the slots for the writer of a text). */
+            static int box_log = -1;
+            if (box_log < 0) box_log = getenv("RECOMP_TEXT_BOX_LOG") != NULL;
+            if (box_log)
+                fprintf(stderr, "recomp: text box width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), s);
             if (cut_log && w > box)
                 fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
                         (int)rt_arg(1), (int)rt_arg(3), s);
