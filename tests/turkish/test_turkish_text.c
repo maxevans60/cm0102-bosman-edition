@@ -173,7 +173,7 @@ static const char *era_file(unsigned addr) { return addr >= 100 && addr < 200 ? 
 static void screen(void)
 {
     static const struct TurkishScreen exact[] = {
-        {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Fiji", "Fiji", 12}, {"Jordan", "\xdcrd\xfcn", 9}, {"Jul", "Tem", 0}, {"Nigerian", "Nijeryal\xfd", 4}, {"Oman", "Umman", 13},
+        {"American Samoan", "Amerikan Samoal\x90", 4}, {"Central African Republic", "Orta Afrika Cumhuriyeti", 20}, {"Display mode", "G\x94r\x81nt\x81 modu", 0}, {"Fiji", "Fiji", 12}, {"Jordan", "\xdcrd\xfcn", 9}, {"Jul", "Tem", 0}, {"Nigerian", "Nijeryal\xfd", 4}, {"Oman", "Umman", 13},
         {"Turkey", "T\x81rkiye", 0}};
     static const struct TurkishScreen formats[] = {
         {"Edited save: changed by Bosman Editor %s, %u time%s\n", "D\xfczenlenmi\xfe %s %u kez\n", 0},
@@ -183,7 +183,7 @@ static void screen(void)
     static const struct TurkishEra eras[] = {   /* sorted by the English, then the first season */
         {"Premier League", 2007, 2017, "Premier Lig", "eng_prm"}, {"Premier League", 2007, 2017, "Rusya Premier Ligi", "rus_prm"},
         {"Super League", 2001, 2004, "A"}, {"Super League", 2005, 2009, "Turkcell"}, {"Super League", 2010, 2027, "Trendyol"}};
-    const struct TurkishScreenTable t = {exact, 8, formats, 6, eras, 5};
+    const struct TurkishScreenTable t = {exact, 10, formats, 6, eras, 5};
     char out[200];
     struct { const char *in; int person; const char *want; } rows[] = {
         {"Display mode", 0, "G\x94r\x81nt\x81 modu"}, {"  Display mode  ", 0, "  G\x94r\x81nt\x81 modu  "}, {"   ", 0, 0}, {"  Display mode x", 0, 0}, {"Turkey", 0, "T\x81rkiye"},
@@ -207,7 +207,8 @@ static void screen(void)
     static const struct { const char *in, *want; } demonyms[] = {
         {"Born 1. Nigerian (19 caps)", "Born 1. Nijeryal\xfd (19 caps)"}, {"Nigerian", "Nijeryal\xfd"}, {"Nigerians", NULL},
         {"Omani Oman Nigerian-born", NULL}, {"Oman", NULL}, {"Born 1 (Age: 24). Oman (3 caps)", "Born 1 (Age: 24). Ummanl\x90 (3 caps)"},
-        {"Born (Age: 24). Fiji.", "Born (Age: 24). Fijili."}, {"Born (A: 2). Jordan", "Born (A: 2). \xdcrd\xfcnl\xfc"}, {"From Fiji", NULL}, {"No adjective", NULL}};
+        {"Born (Age: 24). Fiji.", "Born (Age: 24). Fijili."}, {"Born (A: 2). Jordan", "Born (A: 2). \xdcrd\xfcnl\xfc"}, {"From Fiji", NULL}, {"Born (Age: 24). American Samoan (3 caps)", "Born (Age: 24). Amerikan Samoal\x90 (3 caps)"},
+        {"Born (Age: 24). Central African Republic.", "Born (Age: 24). Orta Afrikal\x90."}, {"Central African Republic", NULL}, {"No adjective", NULL}};
     for (size_t i = 0; i < sizeof demonyms / sizeof *demonyms; i++) {
         char text[100];
         snprintf(text, sizeof text, "%s", demonyms[i].in);

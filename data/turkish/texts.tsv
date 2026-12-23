@@ -353,7 +353,7 @@ Card icons	Kart simgeleri	0	bosman:1065
 Cayman	Caymanlı	4	todo:74
 Cayman Islands	Cayman Adaları	0	todo:73
 Central African Rep.	Orta Afrika Cum.	0	todo:76
-Central African Republic	Orta Afrika Cumhuriyeti	4	todo:75
+Central African Republic	Orta Afrika Cumhuriyeti	20	todo:75
 Central Cup	Merkez Kupası	0	todo:754
 Central Lower	Merkez Alt Lig	0	todo:478
 Central State C'ship	Merkez Eyalet Şamp.	0	todo:474
@@ -393,7 +393,7 @@ Chinese First Division A	Çin 1. Lig A	0	todo:642
 Chinese First Division B	Çin 1. Lig B	0	todo:649
 Chinese Lower Division	Çin Alt Ligi	0	todo:645
 Chinese Second Division	Çin 2. Lig	0	todo:644
-Chinese Taipei	Çin Taipei	4	todo:83
+Chinese Taipei	Çin Taipei	20	todo:83
 Choose	Seç	0	gap:2
 Choose Season	Sezon Seç	0	bosman:866
 Choose Season: %d/%02d\n%s	Sezon Seç: %d/%02d\n%s	0	ig:206
@@ -581,7 +581,7 @@ Djibouti	Cibuti	12	todo:101
 Djiboutian	Cibutili	4	todo:102
 Dominica	Dominika	0	todo:103
 Dominican	Dominikalı	4	todo:104
-Dominican Republic	Dominik Cumhuriyeti	4	todo:105
+Dominican Republic	Dominik Cumhuriyeti	20	todo:105
 Download	İndir	0	ig:563
 Download only	Yalnızca indir	0	ig:568
 Download to get the new version from the release page.	Yeni sürümü yayın sayfasından almak için İndir düğmesini kullanın.	0	ig:575

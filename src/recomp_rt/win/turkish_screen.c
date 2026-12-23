@@ -287,13 +287,40 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             out[at++] = *p++;
             continue;
         }
-        const char *piece = p;
-        size_t length = n;
-        if (n < sizeof word) {
+        /* The longest run of words ("American Samoan", "Antigua & Barbudan") that is a row of the table. */
+        const struct TurkishScreen *e = NULL;
+        size_t used = n;
+        for (size_t end = n;;) {
+            size_t more = end;
+            while (p[more] == ' ' || p[more] == '&') more++;
+            size_t w = 0;
+            while ((p[more + w] >= 'A' && p[more + w] <= 'Z') || (p[more + w] >= 'a' && p[more + w] <= 'z') || p[more + w] == '-') w++;
+            if (!w || more == end || more + w >= sizeof word) break;
+            end = more + w;
+            if (end >= sizeof word) break;
+            memcpy(word, p, end);
+            word[end] = 0;
+            const struct TurkishScreen *m = exact_of(t, word);
+            if (m && (m->ambiguous & 28)) { e = m; used = end; }
+        }
+        if (!e && n < sizeof word) {
             memcpy(word, p, n);
             word[n] = 0;
-            const struct TurkishScreen *e = exact_of(t, word);
-            if (e && (e->ambiguous & 8)) {      /* a nation name as adjective: only after the age, "(Yas: 24). Pakistan" */
+            e = exact_of(t, word);
+        }
+        const char *piece = p;
+        size_t length = used;
+        if (e) {
+            memcpy(word, p, used);
+            word[used] = 0;
+            if (e && (e->ambiguous & 16)) {     /* a place name with an adjective of its own, after the age */
+                static const struct { const char *english, *form; } places[] = {
+                    {"Central African Republic", "Orta Afrikal\x90"}, {"Chinese Taipei", "Tayvanl\x90"},
+                    {"Dominican Republic", "Dominikli"}};
+                if (p - text >= 3 && !strncmp(p - 3, "). ", 3))
+                    for (size_t i = 0; i < sizeof places / sizeof *places; i++)
+                        if (!strcmp(places[i].english, word)) { piece = places[i].form; length = strlen(piece); changed = 1; }
+            } else if (e && (e->ambiguous & 8)) {      /* a nation name as adjective: only after the age, "(Yas: 24). Pakistan" */
                 static char suffixed[96];
                 size_t k = strlen(e->turkish);
                 int vowel = 0;
@@ -314,7 +341,7 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
         if (at + length >= sizeof out) return 0;
         memcpy(out + at, piece, length);
         at += length;
-        p += n;
+        p += used;
     }
     out[at] = 0;
     if (!changed || at >= room) return 0;
