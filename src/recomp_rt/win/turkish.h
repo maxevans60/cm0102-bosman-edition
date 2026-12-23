@@ -43,6 +43,8 @@ uint32_t turkish_person_record(uint32_t staff);
 int turkish_screen_shown(void);
 /* GK, SW, D, DM, M, AM, F, L, C or R as the Turkish game writes it (the same word in an English game). */
 const char *turkish_position(const char *english);
+const char *turkish_word(const char *english);          /* a word of the screen table in a Turkish game, else as it is */
+const char *turkish_bench_format(void);                 /* "SB%d", in a Turkish game "Y%d" */
 void turkish_probe_plain(int on);                       /* the width dump measures the English text with no screen table */
 int turkish_person_text(uint32_t text);
 /* The Turkish of a text for a message box of the host (UTF-8), else the text itself (turkish.c). */

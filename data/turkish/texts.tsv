@@ -94,8 +94,8 @@ Adds keys for Back, for closing a popup, for full screen and N for the next unre
 Adeccoligaen	Norveç 1. Ligi	0	menu:9
 Aer	Hav	0	ig:415
 Aerial	Hava Topu	0	ig:414
-Afghan	Afgan	0	todo:2
-Afghanistan	Afganistan	0	todo:1
+Afghan	Afgan	4	todo:2
+Afghanistan	Afganistan	12	todo:1
 Africa Cup of Nations	Afrika Uluslar Kupası	0	menu:11
 African	Afrika	0	todo:989
 African CAF Cup	Afrika CAF Kupası	0	todo:653
@@ -111,9 +111,9 @@ Age to	Yaş (en çok)	0	bosman:1168
 Aggression	Agresiflik	0	gap:r16
 Agility	Çeviklik	0	gap:r17
 Albania	Arnavutluk	0	todo:3
-Albanian	Arnavut	0	todo:4
+Albanian	Arnavut	4	todo:4
 Algeria	Cezayir	0	todo:5
-Algerian	Cezayirli	0	todo:6
+Algerian	Cezayirli	4	todo:6
 All attributes	Tüm özellikler	0	ig:456
 All jobs in %.80s	Tüm görevler: %.80s	0	ig:500
 All open jobs	Tüm açık görevler	0	ig:498
@@ -121,23 +121,23 @@ All sound	Tüm sesler	0	bosman:1005
 All-Star Cup	Yıldızlar Kupası	0	todo:694
 Amateur League	Amatör Lig	0	todo:698
 Ambition	Hırs	0	ig:443
-American	Amerikalı	0	todo:354
+American	Amerikalı	4	todo:354
 American A-League	ABD A Ligi	0	todo:423
 American MLS All-Stars	ABD MLS Yıldızları	0	todo:498
 American Major League	ABD MLS	0	todo:421
 American Samoa	Amerikan Samoası	0	todo:7
-American Samoan	Amerikan Samoalı	0	todo:8
+American Samoan	Amerikan Samoalı	4	todo:8
 An old on means bosman.	Eski "on" değeri "bosman" anlamına gelir.	0	bosman:1108
 An old on means page.	Eski "on" değeri "page" anlamına gelir.	0	bosman:1109
 An older new player with a potential of 120 or more goes to a random nation of reputation 7,500 or more. The nation of the retired player no longer decides.	120 veya üzeri potansiyele sahip yaşlı bir yeni oyuncu, itibarı 7.500 veya üzeri olan rastgele bir ülkeye gider. Emekli olan oyuncunun ülkesi artık belirleyici olmaz.	0	bosman:930
-Andorran	Andorralı	0	todo:10
-Angolan	Angolalı	0	todo:12
-Anguillan	Anguillalı	0	todo:14
+Andorran	Andorralı	4	todo:10
+Angolan	Angolalı	4	todo:12
+Anguillan	Anguillalı	4	todo:14
 Another program on this computer uses port 6667, which network games need. It may be a 	Bu bilgisayardaki başka bir program, ağ oyunlarının kullandığı 6667 numaralı bağlantı noktasını kullanıyor. Bu, 	0	ig:357
 Another program on this computer uses port 6667, which network games need. It may be a second copy of the game. Close it and try again.	Bu bilgisayardaki başka bir program, ağ oyunlarının ihtiyaç duyduğu 6667 numaralı bağlantı noktasını kullanıyor. Bu, oyunun ikinci bir kopyası olabilir. Programı kapatıp tekrar deneyin.	0	bosman:1145
 Anticipation	Önsezi	0	gap:r18
 Antigua & Barbuda	Antigua ve Barbuda	0	todo:15
-Antigua & Barbudan	Antigua ve Barbudalı	0	todo:16
+Antigua & Barbudan	Antigualı	4	todo:16
 Any	Tümü	0	bosman:1171
 Any club finances	Her kulübün maliyesi	0	bosman:1043
 Applies at the next start	Bir sonraki açılışta geçerli olur	0	bosman:371
@@ -164,10 +164,10 @@ Argentine Metropolitan Zone	Arjantin Metropol Bölgesi	0	todo:491
 Argentine Premier Division	Arjantin 1. Lig	0	todo:460
 Argentine Second Division	Arjantin 2. Lig	0	todo:461
 Argentine Third Division	Arjantin 3. Lig	0	todo:496
-Argentinian	Arjantinli	0	todo:17
+Argentinian	Arjantinli	4	todo:17
 Armenia	Ermenistan	1	todo:18
-Armenian	Ermeni	0	todo:19
-Aruban	Arubalı	0	todo:21
+Armenian	Ermeni	4	todo:19
+Aruban	Arubalı	4	todo:21
 Asian	Asya	0	todo:991
 Asian Club Championship	Asya Kulüpler Şampiyonası	0	todo:527
 Asian Cup	Asya Kupası	0	todo:979
@@ -197,10 +197,10 @@ Attributes above 20	20'yi aşan özellikler	0	bosman:945
 Aug	Ağu	0	ig:397
 Australia	Avustralya	0	nat:2
 Australia Cup	Avustralya Kupası	0	ig:636
-Australian	Avustralyalı	0	todo:22
+Australian	Avustralyalı	4	todo:22
 Australian National Soccer League	Avustralya Ulusal Futbol Ligi	0	todo:584
 Austria	Avusturya	0	nat:3
-Austrian	Avusturyalı	0	todo:23
+Austrian	Avusturyalı	4	todo:23
 Austrian FA Cup	Avusturya Kupası	0	todo:717
 Austrian First Division	Avusturya 1. Lig	0	todo:714
 Austrian Lower Division	Avusturya Alt Ligi	0	todo:716
@@ -209,24 +209,24 @@ Austrian Super Cup	Avusturya Süper Kupası	0	todo:715
 Autumn 2013	Sonbahar 2013	0	ig:236
 Average rating	Not ortalaması	0	ig:511
 Awards	Ödüller	0	menu:278
-Azerbaijan	Azerbaycan	0	todo:24
+Azerbaijan	Azerbaycan	12	todo:24
 Back	Geri	0	ig:323
-Bahaman	Bahamalı	0	todo:27
+Bahaman	Bahamalı	4	todo:27
 Bahamas	Bahamalar	0	todo:26
 Bahia Lower	Bahia Alt Lig	0	todo:732
 Bahia State C'ship	Bahia Eyalet Şamp.	0	todo:730
 Bahrain	Bahreyn	0	todo:28
-Bahraini	Bahreynli	0	todo:29
+Bahraini	Bahreynli	4	todo:29
 Balance	Denge	0	gap:r19
 Bangalore Lower Division	Bangalore Alt Ligi	0	todo:923
 Bangalore Super Division	Bangalore Süper Ligi	0	todo:902
 Bangladesh	Bangladeş	0	todo:30
-Bangladeshi	Bangladeşli	0	todo:31
-Barbadian	Barbadoslu	0	todo:33
+Bangladeshi	Bangladeşli	4	todo:31
+Barbadian	Barbadoslu	4	todo:33
 Basque	Bask	0	todo:268
 Belarus	Beyaz Rusya	0	todo:34
-Belarusian	Beyaz Rus	0	todo:35
-Belgian	Belçikalı	0	todo:36
+Belarusian	Beyaz Rus	4	todo:35
+Belgian	Belçikalı	4	todo:36
 Belgian Cup	Belçika Kupası	0	todo:820
 Belgian Division 1	Belçika Nationale 1	0	menu:14
 Belgian First Amateur Division	Belçika 1. Amatör Ligi	0	menu:15
@@ -246,9 +246,9 @@ Belgian Third Division	Belçika 3. Lig	0	todo:523
 Belgian Third Division A	Belçika 3. Lig A	0	todo:386
 Belgian Third Division B	Belçika 3. Lig B	0	todo:388
 Belgium	Belçika	0	nat:4
-Belizean	Belizeli	0	todo:38
-Beninian	Beninli	0	todo:40
-Bermudan	Bermudalı	0	todo:42
+Belizean	Belizeli	4	todo:38
+Beninian	Beninli	4	todo:40
+Bermudan	Bermudalı	4	todo:42
 Beside the best three	Kadro listesinde en iyi üç	0	ig3:3
 Beside the best three of a squad list	Kadro listesinde en iyi üç oyuncunun yanında	0	ig2:3
 Beside the best three\nof a squad list	Kadro listesinin en iyi\nüç oyuncusunun yanında	0	ig:139
@@ -258,12 +258,12 @@ Best XI counts injured\nplayers as fit	En İyi 11 sakat oyuncuları\nhazır saya
 Best XI leaves out	En İyi 11'e oynayamayan	0	ig4:5
 Best XI leaves out\nplayers who cannot play	En İyi 11'e oynayamayan\noyuncular girmez	0	ig:150
 Best XI names	En İyi 11 adları	0	ig3:10
-Bhutan	Butan	0	todo:43
-Bhutani	Butanlı	0	todo:44
+Bhutan	Butan	12	todo:43
+Bhutani	Butanlı	4	todo:44
 Big Matches	Büyük Maçlar	0	ig:445
 Blaxnit Cup	Blaxnit Kupası	0	todo:800
 Bolivia	Bolivya	0	todo:45
-Bolivian	Bolivyalı	0	todo:46
+Bolivian	Bolivyalı	4	todo:46
 Born	Doğum	1	gap:1
 Bosman %s Version	Bosman %s Sürümü	0	ig2:13
 Bosman Edition %s is out	Bosman Edition %s sürümü çıktı	0	bosman:1184
@@ -274,12 +274,12 @@ Bosman Edition update	Bosman Edition güncellemesi	0	ig:566
 Bosman colours attribute numbers in four bands, red, amber, light green and bright green. Classic goes from dark red for 20 to grey for 1. Off gives no colours.	Bosman, özellik değerlerini kırmızı, turuncu, açık yeşil ve parlak yeşil olmak üzere dört renk grubunda gösterir. Klasik, 20 için koyu kırmızıdan 1 için griye kadar uzanır. Kapalı seçeneği renk vermez.	0	bosman:1010
 Bosnia	Bosna	0	todo:48
 Bosnia-Herzegovina	Bosna-Hersek	0	todo:47
-Bosnian	Bosnalı	0	todo:49
+Bosnian	Bosnalı	4	todo:49
 Botswana	Botsvana	0	todo:50
-Botswanan	Botsvanalı	0	todo:51
+Botswanan	Botsvanalı	4	todo:51
 Bravery	Cesaret	0	gap:r20
 Brazil	Brezilya	1	nat:5
-Brazilian	Brezilyalı	0	todo:52
+Brazilian	Brezilyalı	4	todo:52
 Brazilian Bahia Lower Division	Brezilya Bahia Alt Ligi	0	todo:731
 Brazilian Bahia State Championship	Brezilya Bahia Eyalet Şampiyonası	0	todo:729
 Brazilian Central Lower Division	Brezilya Merkez Alt Ligi	0	todo:477
@@ -315,9 +315,9 @@ British Virgin Is.	Britanya Virjin Adaları	0	todo:54
 British Virgin Islands	Britanya Virjin Adaları	0	todo:53
 Brunei Darussalam	Brunei Darüsselam	0	todo:55
 Bulgaria	Bulgaristan	0	todo:57
-Bulgarian	Bulgar	0	todo:58
-Burman	Myanmarlı	1	todo:235
-Burundian	Burundili	0	todo:61
+Bulgarian	Bulgar	4	todo:58
+Burman	Myanmarlı	5	todo:235
+Burundian	Burundili	4	todo:61
 By position and side	Mevkiye ve kanada göre	0	ig4:7
 C.I.S.	BDT	0	nat:6
 CAF Cup	CAF Kupası	0	todo:654
@@ -333,9 +333,9 @@ CONMEBOL Cup	CONMEBOL Kupası	0	todo:455
 Calcutta Lower Division	Kalküta Alt Ligi	0	todo:921
 Calcutta Super Division	Kalküta Süper Ligi	0	todo:895
 Cambodia	Kamboçya	0	todo:64
-Cambodian	Kamboçyalı	0	todo:65
+Cambodian	Kamboçyalı	4	todo:65
 Cameroon	Kamerun	0	todo:66
-Cameroonian	Kamerunlu	0	todo:67
+Cameroonian	Kamerunlu	4	todo:67
 Campeonato Brasileiro Série A	Brezilya Serie A	0	menu:27
 Campeonato Brasileiro Série B	Brezilya Serie B	0	menu:28
 Campeonato Brasileiro Série C	Brezilya Serie C	0	menu:29
@@ -343,22 +343,22 @@ Campeonato Gaúcho	Campeonato Gaucho	0	menu:33
 Campeonato Mineiro Módulo I	Campeonato Mineiro Modulo I	0	menu:36
 Campeonato Paulista Série A1	Campeonato Paulista Serie A1	0	menu:40
 Canada	Kanada	0	todo:68
-Canadian	Kanadalı	0	todo:69
+Canadian	Kanadalı	4	todo:69
 Cancel	İptal	0	ig:385
 Cape Verde	Yeşil Burun	0	todo:71
 Cape Verde Islands	Yeşil Burun Adaları	0	todo:70
-Cape Verdean	Yeşil Burunlu	0	todo:72
+Cape Verdean	Yeşil Burunlu	4	todo:72
 Captain: %s does not play. The captain does not change.	Kaptan: %s oynamıyor. Kaptan değişmiyor.	0	ig:467
 Card icons	Kart simgeleri	0	bosman:1065
-Cayman	Caymanlı	0	todo:74
+Cayman	Caymanlı	4	todo:74
 Cayman Islands	Cayman Adaları	0	todo:73
 Central African Rep.	Orta Afrika Cum.	0	todo:76
-Central African Republic	Orta Afrika Cumhuriyeti	0	todo:75
+Central African Republic	Orta Afrika Cumhuriyeti	20	todo:75
 Central Cup	Merkez Kupası	0	todo:754
 Central Lower	Merkez Alt Lig	0	todo:478
 Central State C'ship	Merkez Eyalet Şamp.	0	todo:474
 Chad	Çad	1	todo:77
-Chadian	Çadlı	0	todo:78
+Chadian	Çadlı	4	todo:78
 Challenge Cup	Challenge Kupası	0	todo:515
 Challenger Pro League	Belçika 2. Ligi	0	menu:43
 Championnat National	Fransa Ulusal	0	menu:44
@@ -383,17 +383,17 @@ Checking the download	İndirme denetleniyor	0	ig:572
 Checks the lobby and the relay	Lobiyi ve aktarma sunucusunu sınar	0	ig:162
 Chennai League	Chennai Ligi	0	todo:935
 Chile	Şili	0	todo:79
-Chilean	Şilili	0	todo:80
+Chilean	Şilili	4	todo:80
 China	Çin	1	nat:7
 China PR	Çin	0	todo:81
-Chinese	Çinli	0	todo:82
+Chinese	Çinli	4	todo:82
 Chinese FA Cup	Çin Kupası	0	todo:663
 Chinese FA Super Cup	Çin Süper Kupası	0	todo:665
 Chinese First Division A	Çin 1. Lig A	0	todo:642
 Chinese First Division B	Çin 1. Lig B	0	todo:649
 Chinese Lower Division	Çin Alt Ligi	0	todo:645
 Chinese Second Division	Çin 2. Lig	0	todo:644
-Chinese Taipei	Çin Taipei	0	todo:83
+Chinese Taipei	Çin Taipei	20	todo:83
 Choose	Seç	0	gap:2
 Choose Season	Sezon Seç	0	bosman:866
 Choose Season: %d/%02d\n%s	Sezon Seç: %d/%02d\n%s	0	ig:206
@@ -415,7 +415,7 @@ Club World Championship	Kulüpler Dünya Şampiyonası	0	menu:46
 Clubs get season ticket money in the first season, week by week as in later seasons. In the original the money of the first season does not come.	Kulüpler ilk sezonda kombine bilet gelirini, sonraki sezonlarda olduğu gibi hafta hafta alır. Orijinal oyunda ilk sezonun bu geliri gelmez.	0	bosman:967
 Clubs with B teams load 50 players	B takımı olan kulüplere 50 oyuncu yüklenir	0	bosman:935
 Colombia	Kolombiya	0	todo:84
-Colombian	Kolombiyalı	0	todo:85
+Colombian	Kolombiyalı	4	todo:85
 Colours condition percentages and morale words red, amber or green.	Kondisyon yüzdelerini ve moral ifadelerini kırmızı, turuncu veya yeşil renkte gösterir.	0	bosman:1020
 Colours the match ratings of the match screens: red below 5, amber for 5 and 6, light green for 7, bright green from 8.	Maç ekranlarındaki maç notlarını renklendirir: 5'in altı kırmızı, 5 ve 6 turuncu, 7 açık yeşil, 8 ve üzeri parlak yeşil.	0	bosman:1060
 Colours the position of each club in league tables by its European, promotion, play-off or relegation place, with a line under each European group. Overall view only.	Puan durumunda her kulübün sırasını Avrupa, üst lige çıkma, play-off ya da küme düşme yerine göre renklendirir ve her Avrupa grubunun altına bir çizgi çeker. Yalnızca Genel görünümde.	0	bosman:1081
@@ -440,7 +440,7 @@ Conference	Konferans Ligi	0	todo:504
 Conference Cup	Konferans Kupası	0	todo:508
 Conference League	Konferans Ligi	0	ig:599
 Congo	Kongo	1	todo:87
-Congolese	Kongolu	0	todo:88
+Congolese	Kongolu	4	todo:88
 Connacht Senior League	Connacht Büyükler Ligi	0	todo:549
 Connection test	Bağlantı testi	0	bosman:385
 Consistency	İstikrar	0	ig:440
@@ -467,7 +467,7 @@ Copy a database folder into Databases in the save folder, then open this screen 
 Copy link	Bağlantıyı Kopyala	0	bosman:388
 Corners	Korner	0	ig:453
 Costa Rica	Kosta Rika	0	todo:91
-Costa Rican	Kosta Rikalı	0	todo:92
+Costa Rican	Kosta Rikalı	4	todo:92
 Could not make a folder for %s in the save folder.	Kayıt klasöründe %s için klasör oluşturulamadı.	0	ig:273
 Could not move the unpacked season database %s into the Databases folder.	Açılan sezon veritabanı %s, Databases klasörüne taşınamadı.	0	ig:274
 Could not read %s: %s.	%s okunamadı: %s.	0	ig:264
@@ -481,7 +481,7 @@ Coupe de la Ligue ties are now settled by penalties after 90 minutes. Only the f
 Creativity	Yaratıcılık	0	gap:r21
 Creativity and marking fixes	Yaratıcılık ve markaj düzeltmeleri	0	bosman:957
 Croatia	Hırvatistan	0	nat:8
-Croatian	Hırvat	0	todo:93
+Croatian	Hırvat	4	todo:93
 Croatian Cup	Hırvatistan Kupası	0	todo:567
 Croatian First Division	Hırvatistan 1. Lig	0	todo:564
 Croatian Football Cup	Hırvatistan Kupası	0	menu:61
@@ -502,7 +502,7 @@ Croatian Third Division W	Hırvatistan 3. Lig Batı	0	todo:581
 Croatian Third Division West	Hırvatistan 3. Lig Batı	0	todo:580
 Crossing	Orta Yapma	0	gap:r22
 Cuba	Küba	1	todo:94
-Cuban	Kübalı	0	todo:95
+Cuban	Kübalı	4	todo:95
 Cup Winners Cup	Kupa Galipleri Kupası	0	todo:815
 Cup Winners' Cup	Kupa Galipleri Kupası	0	todo:459
 Current and potential	Mevcut ve potansiyel	0	ig3:14
@@ -515,7 +515,7 @@ Custom database	Özel veritabanı	0	bosman:867
 Cymru Premier	Galler Premier Ligi	0	menu:62
 Cypriot	Kıbrıslı	0	todo:97
 Cyprus	Kıbrıs	0	todo:96
-Czech	Çek	1	todo:98
+Czech	Çek	5	todo:98
 Czech FA Cup	Çekya Kupası	0	todo:672
 Czech First Division	Çekya 1. Lig	0	todo:657
 Czech Fourth Division A	Çekya 4. Lig A	0	todo:677
@@ -531,7 +531,10 @@ Czech Third Division MSFL	Çekya 3. Lig MSFL	0	todo:675
 Czechoslovakia	Çekoslovakya	0	todo:99
 DFB-Pokal	Almanya Kupası	0	menu:64
 DM	DOS	0	lead:DM
-Danish	Danimarkalı	0	todo:100
+DMC	DOSM	0	lead:DMC
+DML	DOSSl	0	lead:DML
+DMR	DOSSğ	0	lead:DMR
+Danish	Danimarkalı	4	todo:100
 Danish 1st Division	Danimarka 1. Ligi	0	menu:66
 Danish 2nd Division	Danimarka 2. Ligi	0	menu:67
 Danish 2nd Divisions	Danimarka 2. Ligi	0	menu:68
@@ -574,11 +577,11 @@ Division 1	1. Lig	0	menu:70
 Division 2	2. Lig	0	menu:71
 Division A	A Ligi	0	todo:719
 Division B	B Ligi	0	todo:721
-Djibouti	Cibuti	0	todo:101
-Djiboutian	Cibutili	0	todo:102
+Djibouti	Cibuti	12	todo:101
+Djiboutian	Cibutili	4	todo:102
 Dominica	Dominika	0	todo:103
-Dominican	Dominikalı	0	todo:104
-Dominican Republic	Dominik Cumhuriyeti	0	todo:105
+Dominican	Dominikalı	4	todo:104
+Dominican Republic	Dominik Cumhuriyeti	20	todo:105
 Download	İndir	0	ig:563
 Download only	Yalnızca indir	0	ig:568
 Download to get the new version from the release page.	Yeni sürümü yayın sayfasından almak için İndir düğmesini kullanın.	0	ig:575
@@ -589,7 +592,7 @@ Druga HNL	Hırvatistan 2. Ligi	0	menu:72
 Druga HNL North	Hırvatistan 2. Ligi Kuzey	0	menu:73
 Druga HNL South	Hırvatistan 2. Ligi Güney	0	menu:74
 Dublin City Cup	Dublin Şehir Kupası	0	todo:792
-Dutch	Hollandalı	0	todo:154
+Dutch	Hollandalı	4	todo:154
 Dutch Cup	Hollanda Kupası	0	todo:826
 Dutch First Division	Hollanda 1. Lig	0	todo:416
 Dutch Premier Division	Hollanda Eredivisie	0	todo:415
@@ -604,11 +607,11 @@ Earlier players	Önceki oyuncular	0	ig:426
 Easier jobs abroad	Yurt dışında daha kolay iş	0	bosman:949
 East Germany	Doğu Almanya	0	todo:106
 Ecuador	Ekvador	0	todo:108
-Ecuadoran	Ekvadorlu	0	todo:109
+Ecuadoran	Ekvadorlu	4	todo:109
 Edited save: changed by Bosman Editor %s, %u time%s\n	Düzenlenmiş kayıt: Bosman Editor %s tarafından %u kez değiştirildi\n	0	ig:598
 Edited save: changed by Bosman Editor (its edited part is damaged)\n	Düzenlenmiş kayıt: Bosman Editor ile değiştirildi (düzenlenen kısmı bozuk)\n	0	ig:597
 Egypt	Mısır	0	todo:110
-Egyptian	Mısırlı	0	todo:111
+Egyptian	Mısırlı	4	todo:111
 Ekstraklasa	Polonya Ekstraklasa	0	menu:81
 Eliteserien	Norveç Eliteserien	0	menu:82
 Emperor's Cup	İmparator Kupası	0	todo:469
@@ -617,7 +620,7 @@ Empty place	Boş yer	0	ig:488
 Empty: no password	Boş: şifre yok	0	bosman:389
 England	İngiltere	1	nat:11
 England, Ireland and Italy allow at least this number of loans for each club, from 2 to 9. The English message names the new number.	İngiltere, İrlanda ve İtalya her kulübe en az bu sayıda kiralık oyuncu hakkı verir, 2 ile 9 arası. İngiltere mesajı yeni sayıyı bildirir.	0	bosman:912
-English	İngiliz	1	todo:114
+English	İngiliz	5	todo:114
 English Charity Shield	İngiltere Süper Kupası	0	todo:844
 English Conference	İngiltere Konferans Ligi	0	todo:503
 English Conference Cup	İngiltere Konferans Kupası	0	todo:507
@@ -633,13 +636,13 @@ English Southern League Premier Division	İngiltere Güney Premier Ligi	0	todo:8
 English Third Division	İngiltere 3. Lig	0	todo:397
 English Vans Trophy	İngiltere Vans Kupası	0	todo:845
 Equatorial Guinea	Ekvator Ginesi	0	todo:115
-Equatorial Guinean	Ekvator Gineli	0	todo:116
+Equatorial Guinean	Ekvator Gineli	4	todo:116
 Eritrea	Eritre	0	todo:117
-Eritrean	Eritreli	0	todo:118
+Eritrean	Eritreli	4	todo:118
 Estonia	Estonya	0	todo:119
-Estonian	Estonyalı	0	todo:120
+Estonian	Estonyalı	4	todo:120
 Ethiopia	Etiyopya	0	todo:121
-Ethiopian	Etiyopyalı	0	todo:122
+Ethiopian	Etiyopyalı	4	todo:122
 Ettan	İsveç Ettan	0	menu:84
 Euro Ch'ship Quals	EURO Elemeleri	0	todo:974
 Europe	Avrupa	0	todo:993
@@ -694,13 +697,13 @@ February 2011 ODB	Şubat 2011 ODB	0	ig:229
 Federation Cup	Federasyon Kupası	0	todo:899
 Fewer rejected offers	Daha az reddedilen teklif	0	bosman:890
 Fewer: no player retires before 34, or 37 for goalkeepers. None: no player retires, so almost no new players come through. Retirements by injury stay.	Daha az: hiçbir oyuncu 34 yaşından önce emekli olmaz, kaleciler 37 yaşından önce. Hiç: hiçbir oyuncu emekli olmaz, bu yüzden neredeyse hiç yeni oyuncu gelmez. Sakatlık nedeniyle emeklilikler sürer.	0	bosman:926
-Fijian	Fijili	0	todo:127
+Fijian	Fijili	4	todo:127
 Filipino	Filipinli	0	todo:273
 Fill small computer squads	Küçük bilgisayar kadrolarını doldur	0	bosman:947
 Find	Bul	0	gap:s5
 Finishing	Bitiricilik	0	gap:r26
 Finland	Finlandiya	0	nat:13
-Finnish	Fin	0	todo:128
+Finnish	Fin	4	todo:128
 Finnish Cup	Finlandiya Kupası	0	todo:531
 Finnish First Division	Finlandiya 1. Lig	0	todo:538
 Finnish First Division North	Finlandiya 1. Lig Kuzey	0	todo:533
@@ -747,7 +750,7 @@ Fourth Division C	4. Lig C	0	todo:682
 Fourth Division D	4. Lig D	0	todo:684
 Fourth Division E	4. Lig E	0	todo:686
 France	Fransa	1	nat:14
-French	Fransız	1	todo:129
+French	Fransız	5	todo:129
 French CFA	Fransa CFA	0	todo:403
 French Champions Trophy	Fransa Süper Kupası	0	todo:509
 French Cup	Fransa Kupası	0	todo:823
@@ -761,9 +764,9 @@ From the next game day	Sonraki oyun gününden itibaren	0	bosman:375
 Full	Tam ekran	0	bosman:1114
 Full player search	Tam oyuncu arama	0	bosman:1028
 Future transfers further ahead	Daha ileri tarihli transferler	0	bosman:898
-Gabonese	Gabonlu	0	todo:131
+Gabonese	Gabonlu	4	todo:131
 Gambia	Gambiya	0	todo:133
-Gambian	Gambiyalı	0	todo:134
+Gambian	Gambiyalı	4	todo:134
 Game	Oyun	1	bosman:413
 Game Password	Oyun Şifresi	0	ig:382
 Game Settings	Oyun Ayarları	0	gap:r5
@@ -773,8 +776,8 @@ Game only	Yalnız oyun	0	bosman:408
 Game password	Oyun şifresi	0	bosman:1035
 Games on your own network still work.	Kendi ağınızdaki oyunlar çalışmaya devam ediyor.	0	bosman:1124
 Georgia	Gürcistan	0	todo:135
-Georgian	Gürcü	0	todo:136
-German	Alman	1	todo:137
+Georgian	Gürcü	4	todo:136
+German	Alman	5	todo:137
 German Cup	Almanya Kupası	0	todo:825
 German First Division	Almanya Bundesliga	0	todo:406
 German League Cup	Almanya Lig Kupası	0	todo:500
@@ -786,7 +789,7 @@ German Second Division	Almanya 2. Bundesliga	0	todo:407
 German Super Cup	Almanya Süper Kupası	0	ig:615
 Germany	Almanya	0	nat:15
 Ghana	Gana	0	todo:138
-Ghanaian	Ganalı	0	todo:139
+Ghanaian	Ganalı	4	todo:139
 Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.	İnsan teknik direktörlere özelliklerini gösteren bir Profil sekmesi, kulüp başkanlarına da görüşlerini gösteren bir profil ekler.	0	bosman:1083
 Goal difference	Averaj	0	bosman:1069
 Goalkeeper statistics	Kaleci istatistikleri	0	ig3:11
@@ -807,7 +810,7 @@ Greek Lower Division	Yunanistan Alt Ligi	0	todo:573
 Greek National A Division	Yunanistan Ulusal A Ligi	0	todo:569
 Greek National B Division	Yunanistan Ulusal B Ligi	0	todo:571
 Greek Super Cup	Yunanistan Süper Kupası	0	todo:641
-Grenadan	Grenadalı	0	todo:142
+Grenadan	Grenadalı	4	todo:142
 Grey: this game, fixed. Buttons: your next new game.	Gri: bu oyun, sabit. Düğmeler: bir sonraki yeni oyununuz.	0	bosman:402
 Grey: this game. Buttons: your next new game. Repair, Turn on: this game.	Gri: bu oyun. Düğmeler: bir sonraki yeni oyununuz. Onar, Aç: bu oyun.	0	bosman:399
 Grey: this game. Buttons: your next new game. Repair: this game.	Gri: bu oyun. Düğmeler: sonraki yeni oyununuz. Onar: bu oyun.	0	bosman:400
@@ -816,17 +819,17 @@ Group: A	Grup: A	0	bosman:1175
 Group: All	Grup: Tümü	0	bosman:1174
 Group: B	Grup: B	0	bosman:1176
 Group: C	Grup: C	0	bosman:1177
-Guaman	Guamlı	0	todo:144
-Guatemalan	Guatemalalı	0	todo:146
+Guaman	Guamlı	4	todo:144
+Guatemalan	Guatemalalı	4	todo:146
 Guinea	Gine	1	todo:147
 Guinea-Bissau	Gine-Bissau	0	todo:149
-Guinean	Gineli	0	todo:148
+Guinean	Gineli	4	todo:148
 Gulf Club Champions Cup	Körfez Şampiyon Kulüpler Kupası	0	todo:875
 Guwahati Lower Division	Guwahati Alt Ligi	0	todo:929
 Guwahati Super Division	Guwahati Süper Ligi	0	todo:918
-Guyanese	Guyanalı	0	todo:151
+Guyanese	Guyanalı	4	todo:151
 HNL	Hırvatistan 1. Ligi	0	menu:109
-Haitian	Haitili	0	todo:153
+Haitian	Haitili	4	todo:153
 Half signing-on fees	Yarım imza parası	0	bosman:894
 Hall Of Fame	Onur Listesi	0	gap:r14
 Han	Tut	1	ig:421
@@ -852,7 +855,7 @@ Holiday: sell only listed players	Tatil: yalnızca listedeki oyuncuları sat	0	b
 Holiday: stop for a national squad	Tatil: milli kadro için dur	0	bosman:976
 Holland	Hollanda	1	nat:17
 Home-grown players	Yerel yetişmiş oyuncular	0	bosman:831
-Honduran	Honduraslı	0	todo:156
+Honduran	Honduraslı	4	todo:156
 Hong Kong FA Cup	Hong Kong FA Kupası	0	todo:884
 Hong Kong First Division	Hong Kong 1. Lig	0	todo:882
 Hong Kong Junior Challenge Shield	Hong Kong Gençler Kalkanı	0	todo:890
@@ -866,20 +869,20 @@ Host countries	Ev Sahibi Ülkeler	0	menu:110
 Human managers and	İnsan teknik direktörler ve	0	ig4:16
 Human managers and\nchairmen: Profile tab	İnsan teknik direktörler ve\nbaşkanlar: Profil sekmesi	0	ig:148
 Human managers online	Çevrimiçi insan teknik direktörler	0	bosman:390
-Hungarian	Macar	0	todo:159
+Hungarian	Macar	4	todo:159
 Hungary	Macaristan	0	todo:158
 I liga	Polonya 1. Ligi	0	menu:111
 IFA Championship	Kuzey İrlanda Championship	0	menu:112
 IFA Premiership	Kuzey İrlanda Premiership	0	menu:114
 II liga	Polonya 2. Ligi	0	menu:115
 Iceland	İzlanda	0	todo:160
-Icelandic	İzlandalı	0	todo:161
+Icelandic	İzlandalı	4	todo:161
 Import old files	Eski dosyaları içe aktar	0	bosman:416
 In an offline game, Repair resets all Positioning to a new game's range, and with the manager style fix, computer managers' styles. Save a copy first. A new game never starts with it on.	Çevrimdışı oyunda Onar, tüm Pozisyon Alma değerlerini yeni oyun aralığına, teknik direktör stili düzeltmesiyle bilgisayar teknik direktörlerinin stillerini de döndürür. Önce yedek alın. Yeni oyunda kapalı başlar.	0	bosman:942
 In the Russian Cup the loser of the upper bracket final is now out, and the lower bracket final is one match.	Rusya Kupası'nda üst tablo finalini kaybeden kulüp artık eleniyor ve alt tablo finali tek maç oynanıyor.	0	bosman:711
 Included	Dahil	0	bosman:847
 India	Hindistan	0	todo:162
-Indian	Hintli	0	todo:163
+Indian	Hintli	4	todo:163
 Indian Bangalore Lower Division	Hindistan Bangalore Alt Ligi	0	todo:922
 Indian Bangalore Super Division	Hindistan Bangalore Süper Ligi	0	todo:901
 Indian Calcutta Lower Division	Hindistan Kalküta Alt Ligi	0	todo:920
@@ -899,7 +902,7 @@ Indian National Football League	Hindistan Ulusal Futbol Ligi	0	todo:892
 Indian Punjab State Soccer League	Hindistan Pencap Eyalet Ligi	0	todo:909
 Indian Super Cup	Hindistan Süper Kupası	0	todo:900
 Indonesia	Endonezya	0	todo:164
-Indonesian	Endonezyalı	0	todo:165
+Indonesian	Endonezyalı	4	todo:165
 Indonesian Premier Division	Endonezya Premier Ligi	0	todo:860
 Indonesian Premier Division East	Endonezya Premier Ligi Doğu	0	todo:862
 Indonesian Premier Division West	Endonezya Premier Ligi Batı	0	todo:864
@@ -917,12 +920,12 @@ Intercontinental Cup	Kıtalararası Kupa	0	todo:811
 Interior Zone	İç Bölge	0	todo:494
 International	Uluslararası	0	menu:279
 Invite link	Davet bağlantısı	0	bosman:386
-Iran	İran	1	todo:166
-Iranian	İranlı	0	todo:167
+Iran	İran	13	todo:166
+Iranian	İranlı	4	todo:167
 Iraq	Irak	0	todo:168
-Iraqi	Iraklı	0	todo:169
+Iraqi	Iraklı	4	todo:169
 Ireland	İrlanda	1	todo:170
-Irish	İrlandalı	0	todo:171
+Irish	İrlandalı	4	todo:171
 Irish Blaxnit Cup	İrlanda Blaxnit Kupası	0	todo:799
 Irish Connacht Senior League	İrlanda Connacht Büyükler Ligi	0	todo:548
 Irish Cup	İrlanda Kupası	0	todo:594
@@ -956,10 +959,10 @@ Irish Top Four Cup	İrlanda İlk Dört Kupası	0	todo:789
 Irish Tyler Cup	İrlanda Tyler Kupası	0	todo:803
 Irish Ulster Senior League	İrlanda Ulster Büyükler Ligi	0	todo:550
 Israel	İsrail	1	todo:172
-Israeli	İsrailli	0	todo:173
+Israeli	İsrailli	4	todo:173
 Isthmian Premier	Isthmian Premier Ligi	0	todo:851
 It is also on the clipboard. Paste it into your forum post or GitHub issue.	Ayrıca panoya da kopyalandı. Forum gönderinize ya da GitHub kaydınıza yapıştırın.	0	bosman:1187
-Italian	İtalyan	0	todo:174
+Italian	İtalyan	4	todo:174
 Italian C1 Super Cup	İtalya Serie C1 Süper Kupası	0	bosman:183
 Italian Cup	İtalya Kupası	0	todo:827
 Italian Serie A	İtalya Serie A	0	todo:417
@@ -980,13 +983,13 @@ J2 League	J2 Ligi	0	menu:125
 J2/J3 100 Year Vision	J2/J3 100 Yıl Vizyon Ligi	0	menu:126
 J2/J3 100 Year Vision League	J2/J3 100 Yıl Vizyon Ligi	0	menu:127
 Jamaica	Jamaika	0	todo:176
-Jamaican	Jamaikalı	0	todo:177
+Jamaican	Jamaikalı	4	todo:177
 Jan	Oca	1	ig:390
 Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec	Oca Şub Mar Nis May Haz Tem Ağu Eyl Eki Kas Ara	0	ig:663
 January ... December (month_names)	Ocak ... Aralık (month_names)	0	ig:660
 January signings in Champions League	Şampiyonlar Ligi'nde ocak transferleri	0	bosman:899
 Japan	Japonya	0	nat:20
-Japanese	Japon	0	todo:178
+Japanese	Japon	4	todo:178
 Japanese Administrative D	Japonya Bölge Ligi	0	todo:490
 Japanese Administrative Division	Japonya Bölge Ligi	0	todo:489
 Japanese Cup	Japonya Kupası	0	todo:470
@@ -1003,8 +1006,8 @@ Johan Cruyff Shield	Hollanda Süper Kupası	0	menu:128
 Join	Katıl	0	ig:386
 Join :	Katıl:	0	gap:r8
 Join :%s	Katıl:%s	0	prefix:gap:r8
-Jordan	Ürdün	1	todo:179
-Jordanian	Ürdünlü	0	todo:180
+Jordan	Ürdün	13	todo:179
+Jordanian	Ürdünlü	4	todo:180
 Jul	Tem	0	ig:396
 Jumping	Zıplama	0	gap:r31
 Jun	Haz	1	ig:395
@@ -1017,12 +1020,12 @@ K League Super Cup	K League Süper Kupası	0	menu:132
 KNVB Cup	Hollanda Kupası	0	menu:133
 KO Play-offs	Eleme Play-off	0	bosman:359
 Kazakh	Kazak	0	todo:182
-Kazakhstan	Kazakistan	0	todo:181
+Kazakhstan	Kazakistan	12	todo:181
 Keep window	Pencereyi koru	0	bosman:1015
 Keeps text crisp and even when the picture fills the window. Off gives a smoother, softer picture.	Görüntü pencereyi doldurduğunda yazıları net ve düzgün tutar. Kapalıyken görüntü daha yumuşak ve daha az net olur.	0	bosman:1002
 Keeps the last three copies of each save in the folder backups next to the saves.	Her kaydın son üç kopyasını, kayıtların yanındaki backups klasöründe saklar.	0	bosman:1018
 Keeps the stars of the last scout report on each player from now on and shows them on the profile. The ratings go into the save.	Her oyuncu için son scout raporunun yıldızlarını bundan sonra saklar ve profilde gösterir. Değerlendirmeler kayda yazılır.	0	bosman:1078
-Kenyan	Kenyalı	0	todo:184
+Kenyan	Kenyalı	4	todo:184
 Kept from now on	Bundan sonra tutulur	0	ig3:13
 Kerala Super League	Kerala Süper Ligi	0	todo:914
 Key attributes	Kilit özellikler	0	bosman:1049
@@ -1043,18 +1046,18 @@ Korean President Cup	Kore Cumhurbaşkanlığı Kupası	0	todo:938
 Korean Super Cup	Kore Süper Kupası	0	todo:692
 Korean University League	Kore Üniversite Ligi	0	todo:695
 Kuwait	Kuveyt	0	todo:185
-Kuwaiti	Kuveytli	0	todo:186
-Kyrgyzstan	Kırgızistan	0	todo:187
-Kyrgyzstani	Kırgız	0	todo:188
+Kuwaiti	Kuveytli	4	todo:186
+Kyrgyzstan	Kırgızistan	12	todo:187
+Kyrgyzstani	Kırgız	4	todo:188
 Lamar Hunt U.S. Open Cup	ABD Açık Kupası	0	menu:136
-Laotian	Laoslu	0	todo:190
+Laotian	Laoslu	4	todo:190
 Large	Büyük	0	bosman:364
 Large draws the items of the side bar, such as the date, Continue Game and Find, in a bigger font. Widescreen only.	Büyük ayarı, yan çubuktaki tarih, Oyuna Devam ve Bul gibi öğeleri daha büyük yazıyla gösterir. Yalnızca geniş ekranda.	0	bosman:1058
 Large draws the text of widescreen mode about 20 percent bigger. Applies at the next start. Classic mode and the Traditional font keep their size.	Büyük, geniş ekran modunun yazılarını yaklaşık yüzde 20 daha büyük çizer. Bir sonraki açılışta geçerli olur. Klasik mod ve Geleneksel yazı tipi boyutlarını korur.	0	bosman:1056
 Last scout rating	Son scout notu	0	bosman:1077
 Later	Daha sonra	0	ig:564
 Latvia	Letonya	0	todo:191
-Latvian	Letonyalı	0	todo:192
+Latvian	Letonyalı	4	todo:192
 League Cup	Lig Kupası	0	todo:542
 League Cup ties are now settled by penalties after 90 minutes before the final. The semi-finals are over two legs with no away goals rule and penalties after the second leg.	Lig Kupası'nda finalden önceki eşleşmeler artık 90 dakikanın ardından penaltı atışlarıyla belirleniyor. Yarı finaller deplasman golü kuralı olmadan çift maç olarak oynanıyor ve rövanşın ardından penaltı atışları yapılıyor.	0	bosman:462
 League of Ireland Cup	İrlanda Lig Kupası	0	menu:137
@@ -1062,7 +1065,7 @@ League of Ireland First Division	İrlanda 1. Ligi	0	menu:138
 League of Ireland Premier Division	İrlanda Premier Ligi	0	menu:139
 League of Wales	Galler 1. Ligi	0	menu:140
 Leaves out the news that another club's player is linked with your club. It applies to news from then on.	Başka bir kulübün oyuncusunun kulübünüzle ilişkilendirildiği haberleri göstermez. Bu ayar o andan sonraki haberler için geçerlidir.	0	bosman:1095
-Lebanese	Lübnanlı	0	todo:194
+Lebanese	Lübnanlı	4	todo:194
 Lebanon	Lübnan	0	todo:193
 Left Foot	Sol Ayak	0	gap:16
 Lega Pro Prima Divisione girone A	Lega Pro Prima Divisione A Grubu	0	menu:141
@@ -1076,16 +1079,16 @@ Lega Pro girone C	Lega Pro C Grubu	0	menu:148
 Leinster Division One	Leinster 1. Lig	0	todo:780
 Leinster Senior Cup	Leinster Kupası	0	todo:784
 Leinster Senior Premier	Leinster Büyükler Ligi	0	todo:547
-Lesothoan	Lesotholu	0	todo:196
+Lesothoan	Lesotholu	4	todo:196
 Level Welsh League Cup ties now go straight to penalties.	Galler Lig Kupası'nda eşitlik bozulmazsa artık doğrudan penaltı atışlarına geçiliyor.	0	bosman:815
 Liberia	Liberya	0	todo:197
-Liberian	Liberyalı	0	todo:198
-Libyan	Libyalı	0	todo:200
+Liberian	Liberyalı	4	todo:198
+Libyan	Libyalı	4	todo:200
 Liechtenstein	Lihtenştayn	0	todo:201
 Liga Profesional de Fútbol	Arjantin Liga Profesional	0	menu:153
 Liigacup	Finlandiya Lig Kupası	0	ig:652
 Lithuania	Litvanya	0	todo:202
-Lithuanian	Litvanyalı	0	todo:203
+Lithuanian	Litvanyalı	4	todo:203
 Load %s	%s kaydını yükle	0	ig:481
 Load Game	Oyun Yükle	0	ig:542
 Load every player	Tüm oyuncuları yükle	0	bosman:917
@@ -1107,24 +1110,24 @@ Luxembourger	Lüksemburglu	0	todo:205
 MLS All-Star Game	MLS All-Star Maçı	0	menu:159
 MLS All-Stars	MLS Yıldızları	0	todo:499
 Macau	Makao	0	todo:206
-Macedonian	Makedon	0	todo:124
-Madagascan	Madagaskarlı	0	todo:208
+Macedonian	Makedon	4	todo:124
+Madagascan	Madagaskarlı	4	todo:208
 Madagascar	Madagaskar	0	todo:207
 Major League	MLS	0	todo:422
 Major League Soccer	MLS	0	menu:160
-Malawi	Malavi	0	todo:209
-Malawian	Malavili	0	todo:210
+Malawi	Malavi	12	todo:209
+Malawian	Malavili	4	todo:210
 Malaysia	Malezya	0	todo:211
 Malaysia Cup	Malezya Kupası	0	todo:930
-Malaysian	Malezyalı	0	todo:212
+Malaysian	Malezyalı	4	todo:212
 Malaysian Charity Shield	Malezya Süper Kupası	0	todo:931
 Malaysian FA Cup	Malezya FA Kupası	0	todo:932
 Malaysian League Premier One	Malezya Premier 1 Ligi	0	todo:905
 Malaysian League Premier Two	Malezya Premier 2 Ligi	0	todo:907
 Maldive	Maldivli	0	todo:214
 Maldives	Maldivler	0	todo:213
-Malian	Malili	0	todo:216
-Maltese	Maltalı	0	todo:218
+Malian	Malili	4	todo:216
+Maltese	Maltalı	4	todo:218
 Man of the match	Maçın oyuncusu	0	ig:512
 Man of the match on the winning side	Maçın oyuncusu kazanan taraftan	0	bosman:963
 Manage any team	Her takımı yönet	0	bosman:953
@@ -1144,14 +1147,14 @@ Marking	Markaj	0	gap:r33
 Match columns	Maç sütunları	0	bosman:1013
 Match engine	Maç motoru	0	bosman:877
 Mauritania	Moritanya	0	todo:219
-Mauritanian	Moritanyalı	0	todo:220
-Mauritian	Mauritiuslu	0	todo:222
+Mauritanian	Moritanyalı	4	todo:220
+Mauritian	Mauritiuslu	4	todo:222
 May 2026	Mayıs 2026	0	ig:260
 Men	Zih	1	ig:417
 Mental	Zihinsel	0	ig:416
 Merconorte Cup	Merconorte Kupası	0	todo:497
 Metropolitan Zone	Metropol Bölgesi	0	todo:492
-Mexican	Meksikalı	0	todo:223
+Mexican	Meksikalı	4	todo:223
 Mexican First Division	Meksika 1. Lig	0	todo:666
 Mexican First Division A	Meksika 1. Lig A	0	todo:667
 Mexican Lower Division	Meksika Alt Ligi	0	todo:669
@@ -1163,12 +1166,12 @@ Mineiro Módulo I	Mineiro Modulo I	0	menu:161
 Minor injuries	Hafif sakatlıklar	0	ig4:18
 Minor injuries\nOpens your tactics	Hafif sakatlıklar\nTaktiklerinizi açar	0	ig:135
 Missing	Eksik	0	bosman:848
-Moldovan	Moldovalı	1	todo:225
+Moldovan	Moldovalı	5	todo:225
 Money	Para	1	bosman:878
 Mongolia	Moğolistan	0	todo:226
-Mongolian	Moğol	0	todo:227
+Mongolian	Moğol	4	todo:227
 Month names in Choose Season tile names: Summer, Autumn, October 2003 ... (month words are English)	Sezon Seç kutucuk adlarındaki ay adları: Yaz, Sonbahar, Ekim 2003 ... (ay adları İngilizce)	0	ig:659
-Montserratian	Montserratlı	0	todo:229
+Montserratian	Montserratlı	4	todo:229
 More	Daha fazla	1	bosman:1112
 More *	Daha Fazla *	0	bosman:1173
 More formations	Daha fazla diziliş	0	bosman:988
@@ -1177,9 +1180,9 @@ More players	Daha çok oyuncu	0	ig:427
 More real fitness	Daha gerçekçi kondisyon	0	bosman:959
 More regens at a new game	Yeni oyunda daha çok yeni oyuncu	0	bosman:931
 More versions of each season are on the Update Team's forum.	Her sezonun başka sürümleri Update Team forumunda.	0	bosman:869
-Moroccan	Faslı	0	todo:231
+Moroccan	Faslı	4	todo:231
 Morocco	Fas	0	todo:230
-Mozambican	Mozambikli	0	todo:233
+Mozambican	Mozambikli	4	todo:233
 Mozambique	Mozambik	0	todo:232
 Mumbai League	Mumbai Ligi	0	todo:916
 Mumbai Lower Division	Mumbai Alt Ligi	0	todo:927
@@ -1195,7 +1198,7 @@ NSW Super League	NSW Süper Ligi	0	todo:603
 NSW Winter League	NSW Kış Ligi	0	todo:771
 Name for the eleven and substitutes. A name below is replaced.	İlk 11 ve yedekler için bir ad. Aşağıdaki bir ad yazılırsa o kaydın üzerine yazılır.	0	ig:471
 Namibia	Namibya	0	todo:238
-Namibian	Namibyalı	0	todo:239
+Namibian	Namibyalı	4	todo:239
 National	3. Lig	0	todo:402
 National A Division	Ulusal A Ligi	0	todo:570
 National B Division	Ulusal B Ligi	0	todo:572
@@ -1211,13 +1214,13 @@ Nationality adjective: Turkish., English., French. ...	Uyruk sıfatı: Türk, İ
 Nations & Clubs	Ülkeler & Kulüpler	0	gap:s1
 Nations\n& Clubs	Ülkeler\n& Kulüpler	0	gap:s2
 Natural Fitness	Doğal Kondisyon	0	ig:446
-Nepali	Nepalli	0	todo:241
+Nepali	Nepalli	4	todo:241
 Netherlands Antilles	Hollanda Antilleri	0	todo:242
 Network	Ağ	0	bosman:414
 Network Game	Ağ Oyunu	0	ig:387
 Network Play	Ağ Oyunu	0	gap:r6
 New Caledonia	Yeni Kaledonya	0	todo:243
-New Caledonian	Yeni Kaledonyalı	0	todo:244
+New Caledonian	Yeni Kaledonyalı	4	todo:244
 New South Wales State League	Yeni Güney Galler Eyalet Ligi	0	todo:770
 New South Wales Super League	Yeni Güney Galler Süper Ligi	0	todo:602
 New Zealand	Yeni Zelanda	0	todo:245
@@ -1230,10 +1233,10 @@ Next folder	Sonraki klasör	0	bosman:859
 Next start. Classic	Sonraki açılışta. Klasik	0	ig4:20
 Next start. Classic\nsuits this screen	Sonraki açılışta. Klasik\nbu ekrana uyar	0	ig:161
 Nicaragua	Nikaragua	0	todo:246
-Nicaraguan	Nikaragualı	0	todo:247
+Nicaraguan	Nikaragualı	4	todo:247
 Niger	Nijer	0	todo:248
 Nigeria	Nijerya	0	todo:250
-Nigerian	Nijeryalı	0	todo:251
+Nigerian	Nijeryalı	4	todo:251
 Nigeriens	Nijerli	0	todo:249
 No 4-month limit for loans	Kiralıkta 4 ay sınırı yok	0	bosman:913
 No EU-only rule for loans	Kiralıkta AB sınırı yok	0	bosman:909
@@ -1259,7 +1262,7 @@ Norgesmesterskapet	Norveç NM Kupası	0	menu:172
 North American	Kuzey Amerika	0	todo:996
 North Cup	Kuzey Kupası	0	todo:750
 North Korea	Kuzey Kore	0	todo:252
-North Korean	Kuzey Koreli	0	todo:253
+North Korean	Kuzey Koreli	4	todo:253
 North Lower	Kuzey Alt Lig	0	todo:476
 North State C'ship	Kuzey Eyalet Şamp.	0	todo:472
 North-South Cup	Kuzey-Güney Kupası	0	todo:798
@@ -1267,7 +1270,7 @@ Northeast Cup	Kuzeydoğu Kupası	0	todo:752
 Northeast Lower	Kuzeydoğu Alt Lig	0	todo:728
 Northeast State C'ship	Kuzeydoğu Eyalet Şamp.	0	todo:726
 Northern Ireland	Kuzey İrlanda	0	nat:22
-Northern Irish	Kuzey İrlandalı	0	todo:237
+Northern Irish	Kuzey İrlandalı	4	todo:237
 Northern Irish Charity Shield	Kuzey İrlanda Süper Kupası	0	todo:600
 Northern Irish County Antrim Shield	Kuzey İrlanda County Antrim Kalkanı	0	todo:596
 Northern Irish Cup	Kuzey İrlanda Kupası	0	todo:593
@@ -1282,7 +1285,7 @@ Northern Irish League Lower Division	Kuzey İrlanda Alt Ligi	0	todo:592
 Northern Irish League Premier Division	Kuzey İrlanda Premier Ligi	0	todo:590
 Northern Premier	Kuzey Premier Ligi	0	todo:855
 Norway	Norveç	0	nat:23
-Norwegian	Norveçli	0	todo:254
+Norwegian	Norveçli	4	todo:254
 Norwegian Cup	Norveç Kupası	0	todo:835
 Norwegian Cup ties are now settled on the day. Level ties go to extra time and penalties.	Norveç Kupası'nda eşleşmeler artık aynı gün sonuçlanıyor. Berabere biten eşleşmelerde uzatma ve penaltı atışları oynanıyor.	0	bosman:659
 Norwegian First Division	Norveç 1. Lig	0	todo:810
@@ -1342,8 +1345,8 @@ Old saves do not move	Eski kayıtlar taşınmaz	0	ig4:35
 Older regens in stronger nations	Güçlü ülkelerde daha yaşlı yeni oyuncular	0	bosman:929
 Olympic Games	Olimpiyat Oyunları	0	todo:982
 Olympics	Olimpiyatlar	0	todo:983
-Oman	Umman	1	todo:255
-Omani	Ummanlı	0	todo:256
+Oman	Umman	13	todo:255
+Omani	Ummanlı	4	todo:256
 On	Açık	0	gap:r1
 On   Off	Açık   Kapalı	0	ig:202
 On a name: its profile	İsim üzerinde: profili ve	0	ig4:24
@@ -1366,7 +1369,7 @@ Open jobs in %.80s	Boş görevler: %.80s	0	ig:499
 Opens the window with the size, place and full screen state that it had when you last quit.	Pencereyi, son çıkışınızdaki boyutu, yeri ve tam ekran durumuyla açar.	0	bosman:1016
 Opens your tactics	Taktiklerinizi açar	0	ig4:19
 Options	Seçenekler	0	gap:s7
-Out	Dışarıda	1	bosman:990
+Out	Dışta	1	bosman:990
 P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
 Pace	Hız	1	gap:r35
 Page	Sayfa	1	bosman:369
@@ -1374,13 +1377,13 @@ Page adds a button to the profile for a second page with the attributes that the
 Page: own button	Sayfa: ayrı düğme	0	ig4:11
 Page: own button / Column: a fourth column	Sayfa: ayrı düğme / Sütun: dördüncü sütun	0	ig2:7
 Page: own button\nColumn: a fourth column	Sayfa: ayrı düğme\nSütun: dördüncü sütun	0	ig:144
-Pakistani	Pakistanlı	0	todo:258
+Pakistani	Pakistanlı	4	todo:258
 Palestine	Filistin	0	todo:259
-Palestinian	Filistinli	0	todo:260
-Panamanian	Panamalı	0	todo:262
+Palestinian	Filistinli	4	todo:260
+Panamanian	Panamalı	4	todo:262
 Papua New Guinea	Papua Yeni Gine	0	todo:263
-Papuan	Papualı	0	todo:264
-Paraguayan	Paraguaylı	0	todo:266
+Papuan	Papualı	4	todo:264
+Paraguayan	Paraguaylı	4	todo:266
 Paran	Parana Ligi	0	todo:743
 Passing	Pas	0	gap:r36
 Paulista Série A1	Paulista Serie A1	0	menu:181
@@ -1390,7 +1393,7 @@ Penalties	Penaltılar	0	ig:454
 Pernambuco Lower	Pernambuco Alt Ligi	0	todo:741
 Pernambuco State C'ship	Pernambuco Eyalet Şamp.	0	todo:739
 Personality	Kişilik	0	ig:438
-Peruvian	Perulu	0	todo:270
+Peruvian	Perulu	4	todo:270
 Philippines	Filipinler	0	todo:272
 Phy	Fiz	0	ig:405
 Physical	Fiziksel	0	ig:404
@@ -1416,7 +1419,7 @@ Players do not lose condition in the close season, and in nations that are not s
 Please Confirm	Lütfen Onaylayın	0	ig:174
 Please wait	Lütfen bekleyin	0	ig:324
 Poland	Polonya	1	nat:24
-Polish	Polonyalı	0	todo:274
+Polish	Polonyalı	4	todo:274
 Polish Cup	Polonya Kupası	0	menu:183
 Polish FA Cup	Polonya Kupası	0	todo:563
 Polish First Division	Polonya 1. Lig	0	todo:559
@@ -1425,7 +1428,7 @@ Polish Lower Division	Polonya Alt Ligi	0	todo:561
 Polish Second Division	Polonya 2. Lig	0	todo:560
 Polish Super Cup	Polonya Süper Kupası	0	todo:647
 Portugal	Portekiz	1	nat:25
-Portuguese	Portekizli	0	todo:275
+Portuguese	Portekizli	4	todo:275
 Portuguese Cup	Portekiz Kupası	0	todo:837
 Portuguese League Cup	Portekiz Lig Kupası	0	ig:647
 Portuguese Premier League	Portekiz Süper Ligi	0	todo:437
@@ -1470,11 +1473,11 @@ Prva HNL	Hırvatistan 1. Ligi	0	menu:192
 Prva NL	Hırvatistan 2. Ligi	0	menu:193
 Puchar Ekstraklasy	Polonya Lig Kupası	0	menu:194
 Puchar Ligi Polskiej	Polonya Lig Kupası	0	menu:195
-Puerto Rican	Porto Rikolu	0	todo:277
+Puerto Rican	Porto Rikolu	4	todo:277
 Puerto Rico	Porto Riko	0	todo:276
 Punjab Soccer League	Pencap Futbol Ligi	0	todo:910
 Qatar	Katar	0	todo:278
-Qatari	Katarlı	0	todo:279
+Qatari	Katarlı	4	todo:279
 Qld Premier League	Qld Premier Ligi	0	todo:605
 Queensland Premier League	Queensland Premier Ligi	0	todo:604
 Quick Start Game	Hızlı Oyun Başlat	0	gap:r11
@@ -1518,12 +1521,12 @@ Rio-SP Tournement	Rio-SP Turnuvası	0	todo:758
 Rnd of 16	Son 16 Turu	0	bosman:348
 Rnd of 32	Son 32 Turu	0	bosman:350
 Romania	Romanya	0	todo:283
-Romanian	Romen	0	todo:284
+Romanian	Romen	4	todo:284
 Round of 16	Son 16 Turu	0	bosman:347
 Round of 32	Son 32 Turu	0	bosman:349
 Rules	Kurallar	0	ig:196
 Russia	Rusya	0	nat:26
-Russian	Rus	0	todo:285
+Russian	Rus	4	todo:285
 Russian Cup	Rusya Kupası	0	todo:638
 Russian Cup ties are all single matches again.	Rusya Kupası'nda tüm eşleşmeler yeniden tek maç oynanıyor.	0	bosman:698
 Russian First Division	Rusya 1. Lig	0	todo:618
@@ -1541,16 +1544,16 @@ Russian Second Division - Volga	Rusya 2. Lig - Volga	0	todo:627
 Russian Second Division - West	Rusya 2. Lig - Batı	0	todo:619
 Russian Super Cup	Rusya Süper Kupası	0	ig:605
 Rwanda	Ruanda	0	todo:286
-Rwandan	Ruandalı	0	todo:287
+Rwandan	Ruandalı	4	todo:287
 SA Premier League	SA Premier Ligi	0	todo:607
 SA State League	SA Eyalet Ligi	0	todo:769
 SDL %d.%d.%d, video driver %s\n	SDL %d.%d.%d, görüntü sürücüsü %s\n	0	ig:586
 SDL scale quality hint: %s\n	SDL ölçekleme kalitesi ipucu: %s\n	0	ig:589
-Saint Lucian	Saint Lucialı	0	todo:316
-Salvadoran	Salvadorlu	0	todo:113
-Samoan	Samoalı	0	todo:289
-San Marinese	San Marinolu	0	todo:291
-Saudi	Suudi	0	todo:293
+Saint Lucian	Saint Lucialı	4	todo:316
+Salvadoran	Salvadorlu	4	todo:113
+Samoan	Samoalı	4	todo:289
+San Marinese	San Marinolu	4	todo:291
+Saudi	Suudi	4	todo:293
 Saudi Arabia	Suudi Arabistan	0	todo:292
 Save	Kaydet	1	ig:473
 Save Game	Oyunu Kaydet	0	ig:523
@@ -1565,7 +1568,7 @@ Saved teams of this club:	Bu kulübün kayıtlı takımları:	0	ig:474
 Saved teams of this club:%s	Bu kulübün kayıtlı takımları:%s	0	prefix:ig:474
 Saves, tactics, training, databases	Kayıt, taktik, idman, veritabanı	0	ig2:2
 Scotland	İskoçya	0	nat:28
-Scottish	İskoç	0	todo:294
+Scottish	İskoç	4	todo:294
 Scottish Challenge Cup	İskoçya Challenge Kupası	0	menu:202
 Scottish Championship	İskoçya Championship	0	menu:203
 Scottish Cup	İskoçya Kupası	0	todo:847
@@ -1620,7 +1623,7 @@ Seconda Divisione girone C	Seconda Divisione C Grubu	0	menu:212
 Select Network Game	Ağ Oyunu Seç	0	gap:r7
 Select all	Tümünü Seç	0	ig:503
 Select none	Hiçbirini seçme	0	ig:502
-Senegalese	Senegalli	0	todo:296
+Senegalese	Senegalli	4	todo:296
 Senior Challenge Cup	Büyükler Kupası	0	todo:544
 Senior Shield	Büyükler Kalkanı	0	todo:889
 Sep	Eyl	0	ig:398
@@ -1668,24 +1671,24 @@ Shows the match ratings of a match you play with one decimal, such as 5.6, on th
 Side bar text	Yan çubuk yazısı	0	bosman:1057
 Singapore	Singapur	0	todo:299
 Singapore Cup	Singapur Kupası	0	todo:868
-Singaporean	Singapurlu	0	todo:300
+Singaporean	Singapurlu	4	todo:300
 Singaporean League	Singapur Ligi	0	todo:866
 Singaporean Lower Division	Singapur Alt Ligi	0	todo:869
 Singaporean President's Cup	Singapur Cumhurbaşkanlığı Kupası	0	todo:872
 Singaporean Prime League	Singapur Prime Ligi	0	todo:870
 Skip this version	Bu sürümü atla	0	bosman:1186
 Slovakia	Slovakya	0	todo:301
-Slovakian	Slovak	0	todo:302
+Slovakian	Slovak	4	todo:302
 Slovenia	Slovenya	0	todo:303
-Slovenian	Sloven	0	todo:304
+Slovenian	Sloven	4	todo:304
 Small	Küçük	1	bosman:365
 Small draws the yellow and red card boxes of the Player Ratings view of the match screen narrower.	Küçük, maç ekranının Oyuncu Notları görünümündeki sarı ve kırmızı kart kutularını daha dar çizer.	0	bosman:1066
 Solomon Islands	Solomon Adaları	0	todo:305
 Somalia	Somali	0	todo:306
-Somalian	Somalili	0	todo:307
+Somalian	Somalili	4	todo:307
 Some Emperor's Cup J2 clubs now start in round 1, and one J1 club joins in the round of 16.	İmparator Kupası'nda bazı J2 kulüpleri artık 1. turda başlıyor, bir J1 kulübü de turnuvaya son 16 turunda katılıyor.	0	bosman:593
 South Africa	Güney Afrika	0	nat:29
-South African	Güney Afrikalı	0	todo:308
+South African	Güney Afrikalı	4	todo:308
 South African Charity Cup	Güney Afrika Yardım Kupası	0	todo:706
 South African First Division	Güney Afrika 1. Lig	0	todo:652
 South African First Division Coastal	Güney Afrika 1. Lig Kıyı Bölgesi	0	todo:704
@@ -1704,13 +1707,13 @@ South American Super Cup	Güney Amerika Süper Kupası	0	todo:452
 South Australian Premier League	Güney Avustralya Premier Ligi	0	todo:606
 South Australian State League	Güney Avustralya Eyalet Ligi	0	todo:768
 South Korea	Güney Kore	0	nat:30
-South Korean	Güney Koreli	0	todo:309
+South Korean	Güney Koreli	4	todo:309
 South-Minas Cup	Güney-Minas Kupası	0	todo:756
 Southern Premier	Güney Premier Ligi	0	todo:853
 Soviet Union	Sovyetler Birliği	0	todo:355
 Space to continue	Boşluk ile devam	0	bosman:997
 Spain	İspanya	1	nat:31
-Spanish	İspanyol	0	todo:310
+Spanish	İspanyol	4	todo:310
 Spanish Cup	İspanya Kral Kupası	0	todo:838
 Spanish First Division	İspanya La Liga	0	todo:448
 Spanish Lower Division	İspanya Alt Ligi	0	todo:512
@@ -1733,7 +1736,7 @@ Squad numbers from now on	Bundan sonra forma numaraları	0	ig3:7
 Squad numbers from now on / New games keep database numbers	Bundan sonra forma numaraları / Yeni oyunlar veritabanı numaralarını korur	0	ig2:5
 Squad numbers from now on\nNew games keep database numbers	Forma numaraları bundan sonra\nYeni oyunlarda veritabanı numaraları kalır	0	ig:141
 Squads	Kadrolar	0	bosman:412
-Sri Lankan	Sri Lankalı	0	todo:312
+Sri Lankan	Sri Lankalı	4	todo:312
 St Kitts & Nevis	Saint Kitts ve Nevis	0	todo:313
 St Lucia	Saint Lucia	0	todo:315
 St Vincent	Saint Vincent	0	todo:318
@@ -1755,7 +1758,7 @@ Stats	İstatistikler	0	ig:514
 Stopping the download	İndirme durduruluyor	0	ig:571
 Strength	Güç	0	gap:r41
 Sub %d	Yedek %d	0	ig:464
-Sudanese	Sudanlı	0	todo:321
+Sudanese	Sudanlı	4	todo:321
 Summer 2002	2002 Yazı	0	bosman:837
 Summer 2004	2004 Yazı	0	bosman:835
 Summer 2006	2006 Yazı	0	bosman:836
@@ -1779,13 +1782,13 @@ Supercupen	Süper Kupa	0	ig:622
 Superliga Argentina	Arjantin Superliga	0	menu:243
 Supertaça	Portekiz Süper Kupası	0	menu:244
 Supertaça Cândido de Oliveira	Portekiz Süper Kupası	0	menu:245
-Surinamese	Surinamlı	0	todo:323
+Surinamese	Surinamlı	4	todo:323
 Svenska Cupen	İsveç Kupası	0	menu:246
 Svenska Supercupen	İsveç Süper Kupası	0	ig:620
-Swazi	Svazi	0	todo:325
+Swazi	Svazi	4	todo:325
 Swaziland	Svaziland	0	todo:324
 Sweden	İsveç	0	nat:32
-Swedish	İsveçli	0	todo:326
+Swedish	İsveçli	4	todo:326
 Swedish Cup	İsveç Kupası	0	todo:840
 Swedish First Division	İsveç 1. Lig	0	todo:430
 Swedish Fourth Division	İsveç 4. Lig	0	todo:805
@@ -1817,7 +1820,7 @@ Swiss National Division A	İsviçre A Ligi	0	todo:718
 Swiss National Division B	İsviçre B Ligi	0	todo:720
 Switzerland	İsviçre	0	nat:33
 Syria	Suriye	0	todo:328
-Syrian	Suriyeli	0	todo:329
+Syrian	Suriyeli	4	todo:329
 System: %s	Sistem: %s	0	ig:585
 São Tomé & Principe	Sao Tome ve Principe	0	nat:27
 Série A	Brezilya Serie A	0	menu:247
@@ -1828,12 +1831,12 @@ Table colours	Tablo renkleri	0	bosman:1080
 Taca da Liga	Lig Kupası	0	ig:649
 Tackling	Müdahale	0	gap:r42
 Tactics menu	Taktik menüsü	0	ig4:2
-Tahitian	Tahitili	0	todo:331
+Tahitian	Tahitili	4	todo:331
 Tajik	Tacik	0	todo:333
-Tajikistan	Tacikistan	0	todo:332
+Tajikistan	Tacikistan	12	todo:332
 Takes away the squad, match-day and non-EU limits in every nation and in the European cups. Work permits, age rules, the Basque club rules and the loan rules stay.	Tüm ülkelerde ve Avrupa kupalarında kadro, maç günü ve AB dışı oyuncu sınırlarını kaldırır. Çalışma izinleri, yaş kuralları, Bask kulübü kuralları ve kiralık kuralları geçerliliğini korur.	0	bosman:885
 Tanzania	Tanzanya	0	todo:334
-Tanzanian	Tanzanyalı	0	todo:335
+Tanzanian	Tanzanyalı	4	todo:335
 Taça de Portugal	Portekiz Kupası	0	menu:253
 Team %d	Takım %d	0	ig:478
 Team Loaded	Takım Yüklendi	0	ig:476
@@ -1846,7 +1849,7 @@ Temperament	Mizaç	0	ig:449
 Testing the lobby and the relay ...	Lobi ve aktarma sunucusu test ediliyor ...	0	ig:363
 Texaco Cup	Texaco Kupası	0	todo:802
 Text size	Yazı boyutu	0	bosman:1055
-Thai	Taylandlı	1	todo:337
+Thai	Taylandlı	5	todo:337
 Thai Premier League	Tayland Premier Ligi	0	todo:919
 Thailand	Tayland	0	todo:336
 The %s is no longer played.	%s artık oynanmıyor.	0	ig:654
@@ -2361,23 +2364,23 @@ This saved game cannot be loaded. Its season data is damaged, or it comes from a
 Three	Üç	0	ig:120
 Three lists the players of the Position(s) squad view in three columns. Widescreen only.	Üç seçeneği, Mevki(ler) kadro görünümündeki oyuncuları üç sütunda listeler. Yalnızca geniş ekranda.	0	bosman:1072
 Throw Ins	Taç Atışı	0	gap:18
-Timori	Timorlu	0	todo:339
+Timori	Timorlu	4	todo:339
 Tippeligaen	Norveç Tippeligaen	0	menu:254
-Togolese	Togolu	0	todo:341
-Tongan	Tongalı	0	todo:343
+Togolese	Togolu	4	todo:341
+Tongan	Tongalı	4	todo:343
 Too many wrong passwords for this network game. Wait one minute and try again.	Bu ağ oyunu için çok fazla yanlış şifre girildi. Bir dakika bekleyin ve tekrar deneyin.	0	bosman:1138
 Top Four Cup	İlk Dört Kupası	0	todo:790
 Torneo de Transición	Torneo de Transicion	0	menu:255
 Transfer budgets lose the extra reserve for Germany, the caps for nine nations and the cuts for 16 nations. The forecast of income by nation stays.	Transfer bütçelerinden Almanya'ya özel ek rezerv, dokuz ülkenin üst sınırları ve 16 ülkenin kesintileri kalkar. Ülkeye göre gelir tahmini korunur.	0	bosman:897
 Transfers	Transferler	0	ig:515
-Trinidad & Tobagan	Trinidad ve Tobagolu	0	todo:345
+Trinidad & Tobagan	Trinidadlı	4	todo:345
 Trinidad & Tobago	Trinidad ve Tobago	0	todo:344
 Trophée des Champions	Fransa Süper Kupası	0	menu:256
 Tunisia	Tunus	0	todo:346
-Tunisian	Tunuslu	0	todo:347
+Tunisian	Tunuslu	4	todo:347
 Turkey	Türkiye	0	nat:34
 Turkey, Turkish, other nation names	Türkiye, Türk, diğer ülke adları	0	ig:656
-Turkish	Türk	0	todo:348
+Turkish	Türk	4	todo:348
 Turkish 2. Division	Türkiye 2. Lig	0	comp:288:name
 Turkish 2. Division Category A	Türkiye 2. Lig A Kategorisi	0	comp:285:name
 Turkish 2. Division Category B	Türkiye 2. Lig B Kategorisi	0	comp:286:name
@@ -2397,8 +2400,8 @@ Turkish FA Cup	Türkiye Kupası	0	todo:613
 Turkish Lower Division	Türkiye Alt Ligi	0	todo:612
 Turkish Premier Division	Türkiye Süper Ligi	0	todo:614
 Turkish Super Cup	TFF Süper Kupa	0	ig:602
-Turkmenistan	Türkmenistan	0	todo:349
-Turkmenistani	Türkmen	0	todo:350
+Turkmenistan	Türkmenistan	12	todo:349
+Turkmenistani	Türkmen	4	todo:350
 Turks and Caicos Is.	Turks ve Caicos Adaları	0	todo:352
 Turks and Caicos Islands	Turks ve Caicos Adaları	0	todo:351
 Turn on	Aç	0	bosman:406
@@ -2426,9 +2429,9 @@ UEFA access list and seeding	UEFA Katılım ve Sıralama Listesi	0	menu:265
 US Open Cup	ABD Açık Kupası	0	todo:831
 US Virgin Is.	ABD Virjin Adaları	0	todo:357
 US Virgin Islands	ABD Virjin Adaları	0	todo:356
-Ugandan	Ugandalı	0	todo:359
+Ugandan	Ugandalı	4	todo:359
 Ukraine	Ukrayna	0	todo:360
-Ukrainian	Ukraynalı	0	todo:361
+Ukrainian	Ukraynalı	4	todo:361
 Ulster Senior League	Ulster Büyükler Ligi	0	todo:551
 Under-18s consider offers	18 yaş altı oyuncular teklifleri değerlendirir	0	bosman:888
 Undo clear	Temizlemeyi geri al	0	ig:462
@@ -2439,13 +2442,13 @@ University League	Üniversite Ligi	0	todo:696
 Unpacking %d/%02d into Databases. This takes a few seconds.	%d/%02d, Databases klasörüne açılıyor. Bu birkaç saniye sürer.	0	ig:307
 Update now	Şimdi güncelle	0	bosman:1185
 UpdateSha is too small	UpdateSha çok küçük	0	bosman:1118
-Uruguayan	Uruguaylı	0	todo:363
+Uruguayan	Uruguaylı	4	todo:363
 Uzbek	Özbek	0	todo:365
-Uzbekistan	Özbekistan	0	todo:364
+Uzbekistan	Özbekistan	12	todo:364
 Vans Trophy	Vans Kupası	0	todo:846
-Vanuatuan	Vanuatulu	0	todo:367
+Vanuatuan	Vanuatulu	4	todo:367
 Veikkausliiga	Finlandiya Veikkausliiga	0	menu:266
-Venezuelan	Venezuelalı	0	todo:369
+Venezuelan	Venezuelalı	4	todo:369
 Versatility	Çok Yönlülük	0	ig:451
 Version	Sürüm	0	gap:r3
 Very young and older players	Çok genç ve yaşlı oyuncular	0	bosman:923
@@ -2454,7 +2457,7 @@ Vic State League	Vic Eyalet Ligi	0	todo:765
 Viceroy Cup	Viceroy Kupası	0	todo:887
 Victorian Premier League	Victoria Premier Ligi	0	todo:608
 Victorian State League	Victoria Eyalet Ligi	0	todo:764
-Vietnamese	Vietnamlı	0	todo:371
+Vietnamese	Vietnamlı	4	todo:371
 Vis	Viz	0	ig:409
 Vision	Vizyon	0	ig:408
 W Germany	B. Almanya	0	todo:373
@@ -2512,7 +2515,7 @@ World Cup European Qualifying Section	Dünya Kupası Avrupa Elemeleri	0	todo:972
 World Cup Oceania Qualifying Section	Dünya Kupası Okyanusya Elemeleri	0	todo:967
 World Cup South American Qualifying Section	Dünya Kupası Güney Amerika Elemeleri	0	todo:970
 Yamazaki Nabisco Cup	Japonya Lig Kupası	0	menu:274
-Yemeni	Yemenli	0	todo:376
+Yemeni	Yemenli	4	todo:376
 Ykkönen	Finlandiya Ykkönen	0	menu:275
 Ykkösliiga	Finlandiya Ykkösliiga	0	menu:276
 You Have News	Yeni Haberiniz Var	0	gap:s8
@@ -2545,9 +2548,9 @@ Yugoslav Second Division South	Yugoslavya 2. Lig Güney	0	todo:943
 Yugoslav Second Division West	Yugoslavya 2. Lig Batı	0	todo:942
 Yugoslavia	Yugoslavya	0	nat:40
 Zambia	Zambiya	0	todo:379
-Zambian	Zambiyalı	0	todo:380
+Zambian	Zambiyalı	4	todo:380
 Zimbabwe	Zimbabve	0	todo:381
-Zimbabwean	Zimbabveli	0	todo:382
+Zimbabwean	Zimbabveli	4	todo:382
 a newer version of the Bosman Edition.	Bosman Edition'ın daha yeni bir sürümüne ait.	0	ig:545
 a player, drag to swap	sürükleyip yer değiştirin	0	ig4:9
 access list and seeding	Katılım ve Sıralama	0	menu:277

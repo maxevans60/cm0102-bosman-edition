@@ -130,6 +130,11 @@ TEAMS = same_save_views.SQUAD_PICKED + [
     "4500 dump {d}/tactics-pick-box.bmp", "5000 quit"]
 
 
+# The profile of a Brazilian player (Edu, row 11 of the Arsenal squad list): the nation, age and contract lines.
+PROFILE = ["2500 click 45 165", "4000 click 150 156 | 199 203", "wait screen:0x454900", "2000 click 205 415",
+           "4000 dump {d}/profile-edu.bmp", "4500 quit"]
+
+
 def teams(program, game, user, out):
     with open(os.path.join(user, "settings.txt"), "a", encoding="utf-8") as f:
         f.write("saved_teams = on\ntactics_pick = on\n")
@@ -157,6 +162,7 @@ def screens(program, game, user, out, folder):
     shutil.copyfile(os.path.join(folder, "start.sav"), os.path.join(user, "start.sav"))
     ok = play(program, game, user, out, "best-xi", LATER + LOAD[:-1] + ["wait first-news"] + BEST_XI, log) and ok
     ok = play(program, game, user, out, "training", LATER + LOAD[:-1] + ["wait first-news"] + TRAINING, log) and ok
+    ok = play(program, game, user, out, "profile", LATER + LOAD[:-1] + ["wait first-news"] + PROFILE, log) and ok
     ok = play(program, game, user, out, "compare", LATER + LOAD[:-1] + ["wait first-news"] + COMPARE, log) and ok
     ok = teams(program, game, user, out) and ok       # last: it leaves saved_teams and tactics_pick on in settings.txt
     return ok

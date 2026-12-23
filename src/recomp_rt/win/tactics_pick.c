@@ -267,7 +267,7 @@ static void button(int a, int column, uint32_t style, uint32_t font, uint32_t te
 static void place_text(uint32_t club, int slot, char *out, size_t size)
 {
     if (slot >= 11) {
-        snprintf(out, size, "SB%d", slot - 10);
+        snprintf(out, size, turkish_bench_format(), slot - 10);
         return;
     }
     uint32_t manager = rd32(g_mem, club + 0xcf), m[1] = {manager};
@@ -338,13 +338,14 @@ static void box_build(void)
         staff_name(r->staff, name, sizeof name);
         positions_text(r->staff, pos, sizeof pos);
         int s = slot_of(box_club, box_team, r->staff);
-        if (s >= 0) snprintf(held, sizeof held, s < 11 ? "%d" : "SB%d", s < 11 ? s + 1 : s - 10);
+        if (s >= 0) snprintf(held, sizeof held, s < 11 ? "%d" : turkish_bench_format(), s < 11 ? s + 1 : s - 10);
         int shown = pick_shown(r->value);
         char rating[8];
         if (r->value < 0 && r->value != PICK_UNSCORED) snprintf(rating, sizeof rating, "x");
         else if (!shown) snprintf(rating, sizeof rating, "-");
         else snprintf(rating, sizeof rating, "%d", shown);
-        const char *cond = r->cannot == 1 ? "Inj" : r->cannot == 2 ? "Int" : r->cannot == 3 ? "Out" : NULL;
+        const char *cond = r->cannot == 1 ? turkish_word("Inj") : r->cannot == 2 ? turkish_word("Int")
+                         : r->cannot == 3 ? turkish_word("Out") : NULL;
         if (cond) snprintf(line, sizeof line, "%s  %s  %s", cond, rating, held);
         else snprintf(line, sizeof line, "%d%%  %s  %s", r->condition, rating, held);
         uint32_t colour = rd16(g_mem, r->cannot ? GREY : s >= 0 ? YELLOW : BUTTON_TEXT);

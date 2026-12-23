@@ -1,6 +1,7 @@
 /* The Turkish screen texts (turkish_screen.h). */
 #include "turkish_screen.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -92,7 +93,7 @@ static int fill(const struct TurkishScreenTable *t, const char *turkish, const s
             if (p[m - 1] == 's' && length < sizeof swap) {
                 memcpy(swap, piece, length); swap[length] = 0;
                 const struct TurkishScreen *known = exact_of(t, swap);
-                if (known && !known->ambiguous) { piece = known->turkish; length = strlen(piece); }
+                if (known && !(known->ambiguous & 1)) { piece = known->turkish; length = strlen(piece); }
             }
             n++; p += m;
         } else p++;
@@ -208,7 +209,7 @@ static int screen_text(const struct TurkishScreenTable *t, const char *in, char 
         return 1;
     }
     const struct TurkishScreen *e = exact_of(t, in);
-    if (e && !(e->ambiguous && person)) {
+    if (e && !((e->ambiguous & 1) && person)) {
         size_t n = strlen(e->turkish);
         if (n >= room) return 0;
         memcpy(out, e->turkish, n + 1);
@@ -268,4 +269,82 @@ int tr_own_has(unsigned addr, const char *current)
         if (!strcmp(current, own[i].text + (addr - own[i].addr))) return 1;
     }
     return 0;
+}
+
+/* A nationality adjective inside a text that the game made (flag 4 of the row): "Nigerian (19 caps/2 goals)" in the
+ * profile line of a player. Each such word of the text, between two characters that are no letters, becomes its
+ * Turkish. An adjective that is also a person's name is left. Returns 1 when the text changed. */
+int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
+{
+    char out[1100], word[48];
+    size_t at = 0;
+    int changed = 0;
+    for (const char *p = text; *p;) {
+        size_t n = 0;
+        while ((p[n] >= 'A' && p[n] <= 'Z') || (p[n] >= 'a' && p[n] <= 'z') || p[n] == '-') n++;
+        if (!n) {
+            if (at + 1 >= sizeof out) return 0;
+            out[at++] = *p++;
+            continue;
+        }
+        /* The longest run of words ("American Samoan", "Antigua & Barbudan") that is a row of the table. */
+        const struct TurkishScreen *e = NULL;
+        size_t used = n;
+        for (size_t end = n;;) {
+            size_t more = end;
+            while (p[more] == ' ' || p[more] == '&') more++;
+            size_t w = 0;
+            while ((p[more + w] >= 'A' && p[more + w] <= 'Z') || (p[more + w] >= 'a' && p[more + w] <= 'z') || p[more + w] == '-') w++;
+            if (!w || more == end || more + w >= sizeof word) break;
+            end = more + w;
+            if (end >= sizeof word) break;
+            memcpy(word, p, end);
+            word[end] = 0;
+            const struct TurkishScreen *m = exact_of(t, word);
+            if (m && (m->ambiguous & 28)) { e = m; used = end; }
+        }
+        if (!e && n < sizeof word) {
+            memcpy(word, p, n);
+            word[n] = 0;
+            e = exact_of(t, word);
+        }
+        const char *piece = p;
+        size_t length = used;
+        if (e) {
+            memcpy(word, p, used);
+            word[used] = 0;
+            if (e && (e->ambiguous & 16)) {     /* a place name with an adjective of its own, after the age */
+                static const struct { const char *english, *form; } places[] = {
+                    {"Central African Republic", "Orta Afrikal\x90"}, {"Chinese Taipei", "Tayvanl\x90"},
+                    {"Dominican Republic", "Dominikli"}};
+                if (p - text >= 3 && !strncmp(p - 3, "). ", 3))
+                    for (size_t i = 0; i < sizeof places / sizeof *places; i++)
+                        if (!strcmp(places[i].english, word)) { piece = places[i].form; length = strlen(piece); changed = 1; }
+            } else if (e && (e->ambiguous & 8)) {      /* a nation name as adjective: only after the age, "(Yas: 24). Pakistan" */
+                static char suffixed[96];
+                size_t k = strlen(e->turkish);
+                int vowel = 0;
+                for (size_t i = k; i-- > 0;) {
+                    unsigned char c = (unsigned char)e->turkish[i];
+                    if (strchr("aA\x90", c)) { vowel = 'a'; break; }
+                    if (strchr("eEiI\x8f", c)) { vowel = 'i'; break; }
+                    if (strchr("oOuU", c)) { vowel = 'u'; break; }
+                    if (c == 0xf6 || c == 0xfc || c == 0xd6 || c == 0xdc) { vowel = 'o'; break; }
+                }
+                if (p - text >= 3 && !strncmp(p - 3, "). ", 3) && vowel && k + 3 < sizeof suffixed) {
+                    snprintf(suffixed, sizeof suffixed, "%s%s", e->turkish,
+                             vowel == 'a' ? "l\x90" : vowel == 'i' ? "li" : vowel == 'u' ? "lu" : "l\xfc");
+                    piece = suffixed; length = strlen(piece); changed = 1;
+                }
+            } else if (e && (e->ambiguous & 4) && !(e->ambiguous & 1)) { piece = e->turkish; length = strlen(piece); changed = 1; }
+        }
+        if (at + length >= sizeof out) return 0;
+        memcpy(out + at, piece, length);
+        at += length;
+        p += used;
+    }
+    out[at] = 0;
+    if (!changed || at >= room) return 0;
+    memcpy(text, out, at + 1);
+    return 1;
 }
