@@ -458,7 +458,7 @@ if(NOT WIN32)
     # The real players list (0.8.0 slice 31): the committed list alone, no private data.
     add_test(NAME real_players_list COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tools/real_players/check_list.py")
     add_test(NAME season_credits COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/check_credits.py")
-    # Issue 138 (0.7.3): the site roadmap shows Done only for issues closed as completed.
+    # The site and the README announce no plans.
     add_test(NAME site_roadmap COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/site/roadmap_check.py")
     # Issue 266 (0.8.4): the season zips are a section of their own in the Windows setup. Needs makensis.
     find_program(CM0102_TEST_MAKENSIS makensis)
