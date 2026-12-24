@@ -6,8 +6,8 @@
  * 3. The two Fenix rows of the 3.9.68 data, neighbours that hold each other's name: they do not count, so the
  *    base game writes nothing. Two rows apart, or one of them with another name, they count.
  * 4. A delete and a create with equal counts: a club out at row 2, a new club last. Every row from 2 on moved.
- *    The same with a created club of the deleted club's name. The limit: with one club after the deleted one, a
- *    created club of its name makes a pair of neighbours as in 3, which does not count.
+ *    The same with a created club of the deleted club's name, also with one club after the deleted one: the pair
+ *    of neighbours that it makes is no Fenix pair, so it counts. A Fenix row crossed with another club counts.
  * 5. A row with no record is never read, so it never moves. A record past the rows of the file moves, also when
  *    the bytes past the file hold its name.
  * 6. A rename at equal counts moves its row only, an accent too ("Malmo FF" to "Malm\xf6 FF"). */
@@ -120,9 +120,22 @@ int main(void)
     expect(moved(same, 6, file, 6, &first), 3, "a delete and a create of the same name");
     static const char *const short_shift[] = {"Arsenal", "Bury", "Grimsby Town", "Hull City", "Grindav\xedk",
                                               "England"};
-    /* The limit of the pattern: the deleted club had one club after it and comes back under its own name, so the
-     * two rows hold each other's name. They read each other's translation, as the two Fenix clubs do. */
-    expect(moved(short_shift, 6, file, 6, &first), 0, "a delete and a create of the same name, one club after");
+    /* The deleted club had one club after it and comes back under its own name, so the two rows hold each other's
+     * name. Only the two Fenix clubs are left out, so these rows count (before: the pair rule hid them). */
+    expect(moved(short_shift, 6, file, 6, &first), 2, "a delete and a create of the same name, one club after");
+    expect(first, 3, "a delete and a create of the same name, one club after: first");
+    /* Two other clubs that hold each other's name are no exception: only the Fenix names are. */
+    static const char *const other_file[] = {"Arsenal", "Bury", "Grimsby Town", "Hull City"};
+    static const char *const other_data[] = {"Arsenal", "Grimsby Town", "Bury", "Hull City"};
+    file_of(file, other_file, 4, "Wales");
+    expect(moved(other_data, 4, file, 4, &first), 2, "two other rows that hold each other's name");
+    /* A Fenix name crossed with another club is no exception: both rows of the pair must hold a Fenix name. */
+    static const char *const mix_file[] = {"Arsenal", "Bury", "F\xeanix", "F\xe9nix"};
+    static const char *const mix_data[] = {"Arsenal", "F\xeanix", "Bury", "F\xe9nix"};
+    file_of(file, mix_file, 4, "Wales");
+    expect(moved(mix_data, 4, file, 4, &first), 2, "a Fenix row crossed with another club");
+    expect(first, 1, "a Fenix row crossed with another club: first");
+    file_of(file, base, 6, "Wales");        /* the file of the cases below */
     /* 5 */
     static const char *const holes[] = {"Arsenal", NULL, "Grimsby Town", NULL, "Hull City", "England", "Wales"};
     expect(moved(holes, 6, file, 6, &first), 0, "rows with no record");
