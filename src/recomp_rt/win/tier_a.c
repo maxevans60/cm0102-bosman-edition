@@ -62,6 +62,7 @@
  * match 0x6d0f80, the reputation update 0x6d1cc0 and the result apply 0x6b5f00 (table, cup tie, gate money,
  * records, FIFA ranking) run as before. The goals come from a random number of the host, not utils_random
  * 0x90cfc0, so the instant result itself takes no draw of the game. */
+#include "market_par.h"
 #include "win.h"
 #include "native.h"
 #include "tier_a.h"
@@ -320,6 +321,10 @@ RT_WRAP(0083a780, tier_a_sort_position_lists)
 RT_WRAP(00842c00, tier_a_add_to_shortlists)
 {
     if (skip(2, 0)) return;
+    if (market_clubs(cpu.ecx, rt_arg(0), rt_arg(1))) {                            /* on several cores, market_clubs.c */
+        rt_ret_stdcall(0, 2);
+        return;
+    }
     int swapped = turbo_offers_swap();                                           /* the test turbo, turbo.c */
     NATIVE_OR(00842c00);
     if (swapped) turbo_offers_restore();

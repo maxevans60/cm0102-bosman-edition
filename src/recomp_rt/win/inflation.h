@@ -27,6 +27,7 @@ double infl_income_now(void);            /* the factor of club income today */
 double infl_wage_now(void);              /* the factor of wages today; 1.0 with the option off */
 void infl_data_forget(void);             /* the database tables are freed: the next ones hold their own wages */
 int infl_depth(void);                   /* above 0: the game code that runs sees 2001 pounds */
+void infl_reset(void);                  /* no frame is open (a worker of market_par.c, after a stop) */
 uint32_t infl_list_amount(uint32_t v);  /* an amount of a list on the screen at today's level; v with the option off */
 int infl_open(void);                    /* opens a frame and gives its mark */
 void infl_close(int mark);              /* the money that the frame held goes back, at today's level */

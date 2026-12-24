@@ -48,6 +48,7 @@
  * stacks, the SEH slot, [0xb67a64] (the engine of compare_action_order 0x6bd840, read at 0x6bd84e) and the stream
  * words. It stops the run with a report when a block of a slot is still live after the batch's finish. Not on
  * Windows (no fork). */
+#include "market_par.h"
 #include "win.h"
 
 #include <stdlib.h>
@@ -465,6 +466,7 @@ static void worker_fail(const char *what)
 
 void match_par_worker_stop(const char *what)
 {
+    if (mp_worker) mp_bail();                  /* a worker of market_par.c leaves the item to the game process */
     if (in_worker) worker_fail(what);
 }
 

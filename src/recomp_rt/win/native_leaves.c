@@ -48,6 +48,7 @@
  *   (+8, +0xa, +0xc) or [staff + 0x61] (+9, +0xb, +0xd). No writes.
  * 0x600a50 human_manager_is_human_club: the common path of hot_loops.c (a club of the computer that is not a
  *   national side); every other case runs o_00600a50. No writes. */
+#include "market_par.h"
 #include "native.h"
 
 void f_0062c680(void);
@@ -127,7 +128,7 @@ static inline int linked_none(uint32_t club)
 /* ---- contract_manager.cpp ---- */
 
 /* 0x4cf5a0 CONTRACT_MANAGER::get_contract, thiscall (staff), ret 4. */
-uint32_t n_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff)
+static inline uint32_t get_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff)
 {
     (void)sp, (void)ra;
     if (!staff) return 0;                                         /* 0x4cf5a6 */
@@ -137,8 +138,9 @@ uint32_t n_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff)
     if (link < 0) return 0;                                       /* 0x4cf5ce */
     return (uint32_t)link * 0x50u + NR32(ecx);                    /* 0x4cf5d5..0x4cf5dd */
 }
+uint32_t n_004cf5a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff) { return mp_held(get_004cf5a0(sp, ra, ecx, staff)); }
 
-uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
+static inline uint32_t get_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club)
 {
     NW32(sp - 4u, cpu.ebx);                                       /* 0x4cf5f4..0x4cf5f9 */
     NW32(sp - 8u, cpu.ebp);
@@ -175,6 +177,7 @@ uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
     if (other && NR32(other + 4) == cid) return other;            /* 0x4cf6a6..0x4cf6b5 */
     return 0;
 }
+uint32_t n_004cf5f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint32_t club) { return mp_held(get_004cf5f0(sp, ra, ecx, staff, club)); }
 
 /* ---- Database.cpp ---- */
 
@@ -405,7 +408,7 @@ uint32_t n_005407e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t staff, uint
 
 /* 0x5a0590 FinanceTable::get_club_finance, thiscall (club), ret 4: records of 0x167 bytes, by the senior side of a
  * B team. sub esp, 0x204; push esi, edi; the out word [esp + 8] = sp - 0x204. */
-uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
+static inline uint32_t get_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
 {
     if (!club || !linked_none(club)) {                            /* 0x5a05a3 (the assert), 0x5a060e (a linked club) */
         const uint32_t a[1] = {club};
@@ -419,6 +422,7 @@ uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club)
     NW32(sp - 0x21cu, 0x5a061bu);
     return NR32(club) * 0x167u + NR32(ecx);                       /* 0x5a062c..0x5a063c */
 }
+uint32_t n_005a0590(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t club) { return mp_held(get_005a0590(sp, ra, ecx, club)); }
 
 /* 0x5986b0 Finance::get_wealth_band, thiscall (), the inner function (inflation.c wraps it). The 64-bit balance
  * [fin], [fin + 4] against steps of the club reputation c: above 2500c + 5000000 gives 2, above 1000c + 3500000 1,

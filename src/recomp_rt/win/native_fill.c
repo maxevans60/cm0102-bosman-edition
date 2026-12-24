@@ -28,6 +28,7 @@
  * Random calls: 0x83fff4, 0x840049, 0x840610, 0x8406a4, 0x8406ef, 0x840704, 0x840760, 0x84095e, 0x840980,
  * 0x840a11, 0x840b0e, 0x840b23, 0x840cea, 0x840d1c, 0x840d28, all through c_0090cfc0 with the original's sp. */
 #include "native.h"
+#include "market_par.h"
 
 /* g_mem in a local: g_mem never changes, and the compiler would load it again after each store (no strict
  * aliasing in this build). Each function below starts with M. */
@@ -233,7 +234,147 @@ static inline int32_t mdiv(int32_t x, int32_t m, int add, int s)
     return h + (int32_t)((uint32_t)h >> 31);
 }
 
-uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t club, uint32_t excl)
+/* ---- the candidate loop on several cores (market_par.h) ----
+ *
+ * The rows of all lists of one call are cut into pieces of FILL_PIECE rows. A worker runs the loop of n_0083f3a0 over a
+ * piece, from the best value that the call starts with, and writes down what the loop would do to the game. The game
+ * process then goes through these notes in the order of the rows and keeps the best value of all, so a note counts
+ * only when it also beats the pieces before it. */
+#define FILL_PIECE 256u
+#define FILL_MIN 192u                  /* fewer rows than this stay in the game process */
+#define FILL_LISTS 16u
+#define FILL_NOTES 60u
+enum { FN_PICK, FN_NEWS, FN_ROLL, FN_SERIAL };
+typedef struct { uint32_t kind, staff, value, x; uint64_t bits; } FillNote;
+typedef struct { uint32_t n; FillNote note[FILL_NOTES]; MpNotes updates; } FillRes;
+typedef struct {
+    uint32_t sp, ecx, slot, club, excl, seed, nlist;
+    uint32_t v14, v20, v28, v2c, v44, v48, v58, v68, v78, v7c, v84, v88, v94;
+    double v6c;
+    uint8_t v0e, v0f, v33;
+    struct { uint32_t rows, n; } list[FILL_LISTS];
+    uint32_t cur, row, end;            /* the list and its rows of this run */
+} FillJob;
+static FillRes *fill_res;              /* a worker: the notes of the piece */
+static uint32_t fill_row, fill_row_n;  /* a worker: the row that runs, the notes before it */
+
+static void fill_note(uint32_t kind, uint32_t staff, uint32_t value, uint32_t x, double d)
+{
+    FillNote *n = &fill_res->note[fill_res->n];
+    if (fill_res->n >= FILL_NOTES - 1u) mp_bail();         /* the last one is for the bail itself */
+    n->kind = kind; n->staff = staff; n->value = value; n->x = x;
+    memcpy(&n->bits, &d, 8);
+    fill_res->n++;
+}
+static int fill_parallel(FillJob *j);
+
+/* ---- the rows that the loop gives up for certain ----
+ * The original makes its dear tests (contract, work permits, future transfer) before cheap ones that turn most of the
+ * same players away: of 22.5 million player rows in three days, 3 million come to their value. All of these tests only
+ * read, and a row that fails one of them changes nothing, so a job looks at the cheap ones first and the loop gets the
+ * rows that are left. It makes all its tests again, so a row that passes here is still the loop's to decide. The idea
+ * (reject before the dear tests) is from the Rust port of the game, cm0102-rust (MIT). */
+typedef struct {
+    int on;
+    uint32_t E, club, cn, mgr, home;
+    double price;
+    int32_t dv, div, base;             /* 0x83fef1, 0x8400b4 or 0x8400c6, 0x84000e or 0x840059 */
+    int16_t rep, floor;
+    uint8_t player, loan, young, region, middling;
+} Gate;
+
+static void gate_make(Gate *g, const FillJob *j, uint32_t E)
+{
+    uint8_t *const M = g_mem;
+    const uint8_t b = NR8(j->slot + 0x24u), t = b & 0x1e;
+    const uint32_t cn = NR32(j->club + 0x53u), mgr = NR32(j->club + 0xcfu), q = mgr ? NR32(mgr + 0x69u) : 0;
+    const int low = t == 0xa || t == 0xc;
+    *g = (Gate){.E = E, .club = j->club, .cn = cn, .mgr = mgr, .home = NR32(0x9cf458u),
+                .price = (double)(int32_t)NR32(j->slot + 7u), .dv = (int16_t)j->v28,
+                .div = q ? 0x19 - (int8_t)NR8(q + 0x22u) : 15, .base = low ? 0xabe : 0xcb2,
+                .rep = (int16_t)NR16(j->club + 0x80u), .floor = low ? 0x6d6 : 0xabe,
+                .player = j->v14 != 0, .loan = b & 1, .young = t == 0xa, .region = cn ? NR8(cn + 0x75u) : 0};
+    g->middling = cn && g->rep < 0x109a && (int8_t)NR8(cn + 0x85u) < 0xc;
+    /* A human's club on holiday looks at the scouts' list (0x83faaa..0x83fb14): the loop does all of it. */
+    g->on = g->dv && g->div && !j->v84 && !(j->v14 && human(E, 0x83fab8u, j->club, 1, 1));
+}
+
+static inline int32_t most3(int32_t a, int32_t b, int32_t c) { a = a > b ? a : b; return a > c ? a : c; }
+
+/* Puts the rows from..to-1 of a list that the loop must decide in out, and gives their number. Each step takes the
+ * rows that the last one left, so that a row's records are on their way to the cache when the next step reads them. */
+static uint32_t gate_rows(const Gate *g, const FillJob *j, uint32_t rows, uint32_t from, uint32_t to, uint32_t *out)
+{
+    uint8_t *const M = g_mem;
+    const uint32_t people = NR32(0xae23bcu), links = NR32(0xae2d0cu), id0 = NR32(g->club);
+    const double part = cst(0x968de8u);
+    const int priced = g->player && !g->loan;
+    uint32_t n = 0, k = 0;
+    for (uint32_t row = from; row < to; row++) {
+        const uint32_t rowp = rows + row * 12u, id = NR32(rowp), staff = people + id * 0x6eu;
+        if (priced && C0(g->price, (double)(int32_t)NR32(rowp + 8u) * part)) continue;           /* 0x83fb93 */
+        __builtin_prefetch(M + staff);
+        __builtin_prefetch(M + (uint32_t)(staff + 0x6du));
+        __builtin_prefetch(M + (uint32_t)(links + id * 0x4fu + 0xbu));
+        out[n++] = row;
+    }
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t row = out[i], staff = people + NR32(rows + row * 12u) * 0x6eu, at = NR32(staff + 0x39u),
+                       sn = NR32(staff + 0x1au), pl = NR32(staff + 0x61u), np = NR32(staff + 0x69u);
+        const uint8_t link = link_b(staff), work = NR8(staff + 0x3du);
+        if (work == 5 || NR8(staff + 0x28u) == 5 || at == g->club || (link & 0xf) >= 0xa) continue;
+        if (!g->player) { if (!np) continue; }
+        else if (work != 0xb || !pl || (link & 0x30) == 0x10 || (g->young && (int8_t)NR8(staff + 0x18u) > 0x17)) continue;
+        if (sn) __builtin_prefetch(M + sn), __builtin_prefetch(M + (uint32_t)(sn + 0x75u));
+        if (at) __builtin_prefetch(M + (uint32_t)(at + 0x53u)), __builtin_prefetch(M + (uint32_t)(at + 0x81u));
+        __builtin_prefetch(M + (uint32_t)((g->player ? pl : np) + 9u));
+        out[k++] = row;
+    }
+    n = k;
+    k = 0;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t row = out[i], staff = people + NR32(rows + row * 12u) * 0x6eu, at = NR32(staff + 0x39u),
+                       sn = NR32(staff + 0x1au), pl = NR32(staff + 0x61u), an = at ? NR32(at + 0x53u) : 0;
+        const int8_t age = (int8_t)NR8(staff + 0x18u);
+        const int32_t sum = (int32_t)(NR32(staff) + id0);                                        /* 0x83fee7 */
+        if (g->player && sn && NR32(sn) == g->home) continue;                                    /* 0x83fb5d */
+        if (sum % g->dv == 0) goto left;
+        if (g->cn == sn || NR8(staff + 0x22u) || (at && an == g->cn)) {                          /* 0x840060 */
+            if (!g->player || g->loan || age >= 0x14 || (int16_t)NR16(pl + 9u) >= 0xcb2 ||
+                (at && (int16_t)NR16(at + 0x80u) >= 0xcb2) || sum % g->div == 0) goto left;
+            continue;
+        }
+        if (g->player && (int16_t)NR16(pl + 0xdu) < g->floor) continue;                          /* 0x83ffb9, 0x84000e */
+        if (g->cn && sn && NR8(sn + 0x75u) != g->region) {                                       /* 0x83ff55 */
+            if (g->rep < 0xabe) continue;
+            if (g->middling && (!at || (an && NR8(an + 0x75u) != g->region))) continue;
+        }
+        /* 0x5407e0 gives one of these three or the mean of two of them, and the number it must reach is base or more. */
+        const uint32_t f = g->player ? pl + 9u : NR32(staff + 0x69u) + 8u;
+        if (most3((int16_t)NR16(f), (int16_t)NR16(f + 2u), (int16_t)NR16(f + 4u)) < g->base) continue;
+        if (age < 0x17 && pl && (int16_t)NR16(pl + 0xdu) < 0xcb2 && CC(0053d980, g->E - 0x10u, 0x83ff3bu, 0, staff, g->cn, 1))
+            continue;                                                                            /* 0x83ff2c */
+        {
+            const uint32_t ra = g->base == 0xcb2 ? 0x83ffecu : 0x840041u;
+            const int32_t rp = (int16_t)CC(005407e0, g->E - 0x10u, ra, g->mgr, staff, g->mgr, !g->player);
+            if (rp < g->base) continue;
+            mp_stream_item(j->seed, j->cur << 24 | row);  /* the loop sets it again for this row */
+            if (rp < (int32_t)rnd(g->E - 0x14u, ra + 0xdu, 0, 0x7d0, NULL) + g->base) continue;
+        }
+    left:
+        out[k++] = row;
+        {                                                /* the contract, and the flags that 0x8cca10 reads */
+            const uint32_t id = NR32(staff);
+            const int32_t link = (int32_t)NR32(links + id * 0x4fu);
+            __builtin_prefetch(M + (uint32_t)(NR32(NR32(0xde1f54u) + 0x86eu) + id * 8u));
+            if (link >= 0) __builtin_prefetch(M + (uint32_t)(NR32(NR32(0xae1050u)) + (uint32_t)link * 0x50u));
+        }
+    }
+    return k;
+}
+
+static uint32_t fill_core(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t club, uint32_t excl,
+                          FillJob *job)
 {
     uint8_t *const M = g_mem;
     (void)ra;
@@ -245,16 +386,18 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
 #define FWD(o, v) NWF64(E + (o), (v))
 #define KK() K(rb, rs, rd)
     /* 0x83f3a0..0x83f3c3: push ebp, the SEH record (fs:[0] = esp), push ebx, esi, edi. */
-    NW32(sp - 4u, P0);
-    cpu.ebp = sp - 4u;                                   /* the turbo wrappers read [ebp + 8] */
-    NW32(A - 4u, 0xffffffffu);
-    NW32(A - 8u, 0x9624a3u);
-    const uint32_t fs0 = NR32(RT_FS_BASE);
-    NW32(SEH, fs0);
-    NW32(RT_FS_BASE, SEH);
-    FW32(8, B0);
-    FW32(4, S0);
-    FW32(0, D0);
+    const uint32_t fs0 = job ? 0 : NR32(RT_FS_BASE);
+    if (!job) {
+        NW32(sp - 4u, P0);
+        cpu.ebp = sp - 4u;                               /* the turbo wrappers read [ebp + 8] */
+        NW32(A - 4u, 0xffffffffu);
+        NW32(A - 8u, 0x9624a3u);
+        NW32(SEH, fs0);
+        NW32(RT_FS_BASE, SEH);
+        FW32(8, B0);
+        FW32(4, S0);
+        FW32(0, D0);
+    }
     /* rb, rs, rd, rc: ebx, esi, edi and ecx as the original has them (ecx where it is known). */
     uint32_t rb = B0, rs = S0, rd = D0, rc = ecx;
     uint32_t ret;
@@ -264,7 +407,26 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
     uint32_t v34 = 0;
     double v34d = 0, v5c = 0, v6c;
     uint8_t v0e, v0f, v33;
+    uint32_t row0 = 0;
+    Gate gate = {0};
+    uint32_t left[FILL_PIECE], left_n = 0, left_i = 0;   /* a job: the rows that the gate left */
 
+    if (job) {                                           /* a part of the rows; the frame is the one of the call */
+        v14 = job->v14; v20 = job->v20; v28 = job->v28; v2c = job->v2c; v44 = job->v44; v48 = job->v48; v58 = job->v58;
+        v68 = job->v68; v78 = job->v78; v7c = job->v7c; v84 = job->v84; v88 = job->v88; v94 = job->v94; v6c = job->v6c;
+        v0e = job->v0e; v0f = job->v0f; v33 = job->v33;
+        v90 = job->list[job->cur].rows;
+        v8c = job->end; FW32(0x8c, v8c);
+        row0 = job->row;
+        gate_make(&gate, job, E);
+        if (gate.on) {
+            left_n = gate_rows(&gate, job, v90, row0, v8c, left);
+            if (mp_dirty && !mp_settle()) mp_bail();
+            if (!left_n) return 0;
+            row0 = left[left_i++];
+        }
+        goto rows;
+    }
     FW32(0x10, this_);                                   /* 0x83f3c4 */
     rd = 0;                                              /* 0x83f3c8..0x83f3d8 */
     v84 = 0; FW32(0x84, 0);
@@ -529,6 +691,17 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
     v78 = (uint32_t)(int32_t)(int8_t)v33 << 4;           /* 0x83f9ce..0x83f9d6 */
     rs = v78;
     FW32(0x78, v78);
+    if (market_par_on()) {
+        FillJob j = {.sp = sp, .ecx = ecx, .slot = slot, .club = club, .excl = excl, .v14 = v14, .v20 = v20, .v28 = v28,
+                     .v2c = v2c, .v44 = v44, .v48 = v48, .v58 = v58, .v68 = v68, .v78 = v78, .v7c = v7c, .v84 = v84,
+                     .v88 = v88, .v94 = v94, .v6c = v6c, .v0e = v0e, .v0f = v0f, .v33 = v33};
+        if (fill_parallel(&j)) {
+            v88 = j.v88; FW32(0x88, v88);
+            v58 = j.v58; FW32(0x58, v58);
+            v0f = v0e;
+            goto pick;
+        }
+    }
     for (;;) {                                           /* 0x83f9da: each position */
         int32_t p = (int8_t)v0f;
         uint32_t list = NR32(this_ + (uint32_t)(p + (int32_t)v78) * 4u + 0x18u);
@@ -539,9 +712,10 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
         FW32(0x8c, v8c);                                 /* the prefetch hooks read it */
         v40 = 0; FW32(0x40, 0);
         rc = 0;
-        if ((int32_t)v8c > 0) for (uint32_t row = 0;;) { /* 0x83fa25: each row */
-            rt_shortlist_prefetch(v90, row, E);
-            rt_future_flag_prefetch(v90, row, E);
+    rows:
+        if ((int32_t)v8c > 0) for (uint32_t row = row0;;) { /* 0x83fa25: each row */
+            if (mp_worker) fill_row = row, fill_row_n = fill_res->n;
+            if (!gate.on) rt_shortlist_prefetch(v90, row, E), rt_future_flag_prefetch(v90, row, E);
             v34 = 0; FW32(0x34, 0);                      /* 0x83fa28 */
             const uint32_t rowp = v90 + row * 12u;       /* 0x83fa25..0x83fa33 */
             rb = rowp;
@@ -717,6 +891,7 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
             rc = NR32(0xde1f54u);
             KK();
             if (CC(008cca10, E - 0xcu, 0x83fed0u, rc, staff, 0)) goto next;   /* 0x83fec2..0x83fed2 */
+            if (job) mp_stream_item(job->seed, job->cur << 24 | row);
             if (!v84) {                                  /* 0x83fed8..0x83fee1 */
                 rb = club;                               /* 0x83fee7 */
                 const int32_t sum = (int32_t)(NR32(staff) + NR32(club));   /* 0x83feea..0x83feee, edi */
@@ -1060,9 +1235,12 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
                     uint64_t bits;                       /* 0x84078a..0x84079d */
                     memcpy(&bits, &v34d, 8);
                     uint32_t args[5] = {staff, club, eax, (uint32_t)bits, (uint32_t)(bits >> 32)};
-                    KK();
-                    nx_call(f_00754740, E - 0x18u, 0x8407a2u, NR32(0xb6b7c8u), 5, args);
-                    rc = cpu.ecx;
+                    if (mp_worker) fill_note(FN_NEWS, staff, v2c, eax, v34d);
+                    else {
+                        KK();
+                        nx_call(f_00754740, E - 0x18u, 0x8407a2u, NR32(0xb6b7c8u), 5, args);
+                        rc = cpu.ecx;
+                    }
                 }
             }
         fee_done:
@@ -1122,6 +1300,7 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
                     if (C0((double)(int32_t)mw * cst(0x968978u), v5c)) goto next;           /* 0x840922..0x840939 */
                 }
             }
+            if (mp_worker) fill_note(FN_PICK, staff, v2c, 0, 0);
             v88 = staff; FW32(0x88, staff);              /* 0x84093f..0x84094a */
             v58 = v2c; FW32(0x58, v58);
             rc = v2c;
@@ -1133,6 +1312,10 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
             rc = v58;
             if ((int32_t)r <= (int32_t)v58) goto next;   /* 0x84095d..0x84096c */
             if (!v14) goto next;                         /* 0x840972..0x840978 */
+            if (mp_worker) {
+                fill_note(FN_ROLL, staff, r, 0, 0);
+                goto next;
+            }
             KK();
             uint32_t r6 = rnd(E - 8u, 0x840985u, rc, 6, &rc);   /* 0x84097e..0x840995 */
             if ((int32_t)(int8_t)NR8(staff + 0x18u) >= (int32_t)(0x1c - r6)) goto next;
@@ -1168,10 +1351,15 @@ uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint3
             rc = cpu.ecx;
         }
         next:                                            /* 0x840a81 */
-            row++;
+            if (mp_dirty && !mp_settle()) mp_bail();
+            row = gate.on ? left_i < left_n ? left[left_i++] : v8c : row + 1u;
             v40 = row; FW32(0x40, row);
             rc = v8c;
             if ((int32_t)row >= (int32_t)v8c) break;     /* 0x840a85..0x840a93 */
+        }
+        if (job) {
+            job->v58 = v58; job->v88 = v88;
+            return 0;
         }
         rs = v78;                                        /* 0x840a99..0x840aad */
         v0f = (uint8_t)(v0f + 1);
@@ -1291,6 +1479,123 @@ out:                                                     /* 0x840d69: pop edi, e
 #undef FW8
 #undef FWD
 #undef KK
+}
+
+uint32_t n_0083f3a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t slot, uint32_t club, uint32_t excl)
+{
+    return fill_core(sp, ra, ecx, slot, club, excl, NULL);
+}
+
+/* One piece in a worker. */
+static void fill_item(const void *arg, uint32_t i, void *res)
+{
+    static FillJob j;
+    static uint32_t end;
+    memcpy(&j, arg, sizeof j);
+    fill_res = res;
+    fill_res->n = 0;
+    mp_notes = &fill_res->updates;
+    mp_notes->n = 0;
+    for (j.cur = 0; i >= (j.list[j.cur].n + FILL_PIECE - 1u) / FILL_PIECE; j.cur++)
+        i -= (j.list[j.cur].n + FILL_PIECE - 1u) / FILL_PIECE;
+    j.row = i * FILL_PIECE;
+    end = j.row + FILL_PIECE < j.list[j.cur].n ? j.row + FILL_PIECE : j.list[j.cur].n;
+    const Cpu c0 = cpu;
+    const Fpu f0 = fpu;
+    if (sigsetjmp(mp_jb, 0)) {                           /* the row fill_row cannot be decided here */
+        mp_recover();
+        cpu = c0; fpu = f0;
+        fill_res->n = fill_row_n;
+        FillNote *n = &fill_res->note[fill_res->n++];
+        n->kind = FN_SERIAL; n->staff = j.cur; n->value = fill_row; n->x = 1;
+        if (fill_res->n >= FILL_NOTES - 1u) { n->x = end - fill_row; return; }
+        for (uint32_t k = 0; k + 1u < fill_res->n; k++)   /* the best value so far */
+            if (fill_res->note[k].kind == FN_PICK) { j.v58 = fill_res->note[k].value; j.v88 = fill_res->note[k].staff; }
+        j.row = fill_row + 1u;
+    }
+    if (j.row >= end) return;
+    j.end = end;
+    fill_row = j.row;
+    fill_row_n = fill_res->n;
+    fill_core(j.sp, 0, j.ecx, j.slot, j.club, j.excl, &j);
+}
+
+/* The end of the roll (0x84097e..0x840a7e) for a player whose number beat the best value. */
+static void fill_roll(uint32_t E, uint32_t club, uint32_t staff)
+{
+    uint8_t *const M = g_mem;
+    uint32_t r6 = rnd(E - 8u, 0x840985u, club, 6, NULL);
+    if ((int32_t)(int8_t)NR8(staff + 0x18u) >= (int32_t)(0x1c - r6) || !NR32(staff + 0x39u)) return;
+    uint32_t c = gc(E, 0x8409e9u, staff);
+    if (!c) return;
+    uint32_t sc = club_of(c);
+    uint32_t r7 = rnd(E - 8u, 0x840a16u, club, 0x3e8, NULL);
+    if ((int16_t)NR16(club + 0x80u) <= (int32_t)(r7 + (uint32_t)(int32_t)(int16_t)NR16(sc + 0x80u) + 0x7d0u)) return;
+    if (!nx_call(f_007875e0, E - 8u, 0x840a70u, NR32(0xb7431cu), 1, &sc)) return;
+    uint32_t a[2] = {staff, club};
+    nx_call(f_00587220, E - 0xcu, 0x840a7eu, cpu.ecx, 2, a);
+}
+
+/* The rows of all lists of the call j. 1: j->v58 and j->v88 are the result. */
+static int fill_parallel(FillJob *j)
+{
+    uint8_t *const M = g_mem;
+    double t0 = mp_now();
+    uint32_t rows = 0, items = 0;
+    for (int32_t p = (int8_t)j->v0f; p <= (int8_t)j->v0e; p++) {
+        uint32_t list = NR32(j->ecx + (uint32_t)(p + (int32_t)j->v78) * 4u + 0x18u);
+        if (NR32(list) == 0xffffffffu) break;
+        int32_t n = (int32_t)NR32(j->ecx + (uint32_t)p * 4u + 0x98u);
+        if (n <= 0) continue;
+        if (j->nlist == FILL_LISTS || n >= 1 << 24) return 0;
+        j->list[j->nlist].rows = list;
+        j->list[j->nlist++].n = (uint32_t)n;
+        rows += (uint32_t)n;
+        items += ((uint32_t)n + FILL_PIECE - 1u) / FILL_PIECE;
+    }
+    if (rows < FILL_MIN) return 0;
+    const uint32_t A = (j->sp - 4u) & ~7u, E = A - 0x114u;
+    MpStream s0 = mp_stream();
+    j->seed = mp_seed(NR32(j->club) ^ j->slot);
+    const Cpu c0 = cpu;
+    const Fpu f0 = fpu;
+    if (!mp_run(fill_item, j, sizeof *j, items, sizeof(FillRes), E, j->sp + 16u)) { mp_stream_set(s0); return 0; }
+    double t1 = mp_now();
+    uint32_t serial = 0, updates = 0;
+    for (uint32_t i = 0; i < items; i++) {
+        const FillRes *r = mp_res(i);
+        for (uint32_t k = 0; k < r->n; k++) {
+            const FillNote *n = &r->note[k];
+            cpu = c0; fpu = f0;
+            switch (n->kind) {
+            case FN_PICK:
+                if ((int32_t)n->value > (int32_t)j->v58) { j->v58 = n->value; j->v88 = n->staff; }
+                break;
+            case FN_NEWS:
+                if ((int32_t)n->value > (int32_t)j->v58) {
+                    uint32_t a[5] = {n->staff, j->club, n->x, (uint32_t)n->bits, (uint32_t)(n->bits >> 32)};
+                    nx_call(f_00754740, E - 0x18u, 0x8407a2u, NR32(0xb6b7c8u), 5, a);
+                }
+                break;
+            case FN_ROLL:
+                if ((int32_t)n->value > (int32_t)j->v58) fill_roll(E, j->club, n->staff);
+                break;
+            case FN_SERIAL:
+                j->cur = n->staff; j->row = n->value; j->end = n->value + n->x;
+                serial += n->x;
+                s0 = mp_stream();
+                fill_core(j->sp, 0, j->ecx, j->slot, j->club, j->excl, j);
+                mp_stream_set(s0);
+                break;
+            }
+        }
+        cpu = c0; fpu = f0;
+        updates += r->updates.n;
+        mp_refresh(&r->updates);
+    }
+    cpu = c0; fpu = f0;
+    mp_count(MP_FILL, rows, serial, updates, t1 - t0, mp_now() - t0);
+    return 1;
 }
 
 /* ---- 0x8423f0 Shortlist_Manager::add_shortlist_entry, thiscall (staff, club), ret 8 ----
