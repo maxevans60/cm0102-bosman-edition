@@ -103,8 +103,23 @@ static void review(void)
     {   /* A continent adjective that starts a longer row takes the row (item 6). */
         char t[128] = "European Championship and a European club";
         tr_demonyms(&turkish_screen_table, t, sizeof t);
-        if (strcmp(t, "Avrupa \x9d" "ampiyonas\x90 and a Avrupa club")) fail("continent adjective", "European Championship", t, NULL);
+        if (strcmp(t, "Avrupa \x9d" "ampiyonas\x90 and a European club")) fail("continent adjective", "European Championship", t, NULL);
         checked++;
+    }
+    {   /* A continent word is Turkish in a club type phrase only (the third review). */
+        static const char *const cases[][2] = {
+            {"B\xfcy\xfck European Kul\xfcpleri", "B\xfcy\xfck Avrupa Kul\xfcpleri"},
+            {"Di\x8d" "er North American Kul\xfcpleri", "Di\x8d" "er Kuzey Amerika Kul\xfcpleri"},
+            {"African Lig D\x90\x9d\x90 Kul\xfcpler", "Afrika Lig D\x90\x9d\x90 Kul\xfcpler"},
+            {"European Footballer of the Year", "European Footballer of the Year"},
+            {"African Wanderers", "African Wanderers"}, {"African Stars", "African Stars"}};
+        for (size_t i = 0; i < sizeof cases / sizeof *cases; i++) {
+            char t[160];
+            snprintf(t, sizeof t, "%s", cases[i][0]);
+            tr_demonyms(&turkish_screen_table, t, sizeof t);
+            if (strcmp(t, cases[i][1])) fail("continent word outside a club type", cases[i][0], t, cases[i][1]);
+            checked++;
+        }
     }
     own_drawn("olympics in own text", "Olympic Games", "Olimpiyat Oyunlar\x90");
 }

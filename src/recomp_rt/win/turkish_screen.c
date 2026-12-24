@@ -285,6 +285,14 @@ static int demonym_letter(unsigned char c)
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || (c >= 0xc0 && c != 0xd7 && c != 0xf7);
 }
 
+/* The text after a continent word is a club type of the Turkish templates ("[1] Kulüpleri", "[1] Lig Kulüpleri",
+ * "[1] Lig Dışı Kulüpler"): a space and, within 20 bytes, the word Kulüp. */
+static int club_type_follows(const char *rest)
+{
+    const char *k = strstr(rest, "Kul\xfcp");
+    return rest[0] == ' ' && k && k - rest <= 20;
+}
+
 int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
 {
     char out[1100], word[48];
@@ -328,6 +336,10 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             word[n] = 0;
             e = exact_of(t, word);
         }
+        /* A continent word is Turkish only in a club type phrase ("Büyük European Kulüpleri") or as the start of a whole row
+         * ("European Championship"). Elsewhere it is part of a name ("African Wanderers", "European Footballer of the
+         * Year") that 0.8.15 kept in English (0.8.16). */
+        if (e && (e->ambiguous & 32) && !club_type_follows(p + used)) { e = NULL; used = n; }
         const char *piece = p;
         size_t length = used;
         if (e) {
