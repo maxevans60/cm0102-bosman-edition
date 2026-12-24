@@ -310,7 +310,8 @@ static void box_build(void)
     uint32_t box_colour = call(COLOUR, 4, c) & 0xffff;
     uint32_t white = rd16(g_mem, BUTTON_TEXT), light = rd16(g_mem, TEXT_LIGHT);
     area(100, 30, 789, 569, 1, 0x30, box_colour);
-    char title[64], place[16], holder[48] = "empty";
+    char title[64], place[16], holder[48];
+    snprintf(holder, sizeof holder, "%s", turkish_screen_shown() ? "bo\xa4" : "empty");
     place_text(box_club, box_slot, place, sizeof place);
     int32_t now = slot_id(box_club, box_team, box_slot);
     row_count = picker_squad(box_club, box_team, box_slot, rows, 50);

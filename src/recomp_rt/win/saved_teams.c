@@ -225,10 +225,19 @@ static void place_name(uint32_t club, int slot, char *out, size_t size)
     else snprintf(out, size, "Place %d", slot + 1);
 }
 
+/* The English text, or in a Turkish game the Turkish one (game bytes: \x90 is the dotless i, \xa4 the s with cedilla).
+ * The notes of a loaded team are put together here from parts, so the screen table cannot translate them. */
+static const char *say(const char *english, const char *turkish)
+{
+    return turkish_screen_shown() ? turkish : english;
+}
+
 static const char *reason_of(int cannot)
 {
-    return cannot == 1 ? "is injured" : cannot == 2 ? "is away with his national team"
-         : cannot == 3 ? "cannot play the next match" : "has left the squad";
+    return cannot == 1 ? say("is injured", "sakat")
+         : cannot == 2 ? say("is away with his national team", "milli tak\x90mda")
+         : cannot == 3 ? say("cannot play the next match", "sonraki ma\xe7ta oynayamaz")
+         : say("has left the squad", "kadrodan ayr\x90ld\x90");
 }
 
 /* Saves the club's selection under name. Returns the index, or -1 when full. */
@@ -323,9 +332,10 @@ static int load_team(uint32_t club, uint32_t team, int i, uint32_t screen)
         staff_name(gone, old, sizeof old);
         staff_name(staff[s], now, sizeof now);
         if (!old[0]) snprintf(old, sizeof old, "A saved player");
-        const char *why = cannot[s] == -2 ? "is in the team twice" : reason_of(cannot[s] > 0 ? cannot[s] : 0);
-        if (now[0]) snprintf(lines[line_count++], sizeof lines[0], "%s: %s %s. %s plays.", place, old, why, now);
-        else snprintf(lines[line_count++], sizeof lines[0], "%s: %s %s. Nobody can take the place.", place, old, why);
+        const char *why = cannot[s] == -2 ? say("is in the team twice", "tak\x90mda iki kez var") : reason_of(cannot[s] > 0 ? cannot[s] : 0);
+        if (now[0]) snprintf(lines[line_count++], sizeof lines[0], say("%s: %s %s. %s plays.", "%s: %s %s. %s oynar."), place, old, why, now);
+        else snprintf(lines[line_count++], sizeof lines[0],
+                     say("%s: %s %s. Nobody can take the place.", "%s: %s %s. Bu yerde oynayacak kimse yok."), place, old, why);
     }
     if (t->captain >= 0 && cap < 0 && line_count < LINES) {
         char name[48];
