@@ -340,7 +340,11 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
                              vowel == 'a' ? "l\x90" : vowel == 'i' ? "li" : vowel == 'u' ? "lu" : "l\xfc");
                     piece = suffixed; length = strlen(piece); changed = 1;
                 }
-            } else if (e && (e->ambiguous & 4) && !(e->ambiguous & 1)) { piece = e->turkish; length = strlen(piece); changed = 1; }
+            } else if (e && (e->ambiguous & 4) && (!(e->ambiguous & 1) || (p - text >= 3 && !strncmp(p - 3, "). ", 3)))) {
+                /* An adjective that is also a person's name ("English") is left, but not in the profile line: after
+                 * the age it is the nationality ("(Yas: 51). English." of Steve Harper, 0.8.14). */
+                piece = e->turkish; length = strlen(piece); changed = 1;
+            }
         }
         if (at + length >= sizeof out) return 0;
         memcpy(out + at, piece, length);

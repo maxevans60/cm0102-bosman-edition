@@ -330,7 +330,7 @@ def report_check(user, out, work):
 
 
 def main(argv):
-    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras", "people"):
+    if len(argv) < 5 or argv[4] not in ("language", "name", "match", "keyboard", "letters", "names", "report", "screens", "eras", "people", "main"):
         print(__doc__)
         return 2
     program, game, out, what = os.path.abspath(argv[1]), os.path.abspath(argv[2]), os.path.abspath(argv[3]), argv[4]
@@ -392,7 +392,7 @@ def main(argv):
         elif what == "screens":
             ok = screens(program, game, user, out, folder)
         elif what == "eras":
-            fixtures.write_settings(user, MODE, [("changing_rules", "on")])
+            fixtures.write_settings(user, MODE, [("changing_rules", "on"), ("database", None)])
             table = os.path.join(os.path.dirname(program), "seasons", "rules.tsv")
             for year in (2004, 2012):
                 env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
@@ -417,7 +417,7 @@ def main(argv):
         elif what == "people":
             # The Turkish names of the database of the season (data/turkish/people/<database>.tsv): the Fenerbahce squad
             # of 2012 and the Besiktas squad of 2025 (December 2025), where the stored birth year is shifted.
-            fixtures.write_settings(user, MODE, [("changing_rules", "on")])
+            fixtures.write_settings(user, MODE, [("changing_rules", "on"), ("database", None)])
             table = os.path.join(os.path.dirname(program), "seasons", "rules.tsv")
             # The player search lists the players of the region; a click on the club of a row opens its squad. The row of
             # Besiktas (y 366 in 2025) shows the squad of a club of the big four in the database December 2025.
@@ -446,6 +446,8 @@ def main(argv):
                 if os.path.exists(os.path.join(out, "squad.bmp")): os.replace(os.path.join(out, "squad.bmp"), os.path.join(out, "people-db-load-squad.bmp"))
             for name in ("list", "squad"):
                 if os.path.exists(os.path.join(out, name + ".bmp")): os.replace(os.path.join(out, name + ".bmp"), os.path.join(out, f"people-db-{name}.bmp"))
+        elif what == "main":
+            ok = play(program, game, user, out, "main", LATER + NEW_GAME[1:] + SCREENS, {"RECOMP_TURKISH_DRAWLOG": "1"})
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

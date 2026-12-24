@@ -123,3 +123,13 @@ struct TurkishLines { int event, block; };
 const char *tr_event_line(struct TurkishLines *at, const char *line, const struct TurkishEvent *events, size_t count);
 
 #endif
+
+/* Texts that the game formats (0x66f4e0) and then keeps in a record of the save: the names of the training
+ * categories, of the scout manager and of the friendly competitions. A Turkish game keeps them English (the lookup
+ * gives no Turkish for them, turkish_lang.c) and draws the Turkish (texts.tsv), so a save holds English. 0.8.14 wrote
+ * the Turkish into saves. tr_keep_english: 1 when the English format text is one of them. */
+int tr_keep_english(const char *english_format);
+
+/* The repair of such a save, in place in a block of memory (the game's heap after a load): each Turkish text of
+ * the list, between two bytes that are not text, becomes its English text, if the English is at most two bytes longer. Returns the count of texts changed. */
+size_t tr_repair_english(uint8_t *mem, size_t size);

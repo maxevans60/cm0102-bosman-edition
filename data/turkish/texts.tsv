@@ -97,7 +97,7 @@ Aerial	Hava Topu	0	ig:414
 Afghan	Afgan	4	todo:2
 Afghanistan	Afganistan	12	todo:1
 Africa Cup of Nations	Afrika Uluslar Kupası	0	menu:11
-African	Afrika	0	todo:989
+African	Afrika	4	todo:989
 African CAF Cup	Afrika CAF Kupası	0	todo:653
 African Champions League	Afrika Şampiyonlar Ligi	0	todo:530
 African Cup Winners' Cup	Afrika Kupa Galipleri Kupası	0	todo:655
@@ -168,7 +168,7 @@ Argentinian	Arjantinli	4	todo:17
 Armenia	Ermenistan	1	todo:18
 Armenian	Ermeni	4	todo:19
 Aruban	Arubalı	4	todo:21
-Asian	Asya	0	todo:991
+Asian	Asya	4	todo:991
 Asian Club Championship	Asya Kulüpler Şampiyonası	0	todo:527
 Asian Cup	Asya Kupası	0	todo:979
 Asian Cup Qualifying	Asya Kupası Elemeleri	0	todo:975
@@ -648,7 +648,7 @@ Euro Ch'ship Quals	EURO Elemeleri	0	todo:974
 Europe	Avrupa	0	todo:993
 Europe:	Avrupa:	0	bosman:860
 Europe:%s	Avrupa:%s	0	prefix:bosman:860
-European	Avrupa	0	todo:994
+European	Avrupa	4	todo:994
 European Champions Cup	Avrupa Şampiyon Kulüpler Kupası	0	todo:812
 European Championship	Avrupa Şampiyonası	0	todo:985
 European Championship Qualifying	Avrupa Şampiyonası Elemeleri	0	todo:973
@@ -727,6 +727,7 @@ First Division South	1. Lig Güney	0	todo:536
 First Qualifying Round	1. Eleme Turu	0	bosman:351
 First XI	İlk 11	0	ig:479
 First-season ticket money	İlk sezon bilet geliri	0	bosman:966
+Fitness	Kondisyon	0	lead:Fitness
 Fixtures	Fikstür	0	ig:516
 Flair	Fantezi	0	gap:r27
 Football League	Yunanistan Football League	0	menu:284
@@ -760,6 +761,8 @@ French Lower Division	Fransa Alt Ligi	0	todo:404
 French National	Fransa 3. Lig	0	todo:401
 French Second Division	Fransa 2. Lig	0	todo:400
 Fresh skills for regens	Yeni oyunculara taze özellik değerleri	0	bosman:943
+Friendly Cup	Hazırlık Kupası	0	lead:Friendly Cup
+Friendly League	Hazırlık Ligi	0	lead:Friendly League
 From the next game day	Sonraki oyun gününden itibaren	0	bosman:375
 Full	Tam ekran	0	bosman:1114
 Full player search	Tam oyuncu arama	0	bosman:1028
@@ -775,6 +778,7 @@ Game folder: %s\n	Oyun klasörü: %s\n	0	ig:591
 Game only	Yalnız oyun	0	bosman:408
 Game password	Oyun şifresi	0	bosman:1035
 Games on your own network still work.	Kendi ağınızdaki oyunlar çalışmaya devam ediyor.	0	bosman:1124
+General	Genel	0	lead:General
 Georgia	Gürcistan	0	todo:135
 Georgian	Gürcü	4	todo:136
 German	Alman	5	todo:137
@@ -1240,6 +1244,7 @@ Nigerian	Nijeryalı	4	todo:251
 Nigeriens	Nijerli	0	todo:249
 No 4-month limit for loans	Kiralıkta 4 ay sınırı yok	0	bosman:913
 No EU-only rule for loans	Kiralıkta AB sınırı yok	0	bosman:909
+No Training	İdman Yok	0	lead:No Training
 No attribute masking	Özellik gizleme yok	0	bosman:921
 No club pays a dividend to its shareholders at the end of a season. The money stays in the club.	Hiçbir kulüp sezon sonunda hissedarlarına kazanç payı ödemez. Para kulüpte kalır.	0	bosman:969
 No complaints about a new position	Yeni mevkiye şikayet yok	0	bosman:937
@@ -1259,7 +1264,7 @@ No unprotected contracts	Korumasız sözleşme yok	0	bosman:880
 No work permits	Çalışma izni yok	0	bosman:886
 None	Yok	0	ig:171
 Norgesmesterskapet	Norveç NM Kupası	0	menu:172
-North American	Kuzey Amerika	0	todo:996
+North American	Kuzey Amerika	4	todo:996
 North Cup	Kuzey Kupası	0	todo:750
 North Korea	Kuzey Kore	0	todo:252
 North Korean	Kuzey Koreli	4	todo:253
@@ -1361,6 +1366,7 @@ Online games are full today. They open again at 00:00 UTC. 	Çevrimiçi oyunlar 
 Online play	Çevrimiçi oyun	0	bosman:1033
 Online play is off. Turn it on to join and host games online.	Çevrimiçi oyun kapalı. Çevrimiçi oyunlara katılmak ve oyun kurmak için bu ayarı açın.	0	bosman:1148
 Online play works. The lobby answered in %d ms.	Çevrimiçi oyun çalışıyor. Lobi %d ms içinde yanıt verdi.	0	bosman:1150
+Only buy players from shortlist	Yalnızca kısa listeden oyuncu al	0	lead:Only buy players from shortlist
 Only the Super League clubs play the Greek Cup this season. Two of them enter at the quarter-finals.	Bu sezon Yunanistan Kupası'nda yalnızca Süper Lig takımları oynuyor. Bunlardan ikisi çeyrek finalde katılıyor.	0	bosman:527
 Open Cup	Açık Kupa	0	todo:832
 Open champman0102.co.uk	champman0102.co.uk sitesini aç	0	bosman:870
@@ -1370,6 +1376,7 @@ Opens the window with the size, place and full screen state that it had when you
 Opens your tactics	Taktiklerinizi açar	0	ig4:19
 Options	Seçenekler	0	gap:s7
 Out	Dışta	1	bosman:990
+Overview	Genel Bakış	0	lead:Overview
 P.J. Casey Cup	P.J. Casey Kupası	0	todo:794
 Pace	Hız	1	gap:r35
 Page	Sayfa	1	bosman:369
@@ -1409,6 +1416,7 @@ Plain background	Düz arka plan	0	bosman:1063
 Plan with injured	Sakatlarla plan yap	0	bosman:1051
 Play-off Rnd	Play-off Turu	0	bosman:354
 Play-off Round	Play-off Turu	0	bosman:353
+Player Search	Oyuncu Arama	0	lead:Player Search
 Player attributes that the game works out from ability are not held at 20, on your screens and in the computer's judgements.	Oyunun yetenekten hesapladığı oyuncu özellikleri, ekranlarınızda ve bilgisayarın kararlarında 20'de tutulmaz.	0	bosman:946
 Player profile	Oyuncu profili	0	bosman:379
 Player profile\nKept from now on	Oyuncu profili\nBundan sonra tutulur	0	ig:146
@@ -1651,6 +1659,7 @@ Seychelles	Seyşeller	1	todo:297
 Sharp picture	Keskin görüntü	0	bosman:1001
 Shield	Kalkan	1	todo:788
 Sho	Kur	1	ig:419
+Short List	Kısa Liste	0	lead:Short List
 Shortcut keys	Kısayol tuşları	0	bosman:999
 Shorter time limit for FA appeals	Federasyona itirazda daha kısa süre	0	bosman:901
 Shortlist group A	Kısa liste A grubu	0	bosman:1181
@@ -1676,6 +1685,7 @@ Singaporean League	Singapur Ligi	0	todo:866
 Singaporean Lower Division	Singapur Alt Ligi	0	todo:869
 Singaporean President's Cup	Singapur Cumhurbaşkanlığı Kupası	0	todo:872
 Singaporean Prime League	Singapur Prime Ligi	0	todo:870
+Skill	Yetenek	0	lead:Skill
 Skip this version	Bu sürümü atla	0	bosman:1186
 Slovakia	Slovakya	0	todo:301
 Slovakian	Slovak	4	todo:302
@@ -1698,7 +1708,7 @@ South African Lower Divisions	Güney Afrika Alt Ligleri	0	todo:711
 South African Premier Division	Güney Afrika Premier Ligi	0	todo:651
 South African Superbowl	Güney Afrika Superbowl Kupası	0	todo:709
 South African Top 8 Cup	Güney Afrika İlk 8 Kupası	0	bosman:275
-South American	Güney Amerika	0	todo:1000
+South American	Güney Amerika	4	todo:1000
 South American CONMEBOL Cup	Güney Amerika CONMEBOL Kupası	0	todo:454
 South American Copa Libertadores	Güney Amerika Copa Libertadores	0	todo:450
 South American Copa Mercosur	Güney Amerika Copa Mercosur	0	todo:501
@@ -1744,6 +1754,7 @@ St Vincent & The Grenadin	St Vincent ve Grenadinler	0	todo:319
 St Vincent & The Grenadines	Saint Vincent ve Grenadinler	0	todo:317
 Sta Catarina Lower	Sta Catarina Alt Ligi	0	todo:747
 Sta Catarina State C'ship	Sta Catarina Eyalet Şamp.	0	todo:745
+Staff Search	Personel Arama	0	lead:Staff Search
 Staff attributes	Personel özellikleri	0	bosman:1082
 Staff who do not play, coaches too, retire at 65 plus 0 to 9 years without a club, and at 70 plus 0 to 4 years with one.	Oyuncu olmayan personel ve antrenörler, kulüpsüzse 65 yaşından 0-9 yıl sonra, kulübü varsa 70 yaşından 0-4 yıl sonra emekli olur.	0	bosman:928
 Stamina	Dayanıklılık	0	gap:r40
@@ -1830,6 +1841,7 @@ Table	Puan Durumu	0	ig:508
 Table colours	Tablo renkleri	0	bosman:1080
 Taca da Liga	Lig Kupası	0	ig:649
 Tackling	Müdahale	0	gap:r42
+Tactics	Taktik	0	lead:Tactics
 Tactics menu	Taktik menüsü	0	ig4:2
 Tahitian	Tahitili	4	todo:331
 Tajik	Tacik	0	todo:333

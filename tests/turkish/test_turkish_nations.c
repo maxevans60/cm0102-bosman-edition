@@ -26,8 +26,9 @@ static int draw(const char *in, char *out, size_t room)
         snprintf(out, room, "%s", texts);
         changed = 1;
     }
-    if (tr_places(out, turkish_places, turkish_place_count)) changed = 1;
-    if (tr_names(out, room, turkish_nations, turkish_nation_count)) changed = 1;
+    int club = tr_places(out, turkish_places, turkish_place_count);     /* a club name keeps its nation word (0.8.16) */
+    if (club) changed = 1;
+    if (!club && tr_names(out, room, turkish_nations, turkish_nation_count)) changed = 1;
     return changed;
 }
 

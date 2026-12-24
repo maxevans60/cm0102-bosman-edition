@@ -544,11 +544,28 @@ static int arena_free(uint32_t a)
     return 1;
 }
 
+/* RECOMP_TEST_ZERO_ALLOC=1 (a test switch for tests/turkish/lang_diverge.py): every block of the game heap starts with
+ * zeros, so the bytes that the game does not set (stale pixels of a freed picture) are the same in two runs that draw
+ * other pictures. The game plays the same as long as it never reads such a byte. */
+static int zero_alloc(void)
+{
+    static int on = -1;
+    if (on < 0) {
+        const char *e = getenv("RECOMP_TEST_ZERO_ALLOC");
+        on = e && *e == '1';
+    }
+    return on;
+}
+
 uint32_t rt_alloc(uint32_t size)
 {
     if (rt_arena_lo) return arena_alloc(size);
     if (zone_on()) return zone_alloc(size);
-    if (!rt_heap_bump) return list_alloc(size, size);
+    if (!rt_heap_bump) {
+        uint32_t a = list_alloc(size, size);
+        if (a && zero_alloc()) memset(g_mem + a, 0, size);
+        return a;
+    }
     uint32_t addr = heap_top;
     heap_top += ((size ? size : 1) + 15) & ~15u;
     if (heap_top > RT_HEAP_BASE + RT_HEAP_SIZE) rt_fatal("heap full");

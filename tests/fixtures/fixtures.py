@@ -78,12 +78,14 @@ BASE_DATABASE = "3.9.68"
 
 
 def write_settings(user, mode, options):
+    """("database", None) writes no database line: the game takes the data set of its start year (0.8.16)."""
     with open(os.path.join(user, "settings.txt"), "w") as f:
         f.write(f"display = {mode}\n")
         if not any(key == "database" for key, _ in options):
             f.write(f"database = {BASE_DATABASE}\n")
         for key, value in options:
-            f.write(f"{key} = {value}\n")
+            if value is not None:
+                f.write(f"{key} = {value}\n")
 
 
 # make --all: the steps of Select League(s) and Select Team for a game of every league (800x600). The load

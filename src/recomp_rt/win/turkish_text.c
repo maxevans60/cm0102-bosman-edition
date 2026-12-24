@@ -302,6 +302,8 @@ void tr_sound_words(const struct TurkishPlace *words, size_t count)
 }
 
 /* The last word of the name as it sounds, in lower case Turkish letters. */
+static int sound_possessive;           /* the last sound() found a name that ends in the possessive */
+
 static void sound(const char *name, char *out, size_t room)
 {
     size_t end = strlen(name);
@@ -310,8 +312,25 @@ static void sound(const char *name, char *out, size_t room)
     while (start && !strchr(BEFORE_NAME, name[start - 1])) start--;
     const char *word = name + start;
     size_t n = end - start;
-    for (size_t i = 0; i < sound_word_count; i++)
-        if (!strncmp(word, sound_words[i].stored, n) && !sound_words[i].stored[n]) { word = sound_words[i].shown; break; }
+    sound_possessive = 0;
+    /* A name of several words with a sound of its own ("Olympic Games"): the end of the name is the row, and the last
+     * word of its shown form gives the sound. A shown word that ends in "^" ends in the possessive: a case suffix takes
+     * the buffer n ("Oyunlar\x90'n\x90"). */
+    for (size_t i = 0; i < sound_word_count; i++) {
+        const char *stored = sound_words[i].stored;
+        size_t m = strlen(stored);
+        if (!strchr(stored, ' ') || m > end || strncmp(name + end - m, stored, m) || (m < end && !strchr(BEFORE_NAME, name[end - m - 1])))
+            continue;
+        const char *shown = sound_words[i].shown, *last = shown;
+        for (const char *q = shown; *q; q++) if (*q == ' ') last = q + 1;
+        word = last;
+        n = strlen(last);
+        break;
+    }
+    if (word == name + start)
+        for (size_t i = 0; i < sound_word_count; i++)
+            if (!strncmp(word, sound_words[i].stored, n) && !sound_words[i].stored[n]) { word = sound_words[i].shown; n = strlen(word); break; }
+    if (n && word[n - 1] == '^') { sound_possessive = 1; n--; }
     out[0] = 0;
     if (!n) return;
 
@@ -400,6 +419,9 @@ void tr_suffix(const char *name, enum TrCase c, char *out, size_t room)
         break;
     }
     suffix[k] = 0;
+    if (sound_possessive && open && c != TR_GEN && c != TR_INS && suffix[0] == 'y' && k > 1) suffix[0] = 'n';       /* Oyunlar\x90'n\x90 */
+    char buffered[8];
+    if (sound_possessive && open && (c == TR_LOC || c == TR_ABL)) { snprintf(buffered, sizeof buffered, "n%s", suffix); snprintf(suffix, sizeof suffix, "%s", buffered); }
     snprintf(out, room, "%s'%s", name, suffix);
 }
 
@@ -605,4 +627,52 @@ const char *tr_event_line(struct TurkishLines *at, const char *line, const struc
         else high = mid;
     }
     return NULL;
+}
+
+/* The English text of the format call, the Turkish that 0.8.14 stored, the English as stored, and whether the repair
+ * may change the Turkish in a save. A one-word Turkish text is also a name in the game's name files, so the repair
+ * leaves it. */
+static const struct { const char *format, *turkish, *stored; int repair; } KEPT[] = {
+    {"Only buy players from shortlist", "Yalnızca kısa listeden oyuncu al", "Only buy players from shortlist", 1},
+    {"General<%s - COMMENT - general training schedule, max 11 characters>", "Genel", "General", 0},
+    {"Fitness<%s - COMMENT - max 11 characters>", "Kondisyon", "Fitness", 0},
+    {"Fitness<%s - COMMENT - fitness training>", "Kondisyon", "Fitness", 0},
+    {"Tactics<%s - COMMENT - max 11 characters>", "Taktik", "Tactics", 0},
+    {"Tactics<%s - COMMENT - tactics training>", "Taktik", "Tactics", 0},
+    {"Skill<%s - COMMENT - max 11 characters>", "Yetenek", "Skill", 0},
+    {"Overview<%s - COMMENT - max 11 characters>", "Genel Bakış", "Overview", 1},
+    {"No Training<%s - COMMENT - max 11 characters>", "İdman Yok", "No Training", 1},
+    {"Short List", "Kısa Liste", "Short List", 1},
+    {"Player Search", "Oyuncu Arama", "Player Search", 1},
+    {"Staff Search", "Personel Arama", "Staff Search", 1},
+    {"Friendly Cup", "Hazırlık Kupası", "Friendly Cup", 1},
+    {"Friendly League", "Hazırlık Ligi", "Friendly League", 1},
+};
+
+int tr_keep_english(const char *english_format)
+{
+    for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; i++)
+        if (!strcmp(english_format, KEPT[i].format)) return 1;
+    return 0;
+}
+
+size_t tr_repair_english(uint8_t *mem, size_t size)
+{
+    size_t changed = 0;
+    for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; i++) {
+        char turkish[64];
+        if (!tr_game_bytes(KEPT[i].turkish, turkish, sizeof turkish) || !strcmp(turkish, KEPT[i].stored) || !KEPT[i].repair) continue;
+        size_t tl = strlen(turkish), el = strlen(KEPT[i].stored);
+        if (tl < 4 || size < tl + 2) continue;
+        for (size_t at = 1; at + tl + 1 <= size; at++) {
+            if (mem[at] != (uint8_t)turkish[0] || memcmp(mem + at, turkish, tl) != 0) continue;
+            if (mem[at - 1] >= 0x20 || mem[at + tl] != 0) continue;         /* a whole text: no text byte on either side */
+            if (el > tl + 2 || at + el + 1 > size) continue;  /* a field holds stale bytes after its text: two may go */
+            memcpy(mem + at, KEPT[i].stored, el);
+            memset(mem + at + el, 0, (tl > el ? tl - el : 0) + 1);
+            changed++;
+            at += tl;
+        }
+    }
+    return changed;
 }

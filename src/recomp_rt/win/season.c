@@ -28,6 +28,7 @@
  * proof: docs/research/2026-10-17-season-save-part.md. */
 #include "win.h"
 #include "season_squads.h"
+#include "turkish.h"
 #include "season_orphan_fixtures.h"
 #include "season.h"
 #include "season_cup_forms_game.h"
@@ -577,6 +578,7 @@ RT_WRAP(0082a9c0, load_game)
             game_on = game_seen = 1;
             season_formats_forget();            /* Bosman Editor G3: the data of the last data load is gone */
             rt_squad_twice_repair();            /* F322 (original_faults.c) */
+            turkish_save_repair();              /* 0.8.16 */
             league_table_check_load();
             league_blank_row_repair();          /* F535 (league_blank_row.c) */
             if (rt_unwinding) return;
@@ -693,6 +695,7 @@ RT_WRAP(0082a9c0, load_game)
         game_on = game_seen = 1;
         season_formats_forget();                /* Bosman Editor G3: the data of the last data load is gone */
         rt_squad_twice_repair();                /* F322 (original_faults.c) */
+        turkish_save_repair();                  /* 0.8.16 */
         season_shape_load(found ? host : NULL);     /* the format-row check: the notes of the save, by slot */
         season_change_loaded();
         season_orphan_fixtures_repair();            /* 0.8.5: issues 243 and 244 */

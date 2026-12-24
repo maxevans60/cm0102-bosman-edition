@@ -14,6 +14,7 @@ void fnt_turkish_letters(int on);
 
 /* 1 when the language of the game is Turkish. */
 int turkish_on(void);
+void turkish_save_repair(void);             /* 0.8.16: after a load */
 
 /* The nationality of a new manager in a Turkish game. Called from the record reset (scout_rating.c). */
 void turkish_new_manager(uint32_t return_to, uint32_t manager);

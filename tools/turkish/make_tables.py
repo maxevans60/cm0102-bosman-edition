@@ -62,9 +62,12 @@ def names(folder, f):
                  for k in sorted(places, key=lambda k: (-len(k), k)))
     f.write("};\nconst size_t turkish_place_count = %d;\n\n" % len(places))
     # Nations, continents and competitions: the length may change. Each also in capitals.
-    nations, nation_words = {}, set()
+    nations, nation_words, sound_rows = {}, set(), {}
     for kind, stored, shown, _ in rows(os.path.join(folder, "nations.tsv"), 4):
         old, new = game_bytes(stored), game_bytes(shown)
+        if kind == "sound":     # only how a suffix sounds after the name; "^" ends a shown word in the possessive (0.8.16)
+            sound_rows[old] = new
+            continue
         nations[old] = new
         if kind in ("nation", "continent"):
             nation_words.add(old)
@@ -83,6 +86,7 @@ def names(folder, f):
         for a, b in zip(old.split(b" "), new.split(b" ")):
             if a != b:
                 sounds[a] = b
+    sounds.update(sound_rows)
     f.write("const struct TurkishPlace turkish_sound_words[] = {\n")
     f.writelines("    {%s, %s},\n" % (c_string(k), c_string(sounds[k])) for k in sorted(sounds))
     f.write("};\nconst size_t turkish_sound_word_count = %d;\n\n" % len(sounds))

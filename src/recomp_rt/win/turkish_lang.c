@@ -187,7 +187,9 @@ void turkish_as_english(void (*fn)(void))
 void o_00827d50(void);
 RT_WRAP(00827d50, default_leagues)
 {
+    const char *keep = getenv("RECOMP_TURKISH_NATION");     /* test switch: "0" keeps England, so a new game of each language plays equal */
     if (!turkish_on()) { o_00827d50(); return; }
+    if (keep && !strcmp(keep, "0")) { turkish_as_english(o_00827d50); return; }
     uint32_t england = rd32(g_mem, NATION_ENGLAND);
     wr32(g_mem, NATION_ENGLAND, rd32(g_mem, NATION_TURKEY));
     turkish_as_english(o_00827d50);
@@ -276,12 +278,15 @@ static int by_key(const void *key, const void *row)
 static unsigned lookup_hits;
 unsigned turkish_lookup_hits(void) { return lookup_hits; }
 
+/* Texts that the game formats and then keeps in a save or compares later stay English in memory (the list is
+ * tr_keep_english, turkish_text.c). They show in Turkish when they are drawn (data/turkish/texts.tsv). */
 /* lookup_translation (result, English, index or 0): 1 and the result filled, or 0. The one caller is the
  * format call 0x66f4e0, at 0x66f570, with index 0. */
 void o_0066fbb0(void);
 RT_WRAP(0066fbb0, lookup_translation)
 {
     if (!turkish_on()) { o_0066fbb0(); return; }
+    if (tr_keep_english(win_str(rt_arg(1)))) { rt_ret_cdecl(0); return; }
     uint32_t result = rt_arg(0), english = rt_arg(1);
     char key[LINE_ROOM];
     tr_lookup_key(win_str(english), key, sizeof key);
@@ -304,3 +309,28 @@ RT_WRAP(0066fbb0, lookup_translation)
     rt_ret_cdecl(1);
 }
 
+
+/* A save of 0.8.14 holds Turkish texts that the game keeps (turkish_text.c KEPT): after a load they become English
+ * again. Runs in every language, since an English game can load such a save. */
+void turkish_save_repair(void)
+{
+    uint32_t top = rt_heap_top();
+    if (top <= RT_HEAP_BASE || top - RT_HEAP_BASE > 0x40000000u) return;
+    size_t n = tr_repair_english(g_mem + RT_HEAP_BASE, top - RT_HEAP_BASE);
+    if (n) fprintf(stderr, "cm0102_recomp: %zu Turkish texts of the save are English again.\n", n);
+}
+
+/* The day function 0x697c40 reads a local at [esp+0x2b] on paths that did not set it (0x6984ad; it is set at
+ * 0x697f25 only). The byte is what an earlier call left on the stack. A Turkish game leaves other bytes than an English
+ * game (longer texts, the lookup path), so the two games play other days (found with tests/turkish/lang_diverge.py,
+ * 0.8.16). RECOMP_TEST_CLEAR_STACK=1 clears the stack under the frame in every language: with it, and with
+ * RECOMP_TURKISH_NATION=0, a new game plays equal in English and Turkish for 25 days (14520 checks). It is a test
+ * switch, off by default, because it changes how an English game plays (Q152). */
+void o_00697c40(void);
+RT_WRAP(00697c40, day_stack)
+{
+    static int on = -1;
+    if (on < 0) { const char *e = getenv("RECOMP_TEST_CLEAR_STACK"); on = e && !strcmp(e, "1"); }
+    if (on && cpu.esp > 0x400) memset(g_mem + cpu.esp - 0x300, 0, 0x2fc);
+    o_00697c40();
+}

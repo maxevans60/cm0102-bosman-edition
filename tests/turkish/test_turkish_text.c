@@ -152,6 +152,25 @@ static void names(void)
     tr_suffix("Konya Kartali", TR_DAT, text, sizeof text);
     check("sound word", text, "Konya Kartali'ya");
     tr_sound_words(NULL, 0);
+    /* 0.8.16: a name of several words has its own sound ("Olimpiyat Oyunlar\x90", the last word ends in the
+     * possessive, so a case suffix takes the buffer n); "^" at the end of the shown word marks it. */
+    static const struct TurkishPlace comps[] = {{"Olympic Games", "Olimpiyat Oyunlar\x90^"},
+                                               {"Football at the Summer Olympics", "Olimpiyat Oyunlar\x90 Futbol Turnuvas\x90^"},
+                                               {"Spain", "\x8fspanya"}};
+    tr_sound_words(comps, 3);
+    tr_suffix("Olympic Games", TR_ACC, text, sizeof text);
+    check("sound possessive acc", text, "Olympic Games'n\xc4\xb1");
+    tr_suffix("Olympic Games", TR_DAT, text, sizeof text);
+    check("sound possessive dat", text, "Olympic Games'na");
+    tr_suffix("Olympic Games", TR_LOC, text, sizeof text);
+    check("sound possessive loc", text, "Olympic Games'nda");
+    tr_suffix("Olympic Games", TR_GEN, text, sizeof text);
+    check("sound possessive gen", text, "Olympic Games'n\xc4\xb1n");
+    tr_suffix("Football at the Summer Olympics", TR_ACC, text, sizeof text);
+    check("sound long name", text, "Football at the Summer Olympics'n\xc4\xb1");
+    tr_suffix("Spain", TR_ACC, text, sizeof text);
+    check("sound nation", text, "Spain'y\xc4\xb1");
+    tr_sound_words(NULL, 0);
 
     static const char *const words[] = {"Ali"};
     tr_upper_words(words, 1);
@@ -288,6 +307,36 @@ static void screen(void)
     tr_screen_context(0);
     tr_screen_file_source(NULL);
     tr_screen_season_source(NULL);
+}
+
+/* 0.8.16: texts that the game keeps in saves stay English, and a save of 0.8.14 gets them back. */
+static void keep_english(void)
+{
+    if (!tr_keep_english("Friendly Cup") || tr_keep_english("Friendly Cups") || tr_keep_english("Fixtures"))
+        { printf("FAIL keep list\n"); failures++; }
+    char turkish[64];
+    tr_from_utf8(turkish, sizeof turkish, "Hazırlık Kupası");
+    uint8_t mem[200] = {0};
+    memcpy(mem + 20, turkish, strlen(turkish) + 1);                      /* a whole text */
+    memcpy(mem + 100, "x", 1);
+    memcpy(mem + 101, turkish, strlen(turkish) + 1);                     /* a text with a letter before it: stays */
+    if (tr_repair_english(mem, sizeof mem) != 1 || strcmp((char *)mem + 20, "Friendly Cup")
+        || mem[20 + 12] != 0 || mem[20 + 14] != 0 || strcmp((char *)mem + 101, turkish))
+        { printf("FAIL repair friendly cup\n"); failures++; }
+    tr_from_utf8(turkish, sizeof turkish, "Kısa Liste");
+    uint8_t m2[64] = {0};
+    memcpy(m2 + 8, turkish, strlen(turkish) + 1);
+    if (tr_repair_english(m2, sizeof m2) != 1 || strcmp((char *)m2 + 8, "Short List")) { printf("FAIL repair short list\n"); failures++; }
+    tr_from_utf8(turkish, sizeof turkish, "Oyuncu Arama");                /* English one byte longer, stale bytes after */
+    uint8_t m4[64] = {0};
+    memcpy(m4 + 8, turkish, strlen(turkish) + 1);
+    m4[8 + 13] = 0xa3;
+    if (tr_repair_english(m4, sizeof m4) != 1 || strcmp((char *)m4 + 8, "Player Search") || m4[8 + 13] != 0)
+        { printf("FAIL repair longer English\n"); failures++; }
+    tr_from_utf8(turkish, sizeof turkish, "Genel");                       /* a name too: the repair leaves it */
+    uint8_t m3[32] = {0};
+    memcpy(m3 + 4, turkish, 6);
+    if (tr_repair_english(m3, sizeof m3) != 0) { printf("FAIL repair leaves names\n"); failures++; }
 }
 
 int main(void)
@@ -457,6 +506,7 @@ int main(void)
 
     names();
     screen();
+    keep_english();
     printf("%s (%d failures)\n", failures ? "FAIL" : "PASS", failures);
     return failures != 0;
 }

@@ -48,3 +48,7 @@ label	Goalkeeping	Kalecilik	our translation of language.ldb (batch text)
 label	Mental	Zihinsel	our translation of language.ldb (batch text)
 label	Physical	Fiziksel	our translation of language.ldb (batch text)
 label	Assistant	Yardımcı	our translation of language.ldb (batch text)
+competition	Olympic Games	Olimpiyat Oyunları	0.8.16: the Olympic names in a news text and in the holiday ticker
+competition	Football at the Summer Olympics	Olimpiyat Oyunları Futbol Turnuvası	0.8.16: the Olympic names in a news text and in the holiday ticker
+sound	Olympic Games	Olimpiyat Oyunları^	0.8.16: the Olympic names in a news text and in the holiday ticker
+sound	Football at the Summer Olympics	Olimpiyat Oyunları Futbol Turnuvası^	0.8.16: the Olympic names in a news text and in the holiday ticker

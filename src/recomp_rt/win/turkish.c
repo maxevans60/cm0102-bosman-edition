@@ -201,6 +201,13 @@ RT_WRAP(005e5060, text_codes)
     if (own && turkish_screen_shown() && length < TURKISH_DRAWN_ROOM) {
         memcpy(shown, win_str(text), length + 1);
         if (tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
+        /* A competition or nation name that the format call took as a field stays in its stored English with the Turkish
+         * suffix ("Olympic Games'n\x90"); a club keeps its name (0.8.16). */
+        if (turkish_names_shown()) {
+            int club = tr_places(shown, turkish_places, turkish_place_count);
+            if (club) changed = 1;
+            if (!club && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) changed = 1;
+        }
     }
     if (length < TURKISH_DRAWN_ROOM && !own) {
         memcpy(shown, win_str(text), length + 1);
@@ -211,9 +218,11 @@ RT_WRAP(005e5060, text_codes)
             changed = 1;
         } else if (turkish_screen_shown() && tr_demonyms(&turkish_screen_table, shown, sizeof shown)) changed = 1;
         tr_screen_context(0);
-        if (turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count)) changed = 1;
-        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). */
-        if (turkish_names_shown() && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) changed = 1;
+        int club_shown = turkish_names_shown() && tr_places(shown, turkish_places, turkish_place_count);
+        if (club_shown) changed = 1;
+        /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). A club or
+         * stadium name keeps its nation word ("FK Austria Vienna" is no "FK Avusturya Vienna"). */
+        if (turkish_names_shown() && !club_shown && tr_names(shown, sizeof shown, turkish_nations, turkish_nation_count)) changed = 1;
         static int draw_log = -1;
         if (draw_log < 0) draw_log = getenv("RECOMP_TURKISH_DRAWLOG") != NULL;    /* every drawn text, for the screen checks */
         if (draw_log && length > 2) {
