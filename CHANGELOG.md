@@ -2,6 +2,20 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.14 (pre-release)
+
+Turkish is a language of the game, and two faults are fixed.
+
+- Turkish (Türkçe) is in the language list of Game Settings. The menus, the news, the match commentary and the help lines of Bosman Edition Options are in Turkish. A text with no Turkish version shows in English (issue 317).
+- No native Turkish speaker has read the text yet. An LLM helped with the mass translation, so some lines will be wrong. Please report them with the key below.
+- Report a bad line: in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves `report.txt` and `screen.png` in the folder `reports` in the user folder, then opens the report form on GitHub and that folder. Drag the two files into the form. The form is public, and the picture can show your manager name. When the screen shows a folder path, the report leaves out that text and the picture.
+- Turkish players, clubs and stadiums show with their Turkish spelling, and names in a sentence take their Turkish suffix, for example Galatasaray'ın and Beşiktaş'a. This changes the screen only. Records and saves keep the stored names, so a save loads in Turkish or in English.
+- A Turkish game plays the same matches as an English game with the same choices.
+- You can type Ğ ğ İ ı Ş ş in manager names and save names. In a Turkish game, lists sort names in Turkish alphabet order.
+- In Turkish, a new game offers Turkey as the default league and as the manager's nationality, and short dates read 14.07.2001. On a first start with a Turkish keyboard, the game starts in Turkish.
+- With Fill small computer squads (`fill_small_squads`) on, a free player who had your offer or an agreed contract could join another club with no news. The squad filling now skips him (issue 326).
+- The letters š ž œ Š Ž Œ drew as empty boxes in the default font in every language. They now draw as letters, for example in Domžale.
+
 ## 0.8.13 (pre-release)
 
 You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.

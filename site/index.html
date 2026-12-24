@@ -412,20 +412,20 @@ b, strong { color: var(--ink); }
 </section>
 
 <!-- One "New in" section, for the newest release. At the next release, its list folds into All releases as a closed panel with the same id. -->
-<section class="screen" id="news-0813" aria-labelledby="news-0813-title">
+<section class="screen" id="news-0814" aria-labelledby="news-0814-title">
   <div class="inner">
-    <h2 class="bar" id="news-0813-title">New in <em>0.8.13</em></h2>
-    <p class="lead" data-in>You can now choose your Premier League squad, and Position fit is a pitch on the player profile. Version 0.8.13 came out in December 2026.</p>
+    <h2 class="bar" id="news-0814-title">New in <em>0.8.14</em></h2>
+    <p class="lead" data-in>You can now play the game in Turkish. Version 0.8.14 came out in December 2026.</p>
     <div class="preview">
       <div class="release">
         <div class="panel" data-in>
           <h3 class="sub">What it adds</h3>
           <ul class="adds">
-            <li>You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen.</li>
-            <li>The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.</li>
-            <li>Position fit now shows a pitch on the player profile, with a coloured dot for each position and side the player can take.</li>
-            <li>The option Real new players is now called Real regens.</li>
-            <li>Fix: Scout Squad and Scout These no longer show an error box when your manager has no club.</li>
+            <li>Pick Turkish (T&uuml;rk&ccedil;e) in Game Settings for Turkish menus, news, match commentary and options help. A text with no Turkish version shows in English.</li>
+            <li>An LLM helped with the mass translation, and no native Turkish speaker has read it yet. Some lines will be wrong. In a Turkish game, press Ctrl+Shift+R (Cmd+Shift+R on a Mac) to save the screen and open the form to report a bad line.</li>
+            <li>Turkish players, clubs and stadiums show with their Turkish spelling on the screen. Your saves keep the stored names, and a Turkish game plays the same matches as an English game with the same choices.</li>
+            <li>Fix: with Fill small computer squads on, a free player with your offer or an agreed contract no longer joins another club.</li>
+            <li>Fix: the letters &scaron; &#382; &oelig; &Scaron; &#381; &OElig; no longer show as empty boxes.</li>
           </ul>
         </div>
       </div>
@@ -629,6 +629,7 @@ b, strong { color: var(--ink); }
     <div class="release history">
     <div class="panel" data-in>
       <ul>
+        <li><b>0.8.14</b> (December 2026): Turkish as a language, a key to report a bad Turkish line, and two fixes.</li>
         <li><b>0.8.13</b> (December 2026): your choice of Premier League squad, Position fit on a pitch, and a fix for Scout Squad with no club.</li>
         <li><b>0.8.12</b> (December 2026): age and ability filters, shortlist groups, scouting many players at once, new options and fixes.</li>
         <li><b>0.8.11</b> (December 2026): an option so that managers keep a style that fits their club.</li>
@@ -854,7 +855,7 @@ b, strong { color: var(--ink); }
 <section class="screen" id="next" aria-labelledby="next-title">
   <div class="inner">
     <h2 class="bar" id="next-title">What comes <em>next</em></h2>
-    <p class="lead" data-in>Version 0.8.14 puts the game in Turkish and adds small fixes. Version 0.9.0 brings a new look: sharp text on high-resolution screens, a Dark skin and a 2D view of the match. Version 0.11.0 adds databases for seasons before 2001/02, where their authors agree. Version 0.12.0 adds rule options. Each release is tested first for a game that stays reliable. The lists below come from GitHub, where every open issue is public.</p>
+    <p class="lead" data-in>Version 0.9.0 brings a new look: sharp text on high-resolution screens, a Dark skin and a 2D view of the match. Version 0.10.0 adds databases for seasons before 2001/02, where their authors agree. Rule options come after that. Each release is tested first for a game that stays reliable. The lists below come from GitHub, where every open issue is public.</p>
     <div class="plans" data-plans></div>
     <p class="follow" data-in><a href="https://github.com/maxevans60/cm0102-bosman-edition/milestones">Follow progress on GitHub</a>.</p>
   </div>
@@ -948,7 +949,7 @@ b, strong { color: var(--ink); }
         <p>From 0.8.4, the game checks once a day at start for a new version and shows a notice on the start screen. On Mac and Windows, click Update now: the game downloads the new version, checks it, installs it and starts again. On Linux, click Download and replace the AppImage. To update from 0.8.3 or older, download the new version and install it as above. On Windows, run the new Setup.exe over the old one. Your saves, settings and databases stay as they are. To turn the check off, set Check for updates to Off on the Network tab of Bosman Edition Options.</p></details>
       <details><summary>How do I get the 800 × 600 layout back?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options, and set Display mode to Classic. Then start the game again. You can also change the line in <code>settings.txt</code> in the save folder to <code>display = classic</code>.</p></details>
-      <details><summary>Which settings can I change in version 0.8.13?</summary>
+      <details><summary>Which settings can I change in version 0.8.14?</summary>
         <p>Open Bosman Edition Options from Setup Game or from Game Options in the side bar, or open <code>settings.txt</code> in the save folder. Each option has one line in the file, and a switch takes <code>on</code> or <code>off</code>. Each option, its default and what it does:</p>
         <p>The rule options are off by default. Each has a row on the Rules tab of Bosman Edition Options and a line in <code>settings.txt</code>, for example <code>inflation = off</code>. The line sets the default of the next new game. A game keeps the rule options it started with, and its rows on the Rules tab are grey. Two rows can have a button in a running game on your own computer: Repair for Long game repair, and Turn on or Repair for the manager style option.</p>
         <!-- options:begin (made by options_doc from options.c and rules_list.h: build/options_doc --write site/index.html) -->
