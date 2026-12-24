@@ -331,6 +331,8 @@ uint32_t rt_squad_edge(void);
  * 0x83fa25): prefetches the staff and contract records of later rows. It reads and writes nothing of the game. */
 void rt_shortlist_prefetch(uint32_t rows, uint32_t row, uint32_t esp);
 void rt_club_loop_prefetch(uint32_t next, uint32_t esp);
+int rt_sim_match(uint32_t fixture);             /* win/match_par.c, at 0x84c339: 1 when the match waits for rt_sim_play */
+void rt_sim_play(void);                         /* and at 0x84c4e3: plays the matches that wait */
 /* The flag byte of get_future_transfer 0x8cca10 for later rows of the same loop (win/hot_memory.c,
  * tools/recomp/memory_prefetch.py at 0x83fa28). It reads and writes nothing of the game. */
 void rt_future_flag_prefetch(uint32_t rows, uint32_t row, uint32_t esp);

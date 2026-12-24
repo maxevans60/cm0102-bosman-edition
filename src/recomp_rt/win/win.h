@@ -185,9 +185,13 @@ int keys_action_button(uint32_t staff, int *x, int *y);
 uint32_t waits_polled_build(void);             /* the top build after an input poll on it, else 0 (waits.c) */
 int waits_box_open(void);                      /* a message box of 0x5e8290 is open (waits.c) */
 /* Match days on several cores (match_par.c). match_par_day: MATCH_DAY::MATCH_DAY 0x6b3c10 made this match day.
- * match_par_worker_stop: in a worker, stops the run with a report (what it met); else nothing. */
+ * match_par_worker_stop: in a worker, leaves the match to the game process (what: the reason); else nothing.
+ * match_par_add_node: in a worker, notes the call of 0x58e340 at hand for the game process and gives 1; else 0.
+ * match_par_seeds: 1 when the per-match seed mode is on. */
 void match_par_day(uint32_t day);
+int match_par_seeds(void);
 void match_par_worker_stop(const char *what);
+int match_par_add_node(void);
 void tier_a_rng_set(uint64_t state);           /* a worker sets the instant-result state of tier_a.c */
 int keys_outside_popup(int *x, int *y);        /* a place outside the open popup */
 int keys_left_bar_label(const char *prefix);   /* a left bar button with this text (waits.c) */
