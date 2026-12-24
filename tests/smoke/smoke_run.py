@@ -734,13 +734,48 @@ def expected_season(folder, table=SIGNATURES):
 SETUP_LABEL_RUNS = ("season-code-off",)
 
 
+# The database label of the Setup Game screen (database.c make_top_row): game pixels of the 800x600 screen. The
+# season text above it and the Changing rules box next to it are outside, so a difference there is not the label.
+SETUP_LABEL_BOX = (112, 112, 444, 140)
+
+
+def bmp_pixels(path):
+    """(width, height, rows) of an uncompressed BMP, rows top down, each row the bytes of its pixels."""
+    data = open(path, "rb").read()
+    offset, = struct.unpack_from("<I", data, 10)
+    width, height, _planes, bits = struct.unpack_from("<iiHH", data, 18)
+    top_down = height < 0
+    height = abs(height)
+    stride = (width * bits // 8 + 3) // 4 * 4
+    rows = [data[offset + r * stride:offset + (r + 1) * stride] for r in range(height)]
+    return width, height, rows if top_down else rows[::-1], bits // 8
+
+
 def setup_label_differs(save_a, save_b):
-    """True when both runs have a Setup Game picture and the pictures differ. A save is <run>/user/<file>.sav and the
-    pictures are in <run>/shots."""
+    """True when both runs have a Setup Game picture, the pictures differ, and every difference is inside the
+    database label (SETUP_LABEL_BOX). A save is <run>/user/<file>.sav and the pictures are in <run>/shots. A
+    missing picture, another size or a difference anywhere else gives False: that is a real difference."""
     pictures = [os.path.join(os.path.dirname(os.path.dirname(p)), "shots", "2-setup.bmp") for p in (save_a, save_b)]
     if not all(os.path.exists(p) for p in pictures):
         return False
-    return open(pictures[0], "rb").read() != open(pictures[1], "rb").read()
+    try:
+        (wa, ha, ra, ba), (wb, hb, rb, bb) = bmp_pixels(pictures[0]), bmp_pixels(pictures[1])
+    except (struct.error, OSError):
+        return False
+    if (wa, ha, ba) != (wb, hb, bb) or ra == rb:
+        return False
+    sx, sy = wa / 800.0, ha / 600.0
+    x0, y0, x1, y1 = SETUP_LABEL_BOX
+    box = (int(x0 * sx), int(y0 * sy), int(x1 * sx) + 1, int(y1 * sy) + 1)
+    for y in range(ha):
+        if ra[y] == rb[y]:
+            continue
+        if not box[1] <= y < box[3]:
+            return False
+        for x in range(wa):
+            if ra[y][x * ba:(x + 1) * ba] != rb[y][x * ba:(x + 1) * ba] and not box[0] <= x < box[2]:
+                return False
+    return True
 
 
 def base_game_only(name, season):
@@ -902,6 +937,11 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
                 if name.startswith("rules-on") and table_env and table_env != NO_TABLE and \
                         "recomp: rules table: none" in r.stderr:
                     print(f"FAIL  {name}: the game read no rules table, though the run gives {table_env}")
+                    failed_runs += 1
+                    continue
+                if name.startswith("rules-on") and table_env and table_env != NO_TABLE and \
+                        "recomp: format file: " not in r.stderr:
+                    print(f"FAIL  {name}: the game read no format file, though the data set holds one")
                     failed_runs += 1
                     continue
                 # Game updates U2: updates-on must have checked the signed file of the test site, updates-off none.
@@ -1299,7 +1339,7 @@ def q48_runs(runs, new_game, table=None):
                 # so rules-on differs from history-q48-off in most parts by design. rules-on-q48 against its
                 # reference build is the check that stays.
                 o["_na"] = ("the data set holds a format file, which needs the rules table; the pair is defined with "
-                            "no table (NO_TABLE, item 257), so rules-on is not played (rules-on-q48 is)")
+                            "no table (NO_TABLE, item 257), so rules-on is not played (rules-on-q48 is, and with no --ref-build it has nothing to compare with)")
         elif name == Q48_REFERENCE and new_game:
             o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP), _against="")
         out.append((name, o))
@@ -1418,7 +1458,14 @@ def same_save(program, game, mode, days, save_name=None, search=False, options=F
         steps = [s for s in STEPS if "5-holiday" not in s and "quit" not in s]
         if tickets:
             return compare_runs(program, game, mode, TICKET_RUNS, without_intro_click(steps) + ["400000 quit"], days)
-        return compare_runs(program, game, mode, q48_runs(new_game_runs(SAME_SAVE_RUNS), True, format_table(program)),
+        table = format_table(program)
+        runs = new_game_runs(SAME_SAVE_RUNS)
+        if table and expected_season(CUSTOM_DB)[0] != BASE_GAME[0]:
+            # A season game reads the format file whatever changing rules says (season_formats.c season_game), so every
+            # run needs the rules table, not only rules-on-q48.
+            runs = [(n, dict(o, _env=dict(o.get("_env", {}), RECOMP_RULES_TABLE=o.get("_env", {}).get("RECOMP_RULES_TABLE", table))))
+                    for n, o in runs]
+        return compare_runs(program, game, mode, q48_runs(runs, True, table),
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,

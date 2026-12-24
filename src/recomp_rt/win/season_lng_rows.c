@@ -47,7 +47,8 @@ int lng_moved_rows(const uint8_t *const *names, int rows, const uint8_t *entries
         if (!names[i] || fits(names, rows, entries, entry, entry_rows, i, i)) continue;
         /* The two Fenix rows hold each other's name: neither counts. */
         if (fits(names, rows, entries, entry, entry_rows, i, i + 1) &&
-            fits(names, rows, entries, entry, entry_rows, i + 1, i) && fenix_name(names[i])) {
+            fits(names, rows, entries, entry, entry_rows, i + 1, i) && fenix_name(names[i]) &&
+            fenix_name(names[i + 1])) {
             i++;
             continue;
         }

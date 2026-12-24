@@ -223,6 +223,8 @@ def main(argv):
         elif "Germania" not in section_names(dump, 3):
             problems.append("the written ita.lng has no nation Germania")
         results.append(("accent", problems))
+    if want("swap") and "--swap-db" not in argv and only and "swap" in only:
+        results.append(("swap", ["--only swap needs --swap-db <folder>"]))
     if "--swap-db" in argv and want("swap"):
         # A delete and a create in one database folder (the Bosman Editor makes it in two writes): every count stays the
         # same and the rows from the deleted club on moved. The files must be written, in the rows of the database.
@@ -232,8 +234,9 @@ def main(argv):
         ok = setup_user(program, game, work, ITALIAN, [("changing_rules", "off"), ("database", "folder:" + os.path.basename(swap_db))],
                         swap_db)
         err, problems = play(program, game, work, LEAGUES, {}) if ok else ("", ["no game.cfg"])
-        if FITTED not in err:
-            problems.append("no .lng file was fitted to the database")
+        fitted = re.search(re.escape(FITTED) + r": (\d+) files", err)
+        if not fitted or int(fitted.group(1)) == 0:
+            problems.append("no .lng file was written to fit the database")
         if "recomp: .lng rows of the" not in err:
             problems.append("the rows that moved were not found")
         if not os.path.exists(os.path.join(work, "user", "ita.lng")):
