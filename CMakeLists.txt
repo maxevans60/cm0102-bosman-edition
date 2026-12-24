@@ -1356,6 +1356,11 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME schema_save_parts COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_check.py"
         $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" ofc-2008-old-setup.sav)
     set_tests_properties(schema_save_parts PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 1800)
+    # Editor slice GE4: injury.dat, discipline.dat and transfer.dat of the 2008 checkpoint read through the walked
+    # parts of packaging/schema.json, with no game, and the links between their records. Skips (77) without the save.
+    add_test(NAME schema_walked COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/walked_check.py"
+        schema-cp-2008.sav)
+    set_tests_properties(schema_walked PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
     # The save parts of Bosman Editor in the game (spec slice 2): a save of 0.8.3 loads, each new save holds the schema
     # mark (read through packaging/schema.json), and the edited part shows in the error box and the display report and
     # stays in the next save, also with the season code off. Five games at once, about a minute. Skips (77) without

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "editor_version": "0.1.0",
-  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c. Version rule: an app of schema_version n reads every file of version n and ignores keys it does not know. Within one version a later game release only adds: keys at the top level and in save, records, tables, types, sectioned parts, table ids and parts at the end of a table's lists, named records at the end of a list of named_records, entries at the end of database_formats and of a table's list in needed_names, the database or save key of a table whose layout became known, and in text_files: files, keys of a file, line types, and names at the end of a file's injury lists; a new kind or applied value is no addition. A table, part or record whose layout is not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this text may be reworded but say the same about the bytes. Any other change (a key in a record, field, section or sectioned part, a field's name, offset, size, type, count or target, a section, a value) raises schema_version.",
+  "about": "The records of CM 01/02 Bosman Edition saves and databases. Generated from src/cm3/database.c by tools/schema/make_schema.c. Version rule: an app of schema_version n reads every file of version n and ignores keys it does not know. Within one version a later game release only adds: keys at the top level and in save, records, tables, types, sectioned parts, walked parts, table ids and parts at the end of a table's lists, named records at the end of a list of named_records, entries at the end of database_formats and of a table's list in needed_names, the database or save key of a table whose layout became known, and in text_files: files, keys of a file, line types, and names at the end of a file's injury lists; a new kind or applied value is no addition. A table, part or record whose layout is not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this text may be reworded but say the same about the bytes. Any other change (a key in a record, field, section, sectioned part or walked part, a field's name, offset, size, type, count or target, a section, a ruling body, a value) raises schema_version.",
   "byte_order": "little",
   "text_encoding": "windows-1252",
   "types": {
@@ -659,6 +659,309 @@
         {"name": "selected_list", "offset": 0, "size": 16, "type": "u8", "count": 16}
       ]
     },
+    "fitness": {
+      "size": 31,
+      "note": "one per staff row. current_injury: the index of his injury in the injuries of injury.dat, -1 fit. fitness and match_condition 0 to 10000. history_head and history_tail: places in injury_history.tmp, -1 none",
+      "fields": [
+        {"name": "last_update", "offset": 0, "size": 8, "type": "date", "count": 1},
+        {"name": "fitness", "offset": 8, "size": 2, "type": "s16", "count": 1},
+        {"name": "match_condition", "offset": 10, "size": 2, "type": "s16", "count": 1},
+        {"name": "fatigue", "offset": 12, "size": 2, "type": "s16", "count": 1},
+        {"name": "current_injury", "offset": 14, "size": 4, "type": "s32", "count": 1},
+        {"name": "recurring_injury_type", "offset": 18, "size": 1, "type": "s8", "count": 1},
+        {"name": "recurring_injury_level", "offset": 19, "size": 1, "type": "s8", "count": 1},
+        {"name": "history_head", "offset": 20, "size": 4, "type": "s32", "count": 1},
+        {"name": "history_tail", "offset": 24, "size": 4, "type": "s32", "count": 1},
+        {"name": "light_training_news_sent", "offset": 28, "size": 1, "type": "u8", "count": 1},
+        {"name": "last_injury_type", "offset": 29, "size": 1, "type": "s8", "count": 1},
+        {"name": "training_load", "offset": 30, "size": 1, "type": "s8", "count": 1}
+      ]
+    },
+    "injury": {
+      "size": 48,
+      "note": "type -1: a free slot, its other bytes are old. Types 0x4d to 0x4f are treatments, 0x51 a holiday. The record holds no staff: the fitness record of the player names it. The player is injured while the days since start_date are below days_to_training, and recovers match fitness until days_to_fitness",
+      "fields": [
+        {"name": "type", "offset": 0, "size": 1, "type": "s8", "count": 1},
+        {"name": "match", "offset": 1, "size": 31, "type": "u8", "count": 31},
+        {"name": "start_date", "offset": 32, "size": 8, "type": "date", "count": 1},
+        {"name": "days_to_fitness", "offset": 40, "size": 2, "type": "s16", "count": 1},
+        {"name": "days_to_training", "offset": 42, "size": 2, "type": "s16", "count": 1},
+        {"name": "countdown_fitness", "offset": 44, "size": 2, "type": "s16", "count": 1},
+        {"name": "countdown_training", "offset": 46, "size": 2, "type": "s16", "count": 1}
+      ]
+    },
+    "injury_news": {
+      "size": 22,
+      "fields": [
+        {"name": "light_training_date", "offset": 0, "size": 8, "type": "date", "count": 1},
+        {"name": "full_training_date", "offset": 8, "size": 8, "type": "date", "count": 1},
+        {"name": "staff", "offset": 16, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "force", "offset": 20, "size": 1, "type": "s8", "count": 1},
+        {"name": "injury_type", "offset": 21, "size": 1, "type": "s8", "count": 1}
+      ]
+    },
+    "illness_outbreak": {
+      "size": 17,
+      "fields": [
+        {"name": "date", "offset": 0, "size": 8, "type": "date", "count": 1},
+        {"name": "illness", "offset": 8, "size": 1, "type": "s8", "count": 1},
+        {"name": "club", "offset": 9, "size": 4, "type": "link", "count": 1, "target": "club"},
+        {"name": "fixture", "offset": 13, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "match_injury": {
+      "size": 6,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "category", "offset": 4, "size": 1, "type": "s8", "count": 1},
+        {"name": "severity", "offset": 5, "size": 1, "type": "s8", "count": 1}
+      ]
+    },
+    "discipline_player": {
+      "size": 29,
+      "note": "one per staff row. A slot per kind of ruling body: the body id (the slot of ruling_bodies, 0xff none) and his entry in that body's entries (-1 none). The season start (0x7e7f4b) frees an entry with no ban and keeps the body id of the slot, with entry -1. held_count: his held_bans",
+      "fields": [
+        {"name": "league_body", "offset": 0, "size": 1, "type": "u8", "count": 1},
+        {"name": "league_entry", "offset": 1, "size": 4, "type": "s32", "count": 1},
+        {"name": "cup_body", "offset": 5, "size": 1, "type": "u8", "count": 1},
+        {"name": "cup_entry", "offset": 6, "size": 4, "type": "s32", "count": 1},
+        {"name": "continental_body", "offset": 10, "size": 1, "type": "u8", "count": 1},
+        {"name": "continental_entry", "offset": 11, "size": 4, "type": "s32", "count": 1},
+        {"name": "international_body", "offset": 15, "size": 1, "type": "u8", "count": 1},
+        {"name": "international_entry", "offset": 16, "size": 4, "type": "s32", "count": 1},
+        {"name": "history_head", "offset": 20, "size": 4, "type": "s32", "count": 1},
+        {"name": "history_tail", "offset": 24, "size": 4, "type": "s32", "count": 1},
+        {"name": "held_count", "offset": 28, "size": 1, "type": "s8", "count": 1}
+      ]
+    },
+    "ruling_body_entry": {
+      "size": 14,
+      "note": "staff -1: a hole, kept until the season starts. ban: the index of a ban in the bans of discipline.dat, -1 none",
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "yellow_cards", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "red_cards", "offset": 5, "size": 1, "type": "u8", "count": 1},
+        {"name": "ban", "offset": 6, "size": 2, "type": "s16", "count": 1},
+        {"name": "points", "offset": 8, "size": 2, "type": "s16", "count": 1},
+        {"name": "unknown_a", "offset": 10, "size": 3, "type": "u8", "count": 3},
+        {"name": "flags", "offset": 13, "size": 1, "type": "u8", "count": 1}
+      ]
+    },
+    "pending_ban": {
+      "size": 112,
+      "fields": [
+        {"name": "ban", "offset": 0, "size": 20, "type": "u8", "count": 20},
+        {"name": "start_date", "offset": 20, "size": 8, "type": "date", "count": 1},
+        {"name": "staff", "offset": 28, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "fixture", "offset": 32, "size": 79, "type": "u8", "count": 79},
+        {"name": "flag", "offset": 111, "size": 1, "type": "u8", "count": 1}
+      ]
+    },
+    "ban": {
+      "size": 20,
+      "note": "matches -1 and days -1: a free slot, which the game reuses. A match ban has days -1, a timed ban matches -1. bodies: the body id of each kind (league, cup, continental, international), 0xff none; a ban with an international body has a row in nation_bans. reason: 0 points, 1 yellow cards, 2 red card, 3 misconduct, 4 successive yellow cards, 5 drugs, 6 false passport. The record holds no staff: the entries that name it do",
+      "fields": [
+        {"name": "matches", "offset": 0, "size": 1, "type": "s8", "count": 1},
+        {"name": "served", "offset": 1, "size": 1, "type": "u8", "count": 1},
+        {"name": "days", "offset": 2, "size": 2, "type": "s16", "count": 1},
+        {"name": "start_date", "offset": 4, "size": 8, "type": "date", "count": 1},
+        {"name": "bodies", "offset": 12, "size": 4, "type": "u8", "count": 4},
+        {"name": "reason", "offset": 16, "size": 1, "type": "u8", "count": 1},
+        {"name": "reason_count", "offset": 17, "size": 2, "type": "s16", "count": 1},
+        {"name": "flags", "offset": 19, "size": 1, "type": "u8", "count": 1}
+      ]
+    },
+    "nation_ban": {
+      "size": 8,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "nation", "offset": 4, "size": 4, "type": "link", "count": 1, "target": "nation"}
+      ]
+    },
+    "held_ban": {
+      "size": 10,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "kind", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "body", "offset": 5, "size": 1, "type": "u8", "count": 1},
+        {"name": "entry", "offset": 6, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "transfer_offer": {
+      "size": 65,
+      "note": "state: 0 waiting for the selling club, 19 an agreed future transfer not yet made, 20 made; 2, 3, 4, 16 and 15 with stage 3 or more are closed and removed ten days later. index: its slot, which other records name. negotiation -1: none",
+      "fields": [
+        {"name": "rival_list", "offset": 0, "size": 4, "type": "u32", "count": 1},
+        {"name": "exchange_list", "offset": 4, "size": 4, "type": "u32", "count": 1},
+        {"name": "buying_club", "offset": 8, "size": 4, "type": "link", "count": 1, "target": "club"},
+        {"name": "player", "offset": 12, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "unknown_10", "offset": 16, "size": 1, "type": "u8", "count": 1},
+        {"name": "shortlist_category", "offset": 17, "size": 1, "type": "u8", "count": 1},
+        {"name": "process_date", "offset": 18, "size": 8, "type": "date", "count": 1},
+        {"name": "time_slot", "offset": 26, "size": 1, "type": "s8", "count": 1},
+        {"name": "fee", "offset": 27, "size": 4, "type": "s32", "count": 1},
+        {"name": "loan", "offset": 31, "size": 1, "type": "u8", "count": 1},
+        {"name": "index", "offset": 32, "size": 4, "type": "s32", "count": 1},
+        {"name": "serial", "offset": 36, "size": 4, "type": "s32", "count": 1},
+        {"name": "negotiation", "offset": 40, "size": 4, "type": "s32", "count": 1},
+        {"name": "state", "offset": 44, "size": 1, "type": "u8", "count": 1},
+        {"name": "public", "offset": 45, "size": 1, "type": "u8", "count": 1},
+        {"name": "stage", "offset": 46, "size": 1, "type": "u8", "count": 1},
+        {"name": "unknown_2f", "offset": 47, "size": 1, "type": "u8", "count": 1},
+        {"name": "completion", "offset": 48, "size": 1, "type": "u8", "count": 1},
+        {"name": "flags", "offset": 49, "size": 4, "type": "u32", "count": 1},
+        {"name": "first_team_money", "offset": 53, "size": 4, "type": "s32", "count": 1},
+        {"name": "first_team_apps", "offset": 57, "size": 1, "type": "s8", "count": 1},
+        {"name": "international_money", "offset": 58, "size": 4, "type": "s32", "count": 1},
+        {"name": "international_caps", "offset": 62, "size": 1, "type": "s8", "count": 1},
+        {"name": "next_sale_percent", "offset": 63, "size": 1, "type": "s8", "count": 1},
+        {"name": "instalment_months", "offset": 64, "size": 1, "type": "s8", "count": 1}
+      ]
+    },
+    "offer_index": {
+      "size": 4,
+      "fields": [
+        {"name": "offer", "offset": 0, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "exchange_player": {
+      "size": 7,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "unknown_4", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "unknown_5", "offset": 5, "size": 2, "type": "u8", "count": 2}
+      ]
+    },
+    "schedule_state": {
+      "size": 10,
+      "fields": [
+        {"name": "ring_day", "offset": 0, "size": 1, "type": "u8", "count": 1},
+        {"name": "base_date", "offset": 1, "size": 8, "type": "date", "count": 1},
+        {"name": "time_slot", "offset": 9, "size": 1, "type": "u8", "count": 1}
+      ]
+    },
+    "shortlist_pair": {
+      "size": 8,
+      "fields": [
+        {"name": "unknown_0", "offset": 0, "size": 8, "type": "u8", "count": 8}
+      ]
+    },
+    "shortlist_counts": {
+      "size": 68,
+      "fields": [
+        {"name": "count_0", "offset": 0, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_1", "offset": 4, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_2", "offset": 8, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_3", "offset": 12, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_4", "offset": 16, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_5", "offset": 20, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_6", "offset": 24, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_7", "offset": 28, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_8", "offset": 32, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_9", "offset": 36, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_10", "offset": 40, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_11", "offset": 44, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_12", "offset": 48, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_13", "offset": 52, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_14", "offset": 56, "size": 4, "type": "s32", "count": 1},
+        {"name": "count_15", "offset": 60, "size": 4, "type": "s32", "count": 1},
+        {"name": "capacity", "offset": 64, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "shortlist_item": {
+      "size": 12,
+      "fields": [
+        {"name": "unknown_0", "offset": 0, "size": 12, "type": "u8", "count": 12}
+      ]
+    },
+    "shortlist_club": {
+      "size": 9,
+      "fields": [
+        {"name": "table", "offset": 0, "size": 4, "type": "u32", "count": 1},
+        {"name": "unknown_4", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "unknown_5", "offset": 5, "size": 2, "type": "s16", "count": 1},
+        {"name": "unknown_7", "offset": 7, "size": 2, "type": "u8", "count": 2}
+      ]
+    },
+    "shortlist_table": {
+      "size": 1480,
+      "fields": [
+        {"name": "slots", "offset": 0, "size": 1480, "type": "u8", "count": 1480}
+      ]
+    },
+    "past_transfer": {
+      "size": 37,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "first_name", "offset": 4, "size": 4, "type": "link", "count": 1, "target": "first_name"},
+        {"name": "second_name", "offset": 8, "size": 4, "type": "link", "count": 1, "target": "second_name"},
+        {"name": "common_name", "offset": 12, "size": 4, "type": "link", "count": 1, "target": "common_name"},
+        {"name": "buying_club", "offset": 16, "size": 4, "type": "link", "count": 1, "target": "club"},
+        {"name": "selling_club", "offset": 20, "size": 4, "type": "link", "count": 1, "target": "club"},
+        {"name": "fee", "offset": 24, "size": 4, "type": "s32", "count": 1},
+        {"name": "type", "offset": 28, "size": 1, "type": "u8", "count": 1},
+        {"name": "date", "offset": 29, "size": 8, "type": "date", "count": 1}
+      ]
+    },
+    "future_transfer": {
+      "size": 12,
+      "fields": [
+        {"name": "date", "offset": 0, "size": 8, "type": "date", "count": 1},
+        {"name": "offer", "offset": 8, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "transfer_staff_info": {
+      "size": 8,
+      "note": "flags: 0x01 open offer, 0x02 first team appearance money, 0x04 international appearance money, 0x08 next sale, 0x10 agreed future transfer, 0x20 work permit, 0x40 agreed contract offer. offers: the offers for him; exchange_offers: the offers that name him as an exchange player",
+      "fields": [
+        {"name": "flags", "offset": 0, "size": 1, "type": "u8", "count": 1},
+        {"name": "offers", "offset": 1, "size": 1, "type": "u8", "count": 1},
+        {"name": "exchange_offers", "offset": 2, "size": 1, "type": "u8", "count": 1},
+        {"name": "unknown_3", "offset": 3, "size": 5, "type": "u8", "count": 5}
+      ]
+    },
+    "instalment": {
+      "size": 13,
+      "fields": [
+        {"name": "unknown_0", "offset": 0, "size": 13, "type": "u8", "count": 13}
+      ]
+    },
+    "next_sale_clause": {
+      "size": 13,
+      "fields": [
+        {"name": "unknown_0", "offset": 0, "size": 9, "type": "u8", "count": 9},
+        {"name": "staff", "offset": 9, "size": 4, "type": "link", "count": 1, "target": "staff"}
+      ]
+    },
+    "appearance_clause": {
+      "size": 13,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "unknown_4", "offset": 4, "size": 9, "type": "u8", "count": 9}
+      ]
+    },
+    "club_transfer_info": {
+      "size": 16,
+      "fields": [
+        {"name": "unknown_0", "offset": 0, "size": 16, "type": "u8", "count": 16}
+      ]
+    },
+    "free_release": {
+      "size": 9,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "flag", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "compensation", "offset": 5, "size": 4, "type": "s32", "count": 1}
+      ]
+    },
+    "work_permit": {
+      "size": 14,
+      "fields": [
+        {"name": "staff", "offset": 0, "size": 4, "type": "link", "count": 1, "target": "staff"},
+        {"name": "unknown_4", "offset": 4, "size": 6, "type": "u8", "count": 6},
+        {"name": "nation", "offset": 10, "size": 4, "type": "link", "count": 1, "target": "nation"}
+      ]
+    },
     "nation_names_1": {
       "size": 290,
       "note": "the record nation with names for some of its unknown bytes (named_records)",
@@ -871,6 +1174,74 @@
         {"name": "staff", "offset": 35, "size": 32, "type": "link", "count": 8, "target": "staff"},
         {"name": "preferred_formation", "offset": 67, "size": 1, "type": "s8", "count": 1, "note": "Preferred Formation on the staff profile (0x87b90d): 1 5-3-2 sweeper, 2 5-3-2, 3 4-4-2, 4 4-3-3, 5 4-2-4, 6 3-5-2, 7 4-1-2-1-2, 8 4-5-1, 9 3-4-3, other values -"}
       ]
+    },
+    "player_names_1": {
+      "size": 70,
+      "note": "the record player with names for some of its unknown bytes (named_records)",
+      "fields": [
+        {"name": "id", "offset": 0, "size": 4, "type": "s32", "count": 1},
+        {"name": "unknown_04", "offset": 4, "size": 1, "type": "u8", "count": 1},
+        {"name": "current_ability", "offset": 5, "size": 2, "type": "s16", "count": 1},
+        {"name": "potential_ability", "offset": 7, "size": 2, "type": "s16", "count": 1},
+        {"name": "home_reputation", "offset": 9, "size": 2, "type": "s16", "count": 1},
+        {"name": "current_reputation", "offset": 11, "size": 2, "type": "s16", "count": 1},
+        {"name": "world_reputation", "offset": 13, "size": 2, "type": "s16", "count": 1},
+        {"name": "goalkeeper", "offset": 15, "size": 1, "type": "u8", "count": 1},
+        {"name": "sweeper", "offset": 16, "size": 1, "type": "u8", "count": 1},
+        {"name": "defender", "offset": 17, "size": 1, "type": "u8", "count": 1},
+        {"name": "defensive_midfielder", "offset": 18, "size": 1, "type": "u8", "count": 1},
+        {"name": "midfielder", "offset": 19, "size": 1, "type": "u8", "count": 1},
+        {"name": "attacking_midfielder", "offset": 20, "size": 1, "type": "u8", "count": 1},
+        {"name": "attacker", "offset": 21, "size": 1, "type": "u8", "count": 1},
+        {"name": "wing_back", "offset": 22, "size": 1, "type": "u8", "count": 1},
+        {"name": "right_side", "offset": 23, "size": 1, "type": "u8", "count": 1},
+        {"name": "left_side", "offset": 24, "size": 1, "type": "u8", "count": 1},
+        {"name": "centre", "offset": 25, "size": 1, "type": "u8", "count": 1},
+        {"name": "free_role", "offset": 26, "size": 1, "type": "u8", "count": 1},
+        {"name": "acceleration", "offset": 27, "size": 1, "type": "u8", "count": 1},
+        {"name": "aggression", "offset": 28, "size": 1, "type": "u8", "count": 1},
+        {"name": "agility", "offset": 29, "size": 1, "type": "u8", "count": 1},
+        {"name": "anticipation", "offset": 30, "size": 1, "type": "u8", "count": 1},
+        {"name": "balance", "offset": 31, "size": 1, "type": "u8", "count": 1},
+        {"name": "bravery", "offset": 32, "size": 1, "type": "u8", "count": 1},
+        {"name": "consistency", "offset": 33, "size": 1, "type": "u8", "count": 1},
+        {"name": "corners", "offset": 34, "size": 1, "type": "u8", "count": 1},
+        {"name": "crossing", "offset": 35, "size": 1, "type": "u8", "count": 1},
+        {"name": "decisions", "offset": 36, "size": 1, "type": "u8", "count": 1},
+        {"name": "dirtiness", "offset": 37, "size": 1, "type": "u8", "count": 1},
+        {"name": "dribbling", "offset": 38, "size": 1, "type": "u8", "count": 1},
+        {"name": "finishing", "offset": 39, "size": 1, "type": "u8", "count": 1},
+        {"name": "flair", "offset": 40, "size": 1, "type": "u8", "count": 1},
+        {"name": "free_kicks", "offset": 41, "size": 1, "type": "u8", "count": 1},
+        {"name": "handling", "offset": 42, "size": 1, "type": "u8", "count": 1},
+        {"name": "heading", "offset": 43, "size": 1, "type": "u8", "count": 1},
+        {"name": "important_matches", "offset": 44, "size": 1, "type": "u8", "count": 1},
+        {"name": "injury_proneness", "offset": 45, "size": 1, "type": "u8", "count": 1},
+        {"name": "jumping", "offset": 46, "size": 1, "type": "u8", "count": 1},
+        {"name": "leadership", "offset": 47, "size": 1, "type": "u8", "count": 1},
+        {"name": "left_foot", "offset": 48, "size": 1, "type": "u8", "count": 1},
+        {"name": "long_shots", "offset": 49, "size": 1, "type": "u8", "count": 1},
+        {"name": "marking", "offset": 50, "size": 1, "type": "u8", "count": 1},
+        {"name": "movement", "offset": 51, "size": 1, "type": "u8", "count": 1},
+        {"name": "natural_fitness", "offset": 52, "size": 1, "type": "u8", "count": 1},
+        {"name": "one_on_ones", "offset": 53, "size": 1, "type": "u8", "count": 1},
+        {"name": "pace", "offset": 54, "size": 1, "type": "u8", "count": 1},
+        {"name": "passing", "offset": 55, "size": 1, "type": "u8", "count": 1},
+        {"name": "penalties", "offset": 56, "size": 1, "type": "u8", "count": 1},
+        {"name": "positioning", "offset": 57, "size": 1, "type": "u8", "count": 1},
+        {"name": "reflexes", "offset": 58, "size": 1, "type": "u8", "count": 1},
+        {"name": "right_foot", "offset": 59, "size": 1, "type": "u8", "count": 1},
+        {"name": "stamina", "offset": 60, "size": 1, "type": "u8", "count": 1},
+        {"name": "strength", "offset": 61, "size": 1, "type": "u8", "count": 1},
+        {"name": "tackling", "offset": 62, "size": 1, "type": "u8", "count": 1},
+        {"name": "teamwork", "offset": 63, "size": 1, "type": "u8", "count": 1},
+        {"name": "technique", "offset": 64, "size": 1, "type": "u8", "count": 1},
+        {"name": "throw_ins", "offset": 65, "size": 1, "type": "u8", "count": 1},
+        {"name": "versatility", "offset": 66, "size": 1, "type": "u8", "count": 1},
+        {"name": "vision", "offset": 67, "size": 1, "type": "u8", "count": 1},
+        {"name": "work_rate", "offset": 68, "size": 1, "type": "u8", "count": 1},
+        {"name": "morale", "offset": 69, "size": 1, "type": "s8", "count": 1, "note": "1 to 20; the player's Morale is Very Low below 4, Low below 8, Ok below 12, Good below 15, Very Good below 18, else Superb (contract_manager_write_morale_text 0x4cc2e0). staff_adjust_morale 0x544710 keeps it in 1 to 20, and matches change it (0x6b6cc0)"}
+      ]
     }
   },
   "named_records_note": "names for unknown bytes, added within schema version 1: for a record, the named records of the same size, the last one the most complete. Each holds the fields of the record, with unknown fields split into named fields and the bytes still unknown. An app that knows named_records reads the rows of a table with the last named record of its record. A later release adds a named record at the end of a list, which keeps every named field of the one before",
@@ -883,7 +1254,8 @@
     "comp_history": ["comp_history_names_1"],
     "city": ["city_names_1"],
     "club": ["club_names_1"],
-    "non_player": ["non_player_names_1"]
+    "non_player": ["non_player_names_1"],
+    "player": ["player_names_1"]
   },
   "tables": {
     "club": {
@@ -1101,6 +1473,149 @@
           ]},
           {"name": "requests", "count": "s32", "record": "scout_request", "note": "sorted by player, then club"},
           {"name": "selected_lists", "rows": 1, "record": "selected_lists", "note": "the list (0 to 9) each human manager has open"}
+        ]
+      }
+    },
+    "walked_parts_note": "a part of walked_parts is read as a part of sectioned_parts, with three more ways to count a section. rows_of: one record per row of that table in the save (staff: the rows of staff.dat; club: the rows of club.dat, then of nat_club.dat). rows_where (section.field): one record for each record of that earlier section whose field is not 0, in order. repeat_of: a group repeats once for each body of that list of the part that the save has, in slot order; built always, nation (the nation whose name, nation.name, equals name with case ignored has byte 0x11c not 0; match_nation_key_id 0x60d810), or continent (one of the nations named by the bodies built nation, the key nations of 0x667150, has byte 0x11c not 0 and its continent, nation +0x71, is the continent whose name equals name with case ignored; 0x6699d0). A save with no nation of a name, or two, is not read. A count is signed: below 0 it is 0, as the game reads it. A group with rows repeats that many times. min_data_version: an app reads the part only when the absolute value of the first s32 of general.dat is at least this; the game writes 0x3e047 (save_game_data 0x82e430)",
+    "walked_parts": {
+      "injury.dat": {
+        "note": "Injury (read 0x62ab00, write 0x62b2d0, object [0xb63d28]). Older saves hold 44-byte injuries",
+        "min_data_version": 253988,
+        "sections": [
+          {"name": "fitness", "record": "fitness", "rows_of": "staff", "note": "[[0xb63d28] + 0]"},
+          {"name": "injuries", "count": "s32", "record": "injury", "note": "[g + 4], count [g + 8]; free slots stay"},
+          {"name": "news", "count": "s32", "record": "injury_news", "note": "[g + 0x10], count [g + 0x18]"},
+          {"name": "outbreaks", "count": "s32", "record": "illness_outbreak", "note": "[g + 0x1c], count [g + 0x24]"},
+          {"name": "match_injuries", "count": "s16", "record": "match_injury", "note": "the list at [g + 0x28], emptied at the start of each day (0x62b7b0)"}
+        ]
+      },
+      "discipline.dat": {
+        "note": "Discipline (read 0x555860, write 0x555dd0, object [0xae28f0]). Older saves hold no block for Asia (below 0x3e044) or South Korea",
+        "min_data_version": 254023,
+        "ruling_bodies": [
+          {"slot": 0, "body": "International", "built": "always"},
+          {"slot": 1, "body": "Europe", "built": "always"},
+          {"slot": 2, "body": "South America", "built": "always"},
+          {"slot": 3, "body": "Argentina", "built": "nation", "name": "Argentina"},
+          {"slot": 4, "body": "Belgium league", "built": "nation", "name": "Belgium"},
+          {"slot": 5, "body": "Belgium cup", "built": "nation", "name": "Belgium"},
+          {"slot": 6, "body": "Brazil national", "built": "nation", "name": "Brazil"},
+          {"slot": 7, "body": "Brazil regional", "built": "nation", "name": "Brazil"},
+          {"slot": 8, "body": "Denmark", "built": "nation", "name": "Denmark"},
+          {"slot": 9, "body": "England", "built": "nation", "name": "England"},
+          {"slot": 10, "body": "Finland league", "built": "nation", "name": "Finland"},
+          {"slot": 11, "body": "Finland cup", "built": "nation", "name": "Finland"},
+          {"slot": 12, "body": "France", "built": "nation", "name": "France"},
+          {"slot": 13, "body": "Germany league", "built": "nation", "name": "Germany"},
+          {"slot": 14, "body": "Germany cup", "built": "nation", "name": "Germany"},
+          {"slot": 15, "body": "Holland", "built": "nation", "name": "Holland"},
+          {"slot": 16, "body": "Republic of Ireland", "built": "nation", "name": "Republic of Ireland"},
+          {"slot": 17, "body": "Italy league", "built": "nation", "name": "Italy"},
+          {"slot": 18, "body": "Italy cup", "built": "nation", "name": "Italy"},
+          {"slot": 19, "body": "Japan league", "built": "nation", "name": "Japan"},
+          {"slot": 20, "body": "Japan cup", "built": "nation", "name": "Japan"},
+          {"slot": 21, "body": "Norway league", "built": "nation", "name": "Norway"},
+          {"slot": 22, "body": "Norway cup", "built": "nation", "name": "Norway"},
+          {"slot": 23, "body": "Portugal", "built": "nation", "name": "Portugal"},
+          {"slot": 24, "body": "Scotland league", "built": "nation", "name": "Scotland"},
+          {"slot": 25, "body": "Scotland cup", "built": "nation", "name": "Scotland"},
+          {"slot": 26, "body": "Spain league", "built": "nation", "name": "Spain"},
+          {"slot": 27, "body": "Spain cup", "built": "nation", "name": "Spain"},
+          {"slot": 28, "body": "Sweden league", "built": "nation", "name": "Sweden"},
+          {"slot": 29, "body": "Sweden cup", "built": "nation", "name": "Sweden"},
+          {"slot": 30, "body": "United States", "built": "nation", "name": "United States"},
+          {"slot": 31, "body": "Poland", "built": "nation", "name": "Poland"},
+          {"slot": 32, "body": "Greece", "built": "nation", "name": "Greece"},
+          {"slot": 33, "body": "Croatia", "built": "nation", "name": "Croatia"},
+          {"slot": 34, "body": "Australia", "built": "nation", "name": "Australia"},
+          {"slot": 35, "body": "Oceania", "built": "continent", "name": "Oceania"},
+          {"slot": 36, "body": "Northern Ireland", "built": "nation", "name": "Northern Ireland"},
+          {"slot": 37, "body": "Turkey league", "built": "nation", "name": "Turkey"},
+          {"slot": 38, "body": "Turkey cup", "built": "nation", "name": "Turkey"},
+          {"slot": 39, "body": "Russia", "built": "nation", "name": "Russia"},
+          {"slot": 40, "body": "Wales", "built": "nation", "name": "Wales"},
+          {"slot": 41, "body": "Asia", "built": "always"},
+          {"slot": 42, "body": "South Korea", "built": "nation", "name": "South Korea"}
+        ],
+        "sections": [
+          {"name": "players", "record": "discipline_player", "rows_of": "staff", "note": "[[0xae28f0] + 0x14]"},
+          {"name": "bodies", "repeat_of": "ruling_bodies", "note": "one per body that the save has, in slot order (Discipline::save 0x555dd0); the body id of a slot is its slot", "group": [
+            {"name": "entries", "count": "s32", "record": "ruling_body_entry", "note": "RulingBody::load 0x7e78a0"},
+            {"name": "pending", "count": "s16", "record": "pending_ban"}
+          ]},
+          {"name": "bans", "count": "s16", "record": "ban", "note": "[g + 4], count [g + 0xa]; free slots stay, the count never goes down"},
+          {"name": "nation_bans", "count": "s16", "record": "nation_ban", "note": "[g + 0xc], count [g + 0x12], sorted by nation, then staff"},
+          {"name": "held_bans", "count": "s16", "record": "held_ban", "note": "the list at [g + 0x1c]: the slots of a player on loan that do not cover his loan club (0x5563f0)"}
+        ]
+      },
+      "transfer.dat": {
+        "note": "TRANSFER_MANAGER (read 0x8bc020, write 0x8bd4b0, object [0xde1f54]). Older saves hold other short list and free release layouts",
+        "min_data_version": 253975,
+        "sections": [
+          {"name": "offers_size", "value": "u32", "note": "the highest used slot + 1 ([TM + 4]); TM = [0xde1f54]"},
+          {"name": "offers", "count": "u32", "note": "[TM + 0], count [TM + 8]; each offer goes into the slot of its index", "group": [
+            {"name": "offer", "rows": 1, "record": "transfer_offer"},
+            {"name": "rivals", "count": "s16", "record": "offer_index", "note": "the offers that compete with it"},
+            {"name": "exchange", "count": "s16", "record": "exchange_player"}
+          ]},
+          {"name": "negotiations_size", "value": "u32"},
+          {"name": "negotiations", "count": "u32", "note": "[TM + 0xc]; no rivals", "group": [
+            {"name": "offer", "rows": 1, "record": "transfer_offer"},
+            {"name": "rivals", "count": "s16", "record": "offer_index", "note": "the offers that compete with it"},
+            {"name": "exchange", "count": "s16", "record": "exchange_player"}
+          ]},
+          {"name": "schedule", "rows": 150, "note": "the offers to look at on a day and time slot: list ((day + ring_day) mod 50) * 3 + slot (schedule_offer 0x8c6342). A list may name a removed offer: the game skips it", "group": [
+            {"name": "offers", "count": "s16", "record": "offer_index"}
+          ]},
+          {"name": "schedule_state", "rows": 1, "record": "schedule_state"},
+          {"name": "shortlist_pairs", "count": "u32", "record": "shortlist_pair", "note": "Shortlist_Manager 0x83a9d0, pointer [TM + 0x856]"},
+          {"name": "list_counts", "rows": 1, "record": "shortlist_counts"},
+          {"name": "lists_a_0", "count_field": "list_counts.count_0", "record": "shortlist_item"},
+          {"name": "lists_a_1", "count_field": "list_counts.count_1", "record": "shortlist_item"},
+          {"name": "lists_a_2", "count_field": "list_counts.count_2", "record": "shortlist_item"},
+          {"name": "lists_a_3", "count_field": "list_counts.count_3", "record": "shortlist_item"},
+          {"name": "lists_a_4", "count_field": "list_counts.count_4", "record": "shortlist_item"},
+          {"name": "lists_a_5", "count_field": "list_counts.count_5", "record": "shortlist_item"},
+          {"name": "lists_a_6", "count_field": "list_counts.count_6", "record": "shortlist_item"},
+          {"name": "lists_a_7", "count_field": "list_counts.count_7", "record": "shortlist_item"},
+          {"name": "lists_a_8", "count_field": "list_counts.count_8", "record": "shortlist_item"},
+          {"name": "lists_a_9", "count_field": "list_counts.count_9", "record": "shortlist_item"},
+          {"name": "lists_a_10", "count_field": "list_counts.count_10", "record": "shortlist_item"},
+          {"name": "lists_a_11", "count_field": "list_counts.count_11", "record": "shortlist_item"},
+          {"name": "lists_a_12", "count_field": "list_counts.count_12", "record": "shortlist_item"},
+          {"name": "lists_a_13", "count_field": "list_counts.count_13", "record": "shortlist_item"},
+          {"name": "lists_a_14", "count_field": "list_counts.count_14", "record": "shortlist_item"},
+          {"name": "lists_a_15", "count_field": "list_counts.count_15", "record": "shortlist_item"},
+          {"name": "lists_b_0", "count_field": "list_counts.count_0", "record": "shortlist_item"},
+          {"name": "lists_b_1", "count_field": "list_counts.count_1", "record": "shortlist_item"},
+          {"name": "lists_b_2", "count_field": "list_counts.count_2", "record": "shortlist_item"},
+          {"name": "lists_b_3", "count_field": "list_counts.count_3", "record": "shortlist_item"},
+          {"name": "lists_b_4", "count_field": "list_counts.count_4", "record": "shortlist_item"},
+          {"name": "lists_b_5", "count_field": "list_counts.count_5", "record": "shortlist_item"},
+          {"name": "lists_b_6", "count_field": "list_counts.count_6", "record": "shortlist_item"},
+          {"name": "lists_b_7", "count_field": "list_counts.count_7", "record": "shortlist_item"},
+          {"name": "lists_b_8", "count_field": "list_counts.count_8", "record": "shortlist_item"},
+          {"name": "lists_b_9", "count_field": "list_counts.count_9", "record": "shortlist_item"},
+          {"name": "lists_b_10", "count_field": "list_counts.count_10", "record": "shortlist_item"},
+          {"name": "lists_b_11", "count_field": "list_counts.count_11", "record": "shortlist_item"},
+          {"name": "lists_b_12", "count_field": "list_counts.count_12", "record": "shortlist_item"},
+          {"name": "lists_b_13", "count_field": "list_counts.count_13", "record": "shortlist_item"},
+          {"name": "lists_b_14", "count_field": "list_counts.count_14", "record": "shortlist_item"},
+          {"name": "lists_b_15", "count_field": "list_counts.count_15", "record": "shortlist_item"},
+          {"name": "shortlist_clubs", "record": "shortlist_club", "rows_of": "club"},
+          {"name": "shortlist_tables", "record": "shortlist_table", "rows_where": "shortlist_clubs.table"},
+          {"name": "next_serial", "value": "s32", "note": "the serial of the next offer ([TM + 0x85a])"},
+          {"name": "past_transfers", "count": "u32", "record": "past_transfer"},
+          {"name": "future_transfers", "count": "u32", "record": "future_transfer", "note": "[TM + 0x920], count [TM + 0x928], sorted by date"},
+          {"name": "staff_info", "record": "transfer_staff_info", "rows_of": "staff", "note": "[TM + 0x86e]"},
+          {"name": "instalments", "count": "s16", "record": "instalment"},
+          {"name": "next_sale_clauses", "count": "u32", "record": "next_sale_clause"},
+          {"name": "first_team_clauses", "count": "u32", "record": "appearance_clause"},
+          {"name": "international_clauses", "count": "u32", "record": "appearance_clause"},
+          {"name": "club_info", "record": "club_transfer_info", "rows_of": "club"},
+          {"name": "free_releases", "count": "s16", "record": "free_release", "note": "the players a human manager released, made at the next time slot (process_free_transfer_queue 0x8c18c0)"},
+          {"name": "work_permits", "count": "u32", "record": "work_permit", "note": "sorted by staff"},
+          {"name": "loan_contracts", "count": "s16", "record": "contract", "note": "loans agreed in talks"}
         ]
       }
     }
