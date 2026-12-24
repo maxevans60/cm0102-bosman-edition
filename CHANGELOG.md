@@ -2,6 +2,14 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.15 (pre-release)
+
+Three faults of the Turkish language in 0.8.14 are fixed.
+
+- In a game that starts after 2001/02, Turkish players showed without their Turkish letters, for example Yilmaz for Yılmaz. They now show with them, in new games and in saved games.
+- A club in a competition called only Premier Division or First Division could show the name of an Irish or Northern Irish competition. Each competition now shows its own name.
+- The tactics Pick Player box and the notes of a loaded team showed some English words. They are now in Turkish.
+
 ## 0.8.14 (pre-release)
 
 Turkish is a language of the game, and two faults are fixed.
