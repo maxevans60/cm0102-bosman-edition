@@ -141,6 +141,38 @@ static const struct TurkishPeople *people_table(void)
     return table;
 }
 
+/* The shift of the dates of birth that this game holds (season_dates.c moves the years of a new game in memory, and
+ * a save holds the moved data with no record of it): the stored years of the people table plus a shift. Found from the
+ * Turkish people of the staff table, each of whom has one row of that table with his names and day, and kept for the
+ * data that it was found in: the key is the table, the count and the dates of birth of a sample of rows. */
+static int game_shift(const struct TurkishPeople *table)
+{
+    static int shift;
+    static uint32_t key[4];
+    static const struct TurkishPeople *key_table;
+    uint32_t count = rd32(g_mem, STAFF_COUNT), base = rd32(g_mem, STAFF_TABLE), sample = 0;
+    for (uint32_t i = 0; i < count; i += 211) sample = sample * 31 + rd32(g_mem, base + i * STAFF_BYTES + 0x10);
+    if (key_table == table && key[0] == base && key[1] == count && key[2] == sample) return shift;
+    key_table = table; key[0] = base; key[1] = count; key[2] = sample;
+    unsigned votes[TR_SHIFT_MAX + 1] = {0};
+    uint32_t turkey = rd32(g_mem, NATIONS) + NATION_BYTES * rd32(g_mem, NATION_TURKEY);
+    for (uint32_t i = 0; i < count; i++) {
+        uint32_t staff = base + i * STAFF_BYTES;
+        if (rd32(g_mem, staff + 0x1a) != turkey) continue;
+        uint32_t rows[3];
+        const char *stored[3];
+        int ok = 1;
+        for (int k = 0; k < 3; k++) {
+            rows[k] = rd32(g_mem, staff + 4 + 4 * (uint32_t)k);
+            stored[k] = rows[k] ? win_str(rows[k]) : "";
+            if (!rows[k]) ok = 0;
+        }
+        if (ok) tr_person_vote(table, stored[0], stored[1], stored[2], rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12), votes);
+    }
+    shift = tr_shift_of_votes(votes);
+    return shift;
+}
+
 uint32_t turkish_person_record(uint32_t staff)
 {
     static unsigned next;
@@ -153,7 +185,9 @@ uint32_t turkish_person_record(uint32_t staff)
         stored[i] = rows[i] ? win_str(rows[i]) : "";
     }
     struct TurkishPerson who;
-    if (!tr_person(people_table(), stored[0], stored[1], stored[2], rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12), &who))
+    const struct TurkishPeople *table = people_table();
+    if (!tr_person_shifted(table, stored[0], stored[1], stored[2], rd16(g_mem, staff + 0x10), rd16(g_mem, staff + 0x12),
+                           game_shift(table), &who))
         return staff;
     const char *shown[3] = {who.new_first, who.new_second, who.new_common};
     uint32_t copy = copies + (next++ % COPIES) * COPY_BYTES;

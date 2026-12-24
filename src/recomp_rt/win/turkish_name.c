@@ -42,6 +42,92 @@ int tr_person(const struct TurkishPeople *table, const char *first, const char *
     return 0;
 }
 
+static int leap_year(int y) { return y % 4 == 0 && (y % 100 != 0 || y % 400 == 0); }
+
+/* The first row of the table whose stored names are not below these (byte order), and its names. */
+static size_t names_start(const struct TurkishPeople *table, const char *first, const char *second, const char *common)
+{
+    size_t low = 0, high = table ? table->count : 0;
+    while (low < high) {
+        size_t mid = low + (high - low) / 2;
+        const unsigned char *r = table->records + table->index[mid];
+        const char *names = (const char *)r + 4;
+        const char *stored[3] = {names, names + strlen(names) + 1, NULL};
+        stored[2] = stored[1] + strlen(stored[1]) + 1;
+        int c = strcmp(first, stored[0]);
+        if (!c) c = strcmp(second, stored[1]);
+        if (!c) c = strcmp(common, stored[2]);
+        if (c <= 0) high = mid;
+        else low = mid + 1;
+    }
+    return low;
+}
+
+static int row_names_equal(const unsigned char *r, const char *first, const char *second, const char *common)
+{
+    const char *names = (const char *)r + 4;
+    const char *s1 = names + strlen(names) + 1, *s2 = s1 + strlen(s1) + 1;
+    return !strcmp(names, first) && !strcmp(s1, second) && !strcmp(s2, common);
+}
+
+/* The day of a stored row as the game holds it after a shift: the leap rule of shift_date (season_dates.c). */
+static int day_matches(int r_day, int day, int year, int shift)
+{
+    if (day == r_day) return 1;
+    return shift && r_day >= 59 && day == r_day - 1 && !leap_year(year);
+}
+
+int tr_person_shifted(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+                      uint16_t day, uint16_t year, int shift, struct TurkishPerson *out)
+{
+    if (!shift) return tr_person(table, first, second, common, day, year, out);
+    int found = 0;
+    for (size_t at = names_start(table, first, second, common); table && at < table->count; at++) {
+        const unsigned char *r = table->records + table->index[at];
+        if (!row_names_equal(r, first, second, common)) break;
+        int r_day = r[0] | r[1] << 8, r_year = r[2] | r[3] << 8;
+        int moved = r_year <= 1900 ? r_year : r_year + shift;
+        if (moved != year || !day_matches(r_day, day, year, shift)) continue;
+        if (found++) return 0;
+        const char *names = (const char *)r + 4;
+        const char *s1 = names + strlen(names) + 1, *s2 = s1 + strlen(s1) + 1, *shown = s2 + strlen(s2) + 1;
+        out->first = names; out->second = s1; out->common = s2;
+        out->day = (uint16_t)r_day; out->year = (uint16_t)r_year;
+        out->new_first = shown;
+        out->new_second = shown + strlen(shown) + 1;
+        out->new_common = out->new_second + strlen(out->new_second) + 1;
+    }
+    return found == 1;
+}
+
+void tr_person_vote(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+                    uint16_t day, uint16_t year, unsigned votes[TR_SHIFT_MAX + 1])
+{
+    int found = 0, shift = 0;
+    for (size_t at = names_start(table, first, second, common); table && at < table->count; at++) {
+        const unsigned char *r = table->records + table->index[at];
+        if (!row_names_equal(r, first, second, common)) break;
+        int r_day = r[0] | r[1] << 8, r_year = r[2] | r[3] << 8;
+        int d = year - r_year;
+        if (d < 0 || d > TR_SHIFT_MAX || r_year <= 1900) continue;
+        if (!(r_day == day || (r_day >= 59 && day == r_day - 1 && d && !leap_year(year)))) continue;
+        if (found++) return;
+        shift = d;
+    }
+    if (found == 1) votes[shift]++;
+}
+
+int tr_shift_of_votes(const unsigned votes[TR_SHIFT_MAX + 1])
+{
+    unsigned total = 0, best = 0;
+    int shift = 0;
+    for (int i = 0; i <= TR_SHIFT_MAX; i++) {
+        total += votes[i];
+        if (votes[i] > best) { best = votes[i]; shift = i; }
+    }
+    return best >= 3 && best * 2 > total ? shift : 0;
+}
+
 /* A byte that is part of a word: an ASCII letter or digit, a letter of 1252 or one of the six slots. */
 static int in_word(unsigned char c)
 {

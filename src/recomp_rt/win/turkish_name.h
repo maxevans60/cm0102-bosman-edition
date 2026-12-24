@@ -37,6 +37,27 @@ const struct TurkishPeople *tr_people_table(const struct TurkishPeople *tables, 
 int tr_person(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
               uint16_t day, uint16_t year, struct TurkishPerson *out);
 
+/* A game whose dates of birth were moved (season_dates.c: a database of an earlier season plays in a later one, +24
+ * years in December 2025) holds the stored year plus a shift, and a stored day of a leap year in a year that is none
+ * is one day less from 29 February on. A save holds the moved data and no record of the shift, so the shift is found
+ * from the people themselves.
+ *
+ * tr_person_shifted: the person whose stored year is the year of the game minus shift (a year of 1900 or less does
+ * not move), and whose day is the stored day, or one less when the stored day is 59 or more and the year of the game
+ * is no leap year. A shift of 0 is tr_person. Two such rows: nobody (never another person's spelling). */
+int tr_person_shifted(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+                      uint16_t day, uint16_t year, int shift, struct TurkishPerson *out);
+
+/* One vote for the shift of a game from one person: when exactly one row of the table has these stored names and the
+ * day of this person (as above for a shift that is not 0), votes[year - stored year] counts one up (a shift from 0
+ * to TR_SHIFT_MAX). */
+#define TR_SHIFT_MAX 120
+void tr_person_vote(const struct TurkishPeople *table, const char *first, const char *second, const char *common,
+                    uint16_t day, uint16_t year, unsigned votes[TR_SHIFT_MAX + 1]);
+
+/* The shift that most of the votes name: it must hold at least 3 votes and more than half of all, else 0. */
+int tr_shift_of_votes(const unsigned votes[TR_SHIFT_MAX + 1]);
+
 /* Puts the Turkish spelling of each whole stored name of places in s, in place; the length stays. places is
  * ordered longest first. Returns the number of names that changed. */
 int tr_places(char *s, const struct TurkishPlace *places, size_t count);

@@ -428,6 +428,16 @@ def main(argv):
                 env = {"RECOMP_START_SEASON": str(year), "RECOMP_RULES_TABLE": table, "RECOMP_TURKISH_DRAWLOG": "1"}
                 ok = play(program, game, user, out, f"people-{year}", LATER + NEW_GAME[1:] + squad(row), env) and ok
                 os.replace(os.path.join(out, "squad.bmp"), os.path.join(out, f"people-{year}-squad.bmp"))
+            # The database December 2025 in its own season (Choose Season tile): its years are stored 24 early and the game
+            # holds them +24, so the people table of the stored year must still find the players (name years, 0.8.14 fault).
+            row = int(os.environ.get("TURKISH_YEARS_ROW", "366"))
+            shutil.copytree(os.path.join(folder, "databases", "December 2025"), os.path.join(user, "Databases", "December 2025"))
+            fixtures.write_settings(user, MODE, [("changing_rules", "on"), ("database", "folder:December 2025")])
+            steps = LATER + NEW_GAME[1:] + ["1500 click 45 165", "wait popup", "800 click 180 302", "3200 dump {d}/list.bmp",
+                                            "3500 click 380 %d" % row, "6000 dump {d}/squad.bmp", "7000 quit"]
+            ok = play(program, game, user, out, "people-db", steps, {"RECOMP_TURKISH_DRAWLOG": "1"}) and ok
+            for name in ("list", "squad"):
+                if os.path.exists(os.path.join(out, name + ".bmp")): os.replace(os.path.join(out, name + ".bmp"), os.path.join(out, f"people-db-{name}.bmp"))
         elif what == "names":
             ok = play(program, game, user, out, "names", LATER + NEW_GAME[1:] + FENERBAHCE)
         elif what == "name":

@@ -1361,6 +1361,13 @@ if(EXISTS "${CM0102_EXE}")
         target_include_directories(turkish_people_test PRIVATE src/recomp_rt/win)
         add_dependencies(turkish_people_test turkish_tables turkish_people_tables)
         add_test(NAME turkish_people COMMAND turkish_people_test "${CMAKE_SOURCE_DIR}/data/turkish/people")
+        add_executable(turkish_name_years_test tests/turkish/test_turkish_name_years.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_people.c" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+            src/recomp_rt/win/season_dates_table.c
+            src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_name_years_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_name_years_test turkish_tables turkish_people_tables)
+        add_test(NAME turkish_name_years COMMAND turkish_name_years_test)
         # No Turkish text goes through two lookups (screen table, places, nations).
         add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
         add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c
