@@ -2,6 +2,16 @@
 
 CM 01/02 Bosman Edition uses semantic versioning. A patch release (0.1.1) fixes bugs. A minor release (0.2.0) adds features. A major release (1.0.0 and later) can break saved games or settings. Releases below 1.0.0 are test releases.
 
+## 0.8.16 (pre-release)
+
+Fixes for the Turkish language and for a fault of the original game that made two games differ.
+
+- Turkish names that the game stores, such as the friendly cup, are saved in English and shown in Turkish. A save from 0.8.14 is repaired when you load it, except some one-word names, which stay Turkish in an English game.
+- The game read a leftover value in memory when it played a day, so the same start could go two ways. The value is now cleared. A new game, and possibly a saved game, can play differently from 0.8.15.
+- A new Turkish game still differs from a new English game, because Turkey is the default nation in Turkish.
+- The attribute Flair is now "Özel Yetenek".
+- Turkish text fixes for nationality words, competition names, the Olympic Games and word endings on nation names.
+
 ## 0.8.15 (pre-release)
 
 Three faults of the Turkish language in 0.8.14 are fixed.
