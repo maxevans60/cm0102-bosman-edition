@@ -97,7 +97,7 @@ Aerial	Hava Topu	0	ig:414
 Afghan	Afgan	4	todo:2
 Afghanistan	Afganistan	12	todo:1
 Africa Cup of Nations	Afrika Uluslar Kupası	0	menu:11
-African	Afrika	4	todo:989
+African	Afrika	36	todo:989
 African CAF Cup	Afrika CAF Kupası	0	todo:653
 African Champions League	Afrika Şampiyonlar Ligi	0	todo:530
 African Cup Winners' Cup	Afrika Kupa Galipleri Kupası	0	todo:655
@@ -168,7 +168,7 @@ Argentinian	Arjantinli	4	todo:17
 Armenia	Ermenistan	1	todo:18
 Armenian	Ermeni	4	todo:19
 Aruban	Arubalı	4	todo:21
-Asian	Asya	4	todo:991
+Asian	Asya	36	todo:991
 Asian Club Championship	Asya Kulüpler Şampiyonası	0	todo:527
 Asian Cup	Asya Kupası	0	todo:979
 Asian Cup Qualifying	Asya Kupası Elemeleri	0	todo:975
@@ -287,8 +287,10 @@ Brazilian Central Regional Cup	Brezilya Merkez Bölge Kupası	0	todo:753
 Brazilian Central State Championship	Brezilya Merkez Eyalet Şampiyonası	0	todo:473
 Brazilian Champions Cup	Brezilya Şampiyonlar Kupası	0	todo:748
 Brazilian Cup	Brezilya Kupası	0	todo:467
-Brazilian Ga	Brezilya Gaucho Ligi	0	todo:724
-Brazilian Goi	Brezilya Goias Ligi	0	todo:733
+Brazilian Gaúcho Lower Division	Brezilya Gaucho Alt Ligi	0	todo:724
+Brazilian Gaúcho State Championship	Brezilya Gaucho Eyalet Şampiyonası	0	todo:724
+Brazilian Goiás Lower Division	Brezilya Goias Alt Ligi	0	todo:733
+Brazilian Goiás State Championship	Brezilya Goias Eyalet Şampiyonası	0	todo:733
 Brazilian Minas Gerais Lower Division	Brezilya Minas Gerais Alt Ligi	0	todo:736
 Brazilian Minas Gerais State Championship	Brezilya Minas Gerais Eyalet Şampiyonası	0	todo:734
 Brazilian National First Division	Brezilya Serie A	0	todo:462
@@ -300,17 +302,19 @@ Brazilian North State Championship	Brezilya Kuzey Eyalet Şampiyonası	0	todo:47
 Brazilian Northeast Lower Division	Brezilya Kuzeydoğu Alt Ligi	0	todo:727
 Brazilian Northeast Regional Cup	Brezilya Kuzeydoğu Bölge Kupası	0	todo:751
 Brazilian Northeast State Championship	Brezilya Kuzeydoğu Eyalet Şampiyonası	0	todo:725
-Brazilian Paran	Brezilya Parana Ligi	0	todo:742
+Brazilian Paraná Lower Division	Brezilya Parana Alt Ligi	0	todo:742
+Brazilian Paraná State Championship	Brezilya Parana Eyalet Şampiyonası	0	todo:742
 Brazilian Pernambuco Lower Division	Brezilya Pernambuco Alt Ligi	0	todo:740
 Brazilian Pernambuco State Championship	Brezilya Pernambuco Eyalet Şampiyonası	0	todo:738
 Brazilian Rio de Janeiro Lower Division	Brezilya Rio de Janeiro Alt Ligi	0	todo:479
 Brazilian Rio de Janeiro State Championship	Brezilya Rio de Janeiro Eyalet Şampiyonası	0	todo:464
-Brazilian Rio-S	Brezilya Rio-Sao Paulo Turnuvası	0	todo:757
-Brazilian S	Brezilya Sao Paulo Ligi	0	todo:466
+Brazilian Rio-São Paulo Tournement	Brezilya Rio-Sao Paulo Turnuvası	0	todo:757
 Brazilian Santa Catarina Lower Division	Brezilya Santa Catarina Alt Ligi	0	todo:746
 Brazilian Santa Catarina State Championship	Brezilya Santa Catarina Eyalet Şampiyonası	0	todo:744
 Brazilian South-Minas Regional Cup	Brezilya Güney-Minas Bölge Kupası	0	todo:755
-Brazilian Ta	Brezilya Taça Brasil	0	todo:759
+Brazilian São Paulo Lower Division	Brezilya Sao Paulo Alt Ligi	0	todo:466
+Brazilian São Paulo State Championship	Brezilya Sao Paulo Eyalet Şampiyonası	0	todo:466
+Brazilian Taça Brazil	Brezilya Taça Brasil	0	todo:759
 British Virgin Is.	Britanya Virjin Adaları	0	todo:54
 British Virgin Islands	Britanya Virjin Adaları	0	todo:53
 Brunei Darussalam	Brunei Darüsselam	0	todo:55
@@ -541,7 +545,7 @@ Danish 2nd Divisions	Danimarka 2. Ligi	0	menu:68
 Danish Cup	Danimarka Kupası	0	todo:822
 Danish Cup ties are all single matches now, the semi-finals included.	Danimarka Kupası'nda yarı finaller de dahil tüm eşleşmeler artık tek maç.	0	bosman:457
 Danish First Division	Danimarka 1. Lig	0	todo:392
-Danish Kvalifikationsr	Danimarka Eleme Ligi	0	todo:662
+Danish Kvalifikationsrækken	Danimarka Eleme Ligi	0	todo:662
 Danish Premier Division	Danimarka Süper Ligi	0	todo:390
 Danish Second Division	Danimarka 2. Lig	0	todo:393
 Danish Super Cup	Danimarka Süper Kupası	0	ig:624
@@ -648,7 +652,7 @@ Euro Ch'ship Quals	EURO Elemeleri	0	todo:974
 Europe	Avrupa	0	todo:993
 Europe:	Avrupa:	0	bosman:860
 Europe:%s	Avrupa:%s	0	prefix:bosman:860
-European	Avrupa	4	todo:994
+European	Avrupa	36	todo:994
 European Champions Cup	Avrupa Şampiyon Kulüpler Kupası	0	todo:812
 European Championship	Avrupa Şampiyonası	0	todo:985
 European Championship Qualifying	Avrupa Şampiyonası Elemeleri	0	todo:973
@@ -1265,7 +1269,7 @@ No unprotected contracts	Korumasız sözleşme yok	0	bosman:880
 No work permits	Çalışma izni yok	0	bosman:886
 None	Yok	0	ig:171
 Norgesmesterskapet	Norveç NM Kupası	0	menu:172
-North American	Kuzey Amerika	4	todo:996
+North American	Kuzey Amerika	36	todo:996
 North Cup	Kuzey Kupası	0	todo:750
 North Korea	Kuzey Kore	0	todo:252
 North Korean	Kuzey Koreli	4	todo:253
@@ -1710,7 +1714,7 @@ South African Lower Divisions	Güney Afrika Alt Ligleri	0	todo:711
 South African Premier Division	Güney Afrika Premier Ligi	0	todo:651
 South African Superbowl	Güney Afrika Superbowl Kupası	0	todo:709
 South African Top 8 Cup	Güney Afrika İlk 8 Kupası	0	bosman:275
-South American	Güney Amerika	4	todo:1000
+South American	Güney Amerika	36	todo:1000
 South American CONMEBOL Cup	Güney Amerika CONMEBOL Kupası	0	todo:454
 South American Copa Libertadores	Güney Amerika Copa Libertadores	0	todo:450
 South American Copa Mercosur	Güney Amerika Copa Mercosur	0	todo:501

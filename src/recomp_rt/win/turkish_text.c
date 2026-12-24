@@ -630,8 +630,9 @@ const char *tr_event_line(struct TurkishLines *at, const char *line, const struc
 }
 
 /* The English text of the format call, the Turkish that 0.8.14 stored, the English as stored, and whether the repair
- * may change the Turkish in a save. A one-word Turkish text is also a name in the game's name files, so the repair
- * leaves it. */
+ * may change the Turkish in a save: 0 never (a one-word Turkish text is also a name in the game's name files), 1 always,
+ * 2 only when the save holds TR_REPAIR_MIN of the texts with 2: a schedule or a short list that the player named
+ * "Genel Bakış" himself stays. */
 static const struct { const char *format, *turkish, *stored; int repair; } KEPT[] = {
     {"Only buy players from shortlist", "Yalnızca kısa listeden oyuncu al", "Only buy players from shortlist", 1},
     {"General<%s - COMMENT - general training schedule, max 11 characters>", "Genel", "General", 0},
@@ -644,9 +645,9 @@ static const struct { const char *format, *turkish, *stored; int repair; } KEPT[
     {"Shooting<%s - COMMENT - shooting training>", "Şut", "Shooting", 0},
     {"Gk<%s - COMMENT - max 11 characters>", "KL", "Gk", 0},
     {"Unused<%s - COMMENT - unused training schedule, max 11 characters>", "Boş", "Unused", 0},
-    {"Overview<%s - COMMENT - max 11 characters>", "Genel Bakış", "Overview", 1},
-    {"No Training<%s - COMMENT - max 11 characters>", "İdman Yok", "No Training", 1},
-    {"Short List", "Kısa Liste", "Short List", 1},
+    {"Overview<%s - COMMENT - max 11 characters>", "Genel Bakış", "Overview", 2},
+    {"No Training<%s - COMMENT - max 11 characters>", "İdman Yok", "No Training", 2},
+    {"Short List", "Kısa Liste", "Short List", 2},
     {"Player Search", "Oyuncu Arama", "Player Search", 1},
     {"Staff Search", "Personel Arama", "Staff Search", 1},
     {"Friendly Cup", "Hazırlık Kupası", "Friendly Cup", 1},
@@ -660,20 +661,23 @@ int tr_keep_english(const char *english_format)
     return 0;
 }
 
-/* One pass over the memory: the whole Turkish texts of KEPT with repair 1. With write 0 it only counts. */
-static size_t repair_pass(uint8_t *mem, size_t size, int write)
+/* One pass over the memory: the whole Turkish texts of KEPT that the repair may change (tier 1 and 2). With write 0 it only
+ * counts. tier2 says whether the texts of repair 2 count. Returns the texts of repair 2 in *gated. */
+static size_t repair_pass(uint8_t *mem, size_t size, int write, int tier2, size_t *gated)
 {
     size_t found = 0;
     for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; i++) {
         char turkish[64];
-        if (!tr_game_bytes(KEPT[i].turkish, turkish, sizeof turkish) || !strcmp(turkish, KEPT[i].stored) || !KEPT[i].repair) continue;
+        if (!KEPT[i].repair || (KEPT[i].repair == 2 && !tier2 && write)) continue;
+        if (!tr_game_bytes(KEPT[i].turkish, turkish, sizeof turkish) || !strcmp(turkish, KEPT[i].stored)) continue;
         size_t tl = strlen(turkish), el = strlen(KEPT[i].stored);
         if (tl < 4 || size < tl + 2) continue;
         for (size_t at = 1; at + tl + 1 <= size; at++) {
             if (mem[at] != (uint8_t)turkish[0] || memcmp(mem + at, turkish, tl) != 0) continue;
             if (mem[at - 1] >= 0x20 || mem[at + tl] != 0) continue;         /* a whole text: no text byte on either side */
             if (el > tl + 2 || at + el + 1 > size) continue;  /* a field holds stale bytes after its text: two may go */
-            found++;
+            if (KEPT[i].repair == 2) (*gated)++;
+            else found++;
             if (write) {
                 memcpy(mem + at, KEPT[i].stored, el);
                 memset(mem + at + el, 0, (tl > el ? tl - el : 0) + 1);
@@ -684,12 +688,14 @@ static size_t repair_pass(uint8_t *mem, size_t size, int write)
     return found;
 }
 
-/* A save of 0.8.14 holds one such text for each club or schedule, so many. A game that holds a few has texts of the
- * player: a schedule or a short list that he named "Genel Bakış" himself. Those stay (0.8.16). */
-#define TR_REPAIR_MIN 20
+/* The texts of repair 2 are the names that a player can type into a schedule or a short list. A save of 0.8.14 holds
+ * them in every set of default schedules, so several. A game with fewer has the names of the player. */
+#define TR_REPAIR_MIN 4
 
 size_t tr_repair_english(uint8_t *mem, size_t size)
 {
-    if (repair_pass(mem, size, 0) < TR_REPAIR_MIN) return 0;
-    return repair_pass(mem, size, 1);
+    size_t gated = 0, changed_gated = 0;
+    repair_pass(mem, size, 0, 1, &gated);
+    size_t changed = repair_pass(mem, size, 1, gated >= TR_REPAIR_MIN, &changed_gated);
+    return changed + changed_gated;
 }

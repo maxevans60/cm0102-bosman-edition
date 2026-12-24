@@ -1377,7 +1377,7 @@ if(EXISTS "${CM0102_EXE}")
             src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
         target_include_directories(turkish_nations_test PRIVATE src/recomp_rt/win)
         add_dependencies(turkish_nations_test turkish_tables)
-        add_test(NAME turkish_nations COMMAND turkish_nations_test)
+        add_test(NAME turkish_nations COMMAND turkish_nations_test "${CMAKE_SOURCE_DIR}/tests/turkish/accent_names.txt")
         # The Turkish description line of the Options box fits its two lines and its font.
         add_executable(turkish_help_test tests/turkish/test_turkish_help.c
             "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c

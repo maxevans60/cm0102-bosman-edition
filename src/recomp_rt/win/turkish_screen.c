@@ -278,6 +278,13 @@ int tr_own_has(unsigned addr, const char *current)
 /* A nationality adjective inside a text that the game made (flag 4 of the row): "Nigerian (19 caps/2 goals)" in the
  * profile line of a player. Each such word of the text, between two characters that are no letters, becomes its
  * Turkish. An adjective that is also a person's name is left. Returns 1 when the text changed. */
+/* A letter of a word for tr_demonyms: an ASCII letter, a hyphen or a letter of 1252 ("S\xe3o Paulo", "Ga\xfacho"), so a word
+ * with an accent is one word and no row of the table matches a part of it (0.8.16). */
+static int demonym_letter(unsigned char c)
+{
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '-' || (c >= 0xc0 && c != 0xd7 && c != 0xf7);
+}
+
 int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
 {
     char out[1100], word[48];
@@ -285,7 +292,7 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
     int changed = 0;
     for (const char *p = text; *p;) {
         size_t n = 0;
-        while ((p[n] >= 'A' && p[n] <= 'Z') || (p[n] >= 'a' && p[n] <= 'z') || p[n] == '-') n++;
+        while (demonym_letter((unsigned char)p[n])) n++;
         if (!n) {
             if (at + 1 >= sizeof out) return 0;
             out[at++] = *p++;
@@ -301,13 +308,13 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             memcpy(word, p, n);
             word[n] = 0;
             const struct TurkishScreen *first = exact_of(t, word);
-            continent = first && (first->ambiguous & 4) && !(first->ambiguous & 1) && strchr(" ", p[n]);
+            continent = first && (first->ambiguous & 32) && !(first->ambiguous & 1) && p[n] == ' ';
         }
         for (size_t end = n;;) {
             size_t more = end;
             while (p[more] == ' ' || p[more] == '&') more++;
             size_t w = 0;
-            while ((p[more + w] >= 'A' && p[more + w] <= 'Z') || (p[more + w] >= 'a' && p[more + w] <= 'z') || p[more + w] == '-') w++;
+            while (demonym_letter((unsigned char)p[more + w])) w++;
             if (!w || more == end || more + w >= sizeof word) break;
             end = more + w;
             if (end >= sizeof word) break;

@@ -56,3 +56,55 @@ competition	Friendly Cup	Hazırlık Kupası	0.8.16: the stored name of the frien
 competition	Friendly League	Hazırlık Ligi	0.8.16: as the friendly cup
 sound	Friendly Cup	Hazırlık Kupası^	0.8.16: the suffix of the friendly cup
 sound	Friendly League	Hazırlık Ligi^	0.8.16: the suffix of the friendly league
+competition	African CAF Cup	Afrika CAF Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African CAF Cup	Afrika CAF Kupası^	0.8.16: the suffix of the name
+competition	African Champions League	Afrika Şampiyonlar Ligi	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African Champions League	Afrika Şampiyonlar Ligi^	0.8.16: the suffix of the name
+competition	African Cup Winners' Cup	Afrika Kupa Galipleri Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African Cup Winners' Cup	Afrika Kupa Galipleri Kupası^	0.8.16: the suffix of the name
+competition	African Cup of Nations	Afrika Uluslar Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African Cup of Nations	Afrika Uluslar Kupası^	0.8.16: the suffix of the name
+competition	African Nations	Afrika Uluslar Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African Nations	Afrika Uluslar Kupası^	0.8.16: the suffix of the name
+competition	African Super Cup	Afrika Süper Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	African Super Cup	Afrika Süper Kupası^	0.8.16: the suffix of the name
+competition	Asian Club Championship	Asya Kulüpler Şampiyonası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Club Championship	Asya Kulüpler Şampiyonası^	0.8.16: the suffix of the name
+competition	Asian Cup	Asya Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Cup	Asya Kupası^	0.8.16: the suffix of the name
+competition	Asian Cup Qualifying	Asya Kupası Elemeleri	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Cup Qualifying	Asya Kupası Elemeleri^	0.8.16: the suffix of the name
+competition	Asian Cup Quals	Asya Kupası Elemeleri	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Cup Quals	Asya Kupası Elemeleri^	0.8.16: the suffix of the name
+competition	Asian Cup Winners' Cup	Asya Kupa Galipleri Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Cup Winners' Cup	Asya Kupa Galipleri Kupası^	0.8.16: the suffix of the name
+competition	Asian Football Confederation	Asya Futbol Konfederasyonu	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Football Confederation	Asya Futbol Konfederasyonu^	0.8.16: the suffix of the name
+competition	Asian Games	Asya Oyunları	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Games	Asya Oyunları^	0.8.16: the suffix of the name
+competition	Asian Games Football Tournament	Asya Oyunları Futbol Turnuvası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Games Football Tournament	Asya Oyunları Futbol Turnuvası^	0.8.16: the suffix of the name
+competition	Asian Super Cup	Asya Süper Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	Asian Super Cup	Asya Süper Kupası^	0.8.16: the suffix of the name
+competition	European Champions Cup	Avrupa Şampiyon Kulüpler Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Champions Cup	Avrupa Şampiyon Kulüpler Kupası^	0.8.16: the suffix of the name
+competition	European Championship	Avrupa Şampiyonası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Championship	Avrupa Şampiyonası^	0.8.16: the suffix of the name
+competition	European Championship Qualifying	Avrupa Şampiyonası Elemeleri	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Championship Qualifying	Avrupa Şampiyonası Elemeleri^	0.8.16: the suffix of the name
+competition	European Cup Winners Cup	Avrupa Kupa Galipleri Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Cup Winners Cup	Avrupa Kupa Galipleri Kupası^	0.8.16: the suffix of the name
+competition	European Football Championship	Avrupa Futbol Şampiyonası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Football Championship	Avrupa Futbol Şampiyonası^	0.8.16: the suffix of the name
+competition	European Super Cup	UEFA Süper Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	European Super Cup	UEFA Süper Kupası^	0.8.16: the suffix of the name
+competition	South American CONMEBOL Cup	Güney Amerika CONMEBOL Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	South American CONMEBOL Cup	Güney Amerika CONMEBOL Kupası^	0.8.16: the suffix of the name
+competition	South American Copa Libertadores	Güney Amerika Copa Libertadores	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	South American Copa Libertadores	Güney Amerika Copa Libertadores	0.8.16: the suffix of the name
+competition	South American Copa Mercosur	Güney Amerika Copa Mercosur	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	South American Copa Mercosur	Güney Amerika Copa Mercosur	0.8.16: the suffix of the name
+competition	South American Recopa	Güney Amerika Recopa	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	South American Recopa	Güney Amerika Recopa	0.8.16: the suffix of the name
+competition	South American Super Cup	Güney Amerika Süper Kupası	0.8.16: the continent competition as a field of a text; the suffix follows the Turkish
+sound	South American Super Cup	Güney Amerika Süper Kupası^	0.8.16: the suffix of the name

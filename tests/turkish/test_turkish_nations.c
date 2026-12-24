@@ -109,9 +109,63 @@ static void review(void)
     own_drawn("olympics in own text", "Olympic Games", "Olimpiyat Oyunlar\x90");
 }
 
-int main(void)
+/* 0.8.16: the competition names with an accented letter ("Brazilian S\xe3o Paulo State Championship", the file holds the
+ * ones of club_comp.dat and nation_comp.dat of every database in the test folder and of 3.9.68, in 1252 bytes). No row
+ * may match a part of a word, so no output holds a piece of such a word: each word of the name with an accent stays
+ * whole in the output, or the whole name has its row. */
+static void accents(const char *file)
+{
+    FILE *f = fopen(file, "rb");
+    if (!f) { printf("FAIL no list of accented names: %s\n", file); failures++; return; }
+    char line[256];
+    int count = 0;
+    while (fgets(line, sizeof line, f)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!line[0]) continue;
+        count++;
+        char own[512], full[512], texts[1024];
+        snprintf(own, sizeof own, "%s", line);
+        tr_demonyms(&turkish_screen_table, own, sizeof own);           /* the text of the game with the stored name */
+        snprintf(full, sizeof full, "%s", line);
+        int row = tr_screen_text(&turkish_screen_table, full, texts, sizeof texts, 0);
+        if (row) snprintf(full, sizeof full, "%s", texts);
+        else tr_demonyms(&turkish_screen_table, full, sizeof full);
+        tr_places_names(full, sizeof full, turkish_places, turkish_place_count, turkish_nations, turkish_nation_count);
+        for (const char *p = line; *p;) {
+            const char *e = p;
+            int accent = 0;
+            while (*e && *e != ' ') { if ((unsigned char)*e >= 0xc0) accent = 1; e++; }
+            char word[64];
+            snprintf(word, sizeof word, "%.*s", (int)(e - p), p);
+            if (accent && !strstr(own, word)) fail("accented word broken in the own text", line, own, NULL);
+            if (accent && !row && !strstr(full, word)) fail("accented word broken when drawn", line, full, NULL);
+            p = *e ? e + 1 : e;
+        }
+        if (!row) fail("no row for the competition name", line, NULL, NULL);
+        checked++;
+    }
+    fclose(f);
+    if (count < 5) { printf("FAIL the list of accented names is short\n"); failures++; }
+}
+
+int main(int argc, char **argv)
 {
     review();
+    {   /* the possessive Turkish name takes the suffix of its Turkish: Avrupa \x9d" "ampiyonas\x90'n\x90 (item 2) */
+        static const struct { const char *name; enum TrCase c; const char *want; } suffix[] = {
+            {"European Championship", TR_ACC, "n\x90"}, {"European Championship", TR_DAT, "na"},
+            {"Asian Games", TR_ACC, "n\x90"}, {"Friendly League", TR_DAT, "ne"}, {"Friendly Cup", TR_LOC, "nda"},
+            {"South American Recopa", TR_ACC, "y\x90"}, {"Olympic Games", TR_ACC, "n\x90"}};
+        tr_sound_words(turkish_sound_words, turkish_sound_word_count);
+        for (size_t i = 0; i < sizeof suffix / sizeof *suffix; i++) {
+            char out[160], want[160];
+            tr_suffix(suffix[i].name, suffix[i].c, out, sizeof out);
+            snprintf(want, sizeof want, "%s'%s", suffix[i].name, suffix[i].want);
+            if (strcmp(out, want)) fail("suffix of a competition", suffix[i].name, out, want);
+            checked++;
+        }
+    }
+    if (argc > 1) accents(argv[1]);
     for (size_t i = 0; i < turkish_nation_count; i++) {
         run(turkish_nations[i].stored);
     }

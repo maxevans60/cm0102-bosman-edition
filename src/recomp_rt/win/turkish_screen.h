@@ -9,7 +9,7 @@
 /* One English text and its Turkish. A text with format marks (%s %d %i %u %c, with flags and a width) is a
  * format: it matches a drawn text that the C code made from it, and the Turkish takes the same arguments in
  * the same order (it may stop before the last ones). ambiguous: the English text is also the name of a person. */
-struct TurkishScreen { const char *english, *turkish; unsigned char ambiguous; };   /* ambiguous: bit 1 a person's name, bit 4 a nationality adjective */
+struct TurkishScreen { const char *english, *turkish; unsigned char ambiguous; };   /* ambiguous: bit 1 a person's name, bit 4 a nationality adjective, bit 32 a continent adjective that starts longer rows */
 
 /* The Turkish name of a competition text in the game seasons first to last (data/turkish/comp_eras.tsv). The
  * rows of a text are in order of season. A text with a row for the season takes it before the exact texts. */

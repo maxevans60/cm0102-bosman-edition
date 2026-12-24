@@ -325,9 +325,9 @@ static void keep_english(void)
     if (tr_repair_english(mem, sizeof mem) != 40 || strcmp((char *)mem + 20, "Friendly Cup")
         || mem[20 + 12] != 0 || mem[20 + 14] != 0)
         { printf("FAIL repair friendly cup\n"); failures++; }
-    uint8_t few[256] = {0};                                              /* five copies: the player named them */
+    uint8_t few[256] = {0};                                              /* three copies: the player named them */
     tr_from_utf8(turkish, sizeof turkish, "Genel Bakış");
-    for (int i = 0; i < 5; i++) memcpy(few + 8 + i * 32, turkish, strlen(turkish) + 1);
+    for (int i = 0; i < 3; i++) memcpy(few + 8 + i * 32, turkish, strlen(turkish) + 1);
     if (tr_repair_english(few, sizeof few) != 0 || strcmp((char *)few + 8, turkish))
         { printf("FAIL repair leaves a few texts of the player\n"); failures++; }
     static uint8_t more[40 * 32 + 64];
@@ -335,6 +335,28 @@ static void keep_english(void)
     memcpy(more + 8 + 32 * 3 - 1, "x", 1);                              /* a letter before: stays */
     if (tr_repair_english(more, sizeof more) != 39 || strcmp((char *)more + 8, "Overview"))
         { printf("FAIL repair overview\n"); failures++; }
+    {   /* A game begun in English and played in Turkish holds a few: the friendly cup is repaired at once (item 3). */
+        uint8_t two[128] = {0};
+        char cup[64], league[64];
+        tr_from_utf8(cup, sizeof cup, "Hazırlık Kupası");
+        tr_from_utf8(league, sizeof league, "Hazırlık Ligi");
+        memcpy(two + 8, cup, strlen(cup) + 1);
+        memcpy(two + 64, league, strlen(league) + 1);
+        if (tr_repair_english(two, sizeof two) != 2 || strcmp((char *)two + 8, "Friendly Cup") || strcmp((char *)two + 64, "Friendly League"))
+            { printf("FAIL repair of a few friendly texts\n"); failures++; }
+        /* The default schedules of a 0.8.14 save: 33 texts of repair 2 in all (Overview, No Training, Short List), limit 4. */
+        static uint8_t def[33 * 32 + 32];
+        const char *const names[3] = {"Genel Bakış", "İdman Yok", "Kısa Liste"};
+        char t[3][32];
+        for (int k = 0; k < 3; k++) tr_from_utf8(t[k], sizeof t[k], names[k]);
+        for (int i = 0; i < 33; i++) memcpy(def + 8 + i * 32, t[i % 3], strlen(t[i % 3]) + 1);
+        if (tr_repair_english(def, sizeof def) != 33) { printf("FAIL repair of 33 default texts\n"); failures++; }
+        static uint8_t four[4 * 32 + 32], three[3 * 32 + 32];
+        for (int i = 0; i < 4; i++) memcpy(four + 8 + i * 32, t[0], strlen(t[0]) + 1);
+        for (int i = 0; i < 3; i++) memcpy(three + 8 + i * 32, t[0], strlen(t[0]) + 1);
+        if (tr_repair_english(four, sizeof four) != 4 || tr_repair_english(three, sizeof three) != 0)
+            { printf("FAIL repair limit 4 and 3\n"); failures++; }
+    }
     tr_from_utf8(turkish, sizeof turkish, "Oyuncu Arama");                /* English one byte longer, stale bytes after */
     static uint8_t m4[40 * 32 + 64];
     for (int i = 0; i < 40; i++) { memcpy(m4 + 8 + i * 32, turkish, strlen(turkish) + 1); m4[8 + i * 32 + 13] = 0xa3; }

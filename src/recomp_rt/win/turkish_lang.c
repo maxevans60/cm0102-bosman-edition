@@ -321,13 +321,17 @@ void turkish_save_repair(void)
 }
 
 /* The day function 0x697c40 (frame 0x2c0 bytes, sub esp at 0x697c5b) reads the byte [esp+0x2b] at 0x6984ad ("movsx eax,
- * byte ptr [esp+0x2b]"). Only the path through 0x697f22 and 0x697f25 ("mov byte ptr [esp+0x2b], bl") sets it. On any
- * other path the read gets what an earlier call left on the stack, and that decides whether the game calls the random
- * function with 2000 at 0x6984c9. A Turkish game leaves other bytes than an English game (longer texts, the lookup
- * path), so the two languages played other days (found with tests/turkish/lang_diverge.py, 0.8.16).
- * Since 0.8.16 the stack under the frame is cleared before every call, in every language: the byte is 0 on the paths
- * that set nothing. New games, and possibly loaded saves, can play differently from 0.8.15. RECOMP_CLEAR_DAY_STACK=0
- * keeps the old behaviour (the same-save check against a build before 0.8.16 needs it). */
+ * byte ptr [esp+0x2b]") and at 0x6987d6, 0x698d09, 0x698e97, 0x6996fd, 0x6997c8. Two places set it: 0x697f25 ("mov byte
+ * ptr [esp+0x2b], bl") and 0x6989d0 ("mov byte ptr [esp+0x2b], al", the byte at +0x3e of an object). The loop over the
+ * clubs ends at 0x69ab64 ("jl 0x697c95", the club count at [0xae235c], 0x245 bytes a club): the byte is not set again
+ * for each club. A club on a path that sets nothing reads the value of an earlier club of the same call, and the first
+ * club reads what an earlier call left on the stack. That decides whether the game calls the random function with
+ * 2000 at 0x6984c9. A Turkish game leaves other bytes than an English game (longer texts, the lookup path), so the
+ * two languages played other days (found with tests/turkish/lang_diverge.py, 0.8.16).
+ * Since 0.8.16 the stack under the frame is cleared once before every call, in every language: the first read is 0, and
+ * the later clubs read the value of an earlier club, the same in both languages. New games, and possibly loaded saves,
+ * can play differently from 0.8.15. RECOMP_CLEAR_DAY_STACK=0 keeps the old behaviour (the same-save check against a
+ * build before 0.8.16 needs it). */
 void o_00697c40(void);
 RT_WRAP(00697c40, day_stack)
 {

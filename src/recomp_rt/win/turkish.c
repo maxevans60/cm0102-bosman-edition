@@ -219,7 +219,7 @@ RT_WRAP(005e5060, text_codes)
         tr_screen_context(0);
         /* A nation, continent or competition name has another length in Turkish ("Turkey", "Friendly"). A club or
          * stadium name keeps its nation word ("FK Austria Vienna" is no "FK Avusturya Vienna"). */
-        if (turkish_names_shown() &&
+        if (turkish_names_shown() && !turkish_person_text(text) &&     /* the name of a person ("Chris Holland") is no nation */
             tr_places_names(shown, sizeof shown, turkish_places, turkish_place_count, turkish_nations, turkish_nation_count))
             changed = 1;
         static int draw_log = -1;
