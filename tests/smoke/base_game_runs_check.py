@@ -124,7 +124,7 @@ def main():
         # Setup Game label (--custom-db): the game with the season code on names a data set that it knows ("3.9.68
         # data"), the game with RECOMP_SEASON_CODE=off names the folder. A text that differs moves the text engine's
         # memory (database.c, Q152), so the saves differ. season-code-off is then n/a, when the Setup Game pictures
-        # of the two runs differ. Equal pictures, no custom data set or another run keep the comparison.
+        # of the two runs differ and every difference lies in the label box. Equal pictures, no custom data set or another run keep the comparison.
         def bmp(mark=None):
             """A 80x60 24-bit BMP (scale 0.1 of the 800x600 screen); mark (x, y) in game pixels sets one pixel."""
             w, h = 80, 60
@@ -164,6 +164,12 @@ def main():
                "n/a   season-code-off" in text and "Setup Game" in text and "ok    again" in text, text)
         n, text = pair(run_saves(season_text))
         expect("custom data set: a picture that differs outside the label is no excuse", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        n, text = pair(run_saves(bmp((500, 125))))
+        expect("custom data set: a picture that differs right of the label is no excuse", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        n, text = pair(run_saves(b"not a picture"))
+        expect("custom data set: a picture that is no BMP is no excuse", n == 1 and
                "FAIL  season-code-off" in text, text)
         n, text = pair(run_saves(plain))
         expect("custom data set: equal Setup Game pictures and different saves still fail", n == 1 and

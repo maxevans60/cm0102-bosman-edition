@@ -76,6 +76,20 @@ def main():
         open(os.path.join(build, "seasons", "rules.tsv"), "w").close()
         expect("format_table: a format file gives the table of the build",
                smoke_run.format_table(program) == os.path.join(build, "seasons", "rules.tsv"))
+        # with_table: a season data set gives every run the table and the format mark (season-code-off no mark),
+        # a base data set keeps its runs, a run that sets a table keeps it.
+        table = os.path.join(build, "seasons", "rules.tsv")
+        runs = [("normal", {}), ("season-code-off", {}), ("x", {"_env": {"RECOMP_RULES_TABLE": "mine"}})]
+        smoke_run.expected_season = lambda folder: (2025, 0)
+        got = dict(smoke_run.with_table(runs, table))
+        expect("with_table: a season data set gives every run the table",
+               got["normal"]["_env"]["RECOMP_RULES_TABLE"] == table and got["season-code-off"]["_env"]["RECOMP_RULES_TABLE"] == table)
+        expect("with_table: every run but season-code-off must read the format file",
+               got["normal"].get("_format") and not got["season-code-off"].get("_format"))
+        expect("with_table: a run that sets a table keeps it", got["x"]["_env"]["RECOMP_RULES_TABLE"] == "mine")
+        smoke_run.expected_season = lambda folder: (2001, 0)
+        expect("with_table: a base data set keeps its runs", smoke_run.with_table(runs, table) == runs)
+        expect("with_table: no table keeps the runs", smoke_run.with_table(runs, None) == runs)
         smoke_run.CUSTOM_DB = None
     print("FAIL" if failed else "PASS")
     return 1 if failed else 0
