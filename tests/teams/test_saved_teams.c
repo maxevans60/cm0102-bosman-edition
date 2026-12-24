@@ -1,4 +1,7 @@
 /* The saved teams file of issue 67 (saved_teams_file.h): names, put and replace, the limit, and a write read back. */
+/* The checks and their calls both sit in assert. A Release build (-DNDEBUG) must not drop them, so keep assert on. */
+#undef NDEBUG
+#include <assert.h>
 #include "saved_teams_file.h"
 
 #include <assert.h>

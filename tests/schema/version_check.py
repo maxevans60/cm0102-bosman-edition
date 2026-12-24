@@ -15,7 +15,7 @@ with all its fields in order, each table, each table id, each part and each sect
 new keys (a record, a table, a save part, a sectioned part, the save key of a table whose layout became known), table
 ids and parts at the end of a list, a named record at the end of a list of named_records, an entry at the end of
 database_formats, an entry at the end of a table's list in needed_names; only the top level, save, records, tables,
-types, sectioned_parts, named_records, text_files, player_setup.cfg and its line_types, needed_names, its tables and
+types, sectioned_parts, walked_parts (slice GE4), named_records, text_files, player_setup.cfg and its line_types, needed_names, its tables and
 its reasons gain keys (and its injury lists gain items), and a table gains only its database or save key. Free text may change: the keys "note", "about" and "*_note". Each
 save part and table id belongs to one table. A changed or removed promise
 is a break and needs SCHEMA_VERSION + 1 in make_schema.c and a new file in tests/schema/released/ when that version
@@ -43,7 +43,8 @@ GROWING = ("schema.tables.*.save.parts", "schema.tables.*.database.table_ids", "
 # save or database key of a table whose layout became known. Any other object (a record, a field, a section, a
 # sectioned part, the ratings) keeps its keys: a new key there would change how an old app reads what it knows.
 GROWING_OBJECTS = ("schema", "schema.records", "schema.tables", "schema.types", "schema.save",
-                   "schema.save.sectioned_parts", "schema.named_records", "schema.text_files",
+                   "schema.save.sectioned_parts", "schema.save.walked_parts", "schema.named_records",
+                   "schema.text_files",
                    "schema.text_files.player_setup.cfg", "schema.text_files.player_setup.cfg.line_types")
 # text_files (editor slice G2): a text file of a database, its line types and its injury names may grow. A line type
 # and a field of a line keep their keys (consistent below). The paths are exact: fnmatch's * would also match the

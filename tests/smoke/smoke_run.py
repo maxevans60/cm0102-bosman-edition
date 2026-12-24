@@ -726,6 +726,58 @@ def expected_season(folder, table=SIGNATURES):
     return BASE_GAME
 
 
+# With --custom-db the Setup Game screen names the data set. The game with the season code on writes the name of a data
+# set that it knows ("3.9.68 data", season_screen_database_text), the game with RECOMP_SEASON_CODE=off writes the folder
+# name. A text that differs moves the memory of the original's text engine (database.c, Q152), so the two saves differ
+# in everything the memory touches, though no decision differs. The run of SETUP_LABEL_RUNS is then n/a when the Setup
+# Game pictures (shots/2-setup.bmp of the two runs) differ and every difference lies inside the label (SETUP_LABEL_BOX).
+SETUP_LABEL_RUNS = ("season-code-off",)
+
+
+# The database label of the Setup Game screen (database.c make_top_row): game pixels of the 800x600 screen. The
+# season text above it and the Changing rules box next to it are outside, so a difference there is not the label.
+SETUP_LABEL_BOX = (112, 112, 444, 140)
+
+
+def bmp_pixels(path):
+    """(width, height, rows, bytes a pixel) of an uncompressed BMP, rows top down."""
+    data = open(path, "rb").read()
+    offset, = struct.unpack_from("<I", data, 10)
+    width, height, _planes, bits = struct.unpack_from("<iiHH", data, 18)
+    top_down = height < 0
+    height = abs(height)
+    stride = (width * bits // 8 + 3) // 4 * 4
+    rows = [data[offset + r * stride:offset + (r + 1) * stride] for r in range(height)]
+    return width, height, rows if top_down else rows[::-1], bits // 8
+
+
+def setup_label_differs(save_a, save_b):
+    """True when both runs have a Setup Game picture, the pictures differ, and every difference is inside the
+    database label (SETUP_LABEL_BOX). A save is <run>/user/<file>.sav and the pictures are in <run>/shots. A
+    missing picture, another size or a difference anywhere else gives False: that is a real difference."""
+    pictures = [os.path.join(os.path.dirname(os.path.dirname(p)), "shots", "2-setup.bmp") for p in (save_a, save_b)]
+    if not all(os.path.exists(p) for p in pictures):
+        return False
+    try:
+        (wa, ha, ra, ba), (wb, hb, rb, bb) = bmp_pixels(pictures[0]), bmp_pixels(pictures[1])
+    except (struct.error, OSError):
+        return False
+    if (wa, ha, ba) != (wb, hb, bb) or ra == rb:
+        return False
+    sx, sy = wa / 800.0, ha / 600.0
+    x0, y0, x1, y1 = SETUP_LABEL_BOX
+    box = (int(x0 * sx), int(y0 * sy), int(x1 * sx) + 1, int(y1 * sy) + 1)
+    for y in range(ha):
+        if ra[y] == rb[y]:
+            continue
+        if not box[1] <= y < box[3]:
+            return False
+        for x in range(wa):
+            if ra[y][x * ba:(x + 1) * ba] != rb[y][x * ba:(x + 1) * ba] and not box[0] <= x < box[2]:
+                return False
+    return True
+
+
 def base_game_only(name, season):
     """None when the run is compared, or the reason it is not: a run of BASE_GAME_RUNS with --custom-db when the
     season of the game (season_want of compare_saves, already checked against the normal save) is not the base
@@ -777,6 +829,11 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
         runs = [r for i, r in enumerate(runs) if i == 0 or r[0] in keep]
         if len(runs) + bool(REF_BUILD) + bool(REF_050 and text_050) < 2:
             raise SystemExit("--runs: fewer than two runs are left, so nothing is compared")
+    # A run with "_na" (a reason) is not played: its claim does not hold in this check (rules-on with a format file).
+    for name, options in runs:
+        if options.get("_na"):
+            print(f"n/a   {name}: {options['_na']}")
+    runs = [r for r in runs if not r[1].get("_na")]
     if REF_BUILD:
         # ref_steps: the steps of the reference build when they differ from this build's (the match check, item 155)
         ref = dict(runs[0][1], _program=REF_BUILD, **({"_steps": ref_steps} if ref_steps else {}))
@@ -804,7 +861,7 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
             extra_env = dict(extra_env, **update_site_env(run_program, options["_update"]))
         user_sub = options.get("_user_sub", "")              # and a folder between the run and its user folder
         options = {k: v for k, v in options.items()
-                   if k not in ("_steps", "_env", "_program", "_user_sub", "_against", "_update", "_log", "_slice")}
+                   if k not in ("_steps", "_env", "_program", "_user_sub", "_against", "_update", "_log", "_slice", "_format")}
         run = os.path.join(work, name)
         user, home, shots = (os.path.join(run, d) for d in (os.path.join(user_sub, "user"), "home", "shots"))
         for d in (user, home, shots):
@@ -873,6 +930,18 @@ def compare_runs(program, game, mode, runs, steps, days, save=None, timeout=600,
                 if options.get("_env", {}).get("RECOMP_RULES_TABLE") == NO_TABLE and \
                         "recomp: rules table: none" not in r.stderr:
                     print(f"FAIL  {name}: the game read a rules table, though the run asks for none")
+                    failed_runs += 1
+                    continue
+                # A run that is given the rules table of the build (a data set with a format file) must have read it.
+                table_env = options.get("_env", {}).get("RECOMP_RULES_TABLE")
+                if name.startswith("rules-on") and table_env and table_env != NO_TABLE and \
+                        "recomp: rules table: none" in r.stderr:
+                    print(f"FAIL  {name}: the game read no rules table, though the run gives {table_env}")
+                    failed_runs += 1
+                    continue
+                if (name.startswith("rules-on") or options.get("_format")) and table_env and table_env != NO_TABLE and \
+                        "recomp: format file: " not in r.stderr:
+                    print(f"FAIL  {name}: the game read no format file, though the data set holds one")
                     failed_runs += 1
                     continue
                 # Game updates U2: updates-on must have checked the signed file of the test site, updates-off none.
@@ -1031,10 +1100,15 @@ def compare_saves(runs, saves, against, allowed=(), required=None, rows=None, se
             else:
                 print(f"ok    {name}: {part} differs from {base}, as it must")
             continue
-        compared += 1
         if open(saves[name], "rb").read() == open(saves[base], "rb").read():
+            compared += 1
             print(f"ok    {name}: the save is the same as {base}")
             continue
+        if CUSTOM_DB and name in SETUP_LABEL_RUNS and setup_label_differs(saves[name], saves[base]):
+            print(f"n/a   {name}: the Setup Game screen names the data set in another text than {base} (a known data "
+                  f"set against the folder name), which moves the text engine's memory (SETUP_LABEL_RUNS)")
+            continue
+        compared += 1
         a, b = save_parts(saves[base]), save_parts(saves[name])
         merged = any(k.lower().endswith(".parts") for k in list(a) + list(b))
         if merged:      # a save of 0.6.2 or later with merged parts (slice 13): compare the files
@@ -1223,8 +1297,23 @@ HISTORY_ROWS_NO_LISTS = {"RECOMP_HISTORY_ROWS": "fhc"}
 CLUB_KEYS_OFF = {"RECOMP_ORIGINAL_FAULTS": "keep:club_keys,callup_counts"}
 
 
-def q48_runs(runs, new_game):
-    """The runs with the Q48 comparisons (above)."""
+def format_table(program):
+    """With --custom-db and a formats.tsv in the folder: the rules table of the build (seasons/rules.tsv beside the
+    program), else None. A new game with changing rules on plays a format file against the rows of the rules table, so
+    without a table the game refuses the file with a box (season_rules_formats_apply: "the game has no rules table")
+    and the run has no saved game. Stops when the folder holds a format file and the build has no table."""
+    if not CUSTOM_DB or not any(f.lower() == "formats.tsv" for f in os.listdir(CUSTOM_DB)):
+        return None
+    table = os.path.join(os.path.dirname(os.path.abspath(program)), "seasons", "rules.tsv")
+    if not os.path.exists(table):
+        raise SystemExit(f"smoke_run.py: {CUSTOM_DB} holds a formats.tsv, which needs the rules table of the build, "
+                         f"and {table} is not there")
+    return table
+
+
+def q48_runs(runs, new_game, table=None):
+    """The runs with the Q48 comparisons (above). table: format_table(program), the rules table that a data set with a
+    format file needs. rules-on-q48 (and its reference) then runs with it. rules-on is not played (see there)."""
     out = []
     for name, o in runs:
         if name == "season-code-off":
@@ -1232,7 +1321,8 @@ def q48_runs(runs, new_game):
             if new_game:                          # compared with history-q48-off, so with the same groups
                 o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP))
         elif name == "rules-on" and new_game:
-            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF))
+            q = dict(o, _env=dict(o.get("_env", {}), **HISTORY_ROWS_NO_LISTS, **CLUB_KEYS_OFF,
+                                  **({"RECOMP_RULES_TABLE": table} if table else {})))
             out.append(("rules-on-q48", dict(q, _against="rules-on-q48-ref" if REF_BUILD else "")))
             if REF_BUILD:
                 out.append(("rules-on-q48-ref", dict(q, _program=REF_BUILD, _against="")))
@@ -1240,9 +1330,16 @@ def q48_runs(runs, new_game):
             # applies the 2001/02 rows at the new game (club moves, new competitions, names), so rules-on runs with
             # none (NO_TABLE) whatever the set's environment holds. history-q48-off keeps the set's table. So with a
             # table set, a difference of the pair is either the rules-on change or the base game reading the table.
-            o = dict(o, _env=dict(o.get("_env", {}), RECOMP_HISTORY_AFTER_START="off", RECOMP_RULES_TABLE=NO_TABLE,
+            o = dict(o, _env=dict(o.get("_env", {}), RECOMP_HISTORY_AFTER_START="off", RECOMP_RULES_TABLE=table or NO_TABLE,
                                   **PAIR_KEEP),
                      _against=Q48_REFERENCE)
+            if table:
+                # Item 257: the pair is defined with no table, and a format file cannot be played with none (the game
+                # refuses it with a box). With the table, changing rules on applies the 2001/02 rows at the new game,
+                # so rules-on differs from history-q48-off in most parts by design. rules-on-q48 against its
+                # reference build is the check that stays.
+                o["_na"] = ("the data set holds a format file, which needs the rules table; the pair is defined with "
+                            "no table (NO_TABLE, item 257), so rules-on is not played (rules-on-q48 is, and with no --ref-build it has nothing to compare with)")
         elif name == Q48_REFERENCE and new_game:
             o = dict(o, _env=dict(o.get("_env", {}), **PAIR_KEEP), _against="")
         out.append((name, o))
@@ -1353,15 +1450,32 @@ def new_game_runs(runs):
     return [(name, dict({"changing_rules": "off"}, **options)) for name, options in runs]
 
 
+def with_table(runs, table):
+    """A season game reads the format file whatever changing rules says (season_formats.c season_game), so with a
+    table (format_table) every run of a season data set gets it, and must log that it read the file ("_format").
+    season-code-off never reads the file. A base game keeps its runs (q48_runs gives the table to rules-on-q48)."""
+    if not table or expected_season(CUSTOM_DB)[0] == BASE_GAME[0]:
+        return runs
+    out = []
+    for n, o in runs:
+        env = dict(o.get("_env", {}))
+        env.setdefault("RECOMP_RULES_TABLE", table)
+        out.append((n, dict(o, _env=env, **({} if n == "season-code-off" else {"_format": True}))))
+    return out
+
+
 def same_save(program, game, mode, days, save_name=None, search=False, options=False, tickets=False):
     # No click ends the intro (without_intro_click).
     if tickets and save_name is not None:
         raise SystemExit("smoke_run.py: --tickets plays a new game, so it takes no --save")
     if save_name is None:
         steps = [s for s in STEPS if "5-holiday" not in s and "quit" not in s]
+        table = format_table(program)
         if tickets:
-            return compare_runs(program, game, mode, TICKET_RUNS, without_intro_click(steps) + ["400000 quit"], days)
-        return compare_runs(program, game, mode, q48_runs(new_game_runs(SAME_SAVE_RUNS), True),
+            return compare_runs(program, game, mode, with_table(TICKET_RUNS, table),
+                                without_intro_click(steps) + ["400000 quit"], days)
+        runs = with_table(new_game_runs(SAME_SAVE_RUNS), table)
+        return compare_runs(program, game, mode, q48_runs(runs, True, table),
                             without_intro_click(steps) + ["400000 quit"], days,
                             allowed={"rules-on": (RULES_PART,) + RULES_ON_PARTS + HOST_ROW_PARTS + (HOST_TABLE_PART,),
                                      "rules-on-q48": HOST_ROW_PARTS + (HOST_TABLE_PART,), "off": NEW_GAME_LAYOUT_PARTS,

@@ -15,8 +15,14 @@ static char dir[512];
 
 static void path(char *out, size_t room, const char *name) { snprintf(out, room, "%s/%s", dir, name); }
 
+/* folder_names_recent(-1000000) below turns off the window that covers a coarse clock, so each change must move
+ * the folder's times. Linux keeps file times in steps of its clock tick (a few ms), and two changes inside one
+ * step give equal times. A wait before each change keeps them apart. */
+static void step(void) { usleep(30 * 1000); }
+
 static void touch(const char *name)
 {
+    step();
     char p[1024];
     path(p, sizeof p, name);
     FILE *f = fopen(p, "w");
@@ -63,10 +69,12 @@ int main(void)
     expect("created", "player.sav", "Player.SAV");
     path(a, sizeof a, "Player.SAV");
     path(b, sizeof b, "Renamed.sav");
+    step();
     rename(a, b);
     expect("renamed, old name", "player.sav", "");
     expect("renamed, new name", "RENAMED.SAV", "Renamed.sav");
     path(a, sizeof a, "Fixtures_2013.tmp");
+    step();
     unlink(a);
     expect("deleted", "fixtures_2013.tmp", "");
     if (folder_names_reads() < 4) {

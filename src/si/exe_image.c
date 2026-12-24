@@ -1,5 +1,5 @@
 #include "exe_image.h"
-#include <CommonCrypto/CommonDigest.h>
+#include <mbedtls/sha256.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,8 +54,8 @@ bool exe_image_load(const char *exe_path, char *error, size_t error_size)
     FILE *file = fopen(exe_path, "rb");
     u8 *data = NULL;
     long size = 0;
-    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
-    char hex[2 * CC_SHA256_DIGEST_LENGTH + 1] = "";
+    unsigned char digest[32];
+    char hex[2 * 32 + 1] = "";
     image_section_t sections[16];
     u32 count = 0;
 
@@ -69,8 +69,8 @@ bool exe_image_load(const char *exe_path, char *error, size_t error_size)
     if (fseek(file, 0, SEEK_END) == 0 && (size = ftell(file)) > 0 &&
         fseek(file, 0, SEEK_SET) == 0 && (data = malloc((size_t)size)) &&
         fread(data, 1, (size_t)size, file) == (size_t)size) {
-        CC_SHA256(data, (CC_LONG)size, digest);
-        for (int i = 0; i < CC_SHA256_DIGEST_LENGTH; i++) {
+        mbedtls_sha256(data, (size_t)size, digest, 0);
+        for (int i = 0; i < 32; i++) {
             snprintf(hex + 2 * i, 3, "%02x", digest[i]);
         }
     } else {

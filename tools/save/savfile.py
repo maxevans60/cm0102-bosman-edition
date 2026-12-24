@@ -14,8 +14,9 @@ files or more. The member holds b"BEPARTS1", the count of files (u32), and for e
 (u32), the name, its size (u32) and its bytes. Sav lists each of these files as a member of its own (virtual: it can
 be read, not written), after the members of the file, so a tool reads "fixtures_2001.tmp" from any save.
 
-The tool keeps the header bytes and every member that it does not change, so only the changed members
-and the offsets differ from the input file. add_member appends a member.
+The tool keeps the header bytes and every member that it does not change, so only the changed members, their sizes
+and the offsets differ from the input file. add_member appends a member. write_member(..., resize=True) changes the
+size of a member (tools/save/edit_names.py adds name rows).
 """
 import struct
 
@@ -140,14 +141,15 @@ class Sav:
                 m.data = m.raw[:m.size]
         return m.data
 
-    def write_member(self, name, data):
+    def write_member(self, name, data, resize=False):
+        """Replaces the bytes of a member. The size stays unless resize is true; the entry then gets the new size."""
         m = self.member(name)
         if m.merged_in:
             raise ValueError(f"{name} is in the merged member {m.merged_in}: the tool cannot change it")
         self.read_member(name)
-        if len(data) != m.size:
+        if len(data) != m.size and not resize:
             raise ValueError("the tool keeps member sizes unchanged")
-        m.data, m.changed = bytes(data), True
+        m.data, m.size, m.changed = bytes(data), len(data), True
 
     def add_member(self, name, data):
         """Appends a member (a name of at most 259 bytes). The container holds at most 1000 rows."""
@@ -179,6 +181,8 @@ class Sav:
                 raw = m.raw
             offset = HEADER_SIZE + len(body)
             struct.pack_into("<I", header, 12 + m.index * ENTRY_SIZE, offset)
+            if m.changed:
+                struct.pack_into("<I", header, 12 + m.index * ENTRY_SIZE + 4, m.size)
             body += raw
         with open(path, "xb") as f:   # never overwrite a file
             f.write(header + body)
