@@ -1111,6 +1111,342 @@ RT_WRAP(006c3010, native_006c3010)
     NATIVE_OR(006c3010);
 }
 
+/* 0x6f09f0 MATCH_PLAYER::move_to */
+__attribute__((weak)) const int n_has_006f09f0 = 0;
+__attribute__((weak)) uint32_t n_006f09f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006f09f0u, "no native version"); }
+void a_006f09f0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006f09f0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u));
+    cpu.eax = r;
+    cpu.esp = sp + 24u;
+}
+RT_WRAP(006f09f0, native_006f09f0)
+{
+    NATIVE_OR(006f09f0);
+}
+
+/* 0x6fad40 MATCH_PLAYER::pass */
+__attribute__((weak)) const int n_has_006fad40 = 0;
+__attribute__((weak)) uint32_t n_006fad40(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006fad40u, "no native version"); }
+void a_006fad40(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006fad40(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u), rd32(g_mem, sp + 24u), rd32(g_mem, sp + 28u));
+    cpu.eax = r;
+    cpu.esp = sp + 32u;
+}
+RT_WRAP(006fad40, native_006fad40)
+{
+    NATIVE_OR(006fad40);
+}
+
+/* 0x6fa490 MATCH_PLAYER::play_ball_into_area */
+__attribute__((weak)) const int n_has_006fa490 = 0;
+__attribute__((weak)) uint32_t n_006fa490(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006fa490u, "no native version"); }
+void a_006fa490(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006fa490(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006fa490, native_006fa490)
+{
+    NATIVE_OR(006fa490);
+}
+
+/* 0x6fa250 MATCH_PLAYER::play_pass_to */
+__attribute__((weak)) const int n_has_006fa250 = 0;
+__attribute__((weak)) uint32_t n_006fa250(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006fa250u, "no native version"); }
+void a_006fa250(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006fa250(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u));
+    cpu.eax = r;
+    cpu.esp = sp + 24u;
+}
+RT_WRAP(006fa250, native_006fa250)
+{
+    NATIVE_OR(006fa250);
+}
+
+/* 0x700bd0 MATCH_PLAYER::get_shot_score */
+__attribute__((weak)) const int n_has_00700bd0 = 0;
+__attribute__((weak)) uint32_t n_00700bd0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x00700bd0u, "no native version"); }
+void a_00700bd0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_00700bd0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(00700bd0, native_00700bd0)
+{
+    NATIVE_OR(00700bd0);
+}
+
+/* 0x6f4aa0 MATCH_PLAYER::update_match_rating */
+__attribute__((weak)) const int n_has_006f4aa0 = 0;
+__attribute__((weak)) uint32_t n_006f4aa0(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006f4aa0u, "no native version"); }
+void a_006f4aa0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006f4aa0(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(006f4aa0, native_006f4aa0)
+{
+    NATIVE_OR(006f4aa0);
+}
+
+/* 0x6f44a0 MATCH_PLAYER::roll_current_ratings */
+__attribute__((weak)) const int n_has_006f44a0 = 0;
+__attribute__((weak)) uint32_t n_006f44a0(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006f44a0u, "no native version"); }
+void a_006f44a0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006f44a0(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(006f44a0, native_006f44a0)
+{
+    NATIVE_OR(006f44a0);
+}
+
+/* 0x6f55c0 MATCH_PLAYER::update_ratings_and_condition */
+__attribute__((weak)) const int n_has_006f55c0 = 0;
+__attribute__((weak)) uint32_t n_006f55c0(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006f55c0u, "no native version"); }
+void a_006f55c0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006f55c0(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(006f55c0, native_006f55c0)
+{
+    NATIVE_OR(006f55c0);
+}
+
+/* 0x6eecb0 MATCH_PLAYER::calc_ratings */
+__attribute__((weak)) const int n_has_006eecb0 = 0;
+__attribute__((weak)) uint32_t n_006eecb0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006eecb0u, "no native version"); }
+void a_006eecb0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006eecb0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(006eecb0, native_006eecb0)
+{
+    NATIVE_OR(006eecb0);
+}
+
+/* 0x6ec010 MATCH_PLAYER::calc_match_attributes */
+__attribute__((weak)) const int n_has_006ec010 = 0;
+__attribute__((weak)) uint32_t n_006ec010(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006ec010u, "no native version"); }
+void a_006ec010(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006ec010(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(006ec010, native_006ec010)
+{
+    NATIVE_OR(006ec010);
+}
+
+/* 0x6cfe10 CM3_MATCH_ENGINE 0x6cfe10 */
+__attribute__((weak)) const int n_has_006cfe10 = 0;
+__attribute__((weak)) uint32_t n_006cfe10(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006cfe10u, "no native version"); }
+void a_006cfe10(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006cfe10(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u));
+    cpu.eax = r;
+    cpu.esp = sp + 24u;
+}
+RT_WRAP(006cfe10, native_006cfe10)
+{
+    NATIVE_OR(006cfe10);
+}
+
+/* 0x6c87e0 CM3_MATCH_ENGINE::get_opposition_challenge */
+__attribute__((weak)) const int n_has_006c87e0 = 0;
+__attribute__((weak)) uint32_t n_006c87e0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t a4, uint32_t a5, uint32_t a6, uint32_t a7, uint32_t a8, uint32_t a9)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c87e0u, "no native version"); }
+void a_006c87e0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c87e0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u), rd32(g_mem, sp + 12u), rd32(g_mem, sp + 16u), rd32(g_mem, sp + 20u), rd32(g_mem, sp + 24u), rd32(g_mem, sp + 28u), rd32(g_mem, sp + 32u), rd32(g_mem, sp + 36u));
+    cpu.eax = r;
+    cpu.esp = sp + 40u;
+}
+RT_WRAP(006c87e0, native_006c87e0)
+{
+    NATIVE_OR(006c87e0);
+}
+
+/* 0x6c0c60 CM3_MATCH_ENGINE 0x6c0c60 (the strength of a side in a quick match) */
+__attribute__((weak)) const int n_has_006c0c60 = 0;
+__attribute__((weak)) uint32_t n_006c0c60(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c0c60u, "no native version"); }
+void a_006c0c60(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c0c60(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(006c0c60, native_006c0c60)
+{
+    NATIVE_OR(006c0c60);
+}
+
+/* 0x6c06b0 CM3_MATCH_ENGINE 0x6c06b0 */
+__attribute__((weak)) const int n_has_006c06b0 = 0;
+__attribute__((weak)) uint32_t n_006c06b0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c06b0u, "no native version"); }
+void a_006c06b0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c06b0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006c06b0, native_006c06b0)
+{
+    NATIVE_OR(006c06b0);
+}
+
+/* 0x6c07a0 CM3_MATCH_ENGINE 0x6c07a0 */
+__attribute__((weak)) const int n_has_006c07a0 = 0;
+__attribute__((weak)) uint32_t n_006c07a0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c07a0u, "no native version"); }
+void a_006c07a0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c07a0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006c07a0, native_006c07a0)
+{
+    NATIVE_OR(006c07a0);
+}
+
+/* 0x6c0a70 CM3_MATCH_ENGINE 0x6c0a70 */
+__attribute__((weak)) const int n_has_006c0a70 = 0;
+__attribute__((weak)) uint32_t n_006c0a70(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c0a70u, "no native version"); }
+void a_006c0a70(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c0a70(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006c0a70, native_006c0a70)
+{
+    NATIVE_OR(006c0a70);
+}
+
+/* 0x6c2050 CM3_MATCH_ENGINE 0x6c2050 */
+__attribute__((weak)) const int n_has_006c2050 = 0;
+__attribute__((weak)) uint32_t n_006c2050(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c2050u, "no native version"); }
+void a_006c2050(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c2050(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006c2050, native_006c2050)
+{
+    NATIVE_OR(006c2050);
+}
+
+/* 0x6c23f0 CM3_MATCH_ENGINE 0x6c23f0 */
+__attribute__((weak)) const int n_has_006c23f0 = 0;
+__attribute__((weak)) uint32_t n_006c23f0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1, uint32_t a2)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c23f0u, "no native version"); }
+void a_006c23f0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c23f0(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u), rd32(g_mem, sp + 8u));
+    cpu.eax = r;
+    cpu.esp = sp + 12u;
+}
+RT_WRAP(006c23f0, native_006c23f0)
+{
+    NATIVE_OR(006c23f0);
+}
+
+/* 0x6c2750 CM3_MATCH_ENGINE 0x6c2750 */
+__attribute__((weak)) const int n_has_006c2750 = 0;
+__attribute__((weak)) uint32_t n_006c2750(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c2750u, "no native version"); }
+void a_006c2750(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c2750(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(006c2750, native_006c2750)
+{
+    NATIVE_OR(006c2750);
+}
+
+/* 0x6c2880 CM3_MATCH_ENGINE 0x6c2880 */
+__attribute__((weak)) const int n_has_006c2880 = 0;
+__attribute__((weak)) uint32_t n_006c2880(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006c2880u, "no native version"); }
+void a_006c2880(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006c2880(sp, rd32(g_mem, sp), cpu.ecx, rd32(g_mem, sp + 4u));
+    cpu.eax = r;
+    cpu.esp = sp + 8u;
+}
+RT_WRAP(006c2880, native_006c2880)
+{
+    NATIVE_OR(006c2880);
+}
+
+/* 0x6e1cf0 match_man_get_captain_score */
+__attribute__((weak)) const int n_has_006e1cf0 = 0;
+__attribute__((weak)) uint32_t n_006e1cf0(uint32_t sp, uint32_t ra, uint32_t ecx)
+{ (void)sp; (void)ra; (void)ecx; native_fatal(0x006e1cf0u, "no native version"); }
+void a_006e1cf0(void)
+{
+    uint32_t sp = cpu.esp;
+    uint32_t r = n_006e1cf0(sp, rd32(g_mem, sp), cpu.ecx);
+    cpu.eax = r;
+    cpu.esp = sp + 4u;
+}
+RT_WRAP(006e1cf0, native_006e1cf0)
+{
+    NATIVE_OR(006e1cf0);
+}
+
 /* 0x7103e0 MATCH_PLAYER::take_turn */
 __attribute__((weak)) const int n_has_007103e0 = 0;
 __attribute__((weak)) uint32_t n_007103e0(uint32_t sp, uint32_t ra, uint32_t ecx)
@@ -1251,6 +1587,27 @@ const uint32_t native_addr[NI_COUNT] = {
     0x006c3950u,
     0x006c3a00u,
     0x006c3010u,
+    0x006f09f0u,
+    0x006fad40u,
+    0x006fa490u,
+    0x006fa250u,
+    0x00700bd0u,
+    0x006f4aa0u,
+    0x006f44a0u,
+    0x006f55c0u,
+    0x006eecb0u,
+    0x006ec010u,
+    0x006cfe10u,
+    0x006c87e0u,
+    0x006c0c60u,
+    0x006c06b0u,
+    0x006c07a0u,
+    0x006c0a70u,
+    0x006c2050u,
+    0x006c23f0u,
+    0x006c2750u,
+    0x006c2880u,
+    0x006e1cf0u,
     0x007103e0u,
     0x007109f0u,
     0x00714d40u,
@@ -1320,6 +1677,27 @@ const uint8_t native_wrapped[NI_COUNT] = {
     0,
     0,
     2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
     0,
     0,
     0,
@@ -1417,6 +1795,27 @@ const uint8_t native_float[NI_COUNT] = {
     0,
     0,
     0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
 };
 const int *const native_has[NI_COUNT] = {
     &n_has_0083a730,
@@ -1494,6 +1893,27 @@ const int *const native_has[NI_COUNT] = {
     &n_has_006c3950,
     &n_has_006c3a00,
     &n_has_006c3010,
+    &n_has_006f09f0,
+    &n_has_006fad40,
+    &n_has_006fa490,
+    &n_has_006fa250,
+    &n_has_00700bd0,
+    &n_has_006f4aa0,
+    &n_has_006f44a0,
+    &n_has_006f55c0,
+    &n_has_006eecb0,
+    &n_has_006ec010,
+    &n_has_006cfe10,
+    &n_has_006c87e0,
+    &n_has_006c0c60,
+    &n_has_006c06b0,
+    &n_has_006c07a0,
+    &n_has_006c0a70,
+    &n_has_006c2050,
+    &n_has_006c23f0,
+    &n_has_006c2750,
+    &n_has_006c2880,
+    &n_has_006e1cf0,
     &n_has_007103e0,
     &n_has_007109f0,
     &n_has_00714d40,

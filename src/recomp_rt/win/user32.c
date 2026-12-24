@@ -1589,7 +1589,7 @@ uint32_t (*win_random_hook)(uint32_t esp, uint32_t edi, uint32_t result);
 
 /* The game's random function random(n), 0x90cfc0: noted as game work for idle_rest only. The hook (win.h) can
  * replace the result of a call from one place of the game's code; it is NULL in the base game. */
-RT_WRAP(0090cfc0, game_random)
+static __attribute__((noinline)) void game_random_any(void)
 {
     win_game_work();
     win_work_tick();
@@ -1601,6 +1601,17 @@ RT_WRAP(0090cfc0, game_random)
     if (win_random_hook && !rt_unwinding) cpu.eax = win_random_hook(esp, edi, cpu.eax);
     if (native_rand_rec && (native_in_child || !native_ok[NI_0090cfc0] || win_random_hook))   /* the check of native.h: */
         native_rand_log(n, cpu.eax);       /* the parent logs here when 0x90cfc0 is not native or took the recompiled path */
+}
+
+RT_WRAP(0090cfc0, game_random)
+{
+    if (native_mode != 1 || !native_ok[NI_0090cfc0] || win_random_hook) {
+        game_random_any();
+        return;
+    }
+    uint32_t esp = cpu.esp;                /* the native function notes the work and ticks the pump too */
+    cpu.eax = n_0090cfc0(esp, rd32(g_mem, esp), cpu.ecx, rd32(g_mem, esp + 4));
+    cpu.esp = esp + 4;
 }
 
 static void print_sleep_count(void) { fprintf(stderr, "recomp: idle sleeps %llu\n", (unsigned long long)sleep_count); }
