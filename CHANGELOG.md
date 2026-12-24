@@ -9,6 +9,7 @@ Three faults of the Turkish language in 0.8.14 are fixed.
 - In a game that starts after 2001/02, Turkish players showed without their Turkish letters, for example Yilmaz for Yılmaz. They now show with them, in new games and in saved games.
 - A club in a competition called only Premier Division or First Division could show the name of an Irish or Northern Irish competition. Each competition now shows its own name.
 - The tactics Pick Player box and the notes of a loaded team showed some English words. They are now in Turkish.
+- Known faults, not yet fixed: after a long holiday a Turkish game can differ from an English game from the same save (0.8.14 said it plays the same matches), and a few Turkish names that the game stores, such as the friendly cup, show wrong letters when the save is loaded in English.
 
 ## 0.8.14 (pre-release)
 
