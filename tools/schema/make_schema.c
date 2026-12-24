@@ -1700,7 +1700,7 @@ static int dump_database(const char *data, const char *dir)
    records by name adds its entries at the end of a list.
    The season code of the Bosman Edition also finds clubs, nations and competitions by name, but every one of those
    lookups skips a name that it does not find, so none is listed. */
-#include <CommonCrypto/CommonDigest.h>
+#include <mbedtls/sha256.h>
 
 #define NEEDED_HASH_HEX 16
 #define NEEDED_NAME_MAX 256
@@ -1724,10 +1724,10 @@ static size_t needed_fold(const char *name, u8 *out)
 /* The first NEEDED_HASH_HEX hex digits of SHA-256 of the folded name. */
 static void needed_hash(const char *name, char *hex)
 {
-    u8 folded[NEEDED_NAME_MAX], digest[CC_SHA256_DIGEST_LENGTH];
+    u8 folded[NEEDED_NAME_MAX], digest[32];
     size_t n = needed_fold(name, folded);
 
-    CC_SHA256(folded, (CC_LONG)n, digest);
+    mbedtls_sha256(folded, (size_t)n, digest, 0);
     for (s32 i = 0; i < NEEDED_HASH_HEX / 2; i++) sprintf(hex + 2 * i, "%02x", digest[i]);
 }
 

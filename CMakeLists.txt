@@ -82,7 +82,7 @@ add_executable(cm0102
 )
 
 target_include_directories(cm0102 PRIVATE include ${SDL2_INCLUDE_DIRS})
-target_link_libraries(cm0102 PRIVATE ${SDL2_LIBRARIES})
+target_link_libraries(cm0102 PRIVATE ${SDL2_LIBRARIES} mbedtls)
 
 # Runs functions of the port for the differential test in tests/diff.
 add_executable(port_driver
@@ -129,7 +129,7 @@ add_executable(port_driver
     src/cm3/key_nation.c
 )
 target_include_directories(port_driver PRIVATE include ${SDL2_INCLUDE_DIRS})
-target_link_libraries(port_driver PRIVATE ${SDL2_LIBRARIES})
+target_link_libraries(port_driver PRIVATE ${SDL2_LIBRARIES} mbedtls)
 
 # The recompiled original (docs/specs/2026-10-14-recompile-spec.md). tools/recomp translates the
 # player's own cm0102.exe into C in the build folder; that C is a build product and stays out of git.
@@ -156,7 +156,7 @@ if(NOT CMAKE_CROSSCOMPILING)
     list(FILTER MAKE_SCHEMA_SOURCES EXCLUDE REGEX "^tests/")
     add_executable(make_schema tools/schema/make_schema.c ${MAKE_SCHEMA_SOURCES})
     target_include_directories(make_schema PRIVATE include ${SDL2_INCLUDE_DIRS})
-    target_link_libraries(make_schema PRIVATE ${SDL2_LIBRARIES})
+    target_link_libraries(make_schema PRIVATE ${SDL2_LIBRARIES} mbedtls)
     # needed_names (editor slice G8) reads names from the player's cm0102.exe: without it the build writes no
     # schema.json and schema_file checks all but needed_names.
     if(EXISTS "${CM0102_EXE}")
@@ -653,11 +653,17 @@ if(NOT WIN32)
     add_executable(season_calendar_test tests/seasons/test_season_calendar.c src/recomp_rt/win/season_calendar.c
         src/recomp_rt/win/season_template.c)
     target_include_directories(season_calendar_test PRIVATE src/recomp_rt/win)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(season_calendar_test PRIVATE m)
+    endif()
     add_test(NAME season_calendar COMMAND season_calendar_test)
     # 0.7.4 slice 6: the calendar moves of the rules table (Russia's long season of 2011/12).
     add_executable(season_calendar_move_test tests/seasons/test_season_calendar_move.c
         src/recomp_rt/win/season_calendar_move.c src/recomp_rt/win/season_calendar.c src/recomp_rt/win/season_template.c)
     target_include_directories(season_calendar_move_test PRIVATE src/recomp_rt/win)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(season_calendar_move_test PRIVATE m)
+    endif()
     add_test(NAME season_calendar_move COMMAND season_calendar_move_test)
     # 0.7.4 slice 22: the regions and ties of the Japanese transition season of 2026.
     add_executable(season_jap_vision_test tests/seasons/test_season_jap_vision.c
@@ -1174,6 +1180,9 @@ if(NOT WIN32)
     add_test(NAME club_cut COMMAND club_cut_test)
     add_executable(draw_test tests/draw/test_draw.c src/recomp_rt/win/draw.c)
     target_include_directories(draw_test PRIVATE src/recomp_rt/win)
+    if(UNIX AND NOT APPLE)
+        target_link_libraries(draw_test PRIVATE m)
+    endif()
     add_test(NAME draw COMMAND draw_test)
     # Issue 252 (0.8.4): the pixel font of the version line on the main screen.
     add_executable(version_font_test tests/version_mark/test_version_font.c src/recomp_rt/win/version_font.c)
@@ -1361,6 +1370,11 @@ if(EXISTS "${CM0102_EXE}")
     add_test(NAME schema_walked COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/walked_check.py"
         schema-cp-2008.sav)
     set_tests_properties(schema_walked PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+    # Editor slice GE2: names added to a save load and play a season, a short part and a wrong row id (save_names_check.py
+    # docstring). Skips (77) without the save.
+    add_test(NAME schema_save_names COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/schema/save_names_check.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" schema-cp-2008.sav --keep "${CMAKE_BINARY_DIR}/schema_save_names")
+    set_tests_properties(schema_save_names PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3600)
     # The save parts of Bosman Editor in the game (spec slice 2): a save of 0.8.3 loads, each new save holds the schema
     # mark (read through packaging/schema.json), and the edited part shows in the error box and the display report and
     # stays in the next save, also with the season code off. Five games at once, about a minute. Skips (77) without

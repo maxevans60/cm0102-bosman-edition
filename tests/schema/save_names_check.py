@@ -4,7 +4,7 @@
 Usage:
     python3 tests/schema/save_names_check.py <cm0102_recomp> <game folder> <save> --keep <folder> [--year 2008]
 
-<save> is a fan-out checkpoint of 1 July of --year (the test fixture schema-cp-2008.sav, with its .shapes file).
+<save> is a path, or a name in the test fixtures folder (FIXTURES_DIR), of a fan-out checkpoint of 1 July of --year (the test fixture schema-cp-2008.sav, with its .shapes file).
 tools/save/edit_names.py writes three saves of it:
     names       one person gets the second name of a row that the table holds (a row reused), three get a new first,
                 second and common name (rows added at the end of the three tables)
@@ -87,6 +87,8 @@ def main(argv):
     if len(argv) != 4 or not keep:
         print(__doc__)
         return 2
+    if not os.path.exists(argv[3]):   # a name in the test fixtures folder (tests/fixtures/fixtures.py, DEFAULT_DIR)
+        argv[3] = os.path.join(os.environ.get("FIXTURES_DIR", "/Users/max/Projects/cm0102/test-fixtures"), argv[3])
     program, game, save = (os.path.abspath(p) for p in argv[1:4])
     for p in (program, game, save):
         if not os.path.exists(p):
