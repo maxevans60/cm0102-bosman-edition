@@ -152,6 +152,14 @@ if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
     echo "make_release.sh: commit or remove every change and every new file first, so that the tag names the code that was built." >&2; exit 2
 fi
 
+# A release branch without main's newest site or README text would publish old text.
+if [ "$PUBLISH" = 1 ]; then
+    git -C "$REPO" fetch -q origin main || exit 2
+    if [ -n "$(git -C "$REPO" log --cherry-pick --right-only --no-merges --format=%h HEAD...origin/main -- README.md site/index.html)" ]; then
+        echo "make_release.sh: origin/main has site or README commits that this branch lacks. Take them first." >&2; exit 2
+    fi
+fi
+
 # The update key (game updates spec Q658): the key built into the game must be the key that signs the update files,
 # so the check runs before the long builds. generate_keys -p only reads the keychain item: it never makes a key.
 UPDATE_KEY=""
