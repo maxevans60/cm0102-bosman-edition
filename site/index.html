@@ -128,9 +128,9 @@ b, strong { color: var(--ink); }
 .sub svg { width: 1.1em; height: 1.1em; fill: #fff; }
 
 /* Lists with the game's square bullets */
-.release ul, .plans ul, .preview ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.release li, .plans li, .preview .adds li { padding-left: 1.3em; position: relative; font-size: var(--step-list); line-height: 1.55; text-wrap: pretty; }
-.release li::before, .plans li::before, .preview .adds li::before { content: ""; position: absolute; left: 0; top: .62em; width: .4em; height: .4em; background: var(--accent); }
+.release ul, .preview ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.release li, .preview .adds li { padding-left: 1.3em; position: relative; font-size: var(--step-list); line-height: 1.55; text-wrap: pretty; }
+.release li::before, .preview .adds li::before { content: ""; position: absolute; left: 0; top: .62em; width: .4em; height: .4em; background: var(--accent); }
 .release li b { color: var(--ink); }
 .release .later li::before { background: #6c7090; }
 .release .later { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line-soft); color: var(--muted); }
@@ -138,8 +138,8 @@ b, strong { color: var(--ink); }
 
 .release { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
 .release.history { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-/* A grid with one panel (a news section, a single roadmap milestone) centres that panel at a readable width. */
-.release:not(.history) > :only-child, .plans > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: var(--read); }
+/* A grid with one panel (a news section) centres that panel at a readable width. */
+.release:not(.history) > :only-child { grid-column: 1 / -1; justify-self: center; width: 100%; max-width: var(--read); }
 .shot { position: relative; aspect-ratio: 4 / 3; min-width: 0; width: 100%; align-self: center; margin: 0; }
 .shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; border: 1px solid var(--line); box-shadow: 0 24px 50px -28px rgba(0, 0, 0, .9); }
 .shot.wide { aspect-ratio: 1600 / 1000; align-self: start; }
@@ -163,13 +163,8 @@ b, strong { color: var(--ink); }
 .dl:hover small { color: rgba(255, 255, 255, .85); }
 .dl:hover::after { opacity: 1; transform: rotate(45deg) translate(0, 0); }
 
-.steps, .plans { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.plans li.done { color: var(--muted); }
-.plan-note { margin: 0 0 16px; font-size: var(--step-list); line-height: 1.55; }
-.plan-note:last-child { margin-bottom: 0; }
-.plans li.done::before { background: #2fae4f; }
-.plans li .tag { margin-left: .5em; font-size: .75rem; font-weight: 700; color: #2fae4f; text-transform: uppercase; letter-spacing: .06em; }
 .follow { text-align: center; margin: 28px auto 0; max-width: 64ch; font-size: var(--step-list); color: var(--muted); }
 .follow + .follow { margin-top: 10px; }
 .steps ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
@@ -326,7 +321,7 @@ b, strong { color: var(--ink); }
   .bar { padding: 14px 12px; margin-bottom: 28px; }
   .lead { margin: -4px auto 28px; text-align: left; }
   .lead + .lead { margin-top: -12px; }
-  .release, .steps, .plans, .downloads { grid-template-columns: 1fr; }
+  .release, .steps, .downloads { grid-template-columns: 1fr; }
   .downloads { gap: 10px; }
   .dl { padding: 16px 18px; }
   .discord-call { margin-bottom: 28px; }
@@ -360,7 +355,7 @@ b, strong { color: var(--ink); }
       <li><a href="#release">Release</a></li>
       <li><a href="#news-087">New</a></li>
       <li><a href="#history">History</a></li>
-      <li><a href="#next">Roadmap</a></li>
+      <li><a href="#next">Next</a></li>
       <li><a href="status.html">Faults</a></li>
       <li><a href="#install">Install</a></li>
       <li><a href="#editor">Editor</a></li>
@@ -858,9 +853,8 @@ b, strong { color: var(--ink); }
 <section class="screen" id="next" aria-labelledby="next-title">
   <div class="inner">
     <h2 class="bar" id="next-title">What comes <em>next</em></h2>
-    <p class="lead" data-in>Version 0.9.0 brings a new look: sharp text on high-resolution screens, a Dark skin and a 2D view of the match. Version 0.10.0 adds databases for seasons before 2001/02, where their authors agree. Rule options come after that. Each release is tested first for a game that stays reliable. The lists below come from GitHub, where every open issue is public.</p>
-    <div class="plans" data-plans></div>
-    <p class="follow" data-in><a href="https://github.com/maxevans60/cm0102-bosman-edition/milestones">Follow progress on GitHub</a>.</p>
+    <p class="lead" data-in>More to come. The release notes list what is new in each version.</p>
+    <p class="follow" data-in><a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/new/choose">Report a problem or ask for a feature on GitHub</a>.</p>
   </div>
 </section>
 
@@ -1155,43 +1149,6 @@ document.documentElement.classList.add('js');
     el.style.transitionDelay = (i % 2) * 90 + 'ms';
     io.observe(el);
   });
-
-  // "What comes next": the open milestones with their descriptions and feature issues, read live
-  // from GitHub, so the site follows the build without edits. The list in the HTML stays when the request fails.
-  var api = 'https://api.github.com/repos/maxevans60/cm0102-bosman-edition/';
-  var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
-  // roadmap-filter-begin
-  // The roadmap lists open issues and issues closed as completed. An issue closed as not planned or as a
-  // duplicate stays off the list, so it never shows as Done.
-  function roadmapDone(i) { return i.state === 'closed' && i.state_reason === 'completed'; }
-  function roadmapIssues(list) {
-    return list.filter(function (i) { return !i.pull_request && (i.state !== 'closed' || roadmapDone(i)); });
-  }
-  // roadmap-filter-end
-  fetch(api + 'milestones?state=open&per_page=20')
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-    .then(function (ms) {
-      // Version numbers first, then named milestones such as "After 1.0".
-      ms.sort(function (a, b) { return !/^\d/.test(a.title) - !/^\d/.test(b.title) || a.title.localeCompare(b.title, undefined, { numeric: true }); });
-      return Promise.all(ms.map(function (m) {
-        return fetch(api + 'issues?milestone=' + m.number + '&state=all&labels=enhancement&per_page=50')
-          .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-          .then(function (issues) { return { title: m.title, note: m.description || '', issues: roadmapIssues(issues) }; });
-      }));
-    })
-    .then(function (groups) {
-      groups = groups.filter(function (g) { return g.issues.length || g.note; });
-      if (!groups.length) return;
-      document.querySelector('[data-plans]').innerHTML = groups.map(function (g) {
-        g.issues.sort(function (a, b) { return (a.state === 'closed') - (b.state === 'closed') || a.number - b.number; });
-        return '<div class="panel"><h3 class="sub">' + (/^\d/.test(g.title) ? 'Version ' : '') + esc(g.title) + '</h3>' +
-          (g.note ? '<p class="plan-note">' + esc(g.note) + '</p>' : '') +
-          (g.issues.length ? '<ul>' + g.issues.map(function (i) {
-            var done = roadmapDone(i);
-            return '<li' + (done ? ' class="done"' : '') + '>' + esc(i.title) + (done ? '<span class="tag">Done</span>' : '') + '</li>';
-          }).join('') + '</ul>' : '') + '</div>';
-      }).join('');
-    }).catch(function () {});
 
   // Point each download button at the newest release that has a file for it, pre-releases included. A
   // patch release can carry one platform only (0.5.1 had the Mac file alone), so each platform looks

@@ -9,7 +9,6 @@
   <a href="https://maxevans60.github.io/cm0102-bosman-edition/"><b>Download</b></a> ·
   <a href="https://github.com/maxevans60/cm0102-bosman-edition/releases">All releases</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/maxevans60/cm0102-bosman-edition/milestones">Roadmap</a> ·
   <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/new/choose">Report a problem</a>
 </p>
 
@@ -60,9 +59,9 @@ Every option has a row in Bosman Edition Options and a line in `settings.txt` in
 
 Saves are in `~/Library/Application Support/cm0102` (Mac), `%APPDATA%\cm0102` (Windows) and `~/.local/share/cm0102` (Linux). Updates do not touch them. The Open folder button on Load Game opens the folder.
 
-## Roadmap
+## Releases
 
-The [changelog](CHANGELOG.md) lists every release, and the [milestones](https://github.com/maxevans60/cm0102-bosman-edition/milestones) show what each version holds.
+The [changelog](CHANGELOG.md) lists every release.
 
 ## How it works
 
