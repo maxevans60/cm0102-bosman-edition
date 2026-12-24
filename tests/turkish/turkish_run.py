@@ -436,6 +436,14 @@ def main(argv):
             steps = LATER + NEW_GAME[1:] + ["1500 click 45 165", "wait popup", "800 click 180 302", "3200 dump {d}/list.bmp",
                                             "3500 click 380 %d" % row, "6000 dump {d}/squad.bmp", "7000 quit"]
             ok = play(program, game, user, out, "people-db", steps, {"RECOMP_TURKISH_DRAWLOG": "1"}) and ok
+            if os.environ.get("TURKISH_YEARS_LOAD"):
+                # A loaded save: the same game saved, then loaded; the squad shows the same names (the save holds the moved years).
+                ok = play(program, game, user, out, "people-db-save", LATER + NEW_GAME[1:] + ["2000 dump {d}/news.bmp"]
+                          + lng_fit_run.SAVE_AS[:-1] + ["13000 dump {d}/saved.bmp", "16500 quit"], {}) and os.path.exists(os.path.join(user, SAVE + ".sav")) and ok
+                steps = LATER + LOAD + ["3000 dump {d}/loaded.bmp", "3500 press space", "9000 click 45 165", "wait popup", "800 click 180 302",
+                                        "3500 click 380 %d" % row, "6000 dump {d}/squad.bmp", "7000 quit"]
+                ok = play(program, game, user, out, "people-db-load", steps, {"RECOMP_TURKISH_DRAWLOG": "1"}) and ok
+                if os.path.exists(os.path.join(out, "squad.bmp")): os.replace(os.path.join(out, "squad.bmp"), os.path.join(out, "people-db-load-squad.bmp"))
             for name in ("list", "squad"):
                 if os.path.exists(os.path.join(out, name + ".bmp")): os.replace(os.path.join(out, name + ".bmp"), os.path.join(out, f"people-db-{name}.bmp"))
         elif what == "names":
