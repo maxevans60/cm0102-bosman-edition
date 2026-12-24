@@ -24,11 +24,12 @@ def reader(schema, data):
         names = schema.get("named_records", {}).get(base)
         return schema["records"][names[-1] if names else base]
 
-    def read(fname, base):
+    def read(fname, base, start=0, count=None):
         rec = layout(base)
         b = open(os.path.join(data, fname), "rb").read()
+        end = len(b) if count is None else start + count * rec["size"]
         rows = []
-        for i in range(0, len(b) - rec["size"] + 1, rec["size"]):
+        for i in range(start, end - rec["size"] + 1, rec["size"]):
             row = {}
             for f in rec["fields"]:
                 at = i + f["offset"]
@@ -134,6 +135,32 @@ def main(argv):
     want("Man Utd PLC and crowd", (united["plc"] != 0, united["average_attendance"]), (True, 67674))
     want("owns_stadium in the data", sorted({r["owns_stadium"] for r in club.values()}), [0])
     want("training facilities", sorted({r["training_facilities"] for r in club.values()}) == list(range(21)), True)
+    # Non-player rows (slice GE1, docs/research/2026-12-23-non-player-attributes.md). The plain values reach the save
+    # of a new game as they are: in start.sav Arsène Wenger's profile shows Level of Discipline 10 and Working With
+    # Youngsters 20, and his row holds Preferred Formation 3 (4-4-2 on the profile, 0x87b90d). The relative values
+    # are database ratings. Every field of three rows is checked, so a field at a wrong offset fails. The non-player
+    # table is table id 9 of index.dat, format 2, inside staff.dat.
+    idx = open(os.path.join(argv[1], "index.dat"), "rb").read()
+    entries = [(idx[8 + 67 * k:8 + 67 * k + 51].split(b"\0")[0].decode(),)
+               + struct.unpack_from("<iiii", idx, 8 + 67 * k + 51) for k in range(22)]
+    tid9 = [e for e in entries if e[1] == 9][0]
+    want("non-player table", (tid9[0], tid9[4]), ("staff.dat", 2))
+    non_players = {r["id"]: r for r in read(tid9[0], "non_player", tid9[3], tid9[2])}
+    rows = {r["id"]: r for r in read("staff.dat", "staff_file") if r["id"] in (92308, 40472, 877)}
+    names = ("attacking", "business", "coaching_outfield", "coaching_goalkeepers", "coaching_style", "directness",
+             "discipline", "unknown_15", "interference", "judging_ability", "judging_potential", "man_management",
+             "marking", "motivating", "offside", "patience", "physiotherapy", "pressing", "resources",
+             "tactical_knowledge", "working_with_youngsters", "preferred_formation")
+    # No two fields hold the same value in all three rows, so a swap of two fields fails.
+    for sid, who, values in ((92308, ("Ars\u00e8ne", "Wenger"), (17, 0, 16, 9, 10, 8, 10, 17, 0, 15, 17, 20, 4, 18, 15,
+                                                                0, 1, 17, 0, 20, 20, 3)),
+                             (40472, ("Alex", "Ferguson"), (20, 1, 17, 5, 17, 5, 19, 12, 1, 18, 20, 20, 6, 20, 4, 1, 1,
+                                                            16, 1, 14, 20, 3)),
+                             (877, ("Mark", "Williams"), (4, 5, 15, 19, 12, 13, 10, 9, 8, 10, 9, 11, 12, 16, 11, 13, 18,
+                                                         8, 10, 11, 17, 3))):
+        want(f"staff {sid}", staff.get(sid), who)
+        np = non_players[rows[sid]["non_player"]]
+        want(who[1] + " non-player", tuple(np.get(k) for k in names), values)
 
     for p in problems:
         print(f"FAIL  {p}")

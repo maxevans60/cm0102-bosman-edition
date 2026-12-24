@@ -484,6 +484,59 @@ static const named_field_t club_names[] = {
         "makes a club a PLC (0x59e3de) and a crisis ends it (0x59eee3)"),
 };
 
+/* Bosman Editor slice GE1 (docs/research/2026-12-23-non-player-attributes.md). The staff profile 0x87a510 shows
+ * these; database_non_player_to_attribute_vector 0x53a8b0 lists the 13 plain bytes first and the 8 relative bytes
+ * after them. +0x15 is in the plain list; its one known reader, the job candidate score 0x69d1b0 (0x69d867), has no
+ * proof run, so it stays unknown_15. */
+#define NP_REL "relative: in a database a rating 1 to 20 (0 for none), in a save relative to current_ability " \
+    "(see the record note)"
+static const named_field_t non_player_names[] = {
+    NFN("attacking", 0x0e, 1, S8, 1, "manager style: computer tactics and instructions (0x6ddab0), "
+        "match ratings (0x6ed363), Preferred Style on the staff profile from 15 or up to 5 (0x87ba8b), job "
+        "candidate score (0x69d768)"),
+    NFN("business", 0x0f, 1, S8, 1, "Business Acumen of a chairman (profile 0x87b1eb): weekly "
+        "merchandising income (0x59b7fe) and cash injections (0x59e670)"),
+    NFN("coaching_outfield", 0x10, 1, S8, 1, "Coaching Outfield Players (attribute 3 of 0x543fd0): the daily "
+        "development of outfield players under him (0x5d449b). " NP_REL),
+    NFN("coaching_goalkeepers", 0x11, 1, S8, 1, "Coaching Goalkeepers (attribute 2 of 0x543fd0): the daily "
+        "development of goalkeepers under him (0x5d4495). " NP_REL),
+    NFN("coaching_style", 0x12, 1, S8, 1, "Coaching Style on the staff profile: fitness-based up to 5, "
+        "technique-based from 15, else general (0x87af1a); job candidates score lower the further it is from the "
+        "hirer's (0x69d7da, score_staff_for_job 0x69d1b0)"),
+    NFN("directness", 0x13, 1, S8, 1, "manager style: computer passing (0x6ddab0), Preferred Style on "
+        "the staff profile from 15 or up to 5 (0x87ba93), job candidate score (0x69d80d)"),
+    NFN("discipline", 0x14, 1, S8, 1, "Level of Discipline (attribute 7 of 0x543fd0, shown as it is): "
+        "player development (0x5d44d3), a chairman's Discipline view (0x87b2cd), job candidate score (0x69d838)"),
+    NFN("interference", 0x16, 1, S8, 1, "a chairman's Interference: very hands on from 16 (profile "
+        "0x87b3e5), board takeovers (0x59ea41), the weight of a hirer's job candidate score (0x69d76c)"),
+    NFN("judging_ability", 0x17, 1, S8, 1, "Judging Player Ability (attribute 5 of 0x543fd0): what a scout "
+        "learns of a player (0x5b0a28). " NP_REL),
+    NFN("judging_potential", 0x18, 1, S8, 1, "Judging Player Potential (attribute 6 of 0x543fd0). " NP_REL),
+    NFN("man_management", 0x19, 1, S8, 1, "Man Management (attribute 8 of 0x543fd0), and a chairman's Man "
+        "Handling (0x87b46f): player development (0x5d4502). " NP_REL),
+    NFN("marking", 0x1a, 1, S8, 1, "from 15 the staff profile shows that he likes a man-marking "
+        "system (0x87bc48), job candidate score (0x69d894)"),
+    NFN("motivating", 0x1b, 1, S8, 1, "Motivating (attribute 9 of 0x543fd0), manager style: player "
+        "development (0x5d44ad). " NP_REL),
+    NFN("offside", 0x1c, 1, S8, 1, "from 15 the staff profile shows that he likes the offside trap "
+        "(0x87bbd9), job candidate score (0x69d8c1)"),
+    NFN("patience", 0x1d, 1, S8, 1, "a chairman's Patience (profile 0x87b5ac): the lower, the more "
+        "often the board may sack a new manager (0x69ac8d), the weight of a hirer's job candidate score "
+        "(0x69d71b)"),
+    NFN("physiotherapy", 0x1e, 1, S8, 1, "Physiotherapy (attribute 10 of 0x543fd0): the club's best physio sets "
+        "how long injuries last (0x62d5d7). " NP_REL),
+    NFN("pressing", 0x1f, 1, S8, 1, "manager style: computer closing down (0x6ddab0), from 15 the "
+        "staff profile shows that he likes his players to close down (0x87bb8f), job candidate score (0x69d8ee)"),
+    NFN("resources", 0x20, 1, S8, 1, "a chairman's Resources (profile 0x87b682): cash injections "
+        "(0x59e687)"),
+    NFN("tactical_knowledge", 0x21, 1, S8, 1, "Tactical Knowledge (attribute 11 of 0x543fd0): match ratings "
+        "(0x6ed36b). " NP_REL),
+    NFN("working_with_youngsters", 0x22, 1, S8, 1, "Working With Youngsters (attribute 12 of 0x543fd0, "
+        "shown as it is): the development of young players (0x5d454e)"),
+    NFN("preferred_formation", 0x43, 1, S8, 1, "Preferred Formation on the staff profile (0x87b90d): 1 5-3-2 "
+        "sweeper, 2 5-3-2, 3 4-4-2, 4 4-3-3, 5 4-2-4, 6 3-5-2, 7 4-1-2-1-2, 8 4-5-1, 9 3-4-3, other values -"),
+};
+
 #define NAMED(r, f, note) {r, r "_names_1", f, COUNT(f), note}
 static const struct {
     const char *record;       /* the record that the names fill in */
@@ -506,6 +559,14 @@ static const struct {
     NAMED("club", club_names, "a club record of club.dat and nat_club.dat, in a database and in a save. No field "
           "holds a transfer or wage budget: Finance::get_transfer_budget 0x598800 works the budget out from the "
           "finance record each time"),
+    NAMED("non_player", non_player_names, "the coaching, judging, style and chairman attributes of a staff "
+          "member with non-player data. A plain byte holds 0 to 20 in a database (0 where a row gives no value) and "
+          "in a save. A relative byte holds a rating 0 to 20 in a database. The new game sets some "
+          "values of its own (0x538010..0x5381fd), then gives each value outside 1 to 20 one that it picks "
+          "(0x5383d1..0x538539). It then writes v = (10 rating - current_ability) / 2, held to -100..100, into each "
+          "relative byte (0x538ac6), and 0x539490 adjusts the eight values (it also runs after a change of the "
+          "current ability, 0x5d3525). The game shows a relative byte v as trunc(clamp((x + 0.1 x x) / 3 + 0.5, "
+          "1, 20)) with x = 10 + 0.05 (2 v + current_ability) (0x543fd0, 0x544410)"),
 };
 
 #define MAX_NAMED_FIELDS (MAX_FIELDS * 2)
