@@ -795,6 +795,7 @@ Germany	Almanya	0	nat:15
 Ghana	Gana	0	todo:138
 Ghanaian	Ganalı	4	todo:139
 Gives human managers a Profile tab with their attributes, and club chairmen a profile with their views.	İnsan teknik direktörlere özelliklerini gösteren bir Profil sekmesi, kulüp başkanlarına da görüşlerini gösteren bir profil ekler.	0	bosman:1083
+Gk	KL	0	lead:Gk
 Goal difference	Averaj	0	bosman:1069
 Goalkeeper statistics	Kaleci istatistikleri	0	ig3:11
 Goalkeeper statistics / Counts from now on	Kaleci istatistikleri / Bundan sonra sayar	0	ig2:8
@@ -1659,6 +1660,7 @@ Seychelles	Seyşeller	1	todo:297
 Sharp picture	Keskin görüntü	0	bosman:1001
 Shield	Kalkan	1	todo:788
 Sho	Kur	1	ig:419
+Shooting	Şut	0	lead:Shooting
 Short List	Kısa Liste	0	lead:Short List
 Shortcut keys	Kısayol tuşları	0	bosman:999
 Shorter time limit for FA appeals	Federasyona itirazda daha kısa süre	0	bosman:901
@@ -2452,6 +2454,7 @@ United Arab Emirates	Birleşik Arap Emirlikleri	0	todo:353
 United States	ABD	0	nat:36
 University League	Üniversite Ligi	0	todo:696
 Unpacking %d/%02d into Databases. This takes a few seconds.	%d/%02d, Databases klasörüne açılıyor. Bu birkaç saniye sürer.	0	ig:307
+Unused	Boş	0	lead:Unused
 Update now	Şimdi güncelle	0	bosman:1185
 UpdateSha is too small	UpdateSha çok küçük	0	bosman:1118
 Uruguayan	Uruguaylı	4	todo:363

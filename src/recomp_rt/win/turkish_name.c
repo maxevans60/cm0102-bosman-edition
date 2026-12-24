@@ -178,3 +178,47 @@ int tr_names(char *s, size_t room, const struct TurkishPlace *names, size_t coun
     }
     return changed;
 }
+
+/* A place name of the club table is shown whole and the names table does not look inside it ("FK Austria Vienna"
+ * keeps Austria). Outside a club name, the names table works as in tr_names. One pass, so a club name does not stop
+ * the nation or competition names of the same text (0.8.16). Returns 1 when the text changed. */
+int tr_places_names(char *s, size_t room, const struct TurkishPlace *places, size_t place_count,
+                    const struct TurkishPlace *names, size_t name_count)
+{
+    char out[2048];
+    size_t length = strlen(s), at = 0, o = 0;
+    if (length + 1 > sizeof out) return 0;
+    unsigned char first_place[256] = {0}, first_name[256] = {0};
+    for (size_t i = 0; i < place_count; i++) first_place[(unsigned char)places[i].stored[0]] = 1;
+    for (size_t i = 0; i < name_count; i++) first_name[(unsigned char)names[i].stored[0]] = 1;
+    while (at < length) {
+        unsigned char c = (unsigned char)s[at];
+        int done = 0;
+        if (!(at && in_word((unsigned char)s[at - 1]))) {
+            if (first_place[c])
+                for (size_t i = 0; i < place_count && !done; i++) {
+                    size_t n = strlen(places[i].stored);
+                    if (n > length - at || memcmp(s + at, places[i].stored, n) || in_word((unsigned char)s[at + n])) continue;
+                    if (o + n + 1 > sizeof out) return 0;
+                    memcpy(out + o, places[i].shown, n);
+                    o += n; at += n; done = 1;
+                }
+            if (!done && first_name[c])
+                for (size_t i = 0; i < name_count && !done; i++) {
+                    size_t n = strlen(names[i].stored), m = strlen(names[i].shown);
+                    if (n > length - at || memcmp(s + at, names[i].stored, n) || in_word((unsigned char)s[at + n])) continue;
+                    if (o + m + 1 > sizeof out) return 0;
+                    memcpy(out + o, names[i].shown, m);
+                    o += m; at += n; done = 1;
+                }
+        }
+        if (done) continue;
+        if (o + 2 > sizeof out) return 0;
+        out[o++] = (char)c;
+        at++;
+    }
+    out[o] = 0;
+    if (o + 1 > room || !strcmp(out, s)) return 0;
+    memcpy(s, out, o + 1);
+    return 1;
+}

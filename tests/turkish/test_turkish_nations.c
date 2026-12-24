@@ -26,9 +26,7 @@ static int draw(const char *in, char *out, size_t room)
         snprintf(out, room, "%s", texts);
         changed = 1;
     }
-    int club = tr_places(out, turkish_places, turkish_place_count);     /* a club name keeps its nation word (0.8.16) */
-    if (club) changed = 1;
-    if (!club && tr_names(out, room, turkish_nations, turkish_nation_count)) changed = 1;
+    if (tr_places_names(out, room, turkish_places, turkish_place_count, turkish_nations, turkish_nation_count)) changed = 1;
     return changed;
 }
 
@@ -65,8 +63,55 @@ static void run(const char *in)
     }
 }
 
+/* 0.8.16: the review of the draw steps. */
+static void drawn(const char *name, const char *in, const char *want)
+{
+    char out[1024];
+    snprintf(out, sizeof out, "%s", in);
+    tr_places_names(out, sizeof out, turkish_places, turkish_place_count, turkish_nations, turkish_nation_count);
+    if (strcmp(out, want)) fail(name, in, out, want);
+    checked++;
+}
+
+static void own_drawn(const char *name, const char *in, const char *want)
+{
+    char out[1024];
+    snprintf(out, sizeof out, "%s", in);
+    tr_places_names(out, sizeof out, turkish_places, turkish_place_count, turkish_competitions, turkish_competition_count);
+    if (strcmp(out, want)) fail(name, in, out, want);
+    checked++;
+}
+
+static void review(void)
+{
+    /* A club name keeps its nation word, and the nation of the same text still changes (item 4). */
+    drawn("club and nation", "FK Austria Vienna beat Spain", "FK Austria Viyana beat \x8fspanya");
+    {   /* clubs and a stadium that hold a nation word (item 7) */
+        static const char *const keep[] = {"SC Austria Lustenau", "FC Austria K\xe4rnten", "Holland Sport", "Africa Sports",
+                                           "NK Croatia", "Stade de France", "South China"};
+        for (size_t i = 0; i < sizeof keep / sizeof *keep; i++) drawn("club keeps its name", keep[i], keep[i]);
+    }
+    drawn("club only", "FK Austria Vienna", "FK Austria Viyana");
+    /* The friendly cup and league as fields (item 3). */
+    drawn("friendly cup", "Friendly Cup", "Haz\x90rl\x90k Kupas\x90");
+    drawn("friendly league", "Friendly League", "Haz\x90rl\x90k Ligi");
+    /* A text of the game holds names of people: only the competitions change (item 5). */
+    own_drawn("surname Holland", "Holland scored for Chelsea", "Holland scored for Chelsea");
+    own_drawn("surname France", "France and England", "France and England");
+    own_drawn("club in own text", "Austria Vienna", "Austria Viyana");
+    own_drawn("competition in own text", "Friendly Cup", "Haz\x90rl\x90k Kupas\x90");
+    {   /* A continent adjective that starts a longer row takes the row (item 6). */
+        char t[128] = "European Championship and a European club";
+        tr_demonyms(&turkish_screen_table, t, sizeof t);
+        if (strcmp(t, "Avrupa \x9d" "ampiyonas\x90 and a Avrupa club")) fail("continent adjective", "European Championship", t, NULL);
+        checked++;
+    }
+    own_drawn("olympics in own text", "Olympic Games", "Olimpiyat Oyunlar\x90");
+}
+
 int main(void)
 {
+    review();
     for (size_t i = 0; i < turkish_nation_count; i++) {
         run(turkish_nations[i].stored);
     }

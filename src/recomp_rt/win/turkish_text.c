@@ -640,6 +640,10 @@ static const struct { const char *format, *turkish, *stored; int repair; } KEPT[
     {"Tactics<%s - COMMENT - max 11 characters>", "Taktik", "Tactics", 0},
     {"Tactics<%s - COMMENT - tactics training>", "Taktik", "Tactics", 0},
     {"Skill<%s - COMMENT - max 11 characters>", "Yetenek", "Skill", 0},
+    {"Shooting<%s - COMMENT - max 11 characters>", "Şut", "Shooting", 0},
+    {"Shooting<%s - COMMENT - shooting training>", "Şut", "Shooting", 0},
+    {"Gk<%s - COMMENT - max 11 characters>", "KL", "Gk", 0},
+    {"Unused<%s - COMMENT - unused training schedule, max 11 characters>", "Boş", "Unused", 0},
     {"Overview<%s - COMMENT - max 11 characters>", "Genel Bakış", "Overview", 1},
     {"No Training<%s - COMMENT - max 11 characters>", "İdman Yok", "No Training", 1},
     {"Short List", "Kısa Liste", "Short List", 1},
@@ -656,9 +660,10 @@ int tr_keep_english(const char *english_format)
     return 0;
 }
 
-size_t tr_repair_english(uint8_t *mem, size_t size)
+/* One pass over the memory: the whole Turkish texts of KEPT with repair 1. With write 0 it only counts. */
+static size_t repair_pass(uint8_t *mem, size_t size, int write)
 {
-    size_t changed = 0;
+    size_t found = 0;
     for (size_t i = 0; i < sizeof KEPT / sizeof KEPT[0]; i++) {
         char turkish[64];
         if (!tr_game_bytes(KEPT[i].turkish, turkish, sizeof turkish) || !strcmp(turkish, KEPT[i].stored) || !KEPT[i].repair) continue;
@@ -668,11 +673,23 @@ size_t tr_repair_english(uint8_t *mem, size_t size)
             if (mem[at] != (uint8_t)turkish[0] || memcmp(mem + at, turkish, tl) != 0) continue;
             if (mem[at - 1] >= 0x20 || mem[at + tl] != 0) continue;         /* a whole text: no text byte on either side */
             if (el > tl + 2 || at + el + 1 > size) continue;  /* a field holds stale bytes after its text: two may go */
-            memcpy(mem + at, KEPT[i].stored, el);
-            memset(mem + at + el, 0, (tl > el ? tl - el : 0) + 1);
-            changed++;
+            found++;
+            if (write) {
+                memcpy(mem + at, KEPT[i].stored, el);
+                memset(mem + at + el, 0, (tl > el ? tl - el : 0) + 1);
+            }
             at += tl;
         }
     }
-    return changed;
+    return found;
+}
+
+/* A save of 0.8.14 holds one such text for each club or schedule, so many. A game that holds a few has texts of the
+ * player: a schedule or a short list that he named "Genel Bakış" himself. Those stay (0.8.16). */
+#define TR_REPAIR_MIN 20
+
+size_t tr_repair_english(uint8_t *mem, size_t size)
+{
+    if (repair_pass(mem, size, 0) < TR_REPAIR_MIN) return 0;
+    return repair_pass(mem, size, 1);
 }

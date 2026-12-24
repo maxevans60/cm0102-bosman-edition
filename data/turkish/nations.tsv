@@ -52,3 +52,7 @@ competition	Olympic Games	Olimpiyat Oyunları	0.8.16: the Olympic names in a new
 competition	Football at the Summer Olympics	Olimpiyat Oyunları Futbol Turnuvası	0.8.16: the Olympic names in a news text and in the holiday ticker
 sound	Olympic Games	Olimpiyat Oyunları^	0.8.16: the Olympic names in a news text and in the holiday ticker
 sound	Football at the Summer Olympics	Olimpiyat Oyunları Futbol Turnuvası^	0.8.16: the Olympic names in a news text and in the holiday ticker
+competition	Friendly Cup	Hazırlık Kupası	0.8.16: the stored name of the friendly cup keeps its English; "Friendly" alone made "Hazırlık Maçı Cup"
+competition	Friendly League	Hazırlık Ligi	0.8.16: as the friendly cup
+sound	Friendly Cup	Hazırlık Kupası^	0.8.16: the suffix of the friendly cup
+sound	Friendly League	Hazırlık Ligi^	0.8.16: the suffix of the friendly league

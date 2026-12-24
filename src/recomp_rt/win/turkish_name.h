@@ -66,4 +66,8 @@ int tr_places(char *s, const struct TurkishPlace *places, size_t count);
  * that would not fit stays. Returns the number of names that changed. */
 int tr_names(char *s, size_t room, const struct TurkishPlace *names, size_t count);
 
+/* Club names whole and the names of a table outside them, in one pass (see turkish_name.c). Returns 1 when s changed. */
+int tr_places_names(char *s, size_t room, const struct TurkishPlace *places, size_t place_count,
+                    const struct TurkishPlace *names, size_t name_count);
+
 #endif

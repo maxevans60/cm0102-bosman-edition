@@ -62,13 +62,16 @@ def names(folder, f):
                  for k in sorted(places, key=lambda k: (-len(k), k)))
     f.write("};\nconst size_t turkish_place_count = %d;\n\n" % len(places))
     # Nations, continents and competitions: the length may change. Each also in capitals.
-    nations, nation_words, sound_rows = {}, set(), {}
+    nations, nation_words, sound_rows, competitions = {}, set(), {}, {}
     for kind, stored, shown, _ in rows(os.path.join(folder, "nations.tsv"), 4):
         old, new = game_bytes(stored), game_bytes(shown)
         if kind == "sound":     # only how a suffix sounds after the name; "^" ends a shown word in the possessive (0.8.16)
             sound_rows[old] = new
             continue
         nations[old] = new
+        if kind == "competition":       # the only rows of a text that holds names of people (turkish_competitions, 0.8.16)
+            competitions[old] = new
+            competitions.setdefault(game_bytes(stored.upper()), game_bytes(shown.replace("i", "\u0130").replace("\u0131", "I").upper()))
         if kind in ("nation", "continent"):
             nation_words.add(old)
         nations.setdefault(game_bytes(stored.upper()), game_bytes(shown.replace("i", "\u0130").replace("\u0131", "I").upper()))
@@ -76,6 +79,10 @@ def names(folder, f):
     f.writelines("    {%s, %s},\n" % (c_string(k), c_string(nations[k]))
                  for k in sorted(nations, key=lambda k: (-len(k), k)))
     f.write("};\nconst size_t turkish_nation_count = %d;\n\n" % len(nations))
+    f.write("const struct TurkishPlace turkish_competitions[] = {\n")
+    f.writelines("    {%s, %s},\n" % (c_string(k), c_string(competitions[k]))
+                 for k in sorted(competitions, key=lambda k: (-len(k), k)))
+    f.write("};\nconst size_t turkish_competition_count = %d;\n\n" % len(competitions))
     sounds = {}
     for old, new in nations.items():
         if b" " not in old and b"." not in old and old != old.upper() and old in nation_words:

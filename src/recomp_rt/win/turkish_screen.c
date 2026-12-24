@@ -294,6 +294,15 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
         /* The longest run of words ("American Samoan", "Antigua & Barbudan") that is a row of the table. */
         const struct TurkishScreen *e = NULL;
         size_t used = n;
+        /* A continent adjective ("European") that starts a longer row ("European Championship") takes the whole row:
+         * "Avrupa Championship" is no Turkish (0.8.16). */
+        int continent = 0;
+        if (n < sizeof word) {
+            memcpy(word, p, n);
+            word[n] = 0;
+            const struct TurkishScreen *first = exact_of(t, word);
+            continent = first && (first->ambiguous & 4) && !(first->ambiguous & 1) && strchr(" ", p[n]);
+        }
         for (size_t end = n;;) {
             size_t more = end;
             while (p[more] == ' ' || p[more] == '&') more++;
@@ -305,7 +314,7 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             memcpy(word, p, end);
             word[end] = 0;
             const struct TurkishScreen *m = exact_of(t, word);
-            if (m && (m->ambiguous & 28)) { e = m; used = end; }
+            if (m && ((m->ambiguous & 28) || continent)) { e = m; used = end; }
         }
         if (!e && n < sizeof word) {
             memcpy(word, p, n);
@@ -343,6 +352,8 @@ int tr_demonyms(const struct TurkishScreenTable *t, char *text, size_t room)
             } else if (e && (e->ambiguous & 4) && (!(e->ambiguous & 1) || (p - text >= 3 && !strncmp(p - 3, "). ", 3)))) {
                 /* An adjective that is also a person's name ("English") is left, but not in the profile line: after
                  * the age it is the nationality ("(Yas: 51). English." of Steve Harper, 0.8.14). */
+                piece = e->turkish; length = strlen(piece); changed = 1;
+            } else if (continent && used > n && !(e->ambiguous & 28)) {     /* "European Championship" */
                 piece = e->turkish; length = strlen(piece); changed = 1;
             }
         }
