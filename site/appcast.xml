@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.8.14</title>
+      <title>CM 01/02 Bosman Edition 0.8.15</title>
       <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.8.14</sparkle:version>
-      <sparkle:shortVersionString>0.8.14</sparkle:shortVersionString>
+      <sparkle:version>0.8.15</sparkle:version>
+      <sparkle:shortVersionString>0.8.15</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14</link>
-      <description><![CDATA[<p>Turkish is a language of the game, and two faults are fixed.</p><ul><li>Turkish (Türkçe) is in the language list of Game Settings. The menus, the news, the match commentary and the help lines of Bosman Edition Options are in Turkish. A text with no Turkish version shows in English (issue 317).</li><li>No native Turkish speaker has read the text yet. An LLM helped with the mass translation, so some lines will be wrong. Please report them with the key below.</li><li>Report a bad line: in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves report.txt and screen.png in the folder reports in the user folder, then opens the report form on GitHub and that folder. Drag the two files into the form. The form is public, and the picture can show your manager name. When the screen shows a folder path, the report leaves out that text and the picture.</li><li>Turkish players, clubs and stadiums show with their Turkish spelling, and names in a sentence take their Turkish suffix, for example Galatasaray&#x27;ın and Beşiktaş&#x27;a. This changes the screen only. Records and saves keep the stored names, so a save loads in Turkish or in English.</li><li>A Turkish game plays the same matches as an English game with the same choices.</li><li>You can type Ğ ğ İ ı Ş ş in manager names and save names. In a Turkish game, lists sort names in Turkish alphabet order.</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM-01-02-Bosman-Edition-0.8.14-mac.dmg" length="525749374" type="application/octet-stream" sparkle:edSignature="z1tPA9xSvPe1riKrdo3aH0IGw8HMVsjfMmNHCJLHO7q+QgTIBaz36Rr6AX5j3n8IKPH9CljobZgGuWBZrfWgDw=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.15</link>
+      <description><![CDATA[<p>Three faults of the Turkish language in 0.8.14 are fixed.</p><ul><li>In a game that starts after 2001/02, Turkish players showed without their Turkish letters, for example Yilmaz for Yılmaz. They now show with them, in new games and in saved games.</li><li>A club in a competition called only Premier Division or First Division could show the name of an Irish or Northern Irish competition. Each competition now shows its own name.</li><li>The tactics Pick Player box and the notes of a loaded team showed some English words. They are now in Turkish.</li><li>Known faults, not yet fixed: after a long holiday a Turkish game can differ from an English game from the same save (0.8.14 said it plays the same matches), and a few Turkish names that the game stores, such as the friendly cup, show wrong letters when the save is loaded in English.</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.15">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM-01-02-Bosman-Edition-0.8.15-mac.dmg" length="525754951" type="application/octet-stream" sparkle:edSignature="gxLBIUF6Z4EtLAhPsQ6GQiZ/eMHEl5Oag/kgxM10tC2hR+RlpmXV1zJ7oELo6e7/yxRUaqGaHtyIe04W/el+BA=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: GidaGazFEKNdasAErc2wFj5Ah7JY3T4FBnmrq6I2Wna2y66hvJ/gN69uX4ILikUkEXeKywdm5VC5D8tfIOmQAQ==
-length: 2530
+edSignature: In/gTcPNBnSR9LDZRxI7dnsLDpl+swcTk9csEAuM9fEKESo/AiXozDbjWflSdZikZOHOpethlH427/frY+3BCg==
+length: 1996
 -->

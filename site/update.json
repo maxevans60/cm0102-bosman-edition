@@ -1,36 +1,34 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.14",
+    "version": "0.8.15",
     "date": "2026-12-24",
-    "summary": "Turkish is a language of the game, and two faults are fixed.",
+    "summary": "Three faults of the Turkish language in 0.8.14 are fixed.",
     "changes": [
-      "Turkish (T\u00fcrk\u00e7e) is in the language list of Game Settings. The menus, the news, the match commentary and the help lines of Bosman Edition Options are in Turkish. A text with no Turkish version shows in English (issue 317).",
-      "No native Turkish speaker has read the text yet. An LLM helped with the mass translation, so some lines will be wrong. Please report them with the key below.",
-      "Report a bad line: in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves report.txt and screen.png in the folder reports in the user folder, then opens the report form on GitHub and that folder. Drag the two files into the form. The form is public, and the picture can show your manager name. When the screen shows a folder path, the report leaves out that text and the picture.",
-      "Turkish players, clubs and stadiums show with their Turkish spelling, and names in a sentence take their Turkish suffix, for example Galatasaray'\u0131n and Be\u015fikta\u015f'a. This changes the screen only. Records and saves keep the stored names, so a save loads in Turkish or in English.",
-      "A Turkish game plays the same matches as an English game with the same choices.",
-      "You can type \u011e \u011f \u0130 \u0131 \u015e \u015f in manager names and save names. In a Turkish game, lists sort names in Turkish alphabet order."
+      "In a game that starts after 2001/02, Turkish players showed without their Turkish letters, for example Yilmaz for Y\u0131lmaz. They now show with them, in new games and in saved games.",
+      "A club in a competition called only Premier Division or First Division could show the name of an Irish or Northern Irish competition. Each competition now shows its own name.",
+      "The tactics Pick Player box and the notes of a loaded team showed some English words. They are now in Turkish.",
+      "Known faults, not yet fixed: after a long holiday a Turkish game can differ from an English game from the same save (0.8.14 said it plays the same matches), and a few Turkish names that the game stores, such as the friendly cup, show wrong letters when the save is loaded in English."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.15",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.14-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM-01-02-Bosman-Edition-0.8.14-mac.dmg",
-        "sha256": "7294defd37fbde03caecc525b4f57809d781738a0df250f1abd3fdbc389a349a",
-        "size": 525749374
+        "name": "CM-01-02-Bosman-Edition-0.8.15-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM-01-02-Bosman-Edition-0.8.15-mac.dmg",
+        "sha256": "29218d59ee5b77e96af6d528ae2eb4393ea185216c06a6f15868f3d9f1e71014",
+        "size": 525754951
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.14-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM0102-Bosman-Edition-0.8.14-Setup.exe",
-        "sha256": "75e223c565ba6fef6c59e3399db252c19375967e104bb3f8b7d878e5328469fc",
-        "size": 446971755
+        "name": "CM0102-Bosman-Edition-0.8.15-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM0102-Bosman-Edition-0.8.15-Setup.exe",
+        "sha256": "5d04f68931ac74fadac961397a35f350b71413b68f7543856748689124b6672b",
+        "size": 446964857
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.14-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM0102-Bosman-Edition-0.8.14-x86_64.AppImage",
-        "sha256": "5fbbcc5b1fb817fb52421f2700daf1ff092c460b03a862b235dde7274d703813",
-        "size": 485501432
+        "name": "CM0102-Bosman-Edition-0.8.15-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM0102-Bosman-Edition-0.8.15-x86_64.AppImage",
+        "sha256": "82bc72f8dcce5c03071219a4cedc51a58be31f9e2b9feb4a787f157d8213b97f",
+        "size": 485509624
       }
     }
   }
