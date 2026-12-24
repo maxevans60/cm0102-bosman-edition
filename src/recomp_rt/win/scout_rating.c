@@ -10,6 +10,7 @@
  * a report that the manager asked for (flag 1 of the call) or when a rating is there: the original shows it nowhere
  * else. The profile's Born line (0x874ff7, text in the buffer 0xde1f64) gets the rating at its end. */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 #include "player_log.h"
 #include "real_players.h"
@@ -64,6 +65,7 @@ void o_005fb810(void);
 RT_WRAP(005fb810, reset_human_record)
 {
     uint32_t ret = rd32(g_mem, cpu.esp), staff = rt_arg(0);
+    turkish_new_manager(ret, cpu.esi);
     if (!staff) staff = rd32(g_mem, PLAYER_MANAGER + (uint32_t)(int32_t)(int16_t)rd16(g_mem, PLAYER_SLOT) * 0x300u);
     if (staff && (ret < 0x5fb430u || ret >= 0x5fb690u)) player_log_forget_manager(rd32(g_mem, staff));
     o_005fb810();

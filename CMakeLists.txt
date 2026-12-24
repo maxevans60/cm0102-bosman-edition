@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(cm0102-mac VERSION 0.8.13 LANGUAGES C)
+project(cm0102-mac VERSION 0.8.15 LANGUAGES C)
 
 set(CMAKE_C_STANDARD 11)
 
@@ -280,6 +280,21 @@ if(NOT WIN32)
     add_executable(news_key_test tests/news_key/test_news_key.c src/recomp_rt/win/news_key.c)
     target_include_directories(news_key_test PRIVATE src/recomp_rt/win)
     add_test(NAME news_key COMMAND news_key_test)
+    # The Turkish suffix table, casing and byte slots.
+    add_executable(turkish_text_test tests/turkish/test_turkish_text.c src/recomp_rt/win/turkish_text.c
+        src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+    target_include_directories(turkish_text_test PRIVATE src/recomp_rt/win)
+    add_test(NAME turkish_text COMMAND turkish_text_test)
+    add_executable(turkish_report_test tests/turkish/test_turkish_report.c src/recomp_rt/win/turkish_report_text.c
+        src/recomp_rt/win/seasons_zip.c src/recomp_rt/host/posix.c src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c)
+    target_include_directories(turkish_report_test PRIVATE src/recomp_rt/win)
+    add_test(NAME turkish_report COMMAND turkish_report_test)
+    # Every key of data/turkish/text.tsv is an English text of the game's language.ldb.
+    get_filename_component(TURKISH_GAME "${CM0102_EXE}" DIRECTORY)
+    if(RECOMP_PYTHON AND EXISTS "${TURKISH_GAME}/Data/language.ldb")
+        add_test(NAME turkish_keys COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tests/turkish/test_keys.py"
+            "${TURKISH_GAME}/Data/language.ldb")
+    endif()
     # The rule options and their save part (0.8.0 slice 5).
     add_executable(rules_test tests/rules/test_rules.c src/recomp_rt/win/rules.c src/recomp_rt/win/save_part.c
         src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
@@ -344,11 +359,11 @@ if(NOT WIN32)
     target_include_directories(work_permits_test PRIVATE src/recomp_rt/win)
     add_test(NAME work_permits COMMAND work_permits_test)
     add_executable(dbfolders_test tests/dbfolders/test_dbfolders.c src/recomp_rt/win/dbfolders.c
-        src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(dbfolders_test PRIVATE src/recomp_rt/win)
     add_test(NAME dbfolders COMMAND dbfolders_test)
     add_executable(file_tools_test tests/files/test_file_tools.c src/recomp_rt/win/file_tools.c
-        src/recomp_rt/win/dbfolders.c src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/dbfolders.c src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(file_tools_test PRIVATE src/recomp_rt src/recomp_rt/win)
     add_test(NAME file_tools COMMAND file_tools_test)
     # The Windows setup and uninstaller keep the player's files under the install folder (setup_files.c).
@@ -364,7 +379,7 @@ if(NOT WIN32)
     # Season databases in the download (0.6.0 slice 14): zip reader, SHA-256, recognition, first pick.
     add_executable(seasons_db_test tests/seasons/test_seasons_db.c src/recomp_rt/win/seasons_db.c
         src/recomp_rt/win/seasons_zip.c src/recomp_rt/win/seasons_table.c src/recomp_rt/win/dbfolders.c
-        src/recomp_rt/host/posix.c)
+        src/recomp_rt/win/turkish_text.c src/recomp_rt/host/posix.c)
     target_include_directories(seasons_db_test PRIVATE src/recomp_rt/win tests/seasons)
     target_compile_definitions(seasons_db_test PRIVATE
         SIGNATURES_TSV="${CMAKE_SOURCE_DIR}/docs/research/rules-0.6.0/databases-signatures.tsv"
@@ -396,7 +411,7 @@ if(NOT WIN32)
     find_package(Threads REQUIRED)
     add_executable(lobby_test tests/net/test_lobby.c src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c
         src/recomp_rt/win/lobby_rows.c src/recomp_rt/win/net_core.c src/recomp_rt/win/secure.c
-        src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(lobby_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(lobby_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME lobby COMMAND lobby_test)
@@ -414,12 +429,12 @@ if(NOT WIN32)
     add_executable(net_errors_test tests/net/test_net_errors.c src/recomp_rt/win/net_errors.c
         src/recomp_rt/win/net_test.c src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c
         src/recomp_rt/win/lobby_rows.c src/recomp_rt/win/net_core.c src/recomp_rt/win/secure.c
-        src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(net_errors_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(net_errors_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME net_errors COMMAND net_errors_test)
     add_executable(invite_test tests/net/test_invite.c src/recomp_rt/win/invite.c src/recomp_rt/win/lobby_rows.c
-        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_posix.c)
+        src/recomp_rt/win/lobby_http.c src/recomp_rt/win/lobby.c src/recomp_rt/win/secure.c src/recomp_rt/host/net_posix.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(invite_test PRIVATE src/recomp_rt src/recomp_rt/win)
     target_link_libraries(invite_test PRIVATE Threads::Threads mbedtls)
     add_test(NAME invite COMMAND invite_test)
@@ -1163,6 +1178,10 @@ if(NOT WIN32)
     target_include_directories(frame_test PRIVATE src/recomp_rt/win ${SDL2_INCLUDE_DIRS})
     target_link_libraries(frame_test PRIVATE ${SDL2_LIBRARIES})
     add_test(NAME frame COMMAND frame_test)
+    # The letters that the Traditional fonts do not have (cp1252_glyphs.c).
+    add_executable(fnt_compose_test tests/savename/test_fnt_compose.c src/recomp_rt/win/fnt_compose.c)
+    target_include_directories(fnt_compose_test PRIVATE src/recomp_rt/win)
+    add_test(NAME fnt_compose COMMAND fnt_compose_test)
     add_executable(savename_test tests/savename/test_cp1252.c)
     target_include_directories(savename_test PRIVATE src/recomp_rt/win)
     add_test(NAME savename COMMAND savename_test)
@@ -1206,7 +1225,7 @@ if(NOT WIN32)
     add_executable(offer_budget_test tests/money/test_offer_budget.c)      # issue 281
     target_include_directories(offer_budget_test PRIVATE src/recomp_rt/win)
     add_test(NAME offer_budget COMMAND offer_budget_test)
-    add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c)
+    add_executable(pdf_test tests/pdfprint/test_pdf.c src/recomp_rt/win/pdf.c src/recomp_rt/win/turkish_text.c)
     target_include_directories(pdf_test PRIVATE src/recomp_rt/win)
     add_test(NAME pdf COMMAND pdf_test)
     add_executable(groups_test tests/groups/test_groups.c src/recomp_rt/win/groups_layout.c)
@@ -1331,7 +1350,63 @@ if(EXISTS "${CM0102_EXE}")
     else()
         set(RECOMP_HOST src/recomp_rt/host/posix.c src/recomp_rt/host/net_posix.c)
     endif()
+    # Our Turkish text (data/turkish), as the tables that turkish_lang.c reads.
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/turkish"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_tables.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+        DEPENDS tools/turkish/make_tables.py data/turkish/text.tsv data/turkish/events.tsv
+            data/turkish/places.tsv data/turkish/words.tsv data/turkish/nations.tsv
+            data/turkish/texts.tsv data/turkish/comp_eras.tsv
+        COMMENT "Making the Turkish text tables"
+        VERBATIM)
+    # The Turkish people of every database (data/turkish/people), as tables with no pointer (turkish_name.h).
+    file(GLOB TURKISH_PEOPLE_FILES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/data/turkish/people/*.tsv")
+    add_custom_command(
+        OUTPUT "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_BINARY_DIR}/turkish"
+        COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tools/turkish/make_people.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish/people" "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
+        DEPENDS tools/turkish/make_people.py ${TURKISH_PEOPLE_FILES}
+        COMMENT "Making the Turkish people tables"
+        VERBATIM)
+    if(NOT WIN32)
+        add_custom_target(turkish_people_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_people.c")
+        add_executable(turkish_people_test tests/turkish/test_turkish_people.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_people.c" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+            src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_people_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_people_test turkish_tables turkish_people_tables)
+        add_test(NAME turkish_people COMMAND turkish_people_test "${CMAKE_SOURCE_DIR}/data/turkish/people")
+        add_executable(turkish_name_years_test tests/turkish/test_turkish_name_years.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_people.c" "${CMAKE_BINARY_DIR}/turkish/turkish_data.c"
+            src/recomp_rt/win/season_dates_table.c
+            src/recomp_rt/win/turkish_text.c src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_name_years_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_name_years_test turkish_tables turkish_people_tables)
+        add_test(NAME turkish_name_years COMMAND turkish_name_years_test)
+        add_test(NAME turkish_comp_eras COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tests/turkish/check_comp_eras.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish/comp_eras.tsv" "${CMAKE_BINARY_DIR}/seasons/names.tsv")
+        # No Turkish text goes through two lookups (screen table, places, nations).
+        add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
+        add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c
+            src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c)
+        target_include_directories(turkish_nations_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_nations_test turkish_tables)
+        add_test(NAME turkish_nations COMMAND turkish_nations_test)
+        # The Turkish description line of the Options box fits its two lines and its font.
+        add_executable(turkish_help_test tests/turkish/test_turkish_help.c
+            "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" src/recomp_rt/win/turkish_text.c
+            src/recomp_rt/win/turkish_name.c src/recomp_rt/win/turkish_screen.c src/recomp_rt/win/help_font.c
+            src/recomp_rt/win/options.c src/recomp_rt/host/posix.c)
+        target_include_directories(turkish_help_test PRIVATE src/recomp_rt/win)
+        add_dependencies(turkish_help_test turkish_tables)
+        add_test(NAME turkish_help COMMAND turkish_help_test)
+    endif()
     add_executable(cm0102_recomp ${RECOMP_GEN} "${NATIVE_TR_OUT}"
+        "${CMAKE_BINARY_DIR}/turkish/turkish_data.c" "${CMAKE_BINARY_DIR}/turkish/turkish_people.c"
         src/recomp_rt/rt.c
         src/recomp_rt/heap.c
         ${RECOMP_HOST}
@@ -1350,6 +1425,12 @@ if(EXISTS "${CM0102_EXE}")
     # checks the host _ftol (crt.c) and the cache of calls through an address (rt.c) (0.6.2 item 110). The hot copies
     # are checked against the recompiled code, so the native code (native.h, on by default) is off here.
     get_filename_component(CM0102_EXE_DIR "${CM0102_EXE}" DIRECTORY)
+    # A Turkish game plays the same match as an English game (display only): the Basel friendly of prematch.sav with three
+    # seeds, each in English and in Turkish, side by side (about fifteen minutes). The random draws of the match and the
+    # game saved the day after must be equal. Skips (77) without prematch.sav.
+    add_test(NAME turkish_same_match COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/turkish/same_match_run.py"
+        $<TARGET_FILE:cm0102_recomp> "${CM0102_EXE_DIR}" "${CMAKE_BINARY_DIR}/turkish-same-match" 1,2,3)
+    set_tests_properties(turkish_same_match PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 3000 LABELS "match")
     # The schema file against the game's own load of a save (Bosman Editor slice 1): a 2008 checkpoint of the 0.8.3 OFC
     # work (run-logs/083-ofc/cp-2008.sav and its .shapes, as schema-cp-2008.sav in the test fixtures folder) read
     # through packaging/schema.json, compared with the tables that load_game_data 0x82a9c0 leaves (RECOMP_SCHEMA_DUMP),

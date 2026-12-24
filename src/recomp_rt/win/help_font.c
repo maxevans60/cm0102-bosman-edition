@@ -103,9 +103,24 @@ static const char *const art[95] = {
     /* ~ */ ".....|.....|.#..#|#.##.|.....|.....|.....|.....",
 };
 
+/* The letters of a Turkish game (turkish_text.h: the game bytes of its texts): the six slots and c, o, u with their marks.
+ * A capital with a mark on top is one row shorter than the others: the font has no row above the capitals. */
+static const struct { unsigned char byte; const char *art; } turkish[] = {
+    {0xc7, ".###.|#...#|#....|#....|#....|#...#|.###.|..#.."}, {0xe7, ".....|.....|.###.|#....|#....|#....|.###.|..#.."},
+    {0xd6, ".#.#.|.###.|#...#|#...#|#...#|#...#|.###.|....."}, {0xf6, ".....|.#.#.|.###.|#...#|#...#|#...#|.###.|....."},
+    {0xdc, ".#.#.|#...#|#...#|#...#|#...#|#...#|.###.|....."}, {0xfc, ".....|.#.#.|#...#|#...#|#...#|#...#|.####|....."},
+    {0x81, ".#.#.|..#..|.###.|#....|#.###|#...#|.###.|....."}, {0x8d, ".#.#.|..#..|.####|#...#|#...#|.####|....#|.###."},
+    {0x8f, ".#...|.....|###..|.#...|.#...|.#...|###..|....."}, {0x90, ".....|.....|#....|#....|#....|#....|#....|....."},
+    {0x9d, ".####|#....|#....|.###.|....#|....#|####.|..#.."}, {0xa4, ".....|.....|.####|#....|.###.|....#|####.|..#.."},
+};
+
 static const char *glyph(char c)
 {
-    return c >= ' ' && c <= '~' ? art[c - ' '] : art[0];
+    unsigned char b = (unsigned char)c;
+    if (b >= ' ' && b <= '~') return art[b - ' '];
+    for (size_t i = 0; i < sizeof turkish / sizeof *turkish; i++)
+        if (turkish[i].byte == b) return turkish[i].art;
+    return art[0];
 }
 
 /* The pixel of column x and row y of glyph g: rows of 5 characters and a '|' between them. */

@@ -12,6 +12,7 @@
  * 0.4.0 to 0.5.0 (1920x1080) is gone (Max, 2026-10-16): an old "display = hd" line gives widescreen. */
 #include "win.h"
 #include "holiday_rules.h"
+#include "turkish.h"
 #include "host.h"
 #include "options.h"
 #include "display_scale.h"
@@ -77,6 +78,7 @@ void table_gd_area_before(void);
 void table_gd_area_after(int area, int unwound);
 void table_gd_widget_before(void);
 void o_0055f990(void);
+void turkish_row_call(void (*fn)(void));   /* turkish_lang.c */
 void o_005e40d0(void);
 void o_00800890(void);
 void o_005e5ad0(void);
@@ -149,7 +151,7 @@ RT_WRAP(0055f990, widget_create)
         wr32(g_mem, a + 4, scale(rd32(g_mem, a + 4), rt_screen_h, CLASSIC_H, 0));
         wr32(g_mem, a + 12, scale(rd32(g_mem, a + 12), rt_screen_h, CLASSIC_H, 1));
     } else scale_rect_args(1);
-    o_0055f990();
+    turkish_row_call(o_0055f990);
     if (holiday) holiday_widget_after();
     if (options_item) options_screen_widget_after();
     if (bid) bid_list_after();
@@ -182,7 +184,14 @@ extern const uint32_t rt_true_width_count;
 RT_WRAP(005e5ad0, text_width)
 {
     uint32_t ret = rd32(g_mem, cpu.esp);
+    /* A Turkish game measures the Turkish text of a screen text. The commentary decides on the English line: at its
+     * two width tests the call measures the English part (turkish_events.c). */
+    uint32_t original = rt_arg(1), at = cpu.esp + 8;
+    uint32_t turkish = turkish_event_width_text(ret);
+    if (!turkish) turkish = turkish_screen_arg(original, 1);
+    if (turkish) wr32(g_mem, at, turkish);
     o_005e5ad0();
+    if (turkish && rd32(g_mem, at) == turkish) wr32(g_mem, at, original);
     if (rt_unwinding || rt_screen_w == CLASSIC_W) return;
     if (ret == RT_RETURN_ADDR) return;           /* the runtime itself (names.c) measures the drawn text */
     for (uint32_t i = 0; i < rt_true_width_count; i++)

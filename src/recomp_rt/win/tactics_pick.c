@@ -27,6 +27,7 @@
  * (+4 = 0), shows the live club (+0x10 = -1) and is not read-only (+0xe40 = 0). Same game (Q152): the box takes its
  * game memory from the zone (tactics_pick_zone_time), its texts are in runtime memory. */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 
 #include <stdio.h>
@@ -266,7 +267,7 @@ static void button(int a, int column, uint32_t style, uint32_t font, uint32_t te
 static void place_text(uint32_t club, int slot, char *out, size_t size)
 {
     if (slot >= 11) {
-        snprintf(out, size, "SB%d", slot - 10);
+        snprintf(out, size, turkish_bench_format(), slot - 10);
         return;
     }
     uint32_t manager = rd32(g_mem, club + 0xcf), m[1] = {manager};
@@ -275,7 +276,7 @@ static void place_text(uint32_t club, int slot, char *out, size_t size)
     const char *pos = mask & 1 ? "GK" : mask & 2 ? "SW" : mask & 4 ? "D" : mask & 8 ? "DM" : mask & 0x10 ? "M"
                     : mask & 0x20 ? "AM" : mask & 0x40 ? "F" : "";
     const char *side = mask & 1 ? "" : mask & 0x80 ? "L" : mask & 0x800 ? "R" : mask & 0x700 ? "C" : "";
-    snprintf(out, size, "%s%s", pos, side);
+    snprintf(out, size, "%s%s", turkish_position(pos), turkish_position(side));
 }
 
 static void staff_name(uint32_t staff, char *out, size_t size)
@@ -309,7 +310,8 @@ static void box_build(void)
     uint32_t box_colour = call(COLOUR, 4, c) & 0xffff;
     uint32_t white = rd16(g_mem, BUTTON_TEXT), light = rd16(g_mem, TEXT_LIGHT);
     area(100, 30, 789, 569, 1, 0x30, box_colour);
-    char title[64], place[16], holder[48] = "empty";
+    char title[64], place[16], holder[48];
+    snprintf(holder, sizeof holder, "%s", turkish_screen_shown() ? "bo\xa4" : "empty");
     place_text(box_club, box_slot, place, sizeof place);
     int32_t now = slot_id(box_club, box_team, box_slot);
     row_count = picker_squad(box_club, box_team, box_slot, rows, 50);
@@ -337,13 +339,14 @@ static void box_build(void)
         staff_name(r->staff, name, sizeof name);
         positions_text(r->staff, pos, sizeof pos);
         int s = slot_of(box_club, box_team, r->staff);
-        if (s >= 0) snprintf(held, sizeof held, s < 11 ? "%d" : "SB%d", s < 11 ? s + 1 : s - 10);
+        if (s >= 0) snprintf(held, sizeof held, s < 11 ? "%d" : turkish_bench_format(), s < 11 ? s + 1 : s - 10);
         int shown = pick_shown(r->value);
         char rating[8];
         if (r->value < 0 && r->value != PICK_UNSCORED) snprintf(rating, sizeof rating, "x");
         else if (!shown) snprintf(rating, sizeof rating, "-");
         else snprintf(rating, sizeof rating, "%d", shown);
-        const char *cond = r->cannot == 1 ? "Inj" : r->cannot == 2 ? "Int" : r->cannot == 3 ? "Out" : NULL;
+        const char *cond = r->cannot == 1 ? turkish_word("Inj") : r->cannot == 2 ? turkish_word("Int")
+                         : r->cannot == 3 ? turkish_word("Out") : NULL;
         if (cond) snprintf(line, sizeof line, "%s  %s  %s", cond, rating, held);
         else snprintf(line, sizeof line, "%d%%  %s  %s", r->condition, rating, held);
         uint32_t colour = rd16(g_mem, r->cannot ? GREY : s >= 0 ? YELLOW : BUTTON_TEXT);

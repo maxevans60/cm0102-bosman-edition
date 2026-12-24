@@ -12,6 +12,7 @@
  * The facts that SDL does not give (the Windows scale, the Linux desktop session) come from the host
  * (host_display_notes). */
 #include "win.h"
+#include "turkish.h"
 #include "host.h"
 #include "options.h"
 #include "editor_parts.h"
@@ -218,6 +219,6 @@ void display_report_key(void)
         snprintf(msg, sizeof msg, "The display report could not be saved to %s.%s", shown,
                  copied ? "\n\nIt is on the clipboard. Paste it into your forum post or GitHub issue." : "");
     if (getenv("RECOMP_SCRIPT")) return;     /* runs without a person get no message box */
-    SDL_ShowSimpleMessageBox(ok ? SDL_MESSAGEBOX_INFORMATION : SDL_MESSAGEBOX_WARNING, "Display report", msg,
-                             win_sdl_window());
+    SDL_ShowSimpleMessageBox(ok ? SDL_MESSAGEBOX_INFORMATION : SDL_MESSAGEBOX_WARNING, turkish_box_text("Display report"),
+                             turkish_box_text(msg), win_sdl_window());
 }

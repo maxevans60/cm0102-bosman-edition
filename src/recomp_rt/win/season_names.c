@@ -436,6 +436,38 @@ static int season_of_date(void)
     return s < season_start_year() ? season_start_year() : s;
 }
 
+const char *season_names_file_of_text(uint32_t addr)
+{
+    static uint32_t objs[MAX_OBJECTS];
+    if (!season_game_changes() || !addr) return NULL;
+    int n = season_comp_objects(objs, MAX_OBJECTS);
+    for (int i = 0; i < n; i++) {
+        uint32_t rec = rd32(g_mem, objs[i] + 4);
+        if (!readable(rec)) continue;
+        if ((addr >= rec + LONG_AT && addr < rec + LONG_AT + LONG_SIZE) ||
+            (addr >= rec + SHORT_AT && addr < rec + SHORT_AT + SHORT_SIZE))
+            return names_file(objs[i]);
+    }
+    return NULL;
+}
+
+int season_names_file_loaded(const char *file)
+{
+    static uint32_t objs[MAX_OBJECTS];
+    if (!season_game_changes() || !file) return 0;
+    int n = season_comp_objects(objs, MAX_OBJECTS);
+    for (int i = 0; i < n; i++) {
+        const char *f = names_file(objs[i]);
+        if (f && !strcmp(f, file)) return 1;
+    }
+    return 0;
+}
+
+int season_names_shown_season(void)
+{
+    return season_changing_rules() ? season_of_date() : season_start_year();
+}
+
 void o_008386f0(void);
 
 /* build_comp_object_table 0x8386f0, cdecl, no arguments: one slot per club competition record (count

@@ -11,6 +11,7 @@
  * - with clickable_names = on, a line under the name under the mouse. The line goes on the frame that the
  *   runtime shows (and on the screen dumps), never into the game's screen. */
 #include "win.h"
+#include "turkish.h"
 #include "options.h"
 
 #include <SDL.h>
@@ -77,6 +78,7 @@ RT_WRAP(0055f7c0, display_reset)
 {
     star_players_forget(cpu.ecx);               /* the marks and the ranking of the squad list (star_players.c) */
     if (cpu.ecx == DISPLAY) {
+        turkish_report_reset();             /* the texts of the report key (turkish_report.c) */
         foreign_forget();                   /* the rules of the foreign player colour (foreign.c) */
         memset(hashed, 0, sizeof hashed);
         memset(drawn_hash, 0, sizeof drawn_hash);
@@ -139,7 +141,11 @@ static int text_width(int font, uint32_t text)
 RT_WRAP(005e6d80, text_box)
 {
     int i = drawn_widget ? widget_index(drawn_widget) : -1;
-    uint32_t text = rt_arg(7);
+    uint32_t original = rt_arg(7), text = original;
+    /* A Turkish game wraps and draws the whole Turkish text: the box draws the pieces of the text it gets. */
+    uint32_t turkish = turkish_screen_arg(original, 0), at = cpu.esp + 4 + 4 * 7;
+    int trimmed = 0, widened = 0, saved_x1 = 0;
+    if (turkish) { text = turkish; wr32(g_mem, at, turkish); }
     if (i >= 0 && text) {
         TextPlace *p = &places[i];
         int x1 = (int32_t)rt_arg(0), x2 = (int32_t)rt_arg(2), flags = (int)rt_arg(4);
@@ -148,11 +154,45 @@ RT_WRAP(005e6d80, text_box)
         p->set = 0;
         if (*s && !strchr(s, '\n') && !(flags & 0x80)) {
             int w = text_width(font, text), box = x2 - x1 + 1;
+            /* A Turkish text is often wider than the English one (D/DOS SğSlM against D/DM RLC): when it does not fit,
+             * the spaces that the game puts before it (the Training position cell) are left out one at a time, so
+             * the text does not lose its last letter. Display only; the measures are parts of the text. */
+            if (w > box && turkish_screen_shown() && s[0] == ' ') {
+                int k = 0;
+                while (s[k] == ' ' && s[k + 1] && w > box) w = text_width(font, text + (uint32_t)++k);
+                if (k && w <= box) { text += (uint32_t)k; s += k; wr32(g_mem, at, text); trimmed = 1; }
+                else w = text_width(font, text);
+            }
+            /* A text of a list cell (font 1 or 2) that is still up to 8 px too wide gets that much more box on its left, so
+             * that its last letter is not cut and its right edge stays where it was (a position such as D/DOS SğM in the
+             * 57 px cell of the tactics list, which is followed by the rating). Names in font 3 and over are left as
+             * they are, as in the English game. */
+            if (w > box && w - box <= 8 && font <= 2 && turkish_screen_shown()) {
+                int over = w - box;
+                saved_x1 = (int32_t)rt_arg(0);
+                wr32(g_mem, cpu.esp + 4, (uint32_t)(saved_x1 - over));
+                widened = 1;
+                x1 -= over;
+                box = x2 - x1 + 1;
+            }
             /* Test runs only (RECOMP_TEXT_CUT_LOG=1): a text wider than its box, which the text box cuts. */
             static int cut_log = -1;
             if (cut_log < 0) cut_log = getenv("RECOMP_TEXT_CUT_LOG") != NULL;
+            /* RECOMP_TEXT_BOX_LOG=1: every text box with its width and its box (a table of the slots for the writer of a text). */
+            static int box_log = -1;
+            if (box_log < 0) box_log = getenv("RECOMP_TEXT_BOX_LOG") != NULL;
+            if (box_log) {
+                char esc[600];     /* a byte of 0x80 and over as \xHH: the Turkish letters survive a log that is read as text */
+                size_t k = 0;
+                for (const unsigned char *c = (const unsigned char *)s; *c && k < sizeof esc - 5; c++)
+                    k += (size_t)(*c >= 0x80 ? snprintf(esc + k, 5, "\\x%02x", *c) : (esc[k] = (char)*c, 1));
+                esc[k] = 0;
+                fprintf(stderr, "recomp: text box width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), esc);
+            }
             if (cut_log && w > box)
-                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d: %s\n", w, box, font, x1, x2, s);
+                fprintf(stderr, "recomp: text cut width %d box %d font %d x %d..%d y %d..%d: %s\n", w, box, font, x1, x2,
+                        (int)rt_arg(1), (int)rt_arg(3), s);
             /* The game pads many texts with spaces, for example "  Edu sent off" on the match screen, so the
              * place leaves out the width of the spaces before and after the text: the width of the text after
              * its first spaces, and of its last spaces alone. Both are parts of the text, so the measures meet
@@ -173,6 +213,10 @@ RT_WRAP(005e6d80, text_box)
         }
     }
     o_005e6d80();
+    if (widened) {
+        wr32(g_mem, cpu.esp + 4, (uint32_t)saved_x1);
+    }
+    if ((trimmed && rd32(g_mem, at) == text) || (turkish && rd32(g_mem, at) == turkish)) wr32(g_mem, at, original);   /* a slot that the original reused stays */
 }
 
 /* The underline that the frame shows: on, x1..x2 at row y, in an RGB565 colour, for widget i. */

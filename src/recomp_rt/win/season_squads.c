@@ -803,11 +803,11 @@ RT_WRAP(008cf5e0, squad_eligibility)
  * go through the translating sprintf 0x66f4e0, cdecl (out, format, ...). */
 #define TEXT_ONE 0xa1743cu
 #define TEXT_MANY 0xa1773cu
-void o_0066f4e0(void);
 
 static const char *screen_text(uint32_t format, uint32_t staff);
 
-RT_WRAP(0066f4e0, squad_text)
+/* Called by the one wrap of 0x66f4e0 (turkish.c format_text) before the original runs. */
+void season_squads_format_text(void)
 {
     uint32_t format = rd32(g_mem, cpu.esp + 8u);
     if (picking || euro_screen) {
@@ -830,7 +830,6 @@ RT_WRAP(0066f4e0, squad_text)
         }
         wr32(g_mem, cpu.esp + 8u, *ours);
     }
-    o_0066f4e0();
 }
 
 /* A computer club's UEFA list: the players it picked keep their places as far as the home-grown limits allow, and

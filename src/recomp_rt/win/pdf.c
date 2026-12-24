@@ -1,5 +1,6 @@
 /* A small PDF writer for printouts (#33). See pdf.h. */
 #include "pdf.h"
+#include "turkish_text.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -142,7 +143,11 @@ char *pdf_build(const char *text, size_t len, int lines_per_page, size_t *out_le
     for (size_t s = 0; s < nsheets; s++) if (!putf(&b, "%zu 0 R ", 4 + 2 * s)) goto fail2;
     if (!putf(&b, "] /Count %zu >>\nendobj\n", nsheets)) goto fail2;
     BEGIN(3);
-    if (!put(&b, LIT("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj\n"))) goto fail2;
+    /* After Turkish the six Turkish letters have their own glyphs in the byte slots of the game (turkish_text.h);
+     * Courier holds them. */
+    const char *encoding = tr_session() ? "<< /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences "
+        "[129 /Gbreve 141 /gbreve 143 /Idotaccent /dotlessi 157 /Scedilla 164 /scedilla] >>" : "/WinAnsiEncoding";
+    if (!putf(&b, "<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding %s >>\nendobj\n", encoding)) goto fail2;
     for (size_t s = 0; s < nsheets; s++) {
         size_t pobj = 4 + 2 * s, sobj = pobj + 1;
         BEGIN(pobj);

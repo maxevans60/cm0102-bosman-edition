@@ -1,35 +1,34 @@
 {
   "schema": 1,
   "game": {
-    "version": "0.8.13",
-    "date": "2026-12-20",
-    "summary": "You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.",
+    "version": "0.8.15",
+    "date": "2026-12-24",
+    "summary": "Three faults of the Turkish language in 0.8.14 are fixed.",
     "changes": [
-      "You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game's list holds until you submit yours (issue 312).",
-      "The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.",
-      "Position fit (position_fit) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, hidden_attributes = column shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).",
-      "The option Real new players is now called Real regens. The settings.txt line stays real_new_players.",
-      "Scout Squad and Scout These showed an error box (scout_manager..cpp 1643) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324)."
+      "In a game that starts after 2001/02, Turkish players showed without their Turkish letters, for example Yilmaz for Y\u0131lmaz. They now show with them, in new games and in saved games.",
+      "A club in a competition called only Premier Division or First Division could show the name of an Irish or Northern Irish competition. Each competition now shows its own name.",
+      "The tactics Pick Player box and the notes of a loaded team showed some English words. They are now in Turkish.",
+      "Known faults, not yet fixed: after a long holiday a Turkish game can differ from an English game from the same save (0.8.14 said it plays the same matches), and a few Turkish names that the game stores, such as the friendly cup, show wrong letters when the save is loaded in English."
     ],
-    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13",
+    "release_page": "https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.15",
     "downloads": {
       "mac": {
-        "name": "CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM-01-02-Bosman-Edition-0.8.13-mac.dmg",
-        "sha256": "52561e8a6726a069a50a3540f01d6dc9421f9c8f8a91060739163828b66e0ec7",
-        "size": 521358028
+        "name": "CM-01-02-Bosman-Edition-0.8.15-mac.dmg",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM-01-02-Bosman-Edition-0.8.15-mac.dmg",
+        "sha256": "29218d59ee5b77e96af6d528ae2eb4393ea185216c06a6f15868f3d9f1e71014",
+        "size": 525754951
       },
       "windows": {
-        "name": "CM0102-Bosman-Edition-0.8.13-Setup.exe",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-Setup.exe",
-        "sha256": "7d1c9e4ec6ce79e8df53b6cb4562d26b88ac3c2a2512954a149e468b81c1d8a0",
-        "size": 446363957
+        "name": "CM0102-Bosman-Edition-0.8.15-Setup.exe",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM0102-Bosman-Edition-0.8.15-Setup.exe",
+        "sha256": "5d04f68931ac74fadac961397a35f350b71413b68f7543856748689124b6672b",
+        "size": 446964857
       },
       "linux": {
-        "name": "CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
-        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM0102-Bosman-Edition-0.8.13-x86_64.AppImage",
-        "sha256": "72071a007999b2585d445dac07c721e52c313ef203beb449b8881ef451cd7d31",
-        "size": 483957240
+        "name": "CM0102-Bosman-Edition-0.8.15-x86_64.AppImage",
+        "url": "https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.15/CM0102-Bosman-Edition-0.8.15-x86_64.AppImage",
+        "sha256": "82bc72f8dcce5c03071219a4cedc51a58be31f9e2b9feb4a787f157d8213b97f",
+        "size": 485509624
       }
     }
   }

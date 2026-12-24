@@ -170,6 +170,7 @@ int win_match_numbers_fix_on(void);
 int win_background_match_running(uint32_t *steps);
 uint32_t win_back_buffer(void);        /* flat address of the RGB565 back buffer, or 0 */
 void win_dump_screen(const char *path);
+struct SDL_Surface *win_screen_rgb(void);   /* the screen as a dump holds it, 24 bits, red first; NULL with no screen */
 extern uint32_t win_wndproc;
 
 /* Places on the screen of the game for the keys (keys.c). Each gives the place to click in *x, *y and

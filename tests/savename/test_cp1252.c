@@ -1,5 +1,5 @@
-/* Unit check of the club name of the save name suggestion (src/recomp_rt/win/cp1252.h): a name in code
- * page 1252 becomes UTF-8, so that the host can create the file. */
+/* Unit checks of src/recomp_rt/win/cp1252.h: the club name of the save name suggestion becomes UTF-8, so that
+ * the host can create the file, and the character codes of the default fonts. */
 #include "cp1252.h"
 
 #include <stdio.h>
@@ -45,6 +45,17 @@ int main(void)
         char src[4] = {'\xe2', 0, '\xbf', '\xbf'};
         cp1252_from_utf8(three, sizeof three, src);
         if (strcmp(three, "?")) { printf("FAIL utf8 cut before zero: result \"%s\"\n", three); failed = 1; }
+    }
+    /* The character codes of the default fonts: s, S, z, Z with caron and oe, OE. */
+    {
+        static const unsigned short codes[][2] = {
+            {0x9a, 0x0161}, {0x8a, 0x0160}, {0x9e, 0x017e}, {0x8e, 0x017d}, {0x9c, 0x0153}, {0x8c, 0x0152},
+            {0x80, 0x20ac}, {0x92, 0x2019}, {0x81, 0x81}, {0x9d, 0x9d}, {0x7f, 0x7f}, {0xa0, 0xa0}, {0x0161, 0x0161}};
+        for (size_t i = 0; i < sizeof codes / sizeof codes[0]; i++)
+            if (cp1252_glyph_code(codes[i][0]) != codes[i][1]) {
+                printf("FAIL glyph code 0x%x\n", codes[i][0]);
+                failed = 1;
+            }
     }
     check("Arsenal", 24, 49, "Arsenal");
     check("K\xf6ln", 24, 49, "K\xc3\xb6ln");                      /* o with diaeresis */
