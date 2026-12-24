@@ -669,15 +669,22 @@ if(NOT WIN32)
     # Bosman Editor G4: the format check of a format file. Every shipped rules row passes, planted rows are refused
     # with their fault codes, and the C checker and make_format_table.py agree on 50 planted bad rows.
     add_executable(season_format_check_test tests/seasons/test_season_format_check.c
-        src/recomp_rt/win/season_format_check.c src/recomp_rt/win/season_rules.c src/recomp_rt/win/season_nation.c
+        src/recomp_rt/win/season_format_check.c src/recomp_rt/win/season_format_db.c
+        src/recomp_rt/win/season_rules.c src/recomp_rt/win/season_nation.c
         src/recomp_rt/win/season_nation_table.c
         "${CMAKE_BINARY_DIR}/seasons/season_format_shapes.c" src/recomp_rt/host/posix.c)
     target_include_directories(season_format_check_test PRIVATE src/recomp_rt/win)
     add_test(NAME season_format_file_check COMMAND season_format_check_test "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv")
     set_tests_properties(season_format_file_check PROPERTIES FIXTURES_REQUIRED rules_table)
+    # G6-2: with the game's data, the version 3 rows of name and record run on a database with created records.
+    set(FORMAT_AGREE_DATA)
+    if(CM0102_EXE)
+        get_filename_component(FORMAT_AGREE_GAME_DIR "${CM0102_EXE}" DIRECTORY)
+        set(FORMAT_AGREE_DATA --data "${FORMAT_AGREE_GAME_DIR}/Data" --program $<TARGET_FILE:cm0102_recomp>)
+    endif()
     add_test(NAME season_format_agree COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/format_check_agree.py"
         $<TARGET_FILE:season_format_check_test> "${CMAKE_BINARY_DIR}/seasons/rules-test.tsv"
-        --out "${CMAKE_BINARY_DIR}/seasons/format-agree")
+        --out "${CMAKE_BINARY_DIR}/seasons/format-agree" ${FORMAT_AGREE_DATA})
     set_tests_properties(season_format_agree PROPERTIES FIXTURES_REQUIRED rules_table)
     add_test(NAME season_format_play_steps COMMAND python3 -I "${CMAKE_SOURCE_DIR}/tests/seasons/format_play_steps_check.py")
     # 0.7.4 slice 1: the format table reads every format row and item, and the format-row check passes a row played
