@@ -544,6 +544,11 @@ MATCH_RUNS = [
     ("staff-attributes-on", {"staff_attributes": "on"}),
     ("staff-attributes-off", {"staff_attributes": "off"}),
     ("sleep-off", {"_env": {"RECOMP_IDLE_SLEEP": "0"}}),
+    # A slow machine: each step of a background match sleeps 0.3 ms, so fewer steps run between the script's steps.
+    # The script gives input only when no background match plays (user32.c, bg_hold), so the save must equal
+    # normal's. With RECOMP_SCRIPT_BG_HOLD=0 as well it differed in match_stats_matches.tmp and transfer.dat, the
+    # parts of the load failures.
+    ("bg-slow", {"_env": {"RECOMP_TEST_BG_SLOW": "300"}}),
     ("training-off", {"_env": {"RECOMP_TRAINING_MULTI": "0"}}),
     ("version-mark-off", {"_env": {"RECOMP_VERSION_MARK": "off"}}),
     ("history-keep-all", {"_env": {"RECOMP_HISTORY_SEASONS": "0"}}),

@@ -166,6 +166,8 @@ void native_touch(uint32_t a, uint32_t n);   /* native_check.c: before a kernel 
 void native_file_undo_note(const char *path, int fd, int64_t at, uint32_t n);
 /* Item 155 (match_numbers.c): 1 unless RECOMP_ORIGINAL_FAULTS keeps the group match_numbers (original_faults.c). */
 int win_match_numbers_fix_on(void);
+/* match_numbers.c: 1 while a background match of the match day is in progress; *steps: background steps so far. */
+int win_background_match_running(uint32_t *steps);
 uint32_t win_back_buffer(void);        /* flat address of the RGB565 back buffer, or 0 */
 void win_dump_screen(const char *path);
 struct SDL_Surface *win_screen_rgb(void);   /* the screen as a dump holds it, 24 bits, red first; NULL with no screen */

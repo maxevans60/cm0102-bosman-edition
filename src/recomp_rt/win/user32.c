@@ -1141,6 +1141,55 @@ static void press_key(const char *name)
     handle_event(&e);
 }
 
+/* Script input waits for the background matches. Between clicks, and while a line of a watched
+ * match waits, the game plays the matches of the day that the human does not watch, one engine step per pass of
+ * the screen loop (match_numbers.c). The script times its steps in real milliseconds, so on a slow or busy machine
+ * fewer steps run before a click. Then the click (or the kick off) comes while a background match plays where it
+ * comes after the last match ends on a fast machine. The game then ends the rest of those matches later, in another
+ * order with the human match and the screens, and gives them other heap blocks and other match records: the match
+ * check under load saw other heap pointers in transfer.dat and other record slots in
+ * match_stats_matches.tmp, and RECOMP_TEST_BG_SLOW=300 gives the same parts every time. Item 155 gives the
+ * background matches their own random numbers, but not their own memory.
+ * So a step that gives input (all but up, rup, wait, shot, dump, report, resize and quit) waits while a background
+ * match is in progress. Every run then gives its input at the same state of the day, as a person who waits for the
+ * day's matches. The wait ends early, with a line, when no background step comes for BG_HOLD_STALL ms (a screen
+ * where the game does not step them); then the run is open to timing again. RECOMP_SCRIPT_BG_HOLD=0 turns the wait
+ * off. After a wait the later steps keep their spacing. */
+#define BG_HOLD_STALL 5000u
+
+static int bg_hold(const Step *s, uint64_t now)
+{
+    static int on = -1;
+    static int holding;
+    static uint32_t last_steps;
+    static uint64_t since, last_change;
+    if (on < 0) on = !(getenv("RECOMP_SCRIPT_BG_HOLD") && !strcmp(getenv("RECOMP_SCRIPT_BG_HOLD"), "0"));
+    if (!on) return 0;
+    const char *a = s->action;
+    if (!strcmp(a, "up") || !strcmp(a, "rup") || !strcmp(a, "shot") || !strcmp(a, "dump") || !strcmp(a, "report") ||
+        !strcmp(a, "resize") || !strcmp(a, "quit"))
+        return 0;
+    uint32_t steps;
+    int running = win_background_match_running(&steps);
+    if (!holding) {
+        if (!running) return 0;
+        holding = 1;
+        since = last_change = now;
+        last_steps = steps;
+        return 1;
+    }
+    if (steps != last_steps) { last_steps = steps; last_change = now; }
+    if (running && now - last_change < BG_HOLD_STALL) return 1;
+    if (running)
+        fprintf(stderr, "recomp: script: no background step for %u ms, the input goes on while a match plays\n",
+                BG_HOLD_STALL);
+    fprintf(stderr, "recomp: script: %s waited %llu ms for the background matches\n", a,
+            (unsigned long long)(now - since));
+    holding = 0;
+    part_start += now - since;              /* the later steps keep their spacing */
+    return 0;
+}
+
 static void run_script(void)
 {
     if (!script_loaded) load_script();
@@ -1160,6 +1209,7 @@ static void run_script(void)
             script_char.on && script_char.polls < 1 &&
             SDL_GetTicks64() - script_char.at < SCRIPT_CLICK_LONGEST)
             break;
+        if (bg_hold(s, now)) break;
         step_next++;
         fprintf(stderr, "recomp: script %llu %s %d %d %s\n", (unsigned long long)(part_start + s->at), s->action, s->a,
                 s->b, s->text);
