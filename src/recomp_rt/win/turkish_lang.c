@@ -320,17 +320,19 @@ void turkish_save_repair(void)
     if (n) fprintf(stderr, "cm0102_recomp: %zu Turkish texts of the save are English again.\n", n);
 }
 
-/* The day function 0x697c40 reads a local at [esp+0x2b] on paths that did not set it (0x6984ad; it is set at
- * 0x697f25 only). The byte is what an earlier call left on the stack. A Turkish game leaves other bytes than an English
- * game (longer texts, the lookup path), so the two games play other days (found with tests/turkish/lang_diverge.py,
- * 0.8.16). RECOMP_TEST_CLEAR_STACK=1 clears the stack under the frame in every language: with it, and with
- * RECOMP_TURKISH_NATION=0, a new game plays equal in English and Turkish for 25 days (14520 checks). It is a test
- * switch, off by default, because it changes how an English game plays (Q152). */
+/* The day function 0x697c40 (frame 0x2c0 bytes, sub esp at 0x697c5b) reads the byte [esp+0x2b] at 0x6984ad ("movsx eax,
+ * byte ptr [esp+0x2b]"). Only the path through 0x697f22 and 0x697f25 ("mov byte ptr [esp+0x2b], bl") sets it. On any
+ * other path the read gets what an earlier call left on the stack, and that decides whether the game calls the random
+ * function with 2000 at 0x6984c9. A Turkish game leaves other bytes than an English game (longer texts, the lookup
+ * path), so the two languages played other days (found with tests/turkish/lang_diverge.py, 0.8.16).
+ * Since 0.8.16 the stack under the frame is cleared before every call, in every language: the byte is 0 on the paths
+ * that set nothing. New games, and possibly loaded saves, can play differently from 0.8.15. RECOMP_CLEAR_DAY_STACK=0
+ * keeps the old behaviour (the same-save check against a build before 0.8.16 needs it). */
 void o_00697c40(void);
 RT_WRAP(00697c40, day_stack)
 {
     static int on = -1;
-    if (on < 0) { const char *e = getenv("RECOMP_TEST_CLEAR_STACK"); on = e && !strcmp(e, "1"); }
+    if (on < 0) { const char *e = getenv("RECOMP_CLEAR_DAY_STACK"); on = !(e && !strcmp(e, "0")); }
     if (on && cpu.esp > 0x400) memset(g_mem + cpu.esp - 0x300, 0, 0x2fc);
     o_00697c40();
 }
