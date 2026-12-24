@@ -121,6 +121,20 @@ def main(argv):
                                 for p in ("winner", "runner_up", "third")],
                  [("Matthews", 47), (None, 44), ("Kopa", 33)])
 
+    # club_names_1 (slice GE3, docs/research/2026-12-23-club-finances.md). Arsenal > Finances & Info: Status
+    # Professional. The rest are the 3.9.68 values that the research's new game carries over: the starting balance
+    # from cash, the attendances in the save's club.dat, Man Utd the one PLC of the Premier Division clubs below.
+    club = {r["name"]: r for r in read("club.dat", "club")}
+    arsenal, united = club["Arsenal"], club["Manchester United"]
+    want("Arsenal status", {1: "Professional", 2: "Semi-Professional", 3: "Amateur"}.get(arsenal["professional_status"]),
+         "Professional")
+    want("Arsenal money and crowds", [arsenal[k] for k in ("cash", "average_attendance", "minimum_attendance",
+                                                           "maximum_attendance", "plc")],
+         [15000000, 48050, 22000, 70000, 0])
+    want("Man Utd PLC and crowd", (united["plc"] != 0, united["average_attendance"]), (True, 67674))
+    want("owns_stadium in the data", sorted({r["owns_stadium"] for r in club.values()}), [0])
+    want("training facilities", sorted({r["training_facilities"] for r in club.values()}) == list(range(21)), True)
+
     for p in problems:
         print(f"FAIL  {p}")
     if problems:
