@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.8.14</title>
+      <title>CM 01/02 Bosman Edition 0.8.16</title>
       <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.8.14</sparkle:version>
-      <sparkle:shortVersionString>0.8.14</sparkle:shortVersionString>
+      <sparkle:version>0.8.16</sparkle:version>
+      <sparkle:shortVersionString>0.8.16</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14</link>
-      <description><![CDATA[<p>Turkish is a language of the game, and two faults are fixed.</p><ul><li>Turkish (Türkçe) is in the language list of Game Settings. The menus, the news, the match commentary and the help lines of Bosman Edition Options are in Turkish. A text with no Turkish version shows in English (issue 317).</li><li>No native Turkish speaker has read the text yet. An LLM helped with the mass translation, so some lines will be wrong. Please report them with the key below.</li><li>Report a bad line: in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves report.txt and screen.png in the folder reports in the user folder, then opens the report form on GitHub and that folder. Drag the two files into the form. The form is public, and the picture can show your manager name. When the screen shows a folder path, the report leaves out that text and the picture.</li><li>Turkish players, clubs and stadiums show with their Turkish spelling, and names in a sentence take their Turkish suffix, for example Galatasaray&#x27;ın and Beşiktaş&#x27;a. This changes the screen only. Records and saves keep the stored names, so a save loads in Turkish or in English.</li><li>A Turkish game plays the same matches as an English game with the same choices.</li><li>You can type Ğ ğ İ ı Ş ş in manager names and save names. In a Turkish game, lists sort names in Turkish alphabet order.</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM-01-02-Bosman-Edition-0.8.14-mac.dmg" length="525749374" type="application/octet-stream" sparkle:edSignature="z1tPA9xSvPe1riKrdo3aH0IGw8HMVsjfMmNHCJLHO7q+QgTIBaz36Rr6AX5j3n8IKPH9CljobZgGuWBZrfWgDw=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.16</link>
+      <description><![CDATA[<p>Fixes for the Turkish language and for a fault of the original game that made two games differ.</p><ul><li>Turkish names that the game stores, such as the friendly cup, are saved in English and shown in Turkish. A save from 0.8.14 is repaired when you load it, except some one-word names, which stay Turkish in an English game.</li><li>The game read a leftover value in memory when it played a day, so the same start could go two ways. The value is now cleared. A new game, and possibly a saved game, can play differently from 0.8.15.</li><li>A new Turkish game still differs from a new English game, because Turkey is the default nation in Turkish.</li><li>The attribute Flair is now &quot;Özel Yetenek&quot;.</li><li>Turkish text fixes for nationality words, competition names, the Olympic Games and word endings on nation names.</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.16">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.16/CM-01-02-Bosman-Edition-0.8.16-mac.dmg" length="525724967" type="application/octet-stream" sparkle:edSignature="+qlDNt5QGInULUZ7M3e/baXtQqO3G6/MdLdpTdTgkNCywt8WrK5P1aBVvAxQyve4N/b1qGBmnEqe4c29uHuvBg=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: GidaGazFEKNdasAErc2wFj5Ah7JY3T4FBnmrq6I2Wna2y66hvJ/gN69uX4ILikUkEXeKywdm5VC5D8tfIOmQAQ==
-length: 2530
+edSignature: gfRxVV1yjJzKjiTAdATl0zr7unTXaFfw3aqxDdT9hAJGzV3JU8wVA+55plSVoy+2gmhY3wFgdnP6oIwh0HgKDQ==
+length: 1985
 -->
