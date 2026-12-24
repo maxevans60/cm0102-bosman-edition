@@ -187,14 +187,18 @@ static const struct TurkishEra *era_of(const struct TurkishScreenTable *t, const
     const char *file = NULL;
     int file_asked = 0, held = 0;
     const struct TurkishEra *only = NULL;
+    const struct TurkishEra *any = NULL;                /* the row for every competition (a neutral text of a shared name) */
     for (size_t i = lo; i < t->era_count && !strcmp(t->eras[i].english, in); i++) {
         const struct TurkishEra *e = &t->eras[i];
         if (season < e->first || season > e->last) continue;
-        if (!e->file || !*e->file) return e;
+        if (!e->file || !*e->file) { if (!any) any = e; continue; }
         if (!file_asked) { file = file_source && context_addr ? file_source(context_addr) : NULL; file_asked = 1; }
         if (file && !strcmp(file, e->file)) return e;
         if (loaded_source && loaded_source(e->file)) { held++; only = e; }
     }
+    /* A name that two nations share ("Premier Division") has a row for each file and a neutral row without file: a
+     * competition whose file is not known gets the neutral one, never the text of another nation. */
+    if (any) return any;
     return !file && held == 1 ? only : NULL;
 }
 

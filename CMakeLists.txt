@@ -1368,6 +1368,8 @@ if(EXISTS "${CM0102_EXE}")
         target_include_directories(turkish_name_years_test PRIVATE src/recomp_rt/win)
         add_dependencies(turkish_name_years_test turkish_tables turkish_people_tables)
         add_test(NAME turkish_name_years COMMAND turkish_name_years_test)
+        add_test(NAME turkish_comp_eras COMMAND "${RECOMP_PYTHON}" -I "${CMAKE_SOURCE_DIR}/tests/turkish/check_comp_eras.py"
+            "${CMAKE_SOURCE_DIR}/data/turkish/comp_eras.tsv" "${CMAKE_BINARY_DIR}/seasons/names.tsv")
         # No Turkish text goes through two lookups (screen table, places, nations).
         add_custom_target(turkish_tables DEPENDS "${CMAKE_BINARY_DIR}/turkish/turkish_data.c")
         add_executable(turkish_nations_test tests/turkish/test_turkish_nations.c

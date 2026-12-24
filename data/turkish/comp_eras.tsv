@@ -1,4 +1,5 @@
 # English text of a competition, first and last game season, Turkish, game file key (empty: every competition). Made by tools/turkish/make_eras.py.
+# Hand edit (name fix of 0.8.15): a bare name that several nations use (First Division, Premier Division, Charity Shield, Premier League) has a row per game file and a neutral row without file; a competition of unknown file gets the neutral one.
 1. Lig	2001	2001	Süper Lig	
 1. divisjon	2001	2003	Norveç 1. Ligi	
 1. divisjon	2013	2013	Norveç 1. Ligi	
@@ -61,8 +62,9 @@ Campeonato de Portugal	2015	2020	Campeonato de Portugal
 Challenger Pro League	2022	2027	Challenger Pro League	
 Championnat National	2001	2025	National	
 Championship	2004	2015	Championship	
-Charity Shield	2001	2013	Kuzey İrlanda Charity Shield	
-Charity Shield	2018	2021	Kuzey İrlanda Charity Shield	
+Charity Shield	2001	2027	Charity Shield	
+Charity Shield	2001	2013	Kuzey İrlanda Charity Shield	nir_charity
+Charity Shield	2018	2021	Kuzey İrlanda Charity Shield	nir_charity
 Club World Championship	2001	2005	Kulüpler Dünya Şampiyonası	
 Conference National	2004	2006	Conference National	
 Conference Premier	2007	2014	Conference Premier	
@@ -131,7 +133,10 @@ FIFA World Cup qualification (CONMEBOL)	2001	2027	Dünya Kupası Güney Amerika 
 FIFA World Cup qualification (OFC)	2001	2027	Dünya Kupası Okyanusya Elemeleri	
 FIFA World Cup qualification (UEFA)	2001	2027	Dünya Kupası Avrupa Elemeleri	
 First Amateur Division	2016	2019	Belçika 1. Amatör Ligi	
-First Division	2001	2027	İrlanda 1. Ligi	
+First Division	2001	2027	Birinci Lig	
+First Division	2001	2003	İngiltere 1. Ligi	eng_first
+First Division	2001	2027	İrlanda 1. Ligi	ire_first
+First Division	2001	2002	Kuzey İrlanda 1. Ligi	nir_first
 Football Conference	2001	2003	Football Conference	
 Football League Championship	2004	2015	Championship	
 Football League Cup	2001	2015	İngiltere Lig Kupası	
@@ -239,8 +244,11 @@ Polish Cup	2001	2027	Polonya Kupası
 Polish League Cup	2002	2005	none	
 Polish League Cup	2009	2027	none	
 Polish Super Cup	2001	2027	Polonya Süper Kupası	
-Premier Division	2001	2027	İrlanda Premier Ligi	
-Premier League	2002	2006	Rusya Premier Ligi	
+Premier Division	2001	2027	Premier Lig	
+Premier Division	2001	2027	İrlanda Premier Ligi	ire_prm
+Premier Division	2001	2002	Kuzey İrlanda Premier Ligi	nir_prm
+Premier League	2002	2006	Premier Lig	
+Premier League	2002	2006	Rusya Premier Ligi	rus_prm
 Premier League	2007	2017	Premier Lig	eng_prm
 Premier League	2007	2017	Rusya Premier Ligi	rus_prm
 Premier League	2018	2027	Premier Lig	

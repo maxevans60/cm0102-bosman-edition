@@ -247,6 +247,29 @@ static void screen(void)
             failures++;
         }
     }
+    /* A name that two nations share has a row per file and a neutral row: a competition whose file is not known gets the
+     * neutral text, even when exactly one of the files is held, never the text of another nation. */
+    {
+        static const struct TurkishEra shared[] = {
+            {"Premier Division", 2001, 2027, "Irish", "eng_prm"}, {"Premier Division", 2001, 2002, "Northern", "rus_prm"},
+            {"Premier Division", 2001, 2027, "Neutral", 0}};
+        const struct TurkishScreenTable t2 = {0, 0, 0, 0, shared, 3};
+        static const struct { unsigned addr; int season; int eng, rus; const char *want; } rows2[] = {
+            {100, 2001, 0, 0, "Irish"}, {200, 2001, 0, 0, "Northern"}, {200, 2003, 0, 0, "Neutral"}, {0, 2001, 0, 0, "Neutral"},
+            {300, 2010, 0, 0, "Neutral"}, {500, 2001, 1, 0, "Neutral"}, {500, 2001, 0, 1, "Neutral"}, {0, 2030, 0, 0, 0}};
+        tr_screen_loaded_source(era_loaded);
+        for (size_t i = 0; i < sizeof rows2 / sizeof *rows2; i++) {
+            era_now = rows2[i].season;
+            eng_loaded = rows2[i].eng, rus_loaded = rows2[i].rus;
+            tr_screen_context(rows2[i].addr);
+            int got = tr_screen_text(&t2, "Premier Division", out, sizeof out, 0);
+            if (got != (rows2[i].want != 0) || (got && strcmp(out, rows2[i].want))) {
+                printf("FAIL shared name row %zu (file of address %u, season %d)\n", i, rows2[i].addr, era_now);
+                failures++;
+            }
+        }
+        eng_loaded = rus_loaded = 0;
+    }
     /* A copy of the name in no record (a menu entry): the only file of the text that the game holds. */
     tr_screen_context(500);
     static const struct { int eng_loaded, rus_loaded; const char *want; } held_rows[] = {
