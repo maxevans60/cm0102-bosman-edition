@@ -2,6 +2,7 @@
  * tools/seasons/make_format_table.py check_file, the reference that tests/seasons/format_check_agree.py compares this
  * code with; a change to one is a change to both. */
 #include "season_format_check.h"
+#include "season_format_db.h"
 #include "season_rules.h"
 #include "season_nation.h"
 
@@ -398,14 +399,190 @@ static void check_file_of_row(Out *o, const SeasonRule *r, int line, const char 
         fault(o, line, r->id, "split", "%d club%s, but the split of %s holds %d", clubs, plural, file, tf->split);
 }
 
-int season_format_check_applied(SeasonFormatFault fn, void *ctx)
+/* ---- created competitions (version 3, G6-2) ---- */
+
+/* 1 when comp_file is one key user_ and 1 to SEASON_USER_KEY_MAX lower-case letters, digits or _. */
+static int user_key_ok(const char *comp_file)
+{
+    size_t n = strlen(SEASON_USER_PREFIX), len = strlen(comp_file);
+    if (strncmp(comp_file, SEASON_USER_PREFIX, n) || len <= n || len > n + SEASON_USER_KEY_MAX) return 0;
+    for (const char *p = comp_file + n; *p; p++)
+        if (!((*p >= 'a' && *p <= 'z') || (*p >= '0' && *p <= '9') || *p == '_')) return 0;
+    return 1;
+}
+
+typedef struct {
+    const SeasonRule *r;
+    int line;
+    int ok;              /* a good key */
+    int to;              /* the last season of the row: the season before the next row of its key, else the last */
+    int first;           /* the first row of its key (an index of this list) */
+    int place;           /* its key's record in the database (G6-2 record check), -1 for none */
+} UserRow;
+
+static int is_league(const SeasonRule *r) { return r->tier >= 0; }
+
+static int same_text(const char *a, const char *b) { return !strcmp(a ? a : "", b ? b : ""); }
+
+/* The checks of the rows of created competitions that count (codes user, size, cap; with a database also name and
+ * record). make_format_table.py check_user is the reference. */
+static void check_user(Out *o, const SeasonFormatDb *db)
+{
+    int n = season_rules_formats_file_rows(), m = 0;
+    UserRow *u = calloc((size_t)n + 1, sizeof *u);
+    if (!u) {
+        fault(o, 0, "-", "file", "no memory");
+        return;
+    }
+    for (int i = 0; i < n; i++) {
+        int line, counts;
+        const SeasonRule *r = season_rules_formats_file_row(i, &line, &counts);
+        if (!r || !counts || !season_rules_user_file(r->comp_file)) continue;
+        u[m].r = r;
+        u[m].line = line;
+        u[m].ok = user_key_ok(r->comp_file);
+        u[m].place = -1;
+        m++;
+    }
+    for (int k = 0; k < m; k++) {
+        u[k].to = SEASON_RULE_LAST;
+        u[k].first = k;
+        for (int j = 0; j < m; j++) {
+            if (!u[j].ok || !u[k].ok || strcmp(u[j].r->comp_file, u[k].r->comp_file)) continue;
+            if (u[j].r->season > u[k].r->season && u[j].r->season - 1 < u[k].to) u[k].to = u[j].r->season - 1;
+            if (j < u[k].first) u[k].first = j;
+        }
+    }
+    int keys = 0;
+    for (int k = 0; k < m; k++) {
+        const SeasonRule *r = u[k].r;
+        int line = u[k].line;
+        if (!u[k].ok) {
+            fault(o, line, r->id, "user", "comp_file %s: a created competition is named by one key, user_ and 1 to %d "
+                  "lower-case letters, digits or _", r->comp_file, SEASON_USER_KEY_MAX);
+            continue;
+        }
+        const UserRow *f = &u[u[k].first];
+        if (u[k].first == k && ++keys > SEASON_USER_MAX) {
+            fault(o, line, r->id, "user", "%s: a file holds at most %d created competitions", r->comp_file,
+                  SEASON_USER_MAX);
+            continue;
+        }
+        if (season_rules_nation_top_tier(r->nation, SEASON_RULE_FIRST, SEASON_RULE_LAST) < 0)
+            fault(o, line, r->id, "user", "the rules table holds no nation rules and league of the nation %s", r->nation);
+        else if (is_league(r)) {
+            int top = season_rules_nation_top_tier(r->nation, r->season, u[k].to);
+            if (r->tier <= top)
+                fault(o, line, r->id, "user", "tier %d: a created league plays below every league of %s, which plays "
+                      "a league at tier %d in a season of this row", r->tier, r->nation, top);
+        }
+        if (!is_league(r) && r->tier != SEASON_TIER_CUP)
+            fault(o, line, r->id, "user", "tier %s: a created competition is a cup (tier cup) or a league (a number)",
+                  r->tier_code);
+        else if (f != &u[k] && is_league(f->r) != is_league(r) &&
+                 (is_league(f->r) || f->r->tier == SEASON_TIER_CUP))
+            fault(o, line, r->id, "user", "%s is a %s in its first row: a created competition stays a cup or a league",
+                  r->comp_file, is_league(f->r) ? "league" : "cup");
+        for (int j = 0; j < k; j++)
+            if (u[j].ok && u[j].r->season == r->season && !strcmp(u[j].r->comp_file, r->comp_file)) {
+                fault(o, line, r->id, "user", "%s has two rows in %d", r->comp_file, r->season);
+                break;
+            }
+        if (!*r->record)
+            fault(o, line, r->id, "user", "a created competition names its record in the database (column record)");
+        else if (f != &u[k] && !same_text(f->r->record, r->record))
+            fault(o, line, r->id, "user", "record %s, but the first row of %s names %s: every row of a created "
+                  "competition names one record", r->record, r->comp_file, f->r->record);
+        if (is_league(r)) {
+            int plain = (r->up == 0 || r->up == SEASON_RULE_NA) && (r->down == 0 || r->down == SEASON_RULE_NA) &&
+                        (!strcmp(r->playoffs, "na") || !strcmp(r->playoffs, "none")) &&
+                        (!strcmp(r->split, "na") || !strcmp(r->split, "none"));
+            if (!plain)
+                fault(o, line, r->id, "user", "a created league has no promotion, relegation, play-off or split: up and "
+                      "down 0 or na, playoffs and split na or none");
+            if (r->clubs >= 0 && r->clubs < 2)
+                fault(o, line, r->id, "size", "%d club%s: a league needs 2 or more", r->clubs, r->clubs == 1 ? "" : "s");
+            else if (r->clubs > SEASON_USER_LEAGUE_CAP)
+                fault(o, line, r->id, "cap", "%d clubs, more than the %d that a created league holds", r->clubs,
+                      SEASON_USER_LEAGUE_CAP);
+            else if (r->clubs < 0 && r->clubs != SEASON_RULE_NOT_HELD)
+                fault(o, line, r->id, "user", "clubs %s: a created league gives its clubs as a number, or not_held",
+                      r->clubs == SEASON_RULE_NA ? "na" : r->clubs == SEASON_RULE_UNKNOWN ? "unknown" : "a code");
+            for (int j = 0; j < k; j++) {
+                const SeasonRule *q = u[j].r;
+                if (!u[j].ok || !strcmp(q->comp_file, r->comp_file) || !is_league(q) || q->tier != r->tier ||
+                    strcmp(q->nation, r->nation) || q->season > u[k].to || r->season > u[j].to)
+                    continue;
+                fault(o, line, r->id, "user", "tier %d: the created league %s of %s plays at that tier in a season of "
+                      "this row", r->tier, q->comp_file, r->nation);
+                break;
+            }
+        }
+        if (!db) continue;
+        /* The checks that need the database: once for each key, at its first row that counts, and the clubs of each
+         * league row. */
+        char rec[SEASON_FORMAT_DB_NAME], nat[SEASON_FORMAT_DB_NAME];
+        int rec_ok = *r->record && season_format_cp1252(r->record, rec, sizeof rec);
+        if (u[k].first == k) {
+            if (rec_ok && season_format_db_refused(db, rec))
+                fault(o, line, r->id, "name", "record %s: the game finds a competition of its own by that name",
+                      r->record);
+            int nation = season_format_cp1252(r->nation, nat, sizeof nat) ? season_format_db_nation(db, nat) : -1;
+            int found = 0, place = -1;
+            for (int i = 0; rec_ok && nation >= 0 && i < db->nrecords; i++)
+                if (db->records[i].nation == nation && !strcmp(db->records[i].name, rec)) {
+                    found++;
+                    if (place < 0) place = db->records[i].place;
+                }
+            if (*r->record && !found)
+                fault(o, line, r->id, "record", "the database holds no competition record %s of %s", r->record,
+                      r->nation);
+            else if (found > 1)
+                fault(o, line, r->id, "record", "the database holds %d competition records %s of %s", found, r->record,
+                      r->nation);
+            else if (found) {
+                u[k].place = place;
+                for (int j = 0; j < k; j++)
+                    if (u[j].first == j && u[j].place == place) {
+                        fault(o, line, r->id, "record", "record %s of %s is the record of %s too", r->record, r->nation,
+                              u[j].r->comp_file);
+                        u[k].place = -1;
+                        break;
+                    }
+            }
+            if (u[k].place >= 0 && is_league(r)) {
+                int total = db->club_comps + db->nrecords;
+                for (int c = 0; c < db->nclubs; c++)
+                    if (db->club_division[c] == u[k].place && db->club_tag[c] >= 0 && db->club_tag[c] < total &&
+                        db->club_tag[c] != u[k].place) {
+                        fault(o, line, r->id, "record", "the club %s of %s is also in the division of record %d (club "
+                              "+0x60): a created league takes clubs of no other division", db->club_names[c],
+                              r->record, db->club_tag[c]);
+                        break;
+                    }
+            }
+        } else {
+            u[k].place = f->place;
+        }
+        if (u[k].place >= 0 && is_league(r) && is_league(f->r) && r->clubs >= 0) {
+            int have = 0;
+            for (int c = 0; c < db->nclubs; c++) have += db->club_division[c] == u[k].place;
+            if (have < r->clubs)
+                fault(o, line, r->id, "record", "%d clubs, but the database holds %d club%s of record %s", r->clubs,
+                      have, have == 1 ? "" : "s", r->record);
+        }
+    }
+    free(u);
+}
+
+int season_format_check_applied(const SeasonFormatDb *db, SeasonFormatFault fn, void *ctx)
 {
     Out o = {fn, ctx, 0};
     int n = season_rules_formats_file_rows();
     for (int i = 0; i < n; i++) {
         int line, counts;
         const SeasonRule *r = season_rules_formats_file_row(i, &line, &counts);
-        if (!r || !counts || !strcmp(r->comp_file, "new")) continue;
+        if (!r || !counts || !strcmp(r->comp_file, "new") || season_rules_user_file(r->comp_file)) continue;
         /* A nation row (version 2, G5): the reader checked its values; the game holds foreign player rules for the
          * nations of season_nation_table.c only (the rules objects of TRANSFER_MANAGER, season_kind_nation.c). */
         if (!strcmp(r->comp_file, "na")) {
@@ -450,10 +627,12 @@ int season_format_check_applied(SeasonFormatFault fn, void *ctx)
             p = e + 1;
         }
     }
+    check_user(&o, db);
     return o.n;
 }
 
-int season_format_check(const char *text, size_t len, int year, SeasonFormatFault fn, void *ctx)
+int season_format_check(const char *text, size_t len, int year, const SeasonFormatDb *db, SeasonFormatFault fn,
+                        void *ctx)
 {
     char why[300];
     if (season_rules_formats_apply(text, len, year, 1, why, sizeof why) < 0) {
@@ -468,7 +647,7 @@ int season_format_check(const char *text, size_t len, int year, SeasonFormatFaul
         fault(&o, line, "-", "file", "%s", reason);
         return 1;
     }
-    int n = season_format_check_applied(fn, ctx);
+    int n = season_format_check_applied(db, fn, ctx);
     season_rules_formats_clear();
     return n;
 }
@@ -481,10 +660,10 @@ static void report_line(void *ctx, int line, const char *id, const char *code, c
     fputc('\n', out);
 }
 
-int season_format_report(FILE *out, const char *text, size_t len, int year)
+int season_format_report(FILE *out, const char *text, size_t len, int year, const SeasonFormatDb *db)
 {
     fprintf(out, "#bosman-format-check\t1\n");
-    int n = season_format_check(text, len, year, report_line, out);
+    int n = season_format_check(text, len, year, db, report_line, out);
     fprintf(out, "result\t%s\t%d\n", n ? "refused" : "pass", n);
     fflush(out);
     return n;

@@ -507,6 +507,268 @@ static const db_field_t selected_lists_fields[] = {
     PART(0x00, 16, DB_TYPE_U8, "selected_list"),            /* 0x7f7f71, 0x7f81c5 */
 };
 
+/*
+ * Editor slice GE4: injury.dat, discipline.dat and transfer.dat. Their
+ * counts are not all stored in the part (make_schema.c, walked_parts), so
+ * these records are read by the walk of each part. docs/research/
+ * 2026-12-23-injuries-bans-transfers.md cites each field.
+ */
+
+/* injury.dat (Injury::load 0x62ab00, save 0x62b2d0): one fitness record per
+   staff row (reset_player 0x62bfa0 writes each field). */
+static const db_field_t fitness_fields[] = {
+    PART(0x00, 8, DB_TYPE_DATE, "last_update"),             /* 0x62c035, 0x62c680 */
+    PART(0x08, 2, DB_TYPE_S16, "fitness"),                  /* 0x62c045, 0 to 10000 */
+    PART(0x0a, 2, DB_TYPE_S16, "match_condition"),          /* 0x62c049, 0x62bd10 */
+    PART(0x0c, 2, DB_TYPE_S16, "fatigue"),                  /* 0x62c04d, 0x62bd10 */
+    PART(0x0e, 4, DB_TYPE_S32, "current_injury"),           /* 0x62c053, 0x62e700, 0x62ed70 */
+    PART(0x12, 1, DB_TYPE_S8, "recurring_injury_type"),     /* 0x62c056, 0x62ed30 */
+    PART(0x13, 1, DB_TYPE_S8, "recurring_injury_level"),    /* 0x62ece0, 0x62e500 */
+    PART(0x14, 4, DB_TYPE_S32, "history_head"),             /* 0x62c059, 0x62e700 */
+    PART(0x18, 4, DB_TYPE_S32, "history_tail"),             /* 0x62c05c */
+    PART(0x1c, 1, DB_TYPE_U8, "light_training_news_sent"),  /* 0x62d250, 0x62e010 */
+    PART(0x1d, 1, DB_TYPE_S8, "last_injury_type"),          /* 0x62c05f, 0x62d250 */
+    PART(0x1e, 1, DB_TYPE_S8, "training_load"),             /* 0x62cf70, 0x62c660 */
+};
+
+/* An injury (Injury::add_injury 0x62d250). type -1: a free slot
+   (end_player_injury 0x62e700). No staff field: fitness.current_injury
+   names the entry. */
+static const db_field_t injury_fields[] = {
+    PART(0x00, 1, DB_TYPE_S8, "type"),                      /* 0x62d250, 0x62e700, 0x631550 */
+    PART(0x01, 0x1f, DB_TYPE_U8, "match"),                  /* 0x7e4750 from 0x62d8a5 */
+    PART(0x20, 8, DB_TYPE_DATE, "start_date"),              /* 0x62d8bf */
+    PART(0x28, 2, DB_TYPE_S16, "days_to_fitness"),          /* 0x62c680, 0x62c400 */
+    PART(0x2a, 2, DB_TYPE_S16, "days_to_training"),         /* 0x62c400 */
+    PART(0x2c, 2, DB_TYPE_S16, "countdown_fitness"),        /* 0x62b7b0 */
+    PART(0x2e, 2, DB_TYPE_S16, "countdown_training"),       /* 0x62b7b0 */
+};
+
+static const db_field_t injury_news_fields[] = {           /* 0x62e010 */
+    PART(0x00, 8, DB_TYPE_DATE, "light_training_date"),
+    PART(0x08, 8, DB_TYPE_DATE, "full_training_date"),      /* 0x632040 */
+    PART_LINKS(0x10, 1, "staff", DB_STAFF),
+    PART(0x14, 1, DB_TYPE_S8, "force"),
+    PART(0x15, 1, DB_TYPE_S8, "injury_type"),
+};
+
+static const db_field_t illness_outbreak_fields[] = {      /* add_illness_outbreak 0x62e820 */
+    PART(0x00, 8, DB_TYPE_DATE, "date"),
+    PART(0x08, 1, DB_TYPE_S8, "illness"),
+    PART_LINKS(0x09, 1, "club", DB_CLUB),
+    PART(0x0d, 4, DB_TYPE_S32, "fixture"),
+};
+
+static const db_field_t match_injury_fields[] = {          /* record_match_injury 0x62be00 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 1, DB_TYPE_S8, "category"),
+    PART(0x05, 1, DB_TYPE_S8, "severity"),
+};
+
+/* discipline.dat (Discipline::load 0x555860, save 0x555dd0): one record
+   per staff row. A slot per kind of ruling body: the body id (0xff none)
+   and the entry in that body (set_slot 0x55cb20). */
+static const db_field_t discipline_player_fields[] = {
+    PART(0x00, 1, DB_TYPE_U8, "league_body"),
+    PART(0x01, 4, DB_TYPE_S32, "league_entry"),
+    PART(0x05, 1, DB_TYPE_U8, "cup_body"),
+    PART(0x06, 4, DB_TYPE_S32, "cup_entry"),
+    PART(0x0a, 1, DB_TYPE_U8, "continental_body"),
+    PART(0x0b, 4, DB_TYPE_S32, "continental_entry"),
+    PART(0x0f, 1, DB_TYPE_U8, "international_body"),
+    PART(0x10, 4, DB_TYPE_S32, "international_entry"),
+    PART(0x14, 4, DB_TYPE_S32, "history_head"),             /* 0x556f56 */
+    PART(0x18, 4, DB_TYPE_S32, "history_tail"),
+    PART(0x1c, 1, DB_TYPE_S8, "held_count"),                /* 0x5563f0, 0x5567d0 */
+};
+
+/* A player's entry in one ruling body (RulingBody::load 0x7e78a0). */
+static const db_field_t ruling_body_entry_fields[] = {
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),                 /* 0x7e82e0, -1 a hole */
+    PART(0x04, 1, DB_TYPE_U8, "yellow_cards"),              /* 0x7dd010 */
+    PART(0x05, 1, DB_TYPE_U8, "red_cards"),                 /* 0x7dd010 */
+    PART(0x06, 2, DB_TYPE_S16, "ban"),                      /* 0x7e8510, 0x7e8590 */
+    PART(0x08, 2, DB_TYPE_S16, "points"),                   /* 0x7e7fb7 */
+    PART(0x0a, 3, DB_TYPE_U8, "unknown_a"),
+    PART(0x0d, 1, DB_TYPE_U8, "flags"),                     /* 0x7e7fb1 */
+};
+
+/* A ban dated to start later (RulingBody::daily_update 0x7e7d50). */
+static const db_field_t pending_ban_fields[] = {
+    PART(0x00, 0x14, DB_TYPE_U8, "ban"),                    /* a ban record */
+    PART(0x14, 8, DB_TYPE_DATE, "start_date"),
+    PART_LINKS(0x1c, 1, "staff", DB_STAFF),
+    PART(0x20, 0x4f, DB_TYPE_U8, "fixture"),                /* 0x7e78a0 rebuilds pointers */
+    PART(0x6f, 1, DB_TYPE_U8, "flag"),
+};
+
+/* A ban (add_ban 0x556940, release_ban 0x556d00). matches -1 and days -1:
+   a free slot. bodies: the body id per kind, 0xff none. */
+static const db_field_t ban_fields[] = {
+    PART(0x00, 1, DB_TYPE_S8, "matches"),                   /* 0x556f30, 0x556e75 */
+    PART(0x01, 1, DB_TYPE_U8, "served"),                    /* 0x556f2d */
+    PART(0x02, 2, DB_TYPE_S16, "days"),                     /* 0x556f91, 0x556e78 */
+    PART(0x04, 8, DB_TYPE_DATE, "start_date"),              /* 0x556efe */
+    PART(0x0c, 4, DB_TYPE_U8, "bodies"),                    /* 0x556940 */
+    PART(0x10, 1, DB_TYPE_U8, "reason"),                    /* get_reason_text 0x55d0a0 */
+    PART(0x11, 2, DB_TYPE_S16, "reason_count"),             /* 0x55d0a0 */
+    PART(0x13, 1, DB_TYPE_U8, "flags"),                     /* 0x556c70 */
+};
+
+static const db_field_t nation_ban_fields[] = {            /* 0x556d00, sorted by 0x55e5f0 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART_LINKS(0x04, 1, "nation", DB_NATION),
+};
+
+static const db_field_t held_ban_fields[] = {              /* 0x5563f0, 0x556570 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 1, DB_TYPE_U8, "kind"),
+    PART(0x05, 1, DB_TYPE_U8, "body"),
+    PART(0x06, 4, DB_TYPE_S32, "entry"),
+};
+
+/* transfer.dat (TRANSFER_MANAGER load 0x8bc020, save 0x8bd4b0). An offer
+   (TRANSFER_OFFER load 0x8e5790, save 0x8e5b30). The selling club is the
+   club of the player's contract; wage and length are in the contract
+   offer of contract.dat whose transfer_slot is index. */
+static const db_field_t transfer_offer_fields[] = {
+    PART(0x00, 4, DB_TYPE_U32, "rival_list"),               /* a pointer in memory */
+    PART(0x04, 4, DB_TYPE_U32, "exchange_list"),            /* a pointer in memory */
+    PART_LINKS(0x08, 1, "buying_club", DB_CLUB),            /* 0x8e5e8b */
+    PART_LINKS(0x0c, 1, "player", DB_STAFF),                /* 0x8e5e91 */
+    PART(0x10, 1, DB_TYPE_U8, "unknown_10"),                /* 0x8c63a0, 0x8df9b0 */
+    PART(0x11, 1, DB_TYPE_U8, "shortlist_category"),        /* 0x8e5ebb */
+    PART(0x12, 8, DB_TYPE_DATE, "process_date"),            /* schedule_offer 0x8c62ec */
+    PART(0x1a, 1, DB_TYPE_S8, "time_slot"),                 /* 0x8c6301 */
+    PART(0x1b, 4, DB_TYPE_S32, "fee"),                      /* 0x8e5f0b, 0x8ca8a0 */
+    PART(0x1f, 1, DB_TYPE_U8, "loan"),                      /* 0x8e5ed6, 0x8d0f60 */
+    PART(0x20, 4, DB_TYPE_S32, "index"),                    /* 0x8e5fb1 */
+    PART(0x24, 4, DB_TYPE_S32, "serial"),                   /* 0x8be300 */
+    PART(0x28, 4, DB_TYPE_S32, "negotiation"),              /* 0x8d0f60 */
+    PART(0x2c, 1, DB_TYPE_U8, "state"),                     /* 0x8c63a0, 0x8cb9a0 */
+    PART(0x2d, 1, DB_TYPE_U8, "public"),                    /* 0x8cb9a0 */
+    PART(0x2e, 1, DB_TYPE_U8, "stage"),                     /* 0x8c63a0 */
+    PART(0x2f, 1, DB_TYPE_U8, "unknown_2f"),                /* 0x8c34e0 */
+    PART(0x30, 1, DB_TYPE_U8, "completion"),                /* 0x8cee70, 0x8bf060 */
+    PART(0x31, 4, DB_TYPE_U32, "flags"),                    /* 0x8e5eda */
+    PART(0x35, 4, DB_TYPE_S32, "first_team_money"),         /* 0x8ca8a0 */
+    PART(0x39, 1, DB_TYPE_S8, "first_team_apps"),
+    PART(0x3a, 4, DB_TYPE_S32, "international_money"),
+    PART(0x3e, 1, DB_TYPE_S8, "international_caps"),
+    PART(0x3f, 1, DB_TYPE_S8, "next_sale_percent"),
+    PART(0x40, 1, DB_TYPE_S8, "instalment_months"),
+};
+
+static const db_field_t offer_index_fields[] = {
+    PART(0x00, 4, DB_TYPE_S32, "offer"),                    /* an offer's index */
+};
+
+static const db_field_t exchange_player_fields[] = {       /* 0x8cb9a0, 0x8d0f60 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 1, DB_TYPE_U8, "unknown_4"),                 /* 0x8c44e0, 0x8df9b0 */
+    PART(0x05, 2, DB_TYPE_U8, "unknown_5"),
+};
+
+/* The day ring of schedule_offer 0x8c6342: its day, base date and slot. */
+static const db_field_t schedule_state_fields[] = {
+    PART(0x00, 1, DB_TYPE_U8, "ring_day"),                  /* 0x8bc6ac */
+    PART(0x01, 8, DB_TYPE_DATE, "base_date"),               /* 0x8bc73b */
+    PART(0x09, 1, DB_TYPE_U8, "time_slot"),                 /* 0x8bc791 */
+};
+
+/* The short lists of the clubs (Shortlist_Manager load 0x83a9d0). */
+static const db_field_t shortlist_pair_fields[] = {
+    PART(0x00, 8, DB_TYPE_U8, "unknown_0"),
+};
+
+static const db_field_t shortlist_counts_fields[] = {
+    PART(0x00, 4, DB_TYPE_S32, "count_0"),  PART(0x04, 4, DB_TYPE_S32, "count_1"),
+    PART(0x08, 4, DB_TYPE_S32, "count_2"),  PART(0x0c, 4, DB_TYPE_S32, "count_3"),
+    PART(0x10, 4, DB_TYPE_S32, "count_4"),  PART(0x14, 4, DB_TYPE_S32, "count_5"),
+    PART(0x18, 4, DB_TYPE_S32, "count_6"),  PART(0x1c, 4, DB_TYPE_S32, "count_7"),
+    PART(0x20, 4, DB_TYPE_S32, "count_8"),  PART(0x24, 4, DB_TYPE_S32, "count_9"),
+    PART(0x28, 4, DB_TYPE_S32, "count_10"), PART(0x2c, 4, DB_TYPE_S32, "count_11"),
+    PART(0x30, 4, DB_TYPE_S32, "count_12"), PART(0x34, 4, DB_TYPE_S32, "count_13"),
+    PART(0x38, 4, DB_TYPE_S32, "count_14"), PART(0x3c, 4, DB_TYPE_S32, "count_15"),
+    PART(0x40, 4, DB_TYPE_S32, "capacity"),
+};
+
+static const db_field_t shortlist_item_fields[] = {
+    PART(0x00, 12, DB_TYPE_U8, "unknown_0"),
+};
+
+static const db_field_t shortlist_club_fields[] = {
+    PART(0x00, 4, DB_TYPE_U32, "table"),                    /* not 0: a table follows */
+    PART(0x04, 1, DB_TYPE_U8, "unknown_4"),
+    PART(0x05, 2, DB_TYPE_S16, "unknown_5"),                /* raised to club +0x80 */
+    PART(0x07, 2, DB_TYPE_U8, "unknown_7"),
+};
+
+static const db_field_t shortlist_table_fields[] = {       /* 40 slots of 0x25 bytes */
+    PART(0x000, 0x5c8, DB_TYPE_U8, "slots"),
+};
+
+/* A transfer made (free_transfer_staff 0x8c1af0). type: 3 released on a
+   free, 5 terminated. */
+static const db_field_t past_transfer_fields[] = {
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART_LINKS(0x04, 1, "first_name", DB_FIRST_NAME),
+    PART_LINKS(0x08, 1, "second_name", DB_SECOND_NAME),
+    PART_LINKS(0x0c, 1, "common_name", DB_COMMON_NAME),
+    PART_LINKS(0x10, 1, "buying_club", DB_CLUB),
+    PART_LINKS(0x14, 1, "selling_club", DB_CLUB),
+    PART(0x18, 4, DB_TYPE_S32, "fee"),
+    PART(0x1c, 1, DB_TYPE_U8, "type"),
+    PART(0x1d, 8, DB_TYPE_DATE, "date"),
+};
+
+/* An agreed future transfer (add_future_transfer 0x8cb9a0): the move date
+   and the offer, sorted by date. */
+static const db_field_t future_transfer_fields[] = {
+    PART(0x00, 8, DB_TYPE_DATE, "date"),                    /* process_due_future_transfers 0x8cbbe0 */
+    PART(0x08, 4, DB_TYPE_S32, "offer"),                    /* 0x8cbf70 */
+};
+
+/* One per staff row. flags: 0x01 open offer, 0x02 first team appearance
+   money, 0x04 international appearance money, 0x08 next sale, 0x10 agreed
+   future transfer, 0x20 work permit, 0x40 agreed contract offer. */
+static const db_field_t transfer_staff_info_fields[] = {
+    PART(0x00, 1, DB_TYPE_U8, "flags"),                     /* 0x8cb9a0, 0x8cbf70 */
+    PART(0x01, 1, DB_TYPE_U8, "offers"),                    /* remove_offer 0x8d0f60 */
+    PART(0x02, 1, DB_TYPE_U8, "exchange_offers"),           /* 0x8d0f60 */
+    PART(0x03, 5, DB_TYPE_U8, "unknown_3"),
+};
+
+static const db_field_t instalment_fields[] = {
+    PART(0x00, 13, DB_TYPE_U8, "unknown_0"),
+};
+
+static const db_field_t next_sale_clause_fields[] = {      /* 0x8cb4f0 */
+    PART(0x00, 9, DB_TYPE_U8, "unknown_0"),
+    PART_LINKS(0x09, 1, "staff", DB_STAFF),
+};
+
+static const db_field_t appearance_clause_fields[] = {     /* 0x8cb590, 0x8cb630 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 9, DB_TYPE_U8, "unknown_4"),
+};
+
+static const db_field_t club_transfer_info_fields[] = {
+    PART(0x00, 16, DB_TYPE_U8, "unknown_0"),
+};
+
+static const db_field_t free_release_fields[] = {          /* queue_free_transfer 0x8c16b0 */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 1, DB_TYPE_U8, "flag"),
+    PART(0x05, 4, DB_TYPE_S32, "compensation"),             /* -1: worked out */
+};
+
+static const db_field_t work_permit_fields[] = {           /* 0x8c7260, 0x8c7e20, sorted by staff */
+    PART_LINKS(0x00, 1, "staff", DB_STAFF),
+    PART(0x04, 6, DB_TYPE_U8, "unknown_4"),
+    PART_LINKS(0x0a, 1, "nation", DB_NATION),
+};
+
 /* The save part records, by form (enum db_save_form). */
 #define SAVE_LAYOUT(form, size, fields) {form, size, fields, sizeof(fields) / sizeof(fields[0])}
 static const struct {
@@ -527,6 +789,35 @@ static const struct {
     SAVE_LAYOUT(DB_FORM_SCOUT_CLUB_SLOT, 0x1a2, scout_club_slot_fields),
     SAVE_LAYOUT(DB_FORM_SCOUT_REQUEST, 0x11, scout_request_fields),
     SAVE_LAYOUT(DB_FORM_SELECTED_LISTS, 16, selected_lists_fields),
+    SAVE_LAYOUT(DB_FORM_FITNESS, 0x1f, fitness_fields),
+    SAVE_LAYOUT(DB_FORM_INJURY, 0x30, injury_fields),
+    SAVE_LAYOUT(DB_FORM_INJURY_NEWS, 0x16, injury_news_fields),
+    SAVE_LAYOUT(DB_FORM_ILLNESS_OUTBREAK, 0x11, illness_outbreak_fields),
+    SAVE_LAYOUT(DB_FORM_MATCH_INJURY, 6, match_injury_fields),
+    SAVE_LAYOUT(DB_FORM_DISCIPLINE_PLAYER, 0x1d, discipline_player_fields),
+    SAVE_LAYOUT(DB_FORM_RULING_BODY_ENTRY, 0x0e, ruling_body_entry_fields),
+    SAVE_LAYOUT(DB_FORM_PENDING_BAN, 0x70, pending_ban_fields),
+    SAVE_LAYOUT(DB_FORM_BAN, 0x14, ban_fields),
+    SAVE_LAYOUT(DB_FORM_NATION_BAN, 8, nation_ban_fields),
+    SAVE_LAYOUT(DB_FORM_HELD_BAN, 10, held_ban_fields),
+    SAVE_LAYOUT(DB_FORM_TRANSFER_OFFER, 0x41, transfer_offer_fields),
+    SAVE_LAYOUT(DB_FORM_OFFER_INDEX, 4, offer_index_fields),
+    SAVE_LAYOUT(DB_FORM_EXCHANGE_PLAYER, 7, exchange_player_fields),
+    SAVE_LAYOUT(DB_FORM_SCHEDULE_STATE, 10, schedule_state_fields),
+    SAVE_LAYOUT(DB_FORM_SHORTLIST_PAIR, 8, shortlist_pair_fields),
+    SAVE_LAYOUT(DB_FORM_SHORTLIST_COUNTS, 0x44, shortlist_counts_fields),
+    SAVE_LAYOUT(DB_FORM_SHORTLIST_ITEM, 12, shortlist_item_fields),
+    SAVE_LAYOUT(DB_FORM_SHORTLIST_CLUB, 9, shortlist_club_fields),
+    SAVE_LAYOUT(DB_FORM_SHORTLIST_TABLE, 0x5c8, shortlist_table_fields),
+    SAVE_LAYOUT(DB_FORM_PAST_TRANSFER, 0x25, past_transfer_fields),
+    SAVE_LAYOUT(DB_FORM_FUTURE_TRANSFER, 0x0c, future_transfer_fields),
+    SAVE_LAYOUT(DB_FORM_TRANSFER_STAFF_INFO, 8, transfer_staff_info_fields),
+    SAVE_LAYOUT(DB_FORM_INSTALMENT, 13, instalment_fields),
+    SAVE_LAYOUT(DB_FORM_NEXT_SALE_CLAUSE, 13, next_sale_clause_fields),
+    SAVE_LAYOUT(DB_FORM_APPEARANCE_CLAUSE, 13, appearance_clause_fields),
+    SAVE_LAYOUT(DB_FORM_CLUB_TRANSFER_INFO, 16, club_transfer_info_fields),
+    SAVE_LAYOUT(DB_FORM_FREE_RELEASE, 9, free_release_fields),
+    SAVE_LAYOUT(DB_FORM_WORK_PERMIT, 14, work_permit_fields),
 };
 
 /* A table: its layout and its two globals. */

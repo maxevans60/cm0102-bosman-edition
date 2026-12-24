@@ -49,7 +49,8 @@
 #define VERSION_RULE                                                                       \
     "Version rule: an app of schema_version n reads every file of version n and ignores keys it does "  \
     "not know. Within one version a later game release only adds: keys at the top level and in save, "   \
-    "records, tables, types, sectioned parts, table ids and parts at the end of a table's lists, named "    \
+    "records, tables, types, sectioned parts, walked parts, table ids and parts at the end of a table's "  \
+    "lists, named "                                                                                       \
     "records at the end of a list of named_records, entries at the end of database_formats and of a "    \
     "table's list in needed_names, the "                                                                 \
     "database or save key of a table whose layout became known, and in text_files: files, keys of a "      \
@@ -57,7 +58,8 @@
     "addition. A table, part or record whose layout is "                                                 \
     "not known has no key, never null, so a later layout is an addition. Notes (note, *_note) and this "  \
     "text may be reworded but say the same about the bytes. Any other change (a key in a record, field, "  \
-    "section or sectioned part, a field's name, offset, size, type, count or target, a section, a value) " \
+    "section, sectioned part or walked part, a field's name, offset, size, type, count or target, a "     \
+    "section, a ruling body, a value) "                                                                   \
     "raises schema_version."
 #define MAX_FIELDS 128
 
@@ -104,6 +106,36 @@ static const struct {
     {"scout_club_slot", DB_FORM_SCOUT_CLUB_SLOT},
     {"scout_request", DB_FORM_SCOUT_REQUEST},
     {"selected_lists", DB_FORM_SELECTED_LISTS},
+    /* Editor slice GE4: the records of the walked parts */
+    {"fitness", DB_FORM_FITNESS},
+    {"injury", DB_FORM_INJURY},
+    {"injury_news", DB_FORM_INJURY_NEWS},
+    {"illness_outbreak", DB_FORM_ILLNESS_OUTBREAK},
+    {"match_injury", DB_FORM_MATCH_INJURY},
+    {"discipline_player", DB_FORM_DISCIPLINE_PLAYER},
+    {"ruling_body_entry", DB_FORM_RULING_BODY_ENTRY},
+    {"pending_ban", DB_FORM_PENDING_BAN},
+    {"ban", DB_FORM_BAN},
+    {"nation_ban", DB_FORM_NATION_BAN},
+    {"held_ban", DB_FORM_HELD_BAN},
+    {"transfer_offer", DB_FORM_TRANSFER_OFFER},
+    {"offer_index", DB_FORM_OFFER_INDEX},
+    {"exchange_player", DB_FORM_EXCHANGE_PLAYER},
+    {"schedule_state", DB_FORM_SCHEDULE_STATE},
+    {"shortlist_pair", DB_FORM_SHORTLIST_PAIR},
+    {"shortlist_counts", DB_FORM_SHORTLIST_COUNTS},
+    {"shortlist_item", DB_FORM_SHORTLIST_ITEM},
+    {"shortlist_club", DB_FORM_SHORTLIST_CLUB},
+    {"shortlist_table", DB_FORM_SHORTLIST_TABLE},
+    {"past_transfer", DB_FORM_PAST_TRANSFER},
+    {"future_transfer", DB_FORM_FUTURE_TRANSFER},
+    {"transfer_staff_info", DB_FORM_TRANSFER_STAFF_INFO},
+    {"instalment", DB_FORM_INSTALMENT},
+    {"next_sale_clause", DB_FORM_NEXT_SALE_CLAUSE},
+    {"appearance_clause", DB_FORM_APPEARANCE_CLAUSE},
+    {"club_transfer_info", DB_FORM_CLUB_TRANSFER_INFO},
+    {"free_release", DB_FORM_FREE_RELEASE},
+    {"work_permit", DB_FORM_WORK_PERMIT},
 };
 
 /* Slice 3: notes on records whose bytes hold more than one value. */
@@ -124,6 +156,31 @@ static const struct {
      "old bytes in a new game. results_count must not pass results_capacity: the load makes room for "
      "results_capacity results and reads results_count (0x7b1e68, 0x7b1f24), and a capacity of 0 or less "
      "makes it skip the results that the save wrote. The game grows the capacity by 250 (0x7af939)"},
+    {"fitness", "one per staff row. current_injury: the index of his injury in the injuries of injury.dat, -1 "
+     "fit. fitness and match_condition 0 to 10000. history_head and history_tail: places in "
+     "injury_history.tmp, -1 none"},
+    {"injury", "type -1: a free slot, its other bytes are old. Types 0x4d to 0x4f are treatments, 0x51 a "
+     "holiday. The record holds no staff: the fitness record of the player names it. The player is "
+     "injured while the days since start_date are below days_to_training, and recovers match fitness "
+     "until days_to_fitness"},
+    {"discipline_player", "one per staff row. A slot per kind of ruling body: the body id (the slot of "
+     "ruling_bodies, 0xff none) and his entry in that body's entries (-1 none). The season start "
+     "(0x7e7f4b) frees an entry with no ban and keeps the body id of the slot, with entry -1. held_count: "
+     "his held_bans"},
+    {"ruling_body_entry", "staff -1: a hole, kept until the season starts. ban: the index of a ban in the "
+     "bans of discipline.dat, -1 none"},
+    {"ban", "matches -1 and days -1: a free slot, which the game reuses. A match ban has days -1, a timed "
+     "ban matches -1. bodies: the body id of each kind (league, cup, continental, international), 0xff "
+     "none; a ban with an international body has a row in nation_bans. reason: 0 points, 1 yellow "
+     "cards, 2 red card, 3 misconduct, 4 successive yellow cards, 5 drugs, 6 false passport. The record "
+     "holds no staff: the entries that name it do"},
+    {"transfer_offer", "state: 0 waiting for the selling club, 19 an agreed future transfer not yet "
+     "made, 20 made; 2, 3, 4, 16 and 15 with stage 3 or more are closed and removed ten days later. "
+     "index: its slot, which other records name. negotiation -1: none"},
+    {"transfer_staff_info", "flags: 0x01 open offer, 0x02 first team appearance money, 0x04 "
+     "international appearance money, 0x08 next sale, 0x10 agreed future transfer, 0x20 work permit, "
+     "0x40 agreed contract offer. offers: the offers for him; exchange_offers: the offers that name "
+     "him as an exchange player"},
     {"search_result", "a player of a list: the staff row and the name rows and birth date of that "
      "staff record. flags: bit 0 removed, bit 1 own squad. note_rating 255: no note"},
 };
@@ -153,6 +210,10 @@ typedef struct section {
     s32 group_count;
     s32 optional;             /* the part may end before this section */
     const char *note;
+    /* Editor slice GE4, walked parts only: counts that the part does not hold. */
+    const char *rows_of;      /* one record per row of this table in the save */
+    const char *rows_where;   /* one record per record of "section.field" whose field is not 0 */
+    const char *repeat_of;    /* a group: once per body of the part's list of this name */
 } section_t;
 
 static const section_t contract_sections[] = {
@@ -204,6 +265,153 @@ static const struct {
      "m * 10 of the searches. The sections are those of saves from game version 3.9.68 on; the load "
      "reads older saves without some search fields and with 44-byte results (0x7b1ada, 0x7b1b37, "
      "0x7b1c2f, 0x7b1f15)"},
+};
+
+#define NELEM(a) ((s32)(sizeof(a) / sizeof((a)[0])))
+
+/*
+ * Editor slice GE4: the walked parts. Like a sectioned part, a walked part is
+ * a row of sections, but some counts are not in the part: rows_of (one record
+ * per row of a table), rows_where (one record per record of an earlier
+ * section whose field is not 0) and repeat_of (a group once per ruling body
+ * that the save has, from the part's list). docs/research/
+ * 2026-12-23-injuries-bans-transfers.md cites each section.
+ */
+static const section_t injury_sections[] = {
+    {"fitness", .record = "fitness", .rows_of = "staff", .note = "[[0xb63d28] + 0]"},
+    {"injuries", .record = "injury", .count = "s32", .note = "[g + 4], count [g + 8]; free slots stay"},
+    {"news", .record = "injury_news", .count = "s32", .note = "[g + 0x10], count [g + 0x18]"},
+    {"outbreaks", .record = "illness_outbreak", .count = "s32", .note = "[g + 0x1c], count [g + 0x24]"},
+    {"match_injuries", .record = "match_injury", .count = "s16", .note = "the list at [g + 0x28], emptied "
+     "at the start of each day (0x62b7b0)"},
+};
+
+static const section_t ruling_body_sections[] = {
+    {"entries", .record = "ruling_body_entry", .count = "s32", .note = "RulingBody::load 0x7e78a0"},
+    {"pending", .record = "pending_ban", .count = "s16"},
+};
+
+static const section_t discipline_sections[] = {
+    {"players", .record = "discipline_player", .rows_of = "staff", .note = "[[0xae28f0] + 0x14]"},
+    {"bodies", .group = ruling_body_sections, .group_count = NELEM(ruling_body_sections),
+     .repeat_of = "ruling_bodies", .note = "one per body that the save has, in slot order "
+     "(Discipline::save 0x555dd0); the body id of a slot is its slot"},
+    {"bans", .record = "ban", .count = "s16", .note = "[g + 4], count [g + 0xa]; free slots stay, the "
+     "count never goes down"},
+    {"nation_bans", .record = "nation_ban", .count = "s16", .note = "[g + 0xc], count [g + 0x12], sorted "
+     "by nation, then staff"},
+    {"held_bans", .record = "held_ban", .count = "s16", .note = "the list at [g + 0x1c]: the slots of a "
+     "player on loan that do not cover his loan club (0x5563f0)"},
+};
+
+static const section_t offer_sections[] = {
+    {"offer", .record = "transfer_offer", .rows = 1},
+    {"rivals", .record = "offer_index", .count = "s16", .note = "the offers that compete with it"},
+    {"exchange", .record = "exchange_player", .count = "s16"},
+};
+
+static const section_t schedule_sections[] = {
+    {"offers", .record = "offer_index", .count = "s16"},
+};
+
+#define SHORTLIST_LISTS(p)                                                                      \
+    {p "0", .record = "shortlist_item", .count_field = "list_counts.count_0"},                  \
+    {p "1", .record = "shortlist_item", .count_field = "list_counts.count_1"},                  \
+    {p "2", .record = "shortlist_item", .count_field = "list_counts.count_2"},                  \
+    {p "3", .record = "shortlist_item", .count_field = "list_counts.count_3"},                  \
+    {p "4", .record = "shortlist_item", .count_field = "list_counts.count_4"},                  \
+    {p "5", .record = "shortlist_item", .count_field = "list_counts.count_5"},                  \
+    {p "6", .record = "shortlist_item", .count_field = "list_counts.count_6"},                  \
+    {p "7", .record = "shortlist_item", .count_field = "list_counts.count_7"},                  \
+    {p "8", .record = "shortlist_item", .count_field = "list_counts.count_8"},                  \
+    {p "9", .record = "shortlist_item", .count_field = "list_counts.count_9"},                  \
+    {p "10", .record = "shortlist_item", .count_field = "list_counts.count_10"},                \
+    {p "11", .record = "shortlist_item", .count_field = "list_counts.count_11"},                \
+    {p "12", .record = "shortlist_item", .count_field = "list_counts.count_12"},                \
+    {p "13", .record = "shortlist_item", .count_field = "list_counts.count_13"},                \
+    {p "14", .record = "shortlist_item", .count_field = "list_counts.count_14"},                \
+    {p "15", .record = "shortlist_item", .count_field = "list_counts.count_15"}
+
+static const section_t transfer_sections[] = {
+    {"offers_size", .value = "u32", .note = "the highest used slot + 1 ([TM + 4]); TM = [0xde1f54]"},
+    {"offers", .count = "u32", .group = offer_sections, .group_count = NELEM(offer_sections),
+     .note = "[TM + 0], count [TM + 8]; each offer goes into the slot of its index"},
+    {"negotiations_size", .value = "u32"},
+    {"negotiations", .count = "u32", .group = offer_sections, .group_count = NELEM(offer_sections),
+     .note = "[TM + 0xc]; no rivals"},
+    {"schedule", .rows = 150, .group = schedule_sections, .group_count = NELEM(schedule_sections),
+     .note = "the offers to look at on a day and time slot: list ((day + ring_day) mod 50) * 3 + slot "
+     "(schedule_offer 0x8c6342). A list may name a removed offer: the game skips it"},
+    {"schedule_state", .record = "schedule_state", .rows = 1},
+    {"shortlist_pairs", .record = "shortlist_pair", .count = "u32", .note = "Shortlist_Manager 0x83a9d0, "
+     "pointer [TM + 0x856]"},
+    {"list_counts", .record = "shortlist_counts", .rows = 1},
+    SHORTLIST_LISTS("lists_a_"),
+    SHORTLIST_LISTS("lists_b_"),
+    {"shortlist_clubs", .record = "shortlist_club", .rows_of = "club"},
+    {"shortlist_tables", .record = "shortlist_table", .rows_where = "shortlist_clubs.table"},
+    {"next_serial", .value = "s32", .note = "the serial of the next offer ([TM + 0x85a])"},
+    {"past_transfers", .record = "past_transfer", .count = "u32"},
+    {"future_transfers", .record = "future_transfer", .count = "u32", .note = "[TM + 0x920], count "
+     "[TM + 0x928], sorted by date"},
+    {"staff_info", .record = "transfer_staff_info", .rows_of = "staff", .note = "[TM + 0x86e]"},
+    {"instalments", .record = "instalment", .count = "s16"},
+    {"next_sale_clauses", .record = "next_sale_clause", .count = "u32"},
+    {"first_team_clauses", .record = "appearance_clause", .count = "u32"},
+    {"international_clauses", .record = "appearance_clause", .count = "u32"},
+    {"club_info", .record = "club_transfer_info", .rows_of = "club"},
+    {"free_releases", .record = "free_release", .count = "s16", .note = "the players a human manager "
+     "released, made at the next time slot (process_free_transfer_queue 0x8c18c0)"},
+    {"work_permits", .record = "work_permit", .count = "u32", .note = "sorted by staff"},
+    {"loan_contracts", .record = "contract", .count = "s16", .note = "loans agreed in talks"},
+};
+
+/* The ruling bodies of discipline.dat (Discipline::create_rule_sets
+   0x55d420): built always, when a nation is selected (nation +0x11c not 0,
+   0x55d574), or when a key nation on a continent is selected (0x6699d0). */
+static const struct {
+    s32 slot;
+    const char *body, *built, *place;
+} ruling_bodies[] = {
+    {0, "International", "always", NULL},        {1, "Europe", "always", NULL},
+    {2, "South America", "always", NULL},        {3, "Argentina", "nation", "Argentina"},
+    {4, "Belgium league", "nation", "Belgium"},  {5, "Belgium cup", "nation", "Belgium"},
+    {6, "Brazil national", "nation", "Brazil"},  {7, "Brazil regional", "nation", "Brazil"},
+    {8, "Denmark", "nation", "Denmark"},         {9, "England", "nation", "England"},
+    {10, "Finland league", "nation", "Finland"}, {11, "Finland cup", "nation", "Finland"},
+    {12, "France", "nation", "France"},          {13, "Germany league", "nation", "Germany"},
+    {14, "Germany cup", "nation", "Germany"},    {15, "Holland", "nation", "Holland"},
+    {16, "Republic of Ireland", "nation", "Republic of Ireland"},
+    {17, "Italy league", "nation", "Italy"},     {18, "Italy cup", "nation", "Italy"},
+    {19, "Japan league", "nation", "Japan"},     {20, "Japan cup", "nation", "Japan"},
+    {21, "Norway league", "nation", "Norway"},   {22, "Norway cup", "nation", "Norway"},
+    {23, "Portugal", "nation", "Portugal"},      {24, "Scotland league", "nation", "Scotland"},
+    {25, "Scotland cup", "nation", "Scotland"},  {26, "Spain league", "nation", "Spain"},
+    {27, "Spain cup", "nation", "Spain"},        {28, "Sweden league", "nation", "Sweden"},
+    {29, "Sweden cup", "nation", "Sweden"},      {30, "United States", "nation", "United States"},
+    {31, "Poland", "nation", "Poland"},          {32, "Greece", "nation", "Greece"},
+    {33, "Croatia", "nation", "Croatia"},        {34, "Australia", "nation", "Australia"},
+    {35, "Oceania", "continent", "Oceania"},     {36, "Northern Ireland", "nation", "Northern Ireland"},
+    {37, "Turkey league", "nation", "Turkey"},   {38, "Turkey cup", "nation", "Turkey"},
+    {39, "Russia", "nation", "Russia"},          {40, "Wales", "nation", "Wales"},
+    {41, "Asia", "always", NULL},                {42, "South Korea", "nation", "South Korea"},
+};
+
+static const struct {
+    const char *part;
+    const section_t *sections;
+    s32 count;
+    s32 min_data_version;
+    const char *note;
+} walked_parts[] = {
+    {"injury.dat", injury_sections, NELEM(injury_sections), 0x3e024,
+     "Injury (read 0x62ab00, write 0x62b2d0, object [0xb63d28]). Older saves hold 44-byte injuries"},
+    {"discipline.dat", discipline_sections, NELEM(discipline_sections), 0x3e047,
+     "Discipline (read 0x555860, write 0x555dd0, object [0xae28f0]). Older saves hold no block for Asia "
+     "(below 0x3e044) or South Korea"},
+    {"transfer.dat", transfer_sections, NELEM(transfer_sections), 0x3e017,
+     "TRANSFER_MANAGER (read 0x8bc020, write 0x8bd4b0, object [0xde1f54]). Older saves hold other short "
+     "list and free release layouts"},
 };
 
 /*
@@ -258,7 +466,14 @@ static const struct {
     {"finance", NULL, {NONE, NONE}, "finance", {"finance.dat"},
      "Only a save holds it (read 0x59b2a0, write 0x59b3b0). Row n is the finance of club row n. "
      "Money is in pounds. In the rows of national teams (nat_club.dat) the game sets only balance, "
-     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old.",
+     "club, weekly_wage_bill, highest_wage and unknown_1c (0x59625d); their other bytes are old. "
+     "Besides balance and club, these fields feed decisions: max_wage_floor, "
+     "season_tickets_sold, unknown_1c, season_ticket_ratio, season_ticket_sale_step, crisis_state, "
+     "finance_pressure, this_season_players_bought and this_season_players_sold. The game works "
+     "weekly_wage_bill and highest_wage out again each week before it pays wages (0x59bf7f), so an edit of "
+     "them does not last for a club in a played nation. The other fields of the "
+     "month and season blocks only add up and show on the Finances screen (0x4671b0 to 0x4671e0, called "
+     "only by 0x460590); see docs/research/2026-12-23-club-finances.md.",
      "\"old_bytes\": {\"note\": \"in a row whose club is a row of the part nat_club.dat of the table "
      "club, only fields_set hold values; the other fields hold old bytes (0x59625d)\", \"link\": \"club\", "
      "\"target_part\": \"nat_club.dat\", \"fields_set\": [\"balance\", \"club\", \"weekly_wage_bill\", "
@@ -438,6 +653,106 @@ static const named_field_t official_names[] = {
     NFN("running_line", 0x29, 1, S8, 1, "1 to 20 (0x6ea7e4)"),
 };
 
+/*
+ * Club (Bosman Editor slice GE3, docs/research/2026-12-23-club-finances.md).
+ * The data's values feed a new game; the save keeps them, and the game
+ * changes some of them as it plays.
+ */
+static const named_field_t club_names[] = {
+    NFN("professional_status", 0x064, 1, U8, 1, "1 Professional, 2 Semi-Professional, 3 Amateur on the club's "
+        "Finances & Info screen (0x460ec6); the new game makes 3 into 2 for a club in a league that is played "
+        "(0x5962b0). The starting balance from the reputation table is times 1/3 for 2 and times 0.2 for 3 "
+        "(0x5964bc). Below reputation 3500 the transfer budget is at most reputation times 500 for 1 and "
+        "times 250 for the others (0x598800)"),
+    NFN("cash", 0x065, 4, S32, 1, "pounds, below 0 a debt: the new game's starting balance is cash plus or "
+        "minus a random tenth (Finance::init_for_club 0x5962be) when cash is not 0 and below 1.5 times "
+        "reputation squared (or the name starts with Rushde); else the reputation table decides (0x5963ba). "
+        "Read only while the new game is made (also 0x4c074d)"),
+    NFN("owns_stadium", 0x06d, 1, U8, 1, "not 0: the club owns its stadium; 0: Rented Stadium, or Ground owned "
+        "by the club that shares it and owns it (0x4610d1). The new game sets 1 for every club but those "
+        "whose names start with Bright or Wimble (create_game 0x82992e), so the data's value has no effect. "
+        "In a save it changes the attendance growth at the season end (0x5d652a), the stadium cost in the "
+        "transfer budget (capacity times weeks times 2 without it, times 1 to 1.25 by reputation with it, "
+        "0x598ba1 to 0x598c4d) and the starting finance_pressure (0x596593)"),
+    NFN("average_attendance", 0x073, 4, S32, 1, "the home crowd of a match starts from it (0x85d2ef); the "
+        "season end moves it by the league place and keeps it from 500 and within minimum_attendance and "
+        "maximum_attendance (0x5d6280). The new game sets a value below 1 from the reputation squared, with "
+        "other factors for a national team (0x829984)"),
+    NFN("minimum_attendance", 0x077, 4, S32, 1, "the lowest home crowd (0x85d537); the new game sets a "
+        "value below 1 from the reputation squared (0x8299e1); the season end can change it (0x5d6873)"),
+    NFN("maximum_attendance", 0x07b, 4, S32, 1, "the highest home crowd (0x85d52c); the new game sets a "
+        "value below 1 from the reputation squared with a random part (0x829a40); the season end can change it "
+        "(0x5d6590)"),
+    NFN("training_facilities", 0x07f, 1, S8, 1, "1 to 20: Training Ground on the Finances & Info screen "
+        "(0x4614cb); the new game sets a value outside 1 to 20 from the reputation (create_game 0x829ab5), so "
+        "0 in the data (7,686 clubs) means that the new game decides"),
+    NFN("plc", 0x082, 1, U8, 1, "not 0: the club is a PLC (255 in the data): it pays dividends at the season "
+        "end (0x59dba0), its starting max_wage_floor is lower (0x5961d0), and the wage limits of 0x5968d0 read "
+        "it. A finance boost "
+        "makes a club a PLC (0x59e3de) and a crisis ends it (0x59eee3)"),
+};
+
+/* Bosman Editor slice GE1 (docs/research/2026-12-23-non-player-attributes.md). The staff profile 0x87a510 shows
+ * these; database_non_player_to_attribute_vector 0x53a8b0 lists the 13 plain bytes first and the 8 relative bytes
+ * after them. +0x15 is in the plain list; its one known reader, the job candidate score 0x69d1b0 (0x69d867), has no
+ * proof run, so it stays unknown_15. */
+#define NP_REL "relative: in a database a rating 1 to 20 (0 for none), in a save relative to current_ability " \
+    "(see the record note)"
+static const named_field_t non_player_names[] = {
+    NFN("attacking", 0x0e, 1, S8, 1, "manager style: computer tactics and instructions (0x6ddab0), "
+        "match ratings (0x6ed363), Preferred Style on the staff profile from 15 or up to 5 (0x87ba8b), job "
+        "candidate score (0x69d768)"),
+    NFN("business", 0x0f, 1, S8, 1, "Business Acumen of a chairman (profile 0x87b1eb): weekly "
+        "merchandising income (0x59b7fe) and cash injections (0x59e670)"),
+    NFN("coaching_outfield", 0x10, 1, S8, 1, "Coaching Outfield Players (attribute 3 of 0x543fd0): the daily "
+        "development of outfield players under him (0x5d449b). " NP_REL),
+    NFN("coaching_goalkeepers", 0x11, 1, S8, 1, "Coaching Goalkeepers (attribute 2 of 0x543fd0): the daily "
+        "development of goalkeepers under him (0x5d4495). " NP_REL),
+    NFN("coaching_style", 0x12, 1, S8, 1, "Coaching Style on the staff profile: fitness-based up to 5, "
+        "technique-based from 15, else general (0x87af1a); job candidates score lower the further it is from the "
+        "hirer's (0x69d7da, score_staff_for_job 0x69d1b0)"),
+    NFN("directness", 0x13, 1, S8, 1, "manager style: computer passing (0x6ddab0), Preferred Style on "
+        "the staff profile from 15 or up to 5 (0x87ba93), job candidate score (0x69d80d)"),
+    NFN("discipline", 0x14, 1, S8, 1, "Level of Discipline (attribute 7 of 0x543fd0, shown as it is): "
+        "player development (0x5d44d3), a chairman's Discipline view (0x87b2cd), job candidate score (0x69d838)"),
+    NFN("interference", 0x16, 1, S8, 1, "a chairman's Interference: very hands on from 16 (profile "
+        "0x87b3e5), board takeovers (0x59ea41), the weight of a hirer's job candidate score (0x69d76c)"),
+    NFN("judging_ability", 0x17, 1, S8, 1, "Judging Player Ability (attribute 5 of 0x543fd0): what a scout "
+        "learns of a player (0x5b0a28). " NP_REL),
+    NFN("judging_potential", 0x18, 1, S8, 1, "Judging Player Potential (attribute 6 of 0x543fd0). " NP_REL),
+    NFN("man_management", 0x19, 1, S8, 1, "Man Management (attribute 8 of 0x543fd0), and a chairman's Man "
+        "Handling (0x87b46f): player development (0x5d4502). " NP_REL),
+    NFN("marking", 0x1a, 1, S8, 1, "from 15 the staff profile shows that he likes a man-marking "
+        "system (0x87bc48), job candidate score (0x69d894)"),
+    NFN("motivating", 0x1b, 1, S8, 1, "Motivating (attribute 9 of 0x543fd0), manager style: player "
+        "development (0x5d44ad). " NP_REL),
+    NFN("offside", 0x1c, 1, S8, 1, "from 15 the staff profile shows that he likes the offside trap "
+        "(0x87bbd9), job candidate score (0x69d8c1)"),
+    NFN("patience", 0x1d, 1, S8, 1, "a chairman's Patience (profile 0x87b5ac): the lower, the more "
+        "often the board may sack a new manager (0x69ac8d), the weight of a hirer's job candidate score "
+        "(0x69d71b)"),
+    NFN("physiotherapy", 0x1e, 1, S8, 1, "Physiotherapy (attribute 10 of 0x543fd0): the club's best physio sets "
+        "how long injuries last (0x62d5d7). " NP_REL),
+    NFN("pressing", 0x1f, 1, S8, 1, "manager style: computer closing down (0x6ddab0), from 15 the "
+        "staff profile shows that he likes his players to close down (0x87bb8f), job candidate score (0x69d8ee)"),
+    NFN("resources", 0x20, 1, S8, 1, "a chairman's Resources (profile 0x87b682): cash injections "
+        "(0x59e687)"),
+    NFN("tactical_knowledge", 0x21, 1, S8, 1, "Tactical Knowledge (attribute 11 of 0x543fd0): match ratings "
+        "(0x6ed36b). " NP_REL),
+    NFN("working_with_youngsters", 0x22, 1, S8, 1, "Working With Youngsters (attribute 12 of 0x543fd0, "
+        "shown as it is): the development of young players (0x5d454e)"),
+    NFN("preferred_formation", 0x43, 1, S8, 1, "Preferred Formation on the staff profile (0x87b90d): 1 5-3-2 "
+        "sweeper, 2 5-3-2, 3 4-4-2, 4 4-3-3, 5 4-2-4, 6 3-5-2, 7 4-1-2-1-2, 8 4-5-1, 9 3-4-3, other values -"),
+};
+
+/* Editor slice GE4: a player's morale. The game keeps no club morale: each day it moves every player's morale by
+   the leadership weighted happiness of his squad (0x5ce0b0), and stores nothing for the club. */
+static const named_field_t player_names[] = {
+    NFN("morale", 0x45, 1, S8, 1, "1 to 20; the player's Morale is Very Low below 4, Low below 8, Ok below 12, "
+        "Good below 15, Very Good below 18, else Superb (contract_manager_write_morale_text 0x4cc2e0). staff_adjust_morale 0x544710 keeps it in 1 to "
+        "20, and matches change it (0x6b6cc0)"),
+};
+
 #define NAMED(r, f, note) {r, r "_names_1", f, COUNT(f), note}
 static const struct {
     const char *record;       /* the record that the names fill in */
@@ -457,6 +772,18 @@ static const struct {
           "no screen shows it. 281 rows of the 3.9.68 data hold large negative values in award, not ids"),
     NAMED("comp_history", comp_history_names, NULL),
     NAMED("city", city_names, NULL),
+    NAMED("club", club_names, "a club record of club.dat and nat_club.dat, in a database and in a save. No field "
+          "holds a transfer or wage budget: Finance::get_transfer_budget 0x598800 works the budget out from the "
+          "finance record each time"),
+    NAMED("non_player", non_player_names, "the coaching, judging, style and chairman attributes of a staff "
+          "member with non-player data. A plain byte holds 0 to 20 in a database (0 where a row gives no value) and "
+          "in a save. A relative byte holds a rating 0 to 20 in a database. The new game sets some "
+          "values of its own (0x538010..0x5381fd), then gives each value outside 1 to 20 one that it picks "
+          "(0x5383d1..0x538539). It then writes v = (10 rating - current_ability) / 2, held to -100..100, into each "
+          "relative byte (0x538ac6), and 0x539490 adjusts the eight values (it also runs after a change of the "
+          "current ability, 0x5d3525). The game shows a relative byte v as trunc(clamp((x + 0.1 x x) / 3 + 0.5, "
+          "1, 20)) with x = 10 + 0.05 (2 v + current_ability) (0x543fd0, 0x544410)"),
+    NAMED("player", player_names, NULL),
 };
 
 #define MAX_NAMED_FIELDS (MAX_FIELDS * 2)
@@ -705,6 +1032,9 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
         if (c->record) put(", \"record\": \"%s\"", c->record);
         if (c->if_field) put(", \"if_field\": \"%s\", \"if_at_least\": %d", c->if_field, c->if_at_least);
         if (c->optional) put(", \"optional\": true");
+        if (c->rows_of) put(", \"rows_of\": \"%s\"", c->rows_of);
+        if (c->rows_where) put(", \"rows_where\": \"%s\"", c->rows_where);
+        if (c->repeat_of) put(", \"repeat_of\": \"%s\"", c->repeat_of);
         if (c->note) put(", \"note\": \"%s\"", c->note);
         if (c->group) {
             put(", \"group\": [\n");
@@ -715,7 +1045,44 @@ static void put_sections(const section_t *sec, s32 n, s32 indent)
     }
 }
 
+static void put_walked_parts(void)
+{
+    put("    \"walked_parts_note\": \"a part of walked_parts is read as a part of sectioned_parts, with three "
+        "more ways to count a section. rows_of: one record per row of that table in the save (staff: the "
+        "rows of staff.dat; club: the rows of club.dat, then of nat_club.dat). rows_where (section.field): "
+        "one record for each record of that earlier section whose field is not 0, in order. repeat_of: a "
+        "group repeats once for each body of that list of the part that the save has, in slot order; built "
+        "always, nation (the nation whose name, nation.name, equals name with case ignored has byte 0x11c "
+        "not 0; match_nation_key_id 0x60d810), or continent (one of the nations named by the bodies built "
+        "nation, the key nations of 0x667150, has byte 0x11c not 0 and its continent, nation +0x71, is the "
+        "continent whose name equals name with case ignored; 0x6699d0). A save with no nation of a name, "
+        "or two, is not read. A count is signed: below 0 it is 0, as the game reads it. A group with rows "
+        "repeats that many times. "
+        "min_data_version: an app reads the part only when the absolute value of the first s32 of "
+        "general.dat is at least this; the game writes 0x3e047 (save_game_data 0x82e430)\",\n");
+    put("    \"walked_parts\": {\n");
+    for (s32 p = 0; p < COUNT(walked_parts); p++) {
+        put("      \"%s\": {\n        \"note\": \"%s\",\n        \"min_data_version\": %d,\n",
+            walked_parts[p].part, walked_parts[p].note, walked_parts[p].min_data_version);
+        if (strcmp(walked_parts[p].part, "discipline.dat") == 0) {
+            put("        \"ruling_bodies\": [\n");
+            for (s32 b = 0; b < COUNT(ruling_bodies); b++) {
+                put("          {\"slot\": %d, \"body\": \"%s\", \"built\": \"%s\"", ruling_bodies[b].slot,
+                    ruling_bodies[b].body, ruling_bodies[b].built);
+                if (ruling_bodies[b].place) put(", \"name\": \"%s\"", ruling_bodies[b].place);
+                put("}%s\n", b + 1 < COUNT(ruling_bodies) ? "," : "");
+            }
+            put("        ],\n");
+        }
+        put("        \"sections\": [\n");
+        put_sections(walked_parts[p].sections, walked_parts[p].count, 10);
+        put("        ]\n      }%s\n", p + 1 < COUNT(walked_parts) ? "," : "");
+    }
+    put("    }\n");
+}
+
 static void put_editor_parts(void);     /* slice 2, below */
+static void put_save_names(void);       /* editor research GE2, below */
 static void put_player_setup(void);     /* editor slice G2, below */
 static void put_needed_names(void);     /* editor slice G8, below */
 static bool g_needed_names;             /* write needed_names: make_schema has the exe */
@@ -870,6 +1237,7 @@ static void write_schema(void)
     put("    \"compressed_versions\": [2, 4],\n");
     put("    \"compression\": \"run length, part by part: a byte below 0x81 is itself; a byte b of "
         "0x81 or more is followed by one byte that comes b - 0x80 times\",\n");
+    put_save_names();                     /* editor research GE2: the row counts and the name rows of a save */
     put_editor_parts();                   /* slice 2: the parts of Bosman Editor */
     put("    \"merged_parts\": \"a part whose name ends in .parts holds other parts: the 8 bytes "
         "BEPARTS1, a u32 count, then for each file a u32 name length, the name, a u32 size and "
@@ -888,7 +1256,8 @@ static void write_schema(void)
         put_sections(sectioned_parts[p].sections, sectioned_parts[p].count, 10);
         put("        ]\n      }%s\n", p + 1 < COUNT(sectioned_parts) ? "," : "");
     }
-    put("    }\n");
+    put("    },\n");
+    put_walked_parts();                   /* editor slice GE4: the last key of "save" */
     put("  },\n");
     if (g_needed_names) put_needed_names(); /* editor slice G8: names the game finds records by */
     put_player_setup();                   /* editor slice G2: player_setup.cfg */
@@ -949,6 +1318,51 @@ static void put_editor_parts(void)
         EDITOR_EDITED_SCHEMA_AT);
     put("      ]}\n");
     put("    },\n");
+}
+
+/* The row counts of a save and its name rows (editor research GE2, docs/research/2026-12-23-names-in-a-save.md).
+   Two keys of "save", each with a comma: the call stands before put_editor_parts. The reserve values come from the
+   header of the game's own reserve code. */
+#include "../../src/recomp_rt/win/name_rows_rule.h"
+
+static void put_save_names(void)
+{
+    put("    \"index_part\": {\"part\": \"index.dat\", \"entries\": %d, \"note\": \"A save holds index.dat, in the "
+        "layout of database.index_header and database.index_entry. The count of the entry of a table id is the "
+        "count of rows of that table id in the save: the load (load_database 0x528540, called by 0x524d10) makes "
+        "each table that size and reads that many records from the start of the part that the entry names, and "
+        "the size of the part is not read. The part of table id 16 holds reserve_nation_comps more records after "
+        "these (0x52bbd4). A part shorter than its count breaks the load: a name table read (0x550860, zread "
+        "0x932c30) that reads another count returns 0, load_database stops reading tables and returns 0, "
+        "load_game_data does not test it (0x82abf7) and fails later in another reader with an error box; bytes "
+        "after the count are not read. A name table "
+        "entry must have the format 1, else the load stops with an error box (0x550872). The game writes the count "
+        "of each whole table, the offset 0 and the format 1 (save_database 0x52dad0, first names at 0x52ec1f). The "
+        "offset of a few entries is that of the database file, past the end of the part, which the read passes over "
+        "(zseek 0x933104). manager_rows is 16 in a save: the load adds no manager rows to a saved game "
+        "(0x52898d), and the game's name tables of a loaded save have the counts of index.dat. An app "
+        "that adds a row to a part raises the count of its entry by one and writes the part 1 record longer.\"},\n",
+        DB_INDEX_ENTRIES);
+    put("    \"name_rows\": {\"tables\": [\"first_name\", \"second_name\", \"common_name\"], \"id_is_row\": true, "
+        "\"manager_rows\": %d, \"reserved_nation\": %d, \"note\": \"A person's name is three links of staff.dat, "
+        "each the row of one of these tables (officials.dat has the first two). The load makes them pointers with "
+        "no upper bound check (0x532718 to 0x532777: the three tables are one block, so a row at or past the count "
+        "points into the next table or past the end), and the save writes "
+        "back the id field of the row that each points to (staff 0x52e434, 0x52e44e, 0x52e468; officials 0x52e128, "
+        "0x52e142), so the id of every row equals its row. Search results and the scout of a search in "
+        "scout_manager.dat hold their own copies of name links. The rows of a new game: the rows of the database, "
+        "with real_new_players on the reserved rows, whose nation is reserved_nation, blank or written in order, "
+        "and the manager_rows rows of the human managers, made at the load of the database (0x52a9d3). A loaded "
+        "save keeps the rows of index.dat and the game adds none. The name index of each nation (0x539750) is made "
+        "again at each load (0x82b801) from the rows with a nation from 0 to the last nation, so a row with a "
+        "nation below 0 is in no nation's run. The picks over a whole table (0x539b90, 0x539c60, 0x53a0e0, "
+        "0x53a1b0, 0x90e0a0) can still take it. The weight of a row is a signed byte (0x539907). The first blank "
+        "row of a table is the empty name (0x53a5b0, a common name), and a staff link below 0 takes it at the load (0x52d52e). A new name in a save: the next "
+        "free reserved row when the table has reserved rows (a table with no free reserved row takes no new name, "
+        "because the game takes the last manager_rows rows as the managers' rows there), else a new row after the "
+        "last row, with the id of its row, the nation -1, the count 1 and the index.dat count one higher. No code "
+        "of the original reads a name row by its place from the end of the table in a loaded save.\"},\n",
+        NAME_ROWS_MANAGERS, NAME_ROWS_NATION);
 }
 
 /* Checks */
@@ -1083,23 +1497,48 @@ static s32 field_ref_ok(const section_t *sec, s32 upto, const char *ref)
     return 0;
 }
 
-static s32 check_section_list(const char *part, const section_t *sec, s32 n)
+/* GE4: rows_where names a field of any size of an earlier section. */
+static s32 field_ref_any(const section_t *sec, s32 upto, const char *ref)
+{
+    const char *dot = strchr(ref, '.');
+
+    if (!dot) return 0;
+    for (s32 i = 0; i < upto; i++) {
+        db_schema_field_t f[MAX_FIELDS];
+        s32 size, n;
+
+        if (!sec[i].record || strncmp(sec[i].name, ref, (size_t)(dot - ref)) != 0 || sec[i].name[dot - ref])
+            continue;
+        n = database_schema_fields(record_form(sec[i].record), f, MAX_FIELDS, &size);
+        for (s32 k = 0; k < n && k < MAX_FIELDS; k++) {
+            if (strcmp(f[k].name, dot + 1) == 0) return 1;
+        }
+    }
+    return 0;
+}
+
+static s32 check_section_list(const char *part, const section_t *sec, s32 n, s32 walked)
 {
     s32 bad = 0;
 
     for (s32 i = 0; i < n; i++) {
         const section_t *c = &sec[i];
         s32 kinds = !!c->value + !!c->record + !!c->group;
-        s32 counts = !!c->count + !!c->rows + !!c->count_field;
+        s32 counts = !!c->count + !!c->rows + !!c->count_field + !!c->rows_of + !!c->rows_where +
+                     !!c->repeat_of;
 
         if (kinds != 1 || (c->value && counts) || (!c->value && counts != 1) ||
             (c->record && record_form(c->record) < 0) ||
             (c->count_field && !field_ref_ok(sec, i, c->count_field)) ||
-            (c->if_field && !field_ref_ok(sec, i, c->if_field))) {
+            (c->if_field && !field_ref_ok(sec, i, c->if_field)) ||
+            (c->rows_of && strcmp(c->rows_of, "staff") != 0 && strcmp(c->rows_of, "club") != 0) ||
+            (c->rows_where && !field_ref_any(sec, i, c->rows_where)) ||
+            (c->repeat_of && (!c->group || strcmp(c->repeat_of, "ruling_bodies") != 0)) ||
+            (!walked && (c->rows_of || c->rows_where || c->repeat_of))) {
             printf("FAIL  %s: section %s\n", part, c->name);
             bad++;
         }
-        if (c->group) bad += check_section_list(part, c->group, c->group_count);
+        if (c->group) bad += check_section_list(part, c->group, c->group_count, walked);
     }
     return bad;
 }
@@ -1110,7 +1549,9 @@ static s32 check_sections(void)
 
     for (s32 p = 0; p < COUNT(sectioned_parts); p++)
         bad += check_section_list(sectioned_parts[p].part, sectioned_parts[p].sections,
-                                  sectioned_parts[p].count);
+                                  sectioned_parts[p].count, 0);
+    for (s32 p = 0; p < COUNT(walked_parts); p++)
+        bad += check_section_list(walked_parts[p].part, walked_parts[p].sections, walked_parts[p].count, 1);
     return bad;
 }
 
@@ -1259,7 +1700,7 @@ static int dump_database(const char *data, const char *dir)
    records by name adds its entries at the end of a list.
    The season code of the Bosman Edition also finds clubs, nations and competitions by name, but every one of those
    lookups skips a name that it does not find, so none is listed. */
-#include <CommonCrypto/CommonDigest.h>
+#include <mbedtls/sha256.h>
 
 #define NEEDED_HASH_HEX 16
 #define NEEDED_NAME_MAX 256
@@ -1283,10 +1724,10 @@ static size_t needed_fold(const char *name, u8 *out)
 /* The first NEEDED_HASH_HEX hex digits of SHA-256 of the folded name. */
 static void needed_hash(const char *name, char *hex)
 {
-    u8 folded[NEEDED_NAME_MAX], digest[CC_SHA256_DIGEST_LENGTH];
+    u8 folded[NEEDED_NAME_MAX], digest[32];
     size_t n = needed_fold(name, folded);
 
-    CC_SHA256(folded, (CC_LONG)n, digest);
+    mbedtls_sha256(folded, (size_t)n, digest, 0);
     for (s32 i = 0; i < NEEDED_HASH_HEX / 2; i++) sprintf(hex + 2 * i, "%02x", digest[i]);
 }
 

@@ -121,6 +121,72 @@ def main():
         n, text = compare([("normal", "rules-on"), ("season-code-off", "rules-on")], saves, (2001, 1))
         expect("custom game with changing rules on: the base-game runs are n/a", "n/a   season-code-off" in text, text)
 
+        # Setup Game label (--custom-db): the game with the season code on names a data set that it knows ("3.9.68
+        # data"), the game with RECOMP_SEASON_CODE=off names the folder. A text that differs moves the text engine's
+        # memory (database.c, Q152), so the saves differ. season-code-off is then n/a, when the Setup Game pictures
+        # of the two runs differ and every difference lies in the label box. Equal pictures, no custom data set or another run keep the comparison.
+        def bmp(mark=None):
+            """A 80x60 24-bit BMP (scale 0.1 of the 800x600 screen); mark (x, y) in game pixels sets one pixel."""
+            w, h = 80, 60
+            rows = [bytearray(w * 3) for _ in range(h)]
+            if mark:
+                rows[mark[1] // 10][mark[0] // 10 * 3] = 255
+            body = b"".join(bytes(r) for r in reversed(rows))          # bottom up, 240 bytes a row: no padding
+            head = b"BM" + struct.pack("<IHHI", 54 + len(body), 0, 0, 54)
+            head += struct.pack("<IiiHHIIiiII", 40, w, h, 1, 24, 0, len(body), 0, 0, 0, 0)
+            return head + body
+
+        label, season_text, plain = bmp((200, 125)), bmp((200, 90)), bmp()
+
+        def run_saves(pictures):
+            out = {}
+            for run, (key, picture) in {"normal": ("base", plain), "again": ("base", plain), "history-q48-off": ("base", plain),
+                                        "season-code-off": ("base-other", pictures)}.items():
+                os.makedirs(os.path.join(work, "legs", run, "user"), exist_ok=True)
+                os.makedirs(os.path.join(work, "legs", run, "shots"), exist_ok=True)
+                out[run] = os.path.join(work, "legs", run, "user", "samesave.sav")
+                with open(out[run], "wb") as f:
+                    f.write(open(saves[key], "rb").read())
+                with open(os.path.join(work, "legs", run, "shots", "2-setup.bmp"), "wb") as f:
+                    f.write(picture)
+            return out
+
+        def pair(legs):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                n = smoke_run.compare_saves([(r, {}) for r in legs], legs,
+                                            {"normal": None, "again": None, "history-q48-off": "", "season-code-off": "history-q48-off"},
+                                            season_want=(2001, 0) if smoke_run.CUSTOM_DB else None)
+            return n, out.getvalue()
+        smoke_run.CUSTOM_DB = os.path.join(work, "Unknown")
+        n, text = pair(run_saves(label))
+        expect("custom data set: another Setup Game label makes season-code-off n/a", n == 0 and
+               "n/a   season-code-off" in text and "Setup Game" in text and "ok    again" in text, text)
+        n, text = pair(run_saves(season_text))
+        expect("custom data set: a picture that differs outside the label is no excuse", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        n, text = pair(run_saves(bmp((500, 125))))
+        expect("custom data set: a picture that differs right of the label is no excuse", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        n, text = pair(run_saves(b"not a picture"))
+        expect("custom data set: a picture that is no BMP is no excuse", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        n, text = pair(run_saves(plain))
+        expect("custom data set: equal Setup Game pictures and different saves still fail", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        smoke_run.CUSTOM_DB = None
+        n, text = pair(run_saves(label))
+        expect("no custom data set: another picture does not excuse a different save", n == 1 and
+               "FAIL  season-code-off" in text, text)
+        smoke_run.CUSTOM_DB = os.path.join(work, "Unknown")
+        legs = run_saves(label)
+        shutil_copy = open(saves["base"], "rb").read()
+        with open(legs["season-code-off"], "wb") as f:      # equal saves: ok, whatever the picture
+            f.write(shutil_copy)
+        n, text = pair(legs)
+        expect("custom data set: equal saves are ok whatever the picture", n == 0 and
+               "ok    season-code-off" in text, text)
+
         smoke_run.CUSTOM_DB = None
         # The schema mark: runs of two builds may differ in it (and one may lack it), runs of one build may not, and a
         # run of another build that differs in a part of the game still fails.

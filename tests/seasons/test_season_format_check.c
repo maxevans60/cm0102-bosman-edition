@@ -221,7 +221,7 @@ static void shipped(int n)
         size_t len;
         char *text = file_of(group, k, -1, NULL, -1, NULL, &len);
         Got g = {0};
-        int faults = season_format_check(text, len, r->season, collect, &g);
+        int faults = season_format_check(text, len, r->season, NULL, collect, &g);
         files++;
         rows += k;
         joined_files += joins;
@@ -256,7 +256,7 @@ static void planted(const char *id, int col_a, const char *val_a, int col_b, con
     size_t len;
     char *text = file_of(&row, 1, col_a, val_a, col_b, val_b, &len);
     Got g = {0};
-    season_format_check(text, len, season_rules_row(row)->season, collect, &g);
+    season_format_check(text, len, season_rules_row(row)->season, NULL, collect, &g);
     if (!*want) CHECK(g.n == 0, "%s %s=%s: want a pass, got %s", id, columns ? "" : "", val_a ? val_a : "", g.first);
     else CHECK(!strcmp(g.codes, want), "%s: want %s, got %s (%s)", id, want, g.codes, g.first);
     free(text);
@@ -280,11 +280,159 @@ static void nation_case(const char *nation, const char *four, const char *want)
     snprintf(text, room, "#bosman-formats\t2\t2\n%s\tsquad_non_eu\tsquad_foreign\tsign_non_eu\tsign_foreign\n"
              "%s\tna\tna\tna\tna\n%s\t%s\n", columns, row_line[lg], row_line[na], four);
     Got g = {0};
-    season_format_check(text, strlen(text), 2003, collect, &g);
+    season_format_check(text, strlen(text), 2003, NULL, collect, &g);
     if (!*want) CHECK(g.n == 0, "%s %s: want a pass, got %s", nation, four, g.first);
     else CHECK(!strcmp(g.codes, want), "%s %s: want %s, got %s (%s)", nation, four, want, g.codes, g.first);
     CHECK(!season_rules_formats_on(), "the check leaves the table as it was");
     free(text);
+}
+
+/* ---- Version 3 (Bosman Editor G6-2): created competitions ---- */
+
+/* A database in memory: club comps 0 to 432, then the nation comps from 433. England is nation 0, Scotland 1. */
+static SeasonFormatDb test_db;
+
+static void test_db_make(void)
+{
+    static SeasonFormatDbRecord recs[] = {
+        {433, -2, "FIFA World Cup"}, {434, 0, "Reserve League"}, {435, 0, "My Cup"}, {436, 0, "Twice"},
+        {437, 0, "Twice"}, {438, 0, "Tagged League"}, {439, 1, "Reserve League"}, {440, 0, "Small League"},
+        {441, 0, "Conference League"},
+    };
+    static char nations[2][SEASON_FORMAT_DB_NAME] = {"England", "Scotland"};
+    static int32_t div[40], tag[40];
+    static char names[40][SEASON_FORMAT_DB_NAME];
+    memset(&test_db, 0, sizeof test_db);
+    test_db.club_comps = 433;
+    test_db.records = recs;
+    test_db.nrecords = (int)(sizeof recs / sizeof recs[0]);
+    test_db.nations = nations;
+    test_db.nnations = 2;
+    for (int i = 0; i < 40; i++) {
+        div[i] = i < 16 ? 434 : i < 19 ? 438 : i < 21 ? 440 : -2;  /* 16 clubs of Reserve League, 3 tagged, 2 small */
+        tag[i] = i == 17 ? 12 : -2;                                 /* a club of Tagged League in record 12 too */
+        snprintf(names[i], sizeof names[i], "Club %d", i);
+    }
+    test_db.club_division = div;
+    test_db.club_tag = tag;
+    test_db.club_names = names;
+    test_db.nclubs = 40;
+    season_format_db_refuse(&test_db, "English Premier Division");
+    season_format_db_refuse(&test_db, "Conference League");
+}
+
+/* A row of a created competition (36 fields), appended to out. */
+static void user_row(char *out, size_t room, const char *id, int season, const char *nation, const char *key,
+                     const char *tier, const char *clubs, const char *up, const char *playoffs, const char *record)
+{
+    size_t len = strlen(out);
+    snprintf(out + len, room - len, "%s\t%d\t%s\t%s\tMy Comp\t%s\tMy Comp\t%s\t%s\t0\tna\tna\t%s\tnone\tna\t\t\t\t\t\t\t\t"
+             "\t%d\t\t\t\t\t\t\tna\tna\tna\tna\t%s\t\n", id, season, nation, key, tier, clubs, up, playoffs, season,
+             record);
+}
+
+/* The codes of the check of a version 3 file of rows (with the database when db) at year. */
+static void user_case(const char *what, const char *rows, int nrows, int year, int db, const char *want)
+{
+    size_t room = strlen(rows) + strlen(columns) + 400;
+    char *text = malloc(room);
+    snprintf(text, room, "#bosman-formats\t3\t%d\n%s\tsquad_non_eu\tsquad_foreign\tsign_non_eu\tsign_foreign\trecord\t"
+             "form\n%s", nrows, columns, rows);
+    Got g = {0};
+    season_format_check(text, strlen(text), year, db ? &test_db : NULL, collect, &g);
+    if (!*want) CHECK(g.n == 0, "%s: want a pass, got %s", what, g.first);
+    else CHECK(!strcmp(g.codes, want), "%s: want %s, got %s (%s)", what, want, g.codes, g.first);
+    CHECK(!season_rules_formats_on(), "the check leaves the table as it was");
+    free(text);
+}
+
+static void user_cases(void)
+{
+    static char b[16384];
+    test_db_make();
+#define ROWS(...) (b[0] = 0, __VA_ARGS__, b)
+#define U(...) user_row(b, sizeof b, __VA_ARGS__)
+    user_case("a created cup and league", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup"),
+              U("u2", 2005, "England", "user_res", "6", "16", "0", "none", "Reserve League")), 2, 2005, 1, "");
+    user_case("the same without a database", b, 2, 2005, 0, "");
+    user_case("a bad key", ROWS(U("u1", 2005, "England", "user_My", "cup", "na", "0", "na", "My Cup")), 1, 2005, 0,
+              "user");
+    user_case("an empty key", ROWS(U("u1", 2005, "England", "user_", "cup", "na", "0", "na", "My Cup")), 1, 2005, 0,
+              "user");
+    user_case("a key of 41", ROWS(U("u1", 2005, "England", "user_abcdefghijabcdefghijabcdefghijabcdefghijx", "cup",
+              "na", "0", "na", "My Cup")), 1, 2005, 0, "user");
+    user_case("a key with another file", ROWS(U("u1", 2005, "England", "user_cup;eng_prm", "cup", "na", "0", "na",
+              "My Cup")), 1, 2005, 0, "user");
+    user_case("a nation with no league", ROWS(U("u1", 2005, "Atlantis", "user_cup", "cup", "na", "0", "na", "My Cup")),
+              1, 2005, 0, "user");
+    user_case("a league at a built-in tier", ROWS(U("u1", 2005, "England", "user_res", "2", "16", "0", "none",
+              "Reserve League")), 1, 2005, 0, "user");
+    user_case("tier super_cup", ROWS(U("u1", 2005, "England", "user_cup", "super_cup", "na", "0", "na", "My Cup")), 1,
+              2005, 0, "user");
+    user_case("a cup that becomes a league", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup"),
+              U("u2", 2006, "England", "user_cup", "6", "16", "0", "none", "My Cup")), 2, 2005, 0, "user");
+    user_case("two rows in a season", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup"),
+              U("u2", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup")), 2, 2005, 0, "user");
+    user_case("no record", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "")), 1, 2005, 0, "user");
+    user_case("two records of one key", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup"),
+              U("u2", 2006, "England", "user_cup", "cup", "na", "0", "na", "Other Cup")), 2, 2005, 0, "user");
+    user_case("promotion", ROWS(U("u1", 2005, "England", "user_res", "6", "16", "2", "none", "Reserve League")), 1, 2005,
+              0, "user");
+    user_case("a play-off", ROWS(U("u1", 2005, "England", "user_res", "6", "16", "0", "3rd to 6th", "Reserve League")),
+              1, 2005, 0, "user");
+    user_case("clubs na", ROWS(U("u1", 2005, "England", "user_res", "6", "na", "0", "none", "Reserve League")), 1, 2005,
+              0, "user");
+    user_case("two leagues at one tier", ROWS(U("u1", 2005, "England", "user_res", "6", "16", "0", "none",
+              "Reserve League"), U("u2", 2007, "England", "user_two", "6", "2", "0", "none", "Small League")), 2, 2005,
+              0, "user");
+    user_case("two leagues at one tier, one after the other", ROWS(U("u1", 2005, "England", "user_res", "6", "16", "0",
+              "none", "Reserve League"), U("u3", 2006, "England", "user_res", "7", "16", "0", "none", "Reserve League"),
+              U("u2", 2006, "England", "user_two", "6", "2", "0", "none", "Small League")), 3, 2005, 0, "");
+    user_case("one club", ROWS(U("u1", 2005, "England", "user_res", "6", "1", "0", "none", "Reserve League")), 1, 2005,
+              0, "size");
+    user_case("22 clubs", ROWS(U("u1", 2005, "England", "user_res", "6", "22", "0", "none", "Reserve League")), 1, 2005,
+              0, "cap");
+    user_case("21 clubs (no database)", ROWS(U("u1", 2005, "England", "user_res", "6", "21", "0", "none",
+              "Reserve League")), 1, 2005, 0, "");
+    user_case("not held", ROWS(U("u1", 2005, "England", "user_res", "6", "not_held", "0", "none", "Reserve League")), 1,
+              2005, 1, "");
+    {
+        b[0] = 0;
+        for (int k = 0; k < 17; k++) {
+            char id[16], key[32];
+            snprintf(id, sizeof id, "u%d", k);
+            snprintf(key, sizeof key, "user_cup%d", k);
+            U(id, 2005, "England", key, "cup", "na", "0", "na", "My Cup");
+        }
+        user_case("17 created competitions", b, 17, 2005, 0, "user");
+    }
+    /* A row before the year that does not count gets no check. */
+    user_case("an earlier row", ROWS(U("u1", 2003, "England", "user_res", "6", "1", "0", "none", "Reserve League"),
+              U("u2", 2004, "England", "user_res", "6", "16", "0", "none", "Reserve League")), 2, 2005, 0, "");
+    /* With the database. */
+    user_case("a refused name", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na",
+              "english premier division")), 1, 2005, 1, "name,record");
+    user_case("a built-in def's record", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na",
+              "Conference League")), 1, 2005, 1, "name");
+    user_case("no such record", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "No Cup")), 1, 2005, 1,
+              "record");
+    user_case("a record of another nation", ROWS(U("u1", 2005, "Scotland", "user_res", "6", "16", "0", "none",
+              "My Cup")), 1, 2005, 1, "record");
+    user_case("two records", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "Twice")), 1, 2005, 1,
+              "record");
+    user_case("two keys, one record", ROWS(U("u1", 2005, "England", "user_cup", "cup", "na", "0", "na", "My Cup"),
+              U("u2", 2005, "England", "user_cup2", "cup", "na", "0", "na", "My Cup")), 2, 2005, 1, "record");
+    user_case("more clubs than the record holds", ROWS(U("u1", 2005, "England", "user_res", "6", "17", "0", "none",
+              "Reserve League")), 1, 2005, 1, "record");
+    user_case("a later row with more clubs", ROWS(U("u1", 2005, "England", "user_res", "6", "16", "0", "none",
+              "Reserve League"), U("u2", 2007, "England", "user_res", "6", "18", "0", "none", "Reserve League")), 2,
+              2005, 1, "record");
+    user_case("a club of another division", ROWS(U("u1", 2005, "England", "user_tag", "6", "3", "0", "none",
+              "Tagged League")), 1, 2005, 1, "record");
+    user_case("a record of the right nation", ROWS(U("u1", 2005, "Scotland", "user_res", "5", "2", "0", "none",
+              "Reserve League")), 1, 2005, 1, "record");   /* Scotland's record has no clubs */
+#undef U
+#undef ROWS
 }
 
 int main(int argc, char **argv)
@@ -295,12 +443,33 @@ int main(int argc, char **argv)
     }
     int n = season_rules_load(argv[1]);
     if (n <= 0) { fprintf(stderr, "cannot read %s\n", argv[1]); return 2; }
-    if (argc == 6 && !strcmp(argv[2], "--file") && !strcmp(argv[4], "--year")) {
+    if (argc >= 6 && !strcmp(argv[2], "--file") && !strcmp(argv[4], "--year")) {
+        /* --database <folder> and --names <file> (one name a line, UTF-8): the checks name and record. */
+        SeasonFormatDb db, *use = NULL;
+        char why[300];
+        for (int i = 6; i + 1 < argc; i += 2) {
+            if (!strcmp(argv[i], "--database")) {
+                if (season_format_db_read(argv[i + 1], &db, why, sizeof why)) { fprintf(stderr, "%s\n", why); return 2; }
+                use = &db;
+            }
+        }
+        for (int i = 6; use && i + 1 < argc; i += 2) {
+            if (strcmp(argv[i], "--names")) continue;
+            size_t nl;
+            char *names = read_text(argv[i + 1], &nl);
+            if (!names) { fprintf(stderr, "cannot read %s\n", argv[i + 1]); return 2; }
+            for (char *t = strtok(names, "\r\n"); t; t = strtok(NULL, "\r\n")) {
+                char cp[SEASON_FORMAT_DB_NAME];
+                if (season_format_cp1252(t, cp, sizeof cp)) season_format_db_refuse(use, cp);
+            }
+            free(names);
+        }
         size_t len;
         char *text = read_text(argv[3], &len);
         if (!text) { fprintf(stderr, "cannot read %s\n", argv[3]); return 2; }
-        int faults = season_format_report(stdout, text, len, atoi(argv[5]));
+        int faults = season_format_report(stdout, text, len, atoi(argv[5]), use);
         free(text);
+        if (use) season_format_db_free(use);
         return faults ? 1 : 0;
     }
     size_t len;
@@ -333,10 +502,11 @@ int main(int argc, char **argv)
     nation_case("Croatia", "6\tnone\tkeep\tkeep", "");
     nation_case("Croatia", "keep\t3\tkeep\tkeep", "");
     nation_case("Wales", "none\tnone\t2\t5", "");
+    user_cases();
     /* A damaged file: one fault "file". */
     {
         Got g = {0};
-        CHECK(season_format_check("#bosman-formats\t1\t0\n", 21, 2003, collect, &g) == 1 && !strcmp(g.codes, "file"),
+        CHECK(season_format_check("#bosman-formats\t1\t0\n", 21, 2003, NULL, collect, &g) == 1 && !strcmp(g.codes, "file"),
               "a file with no line 2: %s", g.first);
     }
     /* Shape keys (make_format_table.py same). */

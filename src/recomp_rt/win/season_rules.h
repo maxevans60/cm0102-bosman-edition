@@ -53,6 +53,9 @@ typedef struct {
      * the rules table, whose nation rules the build encodes into season_nation_table.c, and a file of version 1). The
      * meaning is that of the same words of season_nation.h. */
     int squad_non_eu, squad_foreign, sign_non_eu, sign_foreign;
+    /* Version 3 of the format file (Bosman Editor G6-2): the record (its long name in the database) and the form of a
+     * created competition (comp_file user_...). "" in every other row and in the rules table. */
+    const char *record, *form;
 } SeasonRule;
 
 #define SEASON_RULE_KEEP (-7)        /* a foreign player value: keep the rule of the season before */
@@ -118,8 +121,10 @@ const SeasonRule *season_rules_row_of(const char *file, int year);
 /* The latest version of the format file this game reads. Version 1 has the 30 columns of the rules table; version 2
  * (Bosman Editor G5) adds squad_non_eu, squad_foreign, sign_non_eu and sign_foreign, and nation rows (comp_file na, comp
  * "nation rules") that give a nation's foreign player rules from their season on (season_rules_formats_nation_row).
- * A competition row of version 2 holds na in the four columns. */
-#define SEASON_FORMATS_VERSION 2
+ * A competition row of version 2 holds na in the four columns. Version 3 (Bosman Editor G6-2) adds record and form,
+ * and the rows of created competitions: comp_file user_ and a key (season_rules_formats_user_row). Record and form are
+ * empty in every other row. */
+#define SEASON_FORMATS_VERSION 3
 #define SEASON_NATION_RULES_COMP "nation rules"
 #define SEASON_FORMATS_FILE "formats.tsv"
 /* Applies the text of a format file (len bytes) from the start year `year`, in place of any earlier one. strict 1 (a
@@ -128,8 +133,11 @@ const SeasonRule *season_rules_row_of(const char *file, int year);
  * holds a competition of the file and one that the file does not name. A row of comp_file "na" is refused in version 1;
  * in version 2 it must be a nation row (comp "nation rules", a nation, the four foreign player values keep, none or a
  * number within the limits above), one for each nation and season, and a competition row holds na in the four columns.
+ * In version 3 a row whose comp_file names a key user_ is a row of a created competition: it is kept apart from the view
+ * (season_rules_formats_user_row) and checked by the format check, and every other row holds an empty record and form.
  * strict 0 (the file of a save) refuses only a damaged text and the rows' forms above; it leaves out a row of a
- * competition that the table lacks and takes the rows of the table as they are. A nation row counts as a competition
+ * competition that the table lacks and takes the rows of the table as they are. It keeps every row of a created
+ * competition. A nation row counts as a competition
  * row does for its seasons: from the start year on, the latest one at or before it counts from it. Returns the rows
  * that count, nation rows included (0 for a file of no rows), or -1 when the file is refused:
  * then why holds the line and the reason ("line 5: a bad count") and the table is unchanged. A row pointer that a
@@ -145,6 +153,26 @@ int season_rules_formats_version(void);  /* its version (line 1), 0 when none */
  * from the start year on, they replace the four foreign player values of the nation's rows of season_nation_table.c. */
 const SeasonRule *season_rules_formats_nation_row(const char *nation, int n);
 int season_rules_formats_year(void);     /* its start year, 0 when none */
+/* The prefix of the key of a created competition (comp_file of a row of version 3): user_ and 1 to SEASON_USER_KEY_MAX
+ * lower-case letters, digits or _. At most SEASON_USER_MAX created competitions in a file; a created league holds 2 to
+ * SEASON_USER_LEAGUE_CAP clubs (the grown cap of its host class GreSecond, tools/recomp/league_sizes.py). */
+#define SEASON_USER_PREFIX "user_"
+#define SEASON_USER_KEY_MAX 40
+#define SEASON_USER_MAX 16
+#define SEASON_USER_LEAGUE_CAP 21
+/* 1 when one of the ";" files of comp_file starts with SEASON_USER_PREFIX. */
+int season_rules_user_file(const char *comp_file);
+/* The rows of created competitions (version 3) that count, in the order of the file: their number, and row i (NULL out
+ * of range). A row before the start year that counts holds the start year. They are no rows of the view: no reader of
+ * the table sees them. A strict apply takes them as they are; the format check (season_format_check.h) checks them. A
+ * save's file keeps every one. */
+int season_rules_formats_user_rows(void);
+const SeasonRule *season_rules_formats_user_row(int i);
+/* The largest tier number of the rules table's own league rows (a number in tier; never comp_file na or new) of the
+ * nation that are in force in a season from `from` to `to`: a row is in force from its season to the season before the
+ * next row of its comp_file, and the last row stays. 0 when none is in force, -1 when the table holds no league row of
+ * the nation or no nation rules row of it (a confederation such as UEFA is no nation). */
+int season_rules_nation_top_tier(const char *nation, int from, int to);
 /* A number that changes with every change of the rows (a load, a format file, a clear): a cache made from the rows
  * starts again when it changes. */
 int season_rules_generation(void);
