@@ -4,18 +4,18 @@
     <title>CM 01/02 Bosman Edition</title>
     <link>https://maxevans60.github.io/cm0102-bosman-edition/</link>
     <item>
-      <title>CM 01/02 Bosman Edition 0.8.13</title>
-      <pubDate>Sun, 20 Dec 2026 12:00:00 +0000</pubDate>
-      <sparkle:version>0.8.13</sparkle:version>
-      <sparkle:shortVersionString>0.8.13</sparkle:shortVersionString>
+      <title>CM 01/02 Bosman Edition 0.8.14</title>
+      <pubDate>Thu, 24 Dec 2026 12:00:00 +0000</pubDate>
+      <sparkle:version>0.8.14</sparkle:version>
+      <sparkle:shortVersionString>0.8.14</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>11.0</sparkle:minimumSystemVersion>
-      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13</link>
-      <description><![CDATA[<p>You choose your Premier League squad, Position fit is a pitch on the player profile, and one fault is fixed.</p><ul><li>You choose your Premier League squad. From 2010/11, when the squad list leaves out one of your players, the news has a Respond button that opens the squad screen. The game&#x27;s list holds until you submit yours (issue 312).</li><li>The squad screen, for the Premier League and for Europe, marks home-grown players with HG (in Europe, those on the list) and refuses a player who breaks the home-grown limit.</li><li>Position fit (position_fit) now shows a pitch at the right of the player profile in place of the line of numbers at the foot. A green, light green or yellow dot marks each position and side the player can take, rated from the attributes your manager can see, and a grey dot marks the others. With it on, hidden_attributes = column shows the hidden attributes on their own button, because four columns do not fit beside the pitch (issue 251).</li><li>The option Real new players is now called Real regens. The settings.txt line stays real_new_players.</li><li>Scout Squad and Scout These showed an error box (scout_manager..cpp 1643) for a manager with no club, such as before you take control of a team. A manager with no club no longer gets these buttons (issue 324).</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.13">All changes</a></p>]]></description>
-      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.13/CM-01-02-Bosman-Edition-0.8.13-mac.dmg" length="521358028" type="application/octet-stream" sparkle:edSignature="wHBNr7XxECsMQtwHvvNSVDf5sHHBuMFXEduPyi9+R+2cy/1hkQL9bm9HoEM8vAA+8sCv3e4UrCShAms7OmJ9Ag=="/>
+      <link>https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14</link>
+      <description><![CDATA[<p>Turkish is a language of the game, and two faults are fixed.</p><ul><li>Turkish (Türkçe) is in the language list of Game Settings. The menus, the news, the match commentary and the help lines of Bosman Edition Options are in Turkish. A text with no Turkish version shows in English (issue 317).</li><li>No native Turkish speaker has read the text yet. An LLM helped with the mass translation, so some lines will be wrong. Please report them with the key below.</li><li>Report a bad line: in a Turkish game, Ctrl+Shift+R (Cmd+Shift+R on a Mac) saves report.txt and screen.png in the folder reports in the user folder, then opens the report form on GitHub and that folder. Drag the two files into the form. The form is public, and the picture can show your manager name. When the screen shows a folder path, the report leaves out that text and the picture.</li><li>Turkish players, clubs and stadiums show with their Turkish spelling, and names in a sentence take their Turkish suffix, for example Galatasaray&#x27;ın and Beşiktaş&#x27;a. This changes the screen only. Records and saves keep the stored names, so a save loads in Turkish or in English.</li><li>A Turkish game plays the same matches as an English game with the same choices.</li><li>You can type Ğ ğ İ ı Ş ş in manager names and save names. In a Turkish game, lists sort names in Turkish alphabet order.</li></ul><p><a href="https://github.com/maxevans60/cm0102-bosman-edition/releases/tag/v0.8.14">All changes</a></p>]]></description>
+      <enclosure url="https://github.com/maxevans60/cm0102-bosman-edition/releases/download/v0.8.14/CM-01-02-Bosman-Edition-0.8.14-mac.dmg" length="525749374" type="application/octet-stream" sparkle:edSignature="z1tPA9xSvPe1riKrdo3aH0IGw8HMVsjfMmNHCJLHO7q+QgTIBaz36Rr6AX5j3n8IKPH9CljobZgGuWBZrfWgDw=="/>
     </item>
   </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: OHnZKNFq89cw/k9GNqvUF8gajffkm168isigcAMG7rnth/HIfoDAMYGRgigDch2DGKGbjYaisgYvwZpLFPE2Dw==
-length: 2458
+edSignature: GidaGazFEKNdasAErc2wFj5Ah7JY3T4FBnmrq6I2Wna2y66hvJ/gN69uX4ILikUkEXeKywdm5VC5D8tfIOmQAQ==
+length: 2530
 -->
