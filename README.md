@@ -9,7 +9,8 @@
   <a href="https://maxevans60.github.io/cm0102-bosman-edition/"><b>Download</b></a> ·
   <a href="https://github.com/maxevans60/cm0102-bosman-edition/releases">All releases</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/new/choose">Report a problem</a>
+  <a href="https://github.com/maxevans60/cm0102-bosman-edition/issues/new/choose">Report a problem</a> ·
+  <a href="https://x.com/maxevans_">Follow on X</a>
 </p>
 
 <p align="center">
