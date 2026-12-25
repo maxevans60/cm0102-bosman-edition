@@ -504,7 +504,8 @@ if(NOT WIN32)
     add_test(NAME monkey_pick COMMAND monkey_pick_test)
     # Inflation (0.8.0 slice 13, GitHub issue 65).
     add_executable(inflation_test tests/seasons/test_inflation.c src/recomp_rt/win/inflation.c
-        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c tests/native/native_off.c)
+        src/recomp_rt/win/inflation_frame.c src/recomp_rt/win/inflation_table.c tests/native/native_off.c
+        tests/native/market_off.c)
     target_include_directories(inflation_test PRIVATE src/recomp_rt/win src/recomp_rt include)
     if(UNIX AND NOT APPLE)
         target_link_libraries(inflation_test PRIVATE m)

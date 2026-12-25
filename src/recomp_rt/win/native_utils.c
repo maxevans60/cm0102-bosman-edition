@@ -27,15 +27,10 @@ static inline uint32_t crt_rand(void)
     return (uint32_t)((int32_t)s >> 16) & 0x7fffu;
 }
 
-uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+/* Any call: the end of the pool, a range out of 1..0xffff, the pump's turn, the log of a check. */
+static __attribute__((noinline)) uint32_t random_any(uint32_t sp, uint32_t a1)
 {
-    (void)ra;
-    /* The stack words of the original: the game reads leftover stack bytes later, so they stay. 0x90cfc0 push ecx,
-     * 0x90cfc1 push esi. ecx is the caller's ecx (the adapter gives cpu.ecx; a native caller passes the original's). */
-    NW32(sp - 4u, ecx);
-    NW32(sp - 8u, cpu.esi);
-    win_game_work();
-    win_work_tick();
+    if (win_work_ticks >= win_work_limit) win_work_pump();
     if (__builtin_expect(win_random_hook != NULL, 0)) native_fatal(0x90cfc0u, "the random hook is set");
     int32_t n = (int32_t)a1;
     uint32_t r;
@@ -102,5 +97,24 @@ uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
         }
     }
     native_rand_log(a1, r);
+    return r;
+}
+
+/* The match engine draws several hundred thousand numbers a match, so the usual call is a leaf of its own. */
+uint32_t n_0090cfc0(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t a1)
+{
+    (void)ra;
+    /* The stack words of the original: the game reads leftover stack bytes later, so they stay. 0x90cfc0 push ecx,
+     * 0x90cfc1 push esi. ecx is the caller's ecx (the adapter gives cpu.ecx; a native caller passes the original's). */
+    NW32(sp - 4u, ecx);
+    NW32(sp - 8u, cpu.esi);
+    win_game_work();
+    uint32_t p = NR32(RND_PTR) + 4u;
+    if (__builtin_expect(++win_work_ticks >= win_work_limit || a1 - 1u >= 0xffffu || p > NR32(RND_END) ||
+                         win_random_hook || native_rand_rec, 0))
+        return random_any(sp, a1);
+    NW32(RND_PTR, p);
+    uint32_t r = (uint32_t)((int32_t)(NR32(RND_OFF) + NR32(p)) % (int32_t)a1);
+    cpu.edx = r;
     return r;
 }

@@ -3,6 +3,7 @@
  * of them, "keep:" with a list of groups some of them ("keep:money,age"). The groups are managers, money, age,
  * olympics, ire_super, nsl, holiday, callups, wc_pots, confed, club_regulars, match_numbers, squad_moves, squad_loans,
  * club_keys, callup_counts, squad_twice, permit_loans, close_season, release_offers and fa_verdicts. */
+#include "market_par.h"
 #include "win.h"
 #include "holiday_rules.h"
 #include "rules.h"
@@ -370,6 +371,7 @@ RT_WRAP(00598800, get_transfer_budget)
         uint32_t staff_count = rd32(g_mem, 0xae2364u);
         mark = infl_open();
         infl_hold_budget(finance, INFL_INCOME);
+        cpu.ecx = finance = mp_held(finance);         /* a worker of market_par.c: the copy */
         if (rt_arg(1))      /* the values of the listed players count (0x598877) */
             for (uint32_t i = 0; i < 50u; i++) {
                 uint32_t staff = rd32(g_mem, club + 0xd7u + 4u * i);

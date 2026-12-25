@@ -11,6 +11,7 @@
  * of a held sum comes back as that change at today's level.
  * Frames nest: a wrapped routine inside a frame works in 2001 pounds too, and gives its result in them.
  * With the option off, or in 2001/02, no frame opens and the constants are the original's. */
+#include "market_par.h"
 #include "win.h"
 #include "inflation.h"
 #include "rules.h"
@@ -53,11 +54,16 @@ typedef struct { uint32_t addr; int wide, kind, adds, fills; int64_t real, base;
 
 static Held held[1024];
 static int held_n, depth;
+static int alias_mark[64];              /* a worker of market_par.c: the copies made before each open frame */
 
 int infl_depth(void) { return depth; }
 
 int infl_open(void)
 {
+    if (mp_worker) {
+        if (depth == (int)(sizeof alias_mark / sizeof *alias_mark)) mp_bail();
+        alias_mark[depth] = mp_alias_n;
+    }
     depth++;
     return held_n;
 }
@@ -96,12 +102,18 @@ static void hold(uint32_t addr, int wide, int kind, int adds)
     held_write(&h, h.base);
 }
 
+/* A worker of market_par.c holds the sums in a copy of the record. */
+#define FINANCE_SIZE 0x167u
+#define CONTRACT_SIZE 0x50u
+static uint32_t record(uint32_t addr, uint32_t size) { return mp_worker ? mp_alias(addr, size) : addr; }
+
 void infl_hold32(uint32_t addr, int kind) { hold(addr, 0, kind, 0); }
 
-void infl_hold_balance(uint32_t fin, int kind) { hold(fin, 1, kind, 1); }
+void infl_hold_balance(uint32_t fin, int kind) { hold(record(fin, FINANCE_SIZE), 1, kind, 1); }
 
 void infl_hold_limits(uint32_t fin, int kind)
 {
+    fin = record(fin, FINANCE_SIZE);
     hold(fin, 1, kind, 1);
     hold(fin + 0x0cu, 0, kind, 1);                     /* the wage bill, the top wage and the wage limit */
     hold(fin + 0x10u, 0, kind, 1);
@@ -110,6 +122,7 @@ void infl_hold_limits(uint32_t fin, int kind)
 
 void infl_hold_budget(uint32_t fin, int kind)
 {
+    fin = record(fin, FINANCE_SIZE);
     infl_hold_limits(fin, kind);
     hold(fin + 0x110u, 1, kind, 1);
     hold(fin + 0x118u, 1, kind, 1);
@@ -117,6 +130,7 @@ void infl_hold_budget(uint32_t fin, int kind)
 
 void infl_hold_finance(uint32_t fin, int kind)
 {
+    fin = record(fin, FINANCE_SIZE);
     static const uint32_t blocks[] = { 0x20u, 0x70u, 0xc0u, 0x110u };   /* last month, month, last year, year */
     block_start = held_n;
     infl_hold_limits(fin, kind);
@@ -160,8 +174,9 @@ void infl_hold_staff(uint32_t staff)
     for (uint32_t i = 0; i < 2; i++) {
         int32_t n = (int32_t)rd32(g_mem, state + 4u * i);
         if (n < 0) continue;
-        hold(contracts + (uint32_t)n * 0x50u + 0x0cu, 0, INFL_WAGE, 0);
-        hold(contracts + (uint32_t)n * 0x50u + 0x21u, 0, INFL_FEE, 0);
+        uint32_t c = record(contracts + (uint32_t)n * CONTRACT_SIZE, CONTRACT_SIZE);
+        hold(c + 0x0cu, 0, INFL_WAGE, 0);
+        hold(c + 0x21u, 0, INFL_FEE, 0);
     }
 }
 
@@ -196,12 +211,20 @@ double infl_result_d(int mark, int kind, double v)
     return r <= cap ? r : v > cap ? v : cap;
 }
 
+void infl_reset(void)
+{
+    for (int i = held_n - 1; i >= 0; i--) held_write(&held[i], held[i].real);
+    held_n = depth = 0;
+    block_start = -1;
+}
+
 void infl_close(int mark)
 {
     for (int i = held_n - 1; i >= mark; i--) {
         Held *h = &held[i];
         int64_t now = held_read(h), v;
         if (now == h->base && !h->fills) v = h->real;
+        else if (mp_worker) mp_bail();                 /* a change of the game: not in a worker */
         else if (h->adds) v = h->real + infl_mul(now - h->base, factor(h->kind));
         else if (now <= 0) v = now;
         else v = out(mark, h->kind, now, 0);
@@ -209,6 +232,7 @@ void infl_close(int mark)
     }
     held_n = mark;
     depth--;
+    if (mp_worker) mp_alias_n = alias_mark[depth];
 }
 
 /* ---- The sites of tools/recomp/inflation.py ---- */

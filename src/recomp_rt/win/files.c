@@ -630,11 +630,15 @@ int win_is_file_handle(uint32_t h) { return fd_of(h) >= 0 || mem_slot(h) >= 0; }
  * SetCurrentDirectoryA closes all kept files, since a path lookup may then give another file. A handle for read
  * is kept too (the last "Initialising game data", FOG_OF_WAR_MAP 0x5aff00), but only a file of the user folder:
  * a read of a file that exists only in the game folder would find the user-folder copy once a write makes one.
- * A new or cleared memory file closes the kept files too, since a read open would then take the memory file. */
-#define KEEP_NAME "player stats history.tmp"
-#define KEEP_MAX 4
+ * A new or cleared memory file closes the kept files too, since a read open would then take the memory file.
+ *
+ * A game in play keeps its three history files the same way, outside those scopes: a day of 63 matches opened them
+ * 580 times, and the path lookup read the whole user folder each time, because the folder had just changed. */
+static const char *const KEEP_NAMES[] = { "player stats history.tmp", "injury_history.tmp", "staff history.tmp" };
+#define KEEP_MAX 8
+#define GAME_MADE 0xdd711cu          /* not 0 when the game is made (tier_a.c cites the writes) */
 static struct { char *path; int fd; int flags; char *name; uint32_t access, disposition; } kept[KEEP_MAX];
-static char *fd_keep[MAX_FILES];              /* the host path of a handle of KEEP_NAME in the user folder */
+static char *fd_keep[MAX_FILES];              /* the host path of a handle of KEEP_NAMES in the user folder */
 
 /* The check of native.h (native_check.c) forks a child that runs the recompiled code while the parent runs the
  * native code. The two processes share the files, and the offset of each file open at the fork (the kept handles too). A write of the
@@ -690,7 +694,7 @@ void files_offsets_restore(void)
             rt_fatal("native check: %s cannot be cut back to its size", child_writes->f[k].path);
     for (int i = 0; i < MAX_FILES; i++)
         if (fd_used[i] && fds[i] >= 0 && saved_off[i] >= 0) lseek(fds[i], (off_t)saved_off[i], SEEK_SET);
-    for (int k = 0; k < KEEP_MAX; k++)       /* the kept handles of KEEP_NAME (below) */
+    for (int k = 0; k < KEEP_MAX; k++)       /* the kept handles of KEEP_NAMES (below) */
         if (kept[k].path && saved_keep_off[k] >= 0) lseek(kept[k].fd, (off_t)saved_keep_off[k], SEEK_SET);
 }
 #else
@@ -702,8 +706,9 @@ static uint32_t fd_access[MAX_FILES], fd_disposition[MAX_FILES];
 static int keep_depth;
 static uint32_t keep_esp;           /* item 151: the esp at the start of the outermost scope */
 
-/* A scope runs, and esp is in it (an unwind can run an older frame's code while the scope's wrap waits). */
-static int keep_live(void) { return keep_depth && cpu.esp < keep_esp; }
+/* A game is in play, or a scope runs and esp is in it (an unwind can run an older frame's code while the scope's wrap
+ * waits). */
+static int keep_live(void) { return rd32(g_mem, GAME_MADE) || (keep_depth && cpu.esp < keep_esp); }
 static int fd_flags[MAX_FILES];     /* the host open flags of a handle */
 
 static int keep_on(void)
@@ -716,11 +721,13 @@ static int keep_on(void)
     return on;
 }
 
-/* 1 for a host path whose name is KEEP_NAME. */
+/* 1 for a host path whose name is one of KEEP_NAMES. */
 static int kept_name(const char *path)
 {
     const char *slash = strrchr(path, '/');
-    return !strcasecmp(slash ? slash + 1 : path, KEEP_NAME);
+    for (size_t i = 0; i < sizeof KEEP_NAMES / sizeof *KEEP_NAMES; i++)
+        if (!strcasecmp(slash ? slash + 1 : path, KEEP_NAMES[i])) return 1;
+    return 0;
 }
 
 /* Closes the kept file of path, or every kept file when path is NULL. */
@@ -949,7 +956,7 @@ RT_IMPORT(CreateFileA)
             fds[i] = fd;
             fd_flags[i] = flags;
             fd_path[i] = write_intent ? strdup(target) : NULL;
-            /* Item 151: a handle of KEEP_NAME in the user folder can be kept at its close. */
+            /* Item 151: a handle of KEEP_NAMES in the user folder can be kept at its close. */
             fd_keep[i] = target == u && kept_name(target) ? strdup(target) : NULL;
             fd_name[i] = fd_keep[i] ? strdup(name) : NULL;
             fd_access[i] = access;

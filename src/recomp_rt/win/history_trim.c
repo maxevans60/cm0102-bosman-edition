@@ -161,6 +161,7 @@ static void trim(uint32_t llist, uint32_t headp, uint32_t tailp, int keep)
 /* FILE_LLIST::add_node, thiscall (int *head, int *tail, void *data), ret 0xc. */
 RT_WRAP(0058e340, file_llist_add_node)
 {
+    if (match_par_add_node()) return;          /* a match in a worker: the game process adds the node */
     int keep = history_trim_seasons();
     if (keep && rd32(g_mem, cpu.esp) == SITE_CLUB_RECORDS) trim(cpu.ecx, rt_arg(0), rt_arg(1), keep);
     o_0058e340();

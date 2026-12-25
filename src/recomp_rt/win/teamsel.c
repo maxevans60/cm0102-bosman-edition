@@ -28,9 +28,10 @@
  * those bytes later: a run that let the recompiled code make each repeat and then put back the stack bytes below esp
  * gave the end save of the memo, and a run that put back the x87 registers instead gave the end save of the
  * recompiled code. The first call and its repeat take different paths (their unused x87 registers differ), so a copy
- * of the first call's stack bytes does not give the repeat's either. So the memo is a test step: it runs only with
- * RECOMP_TURBO=4 or more (test only, never a game option). Its scope is the outermost call of pick_team 0x6dbc50 or
- * of 0x6e2000 (teamsel.h): the third argument is the pick (its +0x19, +0x1f, +0x35 and +0x19e are read at
+ * of the first call's stack bytes does not give the repeat's either. So the memo runs only with RECOMP_TURBO=4 or
+ * more (test only, never a game option) and in the seed mode of match_par.c, where the end save is not that of the
+ * recompiled game in any case, and is the same for any number of workers.
+ * Its scope is the outermost call of pick_team 0x6dbc50 or of 0x6e2000 (teamsel.h): the third argument is the pick (its +0x19, +0x1f, +0x35 and +0x19e are read at
  * 0x6e3931..0x6e39ee), and a later pick can have the same address with other contents. The check covers only this
  * scope. A test scope of 7 game days stopped at the duplicate test of pick_team (match_man..cpp 1225, 0x6dd421).
  *
@@ -121,18 +122,27 @@ static void report(void)
 static void mode_read(void)
 {
     const char *v = getenv("RECOMP_TEAMSEL");
-    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo_level() >= 4 ? 2 : 0;
+    mode = v && !strcmp(v, "original") ? 0 : v && !strcmp(v, "check") ? 1 : turbo_level() >= 4 || match_par_seeds() ? 2 : 0;
     tbl = TBL_SCOPE;
     if (mode) memo = calloc(tbl, sizeof(Memo));
     if (!memo) mode = 0;
+    if (mode == 2) native_direct[NI_006e2f20] = 0;       /* native code calls through the memo too */
     if (mode == 1) atexit(report);
-    if (mode == 2) atexit(report_turbo);
-    if (mode == 2) fprintf(stderr, "recomp: test turbo: team selection scores repeat within a pick (teamsel.c)\n");
+    if (mode == 2 && turbo_level() >= 4) {
+        atexit(report_turbo);
+        fprintf(stderr, "recomp: test turbo: team selection scores repeat within a pick (teamsel.c)\n");
+    }
 }
+
+static int idle;                      /* this scope runs without the memo */
 
 void teamsel_scope_enter(void)
 {
-    if (!scope++) { gen++; used = 0; }
+    if (mode < 0) mode_read();
+    if (scope++) return;
+    gen++;
+    used = 0;
+    idle = mode == 2 && turbo_level() < 4 && !match_par_seeds();     /* the seed mode rests in a network game */
 }
 
 void teamsel_scope_leave(void)
@@ -187,7 +197,7 @@ static void snap_compare(void)
 }
 
 /* The recompiled function, or the native one (nteamsel_6e2f20.c) when RECOMP_NATIVE is on. Native mode is off
- * with any RECOMP_TURBO level (native_check.c), so the memo and the cheap score never meet the native code. */
+ * with any RECOMP_TURBO level (native_check.c), so the cheap score never meets the native code. */
 static void original(void)
 {
     inside++;
@@ -202,7 +212,7 @@ RT_WRAP(006e2f20, score_player_for_role)
         cheap_score();
         return;
     }
-    if (!mode || inside || !scope) {
+    if (!mode || inside || !scope || idle) {
         original();
         return;
     }

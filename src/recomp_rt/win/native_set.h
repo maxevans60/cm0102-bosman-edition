@@ -94,6 +94,28 @@ NFN(006c30e0, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::find_nearest_outfield_player,
 NFN(006c3950, 4, 1, F64, 0)   /* CM3_MATCH_ENGINE::min_outfield_distance_to_cell, thiscall (engine; 4 words) */
 NFN(006c3a00, 4, 1, U32, 0)   /* CM3_MATCH_ENGINE::count_players_near_cell, thiscall (engine; 4 words) */
 NFN(006c3010, 3, 1, U32, 0)   /* CM3_MATCH_ENGINE::is_closest_teammate_to_cell, thiscall (engine; player, col, row) */
+/* match_eng.cpp, match_pl.cpp and match_man.cpp: the rest of the hot match code, native copies by native_tr.py too */
+NFN(006f09f0, 5, 1, U32, 0)   /* MATCH_PLAYER::move_to */
+NFN(006fad40, 7, 1, U32, 0)   /* MATCH_PLAYER::pass */
+NFN(006fa490, 2, 1, U32, 0)   /* MATCH_PLAYER::play_ball_into_area */
+NFN(006fa250, 5, 1, U32, 0)   /* MATCH_PLAYER::play_pass_to */
+NFN(00700bd0, 2, 1, U32, 0)   /* MATCH_PLAYER::get_shot_score */
+NFN(006f4aa0, 0, 1, U32, 0)   /* MATCH_PLAYER::update_match_rating */
+NFN(006f44a0, 0, 1, U32, 0)   /* MATCH_PLAYER::roll_current_ratings */
+NFN(006f55c0, 0, 1, U32, 0)   /* MATCH_PLAYER::update_ratings_and_condition */
+NFN(006eecb0, 1, 1, U32, 0)   /* MATCH_PLAYER::calc_ratings */
+NFN(006ec010, 0, 1, U32, 0)   /* MATCH_PLAYER::calc_match_attributes */
+NFN(006cfe10, 5, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6cfe10 */
+NFN(006c87e0, 9, 1, U32, 0)   /* CM3_MATCH_ENGINE::get_opposition_challenge */
+NFN(006c0c60, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c0c60 (the strength of a side in a quick match) */
+NFN(006c06b0, 2, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c06b0 */
+NFN(006c07a0, 2, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c07a0 */
+NFN(006c0a70, 2, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c0a70 */
+NFN(006c2050, 2, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c2050 */
+NFN(006c23f0, 2, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c23f0 */
+NFN(006c2750, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c2750 */
+NFN(006c2880, 1, 1, U32, 0)   /* CM3_MATCH_ENGINE 0x6c2880 */
+NFN(006e1cf0, 0, 1, U32, 0)   /* match_man_get_captain_score */
 /* match_pl.cpp, the player turn (N2 A3, nmatch_turn.c) */
 NFN(007103e0, 0, 1, U32, 0)   /* MATCH_PLAYER::take_turn, thiscall (player) */
 NFN(007109f0, 1, 1, U32, 0)   /* MATCH_PLAYER::decide_ball_action, thiscall (player; unused) */

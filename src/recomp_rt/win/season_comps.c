@@ -1,5 +1,6 @@
 /* New competitions (0.6.0; season_comps.h, design docs/research/2026-10-18-new-comps.md). */
 #include "rules.h"
+#include "market_par.h"
 #include "win.h"
 #include "inflation.h"
 #include "season.h"
@@ -960,6 +961,7 @@ RT_WRAP(00528080, database_free_all_tables)
     o_00528080();
     if (rt_unwinding) return;
     infl_data_forget();
+    market_par_forget();
     rules_data_forget();                        /* a load that fails before this keeps its data and its values */
     if (new_block) {
         uint32_t eax = cpu.eax, b[1] = {new_block};

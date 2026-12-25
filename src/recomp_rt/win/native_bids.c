@@ -29,6 +29,7 @@
  *   and the pointer at esp + 0x34 of its frame. The SEH frame at fs:[0] and the state at esp + 0x130 are left out:
  *   the original puts fs:[0] back and an unwinding stops native code (nx_call). */
 #include "native.h"
+#include "market_par.h"
 
 #pragma clang fp contract(off)
 
@@ -141,9 +142,64 @@ uint32_t n_0084b180(uint32_t sp, uint32_t ra, uint32_t ecx, uint32_t player, uin
 /* ebx out (0x84b6f1), ebp slot (0x84b70a), esi contract (0x84b6f7), edi buyer (0x84b721) at every call. */
 #define KEPT_6F0() kept(out, contract, buyer, slot)
 
+/* A market worker offers one player to many clubs (market_clubs.c), and 0x842e10 asks this for each of a club's slots,
+ * though the most of it is about the player: compensation_look answers for his contract once, and a club's fee is kept
+ * for its other slots. The fee at out counts only when it is below 0 (0x84357f..0x843593). */
+static CompensationLook look;
+static uint32_t look_buyer, look_dear;
+static const double comp_part[5] = {0, 0.5, 0.65, 0.8, 0.9};               /* 0x84b888 */
+static const uint8_t comp_band[15] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5};   /* 0x84b8a0 */
+
+static inline int over_part(uint32_t slot, uint32_t c)                     /* 0x84b802..0x84b86f */
+{
+    return (double)(int32_t)NR32(slot + 3) * comp_part[c] > (double)(int32_t)NR32(slot + 0xb);
+}
+
+CompensationLook compensation_look(uint32_t sp, uint32_t contract, uint32_t some_club)
+{
+    CompensationLook l = {contract, COMP_YES};
+    if (!contract || NR8(contract + 0x49)) return l;
+    const uint32_t person = staff_rec(NR32(contract));
+    const uint32_t a[3] = {some_club, 0, 0};
+    if (!nx_call(f_00868210, sp, 0x84b731u, contract, 3, a)) {             /* its fee does not look at the buyer */
+        const uint32_t b[3] = {person, some_club, 0};
+        if ((int32_t)nx_call(f_008d0780, sp, 0x84b756u, NR32(TRANSFERS), 3, b) >= (int32_t)NR32(person + 0x52)) l.kind = COMP_NO;
+        return l;
+    }
+    l.kind = COMP_NO;
+    if (!nx_call(f_008d0a70, sp, 0x84b79cu, NR32(TRANSFERS), 1, &person)) return l;
+    const int32_t k = (int8_t)nx_call(f_00867d30, sp, 0x84b7ebu, contract, 0, NULL);
+    if ((uint32_t)k <= 0xeu && comp_band[k]) l.kind = COMP_NO + comp_band[k];
+    return l;
+}
+
+int compensation_never(const CompensationLook *l, uint32_t slot)
+{
+    return l->kind == COMP_NO || (l->kind > COMP_NO && l->kind < COMP_NO + 5u && !over_part(slot, l->kind - COMP_NO));
+}
+
+void compensation_use(const CompensationLook *l)
+{
+    look = l ? *l : (CompensationLook){0};
+    look_buyer = 0;
+}
+
+static uint32_t compensation_looked(uint32_t sp, uint32_t slot, uint32_t contract, uint32_t buyer)
+{
+    if (look.kind == COMP_YES) return 1;
+    if (compensation_never(&look, slot)) return 0;
+    if (look_buyer != buyer) {
+        const uint32_t person = staff_rec(NR32(contract)), b[3] = {person, buyer, 1};
+        look_buyer = buyer;
+        look_dear = (int32_t)nx_call(f_008d0780, sp - 0x20u, 0x84b7c7u, NR32(TRANSFERS), 3, b) > (int32_t)NR32(person + 0x52);
+    }
+    return !look_dear;
+}
+
 static uint32_t compensation_deal(uint32_t sp, uint32_t slot, uint32_t contract, uint32_t buyer, uint32_t out)
 {
     NW32(out, 0);                                                          /* 0x84b6fe */
+    if (look.contract && contract == look.contract) return compensation_looked(sp, slot, contract, buyer);
     if (!contract || !slot || NR8(contract + 0x49)) return 1;              /* 0x84b704..0x84b71b */
     {
         const uint32_t a[3] = {buyer, 0, 0};
@@ -172,13 +228,11 @@ static uint32_t compensation_deal(uint32_t sp, uint32_t slot, uint32_t contract,
     KEPT_6F0();
     int32_t k = (int8_t)nx_call(f_00867d30, sp - 0x14u, 0x84b7ebu, contract, 0, NULL);
     if ((uint32_t)k > 0xeu) return 0;
-    static const uint8_t idx[15] = {0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5};
-    static const double part[5] = {0, 0.5, 0.65, 0.8, 0.9};
-    uint8_t c = idx[k];
+    uint8_t c = comp_band[k];
     if (c == 0) return 0;                                                  /* 0x84b871 */
     if (c == 5) return 1;                                                  /* 0x84b87a */
     /* 0x84b802..0x84b86f: fild [slot + 0xb]; fild [slot + 3]; fmul part; fcompp: 1 when above. */
-    double b2 = (double)(int32_t)NR32(slot + 0xb), a2 = (double)(int32_t)NR32(slot + 3) * part[c];
+    double b2 = (double)(int32_t)NR32(slot + 0xb), a2 = (double)(int32_t)NR32(slot + 3) * comp_part[c];
     fcompare(a2, b2);
     return a2 > b2 ? 1u : 0u;
 }

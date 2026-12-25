@@ -83,6 +83,8 @@ void native_off(void)
 }
 #else
 
+#include "market_par.h"
+
 #include <signal.h>
 #include <stdlib.h>
 #include <string.h>
@@ -291,7 +293,10 @@ __attribute__((constructor)) static void native_init(void)
     if (native_mode && ((v = getenv("RECOMP_TURBO")) && *v && strcmp(v, "0"))) native_mode = 0;
     if (native_mode && ((v = getenv("RECOMP_TIER_A")) && *v && strcmp(v, "0"))) native_mode = 0;
     const char *only = getenv("RECOMP_NATIVE_ONLY"), *skip = getenv("RECOMP_NATIVE_SKIP");
-    if (!only && !skip) skip = native_held;
+    /* The market on several cores draws other random numbers than the recompiled game, so nothing compares its saves
+     * with that game's, and the held functions run native. What they change: 2 bytes in 9 days of play, a word of a
+     * record of "staff history.tmp" that the game writes from its stack without setting it. */
+    if (!only && !skip && !market_par_asked()) skip = native_held;
     int n_on = 0;
     for (uint32_t i = 0; i < NI_COUNT; i++) {
         int ok = native_mode && *native_has[i] && (!only || in_list(only, native_addr[i])) &&
